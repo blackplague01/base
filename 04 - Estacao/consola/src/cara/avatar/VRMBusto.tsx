@@ -919,13 +919,13 @@ export function VRMBusto({ estado }: { estado: string }) {
       spine: q(respira * 0.005, 0, -sway * 0.004),
       chest: q(respira * 0.016 + arfar, 0, -sway * 0.003),
       neck: q(
-        -gaze.current.y * 0.10 + respira * 0.004 + posturaX * 0.4 + extraPitch,
-        gaze.current.x * 0.12 + extraYaw,
+        -gaze.current.y * 0.10 + respira * 0.004 + posturaX * 0.4 - extraPitch * 0.5,
+        gaze.current.x * 0.12 + extraYaw * 0.5,
         posturaZ * 0.4 + extraRoll * 0.4,
       ),
       head: q(
-        -gaze.current.y * 0.22 + posturaX + extraPitch,
-        gaze.current.x * 0.28 + extraYaw,
+        -gaze.current.y * 0.22 + posturaX - extraPitch,
+        gaze.current.x * 0.28 + extraYaw * 0.5,
         posturaZ + extraRoll,
       ),
     }
@@ -990,16 +990,17 @@ export function VRMBusto({ estado }: { estado: string }) {
 
     // ==MICRO-ESPELHAMENTO EMPÁTICO (Córtex Visual Fase 4)==: quando o Criador
     // sorri para a câmara e a Raven está em repouso/escuta (sem falar nem em
-    // estado de dor/raiva/tristeza), ela retribui subtilmente o sorriso.
+    // estado de dor/raiva/tristeza), ela retribui visivelmente o sorriso.
+    const sinalSorriso = dadosVisao?.sinais?.sorriso ?? 0
     if (
       aaAtual.current <= 0.01 &&
       ohAtual.current <= 0.01 &&
       dadosVisao?.detectado &&
-      (dadosVisao.sinais?.sorriso ?? 0) > 0.35 &&
+      sinalSorriso > 0.15 &&
       !["Tristeza", "Dor", "Raiva", "Medo", "Frustracao"].includes(estado)
     ) {
-      const intensidade = Math.min(0.32, ((dadosVisao.sinais?.sorriso ?? 0) - 0.3) * 0.45)
-      for (const { malha, indice } of setup.alvos.get("Fcl_MTH_Fun") ?? []) {
+      const intensidade = Math.min(0.70, (sinalSorriso - 0.12) * 1.35)
+      for (const { malha, indice } of setup.alvos.get("Fcl_MTH_Joy") ?? []) {
         if (malha.morphTargetInfluences) {
           malha.morphTargetInfluences[indice] = Math.max(
             malha.morphTargetInfluences[indice] ?? 0,
@@ -1011,7 +1012,15 @@ export function VRMBusto({ estado }: { estado: string }) {
         if (malha.morphTargetInfluences) {
           malha.morphTargetInfluences[indice] = Math.max(
             malha.morphTargetInfluences[indice] ?? 0,
-            intensidade * 0.65,
+            intensidade * 0.6,
+          )
+        }
+      }
+      for (const { malha, indice } of setup.alvos.get("Fcl_BRW_Joy") ?? []) {
+        if (malha.morphTargetInfluences) {
+          malha.morphTargetInfluences[indice] = Math.max(
+            malha.morphTargetInfluences[indice] ?? 0,
+            intensidade * 0.5,
           )
         }
       }

@@ -178,8 +178,9 @@ export default function App() {
 
   // 1. O fio com o Hub via SSE
   useEffect(() => {
+    // ==A LIGAÇÃO É O ESTADO:== `onopen`/`onerror` do SSE dizem se o hub está
+    // vivo — antes só um EVENTO o dizia, e o hub ocioso parecia offline.
     const fechar = ligarEventos((e) => {
-      marcarLigado(true)
       // O PENSAMENTO (F6): o raciocínio vivo (o 💭). Não mexe no estado — só o mostra.
       if (e.tipo === "pensamento") {
         definirPensamento(e.texto || "")
@@ -235,7 +236,9 @@ export default function App() {
         definirEstado(e.estado)
         AudioRaven.tocarSomContextual(e.estado)
       }
-    })
+    },
+    (aberto) => marcarLigado(aberto),
+    )
     return fechar
   }, [definirEstado, definirFonteEstado, definirPensamento, definirProcessando, definirAtivo, marcarLigado, acrescentar])
 
@@ -521,6 +524,7 @@ function Cabecalho() {
   // ==A IDENTIDADE DA VOZ FICA AO LADO DO BOTÃO DA BOCA:== um clique troca o
   // perfil (Dora ↔ Doce). O `AudioRaven` é quem guarda e persiste a escolha.
   const [perfilVoz, setPerfilVoz] = useState<PerfilVoz>(() => AudioRaven.perfilVoz)
+  const [inversaoVisaoX, setInversaoVisaoX] = useState<boolean>(() => VisaoRaven.inverterX)
 
 
   useEffect(() => {
@@ -624,6 +628,25 @@ function Cabecalho() {
             </span>
           ) : null}
         </button>
+
+        {visaoAtiva && (
+          <button
+            type="button"
+            className="btn-hud btn-visao-espelho"
+            onClick={() => {
+              const novo = VisaoRaven.alternarInversaoX()
+              setInversaoVisaoX(novo)
+            }}
+            title={
+              inversaoVisaoX
+                ? "Eixo Horizontal: Modo Espelho ativo (clique para alternar para Direto)"
+                : "Eixo Horizontal: Modo Direto ativo (clique para alternar para Espelho)"
+            }
+            style={{ fontSize: "10px", padding: "0 6px", opacity: 0.88 }}
+          >
+            ⇄ {inversaoVisaoX ? "Espelho" : "Direto"}
+          </button>
+        )}
 
         {/* Visualizador de Onda Senoidal em Tempo Real */}
         <div className="header-waveform-slot" title="Fluxo de Frequência Vocal" aria-hidden="true">

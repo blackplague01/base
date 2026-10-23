@@ -69,7 +69,7 @@ export function classificarExpressaoFacial(
   }
 
   let expressao: ExpressaoUsuario = "neutro"
-  if (sorriso >= 0.36) {
+  if (sorriso >= 0.24) {
     expressao = "sorrindo"
   } else if (surpresa >= 0.42) {
     expressao = "surpreso"

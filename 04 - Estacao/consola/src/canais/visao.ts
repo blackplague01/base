@@ -21,6 +21,7 @@ export { classificarExpressaoFacial, type ExpressaoUsuario }
 const MODELO_FACE = "/assets/visao/face_landmarker.task"
 const WASM_PATH = "/assets/visao/wasm"
 export const CHAVE_VISAO_AUTO = "consola_visao_ativa"
+export const CHAVE_VISAO_INVERTER_X = "consola_visao_inverter_x"
 
 export type DadosVisao = {
   detectado: boolean
@@ -42,6 +43,7 @@ class VisaoSubsystem {
   public ativo = false
   public carregando = false
   public modoIA = false
+  public inverterX = true
 
   private video: HTMLVideoElement | null = null
   private stream: MediaStream | null = null
@@ -82,6 +84,13 @@ class VisaoSubsystem {
 
   constructor() {
     if (typeof window !== "undefined") {
+      try {
+        const salvoInverter = localStorage.getItem(CHAVE_VISAO_INVERTER_X)
+        this.inverterX = salvoInverter !== null ? salvoInverter === "1" : true
+      } catch {
+        this.inverterX = true
+      }
+
       this.amostraCanvas = document.createElement("canvas")
       this.amostraCanvas.width = 64
       this.amostraCanvas.height = 48
@@ -92,6 +101,16 @@ class VisaoSubsystem {
       this.capturaCanvas.height = 240
       this.capturaCtx = this.capturaCanvas.getContext("2d")
     }
+  }
+
+  public alternarInversaoX(): boolean {
+    this.inverterX = !this.inverterX
+    try {
+      localStorage.setItem(CHAVE_VISAO_INVERTER_X, this.inverterX ? "1" : "0")
+    } catch {
+      /* silêncio */
+    }
+    return this.inverterX
   }
 
   public setPreviewElement(canvas: HTMLCanvasElement | null) {
@@ -345,13 +364,21 @@ class VisaoSubsystem {
         const olhoEsq = pontos[33]
         const olhoDir = pontos[263]
 
-        const deltaX = (olhoDir.x + olhoEsq.x) / 2 - 0.5
+        const centroOlhosX = (olhoDir.x + olhoEsq.x) / 2
+        const deltaX = centroOlhosX - 0.5
         const deltaY = nariz.y - 0.5
         const inclinacaoZ = olhoDir.y - olhoEsq.y
 
-        const rawYaw = -deltaX * 1.8
+        // Rotação real da cabeça: o nariz desvia em relação ao centro dos olhos
+        const distanciaOlhos = Math.max(0.04, Math.abs(olhoDir.x - olhoEsq.x))
+        const yawRelativo = (nariz.x - centroOlhosX) / (distanciaOlhos * 0.7)
+
+        const fatorX = this.inverterX ? 1.0 : -1.0
+
+        // Combinação orgânica: rotação da cabeça + posição lateral no enquadramento
+        const rawYaw = (yawRelativo * 0.55 + deltaX * 1.1) * fatorX
         const rawPitch = -deltaY * 1.4
-        const rawRoll = inclinacaoZ * 1.2
+        const rawRoll = inclinacaoZ * 1.2 * fatorX
 
         const dt = Math.max(0.016, (performance.now() - this.tempoUltimoQuadro) / 1000)
         this.tempoUltimoQuadro = performance.now()
@@ -371,7 +398,7 @@ class VisaoSubsystem {
             ((pupilaEsq.x + pupilaDir.x) / 2 - (olhoEsq.x + olhoDir.x) / 2) * 8.0
           const irisOffsetY =
             ((pupilaEsq.y + pupilaDir.y) / 2 - (olhoEsq.y + olhoDir.y) / 2) * 8.0
-          gx += -irisOffsetX
+          gx += irisOffsetX * fatorX
           gy += -irisOffsetY
         }
 
@@ -457,8 +484,8 @@ class VisaoSubsystem {
       const centroX = somaX / pesoTotal / w
       const centroY = somaY / pesoTotal / h
 
-      const rawGazeX = (0.5 - centroX) * 2.2
-      const rawGazeY = (centroY - 0.5) * 1.8
+      const rawGazeX = (centroX - 0.5) * 2.2 * (this.inverterX ? 1.0 : -1.0)
+      const rawGazeY = (0.5 - centroY) * 1.8
 
       const dt = Math.max(0.016, (performance.now() - this.tempoUltimoQuadro) / 1000)
       this.tempoUltimoQuadro = performance.now()
