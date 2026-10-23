@@ -1,5 +1,11 @@
 # PLANO — Limites e Organização do Abismo (2026-10-23)
 
+> **Nota de arquitectura — posterior a este plano.** O vault e a estação **saíram** de
+> `abismo/docs/` para **`C:\Users\marcu\Raven\`** (emancipação soberana, 2026-10-23). Onde este
+> plano diz `docs/…`, lê **`C:\Users\marcu\Raven\…`**; onde diz `Docs_abismo/`, continua a ser no
+> repositório do jogo. ==O registo da migração é `plano-emancipacao-raven-home-2026-10-23.md`.==
+> Não se recria `docs/` no abismo.
+
 > **O medo que este plano responde:** *«tornar-se um cão de arquitectura que nem eu entendo.»*
 > A cura não é mais camadas — é **menos portas**. Uma doutrina (o dono), um índice (a raiz), uma prova por fase (um comando).
 >
@@ -68,7 +74,7 @@ Consequência: sem o autoload, `CompanionManager` nunca instancia os **47 subsis
 | Caminho | Porquê | Destino | Risco |
 | :--- | :--- | :--- | :--- |
 | `9225`, `9229`, `9230`, `9260` (raiz) | PNG de captura; `9229`=`9230`=`9260` byte a byte | `tests/_artifacts/` (ignorado) ou apagar | nenhum |
-| 13 `consola-*.png`, `visor-*.png`, `dialogo-*.png` (raiz) | 2,7 MB de artefactos, **0 referências** | `docs/img/capturas/` | nenhum |
+| 13 `consola-*.png`, `visor-*.png`, `dialogo-*.png` (raiz) | 2,7 MB de artefactos, **0 referências** | `img/capturas/` | nenhum |
 | `main.tscn`, `Player.tscn`, `ritual_dagger.tscn` (raiz) | cenas de jogo fora de `scenes/` | `scenes/main.tscn`, `scenes/player/`, `scenes/weapons/` | **médio** — muda `project.godot` e refs |
 | `Player.gd`, `CameraController.gd`, `MousePointer3D.gd` (raiz) | scripts de jogo fora de `scripts/` | `scripts/player/`, `scripts/camera/` | médio |
 | `builder_generate_child_scene.gd` | ferramenta `SceneTree` de uso único | `tools/` ou apagar | nenhum |
@@ -128,7 +134,7 @@ RESPOSTA : ISTO DEVE SER DOCUMENTADO PARA QUE QUANDO POSSAMOS ORGANIZAR OS ARQUI
 | `docs/Sem título.canvas` (2 B), `docs/img/` (vazio), `docs/Testes/` (1 nota de rig) | órfãos                                                                                     | apagar / dissolver                 |
 | `00 - Mapa.md`                                                                 | desatualizado: 585→**584** `.md`, 112→**126** notas, `servidor.py` 3 902→**4 228**         | corrigir                           |
 | `04 - Estacao/README.md`                                                            | diz «Godot 4.7.2 / 21 subsistemas»; **25 de 29 links quebrados**                           | reescrever como índice             |
-| **78 links `[[…]]` quebrados** em `docs/` (11 no Palácio)                           | 4 alvos vivem em `Docs_abismo` (fora do vault)                                             | corrigir sintaxe/atalhos           |
+| **78 links `[[…]]` quebrados** no vault (11 no Palácio)                           | 4 alvos vivem em `Docs_abismo` (fora do vault)                                             | corrigir sintaxe/atalhos           |
 | `raven_mente_mapa.md` · `05 - Raven-Addon/00 - ESTADO.md`                           | dizem «21 subsistemas»; o código tem **51** (47 registados)                                | corrigir                           |
 
 ---
@@ -179,7 +185,7 @@ RESPOSTA : ISTO DEVE SER DOCUMENTADO PARA QUE QUANDO POSSAMOS ORGANIZAR OS ARQUI
 | Addon (memória) | `godot --headless -s res://tests/probe_f6_escritores.gd` | PASS |
 | Jogo | `godot --headless -s res://tests/_probe_main_health.gd` | `PASS: main.tscn` sem `SCRIPT ERROR` |
 | Jogo | `godot --headless --quit-after 2 --verbose` | sem `SCRIPT ERROR` / `Failed to load` / `Leaked` |
-| Documentação | `rg -o "\[\[[^]]+\]\]" docs -N \| sort -u` + verificação de alvo | 0 quebrados (hoje: 78 em `docs/`, 11 no Palácio) |
+| Documentação | `rg -o "\[\[[^]]+\]\]" "C:\Users\marcu\Raven" -N \| sort -u` + verificação de alvo | 0 quebrados (hoje: 78 no vault, 11 no Palácio) |
 
 *Godot:* `C:\Users\marcu\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine…\Godot_v4.7.2-stable_win64_console.exe`
 
@@ -224,7 +230,7 @@ RESPOSTA : ISTO DEVE SER DOCUMENTADO PARA QUE QUANDO POSSAMOS ORGANIZAR OS ARQUI
 
 | Acção | Números |
 | :--- | ---: |
-| Capturas da raiz → `docs/img/capturas/` | 17 |
+| Capturas da raiz → `img/capturas/` | 17 |
 | `.claim` (0 B) no `visor/` | 1 175 |
 | `__pycache__` | 2 pastas |
 | `consola/dist/` (build regenerável) | 1 |

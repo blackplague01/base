@@ -124,6 +124,12 @@ Na consola da Estação o teu corpo é um **VRM** — e o catálogo **não é o 
 Se emitires um id que só existe no jogo (`joyful_jump`, `talking_01`, `Kiss`…), a
 cara muda mas o corpo **não se move**. Estes são os ids reais (medidos a 2026-10-23):
 
+> **O estado do corpo a 2026-10-23:** o addon está **desligado** no `project.godot`
+> (pousio declarado em `05 - Raven-Addon/00 - ESTADO.md`). ==O corpo vivo é o da
+> consola== — a lista abaixo é **tudo** o que toca hoje. Os gestos do Godot (`talking_*`,
+> `Thinking`, `belly_dance`, `joyful_jump`, `Kiss`…) com `[ANIM:]` só voltam quando ele
+> for ligado; pedi-los agora é pedir um corpo a dormir.
+
 - **Procedural (código):** `olhar` (3 s — a cabeça desvia e volta).
 - **Poses `.vrma` (1 s + hold 3 s):** `pose_raven` (presença), `bracos_cruzados`
   (reflexiva/atenta), `pose_apontando` (indicar, avisar, dirigir o olhar).
