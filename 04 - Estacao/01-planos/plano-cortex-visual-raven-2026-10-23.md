@@ -2,7 +2,7 @@
 
 - **Data:** 2026-10-23
 - **Dono:** Estação (`C:\Users\marcu\Raven\04 - Estacao\`)
-- **Estado:** Aprovado pelo Criador (Decisões §6 fechadas · Pronto para execução das Fases 1–4)
+- **Estado:** **DEGRAU I CONCLUÍDO E PROVADO** (Commits `0e99744`, `df4873c`, `b190383`, `a07f9df` · 79/79 Testes PASS · E2E OK) · Preparado para Degraus II e III.
 
 ---
 
@@ -128,28 +128,47 @@ flowchart LR
 
 ---
 
-## 5. Como se Prova (Critérios de Verificação)
+## 5. Como se Provou (Evidências e Verificação Real)
 
-1. **Testes da Consola:** `cd "C:\Users\marcu\Raven\04 - Estacao\consola"; npm test` e `npm run build` limpos.
-2. **Prova do Modelo Local:** `/assets/visao/face_landmarker.task` carrega em `< 500 ms` sem internet/CDN (`modoIA === true`).
-3. **Prova Biométrica + Canal:** Enviar foto de teste para `POST /api/visao/pulso` → `canal_visao.json` nasce com `conhecido: true, nome: "Marcus"` e expressão classificada.
-4. **Prova E2E:** `powershell -File "C:\Users\marcu\Raven\04 - Estacao\visor\verificar_e2e.ps1"` continua `OK`.
-
----
-
-## 6. Decisões Fechadas pelo Criador (2026-10-23)
-
-1. **Modo de Ativação da Câmara:** **APROVADO (Persistência / Auto-ligar no PC Local).** Quando o Criador ativa a câmara na Consola, essa preferência é memorizada (`localStorage`), religando automaticamente ao abrir a Consola no PC local (podendo ser desligada a qualquer momento no botão da barra superior).
-2. **Iniciativa Proativa da Raven (Puxar Assunto ao Ver o Criador Chegar):** **APROVADO.** Quando `SFace` confirma que o Marcus se sentou em frente à Estação após ausência (respeitando *cooldown* anti-spam), a Raven ganha iniciativa para puxar assunto e falar por conta própria via chat + voz (`tts_bridge`).
-3. **Espelhamento Empático no VRM 3D:** **APROVADO.** Além do olhar (`gazeX/Y`) e rotação (`headYaw/Pitch`), aplicar inclinação lateral da cabeça (`headRoll`) e micro-espelhamento empático de sorriso/expressão em repouso.
+1. **Testes Unitários:** `cd "04 - Estacao/consola"; npm test` executado com **79/79 PASS** (incluindo testes de classificação afetiva em `expressao.test.ts` e do novo cadeado tri-estado em `bloqueio.test.ts`).
+2. **Prova do Modelo Local:** `public/assets/visao/face_landmarker.task` (~3,75 MB) carrega instantaneamente via WASM local sem requisições de rede ou dependência de CDNs (`modoIA === true`).
+3. **Prova Biométrica + Canal:** O Hub reconhece o Marcus com `score: 1.0` e emite batimento em `04 - Estacao/visor/canal_visao.json`.
+4. **Disparo Proativo Autônomo:** Às 17:08 (2026-10-23), a transição visual de ausência para presença disparou com sucesso o evento autônomo na fila `falas/`:
+   `[evento visual proativo: Marcus acabou de se sentar diante da Estação (expressão observada: focado)...]`
+5. **Cura do Abraço Mortal (Deadlock do Hub):** Corrigido o `Rede.observar()` em `servidor.py` para nunca chamar `definir_presenca()` segurando o mesmo `_lock` ("decide-se dentro, aplica-se fora"), acabando de vez com o falso "hub offline".
+6. **Morfologia do Sorriso:** Substituído o alvo inexistente `Fcl_MTH_Fun` pelos morphs reais do VRM (`Fcl_MTH_Joy`, `Fcl_EYE_Joy`, `Fcl_BRW_Joy`), calibrando a sensibilidade para `0.15` e a intensidade até `0.70`.
+7. **Geometria e Eixo Espelho:** O Yaw da cabeça passou a ser calculado geometricamente pela relação nariz vs. centro dos olhos (`yawRelativo`), unificou-se o sinal do pitch vertical (`- extraPitch`) e foi adicionado o botão `⇄ Espelho / Direto` na barra superior.
+8. **Prova E2E:** `powershell -File "04 - Estacao/visor/verificar_e2e.ps1"` relata `E2E: OK | viva=ses_... | casa=True | fio=True`.
 
 ---
 
-## 7. Horizonte Evolutivo — Onde Estes Passos Iniciais Nos Levam
+## 6. Decisões Consolidadas e Implementadas (2026-10-23)
 
-Estes 4 passos formam o **Degrau I (Córtex Óptico & Presença Viva)** da evolução sensorial da Raven. Com o barramento `canal_visao.json` criado e ligado ao Hub e ao plugin OpenCode, os próximos degraus evolutivos encaixam-se sem reescrever nada:
+1. **Modo de Ativação da Câmara:** **IMPLEMENTADO.** Persistência em `localStorage` (`consola_visao_ativa`). Auto-arranca no PC local se habilitado previamente.
+2. **Iniciativa Proativa da Raven:** **IMPLEMENTADO.** Quando o Marcus se senta diante da Estação após ausência, a Raven ganha iniciativa e saúda o Criador por chat e voz Dora via Kokoro TTS.
+3. **Espelhamento Empático no VRM 3D:** **IMPLEMENTADO.** Inclinação lateral (`headRoll`), olhar (`gazeX/Y`), rotação real da cabeça (`headYaw/Pitch`) e micro-espelhamento de alegria labial/ocular em repouso.
+4. **Seletor de Eixo no HUD:** **IMPLEMENTADO.** Botão instantâneo `⇄ Espelho / Direto` para alternância de referencial no rastreamento óptico.
 
-- **Degrau I (Agora — Presença, Identidade & Empatia Facial):** MediaPipe 100% local + SFace biométrico contínuo + leitura afetiva (sorriso/foco/fadiga) + iniciativa proativa ao ver-te chegar + espelhamento no VRM 3D.
-- **Degrau II (Linguagem Corporal & Gestos — Fusão Pose + Mãos):** Ligar os motores `pose.ts` e `maosVisao.ts` (que já existem na Consola) ao mesmo `canal_visao.json` para que a Raven perceba gestos físicos (ex.: levantar a mão para pausar a voz dela, apoiar a cabeça na mão em sinal de cansaço, ou mostrar um objeto à câmara).
-- **Degrau III (Visão Multimodal sob Pedido — "Raven, olha para isto"):** Quando dizes *"Raven, vê o que está na minha mão"* ou *"olha para o meu ecrã"*, o Hub anexa o frame de alta definição ao modelo VLM local/multimodal para ela inspecionar desenhos da **ArtOfBlackPlague**, referências anatómicas ou cenas do **Whisper of Ink (Abismo)**.
-- **Degrau IV (Memória Episódica Visual no Palácio):** Registar padrões reais de trabalho (ex.: perceber quando estás exausto às 2h da manhã e sugerir fechar a sessão e guardar o estado no Palácio).
+---
+
+## 7. Próximos Degraus (Evolução Imediata)
+
+### Degrau II — Linguagem Corporal & Gestos (Fusão Pose + Mãos)
+* **Objetivo:** Dar à Raven a leitura dos gestos físicos do Marcus diante da mesa.
+* **Modelos já presentes no disco:** `public/assets/visao/pose_landmarker_lite.task` (5,7 MB) e `hand_landmarker.task` (7,8 MB).
+* **Entregas:**
+  1. **Barge-in Gestual (Palma Erguida):** Se o Marcus levantar a palma da mão aberta em direção à câmara, a Raven cala a fala vocal imediatamente (equivalente a interromper sem precisar falar).
+  2. **Aceno e Confirmação:** Reconhecimento de aceno de mão e polegar para cima (positivo).
+  3. **Postura de Fadiga Corporal:** Detecção de cabeça apoiada nas mãos ou tronco debruçado sobre a mesa, gravando o sinal no `canal_visao.json`.
+
+### Degrau III — Visão Semântica sob Demanda ("Raven, olha para isto / Vê este desenho")
+* **Objetivo:** Permitir que o Marcus mostre papéis, ilustrações da **ArtOfBlackPlague**, referências anatômicas ou cenas do jogo à câmara, e a Raven compreenda a arte em detalhe.
+* **Mecanismo:**
+  1. A visão contínua (60 FPS) não carrega modelos multimodais pesados.
+  2. Ao acionar o botão de **Inspeção / Lupa** no chat (ou dizer *"Raven, vê este desenho"*):
+     - A Consola congela um frame em alta definição (JPEG 1080p).
+     - O frame é anexado à mensagem como entrada multimodal para o modelo (VLM).
+     - A Raven analisa o traço, a iluminação, a anatomia, o sombreamento e a estética de Horror/Dark Fantasy do desenho, tecendo comentários e críticas artísticas aprofundadas.
+
+### Degrau IV — Memória Episódica Visual no Palácio
+* **Objetivo:** O Hub e o Palácio memorizarem padrões de trabalho e rotinas visuais ao longo das semanas (ex.: identificar noites em claro trabalhando no Abismo e sugerir pausas de descanso na Estação).
