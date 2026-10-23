@@ -8,7 +8,7 @@
 04 - Estacao/tts_bridge/.venv/
 04 - Estacao/tts_bridge/models/
 
-# Canais efémeros e runtime do Visor
+# Canais efÃ©meros e runtime do Visor
 04 - Estacao/visor/*.claim
 04 - Estacao/visor/canal_*.json
 04 - Estacao/visor/pedido_*.json
@@ -28,11 +28,11 @@
 04 - Estacao/visor/*.sqlite3-*
 04 - Estacao/visor/*.db
 
-# Obsidian plugins e workspace volátil
+# Obsidian plugins e workspace volÃ¡til
 .obsidian/plugins/
 .obsidian/workspace.json
 
-# Ficheiros sensíveis
+# Ficheiros sensÃ­veis
 **/Comprovante*.pdf
 **/*Comprovante*
 # --- Artefactos de sonda e saidas de runtime (2026-10-23) ---
@@ -45,4 +45,4 @@
 04 - Estacao/visor/diagnostico_fio.json
 04 - Estacao/visor/e2e_*.log
 rede_consola.txt
-04 - Estacao/consola/public/assets/preview/
+04 - Estacao/consola/public/assets/raven_teste.vrm

@@ -976,7 +976,33 @@ export const VisorRaven: Plugin = async (input) => {
         ? `[interrompida pelo Criador - a tua resposta anterior foi cortada a meio; estavas a dizer: "${ouvido}"]`
         : `[interrompida pelo Criador - a tua resposta anterior foi cortada a meio]`
       : ""
-    const mensagem = nota ? `${nota}\n${limpo}` : limpo
+
+    // ==CÓRTEX VISUAL (Presença & Expressão)==:
+    // Se a câmara estiver ligada e com leitura fresca (< 30s), anexa contexto
+    // sensorial sem poluição.
+    let notaVisao = ""
+    try {
+      const caminhoVisao = join(pastaVisor, "canal_visao.json")
+      if (existsSync(caminhoVisao) && Date.now() - statSync(caminhoVisao).mtimeMs < 30000) {
+        const v = JSON.parse(readFileSync(caminhoVisao, "utf8"))
+        if (v && v.ativo && !limpo.startsWith("[evento visual")) {
+          if (v.presente) {
+            const quem = v.conhecido ? (v.nome || "Marcus") : "rosto desconhecido"
+            const scoreStr = v.score ? ` (score ${v.score})` : ""
+            const expr = v.expressao ? ` · expressão: ${v.expressao}` : ""
+            const foco = v.atencao ? " · olhar: atento ao ecrã" : ""
+            notaVisao = `[visão: ${quem}${scoreStr}${expr}${foco}]`
+          } else {
+            notaVisao = `[visão: câmara ativa, ninguém diante do ecrã]`
+          }
+        }
+      }
+    } catch {
+      /* silêncio */
+    }
+
+    const notas = [nota, notaVisao].filter(Boolean).join("\n")
+    const mensagem = notas ? `${notas}\n${limpo}` : limpo
     const destino = (sessao ?? "").trim() || sessaoAtual
     // ==O MOTOR QUE VIAJA NA FALA MANDA== (a escolha da aba activa, no pedido).
     // So' quando ele NAO vem e' que se cai na sessao e na reserva — ==nunca se

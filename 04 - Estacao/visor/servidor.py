@@ -125,6 +125,7 @@ PASTA_ATENDIMENTO_WEB = PASTA_VISOR / "atendimento_web"
 # do PC — ==o iPad entrega; o Blackplague guarda e vê.==
 PASTA_RECEBIDOS = PASTA_VISOR / "recebidos"
 CANAL_TUI = PASTA_VISOR / "canal_tui.json"
+CANAL_VISAO = PASTA_VISOR / "canal_visao.json"
 # O CANAL DO PENSAMENTO (F6): o raciocinio (reasoning) do agente — o 💭. Canal
 # PROPRIO para nao poluir a fala; e' efemero (o ficheiro e' reescrito a cada
 # update e nao guarda historia).
@@ -261,7 +262,7 @@ PROIBIDOS = {
     "rede.json", "rede_auditoria.json", "comando.json", "fala_usuario.json",
     "pedido_provider.json", "canal_provider.json", "canal_stats.json",
     "canal_mcp.json", "canal_atividade.json", "canal_pensamento.json",
-    "canal_memoria.json", "canal_sessoes.json",
+    "canal_memoria.json", "canal_sessoes.json", "canal_visao.json",
     "canal_fala_parcial.json",
     "canal_tui.json", "mordomo.log", "visor_vistos.json",
     "pedido_sessao.json", "viva.json",
@@ -799,6 +800,9 @@ class Rede:
         # ==O iPad prova que e' ele sem levar a chave que manda no hub.==
         self.dispositivo_token = self._ler_ou_criar_dispositivo_token()
         self.permitir_shell = self._ler_permitir_shell()
+        # O PRESENCE SERVICE (OpenSim): rastreia onde a Raven esta' ENCARNADA
+        # (qual superficie detem o corpo ativo e render 3D/VRM/Godot).
+        self._presenca: dict = {"ativo": False, "no_id": "", "superficie": "", "modo": "", "ts": 0}
 
     def _ler_permitir_shell(self) -> bool:
         try:
@@ -920,6 +924,39 @@ class Rede:
             no["ts"] = time.time()
             return True
 
+    def definir_presenca(self, no_id: str, superficie: str = "", modo: str = "", ativo: bool = True) -> dict:
+        """Define onde a Raven esta' ENCARNADA (PresenceService inspirado no OpenSim).
+
+        Apenas uma superficie detem o Corpo Ativo (voz + render 3D VRM/Godot) a cada instante.
+        """
+        agora = time.time()
+        with self._lock:
+            if not ativo or not no_id:
+                if self._presenca.get("no_id") == no_id or not no_id:
+                    self._presenca = {"ativo": False, "no_id": "", "superficie": "", "modo": "", "ts": agora}
+            else:
+                self._presenca = {
+                    "ativo": True,
+                    "no_id": str(no_id),
+                    "superficie": str(superficie or no_id),
+                    "modo": str(modo or "vrm"),
+                    "ts": agora,
+                }
+            return dict(self._presenca)
+
+    def obter_presenca(self) -> dict:
+        """Devolve o estado canonico da encarnacao ativa, expirando se o no' morreu."""
+        agora = time.time()
+        with self._lock:
+            p = dict(self._presenca)
+            if p.get("ativo"):
+                no_id = p.get("no_id")
+                no = self._nos.get(no_id)
+                if not no or (agora - float(no.get("ts", 0)) > self.TTL):
+                    self._presenca = {"ativo": False, "no_id": "", "superficie": "", "modo": "", "ts": agora}
+                    return dict(self._presenca)
+            return p
+
     def observar(self, id_: str, nome: str = "", extra: dict | None = None) -> dict:
         """Regista (ou renova) um OBSERVADOR — a consola que abre a rede.
 
@@ -951,6 +988,14 @@ class Rede:
                 for k, v in extra.items():
                     if v not in (None, ""):
                         no[k] = v
+                if "corpo_ativo" in extra:
+                    corpo_on = bool(extra["corpo_ativo"])
+                    if corpo_on:
+                        superficie = str(extra.get("dispositivo") or nome or id_)
+                        modo = str(extra.get("avatar_modo") or "vrm")
+                        self.definir_presenca(id_, superficie=superficie, modo=modo, ativo=True)
+                    elif self._presenca.get("no_id") == id_:
+                        self.definir_presenca(id_, ativo=False)
             return dict(no)
 
 
@@ -1688,13 +1733,142 @@ def _ler_pulso() -> dict:
     return {"disponivel": False, "fonte": "jogo"}
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# O CÓRTEX VISUAL (presença, identidade e expressão)
+# ─────────────────────────────────────────────────────────────────────────────
+
+_ESTADO_VISAO_ANTERIOR = {"presente": False, "conhecido": False, "nome": ""}
+_ULTIMA_SAUDACAO_VISAO = 0.0
+_VISAO_LOCK = threading.Lock()
+
+
+def _ler_visao() -> dict:
+    """Lê o canal da visão (canal_visao.json). Retorna dicionário com estado."""
+    try:
+        if CANAL_VISAO.is_file():
+            d = json.loads(CANAL_VISAO.read_text(encoding="utf-8-sig", errors="replace"))
+            if isinstance(d, dict) and d:
+                d["disponivel"] = True
+                d["idade_s"] = round(_idade_s(CANAL_VISAO), 1)
+                return d
+    except (OSError, ValueError):
+        pass
+    return {"disponivel": False, "ativo": False, "presente": False}
+
+
+def _processar_pulso_visao(dados: dict) -> tuple:
+    """Processa pulso óptico vindo da consola.
+
+    1. Classifica identidade via SFace se frame JPEG for fornecido.
+    2. Atualiza canal_visao.json atomicamente.
+    3. Aciona iniciativa proativa (Decision #2) se Marcus acabou de se sentar
+       após ausência e respeitando o cooldown anti-spam (90 minutos).
+    4. Notifica via SSE para HUD da consola reagir em tempo real.
+    """
+    global _ULTIMA_SAUDACAO_VISAO
+    ativo = bool(dados.get("ativo", True))
+    presente = bool(dados.get("presente", False))
+    expressao = str(dados.get("expressao") or "neutro").strip()
+    atencao = bool(dados.get("atencao", False))
+    sinais = dados.get("sinais") if isinstance(dados.get("sinais"), dict) else {}
+    olhar = dados.get("olhar") if isinstance(dados.get("olhar"), dict) else {}
+    imagem_b64 = str(dados.get("imagem") or "").strip()
+
+    conhecido = False
+    nome = ""
+    score = None
+
+    # Biometria facial se frame JPEG fornecido
+    if ativo and presente and imagem_b64:
+        tmp = _imagem_temporaria(imagem_b64)
+        if tmp:
+            try:
+                res_rec = _correr_reconhecedor(["--reconhecer", str(tmp)])
+                if res_rec.get("ok"):
+                    conhecido = bool(res_rec.get("conhecido"))
+                    nome = str(res_rec.get("nome") or "")
+                    score = res_rec.get("score")
+            finally:
+                try:
+                    tmp.unlink()
+                except OSError:
+                    pass
+    elif ativo and presente:
+        # Se não enviou imagem nova, herda a identidade recente se houver
+        anterior = _ler_visao()
+        if anterior.get("conhecido"):
+            conhecido = True
+            nome = anterior.get("nome", "Marcus")
+            score = anterior.get("score")
+
+    agora = time.time()
+    proativo_disparado = False
+
+    with _VISAO_LOCK:
+        estava_presente = bool(_ESTADO_VISAO_ANTERIOR.get("presente"))
+        estava_conhecido = bool(_ESTADO_VISAO_ANTERIOR.get("conhecido"))
+
+        # Iniciativa Proativa: ausente -> Marcus conhecido
+        # Cooldown: 90 minutos (5400 segundos) para nunca ser repetitivo
+        if presente and conhecido and (not estava_presente or not estava_conhecido):
+            if agora - _ULTIMA_SAUDACAO_VISAO > 5400.0:
+                _ULTIMA_SAUDACAO_VISAO = agora
+                proativo_disparado = True
+                prompt_proativo = (
+                    f"[evento visual proativo: Marcus acabou de se sentar diante da Estação (expressão observada: {expressao}). "
+                    "Puxa assunto de forma natural, calorosa e breve em poucas palavras, notando que ele chegou.]"
+                )
+                try:
+                    _entregar_fala({
+                        "id": f"proativo_{time.time_ns()}",
+                        "ts": time.strftime("%H:%M:%S"),
+                        "texto": prompt_proativo,
+                        "proativo": True,
+                    })
+                    print(f"[visor] córtex visual -> saudação proativa disparada para Marcus ({expressao})")
+                except Exception as e:
+                    print(f"[visor] erro ao disparar proativo: {e}")
+
+        _ESTADO_VISAO_ANTERIOR["presente"] = presente
+        _ESTADO_VISAO_ANTERIOR["conhecido"] = conhecido
+        _ESTADO_VISAO_ANTERIOR["nome"] = nome
+
+    payload = {
+        "id": f"{int(agora * 1000)}",
+        "ts": time.strftime("%H:%M:%S"),
+        "ativo": ativo,
+        "presente": presente,
+        "conhecido": conhecido,
+        "nome": nome,
+        "score": score,
+        "expressao": expressao,
+        "atencao": atencao,
+        "sinais": sinais,
+        "olhar": olhar,
+        "proativo": proativo_disparado,
+    }
+
+    try:
+        temp_visao = PASTA_VISOR / f".canal_visao.{secrets.token_hex(4)}.tmp"
+        temp_visao.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        os.replace(temp_visao, CANAL_VISAO)
+    except OSError as e:
+        print(f"[visor] erro ao gravar canal_visao.json: {e}")
+
+    # Notifica via SSE (HUD da consola reage sem poll)
+    HUB.publicar({"tipo": "visao", **payload}, canonico=False)
+
+    return payload, 200
+
+
 def _medir_estado() -> dict:
     """A medida honesta (F3) — funde as testemunhas vivas numa triade.
 
-    Testemunhas: o CORPO (a emocao que o motor publicar — F4) e a BOCA (a ultima
-    fala que o hub publicou). Devolve valencia/ativacao (modelo documentado) +
-    CONFIANCA (quantas testemunhas, e se concordam) + `fontes[]`. ==Nunca um
-    numero sem a sua confianca.== Uma so testemunha da' pouca confianca — e diz-se.
+    Testemunhas: o CORPO (a emocao que o motor publicar — F4), a BOCA (a ultima
+    fala que o hub publicou) e a VISAO (presenca e expressao facial real). Devolve
+    valencia/ativacao (modelo documentado) + CONFIANCA (quantas testemunhas, e se concordam)
+    + `fontes[]`. ==Nunca um numero sem a sua confianca.== Uma so testemunha da'
+    pouca confianca — e diz-se.
     """
     testemunhas: list = []
 
@@ -1713,6 +1887,24 @@ def _medir_estado() -> dict:
     if estado_boca and str(ult.get("fonte", "")) in ("tui", "manual", "jogo"):
         testemunhas.append({"fonte": "boca", "estado": estado_boca})
 
+    # 3.ª Testemunha: O Córtex Visual (presença e expressão facial)
+    visao = _ler_visao()
+    if visao.get("ativo") and visao.get("presente") and _idade_s(CANAL_VISAO) < 35.0:
+        expr = str(visao.get("expressao") or "").lower()
+        mapa_expr = {
+            "sorrindo": "Alegria",
+            "focado": "Foco",
+            "cansado": "Vigilia",
+            "surpreso": "Surpresa",
+            "neutro": "Conversa",
+        }
+        estado_visao = mapa_expr.get(expr, "Foco")
+        testemunhas.append({
+            "fonte": "visao",
+            "estado": estado_visao,
+            "sinais": visao.get("sinais") or {},
+        })
+
     pontos = [ESTADO_VA[t["estado"]] for t in testemunhas if t["estado"] in ESTADO_VA]
     valencia = round(sum(p[0] for p in pontos) / len(pontos)) if pontos else None
     ativacao = round(sum(p[1] for p in pontos) / len(pontos)) if pontos else None
@@ -1720,9 +1912,9 @@ def _medir_estado() -> dict:
     n = len(testemunhas)
     confianca = 0
     if n:
-        confianca = 30 + 25 * (n - 1)                 # uma boca = verdade pequena
+        confianca = 30 + 25 * (n - 1)                 # uma boca = 30; duas = 55; três = 80
         if n >= 2 and len({t["estado"] for t in testemunhas}) == 1:
-            confianca += 20                            # coerencia: os orgaos concordam
+            confianca += 20                            # coerencia: orgaos concordam (+20 -> até 100)
         confianca = min(100, confianca)
 
     return {
@@ -3082,6 +3274,15 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(corpo)
+        elif rota == "/api/visao":
+            # O CÓRTEX VISUAL: leitura passiva de canal_visao.json.
+            corpo = json.dumps(_ler_visao(), ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(corpo)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(corpo)
         elif rota == "/api/grafo":
             # O GRAFO DO PALACIO: leitura passiva (nos = notas, arestas = axonios).
             corpo = json.dumps(_ler_grafo(), ensure_ascii=False).encode("utf-8")
@@ -3398,6 +3599,19 @@ class Handler(BaseHTTPRequestHandler):
                 "ttl": Rede.TTL,
                 "escuta": self.server.server_address[0],
                 "permitir_shell": REDE.permitir_shell,
+                "presenca": REDE.obter_presenca(),
+            }, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(corpo)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(corpo)
+        elif rota == "/api/presenca":
+            # O PRESENCE SERVICE (OpenSim): estado da encarnacao ativa da Raven.
+            corpo = json.dumps({
+                "ok": True,
+                "presenca": REDE.obter_presenca(),
             }, ensure_ascii=False).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -3552,6 +3766,7 @@ class Handler(BaseHTTPRequestHandler):
             if not any(rota == r or rota.startswith(r) for r in (
                 "/api/bloqueio/",
                 "/api/rostos/reconhecer",
+                "/api/visao/pulso",
                 "/api/rede/observar",
                 "/api/parear",
             )):
@@ -3564,6 +3779,17 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(corpo)
                 return
+
+        if rota == "/api/visao/pulso":
+            # O PULSO DO CÓRTEX VISUAL: presença, identidade biométrica e expressão
+            corpo, status = _processar_pulso_visao(dados)
+            resp = json.dumps(corpo, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(resp)))
+            self.end_headers()
+            self.wfile.write(resp)
+            return
 
         if rota == "/api/rede/entrar":
             # A ENTRADA de um observador na rede. So' com o TOKEN. Um no' que
@@ -3632,14 +3858,45 @@ class Handler(BaseHTTPRequestHandler):
                     limpas = [str(c).strip()[:40] for c in caps if str(c).strip()]
                     if limpas:
                         extra["capacidades"] = limpas
+                if "corpo_ativo" in dados:
+                    extra["corpo_ativo"] = bool(dados.get("corpo_ativo"))
+                if "avatar_modo" in dados:
+                    extra["avatar_modo"] = str(dados.get("avatar_modo") or "")
                 reg = REDE.observar(id_, nome, extra)
                 if novo:
                     _auditar(True, id_, "observar", {"ip": host,
                              "dispositivo": extra.get("dispositivo", "")}, "ok")
                 # O `id` volta SEMPRE: e' assim que a consola aprende QUEM e' (o
                 # iPad nao sabe o seu IP) e vai buscar a PROPRIA caixa.
-                corpo = json.dumps({"ok": True, "id": id_, "no": reg},
+                corpo = json.dumps({"ok": True, "id": id_, "no": reg,
+                                    "presenca": REDE.obter_presenca()},
                                    ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(corpo)))
+            self.end_headers()
+            self.wfile.write(corpo)
+            return
+
+        if rota == "/api/rede/presenca":
+            # O PRESENCE SERVICE (OpenSim):
+            # Define explicitamente a presenca/encarnacao ativa da Raven.
+            if not self._confiavel() and str(dados.get("token", "")) != REDE.token:
+                corpo = json.dumps({"ok": False, "erro": "exige caminho confiavel ou token"},
+                                   ensure_ascii=False).encode("utf-8")
+                self.send_response(403)
+            else:
+                no_id = str(dados.get("no_id") or dados.get("id") or "").strip()
+                if not no_id and self._confiavel():
+                    id_obs, _, _ = self._observador_do_pedido()
+                    no_id = id_obs
+                ativo = bool(dados.get("ativo", True)) if "ativo" in dados else bool(dados.get("corpo_ativo", True))
+                superficie = str(dados.get("superficie") or "")
+                modo = str(dados.get("modo") or dados.get("avatar_modo") or "vrm")
+                reg = REDE.definir_presenca(no_id, superficie=superficie, modo=modo, ativo=ativo)
+                HUB.publicar({"tipo": "presenca", "presenca": reg}, canonico=False)
+                _auditar(True, no_id, "presenca", {"ativo": ativo, "modo": modo, "superficie": superficie}, "ok")
+                corpo = json.dumps({"ok": True, "presenca": reg}, ensure_ascii=False).encode("utf-8")
                 self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(corpo)))

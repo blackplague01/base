@@ -56,7 +56,7 @@ import { AudioRaven, PERFIS_VOZ, type PerfilVoz } from "./canais/audio"
 import { avatarCtl, GESTOS_PROCEDURAIS } from "./cara/avatar/avatarCtl"
 import { ModalBatismoCognitivo, type DadosBatismo } from "./cara/avatar/ModalBatismoCognitivo"
 import { carregarCatalogoAnims, registrarExecucaoGesto } from "./cara/avatar/vrmaCatalogo"
-import { VisaoRaven } from "./canais/visao"
+import { VisaoRaven, CHAVE_VISAO_AUTO } from "./canais/visao"
 import { EscutaRaven } from "./canais/escuta"
 import { documentoVisivel } from "./lib/visibilidade"
 import { useObservador } from "./lib/observador"
@@ -259,6 +259,16 @@ export default function App() {
     EscutaRaven.onInterrompeu = () => {
       definirVozInterrompida(true)
       window.setTimeout(() => definirVozInterrompida(false), 1200)
+    }
+
+    // Auto-arranque da Visão no PC local (se habilitada em sessão anterior)
+    try {
+      const autoVisao = localStorage.getItem(CHAVE_VISAO_AUTO)
+      if (autoVisao === "1" && !VisaoRaven.ativo) {
+        VisaoRaven.iniciar().then((ativo) => usarLoja.getState().definirVisaoAtiva(ativo))
+      }
+    } catch {
+      /* silêncio */
     }
   }, [definirDadosVisao, definirProcessando, definirVozInterrompida])
 
@@ -491,6 +501,7 @@ function Cabecalho() {
     vozInterrompida,
     visaoAtiva,
     definirVisaoAtiva,
+    dadosVisao,
     debugAberto,
     definirDebugAberto,
     soChat,
@@ -588,13 +599,30 @@ function Cabecalho() {
         </button>
         <button
           type="button"
-          className={"btn-hud " + (visaoAtiva ? "ativo" : "")}
+          className={"btn-hud btn-visao-hud " + (visaoAtiva ? "ativo" : "")}
           onClick={alternarVisao}
-          title="Alternar Visão Computacional"
+          title={
+            visaoAtiva
+              ? `Visão Ativa${dadosVisao?.detectado ? ` · ${dadosVisao.nome || (dadosVisao.conhecido ? "Marcus" : "Presente")} (${dadosVisao.expressao || "neutro"})` : " · Sem rosto à vista"}`
+              : "Alternar Visão Computacional"
+          }
           aria-label={visaoAtiva ? "Desligar visão" : "Ligar visão"}
           aria-pressed={visaoAtiva}
         >
           <span aria-hidden="true">👁</span>
+          {visaoAtiva && dadosVisao?.detectado ? (
+            <span
+              style={{
+                fontSize: "10px",
+                marginLeft: "5px",
+                fontWeight: 600,
+                color: dadosVisao.conhecido ? "var(--ouro, #c9a227)" : "var(--ciano, #5fd3d3)",
+              }}
+            >
+              {dadosVisao.nome || (dadosVisao.conhecido ? "Marcus" : "Rosto")}
+              {dadosVisao.expressao ? ` · ${dadosVisao.expressao}` : ""}
+            </span>
+          ) : null}
         </button>
 
         {/* Visualizador de Onda Senoidal em Tempo Real */}

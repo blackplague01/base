@@ -710,12 +710,21 @@ export type NoRede = {
   // que o hub VÊ o iPad — o inverso de lhe mandar um aviso.==
   ficha?: Record<string, unknown>
 }
+export type EncarnacaoPresenca = {
+  ativo: boolean
+  no_id: string
+  superficie: string
+  modo: string
+  ts: number
+}
+
 export type EstadoRede = {
   nos: NoRede[]
   ttl: number
   escuta?: string
   // O cadeado da escrita remota: o `shell` livre deste nó (off por omissão).
   permitir_shell?: boolean
+  presenca?: EncarnacaoPresenca
 }
 
 export async function lerRede(): Promise<EstadoRede | null> {
@@ -742,6 +751,8 @@ export type AnuncioObservador = {
   idioma?: string
   capacidades?: string[]
   ficha?: Record<string, unknown>
+  corpo_ativo?: boolean
+  avatar_modo?: string
 }
 
 export async function anunciarObservador(info: AnuncioObservador = {}): Promise<string> {
@@ -1126,6 +1137,26 @@ export async function lerVisao(): Promise<EstadoVisao | null> {
     const r = await fetch("/api/visao")
     if (!r.ok) return null
     return (await r.json()) as EstadoVisao
+  } catch {
+    return null
+  }
+}
+
+/** Define explicitamente a presenca/encarnacao ativa da Raven (OpenSim). */
+export async function definirPresenca(
+  ativo: boolean,
+  modo = "vrm",
+  superficie = "",
+): Promise<EncarnacaoPresenca | null> {
+  try {
+    const r = await fetch("/api/rede/presenca", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ativo, modo, superficie, origem: "consola" }),
+    })
+    if (!r.ok) return null
+    const d = (await r.json()) as { ok?: boolean; presenca?: EncarnacaoPresenca }
+    return d.presenca ?? null
   } catch {
     return null
   }
