@@ -1,0 +1,47 @@
+# Node / Vite / Consola
+**/node_modules/
+04 - Estacao/consola/dist/
+
+# Python / TTS / Venv
+**/__pycache__/
+*.pyc
+04 - Estacao/tts_bridge/.venv/
+04 - Estacao/tts_bridge/models/
+
+# Canais efémeros e runtime do Visor
+04 - Estacao/visor/*.claim
+04 - Estacao/visor/canal_*.json
+04 - Estacao/visor/pedido_*.json
+04 - Estacao/visor/resposta_*.json
+04 - Estacao/visor/viva.json
+04 - Estacao/visor/rede.json
+04 - Estacao/visor/rede_auditoria.json
+04 - Estacao/visor/comando.json
+04 - Estacao/visor/diagnostico_entrega.json
+04 - Estacao/visor/fala_usuario.json
+04 - Estacao/visor/estado_jogo.json
+04 - Estacao/visor/falas/
+04 - Estacao/visor/sessoes/
+04 - Estacao/visor/recebidos/
+04 - Estacao/visor/atendimento_midia/
+04 - Estacao/visor/*.sqlite3
+04 - Estacao/visor/*.sqlite3-*
+04 - Estacao/visor/*.db
+
+# Obsidian plugins e workspace volátil
+.obsidian/plugins/
+.obsidian/workspace.json
+
+# Ficheiros sensíveis
+**/Comprovante*.pdf
+**/*Comprovante*
+# --- Artefactos de sonda e saidas de runtime (2026-10-23) ---
+# O que e' PROVA nao se versiona como codigo: os artefactos das sondas
+# (Playwright, verificacao E2E) e as saidas da voz sao regeneraveis e pesados.
+.playwright-mcp/
+**/.playwright-mcp/
+04 - Estacao/tts_bridge/out/
+04 - Estacao/visor/verificacao_e2e.json
+04 - Estacao/visor/diagnostico_fio.json
+04 - Estacao/visor/e2e_*.log
+rede_consola.txt
