@@ -1,0 +1,1 @@
+# Gesto: pose_raven\n\n- **Identificador:** `pose_raven`\n- **Ficheiro:** `public/assets/anims/pose_raven.vrma`\n- **Origem:** curado / editado no Raven Pose Studio\n- **Intenção / Significado:** Postura padrão e presença elegante no Vazio\n- **Gatilhos de Conversa:** presença, padrão, elegante\n- **Tag de Evocação:** `[ANIM:pose_raven]`\n- **Duração:** 1.0s (hold: 3.0s)

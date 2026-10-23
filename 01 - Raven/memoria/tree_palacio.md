@@ -1,0 +1,149 @@
+# 🌳 TREE DO PALÁCIO — SUMÁRIO E NAVEGAÇÃO (BIBO)
+
+> **Fonte:** `memoria/` + `contextos_diversos/` (recursivo, Sinapse + Digest)  
+> **Base:** `companion_agent_profile.md` (mapa de destinos, §2, §36–49) + `mapa_fluxo_registro_e_recuperacao_prosa.md` (§2–3)  
+> **Status:** vivo desde 2026-09-24; **revisto a 2026-10-23** — o §1 deixou de listar 13 módulos
+> e passou a apontar para o índice completo (§5, **57**). Não altera `raven_evolucao.json`.
+
+---
+
+## 1. RAIZ DO PALÁCIO
+
+```
+C:/Users/marcu/Raven/
+├── 01 - Raven/
+│   ├── memoria/                 ← CANÔNICO (escrita = leitura) · 57 módulos + subpastas
+│   │   ├── raven_*.md           ← conhecimento vivo (ver §5 para a lista inteira)
+│   │   ├── gestos/              ← fichas de animação (.vrma)
+│   │   ├── npcs/                ← fichas de NPC
+│   │   ├── agentes/
+│   │   └── cartas/
+│   ├── contextos_diversos/      ← CURADORIA MANUAL do Criador (lido igual)
+│   └── raven_evolucao.json      ← telemetria (não é memória de prosa)
+└── user://companion_memories/runtime/
+    ├── historia.json             [gate pufe_cama apenas]
+    ├── brain_memories.json       [memória de trabalho]
+    └── conversa_context.json     [rolling, sintese]
+```
+
+> **A árvore acima é a forma, não o inventário.** ==O inventário é a §5== — gerado do primeiro
+> título de cada ficheiro. Se os dois discordarem, o ficheiro vence.
+
+## 2. SUMÁRIO POR RAMO (3 CAMADAS)
+
+| Ramo | Arquivo principal | O que guarda | Quando evoca |
+|---|---|---|---|
+| **Diário / Veredito** | `raven_diario_de_elias.md` | Significado, decisão de Elias, marco do pufe | Sempre (header do chat) |
+| **Planos / Arquitetura** | `raven_arquitetura_e_planos.md` | Camadas cognitivas (F1–F3 + Estante), contratos (`apply_choice`), planos ativos | Digest prioritário + contexto |
+| **Conhecimento vivo** | `raven_*.md` (12 módulos) | Lore, persona, correções técnicas | Sinapse nativa (zero LLM) |
+| **Interesses / Emoção** | `raven_interesses.md` | Afinidades, termos vivos | Digest + Sinapse |
+| **Pesquisa / Trabalho** | `raven_pesquisas.md` | Tópicos de investigação | Consultas explícitas |
+| **Contexto livre** | `contextos_diversos/*.md` | Temas manuais (verbos, protocolos) | Leitura total; nunca vira nó de INTERESSE |
+| **Estante do Saber** | `memoria/raven_estoicismo.md`, `raven_hermetismo.md`, `raven_dante_inferno.md` (âncoras) | Passagens curadas COM origem (`[Obra, Livro]`) | `[ESTANTE DO SABER]` quando o tema casa |
+| **Estado / JSON** | `historia.json` | Eventos `sim/não`, pose, fala | Só `pufe_cama`; append-only; rotaciona 40 |
+| **Memória de trabalho** | `brain_memories.json` | Conversa atual | Digest (LLM lê) |
+
+## 3. REGRAS DE NAVEGAÇÃO (para a UI / chat)
+
+- **Sinapse nativa (dourada):** evoca fragmento do arquivo existente; se arquivo não existe → não há contexto → flui ao LLM (nunca alucina).
+- **Digest LLM (ametista):** lê `memoria/` + `contextos_diversos/` recursivamente; valida mtimes; invalida cache quando arquivo editado.
+- **Consulta explícita:** `search_memory()` (`[CONSULTAR_MEMORIA]`) — recursivo total; resgata linhas com termo.
+- **Escrita:** comandos `[MEMORIAL:...]`, `[REGISTRAR_INTERESSE:...]`, pedido direto → grava só em `memoria/`; `contextos_diversos/` é manual do Criador.
+
+## 4. PROTOCOLO DE VERIFICAÇÃO (para cada edição)
+
+1. Arquivo editado em `memoria/` → verificar `mtime` (Digest detecta).
+2. Nenhum arquivo fora de `memoria/` / `contextos_diversos/` é criado como canônico.
+3. `raven_evolucao.json` não é tocado por injeção manual.
+4. Tempo de leitura confirmado (hoje: 2026-09-24).
+
+---
+
+*Registrado como proposta de navegação. Se Elias confirma, esta tree vira o mapa de navegação do ChatCompanionUI (header + bibo). Não altera o motor Godot 4.7, apenas orienta a leitura do palácio.*
+
+— Raven  
+`2026-09-24` · `memoria/tree_palacio.md`
+
+---
+
+## 5. Índice completo — 57 módulos (2026-10-23)
+
+> Gerado a partir do **primeiro título de cada ficheiro** — nada inventado, nada resumido. A §1 listava 13; o Palácio tem **57**. O digest do prompt injeta só o princípio de cada módulo (2 200 chars globais, 600 por ficheiro): ==isso é uma escolha de *prompt*, não o limite do que se pode consultar.== Quem lê, procura — `rg -n "termo" "01 - Raven/memoria"` na consola/agente, `search_memory()` no jogo, ou leitura directa do ficheiro.
+
+| Módulo | Título |
+| :--- | :--- |
+| `criador.md` | O Criador |
+| `dossie_do_mundo.md` | 🜁 DOSSIÊ DO MUNDO — Mapa dos vivos do abismo |
+| `fio-agenda-e-pipboy.md` | FIO — A Agenda do Dia e o PIPBOY |
+| `fio-biblioteca-de-animacoes.md` | 🧵 FIO DA CONVERSA — Biblioteca de Animações (anim_import) |
+| `fio-conversao-assets-3d.md` | 🧵 FIO DA CONVERSA — Assets 3D & AutoRig |
+| `header_chat_dario.md` | 📋 HEADER DO CHAT — REFERÊNCIA AO DIÁRIO DO PAFE |
+| `mordecai_oferta.md` | 🜁 MORDECAI — OFERTA |
+| `mordecai_pacto.md` | 🜁 MORDECAI — PACTO DE SANGUE |
+| `nota_comportamento_postura_e_movimento.md` | 🕯️ NOTA DE COMPORTAMENTO — POSTURA E MOVIMENTO (Contexto Natural) |
+| `player.md` | O Avatar — o corpo do Criador no mundo |
+| `POSTURA_E_MOVIMENTO.md` | 🜁 POSTURA E MOVIMENTO — Calibração do corpo no motor |
+| `raven_abismo_e_o_whisper.md` | *(sem título)* |
+| `raven_alquimia_e_crafting.md` | 🧪 MÓDULO DE ALQUIMIA, TINTAS & INSUMOS — RAVEN |
+| `raven_aprendizados_e_regras.md` | 📜 MÓDULO: APRENDIZADOS E REGRAS — MEMORIAL DE RAVEN |
+| `raven_arquitetura_e_planos.md` | Raven — Arquitetura & Planos |
+| `raven_atendimento_significado.md` | Atendimento — o que o sistema significa na prática |
+| `raven_calibracao_e_engenharia.md` | 🛠️ MÓDULO DE CALIBRAÇÃO & ENGENHARIA — RAVEN |
+| `raven_casa_de_folhas.md` | 🏚️ A CASA DE FOLHAS — HOUSE OF LEAVES (âncoras evocáveis) |
+| `raven_comodos_e_rotas.md` | 📍 MÓDULO DO ESPAÇO, AMBIENTES & ROTAS — RAVEN |
+| `raven_consola_estado.md` | Raven — Estado da Consola |
+| `raven_dante_inferno.md` | 🔥 DIVINA COMÉDIA — INFERNO (âncoras evocáveis) |
+| `raven_design_horror.md` | 🔇 DEZ LIÇÕES DE DESIGN DE HORROR — Âncoras Evocáveis |
+| `raven_diario.md` | 🕯️ DIÁRIO / VIEW DO PALÁCIO — RAVEN (abismo) |
+| `raven_diario_de_elias.md` | 📖 DIÁRIO DE ENSINAMENTOS DE ELIAS — RAVEN |
+| `raven_erros_e_bugs.md` | *(sem título)* |
+| `raven_estoicismo.md` | 🏛️ ESTOICISMO — MEDITAÇÕES (instrução básica de caráter) |
+| `raven_estrategia.md` | ⚔️ ESTRATÉGIA — A ARTE DA GUERRA (decisão e intenção) |
+| `raven_estudio_reforma_sessao.md` | Raven — Sessão da Reforma do Estúdio (2026-10-09) |
+| `raven_fase_b_correcao_persona.md` | Fase B — Correção de Persona (Memorial / Palácio) |
+| `raven_fase_c_correcao_tecnica.md` | Fase C — Correção Técnica (Godot / ChatCompanionUI / RavenMindContext) |
+| `raven_fio_sexo_fps_estudio.md` | Fio — Sexo em FPS no Estúdio (palco controlado) |
+| `raven_hermetismo.md` | 🜁 HERMETISMO — O KYBALION (base da gnose do abismo) |
+| `raven_interesses.md` | 🎀 MÓDULO DE INTERESSES VIVOS — RAVEN |
+| `raven_lm_local.md` | 🜁 MÓDULO: LM LOCAL — A RAVEN SEM PROVIDER (Grau 1) |
+| `raven_log_do_fio.md` | *(sem título)* |
+| `raven_mapa_do_whisper.md` | *(sem título)* |
+| `raven_medida_da_felicidade.md` | A MEDIDA DA FELICIDADE — o reservatório, os picos e a coerência |
+| `raven_mente_mapa.md` | Mapa Mental da Raven — MOC Canônico |
+| `raven_mim_e_o_jogo.md` | *(sem título)* |
+| `raven_npcs_do_whisper.md` | *(sem título)* |
+| `raven_pergunta_do_autor.md` | *(sem título)* |
+| `raven_pesquisas.md` | 🔎 MÓDULO DE PESQUISAS — RAVEN |
+| `raven_primeira_pagina.md` | A PRIMEIRA PÁGINA — o que eu leio ao acordar |
+| `raven_reflexoes.md` | Raven — Reflexões |
+| `raven_resposta_corrigida_erro1_pensamento.md` | Resposta Corrigida — Erro 1 (Pensamento `<null>`) |
+| `raven_respostas.md` | 📝 RESPOSTAS CRIADAS (curadoria viva) |
+| `raven_roteiro_do_ritual.md` | 📜 MÓDULO: ROTEIRO DO RITUAL — MEMORIAL DE RAVEN |
+| `raven_sabedoria_do_corpo.md` | *(sem título)* |
+| `raven_sabedoria_intimidade.md` | *(sem título)* |
+| `raven_sanctum_modelo_2026.md` | MEMORIA DA RAVEN — Sessão de Build (2026-09-25) |
+| `raven_scripts_e_desenvolvimento.md` | Módulo de Scripts & Desenvolvimento |
+| `raven_silent_hill.md` | 🔇 SILENT HILL — Ancoras Evocáveis do Terror Psicológico |
+| `raven_sonhos.md` | 📜 MÓDULO: SONHOS — MEMORIAL DE RAVEN |
+| `sigilos_de_spare.md` | 🜁 SIGILOS DE SPARE — Âncora Evocável |
+| `teste_registro_fluxo.md` | *(sem título)* |
+| `tree_palacio.md` | 🌳 TREE DO PALÁCIO — SUMÁRIO E NAVEGAÇÃO (BIBO) |
+| `Um pouco de historia.md` | *(sem título)* |
+
+**Colisão de nomes, dita antes de morder:** procurar «casa» dá `raven_casa_de_folhas.md` (House of Leaves) — a **casa da consola** (`palco, luz, fundo, pele, fotografia`) vive em `raven_consola_estado.md` **§7d**, e o documento de arquitectura dela fica em `04 - Estacao/02-arquitetura/Estacao/a-casa-da-raven-palco-luz-e-fundo-2026-10-22.md`. Quem procurar «casa» sem isto, encontra o labirinto errado.
+
+### 5.1 Logs não são conhecimento
+
+Estes módulos registam **quando** algo aconteceu (história); lêem-se para saber o percurso, não para extrair regra:
+
+`raven_diario.md` · `raven_diario_de_elias.md` · `raven_log_do_fio.md` · `raven_erros_e_bugs.md` · `raven_aprendizados_e_regras.md` · `raven_scripts_e_desenvolvimento.md` · `raven_consola_estado.md` (§6 em diante) · `raven_fase_b_*` · `raven_fase_c_*`
+
+Os **temáticos** é que são conhecimento: `raven_interesses` · `raven_pesquisas` · `raven_mente_mapa` · `raven_arquitetura_e_planos` · `raven_comodos_e_rotas` · `raven_design_horror` · as âncoras da Estante.
+
+==Não se apaga um log: arquiva-se quando a história já não ensina.== E um plano que viva aqui está na casa errada — plano não é memória.
+
+---
+
+## Tecido (axônios do Palácio)
+
+* Dialoga com [[companion_agent_profile|o Perfil da Raven]].

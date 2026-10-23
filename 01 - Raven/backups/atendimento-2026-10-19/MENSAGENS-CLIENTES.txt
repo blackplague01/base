@@ -1,0 +1,221 @@
+================================================================================
+ MENSAGENS PARA CLIENTES - PROJETO DE FIM DE ANO
+ @artofblackplague
+================================================================================
+
+COMO USAR ESTE ARQUIVO
+--------------------------------------------------------------------------------
+O que fazer em 30 segundos:
+
+1. Copie o texto da secao que voce precisa.
+2. Troque {nome} pelo primeiro nome do cliente.
+3. Troque [sexta que vem] pelo dia real que voce entrega.
+4. Cole no WhatsApp e envie.
+
+Regra de ouro: prometa so o que voce cumpre. Cliente perdoa atraso,
+mas nao perdoa promessa quebrada. Se o esboco leva 5 dias, escreva
+"sexta que vem" -- nunca "essa semana".
+
+
+================================================================================
+ 1. RESPOSTA A "MANDA AI"
+================================================================================
+Use quando o cliente respondeu ao primeiro contato com
+"manda ai", "claro", "me mostra", "quero ver".
+
+Por que ela segura o cliente:
+  - "Voce foi o primeiro que pensei" -> ele ganha prioridade real
+  - "te mando na mao pra dar um palpite" -> vira cumplice do processo
+  - "antes de qualquer coisa" -> desarma a pressao de venda
+  - "se curtir, a gente conversa" -> ele controla o proximo passo
+  - "te aviso assim que ficar pronto?" -> ele nunca fica no vacuo
+
+--------------------------------------------------------------------------------
+
+FALA {nome}! VALEU DEMAIS POR TOPAR, DE VERDADE. [ESTOU MONTANDO UM
+PROJETO NOVO PRO ANO E VOCE FOI O PRIMEIRO QUE PENSEI NELES.]
+ESTA SEMANA EU FECHO O ESBOCO E TE MANDO NA MAO PRA VOCE DAR
+UM PALPITE ANTES DE QUALQUER COISA. [SE CURTIR, A GENTE CONVERSA
+DO RESTO COM CALMA.] TE AVISO ASSIM QUE FICAR PRONTO?
+
+--------------------------------------------------------------------------------
+
+Se a entrega for mais pra frente, troque "esta semana" por um dia
+com nome -- isso e o que realmente segura o cliente:
+
+FALA {nome}! VALEU DEMAIS POR TOPAR. [SEI QUE VOCE TAVA ANSIOSO
+POR ISSO, E EU TAMBEM] ESTOU FECHANDO UM PROJETO NOVO E [VOCE
+FOI O PRIMEIRO QUE PENSEI NELES.] [SEXTA QUE VEM] EU TE
+MANDO O DESENHO NA MAO PRA VOCE VER E ME DAR UM PALPITE ANTES
+DE QUALQUER DECISAO. SE CURTIR, A GENTE CONVERSA DO RESTO COM
+CALMA. TE AVISO ASSIM QUE FICAR PRONTO?
+
+
+================================================================================
+ 2. PRIMEIRO CONTATO (ABERTURA)
+================================================================================
+Use antes de qualquer mensagem acima. O texto base do sistema.
+
+--------------------------------------------------------------------------------
+
+FALA {nome}! TOW MONTANDO UM PROJETO NOVO PRO MEU PORTFOLIO E
+LEMBREI DE {VOCE/NOMEDO}. [SE CURTIR, TE MOSTRO.] TOTOP?
+
+---
+
+Antes de enviar, confira:
+
+  [ ] O texto tem menos de 1 semana?
+      Mensagem parada esfria. Se demorar, mande uma segunda com o
+      rascunho anexado -- nao deixe a conversa morrer no silencio.
+
+  [ ] Tem o esboco anexado?
+      Se nao tem, NAO mande esta abertura ainda. E o erro que
+      abriu a conta de 4 clientes na fila: prometer sem artefato.
+
+  [ ] O nome esta certo?
+      Apelido curto (1-2 letras) fica inteiro. "Oi, J!" parece
+      erro de sistema.
+
+
+================================================================================
+ 3. DEVOLVER O RASCUNHO (QUANDO FICAR PRONTO)
+================================================================================
+Use no dia em que o desenho estiver no papel. E o passo que mais
+gera resposta -- e o que voce tem mais medo de dar.
+
+--------------------------------------------------------------------------------
+
+PRONTO, {nome}! [FICOU ASSIM: DESENHO ANEXO.] [DESCREVA EM 1 FRASE:
+O QUE E, ONDE VAI, TAMANHO.] [ESTE TRECHO] AINDA TA FRACO E EU QUERO
+TUA OPCAO. [VER O QUE VOCE PENSA / ME FALA O QUE MUDARIA.]
+
+--------------------------------------------------------------------------------
+
+Adicione a data e o preco so depois que ele seapurar. Primeiro ele
+demonstra interesse -- depois voce apresenta valor. Inverter essa
+ordem espanta cliente.
+
+
+================================================================================
+ 4. CLIENTE NAO RESPONDEU (2+ DIAS)
+================================================================================
+Use se ele visualizou e ficou calado. Sem cobrar, sem pressionar.
+
+--------------------------------------------------------------------------------
+
+E A{I}, {nome}? [CONSEGUIU VER? SE TIVER ALGUMA IDEIA DE ONDE
+ENTERRAR, ME MANDA QUE EU AJUSTO.] [SE NAO DER TEMPO AGORA,
+TUDO BEM -- A GENTE CONVERSA OUTRA VEZ COM MAIS CALMA.]
+
+--------------------------------------------------------------------------------
+
+"se nao der tempo agora, tudo bem" e a frase que faz a pessoa
+voltar. Tira a pressao e o cliente responde sem se sentir devendo.
+
+
+================================================================================
+ 5. FORA DE PROPOSTA / NAO DEU CERTO
+================================================================================
+Use quando o desenho nao AGRADOU. Concerteza sem quebrar o
+relacionamento -- cliente que volta hoje vale mais que proposta.
+
+--------------------------------------------------------------------------------
+
+{ nome}, OBRIGADO POR CONVERSAR COMIGO SOBRE ISSO. [NAO ERA O QUE
+VOCE IMAGINOU E TUDO BEM.] [FIQUEI CONTENTO QUE ME FALOU A VERDADE
+-- ISSO ME AJUDA MAIS QUE SILENCIO.] [DEIXA COMIGO QUE QUALQUER
+DIA EU MANTO CONTATO.]
+
+--------------------------------------------------------------------------------
+
+Nao discuta o gosto. "Obrigado por falar a verdade" transforma uma
+recusa em Indicacao -- e indicacao volta em forma de cliente novo.
+
+
+================================================================================
+ 6. QUER MAS NAO TEM GRANA AGORA
+================================================================================
+A situacao mais comum das quatro. O cliente respondeu e disse que
+gostou mas nao consegue pagar agora -- divida, cartao estourado,
+"me endividei bastante".
+
+Traducao: "SIM, MAS NAO AGORA". Nao e nao. E ele nao achou que
+voce estava caro -- nem chegou a ver preco.
+
+Esta e a UNICA situacao em que a regra e ESPERAR, nao seguir.
+
+--------------------------------------------------------------------------------
+
+TRAMAQUILO, {nome}. SEM PRESSAO NENHUMA, CARA -- DE VERDADE. QUANDO
+VOCE RESOLVER ISSO AI, ME CHAMA QUE A GENTE CONVERSA DE NOVO COM
+MAIS CALMA. VOU GUARDAR SUA IDEIA AQUI. BOA SORTE AI, E ME AVISA!
+
+--------------------------------------------------------------------------------
+
+Para reconectar sem parecer que esta cobrando: use o carrossel do
+esboco no Instagram como lembrete publico. Ele ve o desenho postado
+e lembra desta conversa sozinho -- nao precisa mandar nada.
+
+NUNCA OFERECA DESCONTO NESSA SITUACAO.
+
+Ele nao achou caro. Desconto agora so comunica "meu trabalho vale
+menos do que eu falo" -- e quando ele conseguir pagar, vai lembrar
+do desconto e achar que esta pagando caro.
+
+Desconto nao converte ninguem enquanto ele nao tem dinheiro, e
+quebra o preco de todos os outros.
+
+Cliente com intencao declarada e sem grana volta sozinho quando a
+vida gira. E costuma voltar justamente quando voce nao esta com
+pressa de fechar venda.
+
+
+================================================================================
+ 7. LEAD NOVO (NUNCA TATUOU COM VOCE)
+================================================================================
+Primeiro contato com alguem que NAO tem historico contigo. Nao da pra
+lembrar de nada, e a mensagem nao tenta.
+
+NAO COMECE ASSIM: "lembrei de voce", "voce ja tinha me chamado",
+"renovando meu portfolio" -- sao as outras quatro categorias. Aqui
+ninguem te conhece ainda.
+
+A regra e oposta: nao ofereca projeto, pergunte a ideia. Quem nunca
+tatou nao tem motivo para se interessar pelo que voce ta fazendo --
+ele so quer saber se a TATUAGEM DELE e possivel.
+
+--------------------------------------------------------------------------------
+
+FALA {nome}! FICA A VONTADE PRA ME CHAMAR AQUI. SE TIVER UMA IDEIA --
+MESMO SOLTA, SEM REFERENCIA NENHUMA -- ME CONTA QUE EU TE DIGO SE DA
+PRA FAZER E QUANTO TEMPO LEVA.
+
+--------------------------------------------------------------------------------
+
+Se ele mandar a ideia, essa e a sua resposta:
+
+"MANDA VER. [DESCREVA O QUE ELE QUER.] [ONDE NO CORPO, TEM APROXIMADAMENTE
+QUE TAMANHO?] [SE TIVER REFERENCIA, MELHOR AINDA.] A PARTIR DISSO EU
+MONTO O DESENHO E TE MOSTRO ANTES DE QUALQUER COISA."
+
+Nao de preco antes de ver a ideia. Ele nao sabe o que quer ainda --
+preco antes disso assusta e acaba a conversa.
+
+
+================================================================================
+ REGRAS QUE VALEM PARA TODAS AS MENSAGENS
+================================================================================
+
+NUNCA:
+  x Prometer arte final sem ter rascunho
+  x Dar preco antes do cliente demonstrar interesse
+  x Oferecer desconto para quem disse que nao tem grana
+  x Sumir sem dar uma data -- promessa sem prazo e silencio
+  x Cobrar resposta duas vezes
+
+SEMPRE:
+  v Datar a proxima entrega com dia da semana, nao "em breve"
+  v Mandar a mensagem de verdade -- nao sumir depois do "manda ai"
+  v Deixar o proximo passo com o cliente
+  v Agradecer resposta ruim -- ela vale mais que o silencio
