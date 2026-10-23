@@ -244,3 +244,54 @@ o commit só entra quando a matriz do §6 estiver toda verde.
 (4 ficheiros, 61,4 MB; as duas cópias de `raven_v4` eram idênticas — guardou-se uma).
 **Estação:** E2E **OK** (`fio` com 14 mensagens), hub online, consola sem erros no browser.
 **Efeito no commit:** 420,6 → **342,2 MB**; 857 → **856** ficheiros (antes da higiene da F1).
+
+---
+
+## 12. Executado — F1, F2, F3, F5, F6 (2026-10-23, 15:55–16:20)
+
+### F1 — Higiene
+- `.gitignore`: `.playwright-mcp/`, `**/.playwright-mcp/`, `tts_bridge/out/`, `visor/verificacao_e2e.json`,
+  `visor/diagnostico_fio.json`, `visor/e2e_*.log`, `rede_consola.txt`.
+- Apagados os artefactos de sonda (raiz + consola) e o `verificacao_e2e.json` (3,8 MB).
+- Instalado o verificador: `04 - Estacao/ferramentas/verificar_links.mjs` (notas + anexos, arquivo morto
+  incluído, `file://` verificado; placeholders e externos declarados à mão).
+- **Prova:** o commit levou **804** ficheiros / **341,5 MB** (era 857 / 420,6).
+
+### F2 — Links
+- Corrigidas as **11 quebras de caminho** (profundidade `../`→`../../`, alvos movidos para `05 - Raven-Addon`,
+  `Docs_woi` retirado como texto, `painel-sinais-do-quarto` sem link).
+- As **26 âncoras** `proposta#page=` passaram a apontar para o PDF real no arquivo morto
+  (`05-arquivo-morto/Proposta curricular ... Itapoa SC ....pdf`).
+- Os **22 "wikilinks escapados"** eram, na verdade, `\|` dentro de tabelas (`[[ficha_x\|Arte]]`) — **válidos**;
+  o verificador antigo contava-os por engano. A ferramenta nova ignora código e resolve por nome.
+- **Prova:** `verificar_links.mjs` → **0 caminhos quebrados, 0 wikilinks quebrados**.
+
+### F3 — Números
+- `00 - Mapa.md`: vault **638** (258 sem `node_modules`); Palácio **124**; `memoria/` **57** (76 recursivo);
+  planos da Estação **19** (13 em `Estacao/` + 6 transversais); arquitetura **8**; Addon **45** (36+8);
+  arquivo morto **16**; `servidor.py` **4 720** linhas.
+- **Prova:** contagem do filesystem = documento (medida, não memória).
+
+### F5 — Primeiro commit
+```
+7b25f56 feat(estacao): consola, hub, voz, plugin e planos
+fa337f2 docs: palacio, oficio, estudo e material
+076fa63 chore(raiz): mapa, regras, gitignore e porta de arranque
+```
+Tag anotada: **`emancipacao-2026-10-23`**. Sem remoto (`git remote -v` vazio).
+
+### F6 — Fecho
+| Prova | Resultado |
+|---|---|
+| `git status --porcelain` | **vazio** |
+| `git fsck --full` | **limpo** |
+| `git ls-files` | **804** ficheiros |
+| `.git` | **243,9 MB** |
+| `npm test` | **67/67** |
+| hub `/health` | **200** |
+| `verificar_e2e.ps1` | **OK** (viva em `RAVEN_HOME`, fio com mensagens) |
+| `verificar_links.mjs` | **OK** |
+
+> **Nota:** o vault é vivo — nasceram notas durante a execução (`plano-cortex-visual-raven`,
+> `agentes/golem.md`, `00 - ESTADO.md`). Entraram no commit 3 por já existirem no disco; o que nascer
+> depois fica para o próximo. ==O commit é uma fotografia, não um fim.==
