@@ -1078,6 +1078,11 @@ body {
   border-color: var(--ametista);
   color: var(--ametista);
 }
+/* ==O CORPO DE ENSAIO ACENDE EM OURO:== um olhar diz que nao e a Raven oficial. */
+.avatar .avatar-controles-topo .alca-estados.teste {
+  border-color: var(--ouro);
+  color: var(--ouro);
+}
 .avatar .avatar-controles-topo .btn-avatar-ctrl.off {
   border-color: var(--ouro);
   color: var(--ouro);

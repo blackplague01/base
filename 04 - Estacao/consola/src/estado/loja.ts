@@ -130,6 +130,8 @@ type Loja = {
 
   // Controles Modais e Multimodais
   modoVisual: "3d" | "2d"
+  /** O corpo montado: a Raven oficial (VRM 1.0) ou o modelo de ensaio. */
+  modeloAvatar: "oficial" | "teste"
   cameraModo: ModoCamera
   /** As medidas do corpo carregado (para enquadrar as câmaras). */
   moldura: { base: number; topo: number; altura: number } | null
@@ -177,6 +179,7 @@ type Loja = {
   definirGoverno: (g: EstadoGoverno | null) => void
 
   definirModoVisual: (m: "3d" | "2d") => void
+  alternarModeloAvatar: () => void
   definirCameraModo: (c: ModoCamera) => void
   definirMoldura: (m: { base: number; topo: number; altura: number } | null) => void
   alternarCameraModo: () => void
@@ -331,6 +334,7 @@ export const usarLoja = create<Loja>((set) => ({
   governo: null,
 
   modoVisual: "3d",
+  modeloAvatar: "oficial",
   cameraModo: "close",
   moldura: null,
   roupaAtiva: true,
@@ -497,6 +501,9 @@ export const usarLoja = create<Loja>((set) => ({
     }),
   definirRoupaAtiva: (roupaAtiva) => set({ roupaAtiva }),
   alternarRoupaAtiva: () => set((s) => ({ roupaAtiva: !s.roupaAtiva })),
+  // ==O CORPO DE ENSAIO NAO E O OFICIAL:== troca-se em memoria, sem persistir.
+  alternarModeloAvatar: () =>
+    set((s) => ({ modeloAvatar: s.modeloAvatar === "teste" ? "oficial" : "teste" })),
   definirVozAtiva: (vozAtiva) => set({ vozAtiva }),
   definirSonsAtivos: (sonsAtivos) => {
     try {

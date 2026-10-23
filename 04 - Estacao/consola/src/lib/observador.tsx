@@ -27,7 +27,20 @@ export function useObservador({ fio = false }: { fio?: boolean } = {}): void {
     const anunciar = async () => {
       if (!documentoVisivel()) return
       const d = descreverDispositivo()
+      let corpoOn = true
+      let avatarModo = "vrm"
+      try {
+        const estadoStore = (window as unknown as { __raven_store?: { getState: () => { corpoAtivo?: boolean; modoVisual?: string } } }).__raven_store?.getState?.()
+        if (estadoStore) {
+          if (typeof estadoStore.corpoAtivo === "boolean") corpoOn = estadoStore.corpoAtivo
+          if (estadoStore.modoVisual) avatarModo = estadoStore.modoVisual
+        }
+      } catch {
+        /* fallback seguro */
+      }
       const id = await anunciarObservador({
+        corpo_ativo: corpoOn,
+        avatar_modo: avatarModo,
         nome: d.nome,
         dispositivo: d.dispositivo,
         agente: d.agente,

@@ -969,6 +969,13 @@ class Rede:
         observador acumula o que declara, nao se reescreve de cada vez.==
         """
         agora = time.time()
+        # A PRESENÇA TOMA-SE FORA DO CADEADO (2026-10-23): `definir_presenca`
+        # adquire o MESMO lock — chamá-la aqui dentro era um abraço mortal. O
+        # primeiro anúncio com `corpo_ativo` prendia o `_lock` para sempre: o
+        # SSE nunca abria, o POST /api/rede/observar ficava pendurado e a
+        # consola dizia «hub offline». ==Um lock, uma entrada; decide-se dentro,
+        # aplica-se fora.==
+        aviso_presenca: tuple[str, str, bool] | None = None
         with self._lock:
             no = self._nos.get(id_)
             if no is None:
@@ -989,14 +996,22 @@ class Rede:
                     if v not in (None, ""):
                         no[k] = v
                 if "corpo_ativo" in extra:
-                    corpo_on = bool(extra["corpo_ativo"])
-                    if corpo_on:
-                        superficie = str(extra.get("dispositivo") or nome or id_)
-                        modo = str(extra.get("avatar_modo") or "vrm")
-                        self.definir_presenca(id_, superficie=superficie, modo=modo, ativo=True)
+                    if bool(extra["corpo_ativo"]):
+                        aviso_presenca = (
+                            str(extra.get("dispositivo") or nome or id_),
+                            str(extra.get("avatar_modo") or "vrm"),
+                            True,
+                        )
                     elif self._presenca.get("no_id") == id_:
-                        self.definir_presenca(id_, ativo=False)
-            return dict(no)
+                        aviso_presenca = ("", "", False)
+            reg = dict(no)
+        if aviso_presenca is not None:
+            superficie, modo, ativo = aviso_presenca
+            if ativo:
+                self.definir_presenca(id_, superficie=superficie, modo=modo, ativo=True)
+            else:
+                self.definir_presenca(id_, ativo=False)
+        return reg
 
 
 REDE = Rede(REDE_PATH)

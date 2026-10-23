@@ -5,8 +5,9 @@ import App from './App.tsx'
 import { DialogoHost } from './paineis/DialogoHost'
 import { Mao } from './lib/observador'
 import { inicializarTokenDispositivo } from './lib/tokenDispositivo'
-import { estadoBloqueio } from './lib/bloqueio'
+import { estadoBloqueio, type EstadoCadeado } from './lib/bloqueio'
 import { Bloqueio } from './paineis/Bloqueio'
+import { SemHub } from './paineis/SemHub'
 
 // O pareamento do iPad (`?token=…`) tem de acontecer ANTES de qualquer pedido.
 inicializarTokenDispositivo()
@@ -32,11 +33,14 @@ function Redirecionar({ para }: { para: string }) {
 function Raiz() {
   const [rota, setRota] = useState(() => window.location.hash)
   // O CADEADO: o hub diz se esta porta esta aberta. ==A UI so' aparece depois.==
-  const [bloqueado, setBloqueado] = useState<boolean | null>(false)
+  // TRÊS estados (2026-10-23): `null` = a perguntar; «sem-hub» = o hub está
+  // ausente (a reiniciar), que NÃO é o mesmo que trancado — pedir o rosto a uma
+  // porta que não está lá era o «travou na consola». ==Um estado, um ecrã.==
+  const [cadeado, setCadeado] = useState<EstadoCadeado | null>(null)
   useEffect(() => {
     let vivo = true
-    void estadoBloqueio().then((b) => {
-      if (vivo) setBloqueado(b)
+    void estadoBloqueio().then((e) => {
+      if (vivo) setCadeado(e)
     })
     return () => {
       vivo = false
@@ -48,8 +52,9 @@ function Raiz() {
     return () => window.removeEventListener('hashchange', aoMudar)
   }, [])
 
-  if (bloqueado === null) return null
-  if (bloqueado) return <Bloqueio onDesbloquear={() => setBloqueado(false)} />
+  if (cadeado === null) return null
+  if (cadeado === "sem-hub") return <SemHub onCadeado={setCadeado} />
+  if (cadeado === "trancado") return <Bloqueio onDesbloquear={() => setCadeado("aberto")} />
 
   let conteudo: ReactNode
   if (rota.startsWith('#/admin/agenda')) {

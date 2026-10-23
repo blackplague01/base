@@ -48,13 +48,15 @@ import { avatarCtl } from "./avatarCtl"
 import { PADRAO } from "../estados"
 
 const VRM_PADRAO = "/assets/raven.vrm"
+const VRM_TESTE = "/assets/raven_teste.vrm"
 
-function urlVrm(): string {
+/** O `?vrm=` ainda manda (ensaio pontual); sem ele, a LOJA decide o corpo. */
+function urlVrm(modelo: "oficial" | "teste"): string {
   if (typeof window === "undefined") return VRM_PADRAO
-  return new URLSearchParams(window.location.search).get("vrm") || VRM_PADRAO
+  const daQuery = new URLSearchParams(window.location.search).get("vrm")
+  if (daQuery) return daQuery
+  return modelo === "teste" ? VRM_TESTE : VRM_PADRAO
 }
-
-const VRM_URL = urlVrm()
 const PREFIXO = "Raven_"
 
 type AlvoMorph = { malha: THREE.Mesh; indice: number }
@@ -86,6 +88,8 @@ const IDENTIDADE = new THREE.Quaternion()
 const _q = new THREE.Quaternion()
 
 export function VRMBusto({ estado }: { estado: string }) {
+  const modeloAvatar = usarLoja((s) => s.modeloAvatar)
+  const VRM_URL = urlVrm(modeloAvatar)
   const gltf = useLoader(GLTFLoader, VRM_URL, (loader) => {
     loader.register((parser) => new VRMLoaderPlugin(parser))
   })

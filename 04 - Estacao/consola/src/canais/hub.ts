@@ -77,9 +77,18 @@ export async function falar(
   }
 }
 
-/** Abre o SSE do hub (as falas da Raven). Devolve o fecho. */
-export function ligarEventos(aoEvento: (e: EventoHub) => void): () => void {
+/** Abre o SSE do hub (as falas da Raven). Devolve o fecho.
+ *
+ *  `aoLigacao` diz a VERDADE da ligação — abriu, caiu, voltou. ==Antes, o
+ *  «hub online» só acendia quando chegava um evento: o hub ocioso parecia
+ *  morto.== O EventSource reconecta sozinho; `onopen`/`onerror` contam-no. */
+export function ligarEventos(
+  aoEvento: (e: EventoHub) => void,
+  aoLigacao?: (aberto: boolean) => void,
+): () => void {
   const es = new EventSource("/eventos")
+  es.onopen = () => aoLigacao?.(true)
+  es.onerror = () => aoLigacao?.(false)
   es.onmessage = (m) => {
     try {
       aoEvento(JSON.parse(m.data))
