@@ -1,0 +1,680 @@
+{
+  "timestamp": "2026-10-18T13:24:45.156Z",
+  "logsConsole": [
+    {
+      "tipo": "warn",
+      "texto": "THREE.WebGLProgram: Program Info Log: (210,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision\n(209,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision\n(210,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision\n(209,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision\n(210,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision",
+      "local": {
+        "url": "http://localhost:8770/vendor/three.core.js",
+        "lineNumber": 2022,
+        "columnNumber": 11
+      }
+    },
+    {
+      "tipo": "warn",
+      "texto": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "local": {
+        "url": "http://localhost:8770/vendor/three.core.js",
+        "lineNumber": 2022,
+        "columnNumber": 11
+      }
+    },
+    {
+      "tipo": "warn",
+      "texto": "The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio",
+      "local": {
+        "url": "http://localhost:8770/rosto3d.js",
+        "lineNumber": 438
+      }
+    }
+  ],
+  "errosPagina": [],
+  "falhasRede": [],
+  "requisicoesComErro": [],
+  "raioX": {
+    "malhas": [
+      {
+        "nome": "EyeBrows",
+        "tipo": "SkinnedMesh",
+        "visivel": true,
+        "vertices": 3038,
+        "materiais": [
+          {
+            "nome": "PC_019_A0101_Eyebrow_MI-1",
+            "tipo": "MeshStandardMaterial",
+            "corHex": "#181414",
+            "roughness": 0.7,
+            "metalness": 0,
+            "opacity": 1,
+            "transparent": true,
+            "alphaTest": 0.25,
+            "depthWrite": true,
+            "side": 2,
+            "texturas": {
+              "map": {
+                "presente": true,
+                "largura": 512,
+                "altura": 512,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "normalMap": {
+                "presente": false
+              },
+              "roughnessMap": {
+                "presente": false
+              },
+              "metalnessMap": {
+                "presente": false
+              },
+              "alphaMap": {
+                "presente": false
+              },
+              "bumpMap": {
+                "presente": false
+              },
+              "emissiveMap": {
+                "presente": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "nome": "EyeLashes",
+        "tipo": "SkinnedMesh",
+        "visivel": true,
+        "vertices": 6564,
+        "materiais": [
+          {
+            "nome": "PC_019_A0101_Eyelash_MI-1",
+            "tipo": "MeshStandardMaterial",
+            "corHex": "#181414",
+            "roughness": 0.7,
+            "metalness": 0,
+            "opacity": 1,
+            "transparent": true,
+            "alphaTest": 0.25,
+            "depthWrite": true,
+            "side": 2,
+            "texturas": {
+              "map": {
+                "presente": false
+              },
+              "normalMap": {
+                "presente": false
+              },
+              "roughnessMap": {
+                "presente": false
+              },
+              "metalnessMap": {
+                "presente": false
+              },
+              "alphaMap": {
+                "presente": false
+              },
+              "bumpMap": {
+                "presente": false
+              },
+              "emissiveMap": {
+                "presente": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "nome": "Eyes",
+        "tipo": "SkinnedMesh",
+        "visivel": true,
+        "vertices": 1252,
+        "materiais": [
+          {
+            "nome": "Eye Left",
+            "tipo": "MeshStandardMaterial",
+            "corHex": "#ffffff",
+            "roughness": 0.06,
+            "metalness": 0,
+            "opacity": 1,
+            "transparent": false,
+            "alphaTest": 0,
+            "depthWrite": true,
+            "side": 2,
+            "texturas": {
+              "map": {
+                "presente": true,
+                "largura": 1024,
+                "altura": 1024,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "normalMap": {
+                "presente": false
+              },
+              "roughnessMap": {
+                "presente": false
+              },
+              "metalnessMap": {
+                "presente": false
+              },
+              "alphaMap": {
+                "presente": false
+              },
+              "bumpMap": {
+                "presente": false
+              },
+              "emissiveMap": {
+                "presente": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "nome": "Genesis9Mouth",
+        "tipo": "SkinnedMesh",
+        "visivel": true,
+        "vertices": 2640,
+        "materiais": [
+          {
+            "nome": "Mouth",
+            "tipo": "MeshStandardMaterial",
+            "corHex": "#ffffff",
+            "roughness": 1,
+            "metalness": 0,
+            "opacity": 1,
+            "transparent": false,
+            "alphaTest": 0,
+            "depthWrite": true,
+            "side": 2,
+            "texturas": {
+              "map": {
+                "presente": true,
+                "largura": 512,
+                "altura": 512,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "normalMap": {
+                "presente": true,
+                "largura": 512,
+                "altura": 512,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "roughnessMap": {
+                "presente": true,
+                "largura": 512,
+                "altura": 512,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "metalnessMap": {
+                "presente": true,
+                "largura": 512,
+                "altura": 512,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "alphaMap": {
+                "presente": false
+              },
+              "bumpMap": {
+                "presente": false
+              },
+              "emissiveMap": {
+                "presente": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "nome": "Genesis9Mouth_1",
+        "tipo": "SkinnedMesh",
+        "visivel": true,
+        "vertices": 3336,
+        "materiais": [
+          {
+            "nome": "Teeth",
+            "tipo": "MeshStandardMaterial",
+            "corHex": "#ffffff",
+            "roughness": 1,
+            "metalness": 0,
+            "opacity": 1,
+            "transparent": false,
+            "alphaTest": 0,
+            "depthWrite": true,
+            "side": 2,
+            "texturas": {
+              "map": {
+                "presente": true,
+                "largura": 512,
+                "altura": 512,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "normalMap": {
+                "presente": true,
+                "largura": 512,
+                "altura": 512,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "roughnessMap": {
+                "presente": true,
+                "largura": 512,
+                "altura": 512,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "metalnessMap": {
+                "presente": true,
+                "largura": 512,
+                "altura": 512,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "alphaMap": {
+                "presente": false
+              },
+              "bumpMap": {
+                "presente": false
+              },
+              "emissiveMap": {
+                "presente": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "nome": "Serena_Mesh",
+        "tipo": "SkinnedMesh",
+        "visivel": true,
+        "vertices": 8503,
+        "materiais": [
+          {
+            "nome": "Head-2",
+            "tipo": "MeshStandardMaterial",
+            "corHex": "#ffffff",
+            "roughness": 1,
+            "metalness": 0,
+            "opacity": 1,
+            "transparent": false,
+            "alphaTest": 0,
+            "depthWrite": true,
+            "side": 2,
+            "texturas": {
+              "map": {
+                "presente": true,
+                "largura": 2048,
+                "altura": 2048,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "normalMap": {
+                "presente": true,
+                "largura": 2048,
+                "altura": 2048,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "roughnessMap": {
+                "presente": true,
+                "largura": 1024,
+                "altura": 1024,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "metalnessMap": {
+                "presente": true,
+                "largura": 1024,
+                "altura": 1024,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "alphaMap": {
+                "presente": false
+              },
+              "bumpMap": {
+                "presente": false
+              },
+              "emissiveMap": {
+                "presente": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "nome": "Serena_Chest_Mesh",
+        "tipo": "SkinnedMesh",
+        "visivel": true,
+        "vertices": 10084,
+        "materiais": [
+          {
+            "nome": "Serena_PartB_Serena_Chest-1",
+            "tipo": "MeshStandardMaterial",
+            "corHex": "#ffffff",
+            "roughness": 0.5,
+            "metalness": 0,
+            "opacity": 1,
+            "transparent": false,
+            "alphaTest": 0,
+            "depthWrite": true,
+            "side": 2,
+            "texturas": {
+              "map": {
+                "presente": true,
+                "largura": 1024,
+                "altura": 1024,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "normalMap": {
+                "presente": true,
+                "largura": 1024,
+                "altura": 1024,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "roughnessMap": {
+                "presente": false
+              },
+              "metalnessMap": {
+                "presente": false
+              },
+              "alphaMap": {
+                "presente": false
+              },
+              "bumpMap": {
+                "presente": false
+              },
+              "emissiveMap": {
+                "presente": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "nome": "Serena_Lace_7464",
+        "tipo": "SkinnedMesh",
+        "visivel": true,
+        "vertices": 4173,
+        "materiais": [
+          {
+            "nome": "Serena_Lace_Cover-1",
+            "tipo": "MeshStandardMaterial",
+            "corHex": "#ffffff",
+            "roughness": 0.5,
+            "metalness": 0,
+            "opacity": 1,
+            "transparent": true,
+            "alphaTest": 0.25,
+            "depthWrite": true,
+            "side": 2,
+            "texturas": {
+              "map": {
+                "presente": true,
+                "largura": 512,
+                "altura": 512,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "normalMap": {
+                "presente": true,
+                "largura": 512,
+                "altura": 512,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "roughnessMap": {
+                "presente": false
+              },
+              "metalnessMap": {
+                "presente": false
+              },
+              "alphaMap": {
+                "presente": false
+              },
+              "bumpMap": {
+                "presente": false
+              },
+              "emissiveMap": {
+                "presente": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "nome": "Serena_Lace_7464_1",
+        "tipo": "SkinnedMesh",
+        "visivel": true,
+        "vertices": 4143,
+        "materiais": [
+          {
+            "nome": "Serena_Lace-3",
+            "tipo": "MeshStandardMaterial",
+            "corHex": "#505059",
+            "roughness": 0.6000000238418579,
+            "metalness": 0,
+            "opacity": 1,
+            "transparent": true,
+            "alphaTest": 0.25,
+            "depthWrite": true,
+            "side": 2,
+            "texturas": {
+              "map": {
+                "presente": true,
+                "largura": 512,
+                "altura": 512,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "normalMap": {
+                "presente": false
+              },
+              "roughnessMap": {
+                "presente": false
+              },
+              "metalnessMap": {
+                "presente": false
+              },
+              "alphaMap": {
+                "presente": false
+              },
+              "bumpMap": {
+                "presente": false
+              },
+              "emissiveMap": {
+                "presente": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "nome": "Serena_Neck_Mesh",
+        "tipo": "SkinnedMesh",
+        "visivel": true,
+        "vertices": 5322,
+        "materiais": [
+          {
+            "nome": "Serena_PartA_Serena_Neck-1",
+            "tipo": "MeshStandardMaterial",
+            "corHex": "#ffffff",
+            "roughness": 0.5,
+            "metalness": 0,
+            "opacity": 1,
+            "transparent": false,
+            "alphaTest": 0,
+            "depthWrite": true,
+            "side": 2,
+            "texturas": {
+              "map": {
+                "presente": true,
+                "largura": 1024,
+                "altura": 1024,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "normalMap": {
+                "presente": true,
+                "largura": 1024,
+                "altura": 1024,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "roughnessMap": {
+                "presente": false
+              },
+              "metalnessMap": {
+                "presente": false
+              },
+              "alphaMap": {
+                "presente": false
+              },
+              "bumpMap": {
+                "presente": false
+              },
+              "emissiveMap": {
+                "presente": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "nome": "Tear",
+        "tipo": "SkinnedMesh",
+        "visivel": true,
+        "vertices": 280,
+        "materiais": [
+          {
+            "nome": "Tear-1",
+            "tipo": "MeshPhysicalMaterial",
+            "corHex": "#ffffff",
+            "roughness": 0.02,
+            "metalness": 0,
+            "opacity": 0.2,
+            "transparent": true,
+            "alphaTest": 0,
+            "depthWrite": false,
+            "side": 0,
+            "texturas": {
+              "map": {
+                "presente": false
+              },
+              "normalMap": {
+                "presente": true,
+                "largura": 1024,
+                "altura": 1024,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "roughnessMap": {
+                "presente": false
+              },
+              "metalnessMap": {
+                "presente": false
+              },
+              "alphaMap": {
+                "presente": false
+              },
+              "bumpMap": {
+                "presente": false
+              },
+              "emissiveMap": {
+                "presente": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "nome": "Serena_HaIR_Mesh",
+        "tipo": "SkinnedMesh",
+        "visivel": true,
+        "vertices": 29373,
+        "materiais": [
+          {
+            "nome": "PC_019_A_VAR_HEAD_000_Hair_MI-2",
+            "tipo": "MeshStandardMaterial",
+            "corHex": "#e4e8f2",
+            "roughness": 0.35,
+            "metalness": 0,
+            "opacity": 1,
+            "transparent": true,
+            "alphaTest": 0.18,
+            "depthWrite": true,
+            "side": 2,
+            "texturas": {
+              "map": {
+                "presente": true,
+                "largura": 1024,
+                "altura": 1024,
+                "source": "embutida/blob/canvas",
+                "flipY": false
+              },
+              "normalMap": {
+                "presente": false
+              },
+              "roughnessMap": {
+                "presente": false
+              },
+              "metalnessMap": {
+                "presente": false
+              },
+              "alphaMap": {
+                "presente": false
+              },
+              "bumpMap": {
+                "presente": false
+              },
+              "emissiveMap": {
+                "presente": false
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "totalMalhas": 12,
+    "telemetria": {
+      "glb": true,
+      "malhas": 12,
+      "morphs": 24,
+      "estados": 24,
+      "estado": "Conversa",
+      "erro": null,
+      "faltam": {},
+      "limites": [
+        "eyeWide nao existe no asset: o arregalar e' sugerido por sobrancelha e mandibula.",
+        "mouthPucker nao existe: beijo e sussurro feitos com mouthClose + mouthStretch.",
+        "As palpebras do rig estao incompletas (so' eyelidupper.R e eyelidlower.L pesam)."
+      ],
+      "pesos": {},
+      "fala": "",
+      "ts": null,
+      "mandibula": {
+        "abertura": 0,
+        "restX": 2.1551,
+        "currentX": 2.1551
+      },
+      "olhos": {
+        "gaze": [
+          0.001,
+          -0.001
+        ],
+        "pitch": 0,
+        "yaw": 0,
+        "visao": false
+      },
+      "blink": 0,
+      "fps": 1
+    }
+  }
+}

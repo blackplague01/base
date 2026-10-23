@@ -1,0 +1,2758 @@
+{
+ "blender": "5.1.1",
+ "engine": "CYCLES",
+ "unidade_escala": 1.0,
+ "objetos": [
+  {
+   "nome": "Camera",
+   "tipo": "CAMERA",
+   "pai": null,
+   "escala": [
+    2.8346,
+    2.8346,
+    2.8346
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": []
+  },
+  {
+   "nome": "CamFocus",
+   "tipo": "EMPTY",
+   "pai": null,
+   "escala": [
+    1.412,
+    1.412,
+    1.412
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": []
+  },
+  {
+   "nome": "CamView",
+   "tipo": "EMPTY",
+   "pai": null,
+   "escala": [
+    0.52,
+    0.52,
+    0.52
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": []
+  },
+  {
+   "nome": "Cube",
+   "tipo": "MESH",
+   "pai": "rig",
+   "escala": [
+    0.5113,
+    1.0,
+    1.0
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [
+    "SOFT_BODY"
+   ],
+   "verts": 162,
+   "materiais": []
+  },
+  {
+   "nome": "Eye.L",
+   "tipo": "MESH",
+   "pai": "rig",
+   "escala": [
+    1.1551,
+    1.1551,
+    1.1551
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 705,
+   "materiais": [
+    "Eye_OUt",
+    "Eye_IN"
+   ]
+  },
+  {
+   "nome": "Eye.R",
+   "tipo": "MESH",
+   "pai": "rig",
+   "escala": [
+    1.1551,
+    1.1551,
+    1.1551
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 705,
+   "materiais": [
+    "Eye_OUt",
+    "Eye_IN"
+   ]
+  },
+  {
+   "nome": "EyeBraw",
+   "tipo": "MESH",
+   "pai": "rig",
+   "escala": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [
+    "MIRROR",
+    "SUBSURF",
+    "SHRINKWRAP",
+    "ARMATURE"
+   ],
+   "verts": 24,
+   "materiais": [
+    "Eyebraw"
+   ]
+  },
+  {
+   "nome": "EyeLashesDown",
+   "tipo": "MESH",
+   "pai": "rig",
+   "escala": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [
+    "ARMATURE"
+   ],
+   "verts": 900,
+   "materiais": [
+    "Eyebraw.001"
+   ]
+  },
+  {
+   "nome": "EyeLashesTop",
+   "tipo": "MESH",
+   "pai": "rig",
+   "escala": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [
+    "ARMATURE"
+   ],
+   "verts": 900,
+   "materiais": [
+    "Eyebraw.001"
+   ]
+  },
+  {
+   "nome": "Hair",
+   "tipo": "MESH",
+   "pai": "rig",
+   "escala": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [
+    "SURFACE_DEFORM"
+   ],
+   "verts": 86436,
+   "materiais": [
+    "Material.002"
+   ]
+  },
+  {
+   "nome": "HairBand",
+   "tipo": "MESH",
+   "pai": "rig",
+   "escala": [
+    1.031,
+    1.031,
+    1.031
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [
+    "SUBSURF"
+   ],
+   "verts": 28,
+   "materiais": [
+    "hairPin"
+   ]
+  },
+  {
+   "nome": "Head",
+   "tipo": "MESH",
+   "pai": "rig",
+   "escala": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [
+    "ARMATURE"
+   ],
+   "verts": 5912,
+   "materiais": [
+    "Face_test"
+   ]
+  },
+  {
+   "nome": "Jaw_Bottom",
+   "tipo": "MESH",
+   "pai": "rig",
+   "escala": [
+    6.3008,
+    6.3008,
+    6.3008
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [
+    "NODES"
+   ],
+   "verts": 3128,
+   "materiais": [
+    "Tooth",
+    "Tongue"
+   ]
+  },
+  {
+   "nome": "jaw_Top",
+   "tipo": "MESH",
+   "pai": "rig",
+   "escala": [
+    6.3008,
+    6.3008,
+    6.3008
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [
+    "NODES"
+   ],
+   "verts": 3128,
+   "materiais": [
+    "Tooth",
+    "Tongue"
+   ]
+  },
+  {
+   "nome": "Light.001",
+   "tipo": "LIGHT",
+   "pai": null,
+   "escala": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": []
+  },
+  {
+   "nome": "Light.002",
+   "tipo": "LIGHT",
+   "pai": null,
+   "escala": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": []
+  },
+  {
+   "nome": "Light.003",
+   "tipo": "LIGHT",
+   "pai": null,
+   "escala": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": []
+  },
+  {
+   "nome": "rig",
+   "tipo": "ARMATURE",
+   "pai": null,
+   "escala": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "oculto": true,
+   "oculto_render": false,
+   "mods": [],
+   "bones": [
+    "root",
+    "DEF-spine",
+    "DEF-spine.001",
+    "DEF-spine.002",
+    "DEF-spine.003",
+    "DEF-spine.004",
+    "DEF-spine.005",
+    "DEF-spine.006",
+    "MCH-torso.parent",
+    "torso",
+    "hips",
+    "chest",
+    "MCH-spine.001",
+    "spine_fk.001",
+    "MCH-spine",
+    "spine_fk",
+    "tweak_spine",
+    "ORG-spine",
+    "tweak_spine.001",
+    "ORG-spine.001",
+    "MCH-WGT-hips",
+    "MCH-spine.002",
+    "spine_fk.002",
+    "MCH-pivot",
+    "tweak_spine.002",
+    "ORG-spine.002",
+    "MCH-spine.003",
+    "spine_fk.003",
+    "ORG-spine.004",
+    "ORG-spine.005",
+    "ORG-spine.006",
+    "ORG-face",
+    "ORG-nose",
+    "ORG-nose.001",
+    "ORG-nose.004",
+    "ORG-ear.L",
+    "ORG-ear.L.001",
+    "ORG-ear.L.002",
+    "ORG-ear.L.003",
+    "ORG-ear.L.004",
+    "DEF-ear.L",
+    "MCH-ear_handle.L.001",
+    "DEF-ear.L.001",
+    "MCH-ear_handle.L.002",
+    "MCH-ear_handle.L.003",
+    "DEF-ear.L.002",
+    "DEF-ear.L.003",
+    "MCH-ear_handle.L.004",
+    "MCH-ear_end_handle.L.004",
+    "DEF-ear.L.004",
+    "ear.L.001",
+    "ear.L.002",
+    "MCH-ear_offset.L.003",
+    "ear.L.003",
+    "ear.L.004",
+    "ear_end.L.004",
+    "ORG-ear.R",
+    "ORG-ear.R.001",
+    "ORG-ear.R.002",
+    "ORG-ear.R.003",
+    "ORG-ear.R.004",
+    "DEF-ear.R",
+    "MCH-ear_handle.R.001",
+    "DEF-ear.R.001",
+    "MCH-ear_handle.R.002",
+    "MCH-ear_handle.R.003",
+    "DEF-ear.R.002",
+    "DEF-ear.R.003",
+    "MCH-ear_handle.R.004",
+    "MCH-ear_end_handle.R.004",
+    "DEF-ear.R.004",
+    "ear.R.001",
+    "ear.R.002",
+    "MCH-ear_offset.R.003",
+    "ear.R.003",
+    "ear.R.004",
+    "ear_end.R.004",
+    "ORG-brow.B.L",
+    "ORG-brow.B.L.001",
+    "ORG-brow.B.L.002",
+    "ORG-brow.B.L.003",
+    "ORG-brow.B.R",
+    "ORG-brow.B.R.001",
+    "ORG-brow.B.R.002",
+    "ORG-brow.B.R.003",
+    "ORG-forehead.L",
+    "ORG-forehead.L.001",
+    "ORG-forehead.L.002",
+    "ORG-temple.L",
+    "ORG-cheek.B.L",
+    "ORG-cheek.B.L.001",
+    "ORG-brow.T.L",
+    "ORG-brow.T.L.001",
+    "ORG-brow.T.L.002",
+    "ORG-brow.T.L.003",
+    "ORG-forehead.R",
+    "ORG-forehead.R.001",
+    "ORG-forehead.R.002",
+    "ORG-temple.R",
+    "ORG-cheek.B.R",
+    "ORG-cheek.B.R.001",
+    "ORG-brow.T.R",
+    "ORG-brow.T.R.001",
+    "ORG-brow.T.R.002",
+    "ORG-brow.T.R.003",
+    "ORG-cheek.T.L",
+    "ORG-cheek.T.L.001",
+    "ORG-cheek.T.R",
+    "ORG-cheek.T.R.001",
+    "ORG-teeth.T",
+    "DEF-teeth.T",
+    "ORG-nose_master",
+    "ORG-nose.002",
+    "ORG-nose.003",
+    "ORG-nose.L.001",
+    "ORG-nose.R.001",
+    "MCH-nose_handle.002",
+    "MCH-nose_handle.003",
+    "DEF-nose.002",
+    "DEF-nose.003",
+    "MCH-nose_handle.L.001",
+    "MCH-nose_end_handle.L.001",
+    "DEF-nose.L.001",
+    "MCH-nose_handle.R.001",
+    "MCH-nose_end_handle.R.001",
+    "DEF-nose.R.001",
+    "nose.L.001",
+    "ORG-nose_glue.L.001",
+    "nose.R.001",
+    "ORG-nose_glue.R.001",
+    "nose.002",
+    "nose.004",
+    "ORG-nose_glue.004",
+    "MCH-nose_offset.003",
+    "nose.003",
+    "ORG-brow.B.L.004",
+    "ORG-nose.L",
+    "ORG-brow.B.R.004",
+    "ORG-nose.R",
+    "ear.L",
+    "ear.R",
+    "eye_master.L",
+    "ORG-eye.L",
+    "ORG-lid.T.L",
+    "ORG-lid.T.L.001",
+    "ORG-lid.T.L.002",
+    "ORG-lid.T.L.003",
+    "ORG-lid.B.L",
+    "ORG-lid.B.L.001",
+    "ORG-lid.B.L.002",
+    "ORG-lid.B.L.003",
+    "DEF-eye_master.L",
+    "MCH-lid_handle.B.L",
+    "MCH-lid_handle.B.L.001",
+    "MCH-lid_handle.B.L.002",
+    "MCH-lid_handle.B.L.003",
+    "MCH-lid_end_handle.B.L.003",
+    "MCH-lid_handle_pre.B.L",
+    "MCH-lid_handle_pre.B.L.001",
+    "MCH-lid_handle_pre.B.L.002",
+    "MCH-lid_handle_pre.B.L.003",
+    "MCH-lid_end_handle_pre.B.L.003",
+    "DEF-lid.B.L",
+    "DEF-lid.B.L.001",
+    "DEF-lid.B.L.002",
+    "DEF-lid.B.L.003",
+    "MCH-lid_handle.T.L",
+    "MCH-lid_handle.T.L.001",
+    "MCH-lid_handle.T.L.002",
+    "MCH-lid_handle.T.L.003",
+    "MCH-lid_end_handle.T.L.003",
+    "MCH-lid_handle_pre.T.L",
+    "MCH-lid_handle_pre.T.L.001",
+    "MCH-lid_handle_pre.T.L.002",
+    "MCH-lid_handle_pre.T.L.003",
+    "MCH-lid_end_handle_pre.T.L.003",
+    "DEF-lid.T.L",
+    "DEF-lid.T.L.001",
+    "DEF-lid.T.L.002",
+    "DEF-lid.T.L.003",
+    "lid.B.L",
+    "MCH-lid_offset.B.L.001",
+    "lid.B.L.001",
+    "MCH-lid_offset.B.L.002",
+    "lid.B.L.002",
+    "ORG-lid_glue.B.L.002",
+    "MCH-lid_offset.B.L.003",
+    "lid.B.L.003",
+    "lid.T.L",
+    "MCH-lid_offset.T.L.001",
+    "lid.T.L.001",
+    "MCH-lid_offset.T.L.002",
+    "lid.T.L.002",
+    "MCH-lid_offset.T.L.003",
+    "lid.T.L.003",
+    "MCH-eye.L",
+    "DEF-eye.L",
+    "DEF-eye_iris.L",
+    "MCH-eye_track.L",
+    "eye_master.R",
+    "ORG-eye.R",
+    "ORG-lid.T.R",
+    "ORG-lid.T.R.001",
+    "ORG-lid.T.R.002",
+    "ORG-lid.T.R.003",
+    "ORG-lid.B.R",
+    "ORG-lid.B.R.001",
+    "ORG-lid.B.R.002",
+    "ORG-lid.B.R.003",
+    "DEF-eye_master.R",
+    "MCH-lid_handle.B.R",
+    "MCH-lid_handle.B.R.001",
+    "MCH-lid_handle.B.R.002",
+    "MCH-lid_handle.B.R.003",
+    "MCH-lid_end_handle.B.R.003",
+    "MCH-lid_handle_pre.B.R",
+    "MCH-lid_handle_pre.B.R.001",
+    "MCH-lid_handle_pre.B.R.002",
+    "MCH-lid_handle_pre.B.R.003",
+    "MCH-lid_end_handle_pre.B.R.003",
+    "DEF-lid.B.R",
+    "DEF-lid.B.R.001",
+    "DEF-lid.B.R.002",
+    "DEF-lid.B.R.003",
+    "MCH-lid_handle.T.R",
+    "MCH-lid_handle.T.R.001",
+    "MCH-lid_handle.T.R.002",
+    "MCH-lid_handle.T.R.003",
+    "MCH-lid_end_handle.T.R.003",
+    "MCH-lid_handle_pre.T.R",
+    "MCH-lid_handle_pre.T.R.001",
+    "MCH-lid_handle_pre.T.R.002",
+    "MCH-lid_handle_pre.T.R.003",
+    "MCH-lid_end_handle_pre.T.R.003",
+    "DEF-lid.T.R",
+    "DEF-lid.T.R.001",
+    "DEF-lid.T.R.002",
+    "DEF-lid.T.R.003",
+    "lid.B.R",
+    "MCH-lid_offset.B.R.001",
+    "lid.B.R.001",
+    "MCH-lid_offset.B.R.002",
+    "lid.B.R.002",
+    "ORG-lid_glue.B.R.002",
+    "MCH-lid_offset.B.R.003",
+    "lid.B.R.003",
+    "lid.T.R",
+    "MCH-lid_offset.T.R.001",
+    "lid.T.R.001",
+    "MCH-lid_offset.T.R.002",
+    "lid.T.R.002",
+    "MCH-lid_offset.T.R.003",
+    "lid.T.R.003",
+    "MCH-eye.R",
+    "DEF-eye.R",
+    "DEF-eye_iris.R",
+    "MCH-eye_track.R",
+    "jaw_master",
+    "ORG-jaw_master",
+    "ORG-jaw",
+    "ORG-chin",
+    "ORG-chin.001",
+    "ORG-jaw.L",
+    "ORG-jaw.L.001",
+    "ORG-chin.L",
+    "ORG-jaw.R",
+    "ORG-jaw.R.001",
+    "ORG-chin.R",
+    "ORG-teeth.B",
+    "DEF-teeth.B",
+    "ORG-tongue",
+    "ORG-tongue.001",
+    "ORG-tongue.002",
+    "teeth.B",
+    "tongue",
+    "tweak_tongue",
+    "DEF-tongue",
+    "DEF-tongue.001",
+    "DEF-tongue.002",
+    "DEF-jaw_master",
+    "MCH-chin_handle",
+    "MCH-chin_handle.001",
+    "MCH-chin_end_handle.001",
+    "DEF-chin",
+    "DEF-chin.001",
+    "MCH-jaw_handle",
+    "DEF-jaw",
+    "MCH-jaw_handle.L",
+    "MCH-jaw_handle.L.001",
+    "MCH-chin_handle.L",
+    "MCH-chin_end_handle.L",
+    "DEF-jaw.L",
+    "DEF-jaw.L.001",
+    "DEF-chin.L",
+    "MCH-jaw_handle.R",
+    "MCH-jaw_handle.R.001",
+    "MCH-chin_handle.R",
+    "MCH-chin_end_handle.R",
+    "DEF-jaw.R",
+    "DEF-jaw.R.001",
+    "DEF-chin.R",
+    "tweak_tongue.003",
+    "MCH-tongue.001",
+    "tweak_tongue.001",
+    "MCH-tongue.002",
+    "tweak_tongue.002",
+    "chin",
+    "MCH-chin_offset.001",
+    "chin.001",
+    "chin_end.001",
+    "ORG-chin_end_glue.001",
+    "MCH-chin_end_glue_reparent.001",
+    "jaw",
+    "jaw.L.001",
+    "chin.L",
+    "jaw.R.001",
+    "chin.R",
+    "MCH-jaw_master_lock",
+    "MCH-jaw_master_top",
+    "ORG-lip.T.L",
+    "ORG-lip.T.L.001",
+    "ORG-lip.T.R",
+    "ORG-lip.T.R.001",
+    "MCH-jaw_master_middle",
+    "jaw_master_mouth",
+    "MCH-jaw_master_top_out",
+    "MCH-lip_arm.T.L",
+    "lip.T",
+    "MCH-jaw_master_bottom_out",
+    "MCH-lip_arm.B.L",
+    "lip.B",
+    "MCH-jaw_master_middle_out",
+    "MCH-lip_end_arm.B.L.001",
+    "lip_end.L.001",
+    "MCH-lip_end_arm.B.R.001",
+    "lip_end.R.001",
+    "MCH-lip_handle.T.L",
+    "MCH-lip_handle.T.L.001",
+    "MCH-lip_end_handle.T.L.001",
+    "DEF-lip.T.L",
+    "DEF-lip.T.L.001",
+    "MCH-lip_handle.T.R",
+    "MCH-lip_handle.T.R.001",
+    "MCH-lip_end_handle.T.R.001",
+    "DEF-lip.T.R",
+    "DEF-lip.T.R.001",
+    "MCH-jaw_master_bottom",
+    "ORG-lip.B.L",
+    "ORG-lip.B.L.001",
+    "ORG-lip.B.R",
+    "ORG-lip.B.R.001",
+    "MCH-lip_handle.B.L",
+    "MCH-lip_handle.B.L.001",
+    "MCH-lip_end_handle.B.L.001",
+    "DEF-lip.B.L",
+    "DEF-lip.B.L.001",
+    "MCH-lip_handle.B.R",
+    "MCH-lip_handle.B.R.001",
+    "MCH-lip_end_handle.B.R.001",
+    "DEF-lip.B.R",
+    "DEF-lip.B.R.001",
+    "nose_master",
+    "teeth.T",
+    "MCH-brow_handle.B.L",
+    "MCH-brow_handle.B.L.001",
+    "MCH-brow_handle.B.L.002",
+    "MCH-brow_handle.B.L.003",
+    "DEF-brow.B.L",
+    "DEF-brow.B.L.001",
+    "DEF-brow.B.L.002",
+    "DEF-brow.B.L.003",
+    "MCH-brow_handle.B.L.004",
+    "MCH-nose_handle.L",
+    "MCH-nose_end_handle.L",
+    "DEF-brow.B.L.004",
+    "DEF-nose.L",
+    "MCH-brow_handle.B.R",
+    "MCH-brow_handle.B.R.001",
+    "MCH-brow_handle.B.R.002",
+    "MCH-brow_handle.B.R.003",
+    "DEF-brow.B.R",
+    "DEF-brow.B.R.001",
+    "DEF-brow.B.R.002",
+    "DEF-brow.B.R.003",
+    "MCH-brow_handle.B.R.004",
+    "MCH-nose_handle.R",
+    "MCH-nose_end_handle.R",
+    "DEF-brow.B.R.004",
+    "DEF-nose.R",
+    "MCH-brow_handle.T.L",
+    "DEF-brow.T.L",
+    "MCH-brow_handle.T.L.001",
+    "MCH-brow_handle.T.L.002",
+    "DEF-brow.T.L.001",
+    "DEF-brow.T.L.002",
+    "MCH-brow_handle.T.L.003",
+    "MCH-brow_end_handle.T.L.003",
+    "DEF-brow.T.L.003",
+    "MCH-brow_handle.T.R",
+    "DEF-brow.T.R",
+    "MCH-brow_handle.T.R.001",
+    "MCH-brow_handle.T.R.002",
+    "DEF-brow.T.R.001",
+    "DEF-brow.T.R.002",
+    "MCH-brow_handle.T.R.003",
+    "MCH-brow_end_handle.T.R.003",
+    "DEF-brow.T.R.003",
+    "MCH-cheek_handle.B.L",
+    "MCH-cheek_handle.B.L.001",
+    "DEF-cheek.B.L",
+    "DEF-cheek.B.L.001",
+    "MCH-cheek_handle.B.R",
+    "MCH-cheek_handle.B.R.001",
+    "DEF-cheek.B.R",
+    "DEF-cheek.B.R.001",
+    "MCH-cheek_handle.T.L",
+    "MCH-cheek_handle.T.L.001",
+    "MCH-cheek_end_handle.T.L.001",
+    "DEF-cheek.T.L",
+    "DEF-cheek.T.L.001",
+    "MCH-cheek_handle.T.R",
+    "MCH-cheek_handle.T.R.001",
+    "MCH-cheek_end_handle.T.R.001",
+    "DEF-cheek.T.R",
+    "DEF-cheek.T.R.001",
+    "MCH-forehead_handle.L",
+    "MCH-forehead_end_handle.L",
+    "DEF-forehead.L",
+    "MCH-forehead_handle.L.001",
+    "MCH-forehead_end_handle.L.001",
+    "DEF-forehead.L.001",
+    "MCH-forehead_handle.L.002",
+    "MCH-forehead_end_handle.L.002",
+    "DEF-forehead.L.002",
+    "MCH-forehead_handle.R",
+    "MCH-forehead_end_handle.R",
+    "DEF-forehead.R",
+    "MCH-forehead_handle.R.001",
+    "MCH-forehead_end_handle.R.001",
+    "DEF-forehead.R.001",
+    "MCH-forehead_handle.R.002",
+    "MCH-forehead_end_handle.R.002",
+    "DEF-forehead.R.002",
+    "MCH-nose_handle",
+    "MCH-nose_handle.001",
+    "DEF-nose",
+    "DEF-nose.001",
+    "MCH-nose_handle.004",
+    "MCH-nose_end_handle.004",
+    "DEF-nose.004",
+    "MCH-temple_handle.L",
+    "MCH-temple_end_handle.L",
+    "DEF-temple.L",
+    "MCH-temple_handle.R",
+    "MCH-temple_end_handle.R",
+    "DEF-temple.R",
+    "brow.B.L",
+    "MCH-brow_offset.B.L.001",
+    "brow.B.L.001",
+    "MCH-brow_offset.B.L.002",
+    "brow.B.L.002",
+    "ORG-brow_glue.B.L.002",
+    "MCH-brow_offset.B.L.003",
+    "brow.B.L.003",
+    "brow.B.L.004",
+    "MCH-nose_offset.L",
+    "nose.L",
+    "MCH-nose_end_reparent.L",
+    "brow.B.R",
+    "MCH-brow_offset.B.R.001",
+    "brow.B.R.001",
+    "MCH-brow_offset.B.R.002",
+    "brow.B.R.002",
+    "ORG-brow_glue.B.R.002",
+    "MCH-brow_offset.B.R.003",
+    "brow.B.R.003",
+    "brow.B.R.004",
+    "MCH-nose_offset.R",
+    "nose.R",
+    "MCH-nose_end_reparent.R",
+    "brow.T.L",
+    "brow.T.L.001",
+    "MCH-brow_reparent.T.L.002",
+    "MCH-brow_offset.T.L.002",
+    "brow.T.L.002",
+    "brow.T.L.003",
+    "nose",
+    "brow.T.R",
+    "brow.T.R.001",
+    "MCH-brow_reparent.T.R.002",
+    "MCH-brow_offset.T.R.002",
+    "brow.T.R.002",
+    "brow.T.R.003",
+    "brow_end.T.R.003",
+    "MCH-cheek_reparent.B.L",
+    "MCH-cheek_reparent.B.L.001",
+    "MCH-cheek_offset.B.L.001",
+    "cheek.B.L.001",
+    "MCH-cheek_reparent.B.R",
+    "MCH-cheek_reparent.B.R.001",
+    "MCH-cheek_offset.B.R.001",
+    "cheek.B.R.001",
+    "cheek.T.L.001",
+    "ORG-cheek_glue.T.L.001",
+    "cheek.T.R.001",
+    "ORG-cheek_glue.T.R.001",
+    "forehead.L",
+    "forehead.L.001",
+    "forehead.L.002",
+    "forehead.R",
+    "forehead.R.001",
+    "forehead.R.002",
+    "jaw.L",
+    "jaw.R",
+    "MCH-nose_end_glue_reparent.004",
+    "MCH-nose_glue_reparent.L.001",
+    "MCH-nose_glue_reparent.R.001",
+    "MCH-nose_offset.001",
+    "nose.001",
+    "MCH-nose_end_reparent.001",
+    "nose_end.004",
+    "ORG-nose_end_glue.004",
+    "temple.L",
+    "temple.R",
+    "MCH-ROT-neck",
+    "neck",
+    "MCH-ROT-head",
+    "head",
+    "tweak_spine.004",
+    "MCH-STR-neck",
+    "MCH-spine.005",
+    "tweak_spine.005",
+    "tweak_spine.003",
+    "ORG-spine.003",
+    "ORG-shoulder.L",
+    "DEF-shoulder.L",
+    "ORG-shoulder.R",
+    "DEF-shoulder.R",
+    "shoulder.L",
+    "shoulder.R",
+    "MCH-WGT-chest",
+    "MCH-eye_common.parent",
+    "eye_common",
+    "eye.L",
+    "eye.R",
+    "MCH-lip_arm.B.L.001",
+    "MCH-lip_offset.B.L.001",
+    "lip.B.L.001",
+    "MCH-lip_arm.B.R.001",
+    "MCH-lip_offset.B.R.001",
+    "lip.B.R.001",
+    "MCH-lip_arm.T.L.001",
+    "MCH-lip_offset.T.L.001",
+    "lip.T.L.001",
+    "MCH-lip_arm.T.R.001",
+    "MCH-lip_offset.T.R.001",
+    "lip.T.R.001"
+   ]
+  },
+  {
+   "nome": "Tongue",
+   "tipo": "MESH",
+   "pai": "rig",
+   "escala": [
+    6.42,
+    6.42,
+    6.42
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [
+    "NODES",
+    "ARMATURE",
+    "SUBSURF"
+   ],
+   "verts": 310,
+   "materiais": [
+    "Tongue"
+   ]
+  },
+  {
+   "nome": "WGT-rig_brow.B.L",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0391,
+    0.0391,
+    0.0391
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.B.L.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0391,
+    0.0391,
+    0.0391
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.B.L.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0391,
+    0.0391,
+    0.0391
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.B.L.003",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0391,
+    0.0391,
+    0.0391
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.B.L.004",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0666,
+    0.0666,
+    0.0666
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.B.R",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0391,
+    -0.0391,
+    -0.0391
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.B.R.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0391,
+    -0.0391,
+    -0.0391
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.B.R.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0391,
+    -0.0391,
+    -0.0391
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.B.R.003",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0391,
+    -0.0391,
+    -0.0391
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.B.R.004",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0666,
+    -0.0666,
+    -0.0666
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.T.L",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1371,
+    0.1371,
+    0.1371
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.T.L.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0785,
+    0.0785,
+    0.0785
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.T.L.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0785,
+    0.0785,
+    0.0785
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.T.L.003",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0785,
+    0.0785,
+    0.0785
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.T.R",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.1371,
+    -0.1371,
+    -0.1371
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.T.R.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0785,
+    -0.0785,
+    -0.0785
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.T.R.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0785,
+    -0.0785,
+    -0.0785
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow.T.R.003",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0785,
+    -0.0785,
+    -0.0785
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_brow_end.T.R.003",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0764,
+    -0.0764,
+    -0.0764
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_cheek.B.L.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1371,
+    0.1371,
+    0.1371
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_cheek.B.R.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.1371,
+    -0.1371,
+    -0.1371
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_cheek.T.L.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1462,
+    0.1462,
+    0.1462
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_cheek.T.R.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.1462,
+    -0.1462,
+    -0.1462
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_chest",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    1.4534,
+    1.4534,
+    1.4534
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 32,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_chin",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0344,
+    0.0344,
+    0.0344
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_chin.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0344,
+    0.0344,
+    0.0344
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_chin.L",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1507,
+    0.1507,
+    0.1507
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_chin.R",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.1507,
+    -0.1507,
+    -0.1507
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_chin_end.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0344,
+    0.0344,
+    0.0344
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_ear.L",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.2632,
+    0.2632,
+    0.2632
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_ear.L.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0676,
+    0.0676,
+    0.0676
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_ear.L.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0856,
+    0.0856,
+    0.0856
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_ear.L.003",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0856,
+    0.0856,
+    0.0856
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_ear.L.004",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0856,
+    0.0856,
+    0.0856
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_ear.R",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.2632,
+    -0.2632,
+    -0.2632
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_ear.R.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0676,
+    -0.0676,
+    -0.0676
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_ear.R.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0856,
+    -0.0856,
+    -0.0856
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_ear.R.003",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0856,
+    -0.0856,
+    -0.0856
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_ear.R.004",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0856,
+    -0.0856,
+    -0.0856
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_ear_end.L.004",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0489,
+    0.0489,
+    0.0489
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_ear_end.R.004",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0489,
+    -0.0489,
+    -0.0489
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_eye.L",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1209,
+    0.1209,
+    0.1209
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 24,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_eye.R",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.1209,
+    -0.1209,
+    -0.1209
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 24,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_eye_common",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1209,
+    0.1209,
+    0.1209
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 72,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_eye_master.L",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1613,
+    0.1613,
+    0.1613
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 32,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_eye_master.R",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.1613,
+    -0.1613,
+    -0.1613
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 32,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_forehead.L",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1327,
+    0.1327,
+    0.1327
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_forehead.L.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1288,
+    0.1288,
+    0.1288
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_forehead.L.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1359,
+    0.1359,
+    0.1359
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_forehead.R",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.1327,
+    -0.1327,
+    -0.1327
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_forehead.R.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.1288,
+    -0.1288,
+    -0.1288
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_forehead.R.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.1359,
+    -0.1359,
+    -0.1359
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_head",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    1.7405,
+    1.7405,
+    1.7405
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 32,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_hips",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    1.0901,
+    1.0901,
+    1.0901
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 32,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_jaw",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1256,
+    0.1256,
+    0.1256
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_jaw.L",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1557,
+    0.1557,
+    0.1557
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_jaw.L.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1507,
+    0.1507,
+    0.1507
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_jaw.R",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.1557,
+    -0.1557,
+    -0.1557
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_jaw.R.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.1507,
+    -0.1507,
+    -0.1507
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_jaw_master",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.9801,
+    0.9801,
+    0.9801
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 20,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_jaw_master_mouth",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.4492,
+    0.4492,
+    0.4492
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 32,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.B.L",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0389,
+    0.0389,
+    0.0389
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.B.L.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0389,
+    0.0389,
+    0.0389
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.B.L.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0389,
+    0.0389,
+    0.0389
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.B.L.003",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0389,
+    0.0389,
+    0.0389
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.B.R",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0389,
+    -0.0389,
+    -0.0389
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.B.R.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0389,
+    -0.0389,
+    -0.0389
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.B.R.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0389,
+    -0.0389,
+    -0.0389
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.B.R.003",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0389,
+    -0.0389,
+    -0.0389
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.T.L",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0413,
+    0.0413,
+    0.0413
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.T.L.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0413,
+    0.0413,
+    0.0413
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.T.L.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0413,
+    0.0413,
+    0.0413
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.T.L.003",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0413,
+    0.0413,
+    0.0413
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.T.R",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0413,
+    -0.0413,
+    -0.0413
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.T.R.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0413,
+    -0.0413,
+    -0.0413
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.T.R.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0413,
+    -0.0413,
+    -0.0413
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lid.T.R.003",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0413,
+    -0.0413,
+    -0.0413
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lip.B",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0446,
+    0.0446,
+    0.0446
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lip.B.L.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0446,
+    0.0446,
+    0.0446
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lip.B.R.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0446,
+    -0.0446,
+    -0.0446
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lip.T",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0492,
+    0.0492,
+    0.0492
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lip.T.L.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0492,
+    0.0492,
+    0.0492
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lip.T.R.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0492,
+    -0.0492,
+    -0.0492
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lip_end.L.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0469,
+    0.0469,
+    0.0469
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_lip_end.R.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0469,
+    -0.0469,
+    -0.0469
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_neck",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.9153,
+    0.9153,
+    0.9153
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 32,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_nose",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0581,
+    0.0581,
+    0.0581
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_nose.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0581,
+    0.0581,
+    0.0581
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_nose.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0263,
+    0.0263,
+    0.0263
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_nose.003",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0263,
+    0.0263,
+    0.0263
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_nose.004",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0263,
+    0.0263,
+    0.0263
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_nose.L",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0666,
+    0.0666,
+    0.0666
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_nose.L.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0666,
+    0.0666,
+    0.0666
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_nose.R",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0666,
+    -0.0666,
+    -0.0666
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_nose.R.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.0666,
+    -0.0666,
+    -0.0666
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_nose_end.004",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0204,
+    0.0204,
+    0.0204
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_nose_master",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.3518,
+    0.3518,
+    0.3518
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 6,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_root",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    2.9542,
+    2.9542,
+    2.9542
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_shoulder.L",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    1.1682,
+    1.1682,
+    1.1682
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 34,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_shoulder.R",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -1.1682,
+    -1.1682,
+    -1.1682
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 34,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_spine_fk",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    1.0144,
+    1.0144,
+    1.0144
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 32,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_spine_fk.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.9105,
+    0.9105,
+    0.9105
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 32,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_spine_fk.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    1.1521,
+    1.1521,
+    1.1521
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 32,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_spine_fk.003",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    1.2833,
+    1.2833,
+    1.2833
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 32,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_teeth.B",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.3045,
+    0.3045,
+    0.3045
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 26,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_teeth.T",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.3039,
+    0.3039,
+    0.3039
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 26,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_temple.L",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1557,
+    0.1557,
+    0.1557
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_temple.R",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    -0.1557,
+    -0.1557,
+    -0.1557
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_tongue",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1454,
+    0.1454,
+    0.1454
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 20,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_torso",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    2.6162,
+    2.6162,
+    2.6162
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 8,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_tweak_spine",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.5072,
+    0.5072,
+    0.5072
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_tweak_spine.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.4553,
+    0.4553,
+    0.4553
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_tweak_spine.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.576,
+    0.576,
+    0.576
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_tweak_spine.003",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.6416,
+    0.6416,
+    0.6416
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_tweak_spine.004",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.3089,
+    0.3089,
+    0.3089
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_tweak_spine.005",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.1488,
+    0.1488,
+    0.1488
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_tweak_tongue",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0727,
+    0.0727,
+    0.0727
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_tweak_tongue.001",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0965,
+    0.0965,
+    0.0965
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_tweak_tongue.002",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0995,
+    0.0995,
+    0.0995
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  },
+  {
+   "nome": "WGT-rig_tweak_tongue.003",
+   "tipo": "MESH",
+   "pai": null,
+   "escala": [
+    0.0995,
+    0.0995,
+    0.0995
+   ],
+   "oculto": false,
+   "oculto_render": false,
+   "mods": [],
+   "verts": 48,
+   "materiais": []
+  }
+ ],
+ "acoes": [
+  "rigAction"
+ ],
+ "imagens": [
+  {
+   "nome": "25_5_15_eye-diff.png.001",
+   "tam": [
+    512,
+    512
+   ],
+   "ficheiro": "25_5_15_eye-diff.png",
+   "packed": false
+  },
+  {
+   "nome": "25_5_15_eyeBraw.png",
+   "tam": [
+    512,
+    512
+   ],
+   "ficheiro": "25_5_15_eyeBraw.png",
+   "packed": false
+  },
+  {
+   "nome": "25_5_15_eyelash.png",
+   "tam": [
+    512,
+    512
+   ],
+   "ficheiro": "25_5_15_eyelash.png",
+   "packed": false
+  },
+  {
+   "nome": "EyeBrow.png",
+   "tam": [
+    0,
+    0
+   ],
+   "ficheiro": "EyeBrow.png",
+   "packed": false
+  },
+  {
+   "nome": "Face_diffues.png",
+   "tam": [
+    1536,
+    1536
+   ],
+   "ficheiro": "Face_diffues.png",
+   "packed": false
+  },
+  {
+   "nome": "Render Result",
+   "tam": [
+    0,
+    0
+   ],
+   "ficheiro": "",
+   "packed": false
+  },
+  {
+   "nome": "Viewer Node",
+   "tam": [
+    256,
+    256
+   ],
+   "ficheiro": "",
+   "packed": false
+  }
+ ],
+ "materiais": [],
+ "erro": "float() argument must be a string or a real number, not 'bpy_prop_array'"
+}

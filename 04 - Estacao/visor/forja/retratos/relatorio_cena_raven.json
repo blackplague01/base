@@ -1,0 +1,1435 @@
+{
+  "malhas": [
+    {
+      "name": "Face_(merged)(Clone)",
+      "visible": true,
+      "vertices": 1053,
+      "morphTargetsCount": 57,
+      "morphKeys": [
+        "Fcl_ALL_Neutral",
+        "Fcl_ALL_Angry",
+        "Fcl_ALL_Fun",
+        "Fcl_ALL_Joy",
+        "Fcl_ALL_Sorrow",
+        "Fcl_ALL_Surprised",
+        "Fcl_BRW_Angry",
+        "Fcl_BRW_Fun",
+        "Fcl_BRW_Joy",
+        "Fcl_BRW_Sorrow",
+        "Fcl_BRW_Surprised",
+        "Fcl_EYE_Natural",
+        "Fcl_EYE_Angry",
+        "Fcl_EYE_Close",
+        "Fcl_EYE_Close_R",
+        "Fcl_EYE_Close_L",
+        "Fcl_EYE_Fun",
+        "Fcl_EYE_Joy",
+        "Fcl_EYE_Joy_R",
+        "Fcl_EYE_Joy_L",
+        "Fcl_EYE_Sorrow",
+        "Fcl_EYE_Surprised",
+        "Fcl_EYE_Spread",
+        "Fcl_EYE_Iris_Hide",
+        "Fcl_EYE_Highlight_Hide",
+        "Fcl_MTH_Close",
+        "Fcl_MTH_Up",
+        "Fcl_MTH_Down",
+        "Fcl_MTH_Angry",
+        "Fcl_MTH_Small",
+        "Fcl_MTH_Large",
+        "Fcl_MTH_Neutral",
+        "Fcl_MTH_Fun",
+        "Fcl_MTH_Joy",
+        "Fcl_MTH_Sorrow",
+        "Fcl_MTH_Surprised",
+        "Fcl_MTH_SkinFung",
+        "Fcl_MTH_SkinFung_R",
+        "Fcl_MTH_SkinFung_L",
+        "Fcl_MTH_A",
+        "Fcl_MTH_I",
+        "Fcl_MTH_U",
+        "Fcl_MTH_E",
+        "Fcl_MTH_O",
+        "Fcl_HA_Hide",
+        "Fcl_HA_Fung1",
+        "Fcl_HA_Fung1_Low",
+        "Fcl_HA_Fung1_Up",
+        "Fcl_HA_Fung2",
+        "Fcl_HA_Fung2_Low",
+        "Fcl_HA_Fung2_Up",
+        "Fcl_HA_Fung3",
+        "Fcl_HA_Fung3_Up",
+        "Fcl_HA_Fung3_Low",
+        "Fcl_HA_Short",
+        "Fcl_HA_Short_Up",
+        "Fcl_HA_Short_Low"
+      ],
+      "materials": [
+        {
+          "name": "N00_000_00_FaceMouth_00_FACE (Instance)",
+          "type": "ShaderMaterial",
+          "transparent": false,
+          "opacity": 1,
+          "alphaTest": 0.5,
+          "depthWrite": true,
+          "map": true
+        }
+      ]
+    },
+    {
+      "name": "Face_(merged)(Clone)_1",
+      "visible": true,
+      "vertices": 240,
+      "morphTargetsCount": 57,
+      "morphKeys": [
+        "Fcl_ALL_Neutral",
+        "Fcl_ALL_Angry",
+        "Fcl_ALL_Fun",
+        "Fcl_ALL_Joy",
+        "Fcl_ALL_Sorrow",
+        "Fcl_ALL_Surprised",
+        "Fcl_BRW_Angry",
+        "Fcl_BRW_Fun",
+        "Fcl_BRW_Joy",
+        "Fcl_BRW_Sorrow",
+        "Fcl_BRW_Surprised",
+        "Fcl_EYE_Natural",
+        "Fcl_EYE_Angry",
+        "Fcl_EYE_Close",
+        "Fcl_EYE_Close_R",
+        "Fcl_EYE_Close_L",
+        "Fcl_EYE_Fun",
+        "Fcl_EYE_Joy",
+        "Fcl_EYE_Joy_R",
+        "Fcl_EYE_Joy_L",
+        "Fcl_EYE_Sorrow",
+        "Fcl_EYE_Surprised",
+        "Fcl_EYE_Spread",
+        "Fcl_EYE_Iris_Hide",
+        "Fcl_EYE_Highlight_Hide",
+        "Fcl_MTH_Close",
+        "Fcl_MTH_Up",
+        "Fcl_MTH_Down",
+        "Fcl_MTH_Angry",
+        "Fcl_MTH_Small",
+        "Fcl_MTH_Large",
+        "Fcl_MTH_Neutral",
+        "Fcl_MTH_Fun",
+        "Fcl_MTH_Joy",
+        "Fcl_MTH_Sorrow",
+        "Fcl_MTH_Surprised",
+        "Fcl_MTH_SkinFung",
+        "Fcl_MTH_SkinFung_R",
+        "Fcl_MTH_SkinFung_L",
+        "Fcl_MTH_A",
+        "Fcl_MTH_I",
+        "Fcl_MTH_U",
+        "Fcl_MTH_E",
+        "Fcl_MTH_O",
+        "Fcl_HA_Hide",
+        "Fcl_HA_Fung1",
+        "Fcl_HA_Fung1_Low",
+        "Fcl_HA_Fung1_Up",
+        "Fcl_HA_Fung2",
+        "Fcl_HA_Fung2_Low",
+        "Fcl_HA_Fung2_Up",
+        "Fcl_HA_Fung3",
+        "Fcl_HA_Fung3_Up",
+        "Fcl_HA_Fung3_Low",
+        "Fcl_HA_Short",
+        "Fcl_HA_Short_Up",
+        "Fcl_HA_Short_Low"
+      ],
+      "materials": [
+        {
+          "name": "N00_000_00_EyeIris_00_EYE (Instance)",
+          "type": "ShaderMaterial",
+          "transparent": true,
+          "opacity": 1,
+          "alphaTest": 0,
+          "depthWrite": false,
+          "map": true
+        }
+      ]
+    },
+    {
+      "name": "Face_(merged)(Clone)_2",
+      "visible": true,
+      "vertices": 194,
+      "morphTargetsCount": 57,
+      "morphKeys": [
+        "Fcl_ALL_Neutral",
+        "Fcl_ALL_Angry",
+        "Fcl_ALL_Fun",
+        "Fcl_ALL_Joy",
+        "Fcl_ALL_Sorrow",
+        "Fcl_ALL_Surprised",
+        "Fcl_BRW_Angry",
+        "Fcl_BRW_Fun",
+        "Fcl_BRW_Joy",
+        "Fcl_BRW_Sorrow",
+        "Fcl_BRW_Surprised",
+        "Fcl_EYE_Natural",
+        "Fcl_EYE_Angry",
+        "Fcl_EYE_Close",
+        "Fcl_EYE_Close_R",
+        "Fcl_EYE_Close_L",
+        "Fcl_EYE_Fun",
+        "Fcl_EYE_Joy",
+        "Fcl_EYE_Joy_R",
+        "Fcl_EYE_Joy_L",
+        "Fcl_EYE_Sorrow",
+        "Fcl_EYE_Surprised",
+        "Fcl_EYE_Spread",
+        "Fcl_EYE_Iris_Hide",
+        "Fcl_EYE_Highlight_Hide",
+        "Fcl_MTH_Close",
+        "Fcl_MTH_Up",
+        "Fcl_MTH_Down",
+        "Fcl_MTH_Angry",
+        "Fcl_MTH_Small",
+        "Fcl_MTH_Large",
+        "Fcl_MTH_Neutral",
+        "Fcl_MTH_Fun",
+        "Fcl_MTH_Joy",
+        "Fcl_MTH_Sorrow",
+        "Fcl_MTH_Surprised",
+        "Fcl_MTH_SkinFung",
+        "Fcl_MTH_SkinFung_R",
+        "Fcl_MTH_SkinFung_L",
+        "Fcl_MTH_A",
+        "Fcl_MTH_I",
+        "Fcl_MTH_U",
+        "Fcl_MTH_E",
+        "Fcl_MTH_O",
+        "Fcl_HA_Hide",
+        "Fcl_HA_Fung1",
+        "Fcl_HA_Fung1_Low",
+        "Fcl_HA_Fung1_Up",
+        "Fcl_HA_Fung2",
+        "Fcl_HA_Fung2_Low",
+        "Fcl_HA_Fung2_Up",
+        "Fcl_HA_Fung3",
+        "Fcl_HA_Fung3_Up",
+        "Fcl_HA_Fung3_Low",
+        "Fcl_HA_Short",
+        "Fcl_HA_Short_Up",
+        "Fcl_HA_Short_Low"
+      ],
+      "materials": [
+        {
+          "name": "N00_000_00_EyeHighlight_00_EYE (Instance)",
+          "type": "ShaderMaterial",
+          "transparent": true,
+          "opacity": 1,
+          "alphaTest": 0,
+          "depthWrite": false,
+          "map": true
+        }
+      ]
+    },
+    {
+      "name": "Face_(merged)(Clone)_3",
+      "visible": true,
+      "vertices": 2266,
+      "morphTargetsCount": 57,
+      "morphKeys": [
+        "Fcl_ALL_Neutral",
+        "Fcl_ALL_Angry",
+        "Fcl_ALL_Fun",
+        "Fcl_ALL_Joy",
+        "Fcl_ALL_Sorrow",
+        "Fcl_ALL_Surprised",
+        "Fcl_BRW_Angry",
+        "Fcl_BRW_Fun",
+        "Fcl_BRW_Joy",
+        "Fcl_BRW_Sorrow",
+        "Fcl_BRW_Surprised",
+        "Fcl_EYE_Natural",
+        "Fcl_EYE_Angry",
+        "Fcl_EYE_Close",
+        "Fcl_EYE_Close_R",
+        "Fcl_EYE_Close_L",
+        "Fcl_EYE_Fun",
+        "Fcl_EYE_Joy",
+        "Fcl_EYE_Joy_R",
+        "Fcl_EYE_Joy_L",
+        "Fcl_EYE_Sorrow",
+        "Fcl_EYE_Surprised",
+        "Fcl_EYE_Spread",
+        "Fcl_EYE_Iris_Hide",
+        "Fcl_EYE_Highlight_Hide",
+        "Fcl_MTH_Close",
+        "Fcl_MTH_Up",
+        "Fcl_MTH_Down",
+        "Fcl_MTH_Angry",
+        "Fcl_MTH_Small",
+        "Fcl_MTH_Large",
+        "Fcl_MTH_Neutral",
+        "Fcl_MTH_Fun",
+        "Fcl_MTH_Joy",
+        "Fcl_MTH_Sorrow",
+        "Fcl_MTH_Surprised",
+        "Fcl_MTH_SkinFung",
+        "Fcl_MTH_SkinFung_R",
+        "Fcl_MTH_SkinFung_L",
+        "Fcl_MTH_A",
+        "Fcl_MTH_I",
+        "Fcl_MTH_U",
+        "Fcl_MTH_E",
+        "Fcl_MTH_O",
+        "Fcl_HA_Hide",
+        "Fcl_HA_Fung1",
+        "Fcl_HA_Fung1_Low",
+        "Fcl_HA_Fung1_Up",
+        "Fcl_HA_Fung2",
+        "Fcl_HA_Fung2_Low",
+        "Fcl_HA_Fung2_Up",
+        "Fcl_HA_Fung3",
+        "Fcl_HA_Fung3_Up",
+        "Fcl_HA_Fung3_Low",
+        "Fcl_HA_Short",
+        "Fcl_HA_Short_Up",
+        "Fcl_HA_Short_Low"
+      ],
+      "materials": [
+        {
+          "name": "N00_000_00_Face_00_SKIN (Instance)",
+          "type": "ShaderMaterial",
+          "transparent": false,
+          "opacity": 1,
+          "alphaTest": 0.5,
+          "depthWrite": true,
+          "map": true
+        },
+        {
+          "name": "N00_000_00_Face_00_SKIN (Instance) (Outline)",
+          "type": "ShaderMaterial",
+          "transparent": false,
+          "opacity": 1,
+          "alphaTest": 0.5,
+          "depthWrite": true,
+          "map": true
+        }
+      ]
+    },
+    {
+      "name": "Face_(merged)(Clone)_4",
+      "visible": true,
+      "vertices": 290,
+      "morphTargetsCount": 57,
+      "morphKeys": [
+        "Fcl_ALL_Neutral",
+        "Fcl_ALL_Angry",
+        "Fcl_ALL_Fun",
+        "Fcl_ALL_Joy",
+        "Fcl_ALL_Sorrow",
+        "Fcl_ALL_Surprised",
+        "Fcl_BRW_Angry",
+        "Fcl_BRW_Fun",
+        "Fcl_BRW_Joy",
+        "Fcl_BRW_Sorrow",
+        "Fcl_BRW_Surprised",
+        "Fcl_EYE_Natural",
+        "Fcl_EYE_Angry",
+        "Fcl_EYE_Close",
+        "Fcl_EYE_Close_R",
+        "Fcl_EYE_Close_L",
+        "Fcl_EYE_Fun",
+        "Fcl_EYE_Joy",
+        "Fcl_EYE_Joy_R",
+        "Fcl_EYE_Joy_L",
+        "Fcl_EYE_Sorrow",
+        "Fcl_EYE_Surprised",
+        "Fcl_EYE_Spread",
+        "Fcl_EYE_Iris_Hide",
+        "Fcl_EYE_Highlight_Hide",
+        "Fcl_MTH_Close",
+        "Fcl_MTH_Up",
+        "Fcl_MTH_Down",
+        "Fcl_MTH_Angry",
+        "Fcl_MTH_Small",
+        "Fcl_MTH_Large",
+        "Fcl_MTH_Neutral",
+        "Fcl_MTH_Fun",
+        "Fcl_MTH_Joy",
+        "Fcl_MTH_Sorrow",
+        "Fcl_MTH_Surprised",
+        "Fcl_MTH_SkinFung",
+        "Fcl_MTH_SkinFung_R",
+        "Fcl_MTH_SkinFung_L",
+        "Fcl_MTH_A",
+        "Fcl_MTH_I",
+        "Fcl_MTH_U",
+        "Fcl_MTH_E",
+        "Fcl_MTH_O",
+        "Fcl_HA_Hide",
+        "Fcl_HA_Fung1",
+        "Fcl_HA_Fung1_Low",
+        "Fcl_HA_Fung1_Up",
+        "Fcl_HA_Fung2",
+        "Fcl_HA_Fung2_Low",
+        "Fcl_HA_Fung2_Up",
+        "Fcl_HA_Fung3",
+        "Fcl_HA_Fung3_Up",
+        "Fcl_HA_Fung3_Low",
+        "Fcl_HA_Short",
+        "Fcl_HA_Short_Up",
+        "Fcl_HA_Short_Low"
+      ],
+      "materials": [
+        {
+          "name": "N00_000_00_EyeWhite_00_EYE (Instance)",
+          "type": "ShaderMaterial",
+          "transparent": false,
+          "opacity": 1,
+          "alphaTest": 0.5,
+          "depthWrite": true,
+          "map": true
+        }
+      ]
+    },
+    {
+      "name": "Face_(merged)(Clone)_5",
+      "visible": true,
+      "vertices": 70,
+      "morphTargetsCount": 57,
+      "morphKeys": [
+        "Fcl_ALL_Neutral",
+        "Fcl_ALL_Angry",
+        "Fcl_ALL_Fun",
+        "Fcl_ALL_Joy",
+        "Fcl_ALL_Sorrow",
+        "Fcl_ALL_Surprised",
+        "Fcl_BRW_Angry",
+        "Fcl_BRW_Fun",
+        "Fcl_BRW_Joy",
+        "Fcl_BRW_Sorrow",
+        "Fcl_BRW_Surprised",
+        "Fcl_EYE_Natural",
+        "Fcl_EYE_Angry",
+        "Fcl_EYE_Close",
+        "Fcl_EYE_Close_R",
+        "Fcl_EYE_Close_L",
+        "Fcl_EYE_Fun",
+        "Fcl_EYE_Joy",
+        "Fcl_EYE_Joy_R",
+        "Fcl_EYE_Joy_L",
+        "Fcl_EYE_Sorrow",
+        "Fcl_EYE_Surprised",
+        "Fcl_EYE_Spread",
+        "Fcl_EYE_Iris_Hide",
+        "Fcl_EYE_Highlight_Hide",
+        "Fcl_MTH_Close",
+        "Fcl_MTH_Up",
+        "Fcl_MTH_Down",
+        "Fcl_MTH_Angry",
+        "Fcl_MTH_Small",
+        "Fcl_MTH_Large",
+        "Fcl_MTH_Neutral",
+        "Fcl_MTH_Fun",
+        "Fcl_MTH_Joy",
+        "Fcl_MTH_Sorrow",
+        "Fcl_MTH_Surprised",
+        "Fcl_MTH_SkinFung",
+        "Fcl_MTH_SkinFung_R",
+        "Fcl_MTH_SkinFung_L",
+        "Fcl_MTH_A",
+        "Fcl_MTH_I",
+        "Fcl_MTH_U",
+        "Fcl_MTH_E",
+        "Fcl_MTH_O",
+        "Fcl_HA_Hide",
+        "Fcl_HA_Fung1",
+        "Fcl_HA_Fung1_Low",
+        "Fcl_HA_Fung1_Up",
+        "Fcl_HA_Fung2",
+        "Fcl_HA_Fung2_Low",
+        "Fcl_HA_Fung2_Up",
+        "Fcl_HA_Fung3",
+        "Fcl_HA_Fung3_Up",
+        "Fcl_HA_Fung3_Low",
+        "Fcl_HA_Short",
+        "Fcl_HA_Short_Up",
+        "Fcl_HA_Short_Low"
+      ],
+      "materials": [
+        {
+          "name": "N00_000_00_FaceBrow_00_FACE (Instance)",
+          "type": "ShaderMaterial",
+          "transparent": true,
+          "opacity": 1,
+          "alphaTest": 0,
+          "depthWrite": false,
+          "map": true
+        }
+      ]
+    },
+    {
+      "name": "Face_(merged)(Clone)_6",
+      "visible": true,
+      "vertices": 142,
+      "morphTargetsCount": 57,
+      "morphKeys": [
+        "Fcl_ALL_Neutral",
+        "Fcl_ALL_Angry",
+        "Fcl_ALL_Fun",
+        "Fcl_ALL_Joy",
+        "Fcl_ALL_Sorrow",
+        "Fcl_ALL_Surprised",
+        "Fcl_BRW_Angry",
+        "Fcl_BRW_Fun",
+        "Fcl_BRW_Joy",
+        "Fcl_BRW_Sorrow",
+        "Fcl_BRW_Surprised",
+        "Fcl_EYE_Natural",
+        "Fcl_EYE_Angry",
+        "Fcl_EYE_Close",
+        "Fcl_EYE_Close_R",
+        "Fcl_EYE_Close_L",
+        "Fcl_EYE_Fun",
+        "Fcl_EYE_Joy",
+        "Fcl_EYE_Joy_R",
+        "Fcl_EYE_Joy_L",
+        "Fcl_EYE_Sorrow",
+        "Fcl_EYE_Surprised",
+        "Fcl_EYE_Spread",
+        "Fcl_EYE_Iris_Hide",
+        "Fcl_EYE_Highlight_Hide",
+        "Fcl_MTH_Close",
+        "Fcl_MTH_Up",
+        "Fcl_MTH_Down",
+        "Fcl_MTH_Angry",
+        "Fcl_MTH_Small",
+        "Fcl_MTH_Large",
+        "Fcl_MTH_Neutral",
+        "Fcl_MTH_Fun",
+        "Fcl_MTH_Joy",
+        "Fcl_MTH_Sorrow",
+        "Fcl_MTH_Surprised",
+        "Fcl_MTH_SkinFung",
+        "Fcl_MTH_SkinFung_R",
+        "Fcl_MTH_SkinFung_L",
+        "Fcl_MTH_A",
+        "Fcl_MTH_I",
+        "Fcl_MTH_U",
+        "Fcl_MTH_E",
+        "Fcl_MTH_O",
+        "Fcl_HA_Hide",
+        "Fcl_HA_Fung1",
+        "Fcl_HA_Fung1_Low",
+        "Fcl_HA_Fung1_Up",
+        "Fcl_HA_Fung2",
+        "Fcl_HA_Fung2_Low",
+        "Fcl_HA_Fung2_Up",
+        "Fcl_HA_Fung3",
+        "Fcl_HA_Fung3_Up",
+        "Fcl_HA_Fung3_Low",
+        "Fcl_HA_Short",
+        "Fcl_HA_Short_Up",
+        "Fcl_HA_Short_Low"
+      ],
+      "materials": [
+        {
+          "name": "N00_000_00_FaceEyeline_00_FACE (Instance)",
+          "type": "ShaderMaterial",
+          "transparent": true,
+          "opacity": 1,
+          "alphaTest": 0,
+          "depthWrite": false,
+          "map": true
+        }
+      ]
+    },
+    {
+      "name": "Body_(merged)",
+      "visible": true,
+      "vertices": 5537,
+      "morphTargetsCount": 0,
+      "morphKeys": [],
+      "materials": [
+        {
+          "name": "N00_000_00_Body_00_SKIN (Instance)",
+          "type": "ShaderMaterial",
+          "transparent": false,
+          "opacity": 1,
+          "alphaTest": 0.5,
+          "depthWrite": true,
+          "map": true
+        },
+        {
+          "name": "N00_000_00_Body_00_SKIN (Instance) (Outline)",
+          "type": "ShaderMaterial",
+          "transparent": false,
+          "opacity": 1,
+          "alphaTest": 0.5,
+          "depthWrite": true,
+          "map": true
+        }
+      ]
+    },
+    {
+      "name": "Body_(merged)_1",
+      "visible": true,
+      "vertices": 700,
+      "morphTargetsCount": 0,
+      "morphKeys": [],
+      "materials": [
+        {
+          "name": "N00_000_00_HairBack_00_HAIR (Instance)",
+          "type": "ShaderMaterial",
+          "transparent": false,
+          "opacity": 1,
+          "alphaTest": 0.5,
+          "depthWrite": true,
+          "map": true
+        }
+      ]
+    },
+    {
+      "name": "Body_(merged)_2",
+      "visible": true,
+      "vertices": 656,
+      "morphTargetsCount": 0,
+      "morphKeys": [],
+      "materials": [
+        {
+          "name": "N00_001_02_Bottoms_01_CLOTH (Instance)",
+          "type": "ShaderMaterial",
+          "transparent": false,
+          "opacity": 1,
+          "alphaTest": 0.5,
+          "depthWrite": true,
+          "map": true
+        },
+        {
+          "name": "N00_001_02_Bottoms_01_CLOTH (Instance) (Outline)",
+          "type": "ShaderMaterial",
+          "transparent": false,
+          "opacity": 1,
+          "alphaTest": 0.5,
+          "depthWrite": true,
+          "map": true
+        }
+      ]
+    },
+    {
+      "name": "Body_(merged)_3",
+      "visible": true,
+      "vertices": 796,
+      "morphTargetsCount": 0,
+      "morphKeys": [],
+      "materials": [
+        {
+          "name": "N00_002_01_Tops_01_CLOTH (Instance)",
+          "type": "ShaderMaterial",
+          "transparent": false,
+          "opacity": 1,
+          "alphaTest": 0.5,
+          "depthWrite": true,
+          "map": true
+        },
+        {
+          "name": "N00_002_01_Tops_01_CLOTH (Instance) (Outline)",
+          "type": "ShaderMaterial",
+          "transparent": false,
+          "opacity": 1,
+          "alphaTest": 0.5,
+          "depthWrite": true,
+          "map": true
+        }
+      ]
+    },
+    {
+      "name": "Body_(merged)_4",
+      "visible": true,
+      "vertices": 342,
+      "morphTargetsCount": 0,
+      "morphKeys": [],
+      "materials": [
+        {
+          "name": "N00_002_01_Shoes_01_CLOTH (Instance)",
+          "type": "ShaderMaterial",
+          "transparent": false,
+          "opacity": 1,
+          "alphaTest": 0.5,
+          "depthWrite": true,
+          "map": true
+        },
+        {
+          "name": "N00_002_01_Shoes_01_CLOTH (Instance) (Outline)",
+          "type": "ShaderMaterial",
+          "transparent": false,
+          "opacity": 1,
+          "alphaTest": 0.5,
+          "depthWrite": true,
+          "map": true
+        }
+      ]
+    },
+    {
+      "name": "Hair",
+      "visible": true,
+      "vertices": 23709,
+      "morphTargetsCount": 0,
+      "morphKeys": [],
+      "materials": [
+        {
+          "name": "N00_000_Hair_00_HAIR (Instance)",
+          "type": "ShaderMaterial",
+          "transparent": false,
+          "opacity": 1,
+          "alphaTest": 0.5,
+          "depthWrite": true,
+          "map": true
+        }
+      ]
+    }
+  ],
+  "totalMalhas": 13,
+  "ossosHumanosCount": 54,
+  "ossosHumanos": {
+    "hips": {
+      "nodeName": "J_Bip_C_Hips",
+      "position": [
+        0,
+        0.96476084,
+        0.00357606518
+      ],
+      "rotation": [
+        0.12587993095870142,
+        -0.00007736769417728864,
+        -0.0006113651459612354
+      ]
+    },
+    "spine": {
+      "nodeName": "J_Bip_C_Spine",
+      "position": [
+        -6.242625e-32,
+        0.0513598919,
+        0.005837135
+      ],
+      "rotation": [
+        0.024979241260501397,
+        0.000037195252054218364,
+        0.00024367400422945922
+      ]
+    },
+    "chest": {
+      "nodeName": "J_Bip_C_Chest",
+      "position": [
+        2.1144773e-17,
+        0.106476545,
+        -0.0139335692
+      ],
+      "rotation": [
+        -0.2752598444462317,
+        -0.000022464998964263212,
+        0.00018350233141614246
+      ]
+    },
+    "upperChest": {
+      "nodeName": "J_Bip_C_UpperChest",
+      "position": [
+        -3.052033e-17,
+        0.106656194,
+        -0.00144669414
+      ],
+      "rotation": [
+        -0.21637302927642998,
+        0,
+        0
+      ]
+    },
+    "neck": {
+      "nodeName": "J_Bip_C_Neck",
+      "position": [
+        -9.578349e-17,
+        0.136495,
+        0.00764945149
+      ],
+      "rotation": [
+        0.45580869689393816,
+        0.0035556882935675782,
+        -0.0004201522697862573
+      ]
+    },
+    "head": {
+      "nodeName": "J_Bip_C_Head",
+      "position": [
+        2.07885917e-10,
+        0.07399678,
+        0.000479504466
+      ],
+      "rotation": [
+        -0.11185906826559218,
+        0.008354517504262091,
+        -0.00006407044754181115
+      ]
+    },
+    "leftEye": {
+      "nodeName": "J_Adj_L_FaceEye",
+      "position": [
+        0.009839801,
+        0.0711650848,
+        0.023600867
+      ],
+      "rotation": [
+        0.04493645758135343,
+        0.3806342845652522,
+        -0.021370958358906803
+      ]
+    },
+    "rightEye": {
+      "nodeName": "J_Adj_R_FaceEye",
+      "position": [
+        -0.009839804,
+        0.0711649656,
+        0.02360086
+      ],
+      "rotation": [
+        0.044906135374092535,
+        -0.3792713931093936,
+        0.021289099281741615
+      ]
+    },
+    "leftUpperLeg": {
+      "nodeName": "J_Bip_L_UpperLeg",
+      "position": [
+        0.07522914,
+        -0.0396207571,
+        0.00135606527
+      ],
+      "rotation": [
+        -0.10495770115549058,
+        0,
+        0
+      ]
+    },
+    "leftLowerLeg": {
+      "nodeName": "J_Bip_L_LowerLeg",
+      "position": [
+        -7.450581e-9,
+        -0.36869657,
+        -0.000838238746
+      ],
+      "rotation": [
+        0.04562696283021218,
+        0,
+        0
+      ]
+    },
+    "leftFoot": {
+      "nodeName": "J_Bip_L_Foot",
+      "position": [
+        0,
+        -0.4268384,
+        0.00356167555
+      ],
+      "rotation": [
+        -0.06106827655326652,
+        0,
+        0
+      ]
+    },
+    "leftToes": {
+      "nodeName": "J_Bip_L_ToeBase",
+      "position": [
+        0,
+        -0.0618759319,
+        0.106347606
+      ],
+      "rotation": [
+        0.004333408875588937,
+        0,
+        0
+      ]
+    },
+    "rightUpperLeg": {
+      "nodeName": "J_Bip_R_UpperLeg",
+      "position": [
+        -0.07522914,
+        -0.0396207571,
+        0.00135606527
+      ],
+      "rotation": [
+        -0.10495770115549058,
+        0,
+        0
+      ]
+    },
+    "rightLowerLeg": {
+      "nodeName": "J_Bip_R_LowerLeg",
+      "position": [
+        7.450581e-9,
+        -0.36869657,
+        -0.000838238746
+      ],
+      "rotation": [
+        0.04562696283021218,
+        0,
+        0
+      ]
+    },
+    "rightFoot": {
+      "nodeName": "J_Bip_R_Foot",
+      "position": [
+        0,
+        -0.4268384,
+        0.00356167555
+      ],
+      "rotation": [
+        -0.06106827655326652,
+        0,
+        0
+      ]
+    },
+    "rightToes": {
+      "nodeName": "J_Bip_R_ToeBase",
+      "position": [
+        0,
+        -0.0618759319,
+        0.106347606
+      ],
+      "rotation": [
+        0.004333408875588937,
+        0,
+        0
+      ]
+    },
+    "leftShoulder": {
+      "nodeName": "J_Bip_L_Shoulder",
+      "position": [
+        0.0218361,
+        0.108824968,
+        0.006742537
+      ],
+      "rotation": [
+        0.33819035241427126,
+        -1.4281690309536632e-9,
+        -0.14134616787728144
+      ]
+    },
+    "leftUpperArm": {
+      "nodeName": "J_Bip_L_UpperArm",
+      "position": [
+        0.09077005,
+        -0.000227570534,
+        1.3038516e-8
+      ],
+      "rotation": [
+        2.6659708032560712e-8,
+        -6.935105117624477e-9,
+        -1.2707050840926564
+      ]
+    },
+    "leftLowerArm": {
+      "nodeName": "J_Bip_L_LowerArm",
+      "position": [
+        0.217999011,
+        2.38418579e-7,
+        -1.86264515e-9
+      ],
+      "rotation": [
+        1.7092540467767595e-9,
+        -0.1199999993917654,
+        -0.029999990599797615
+      ]
+    },
+    "leftHand": {
+      "nodeName": "J_Bip_L_Hand",
+      "position": [
+        0.209323615,
+        0.00000238418579,
+        0.00001911819
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        -7.888608702265594e-31,
+        -1.7763567999999987e-15
+      ]
+    },
+    "rightShoulder": {
+      "nodeName": "J_Bip_R_Shoulder",
+      "position": [
+        -0.0218361,
+        0.108824968,
+        0.006742537
+      ],
+      "rotation": [
+        0.33819035241427126,
+        1.4281690309536632e-9,
+        0.14134616787728144
+      ]
+    },
+    "rightUpperArm": {
+      "nodeName": "J_Bip_R_UpperArm",
+      "position": [
+        -0.09077005,
+        -0.000227570534,
+        1.3038516e-8
+      ],
+      "rotation": [
+        2.6659708032560712e-8,
+        6.935105117624477e-9,
+        1.2707050840926564
+      ]
+    },
+    "rightLowerArm": {
+      "nodeName": "J_Bip_R_LowerArm",
+      "position": [
+        -0.217999011,
+        2.38418579e-7,
+        -1.86264515e-9
+      ],
+      "rotation": [
+        1.7092540467767595e-9,
+        0.1199999993917654,
+        0.029999990599797615
+      ]
+    },
+    "rightHand": {
+      "nodeName": "J_Bip_R_Hand",
+      "position": [
+        -0.209323615,
+        0.00000238418579,
+        0.00001911819
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        7.888608702265594e-31,
+        1.7763567999999987e-15
+      ]
+    },
+    "leftThumbMetacarpal": {
+      "nodeName": "J_Bip_L_Thumb1",
+      "position": [
+        0.00343596935,
+        -0.00993371,
+        0.0158442855
+      ],
+      "rotation": [
+        1.6818038047359662,
+        0.03680646277518407,
+        0.7080330991666282
+      ]
+    },
+    "leftThumbProximal": {
+      "nodeName": "J_Bip_L_Thumb2",
+      "position": [
+        0.04578021,
+        0.00040268898,
+        -0.0000228881836
+      ],
+      "rotation": [
+        0.000005232705401895259,
+        0.0055901706086412635,
+        -0.0447145194774476
+      ]
+    },
+    "leftThumbDistal": {
+      "nodeName": "J_Bip_L_Thumb3",
+      "position": [
+        0.0281385183,
+        0.000243186951,
+        -0.0000162124634
+      ],
+      "rotation": [
+        0.0014067866879969118,
+        -0.015959917294354056,
+        0.08038469717437291
+      ]
+    },
+    "leftIndexProximal": {
+      "nodeName": "J_Bip_L_Index1",
+      "position": [
+        0.06384736,
+        0.00732517242,
+        0.0195101313
+      ],
+      "rotation": [
+        -2.884471848366726e-8,
+        0.019408870400917627,
+        5.084278735878946e-8
+      ]
+    },
+    "leftIndexIntermediate": {
+      "nodeName": "J_Bip_L_Index2",
+      "position": [
+        0.03243792,
+        0,
+        -0.0000118305907
+      ],
+      "rotation": [
+        0.0005519561460126652,
+        0.01912092089178717,
+        -0.028891191051356187
+      ]
+    },
+    "leftIndexDistal": {
+      "nodeName": "J_Bip_L_Index3",
+      "position": [
+        0.0199722648,
+        -0.0000103712082,
+        -0.0000137705356
+      ],
+      "rotation": [
+        -0.000015045407408290788,
+        -0.00517967106245537,
+        -0.0058525643306123025
+      ]
+    },
+    "leftMiddleProximal": {
+      "nodeName": "J_Bip_L_Middle1",
+      "position": [
+        0.064717114,
+        0.00732517242,
+        0.00203171559
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        0,
+        0
+      ]
+    },
+    "leftMiddleIntermediate": {
+      "nodeName": "J_Bip_L_Middle2",
+      "position": [
+        0.03613156,
+        0,
+        -1.86264515e-9
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        0,
+        0
+      ]
+    },
+    "leftMiddleDistal": {
+      "nodeName": "J_Bip_L_Middle3",
+      "position": [
+        0.0222904682,
+        0,
+        -1.67638063e-8
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        0,
+        0
+      ]
+    },
+    "leftRingProximal": {
+      "nodeName": "J_Bip_L_Ring1",
+      "position": [
+        0.06397992,
+        0.00732517242,
+        -0.0134867374
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        0,
+        0
+      ]
+    },
+    "leftRingIntermediate": {
+      "nodeName": "J_Bip_L_Ring2",
+      "position": [
+        0.0335165858,
+        0,
+        -3.7252903e-9
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        0,
+        0
+      ]
+    },
+    "leftRingDistal": {
+      "nodeName": "J_Bip_L_Ring3",
+      "position": [
+        0.0193426013,
+        0,
+        0
+      ],
+      "rotation": [
+        0.00014222715110264296,
+        0.02287677683634433,
+        -0.012439937990293836
+      ]
+    },
+    "leftLittleProximal": {
+      "nodeName": "J_Bip_L_Little1",
+      "position": [
+        0.0595747232,
+        0.00732517242,
+        -0.0289580729
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        0,
+        0
+      ]
+    },
+    "leftLittleIntermediate": {
+      "nodeName": "J_Bip_L_Little2",
+      "position": [
+        0.030657649,
+        0,
+        2.60770321e-8
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        0,
+        0
+      ]
+    },
+    "leftLittleDistal": {
+      "nodeName": "J_Bip_L_Little3",
+      "position": [
+        0.0176691413,
+        0,
+        0
+      ],
+      "rotation": [
+        0.00014921455595630408,
+        -0.019219228658992837,
+        0.015539857725236203
+      ]
+    },
+    "rightThumbMetacarpal": {
+      "nodeName": "J_Bip_R_Thumb1",
+      "position": [
+        -0.00343596935,
+        -0.00993371,
+        0.0158442855
+      ],
+      "rotation": [
+        1.6818038047359662,
+        -0.03680646277518407,
+        -0.7080330991666282
+      ]
+    },
+    "rightThumbProximal": {
+      "nodeName": "J_Bip_R_Thumb2",
+      "position": [
+        -0.04578021,
+        0.00040268898,
+        -0.0000228881836
+      ],
+      "rotation": [
+        0.000005232705401895259,
+        -0.0055901706086412635,
+        0.0447145194774476
+      ]
+    },
+    "rightThumbDistal": {
+      "nodeName": "J_Bip_R_Thumb3",
+      "position": [
+        -0.0281385183,
+        0.000243186951,
+        -0.0000162124634
+      ],
+      "rotation": [
+        0.0014067866879969118,
+        0.015959917294354056,
+        -0.08038469717437291
+      ]
+    },
+    "rightIndexProximal": {
+      "nodeName": "J_Bip_R_Index1",
+      "position": [
+        -0.06384736,
+        0.00732517242,
+        0.0195101313
+      ],
+      "rotation": [
+        -2.884471848366726e-8,
+        -0.019408870400917627,
+        -5.084278735878946e-8
+      ]
+    },
+    "rightIndexIntermediate": {
+      "nodeName": "J_Bip_R_Index2",
+      "position": [
+        -0.03243792,
+        0,
+        -0.0000118305907
+      ],
+      "rotation": [
+        0.0005519561460126652,
+        -0.01912092089178717,
+        0.028891191051356187
+      ]
+    },
+    "rightIndexDistal": {
+      "nodeName": "J_Bip_R_Index3",
+      "position": [
+        -0.0199722648,
+        -0.0000103712082,
+        -0.0000137705356
+      ],
+      "rotation": [
+        -0.000015045407408290788,
+        0.00517967106245537,
+        0.0058525643306123025
+      ]
+    },
+    "rightMiddleProximal": {
+      "nodeName": "J_Bip_R_Middle1",
+      "position": [
+        -0.064717114,
+        0.00732517242,
+        0.00203171559
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        0,
+        0
+      ]
+    },
+    "rightMiddleIntermediate": {
+      "nodeName": "J_Bip_R_Middle2",
+      "position": [
+        -0.03613156,
+        0,
+        -1.86264515e-9
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        0,
+        0
+      ]
+    },
+    "rightMiddleDistal": {
+      "nodeName": "J_Bip_R_Middle3",
+      "position": [
+        -0.0222904682,
+        0,
+        -1.67638063e-8
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        0,
+        0
+      ]
+    },
+    "rightRingProximal": {
+      "nodeName": "J_Bip_R_Ring1",
+      "position": [
+        -0.06397992,
+        0.00732517242,
+        -0.0134867374
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        0,
+        0
+      ]
+    },
+    "rightRingIntermediate": {
+      "nodeName": "J_Bip_R_Ring2",
+      "position": [
+        -0.0335165858,
+        0,
+        -3.7252903e-9
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        0,
+        0
+      ]
+    },
+    "rightRingDistal": {
+      "nodeName": "J_Bip_R_Ring3",
+      "position": [
+        -0.0193426013,
+        0,
+        0
+      ],
+      "rotation": [
+        0.00014222715110264296,
+        -0.02287677683634433,
+        0.012439937990293836
+      ]
+    },
+    "rightLittleProximal": {
+      "nodeName": "J_Bip_R_Little1",
+      "position": [
+        -0.0595747232,
+        0.00732517242,
+        -0.0289580729
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        0,
+        0
+      ]
+    },
+    "rightLittleIntermediate": {
+      "nodeName": "J_Bip_R_Little2",
+      "position": [
+        -0.030657649,
+        0,
+        2.60770321e-8
+      ],
+      "rotation": [
+        8.881783999999994e-16,
+        0,
+        0
+      ]
+    },
+    "rightLittleDistal": {
+      "nodeName": "J_Bip_R_Little3",
+      "position": [
+        -0.0176691413,
+        0,
+        0
+      ],
+      "rotation": [
+        0.00014921455595630408,
+        0.019219228658992837,
+        -0.015539857725236203
+      ]
+    }
+  },
+  "expressoes": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37"
+  ]
+}

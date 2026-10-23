@@ -1,0 +1,358 @@
+{
+ "ok": true,
+ "passo": "10_roundtrip",
+ "malhas": [
+  {
+   "nome": "Icosphere",
+   "verts": 42,
+   "shape_keys": 0,
+   "dims_m": [
+    1.9021,
+    2.0,
+    2.0
+   ],
+   "escala_objeto": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "materiais": []
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.001",
+   "verts": 2335,
+   "shape_keys": 27,
+   "dims_m": [
+    0.4329,
+    0.2875,
+    0.935
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "Torso-1.003"
+   ]
+  },
+  {
+   "nome": "Dia Hair Mesh",
+   "verts": 35040,
+   "shape_keys": 2,
+   "dims_m": [
+    0.2072,
+    0.2809,
+    0.5162
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "Dia_Hair-1"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.002",
+   "verts": 1667,
+   "shape_keys": 27,
+   "dims_m": [
+    0.1506,
+    0.1167,
+    0.2053
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "Face-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.005",
+   "verts": 458,
+   "shape_keys": 27,
+   "dims_m": [
+    0.1736,
+    0.0377,
+    0.0596
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "Ears-1.003"
+   ]
+  },
+  {
+   "nome": "Dia Eyebrows",
+   "verts": 888,
+   "shape_keys": 11,
+   "dims_m": [
+    0.1106,
+    0.0309,
+    0.0112
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "Dia_EyeBrows-1"
+   ]
+  },
+  {
+   "nome": "Genesis8FemaleEyelashes",
+   "verts": 490,
+   "shape_keys": 11,
+   "dims_m": [
+    0.1016,
+    0.0183,
+    0.0192
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "EyeMoisture-3",
+    "Eyelashes-1"
+   ]
+  },
+  {
+   "nome": "Dia Eyeleashes",
+   "verts": 11139,
+   "shape_keys": 11,
+   "dims_m": [
+    0.0947,
+    0.0155,
+    0.0179
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "Dia_Eyeleashs-1"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.011",
+   "verts": 298,
+   "shape_keys": 27,
+   "dims_m": [
+    0.0871,
+    0.0221,
+    0.0265
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "EyeMoisture-2.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.015",
+   "verts": 330,
+   "shape_keys": 27,
+   "dims_m": [
+    0.0868,
+    0.0215,
+    0.0262
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "Sclera-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.007",
+   "verts": 142,
+   "shape_keys": 27,
+   "dims_m": [
+    0.0853,
+    0.0136,
+    0.0218
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "EyeSocket-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.008",
+   "verts": 1061,
+   "shape_keys": 27,
+   "dims_m": [
+    0.0606,
+    0.0791,
+    0.0357
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "Mouth-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.014",
+   "verts": 128,
+   "shape_keys": 27,
+   "dims_m": [
+    0.0706,
+    0.0004,
+    0.0093
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "Irises-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.013",
+   "verts": 82,
+   "shape_keys": 27,
+   "dims_m": [
+    0.0704,
+    0.0012,
+    0.0091
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "Cornea-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.010",
+   "verts": 82,
+   "shape_keys": 27,
+   "dims_m": [
+    0.0647,
+    0.0004,
+    0.0035
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "Pupils-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.004",
+   "verts": 1454,
+   "shape_keys": 27,
+   "dims_m": [
+    0.0548,
+    0.0559,
+    0.026
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "Teeth.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.003",
+   "verts": 204,
+   "shape_keys": 27,
+   "dims_m": [
+    0.0419,
+    0.0241,
+    0.0203
+   ],
+   "escala_objeto": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "materiais": [
+    "Lips-1.003"
+   ]
+  }
+ ],
+ "bbox_mundo_min": [
+  -0.9511,
+  -1.0,
+  -1.0
+ ],
+ "bbox_mundo_max": [
+  0.9511,
+  1.0,
+  1.8256
+ ],
+ "dims_mundo_m": [
+  1.9021,
+  2.0,
+  2.8256
+ ],
+ "total_malhas": 17,
+ "total_objetos": 18,
+ "armaduras": [
+  "Armature"
+ ],
+ "bones": 65,
+ "imagens": [
+  "Eyebrows_C-Eyebrows_Op",
+  "G8FBaseEyelashes_1006",
+  "Hair_D-Hair_Op"
+ ],
+ "acoes": 0,
+ "rosto_dims_m": [
+  0.1506,
+  0.1167,
+  0.2053
+ ],
+ "rosto_centro_m": [
+  0.0,
+  -0.0422,
+  1.6869
+ ],
+ "rosto_dims_sorriso_m": [
+  0.1506,
+  0.1162,
+  0.2043
+ ],
+ "rosto_dims_sorriso_avaliado_m": [
+  0.1506,
+  0.1162,
+  0.2043
+ ]
+}

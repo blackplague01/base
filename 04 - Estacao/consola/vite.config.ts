@@ -1,0 +1,66 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig, type Plugin } from 'vite'
+
+const HUB = 'http://127.0.0.1:8770'
+
+// A consola (5173) e o hub (8770) sao origens diferentes. O proxy mata o CORS:
+// a consola fala com /api e /eventos como se fossem dela. Importante: o HUB fica
+// em 127.0.0.1 (privado) — quem o alcanca e' o Vite, do PC. Por isso, para a
+// rede local, so' o Vite precisa de ser exposto. O telemovel fala com o Vite, e
+// o Vite fala com o hub.
+const PROXY = {
+  // xfwd: o hub ve' o IP REAL de quem fala com o Vite (o iPad), nao o
+  // loopback do proxy. Sem isso, o Atendimento acharia que todo pedido da LAN
+  // e' local e abriria as fichas sem token.
+  '/api': { target: HUB, changeOrigin: true, xfwd: true },
+  '/atendimento': { target: HUB, changeOrigin: true, xfwd: true },
+  '/admin': { target: HUB, changeOrigin: true, xfwd: true },
+  '/eventos': { target: HUB, changeOrigin: true, xfwd: true },
+  '/estado': { target: HUB, changeOrigin: true },
+  '/health': { target: HUB, changeOrigin: true },
+  '/sfx': { target: HUB, changeOrigin: true },
+  '/img': { target: HUB, changeOrigin: true },
+}
+
+const studioRewritePlugin: Plugin = {
+  name: 'studio-rewrite',
+  configureServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      if (req.url === '/studio' || req.url === '/studio/') {
+        req.url = '/studio/index.html'
+      }
+      next()
+    })
+  },
+  configurePreviewServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      if (req.url === '/studio' || req.url === '/studio/') {
+        req.url = '/studio/index.html'
+      }
+      next()
+    })
+  },
+}
+
+// https://vite.dev/config/
+// Raven Companion Consola - VRM 1.0 Ready
+export default defineConfig({
+  plugins: [react(), studioRewritePlugin],
+  server: {
+    // host:true = escuta em TODAS as interfaces (LAN). O telemovel abre
+    // http://<IP-do-PC>:5173/ e conversa por chat. O hub continua privado.
+    host: true,
+    // O busto tem 9,6 MB — o watcher nativo engasga-se nele (EBUSY).
+    // Ignora só os assets GRANDES (o .vrm de 15 MB engasga o watcher).
+    // As pastas pequenas (anims/) ficam vigiadas — senão um .vrma novo só
+    // aparecia depois de reiniciar o Vite.
+    watch: { ignored: ['**/public/assets/*.vrm', '**/public/assets/legado/**', '**/public/studio/lib/**'] },
+    proxy: PROXY,
+  },
+  // A build estatica (npm run build + npm run preview) tambem serve na LAN,
+  // com o mesmo proxy — senao o /api cairia a 404 em producao.
+  preview: {
+    host: true,
+    proxy: PROXY,
+  },
+})

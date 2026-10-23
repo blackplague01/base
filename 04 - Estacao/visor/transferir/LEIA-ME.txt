@@ -1,0 +1,27 @@
+KIT — O NO-AGENTE DA RAVEN
+==========================
+
+O QUE E' ISTO
+  Um pacote para transformar ESTA maquina num NO' da rede da Raven. Depois de
+  correr, o hub (na maquina do Criador) pode pedir-lhe coisas — buscar a
+  informacao da maquina, instalar programas, organizar pastas — e esta maquina
+  executa LOCALMENTE e devolve o resultado. O guardiao de tudo e' o hub.
+
+O QUE VEM AQUI
+  no_agente.py    o executor (Python 3, so' biblioteca-padrao — nada a instalar)
+  tarefas.json    as receitas locais (info_maquina, ver_ambiente, instalar_godot, ...)
+  no_agente.bat   o lancador (pergunta o token no primeiro arranque)
+  LEIA-ME.txt     este papel
+
+COMO USAR
+  1) Precisa de Python 3 instalado nesta maquina. (Se nao tiver, diz ao Criador.)
+  2) Poe estes ficheiros numa pasta (ex.: C:\raven-no\).
+  3) Duplo-clique em no_agente.bat.
+  4) Na primeira vez, cola o TOKEN da rede quando ele pedir.
+  5) Deixa a janela ABERTA. A partir dai, o hub alcanca esta maquina.
+
+NOTAS
+  * O token NAO vem dentro do kit — a chave entrega-se a mao, por seguranca.
+  * Se o IP do hub mudar, edita a linha "set HUB=" dentro do no_agente.bat.
+  * O no' renova-se sozinho (heartbeat). Se fechares a janela, ele morre
+    (o hub deixa de o ver em ~30 s) — e morre com ele a caixa de comandos.

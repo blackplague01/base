@@ -1,0 +1,7 @@
+# Poe — transcrição esvaziada (ver nota)
+
+> **O que era:** a transcrição bruta de uma sessão de pesquisa externa (925 linhas) que propunha montar um "Cérebro Poe" no Obsidian — pastas `00_Input_Layer` / `01_Hidden_Layers` / `02_Output_Layer` / `03_Weights_and_Biases`, template YAML com `gothic_weight` e `#weight/madness`, quatro MOCs e dezenove contos com o primeiro parágrafo colado.
+> **Por que foi esvaziada:** (1) **nada foi construído** — as quatro pastas e os dezenove contos não existem, e o texto de cada conto era um stub terminando em `*[... Cole aqui o resto do texto do PDF ...]*`; (2) o formato **violava a doutrina da casa** — `regras_escrita_e_compreensao.md` exige prosa pura, sem YAML de frontmatter, e a Estante só lê âncoras `* **TAG** [origem]: texto`; (3) o material **embutia texto verbatim em tradução com copyright**, contra a regra da pasta ("nada aqui é citação direta").
+> **O que foi aproveitado:** a **curadoria** — os dezenove contos, o catálogo, os temas e a leitura em quatro eixos. Tudo isso está curado em [[Edgar Allan Poe - anatomia do horror]], no formato da casa, com âncoras em português.
+> **Decisão de método:** os *pesos sinápticos* propostos foram descartados **por medição**, não por estética. [[raven_design_horror]] já provou que tag que não é palavra dita pelo Criador fica muda. Os pesos viraram prosa; as âncoras falam português.
+> **Fim do ciclo:** a fonte está na mão; este arquivo é o túmulo dela. Nada aqui é citação direta.

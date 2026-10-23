@@ -1,0 +1,71 @@
+{
+ "ok": true,
+ "passo": "20_mandibula",
+ "armadura": "Armature",
+ "bones_antes": 65,
+ "marcos": {
+  "linha_boca_z": 1.6253,
+  "mediana_dentes_z": 1.6279,
+  "orelha_y": 0.0177,
+  "queixo": [
+   -0.0808,
+   1.6142
+  ],
+  "gonion": [
+   0.0177,
+   1.6533
+  ],
+  "abertura_base_mm": 8.84
+ },
+ "osso": {
+  "head": [
+   0.0,
+   0.0177,
+   1.6533
+  ],
+  "tail": [
+   0.0,
+   -0.0808,
+   1.6142
+  ],
+  "pai": "mixamorig:Head",
+  "comprimento_mm": 106.0
+ },
+ "pesos": {
+  "Teeth.003": {
+   "verts": 1454,
+   "com_peso": 727
+  },
+  "Face-1.003": {
+   "verts": 1667,
+   "com_peso": 253,
+   "peso_medio": 0.64
+  },
+  "Lips-1.003": {
+   "verts": 204,
+   "com_peso": 57,
+   "peso_medio": 0.417
+  },
+  "Mouth-1.003": {
+   "verts": 1061,
+   "com_peso": 398,
+   "peso_medio": 0.457
+  }
+ },
+ "blend_salvo": "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\work_mandibula.blend",
+ "teste_rotacao": {
+  "abertura_base_mm": 7.22,
+  "delta_mm_por_eixo": {
+   "x+10": -1.7,
+   "x-10": 53.11,
+   "y+10": -1.02,
+   "y-10": 5.18,
+   "z+10": 11.81,
+   "z-10": 31.96
+  }
+ },
+ "melhor_eixo": "x-10",
+ "melhor_delta_mm": 53.11,
+ "glb": "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\raven_face_mandibula.glb",
+ "glb_mb": 10.46
+}

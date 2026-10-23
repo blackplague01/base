@@ -1,0 +1,194 @@
+{
+ "ok": true,
+ "passo": "02_separate_test",
+ "antes": {
+  "nome": "Genesis 8 Female Mesh",
+  "verts": 27781,
+  "materiais": [
+   "Torso-1.003",
+   "Face-1.003",
+   "Lips-1.003",
+   "Teeth.003",
+   "Ears-1.003",
+   "Legs-1.003",
+   "EyeSocket-1.003",
+   "Mouth-1.003",
+   "Arms-2.003",
+   "Pupils-1.003",
+   "EyeMoisture-2.003",
+   "Fingernails-1.003",
+   "Cornea-1.003",
+   "Irises-1.003",
+   "Sclera-1.003",
+   "Toenails-1.003",
+   "Inner-1.003",
+   "Breast-1.003",
+   "Arms-3.003",
+   "GP_Torso-1.003"
+  ],
+  "shape_keys": 123
+ },
+ "apos_separar": [
+  {
+   "nome": "Genesis 8 Female Mesh",
+   "verts": 2421,
+   "materiais": [
+    "GP_Torso-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.001",
+   "verts": 2335,
+   "materiais": [
+    "Torso-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.002",
+   "verts": 1667,
+   "materiais": [
+    "Face-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.003",
+   "verts": 204,
+   "materiais": [
+    "Lips-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.004",
+   "verts": 1454,
+   "materiais": [
+    "Teeth.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.005",
+   "verts": 458,
+   "materiais": [
+    "Ears-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.006",
+   "verts": 3736,
+   "materiais": [
+    "Legs-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.007",
+   "verts": 142,
+   "materiais": [
+    "EyeSocket-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.008",
+   "verts": 1061,
+   "materiais": [
+    "Mouth-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.009",
+   "verts": 4292,
+   "materiais": [
+    "Arms-2.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.010",
+   "verts": 82,
+   "materiais": [
+    "Pupils-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.011",
+   "verts": 298,
+   "materiais": [
+    "EyeMoisture-2.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.012",
+   "verts": 680,
+   "materiais": [
+    "Fingernails-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.013",
+   "verts": 82,
+   "materiais": [
+    "Cornea-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.014",
+   "verts": 128,
+   "materiais": [
+    "Irises-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.015",
+   "verts": 330,
+   "materiais": [
+    "Sclera-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.016",
+   "verts": 520,
+   "materiais": [
+    "Toenails-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.017",
+   "verts": 3464,
+   "materiais": [
+    "Inner-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.018",
+   "verts": 4327,
+   "materiais": [
+    "Breast-1.003"
+   ],
+   "shape_keys": 123
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.019",
+   "verts": 100,
+   "materiais": [
+    "Arms-3.003"
+   ],
+   "shape_keys": 123
+  }
+ ],
+ "total_objetos_novos": 20
+}

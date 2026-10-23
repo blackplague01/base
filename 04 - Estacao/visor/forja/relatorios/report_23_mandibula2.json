@@ -1,0 +1,260 @@
+{
+ "ok": true,
+ "marcos_avaliados": {
+  "linha_boca_z": 1.6871,
+  "orelha_y": 0.0247,
+  "queixo_yz": [
+   -0.068,
+   1.6781
+  ],
+  "gonion_yz": [
+   0.0247,
+   1.7151
+  ],
+  "dentes_z": [
+   1.6753,
+   1.6994
+  ],
+  "mediana_dentes_z": 1.6869
+ },
+ "osso": {
+  "head": [
+   0.0,
+   0.0247,
+   1.7151
+  ],
+  "tail": [
+   0.0,
+   -0.068,
+   1.6781
+  ],
+  "comprimento_mm": 99.8
+ },
+ "pesos": {
+  "Teeth.003": {
+   "verts": 1454,
+   "com_peso": 727,
+   "peso_medio": 1.0
+  },
+  "Face-1.003": {
+   "verts": 1667,
+   "com_peso": 270,
+   "peso_medio": 0.649
+  },
+  "Lips-1.003": {
+   "verts": 204,
+   "com_peso": 90,
+   "peso_medio": 0.283
+  },
+  "Mouth-1.003": {
+   "verts": 1061,
+   "com_peso": 540,
+   "peso_medio": 0.45
+  }
+ },
+ "blend": "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\work_mandibula.blend",
+ "base": {
+  "gap_mm": 5.27,
+  "queixo_yz": [
+   -0.0677,
+   1.6783
+  ]
+ },
+ "linhas": [
+  {
+   "eixo": "x",
+   "graus": 3,
+   "gap_mm": -0.75,
+   "d_gap": -6.02,
+   "dy": -69.35,
+   "dz": 5.66
+  },
+  {
+   "eixo": "x",
+   "graus": 6,
+   "gap_mm": -2.33,
+   "d_gap": -7.59,
+   "dy": -138.95,
+   "dz": 7.0
+  },
+  {
+   "eixo": "x",
+   "graus": 10,
+   "gap_mm": 2.5,
+   "d_gap": -2.77,
+   "dy": -231.8,
+   "dz": 2.07
+  },
+  {
+   "eixo": "x",
+   "graus": -3,
+   "gap_mm": 15.72,
+   "d_gap": 10.45,
+   "dy": 68.92,
+   "dz": -9.96
+  },
+  {
+   "eixo": "x",
+   "graus": -6,
+   "gap_mm": 30.57,
+   "d_gap": 25.3,
+   "dy": 137.22,
+   "dz": -24.19
+  },
+  {
+   "eixo": "x",
+   "graus": -10,
+   "gap_mm": 57.15,
+   "d_gap": 51.88,
+   "dy": 227.0,
+   "dz": -49.74
+  },
+  {
+   "eixo": "y",
+   "graus": 3,
+   "gap_mm": 4.49,
+   "d_gap": -0.77,
+   "dy": -15.95,
+   "dz": 0.74
+  },
+  {
+   "eixo": "y",
+   "graus": 6,
+   "gap_mm": 4.1,
+   "d_gap": -1.17,
+   "dy": -33.05,
+   "dz": 1.12
+  },
+  {
+   "eixo": "y",
+   "graus": 10,
+   "gap_mm": 4.15,
+   "d_gap": -1.12,
+   "dy": -57.52,
+   "dz": 1.06
+  },
+  {
+   "eixo": "y",
+   "graus": -3,
+   "gap_mm": 6.41,
+   "d_gap": 1.14,
+   "dy": 14.78,
+   "dz": -1.1
+  },
+  {
+   "eixo": "y",
+   "graus": -6,
+   "gap_mm": 7.92,
+   "d_gap": 2.65,
+   "dy": 28.33,
+   "dz": -2.55
+  },
+  {
+   "eixo": "y",
+   "graus": -10,
+   "gap_mm": 10.5,
+   "d_gap": 5.23,
+   "dy": 44.44,
+   "dz": -5.03
+  },
+  {
+   "eixo": "z",
+   "graus": 3,
+   "gap_mm": 4.79,
+   "d_gap": -0.47,
+   "dy": -41.25,
+   "dz": 0.44
+  },
+  {
+   "eixo": "z",
+   "graus": 6,
+   "gap_mm": 8.39,
+   "d_gap": 3.12,
+   "dy": -81.62,
+   "dz": -3.07
+  },
+  {
+   "eixo": "z",
+   "graus": 10,
+   "gap_mm": 19.48,
+   "d_gap": 14.21,
+   "dy": -133.85,
+   "dz": -13.87
+  },
+  {
+   "eixo": "z",
+   "graus": -3,
+   "gap_mm": 9.8,
+   "d_gap": 4.53,
+   "dy": 42.03,
+   "dz": -4.38
+  },
+  {
+   "eixo": "z",
+   "graus": -6,
+   "gap_mm": 18.38,
+   "d_gap": 13.11,
+   "dy": 84.73,
+   "dz": -12.7
+  },
+  {
+   "eixo": "z",
+   "graus": -10,
+   "gap_mm": 36.08,
+   "d_gap": 30.81,
+   "dy": 142.48,
+   "dz": -29.86
+  }
+ ],
+ "naturais": [
+  {
+   "eixo": "x",
+   "graus": -10,
+   "gap_mm": 57.15,
+   "d_gap": 51.88,
+   "dy": 227.0,
+   "dz": -49.74
+  },
+  {
+   "eixo": "z",
+   "graus": -10,
+   "gap_mm": 36.08,
+   "d_gap": 30.81,
+   "dy": 142.48,
+   "dz": -29.86
+  },
+  {
+   "eixo": "x",
+   "graus": -6,
+   "gap_mm": 30.57,
+   "d_gap": 25.3,
+   "dy": 137.22,
+   "dz": -24.19
+  },
+  {
+   "eixo": "z",
+   "graus": 10,
+   "gap_mm": 19.48,
+   "d_gap": 14.21,
+   "dy": -133.85,
+   "dz": -13.87
+  },
+  {
+   "eixo": "z",
+   "graus": -6,
+   "gap_mm": 18.38,
+   "d_gap": 13.11,
+   "dy": 84.73,
+   "dz": -12.7
+  },
+  {
+   "eixo": "x",
+   "graus": -3,
+   "gap_mm": 15.72,
+   "d_gap": 10.45,
+   "dy": 68.92,
+   "dz": -9.96
+  }
+ ],
+ "glb_mb": 10.46
+}

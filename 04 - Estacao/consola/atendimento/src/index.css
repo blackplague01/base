@@ -1,0 +1,133 @@
+@import 'tailwindcss';
+
+/*
+ * Tokens do style.css antigo, em formato @theme para o Tailwind v4.
+ * Os mesmos nomes e as mesmas cores: a tela nova nasce com a identidade
+ * que ja existia em vez de recomecar.
+ */
+@theme {
+  /* Tokens herdados do CRM antigo --panel/--panel2/--bg. Mesmos valores,
+     renomeados para o padrao --color-* do Tailwind. */
+  --color-bg: #0d0f14;
+  --color-panel: #161a22;
+  --color-panel2: #1c212b;
+  --color-line: #272d3a;
+  --color-txt: #e6e9ef;
+  --color-muted: #8b93a5;
+  --color-accent: #6b8afd;
+  --color-accent2: #8a5cf6;
+  --color-ok: #34d399;
+  --color-warn: #fbbf24;
+  --color-err: #f87171;
+
+  /* Frios para diferenciar categoria. Derivados dos dois acentos acima:
+     mesma familia, so variando o tom. */
+  --color-cat-sky: #4aa3d8;
+  --color-cat-teal: #3fb0a4;
+  --color-cat-violet: #8b7ae0;
+  --color-cat-rose: #d1618c;
+  --color-cat-slate: #6b7589;
+
+  --radius-card: 12px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-txt);
+  font-family: ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* 13px no menor. Abaixo disso a tabela fica ilegível em tela cheia. */
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- etapas ---------------------------------------------------------- */
+/* Borda esquerda: separa as três faixas sem precisar de fundo. A agenda
+   é a mais forte de propósito — é onde tem dinheiro em jogo. */
+.etapa-conversa {
+  border-left: 3px solid color-mix(in srgb, var(--color-cat-sky) 45%, transparent);
+}
+.etapa-agenda {
+  border-left: 3px solid color-mix(in srgb, var(--color-cat-violet) 70%, transparent);
+}
+.etapa-pos {
+  border-left: 3px solid color-mix(in srgb, var(--color-cat-slate) 40%, transparent);
+}
+
+/* --- categorias ------------------------------------------------------ */
+.accent-sky {
+  --cat: var(--color-cat-sky);
+}
+.accent-teal {
+  --cat: var(--color-cat-teal);
+}
+.accent-violet {
+  --cat: var(--color-cat-violet);
+}
+.accent-rose {
+  --cat: var(--color-cat-rose);
+}
+.accent-slate {
+  --cat: var(--color-cat-slate);
+}
+
+/* --- elementos de formulario ---------------------------------------- */
+/* Tailwind nao estiliza input/select/textarea nativos; a classe .input
+   concentra o mesmo campo em um lugar so, para modal e filtros ficarem
+   identicos. */
+.input {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--color-line);
+  background: var(--color-bg);
+  color: var(--color-txt);
+  padding: 0.4rem 0.55rem;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.input:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 70%, transparent);
+  outline-offset: 1px;
+}
+.input:disabled {
+  opacity: 0.55;
+}
+select.input option,
+select.input optgroup {
+  background: var(--color-panel);
+  color: var(--color-txt);
+}
+textarea.input {
+  resize: vertical;
+}
+
+/* --- utilidades de leitura ------------------------------------------ */
+/* Um único lugar para truncar. Texto cortado precisa de title no elemento,
+   senão a informação some e não tem como recuperar. */
+.truncar {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Barra de rolagem discreta: a tabela é longa e a coluna grossa
+   chamava mais atenção que os dados. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+  border-radius: 6px;
+}

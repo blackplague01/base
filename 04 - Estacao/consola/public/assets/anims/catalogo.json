@@ -1,0 +1,110 @@
+{
+  "pose_raven": {
+    "url": "/assets/anims/pose_raven.vrma",
+    "duracao": 1.0,
+    "hold": 3.0,
+    "origem": "catalogo_editado",
+    "intencao": "Postura padrão e presença elegante no Vazio",
+    "gatilhos": "presença, padrão, elegante",
+    "ts": "2026-10-23T13:06:34",
+    "usos": 3,
+    "maestria": 1,
+    "ultimo_uso": "2026-10-23T13:53:38"
+  },
+  "bracos_cruzados": {
+    "url": "/assets/anims/pose_bracos_cruzados.vrma",
+    "duracao": 1,
+    "hold": 3,
+    "origem": "catalogo_editado",
+    "intencao": "Postura reflexiva, concentrada ou de observação atenta",
+    "gatilhos": "pensativa, atenta, cruzados, observando",
+    "ts": "2026-10-23T00:29:00",
+    "usos": 0,
+    "maestria": 1,
+    "ultimo_uso": null
+  },
+  "pose_apontando": {
+    "url": "/assets/anims/pose_apontando.vrma",
+    "duracao": 1,
+    "hold": 3,
+    "origem": "catalogo_editado",
+    "intencao": "Gesto de Apontar (Indicando direção, aviso ou foco)",
+    "gatilhos": "apontar, veja, olhe, ali, direcao",
+    "ts": "2026-10-23T02:06:00",
+    "usos": 0,
+    "maestria": 1,
+    "ultimo_uso": null
+  },
+  "apresentacao": {
+    "url": "/assets/anims/apresentacao.vrma",
+    "duracao": 11.8,
+    "hold": 2,
+    "origem": "catalogo_editado",
+    "intencao": "Apresentação de Corpo Inteiro (Show full body)",
+    "gatilhos": "apresentar, corpo_inteiro, elegancia, presenca",
+    "ts": "2026-10-23T00:52:55",
+    "usos": 0,
+    "maestria": 1,
+    "ultimo_uso": null
+  },
+  "saudacao": {
+    "url": "/assets/anims/saudacao.vrma",
+    "duracao": 7.27,
+    "hold": 2,
+    "origem": "catalogo_editado",
+    "intencao": "Saudação e Boas-Vindas (Greeting)",
+    "gatilhos": "ola, bem_vindo, saudacao, cumprimento",
+    "ts": "2026-10-23T00:53:08",
+    "usos": 0,
+    "maestria": 1,
+    "ultimo_uso": null
+  },
+  "paz": {
+    "url": "/assets/anims/paz.vrma",
+    "duracao": 11.68,
+    "hold": 2,
+    "origem": "catalogo_editado",
+    "intencao": "Sinal de Paz e Vitória (Peace sign)",
+    "gatilhos": "paz, vitoria, alegria, foto",
+    "ts": "2026-10-23T00:53:21",
+    "usos": 0,
+    "maestria": 1,
+    "ultimo_uso": null
+  },
+  "mira": {
+    "url": "/assets/anims/mira.vrma",
+    "duracao": 9.6,
+    "hold": 2,
+    "origem": "catalogo_editado",
+    "intencao": "Disparo e Mira de Precisão (Shoot)",
+    "gatilhos": "disparo, tiro, mira, foco, acao, na mosca",
+    "ts": "2026-10-23T00:53:58",
+    "usos": 0,
+    "maestria": 1,
+    "ultimo_uso": null
+  },
+  "festa": {
+    "url": "/assets/anims/festa.vrma",
+    "duracao": 20.07,
+    "hold": 2,
+    "origem": "catalogo_editado",
+    "intencao": "Coreografia Expressiva OBF (Movimentos fluidos e ritmo)",
+    "gatilhos": "danca, festa, coreografia, ritmo, expressao, musica, obf",
+    "ts": "2026-10-23T02:00:51",
+    "usos": 0,
+    "maestria": 1,
+    "ultimo_uso": null
+  },
+  "muita_duvida": {
+    "url": "/assets/anims/muita_duvida.vrma",
+    "duracao": 13.57,
+    "hold": 2,
+    "origem": "catalogo_editado",
+    "intencao": "Coreografia Dinâmica ANSWER (Dança e ritmo envolvente)",
+    "gatilhos": "danca, answer, resposta, ritmo, coreografia, animacao",
+    "ts": "2026-10-23T02:19:53",
+    "usos": 0,
+    "maestria": 1,
+    "ultimo_uso": null
+  }
+}

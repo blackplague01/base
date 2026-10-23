@@ -1,0 +1,36 @@
+# ── SEGREDOS E CANAIS INTERNOS: NUNCA entram no git ─────────────────────────
+# O `rede.json` tem o TOKEN da rede; os canais são estado vivo (tripas), não
+# código. ==O que é vivo não se versiona; o que é código, sim.==
+rede.json
+rede_auditoria.json
+comando.json
+pedido_provider.json
+fala_usuario.json
+fala_*.json
+falas/
+*.claim
+canal_*.json
+mordomo.log
+*.log
+# O GOVERNO (F3) e a PASTA DAS SESSOES: estado vivo, como os canais — mas
+# faltavam aqui. ==Isto não é arrumação:== o opencode faz *snapshots* do projeto
+# para o `reverter`, e o que NÃO está ignorado conta como «ficheiro tocado pela
+# conversa» (a coluna mentia com o `+1/−1` do nosso próprio `fio.json`) e pode ser
+# **devolvido ao passado** por um reverter. O que é tripas não pode ser código.
+sessoes/
+pedido_sessao.json
+resposta_sessao.json
+resposta_*.json
+# A VIVA (F5): a aba que a consola mostra — escrita a cada troca de aba. Tripas,
+# como os canais: ==não pode contar como «ficheiro tocado» nem voltar num reverter.==
+viva.json
+
+# Atendimento — dados pessoais e banco vivo (nunca versionar)
+atendimento/*.db
+atendimento/*.db-*
+atendimento/clientes.csv
+
+# Estado/derivados
+__pycache__/
+*.pyc
+imagens/

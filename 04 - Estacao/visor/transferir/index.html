@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kit — o nó-agente da Raven</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { background:#0d0b10; color:#e8e2f0; font-family: ui-monospace, Consolas, monospace;
+           max-width: 720px; margin: 0 auto; padding: 48px 24px; line-height: 1.6; }
+    h1 { color:#c9a227; font-weight:600; letter-spacing:2px; font-size:20px; }
+    p.lead { color:#9a8fb0; font-size:14px; }
+    a { color:#7fd6c4; text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    ul { list-style:none; padding:0; }
+    li { border:1px solid #2a2333; border-radius:8px; padding:12px 16px; margin:8px 0;
+         display:flex; justify-content:space-between; gap:16px; background:#141019; }
+    li span { color:#9a8fb0; font-size:12px; }
+    .zip { border-color:#c9a227; }
+    code { color:#c9a227; }
+    .nota { color:#9a8fb0; font-size:12px; border-top:1px solid #2a2333; margin-top:24px; padding-top:16px; }
+  </style>
+</head>
+<body>
+  <h1>KIT — O NO-AGENTE DA RAVEN</h1>
+  <p class="lead">Leva esta máquina para dentro da rede. O hub é <code>192.168.18.105:8770</code>.</p>
+
+  <ul>
+    <li class="zip"><b><a href="/kit/kit.zip">kit.zip</a></b><span>tudo de uma vez</span></li>
+    <li><b><a href="/kit/no_agente.py">no_agente.py</a></b><span>o executor (Python 3)</span></li>
+    <li><b><a href="/kit/tarefas.json">tarefas.json</a></b><span>as receitas locais</span></li>
+    <li><b><a href="/kit/no_agente.bat">no_agente.bat</a></b><span>o lançador</span></li>
+    <li><b><a href="/kit/LEIA-ME.txt">LEIA-ME.txt</a></b><span>as instruções</span></li>
+  </ul>
+
+  <p class="nota">
+    Guarda-os numa pasta, corre o <code>no_agente.bat</code> e cola o token quando ele pedir.
+    O token <b>não</b> vem neste kit — a chave entrega-se à mão.
+  </p>
+</body>
+</html>

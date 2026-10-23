@@ -1,0 +1,30 @@
+{
+ "ok": true,
+ "passo": "06_render",
+ "engine": "BLENDER_EEVEE",
+ "rosto_bbox": {
+  "min": [
+   -0.030875151976943016,
+   -0.07754705101251602,
+   1.6383154392242432
+  ],
+  "max": [
+   0.11601997166872025,
+   0.06677408516407013,
+   1.8436591625213623
+  ],
+  "centro": [
+   0.04257240891456604,
+   -0.005386482924222946,
+   1.7409873008728027
+  ],
+  "tamanho": 0.20534372329711914
+ },
+ "imagens": [
+  "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\preview_01_neutro.png",
+  "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\preview_02_sorriso.png",
+  "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\preview_03_medo.png",
+  "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\preview_04_raiva.png",
+  "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\preview_05_tres_quartos.png"
+ ]
+}

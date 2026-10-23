@@ -1,0 +1,118 @@
+{
+ "ok": true,
+ "face_n": 1667,
+ "detalhes": {
+  "Irises-1.003": {
+   "verts": 128,
+   "analisados": 128,
+   "cobertos_pela_cara": 128,
+   "pct_coberto": 100.0,
+   "exemplos_y(ponto,cara)": [
+    [
+     -0.0667,
+     -0.0681
+    ],
+    [
+     -0.0667,
+     -0.0681
+    ]
+   ]
+  },
+  "Pupils-1.003": {
+   "verts": 82,
+   "analisados": 82,
+   "cobertos_pela_cara": 82,
+   "pct_coberto": 100.0,
+   "exemplos_y(ponto,cara)": [
+    [
+     -0.0663,
+     -0.068
+    ],
+    [
+     -0.0663,
+     -0.068
+    ]
+   ]
+  },
+  "Sclera-1.003": {
+   "verts": 330,
+   "analisados": 330,
+   "cobertos_pela_cara": 330,
+   "pct_coberto": 100.0,
+   "exemplos_y(ponto,cara)": [
+    [
+     -0.0487,
+     -0.0675
+    ],
+    [
+     -0.0488,
+     -0.0718
+    ]
+   ]
+  },
+  "Lips-1.003": {
+   "verts": 204,
+   "analisados": 178,
+   "cobertos_pela_cara": 157,
+   "pct_coberto": 88.2,
+   "exemplos_y(ponto,cara)": [
+    [
+     -0.0783,
+     -0.0891
+    ],
+    [
+     -0.075,
+     -0.0793
+    ]
+   ]
+  },
+  "Mouth-1.003": {
+   "verts": 1061,
+   "analisados": 1039,
+   "cobertos_pela_cara": 1039,
+   "pct_coberto": 100.0,
+   "exemplos_y(ponto,cara)": [
+    [
+     -0.061,
+     -0.0753
+    ],
+    [
+     -0.0659,
+     -0.0741
+    ]
+   ]
+  },
+  "Teeth.003": {
+   "verts": 1454,
+   "analisados": 1358,
+   "cobertos_pela_cara": 1358,
+   "pct_coberto": 100.0,
+   "exemplos_y(ponto,cara)": [
+    [
+     -0.0276,
+     -0.0806
+    ],
+    [
+     -0.0305,
+     -0.0806
+    ]
+   ]
+  },
+  "EyeSocket-1.003": {
+   "verts": 142,
+   "analisados": 142,
+   "cobertos_pela_cara": 142,
+   "pct_coberto": 100.0,
+   "exemplos_y(ponto,cara)": [
+    [
+     -0.0602,
+     -0.0671
+    ],
+    [
+     -0.0577,
+     -0.0668
+    ]
+   ]
+  }
+ }
+}

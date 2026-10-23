@@ -1,0 +1,51 @@
+{
+ "ok": true,
+ "passo": "12_vistas",
+ "face_centro_blender": [
+  0.04257,
+  -0.00539,
+  1.74099
+ ],
+ "face_dims_blender": [
+  0.1469,
+  0.14432,
+  0.20534
+ ],
+ "eixos": {
+  "olho_esq_blender": [
+   -0.03065,
+   -0.06649,
+   1.68579
+  ],
+  "olho_dir_blender": [
+   0.03065,
+   -0.06649,
+   1.68579
+  ],
+  "meio_olhos_blender": [
+   0.0,
+   -0.06649,
+   1.68579
+  ],
+  "separacao_olhos_m": 0.0613,
+  "pupila_menos_esclerotica_blender": [
+   0.0,
+   -0.01058,
+   -0.00022
+  ],
+  "pupila_menos_esclerotica_m": 0.01058,
+  "boca_centro_blender": [
+   0.0,
+   -0.05036,
+   1.62747
+  ]
+ },
+ "imagens": [
+  "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\vista_a000.png",
+  "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\vista_a090.png",
+  "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\vista_a180.png",
+  "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\vista_a270.png",
+  "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\vista_a315.png"
+ ],
+ "distancia_camera_m": 0.62
+}

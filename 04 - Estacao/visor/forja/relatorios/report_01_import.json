@@ -1,0 +1,780 @@
+{
+ "ok": true,
+ "passo": "01_import_inventory",
+ "cena_vazia": true,
+ "objetos": [
+  {
+   "nome": "Abby Platform Heels - G8 Mesh",
+   "tipo": "EMPTY",
+   "parent": "Armature"
+  },
+  {
+   "nome": "Abby Platform Heels - G8_23024",
+   "tipo": "MESH",
+   "parent": "Armature",
+   "verts": 26740,
+   "polys": 45464,
+   "materiais": [
+    "StrapAnkles-1",
+    "PlatformFront-1",
+    "Buckle-1"
+   ],
+   "shape_keys": 24,
+   "shape_keys_amostra": [
+    "Basis",
+    "FBMBodySize",
+    "FBMBodyTone",
+    "FBMFitnessSize",
+    "FBMVoluptuous",
+    "pJCMFootDwn_75_L",
+    "pJCMFootDwn_75_R",
+    "pJCMHDFootUp_40_L"
+   ],
+   "modificadores": [
+    "ARMATURE"
+   ]
+  },
+  {
+   "nome": "Armature",
+   "tipo": "ARMATURE",
+   "parent": null,
+   "bones": 65,
+   "bones_faciais": [
+    "mixamorig:Neck",
+    "mixamorig:Head",
+    "mixamorig:HeadTop_End"
+   ]
+  },
+  {
+   "nome": "Bellin Short Mesh",
+   "tipo": "EMPTY",
+   "parent": "Armature"
+  },
+  {
+   "nome": "Bellin Short_40129",
+   "tipo": "MESH",
+   "parent": "Armature",
+   "verts": 40214,
+   "polys": 39734,
+   "materiais": [
+    "BSMetal-1",
+    "BSFringe-1"
+   ],
+   "shape_keys": 33,
+   "shape_keys_amostra": [
+    "Basis",
+    "pJCMFlexGluteClench_L",
+    "pJCMFlexGluteClench_R",
+    "pJCMFlexQuad_L",
+    "pJCMFlexQuad_R",
+    "pJCMAbdomen2Fwd_40",
+    "pJCMAbdomen2Side_24_L",
+    "pJCMAbdomen2Side_24_R"
+   ],
+   "modificadores": [
+    "ARMATURE"
+   ]
+  },
+  {
+   "nome": "CSR Wedge Sandals Mesh",
+   "tipo": "EMPTY",
+   "parent": "Armature"
+  },
+  {
+   "nome": "CSR Wedge Sandals_8858",
+   "tipo": "MESH",
+   "parent": "Armature",
+   "verts": 10618,
+   "polys": 17484,
+   "materiais": [
+    "Heel_Upper-1",
+    "Sole_Upper_1-1",
+    "Sole_mid-1",
+    "Straps_Outer-1",
+    "Straps_inside-1",
+    "Buckle.001-1",
+    "Sole_Bottom-1",
+    "Sole_upper_2-1"
+   ],
+   "shape_keys": 20,
+   "shape_keys_amostra": [
+    "Basis",
+    "pJCMFootDwn_75_L",
+    "pJCMFootDwn_75_R",
+    "pJCMHDFootUp_40_L",
+    "pJCMHDFootUp_40_R",
+    "GC Anime Breast 01-0xa57e2c5",
+    "GC Anime Breast 03-0xa57e2c5",
+    "GC Anime Breast 05-0xa57e2c5"
+   ],
+   "modificadores": [
+    "ARMATURE"
+   ]
+  },
+  {
+   "nome": "Daydream Long Sleeve for Genesis 8 Females Mesh",
+   "tipo": "EMPTY",
+   "parent": "Armature"
+  },
+  {
+   "nome": "Dia Eyebrows",
+   "tipo": "MESH",
+   "parent": "Armature",
+   "verts": 888,
+   "polys": 984,
+   "materiais": [
+    "Dia_EyeBrows-1"
+   ],
+   "shape_keys": 12,
+   "shape_keys_amostra": [
+    "Basis",
+    "PHMBrowCompression_HD_div2",
+    "PHMNoseCompression_HD_div2",
+    "eJCMAfraid_HD_div2",
+    "eJCMAngry_HD_div2",
+    "eJCMFlirting_HD_div2",
+    "eJCMFrown_HD_div2",
+    "eJCMShock_HD_div2"
+   ],
+   "modificadores": [
+    "ARMATURE"
+   ]
+  },
+  {
+   "nome": "Dia Eyebrows Mesh",
+   "tipo": "EMPTY",
+   "parent": "Armature"
+  },
+  {
+   "nome": "Dia Eyeleashes",
+   "tipo": "MESH",
+   "parent": "Armature",
+   "verts": 11139,
+   "polys": 11744,
+   "materiais": [
+    "Dia_Eyeleashs-1"
+   ],
+   "shape_keys": 12,
+   "shape_keys_amostra": [
+    "Basis",
+    "PHMBrowCompression_HD_div2",
+    "PHMNoseCompression_HD_div2",
+    "eJCMAfraid_HD_div2",
+    "eJCMAngry_HD_div2",
+    "eJCMFlirting_HD_div2",
+    "eJCMFrown_HD_div2",
+    "eJCMShock_HD_div2"
+   ],
+   "modificadores": [
+    "ARMATURE"
+   ]
+  },
+  {
+   "nome": "Dia Eyeleashes Mesh",
+   "tipo": "EMPTY",
+   "parent": "Armature"
+  },
+  {
+   "nome": "Dia Hair Mesh",
+   "tipo": "MESH",
+   "parent": "Armature",
+   "verts": 35040,
+   "polys": 38850,
+   "materiais": [
+    "Dia_Hair-1"
+   ],
+   "shape_keys": 2,
+   "shape_keys_amostra": [
+    "Basis",
+    "Key 1"
+   ],
+   "modificadores": [
+    "ARMATURE"
+   ]
+  },
+  {
+   "nome": "Dress Mesh",
+   "tipo": "EMPTY",
+   "parent": "Armature"
+  },
+  {
+   "nome": "Dress_16478",
+   "tipo": "MESH",
+   "parent": "Armature",
+   "verts": 18080,
+   "polys": 30129,
+   "materiais": [
+    "sv_mystique01_s01_06-1",
+    "sv_mystique01_s01_05-2",
+    "sv_mystique01_s01_04-2"
+   ],
+   "shape_keys": 103,
+   "shape_keys_amostra": [
+    "Basis",
+    "eJCMAfraid_HD_div2",
+    "eJCMAngry_HD_div2",
+    "eJCMFlirting_HD_div2",
+    "eJCMFrown_HD_div2",
+    "eJCMShock_HD_div2",
+    "eJCMSmileFullFace_HD_div2",
+    "eJCMSmileOpenFullFace_HD_div2"
+   ],
+   "modificadores": [
+    "ARMATURE"
+   ]
+  },
+  {
+   "nome": "Eurybia Hair G8 Mesh",
+   "tipo": "MESH",
+   "parent": "Armature",
+   "verts": 197893,
+   "polys": 202944,
+   "materiais": [
+    "wisps-1",
+    "scalp-1"
+   ],
+   "shape_keys": 2,
+   "shape_keys_amostra": [
+    "Basis",
+    "Key 1"
+   ],
+   "modificadores": [
+    "ARMATURE"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Eyelashes Mesh",
+   "tipo": "EMPTY",
+   "parent": "Armature"
+  },
+  {
+   "nome": "Genesis 8 Female Mesh",
+   "tipo": "MESH",
+   "parent": "Armature",
+   "verts": 27781,
+   "polys": 50470,
+   "materiais": [
+    "Torso-1.003",
+    "Face-1.003",
+    "Lips-1.003",
+    "Teeth.003",
+    "Ears-1.003",
+    "Legs-1.003",
+    "EyeSocket-1.003",
+    "Mouth-1.003",
+    "Arms-2.003",
+    "Pupils-1.003",
+    "EyeMoisture-2.003",
+    "Fingernails-1.003",
+    "Cornea-1.003",
+    "Irises-1.003",
+    "Sclera-1.003",
+    "Toenails-1.003",
+    "Inner-1.003",
+    "Breast-1.003",
+    "Arms-3.003",
+    "GP_Torso-1.003"
+   ],
+   "shape_keys": 123,
+   "shape_keys_amostra": [
+    "Basis",
+    "PHMBrowCompression_HD_div2",
+    "ePHMCheekCreaseL",
+    "ePHMCheekCreaseR",
+    "PHMCheeksDimpleCreaseL_HD_div2",
+    "PHMCheeksDimpleCreaseR_HD_div2",
+    "PHMNoseCompression_HD_div2",
+    "eJCMAfraid_HD_div2"
+   ],
+   "modificadores": [
+    "ARMATURE"
+   ]
+  },
+  {
+   "nome": "Genesis8FemaleEyelashes",
+   "tipo": "MESH",
+   "parent": "Armature",
+   "verts": 490,
+   "polys": 704,
+   "materiais": [
+    "EyeMoisture-3",
+    "Eyelashes-1"
+   ],
+   "shape_keys": 12,
+   "shape_keys_amostra": [
+    "Basis",
+    "PHMBrowCompression_HD_div2",
+    "PHMNoseCompression_HD_div2",
+    "eJCMAfraid_HD_div2",
+    "eJCMAngry_HD_div2",
+    "eJCMFlirting_HD_div2",
+    "eJCMFrown_HD_div2",
+    "eJCMShock_HD_div2"
+   ],
+   "modificadores": [
+    "ARMATURE"
+   ]
+  },
+  {
+   "nome": "Gloves Mesh",
+   "tipo": "EMPTY",
+   "parent": "Armature"
+  },
+  {
+   "nome": "Gloves_17766",
+   "tipo": "MESH",
+   "parent": "Armature",
+   "verts": 19485,
+   "polys": 34944,
+   "materiais": [
+    "sv_mystique01_s01_04-3",
+    "sv_mystique01_s01_05-3"
+   ],
+   "shape_keys": 14,
+   "shape_keys_amostra": [
+    "Basis",
+    "pJCMFlexBiceps_L",
+    "pJCMFlexBiceps_R",
+    "pJCMForeArmFwdL",
+    "pJCMForeArmFwdR",
+    "pJCMForeArmFwd_75_L",
+    "pJCMForeArmFwd_75_R",
+    "pJCMHandDwn_70_L"
+   ],
+   "modificadores": [
+    "ARMATURE"
+   ]
+  },
+  {
+   "nome": "Icosphere",
+   "tipo": "MESH",
+   "parent": null,
+   "verts": 42,
+   "polys": 80,
+   "materiais": [],
+   "shape_keys": 0,
+   "modificadores": []
+  },
+  {
+   "nome": "pp_daydreamtop07uveddaz_6124",
+   "tipo": "MESH",
+   "parent": "Armature",
+   "verts": 6521,
+   "polys": 12034,
+   "materiais": [
+    "top-1"
+   ],
+   "shape_keys": 68,
+   "shape_keys_amostra": [
+    "Basis",
+    "pJCMFlexBiceps_L",
+    "pJCMFlexBiceps_R",
+    "pJCMFlexCollarUpperBack_L",
+    "pJCMFlexCollarUpperBack_R",
+    "pJCMFlexGluteClench_L",
+    "pJCMFlexGluteClench_R",
+    "pJCMFlexTriceps_L"
+   ],
+   "modificadores": [
+    "ARMATURE"
+   ]
+  }
+ ],
+ "imagens": [
+  {
+   "nome": "Bellin_Short_Tx-Bellin_Short_Op",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 23.369
+  },
+  {
+   "nome": "sv_mystique01_s01_04_normal",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 15.502
+  },
+  {
+   "nome": "Bellin_Short_Met-Bellin_Short_Rou",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 11.337
+  },
+  {
+   "nome": "sv_mystique01_s01_06_normal",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 11.085
+  },
+  {
+   "nome": "Abby_Platform_Heels_FauxLeather_Roughness",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 10.658
+  },
+  {
+   "nome": "sv_mystique01_s01_05_BM",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 10.034
+  },
+  {
+   "nome": "Eurybia_Hr_Rg",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 9.192
+  },
+  {
+   "nome": "Bellin Short Tx",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 6.916
+  },
+  {
+   "nome": "Eurybia_Sc_Bm",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 6.859
+  },
+  {
+   "nome": "Bellin Short Rou",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 5.482
+  },
+  {
+   "nome": "sv_mystique01_s01_04",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 5.364
+  },
+  {
+   "nome": "sv_mystique01_s01_05_spec",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 5.237
+  },
+  {
+   "nome": "sv_mystique01_s01_06",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 4.11
+  },
+  {
+   "nome": "Daydream Long Sleeve Normal",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 3.732
+  },
+  {
+   "nome": "Eurybia_Hr_Sp",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 3.184
+  },
+  {
+   "nome": "Daydream Long Sleeve Base Color",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 2.813
+  },
+  {
+   "nome": "Abby_Platform_Heels_FauxLeather_Height",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 2.74
+  },
+  {
+   "nome": "Eurybia_Hr_02_4",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 2.624
+  },
+  {
+   "nome": "Eurybia_Hr_Bm",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 2.513
+  },
+  {
+   "nome": "Straps_Outer_Height",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 2.465
+  },
+  {
+   "nome": "sv_mystique01_s01_05",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 2.45
+  },
+  {
+   "nome": "Abby_Platform_Heels_BaseColor_Black-Abby_Platform_Heels_Cutout",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 2.448
+  },
+  {
+   "nome": "Eurybia_Sc_Bm.001",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 2.279
+  },
+  {
+   "nome": "G8FBaseEyelashes_1006",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 1.794
+  },
+  {
+   "nome": "Abby_Platform_Heels_BaseColor_Black",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 1.731
+  },
+  {
+   "nome": "Eurybia_Sc_Sp",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 1.502
+  },
+  {
+   "nome": "Sole_Upper_1_Height",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 1.21
+  },
+  {
+   "nome": "Straps_Outer_Base_color",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 1.199
+  },
+  {
+   "nome": "Bellin Short Bump",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 1.149
+  },
+  {
+   "nome": "Sole_mid_Base_color",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 1.117
+  },
+  {
+   "nome": "Straps_inside_Height",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 1.078
+  },
+  {
+   "nome": "Heel_Upper_Base_color",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.964
+  },
+  {
+   "nome": "Straps_inside_Metallic-Straps_inside_Roughness",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.917
+  },
+  {
+   "nome": "Sole_Bottom_Base_color",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.895
+  },
+  {
+   "nome": "Straps_Outer_Metallic-Straps_Outer_Roughness",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.875
+  },
+  {
+   "nome": "Straps_inside_Base_color",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.847
+  },
+  {
+   "nome": "Sole_Upper_1_Metallic-Sole_Upper_1_Roughness",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.784
+  },
+  {
+   "nome": "Sole_upper_2_Height",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.717
+  },
+  {
+   "nome": "Sole_Upper_1_Base_color",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.657
+  },
+  {
+   "nome": "Sole_upper_2_Metallic-Sole_upper_2_Roughness",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.589
+  },
+  {
+   "nome": "Hair_D-Hair_Op",
+   "w": 1024,
+   "h": 1024,
+   "packed": true,
+   "packed_mb": 0.516
+  },
+  {
+   "nome": "Sole_upper_2_Base_color",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.423
+  },
+  {
+   "nome": "Abby_Platform_Heels_Metals_Metallic-Abby_Platform_Heels_Metals_Roughness",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 0.253
+  },
+  {
+   "nome": "Sole_Bottom_Metallic-Sole_Bottom_Roughness",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.192
+  },
+  {
+   "nome": "Eyebrows_C-Eyebrows_Op",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.113
+  },
+  {
+   "nome": "Buckle_Metallic",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.057
+  },
+  {
+   "nome": "Heel_Upper_Metallic-Heel_Upper_Roughness",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.057
+  },
+  {
+   "nome": "Sole_mid_Metallic",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.057
+  },
+  {
+   "nome": "Abby_Platform_Heels_Metals_Height",
+   "w": 4096,
+   "h": 4096,
+   "packed": true,
+   "packed_mb": 0.056
+  },
+  {
+   "nome": "Buckle_Height",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.05
+  },
+  {
+   "nome": "Buckle_Base_color",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.031
+  },
+  {
+   "nome": "Heel_Upper_Height",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.028
+  },
+  {
+   "nome": "Sole_Bottom_Height",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.028
+  },
+  {
+   "nome": "Sole_mid_Height",
+   "w": 2048,
+   "h": 2048,
+   "packed": true,
+   "packed_mb": 0.028
+  },
+  {
+   "nome": "Eurybia_Sc_02_4",
+   "w": 64,
+   "h": 64,
+   "packed": true,
+   "packed_mb": 0.006
+  }
+ ],
+ "imagens_total_mb": 172.31,
+ "acoes": [
+  "Armature.001|mixamo.com|Layer0",
+  "Armature|mixamo.com|Layer0",
+  "Armature|mixamo.com|Layer0.001",
+  "Armature|mixamo.com|Layer0.002"
+ ],
+ "materiais": 46,
+ "blend_salvo": "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\work_import.blend",
+ "blend_mb": 225.21
+}

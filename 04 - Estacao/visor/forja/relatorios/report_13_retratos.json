@@ -1,0 +1,16 @@
+{
+ "ok": true,
+ "passo": "13_retratos",
+ "olhos": [
+  0.0,
+  -0.0665,
+  1.6858
+ ],
+ "imagens": [
+  "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\retrato_01_neutro.png",
+  "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\retrato_02_alegria.png",
+  "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\retrato_03_medo.png",
+  "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\retrato_04_raiva.png",
+  "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\retrato_05_tres_quartos.png"
+ ]
+}

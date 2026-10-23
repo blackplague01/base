@@ -1,0 +1,12 @@
+{
+ "ok": true,
+ "linhas": [
+  "Irises-1.003         -> Genesis 8 Female Mesh.002=64(50%)  NADA=64(50%)",
+  "Pupils-1.003         -> Genesis 8 Female Mesh.002=41(50%)  NADA=41(50%)",
+  "Sclera-1.003         -> Genesis 8 Female Mesh.002=48(58%)  NADA=34(41%)  Genesis 8 Female Mesh.003=1(1%)",
+  "Lips-1.003           -> NADA=102(100%)",
+  "Mouth-1.003          -> NADA=82(100%)",
+  "Teeth.003            -> NADA=81(100%)",
+  "EyeSocket-1.003      -> NADA=71(50%)  Genesis 8 Female Mesh.002=56(39%)  Genesis 8 Female Mesh.003=15(11%)"
+ ]
+}

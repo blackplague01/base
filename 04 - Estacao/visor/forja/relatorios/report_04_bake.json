@@ -1,0 +1,325 @@
+{
+ "ok": true,
+ "passo": "04_bake",
+ "partes_do_corpo": 20,
+ "morrer": [
+  "Abby Platform Heels - G8 Mesh",
+  "Abby Platform Heels - G8_23024",
+  "Bellin Short Mesh",
+  "Bellin Short_40129",
+  "CSR Wedge Sandals Mesh",
+  "CSR Wedge Sandals_8858",
+  "Daydream Long Sleeve for Genesis 8 Females Mesh",
+  "Dia Eyebrows Mesh",
+  "Dia Eyeleashes Mesh",
+  "Dress Mesh",
+  "Dress_16478",
+  "Eurybia Hair G8 Mesh",
+  "Genesis 8 Female Eyelashes Mesh",
+  "Genesis 8 Female Mesh",
+  "Genesis 8 Female Mesh.006",
+  "Genesis 8 Female Mesh.009",
+  "Genesis 8 Female Mesh.012",
+  "Genesis 8 Female Mesh.016",
+  "Genesis 8 Female Mesh.017",
+  "Genesis 8 Female Mesh.018",
+  "Genesis 8 Female Mesh.019",
+  "Gloves Mesh",
+  "Gloves_17766",
+  "Icosphere",
+  "pp_daydreamtop07uveddaz_6124"
+ ],
+ "manter": [
+  "Armature",
+  "Dia Eyebrows",
+  "Dia Eyeleashes",
+  "Dia Hair Mesh",
+  "Genesis 8 Female Mesh.001",
+  "Genesis 8 Female Mesh.002",
+  "Genesis 8 Female Mesh.003",
+  "Genesis 8 Female Mesh.004",
+  "Genesis 8 Female Mesh.005",
+  "Genesis 8 Female Mesh.007",
+  "Genesis 8 Female Mesh.008",
+  "Genesis 8 Female Mesh.010",
+  "Genesis 8 Female Mesh.011",
+  "Genesis 8 Female Mesh.013",
+  "Genesis 8 Female Mesh.014",
+  "Genesis 8 Female Mesh.015",
+  "Genesis8FemaleEyelashes"
+ ],
+ "poda_morphs": [
+  {
+   "nome": "Dia Eyebrows",
+   "removidos": 1,
+   "ficaram": 11
+  },
+  {
+   "nome": "Dia Eyeleashes",
+   "removidos": 1,
+   "ficaram": 11
+  },
+  {
+   "nome": "Dia Hair Mesh",
+   "removidos": 0,
+   "ficaram": 2
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.001",
+   "removidos": 96,
+   "ficaram": 27
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.002",
+   "removidos": 96,
+   "ficaram": 27
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.003",
+   "removidos": 96,
+   "ficaram": 27
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.004",
+   "removidos": 96,
+   "ficaram": 27
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.005",
+   "removidos": 96,
+   "ficaram": 27
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.007",
+   "removidos": 96,
+   "ficaram": 27
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.008",
+   "removidos": 96,
+   "ficaram": 27
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.010",
+   "removidos": 96,
+   "ficaram": 27
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.011",
+   "removidos": 96,
+   "ficaram": 27
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.013",
+   "removidos": 96,
+   "ficaram": 27
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.014",
+   "removidos": 96,
+   "ficaram": 27
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.015",
+   "removidos": 96,
+   "ficaram": 27
+  },
+  {
+   "nome": "Genesis8FemaleEyelashes",
+   "removidos": 1,
+   "ficaram": 11
+  }
+ ],
+ "acoes_restantes": 0,
+ "materiais_removidos": 29,
+ "texturas": [
+  {
+   "nome": "Eyebrows_C-Eyebrows_Op",
+   "de": [
+    2048,
+    2048
+   ],
+   "para": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nome": "G8FBaseEyelashes_1006",
+   "de": [
+    2048,
+    2048
+   ],
+   "para": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nome": "Hair_D-Hair_Op",
+   "de": [
+    1024,
+    1024
+   ],
+   "para": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "texturas_total": 3,
+ "final": [
+  {
+   "nome": "Dia Eyebrows",
+   "verts": 888,
+   "shape_keys": 11,
+   "materiais": [
+    "Dia_EyeBrows-1"
+   ]
+  },
+  {
+   "nome": "Dia Eyeleashes",
+   "verts": 11139,
+   "shape_keys": 11,
+   "materiais": [
+    "Dia_Eyeleashs-1"
+   ]
+  },
+  {
+   "nome": "Dia Hair Mesh",
+   "verts": 35040,
+   "shape_keys": 2,
+   "materiais": [
+    "Dia_Hair-1"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.001",
+   "verts": 2335,
+   "shape_keys": 27,
+   "materiais": [
+    "Torso-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.002",
+   "verts": 1667,
+   "shape_keys": 27,
+   "materiais": [
+    "Face-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.003",
+   "verts": 204,
+   "shape_keys": 27,
+   "materiais": [
+    "Lips-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.004",
+   "verts": 1454,
+   "shape_keys": 27,
+   "materiais": [
+    "Teeth.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.005",
+   "verts": 458,
+   "shape_keys": 27,
+   "materiais": [
+    "Ears-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.007",
+   "verts": 142,
+   "shape_keys": 27,
+   "materiais": [
+    "EyeSocket-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.008",
+   "verts": 1061,
+   "shape_keys": 27,
+   "materiais": [
+    "Mouth-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.010",
+   "verts": 82,
+   "shape_keys": 27,
+   "materiais": [
+    "Pupils-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.011",
+   "verts": 298,
+   "shape_keys": 27,
+   "materiais": [
+    "EyeMoisture-2.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.013",
+   "verts": 82,
+   "shape_keys": 27,
+   "materiais": [
+    "Cornea-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.014",
+   "verts": 128,
+   "shape_keys": 27,
+   "materiais": [
+    "Irises-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis 8 Female Mesh.015",
+   "verts": 330,
+   "shape_keys": 27,
+   "materiais": [
+    "Sclera-1.003"
+   ]
+  },
+  {
+   "nome": "Genesis8FemaleEyelashes",
+   "verts": 490,
+   "shape_keys": 11,
+   "materiais": [
+    "EyeMoisture-3",
+    "Eyelashes-1"
+   ]
+  }
+ ],
+ "total_verts": 55798,
+ "total_objetos": 17,
+ "blend_face_mb": 5.27,
+ "export_kwargs": [
+  "export_animations",
+  "export_apply",
+  "export_cameras",
+  "export_extras",
+  "export_format",
+  "export_image_format",
+  "export_lights",
+  "export_materials",
+  "export_morph",
+  "export_morph_animation",
+  "export_morph_normal",
+  "export_skins",
+  "export_yup",
+  "filepath",
+  "use_selection"
+ ],
+ "export_ignorados": [],
+ "glb_saida": "C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\raven_face.glb",
+ "glb_mb": 10.46
+}

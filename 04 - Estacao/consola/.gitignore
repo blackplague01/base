@@ -1,0 +1,11 @@
+# Dependências e build — nunca versionar
+node_modules/
+dist/
+
+# Ficheiros de sistema/editor
+.DS_Store
+*.local
+.vite/
+
+# Ferramentas locais de VRM (scripts de inspeccao/export, nao versionar)
+dev-vrm/

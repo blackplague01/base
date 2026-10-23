@@ -1,0 +1,21 @@
+{
+ "ok": false,
+ "passo": "21_eixo",
+ "diag": {
+  "dentes_verts": 1454,
+  "face_verts": 1667,
+  "dentes_z": [
+   1.6755,
+   1.6994
+  ],
+  "face_z": [
+   1.6386,
+   1.8437
+  ],
+  "dentes_baixo": 727,
+  "dentes_cima": 727,
+  "face_abaixo_da_boca": 0
+ },
+ "erro": "nenhum vertice da cara abaixo da linha da boca",
+ "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\marcu\\AppData\\Local\\Temp\\opencode\\raven_face\\21_eixo.py\", line 60, in <module>\n    raise RuntimeError(\"nenhum vertice da cara abaixo da linha da boca\")\nRuntimeError: nenhum vertice da cara abaixo da linha da boca\n"
+}

@@ -1,0 +1,12 @@
+{
+  "_nota": "CONTRATO do pulso do jogo (Fase 4 — plano da consola). O MOTOR escreve este conteudo como estado_jogo.json; o hub (servidor.py) so o LE em /api/estado_jogo e a consola so o RENDERIZA. Para ENSAIAR o painel de Sistemas sem o jogo: copiar este ficheiro para estado_jogo.json (o mesmo espirito do botao 'ensaio' da cara).",
+  "id": "pulso_exemplo",
+  "ts": "00:00:00",
+  "desejo": 42,
+  "sanidade": 87,
+  "lucidez": 91,
+  "afinidade": 63,
+  "postura": "ereta",
+  "reflexos": "prontos",
+  "insight_ml": "Contemplacao"
+}

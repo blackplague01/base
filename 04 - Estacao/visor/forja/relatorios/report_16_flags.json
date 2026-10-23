@@ -1,0 +1,20 @@
+{
+ "linhas": [
+  "Dia Eyebrows                 hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=Dia_EyeBrows-1(alpha=1.0,blend=BLEND)",
+  "Dia Eyeleashes               hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=Dia_Eyeleashs-1(alpha=1.0,blend=HASHED)",
+  "Dia Hair Mesh                hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=Dia_Hair-1(alpha=1.0,blend=BLEND)",
+  "Genesis 8 Female Mesh.001    hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=Torso-1.003(alpha=1.0,blend=HASHED)",
+  "Genesis 8 Female Mesh.002    hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=Face-1.003(alpha=1.0,blend=HASHED)",
+  "Genesis 8 Female Mesh.003    hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=Lips-1.003(alpha=1.0,blend=HASHED)",
+  "Genesis 8 Female Mesh.004    hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=Teeth.003(alpha=1.0,blend=HASHED)",
+  "Genesis 8 Female Mesh.005    hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=Ears-1.003(alpha=1.0,blend=HASHED)",
+  "Genesis 8 Female Mesh.007    hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=EyeSocket-1.003(alpha=1.0,blend=HASHED)",
+  "Genesis 8 Female Mesh.008    hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=Mouth-1.003(alpha=1.0,blend=HASHED)",
+  "Genesis 8 Female Mesh.010    hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=Pupils-1.003(alpha=1.0,blend=HASHED)",
+  "Genesis 8 Female Mesh.011    hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=EyeMoisture-2.003(alpha=1.0,blend=HASHED)",
+  "Genesis 8 Female Mesh.013    hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=Cornea-1.003(alpha=1.0,blend=HASHED)",
+  "Genesis 8 Female Mesh.014    hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=Irises-1.003(alpha=1.0,blend=HASHED)",
+  "Genesis 8 Female Mesh.015    hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=Sclera-1.003(alpha=1.0,blend=HASHED)",
+  "Genesis8FemaleEyelashes      hide_get=False hide_view=False hide_render=False visivel=True  vis_cam=True  col=['Scene Collection'] mats=EyeMoisture-3(alpha=1.0,blend=HASHED),Eyelashes-1(alpha=1.0,blend=BLEND)"
+ ]
+}

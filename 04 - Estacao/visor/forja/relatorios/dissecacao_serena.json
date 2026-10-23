@@ -1,0 +1,6733 @@
+{
+  "arquivo": "C:\\Users\\marcu\\Downloads\\Serena_The_First_Descendant\\Serena Model.blend",
+  "objetos_total": 169,
+  "malhas": [
+    {
+      "nome": "BodySuit",
+      "visivel": false,
+      "vertices": 15117,
+      "poligonos": 14371,
+      "dimensoes": [
+        0.305,
+        0.2904,
+        0.6076
+      ],
+      "shape_keys_count": 37,
+      "shape_keys_amostra": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0",
+        "A9 - RoundBreasts-0xa65c648",
+        "SL_Abdomen Narrow 1-0xa560976",
+        "SL_Abdomen Narrow 2-0xa560976",
+        "SL_Abdomen Narrow Back-0xa560976",
+        "SL_Glutes Crease-0xa560976",
+        "SL_Glutes Inflate-0xa564f96",
+        "SL_Glutes Inflate Back 1-0xa560976",
+        "SL_Glutes Inflate Back 2-0xa560976",
+        "SL_Glutes Inflate Bottom Back-0xa560976",
+        "SL_Glutes Inflate Lateral 1-0xa560976",
+        "SL_Glutes Inflate Lateral 2-0xa560976",
+        "SL_Glutes Inflate More-0xa560976",
+        "SL_Glutes Narrow-0xa560976",
+        "SL_Glutes SS Left-0xa560976",
+        "SL_Glutes SS Right-0xa560976",
+        "SL_Glutes Spread-0xa568643",
+        "SL_Glutes Spread Fix-0xa56868f",
+        "SL_Glutes Spread More-0xa567012",
+        "SL_Glutes Top Inflate-0xa560976",
+        "SL_Glutes Up_Down Left-0xa560976",
+        "SL_Glutes Up_Down Right-0xa560976",
+        "SL_Thighs Inflate Backwards 1-0xa560976",
+        "SL_Thighs Inflate In-0xa564328",
+        "SL_Thighs Inflate Side-0xa564220",
+        "pJcmSL_AO1_lThigh_x-115-0xa58eff4",
+        "pJcmSL_AO1_lThigh_x-115+-0xa58f283"
+      ],
+      "shape_keys_todos": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0",
+        "A9 - RoundBreasts-0xa65c648",
+        "SL_Abdomen Narrow 1-0xa560976",
+        "SL_Abdomen Narrow 2-0xa560976",
+        "SL_Abdomen Narrow Back-0xa560976",
+        "SL_Glutes Crease-0xa560976",
+        "SL_Glutes Inflate-0xa564f96",
+        "SL_Glutes Inflate Back 1-0xa560976",
+        "SL_Glutes Inflate Back 2-0xa560976",
+        "SL_Glutes Inflate Bottom Back-0xa560976",
+        "SL_Glutes Inflate Lateral 1-0xa560976",
+        "SL_Glutes Inflate Lateral 2-0xa560976",
+        "SL_Glutes Inflate More-0xa560976",
+        "SL_Glutes Narrow-0xa560976",
+        "SL_Glutes SS Left-0xa560976",
+        "SL_Glutes SS Right-0xa560976",
+        "SL_Glutes Spread-0xa568643",
+        "SL_Glutes Spread Fix-0xa56868f",
+        "SL_Glutes Spread More-0xa567012",
+        "SL_Glutes Top Inflate-0xa560976",
+        "SL_Glutes Up_Down Left-0xa560976",
+        "SL_Glutes Up_Down Right-0xa560976",
+        "SL_Thighs Inflate Backwards 1-0xa560976",
+        "SL_Thighs Inflate In-0xa564328",
+        "SL_Thighs Inflate Side-0xa564220",
+        "pJcmSL_AO1_lThigh_x-115-0xa58eff4",
+        "pJcmSL_AO1_lThigh_x-115+-0xa58f283",
+        "pJcmSL_AO1_Thigh_x-115-0xa58c521",
+        "pJcmSL_AO2_lThigh_x-115-0xa58eff4",
+        "pJcmSL_AO2_lThigh_x-115+-0xa58f283",
+        "pJcmSL_AO2_Thigh_x-115-0xa58ce63",
+        "pJcmSL_AO3_lThigh_x-115-0xa58eff4",
+        "pJcmSL_AO3_lThigh_x-115+-0xa58f283",
+        "pJcmSL_AO3_Thigh_x-115-0xa58d084"
+      ],
+      "vertex_groups_count": 15,
+      "vertex_groups_amostra": [
+        "DEF-upper_arm.L",
+        "DEF-upper_arm.R",
+        "DEF-spine.006",
+        "DEF-shoulder.L",
+        "DEF-shoulder.R",
+        "DEF-spine.005",
+        "DEF-spine.004",
+        "pectoral.L",
+        "pectoral.R",
+        "DEF-thigh.L",
+        "DEF-thigh.R",
+        "DEF-spine.003",
+        "DEF-spine.002",
+        "pelvis",
+        "DEF-spine.001"
+      ],
+      "materiais": [
+        "Bodysuit-1"
+      ],
+      "modificadores": [
+        "ARMATURE",
+        "SUBSURF"
+      ]
+    },
+    {
+      "nome": "EyeBrows",
+      "visivel": true,
+      "vertices": 3026,
+      "poligonos": 2138,
+      "dimensoes": [
+        0.1103,
+        0.0293,
+        0.0157
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 8,
+      "vertex_groups_amostra": [
+        "browinner.L",
+        "browouter.L",
+        "browinner.R",
+        "browouter.R",
+        "centerbrow",
+        "eyelidupper.L",
+        "eyelidupper.R",
+        "DEF-spine.007"
+      ],
+      "materiais": [
+        "PC_019_A0101_Eyebrow_MI-1"
+      ],
+      "modificadores": [
+        "ARMATURE"
+      ]
+    },
+    {
+      "nome": "EyeLashes",
+      "visivel": true,
+      "vertices": 6564,
+      "poligonos": 6876,
+      "dimensoes": [
+        0.1005,
+        0.015,
+        0.0193
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 14,
+      "vertex_groups_amostra": [
+        "browinner.L",
+        "browouter.L",
+        "browinner.R",
+        "browouter.R",
+        "centerbrow",
+        "eyelidupper.L",
+        "eyelidlower.L",
+        "eyelidupper.R",
+        "eyelidlower.R",
+        "squint.L",
+        "squint.R",
+        "cheek.L",
+        "cheek.R",
+        "DEF-spine.007"
+      ],
+      "materiais": [
+        "PC_019_A0101_Eyelash_MI-1"
+      ],
+      "modificadores": [
+        "ARMATURE",
+        "SUBSURF"
+      ]
+    },
+    {
+      "nome": "Eyes",
+      "visivel": true,
+      "vertices": 2120,
+      "poligonos": 2112,
+      "dimensoes": [
+        0.0873,
+        0.0289,
+        0.0295
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 3,
+      "vertex_groups_amostra": [
+        "Rigidity",
+        "eye.L",
+        "eye.R"
+      ],
+      "materiais": [
+        "EyeMoisture Left-1",
+        "Eye Left"
+      ],
+      "modificadores": [
+        "ARMATURE",
+        "SUBSURF"
+      ]
+    },
+    {
+      "nome": "GZM_Foot",
+      "visivel": false,
+      "vertices": 16,
+      "poligonos": 0,
+      "dimensoes": [
+        0.6724,
+        1.0266,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "GZM_Gaze",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.604,
+        0.0,
+        0.284
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "GZM_Knuckle",
+      "visivel": false,
+      "vertices": 18,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0,
+        1.0,
+        0.2144
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "GZM_MJaw",
+      "visivel": false,
+      "vertices": 16,
+      "poligonos": 0,
+      "dimensoes": [
+        0.9481,
+        0.3037,
+        0.4325
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "GZM_MTongue",
+      "visivel": false,
+      "vertices": 8,
+      "poligonos": 0,
+      "dimensoes": [
+        1.024,
+        1.0,
+        0.192
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "GZM_Pectoral",
+      "visivel": false,
+      "vertices": 16,
+      "poligonos": 0,
+      "dimensoes": [
+        0.2308,
+        0.0,
+        0.2308
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "Mouth",
+      "visivel": true,
+      "vertices": 5079,
+      "poligonos": 5000,
+      "dimensoes": [
+        0.0495,
+        0.0637,
+        0.0442
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 8,
+      "vertex_groups_amostra": [
+        "Rigidity",
+        "tongue05",
+        "tongue04",
+        "tongue03",
+        "tongue02",
+        "tongue01",
+        "lowerteeth",
+        "upperteeth"
+      ],
+      "materiais": [
+        "Mouth",
+        "Teeth"
+      ],
+      "modificadores": [
+        "ARMATURE",
+        "SUBSURF"
+      ]
+    },
+    {
+      "nome": "Serena legs Mesh",
+      "visivel": true,
+      "vertices": 6187,
+      "poligonos": 12236,
+      "dimensoes": [
+        0.394,
+        0.2639,
+        0.7022
+      ],
+      "shape_keys_count": 41,
+      "shape_keys_amostra": [
+        "Basic",
+        "A9 - ButtShape1-0xa6586f0",
+        "A9 - ButtShape2-0xa6586f0",
+        "A9 - ButtSmooth-0xa6586f0",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0",
+        "SL_Abdomen Narrow 1-0xa560976",
+        "SL_Abdomen Narrow 2-0xa560976",
+        "SL_Abdomen Narrow Back-0xa560976",
+        "SL_Glutes Bottom Down-0xa560976",
+        "SL_Glutes Crease-0xa560976",
+        "SL_Glutes Inflate-0xa564f96",
+        "SL_Glutes Inflate Back 1-0xa560976",
+        "SL_Glutes Inflate Back 2-0xa560976",
+        "SL_Glutes Inflate Bottom Back-0xa560976",
+        "SL_Glutes Inflate Lateral 1-0xa560976",
+        "SL_Glutes Inflate Lateral 2-0xa560976",
+        "SL_Glutes Inflate More-0xa560976",
+        "SL_Glutes Narrow-0xa560976",
+        "SL_Glutes SS Left-0xa560976",
+        "SL_Glutes SS Right-0xa560976",
+        "SL_Glutes Spread-0xa568643",
+        "SL_Glutes Spread Fix-0xa56868f",
+        "SL_Glutes Spread More-0xa567012",
+        "SL_Glutes Top Inflate-0xa560976",
+        "SL_Glutes Up_Down Left-0xa560976",
+        "SL_Glutes Up_Down Right-0xa560976",
+        "SL_Thighs Inflate Backwards 1-0xa560976",
+        "SL_Thighs Inflate Backwards 2-0xa560976"
+      ],
+      "shape_keys_todos": [
+        "Basic",
+        "A9 - ButtShape1-0xa6586f0",
+        "A9 - ButtShape2-0xa6586f0",
+        "A9 - ButtSmooth-0xa6586f0",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0",
+        "SL_Abdomen Narrow 1-0xa560976",
+        "SL_Abdomen Narrow 2-0xa560976",
+        "SL_Abdomen Narrow Back-0xa560976",
+        "SL_Glutes Bottom Down-0xa560976",
+        "SL_Glutes Crease-0xa560976",
+        "SL_Glutes Inflate-0xa564f96",
+        "SL_Glutes Inflate Back 1-0xa560976",
+        "SL_Glutes Inflate Back 2-0xa560976",
+        "SL_Glutes Inflate Bottom Back-0xa560976",
+        "SL_Glutes Inflate Lateral 1-0xa560976",
+        "SL_Glutes Inflate Lateral 2-0xa560976",
+        "SL_Glutes Inflate More-0xa560976",
+        "SL_Glutes Narrow-0xa560976",
+        "SL_Glutes SS Left-0xa560976",
+        "SL_Glutes SS Right-0xa560976",
+        "SL_Glutes Spread-0xa568643",
+        "SL_Glutes Spread Fix-0xa56868f",
+        "SL_Glutes Spread More-0xa567012",
+        "SL_Glutes Top Inflate-0xa560976",
+        "SL_Glutes Up_Down Left-0xa560976",
+        "SL_Glutes Up_Down Right-0xa560976",
+        "SL_Thighs Inflate Backwards 1-0xa560976",
+        "SL_Thighs Inflate Backwards 2-0xa560976",
+        "SL_Thighs Inflate In-0xa564328",
+        "SL_Thighs Inflate Side-0xa564220",
+        "pJcmSL_AO1_lThigh_x-115-0xa58eff4",
+        "pJcmSL_AO1_lThigh_x-115+-0xa58f283",
+        "pJcmSL_AO1_Thigh_x-115-0xa58c521",
+        "pJcmSL_AO2_lThigh_x-115-0xa58eff4",
+        "pJcmSL_AO2_lThigh_x-115+-0xa58f283",
+        "pJcmSL_AO2_Thigh_x-115-0xa58ce63",
+        "pJcmSL_AO3_lThigh_x-115-0xa58eff4",
+        "pJcmSL_AO3_lThigh_x-115+-0xa58f283",
+        "pJcmSL_AO3_Thigh_x-115-0xa58d084"
+      ],
+      "vertex_groups_count": 10,
+      "vertex_groups_amostra": [
+        "DEF-shin.L",
+        "DEF-thigh.L",
+        "DEF-thigh.L.001",
+        "DEF-shin.R",
+        "DEF-thigh.R",
+        "DEF-thigh.R.001",
+        "DEF-spine.003",
+        "DEF-spine.002",
+        "pelvis",
+        "DEF-spine.001"
+      ],
+      "materiais": [
+        "Serena_PartA_Serena_Leg-1"
+      ],
+      "modificadores": [
+        "ARMATURE"
+      ]
+    },
+    {
+      "nome": "Serena Mesh",
+      "visivel": true,
+      "vertices": 34654,
+      "poligonos": 34634,
+      "dimensoes": [
+        1.1864,
+        0.3096,
+        1.78
+      ],
+      "shape_keys_count": 578,
+      "shape_keys_amostra": [
+        "Basic",
+        "A9 - BootyFix-0xa658770",
+        "A9 - ButtShape1-0xa6586f0",
+        "A9 - ButtShape2-0xa6586f0",
+        "A9 - ButtSmooth-0xa6586f0",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0",
+        "A9 - ElbowFix-0xa6586f0",
+        "A9 - RoundBreasts-0xa65c648",
+        "A9 - ShinFix-0xa6586f0",
+        "A9 - SmallBreats-0xa6586f0",
+        "facs_BrowDownLeft",
+        "facs_BrowDownRight",
+        "facs_bs_BrowInnerUpLeft",
+        "facs_bs_BrowInnerUpRight",
+        "facs_BrowOuterUpLeft",
+        "facs_BrowOuterUpRight",
+        "facs_bs_CheekHollowLeft",
+        "facs_bs_CheekHollowRight",
+        "facs_bs_CheekInflateCounterLeft",
+        "facs_bs_CheekInflateCounterRight",
+        "facs_bs_CheekInflateLeft",
+        "facs_bs_CheekInflateRight",
+        "facs_bs_CheekSquintLeft",
+        "facs_bs_CheekSquintRight",
+        "facs_bs_EyeBlinkLeft",
+        "facs_bs_EyeBlinkRight",
+        "facs_bs_EyeCornerTightnessInnerLeft",
+        "facs_bs_EyeCornerTightnessInnerRight"
+      ],
+      "shape_keys_todos": [
+        "Basic",
+        "A9 - BootyFix-0xa658770",
+        "A9 - ButtShape1-0xa6586f0",
+        "A9 - ButtShape2-0xa6586f0",
+        "A9 - ButtSmooth-0xa6586f0",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0",
+        "A9 - ElbowFix-0xa6586f0",
+        "A9 - RoundBreasts-0xa65c648",
+        "A9 - ShinFix-0xa6586f0",
+        "A9 - SmallBreats-0xa6586f0",
+        "facs_BrowDownLeft",
+        "facs_BrowDownRight",
+        "facs_bs_BrowInnerUpLeft",
+        "facs_bs_BrowInnerUpRight",
+        "facs_BrowOuterUpLeft",
+        "facs_BrowOuterUpRight",
+        "facs_bs_CheekHollowLeft",
+        "facs_bs_CheekHollowRight",
+        "facs_bs_CheekInflateCounterLeft",
+        "facs_bs_CheekInflateCounterRight",
+        "facs_bs_CheekInflateLeft",
+        "facs_bs_CheekInflateRight",
+        "facs_bs_CheekSquintLeft",
+        "facs_bs_CheekSquintRight",
+        "facs_bs_EyeBlinkLeft",
+        "facs_bs_EyeBlinkRight",
+        "facs_bs_EyeCornerTightnessInnerLeft",
+        "facs_bs_EyeCornerTightnessInnerRight",
+        "facs_bs_EyeCornerTightnessOuterLeft",
+        "facs_bs_EyeCornerTightnessOuterRight",
+        "facs_bs_EyeSquintLeft",
+        "facs_bs_EyeSquintRight",
+        "facs_bs_JawChinCompression",
+        "facs_bs_JawLeft",
+        "facs_bs_JawOpen",
+        "facs_bs_JawOpenWide",
+        "facs_bs_JawRight",
+        "facs_bs_MouthCloseLowerRight",
+        "facs_bs_MouthCompressLowerLeft",
+        "facs_bs_MouthCompressLowerRight",
+        "facs_bs_MouthCornerMoveFwd-BackLeft",
+        "facs_bs_MouthCornerMoveFwd-BackRight",
+        "facs_bs_MouthCornerMoveSide-SideLeft",
+        "facs_bs_MouthCornerMoveSide-SideRight",
+        "facs_bs_MouthCornerMoveUp-DownLeft",
+        "facs_bs_MouthCornerMoveUp-DownRight",
+        "facs_bs_MouthCornerTightnessLowerLeft",
+        "facs_bs_MouthCornerTightnessLowerRight",
+        "facs_bs_MouthCornerTightnessUpperLeft",
+        "facs_bs_MouthCornerTightnessUpperRight",
+        "facs_bs_MouthDimpleLeft",
+        "facs_bs_MouthDimpleRight",
+        "facs_bs_MouthFrownLeft",
+        "facs_bs_MouthFrownRight",
+        "facs_bs_MouthFunnelLowerLeft",
+        "facs_bs_MouthFunnelLowerRight",
+        "facs_bs_MouthFunnelUpperLeft",
+        "facs_bs_MouthFunnelUpperRight",
+        "facs_bs_MouthLeft",
+        "facs_bs_MouthLipsSide-SideLower",
+        "facs_bs_MouthLipsSide-SideUpper",
+        "facs_bs_MouthLipVolumeLowerLeft",
+        "facs_bs_MouthLipVolumeLowerRight",
+        "facs_bs_MouthLipVolumeUpperLeft",
+        "facs_bs_MouthLipVolumeUpperRight",
+        "facs_bs_MouthLowerDownLeft",
+        "facs_bs_MouthLowerDownRight",
+        "facs_bs_MouthPressLowerLeft",
+        "facs_bs_MouthPressUpperLeft",
+        "facs_bs_MouthPressUpperRight",
+        "facs_bs_MouthPurseLowerLeft",
+        "facs_bs_MouthPurseLowerRight",
+        "facs_bs_MouthPurseUpperLeft",
+        "facs_bs_MouthPurseUpperRight",
+        "facs_bs_MouthRight",
+        "facs_bs_MouthShrugLowerLeft",
+        "facs_bs_MouthShrugLowerRight",
+        "facs_bs_MouthShrugUpperLeft",
+        "facs_bs_MouthShrugUpperRight",
+        "facs_bs_MouthSmileLeft",
+        "facs_bs_MouthSmileRight",
+        "facs_bs_MouthStretchRight",
+        "facs_bs_MouthUp-Down",
+        "facs_bs_MouthUp-DownMiddleLower",
+        "facs_bs_MouthUp-DownMiddleUpper",
+        "facs_bs_MouthUpperUpLeft",
+        "facs_bs_MouthUpperUpRight",
+        "facs_bs_NasalCreaseFlexLeft",
+        "facs_bs_NasalCreaseFlexRight",
+        "facs_bs_NasalFlareLeft",
+        "facs_bs_NasalFlareRight",
+        "facs_bs_NeckMastoidFlexLeft",
+        "facs_bs_NeckMastoidFlexRight",
+        "facs_bs_NeckUnderChinFlex",
+        "facs_bs_NoseSneerLeft",
+        "facs_bs_NoseSneerRight",
+        "facs_bs_NoseSneerUpperLeft",
+        "facs_bs_NoseSneerUpperRight",
+        "facs_bs_BrowSqueezeLeft",
+        "facs_bs_BrowSqueezeRight",
+        "facs_bs_CheekPuffLeft",
+        "facs_bs_CheekPuffRight",
+        "facs_bs_EarPullBackLeft",
+        "facs_bs_EarPullBackRight",
+        "facs_bs_EyelidCloseLowerLeft",
+        "facs_bs_EyeLidCloseUpperLeft",
+        "facs_bs_EyelidOpenLowerLeft",
+        "facs_bs_EyelidOpenLowerRight",
+        "facs_bs_EyelidOpenUpperLeft",
+        "facs_bs_EyelidOpenUpperRight",
+        "facs_bs_JawClenchLeft",
+        "facs_bs_JawClenchRight",
+        "facs_bs_JawRecess",
+        "facs_bs_MouthBackLowerLeft",
+        "facs_bs_MouthBackLowerRight",
+        "facs_bs_MouthBackUpperLeft",
+        "facs_bs_MouthBackUpperRight",
+        "facs_bs_MouthCloseLowerLeft",
+        "facs_bs_MouthCloseUpperLeft",
+        "facs_bs_MouthCloseUpperRight",
+        "facs_bs_MouthCompressUpperLeft",
+        "facs_bs_MouthCompressUpperRight",
+        "facs_bs_MouthForwardLowerLeft",
+        "facs_bs_MouthForwardLowerRight",
+        "facs_bs_MouthForwardUpperLeft",
+        "facs_bs_MouthForwardUpperRight",
+        "facs_bs_MouthRollLowerLeft",
+        "facs_bs_MouthRollLowerRight",
+        "facs_bs_MouthRollUpperLeft",
+        "facs_bs_MouthRollUpperRight",
+        "facs_bs_MouthSmileWidenLeft",
+        "facs_bs_MouthSmileWidenRight",
+        "facs_bs_MouthStretchLeft",
+        "facs_bs_NasalCompressLeft",
+        "facs_bs_NasalCompressRight",
+        "facs_bs_NasalStretchLeft",
+        "facs_bs_NasalStretchRight",
+        "facs_bs_NeckFlexLeft",
+        "facs_bs_NeckFlexRight",
+        "facs_bs_EyelidCloseLowerRight",
+        "facs_bs_EyelidCloseUpperRight",
+        "SL_Abdomen Narrow 1-0xa560976",
+        "SL_Abdomen Narrow 2-0xa560976",
+        "SL_Abdomen Narrow Back-0xa560976",
+        "SL_Bend Spread Shape A-0xa564f96",
+        "SL_Bend Spread Shape B-0xa560976",
+        "SL_Bend Spread Shape C-0xa560976",
+        "SL_Bend Spread Shape D-0xa560976",
+        "SL_Bend Spread Shape E-0xa560976",
+        "SL_Bend Spread Shape F-0xa560976",
+        "SL_Bend Spread Shape G-0xa560976",
+        "SL_Bend Spread Shape H-0xa560976",
+        "SL_Glutes Bottom Down-0xa560976",
+        "SL_Glutes Crease-0xa560976",
+        "SL_Glutes Inflate-0xa564f96",
+        "SL_Glutes Inflate Back 1-0xa560976",
+        "SL_Glutes Inflate Back 2-0xa560976",
+        "SL_Glutes Inflate Bottom Back-0xa560976",
+        "SL_Glutes Inflate Lateral 1-0xa560976",
+        "SL_Glutes Inflate Lateral 2-0xa560976",
+        "SL_Glutes Inflate More-0xa560976",
+        "SL_Glutes Narrow-0xa560976",
+        "SL_Glutes SS Left-0xa560976",
+        "SL_Glutes SS Right-0xa560976",
+        "SL_Glutes Spread-0xa568643",
+        "SL_Glutes Spread Fix-0xa56868f",
+        "SL_Glutes Spread More-0xa567012",
+        "SL_Glutes Top Inflate-0xa560976",
+        "SL_Glutes Up_Down Left-0xa560976",
+        "SL_Glutes Up_Down Right-0xa560976",
+        "SL_Hips Bend Spandex-0xa560976",
+        "SL_Hips Bend Spandex More-0xa560976",
+        "SL_Legs Gape Close-0xa564f96",
+        "SL_Legs Gape Widen-0xa564f96",
+        "SL_Thighs Inflate Backwards 1-0xa560976",
+        "SL_Thighs Inflate Backwards 2-0xa560976",
+        "SL_Thighs Inflate In-0xa564328",
+        "SL_Thighs Inflate Side-0xa564220",
+        "pJcmSL_AO1_lThigh_x-115-0xa58eff4",
+        "pJcmSL_AO1_lThigh_x-115+-0xa58f283",
+        "pJcmSL_AO1_Thigh_x-115-0xa58c521",
+        "pJcmSL_AO2_lThigh_x-115-0xa58eff4",
+        "pJcmSL_AO2_lThigh_x-115+-0xa58f283",
+        "pJcmSL_AO2_Thigh_x-115-0xa58ce63",
+        "pJcmSL_AO3_lThigh_x-115-0xa58eff4",
+        "pJcmSL_AO3_lThigh_x-115+-0xa58f283",
+        "pJcmSL_AO3_Thigh_x-115-0xa58d084",
+        "DD_Anus_Open1",
+        "DD_Anus_Open3",
+        "DD_Anus_Open2",
+        "DK_Anus_Open1",
+        "DK_Anus_Open3",
+        "DK_Anus_Open2",
+        "GP_Anus_Open1",
+        "GP_Anus_Open2",
+        "GP_Anus_Open3",
+        "BaseFeminine_body_bs_Body",
+        "GPV_Vagina_Open_LabiaFrontWiden_Left",
+        "GPV_Vagina_Open_LabiaFrontWiden_Right",
+        "GP_Anus_Contraction_Shape3",
+        "GP_Anus_Bump1",
+        "GP_Anus_Bump2",
+        "GP_Anus_Bump3",
+        "GP_Anus_Bump4",
+        "GP_Anus_Bump5",
+        "GP_Anus_Contraction",
+        "GP_Anus_ContractionMore",
+        "GP_Anus_Contraction_Shape1",
+        "GP_Anus_Contraction_Shape2",
+        "GP_Anus_Contraction_Wrinkles1",
+        "GP_Anus_Contraction_Wrinkles2",
+        "GP_Anus_Contraction_Wrinkles3",
+        "GP_Clitoris_Frame1",
+        "GP_Clitoris_Frame2",
+        "GP_Clitoris_Crease",
+        "GP_Clitoris_Erection1",
+        "GP_Clitoris_Erection2",
+        "GP_Clitoris_Erection_RootStraight",
+        "GP_Clitoris_Front-Back",
+        "GP_Clitoris_MiddleFold",
+        "GP_Clitoris_Out1",
+        "GP_Clitoris_Out2",
+        "GP_Clitoris_Pinch",
+        "GP_Clitoris_RootInflate",
+        "GP_Clitoris_RootStraight",
+        "GP_Clitoris_Scale1",
+        "GP_Clitoris_Scale2",
+        "GP_Clitoris_Shape1",
+        "GP_Clitoris_Shape2",
+        "GP_Clitoris_Shape3",
+        "GP_Clitoris_Shape4",
+        "GP_Clitoris_Side-Side",
+        "GP_Clitoris_Up-Down",
+        "GP_Clitzilla",
+        "GP_Clitzilla_Glans1",
+        "GP_Clitzilla_Glans2",
+        "GP_Clitzilla_Inflate",
+        "GP_Clitzilla_Length",
+        "GP_Clitzilla_Pointy",
+        "GP_Clitzilla_RootInflate",
+        "GP_Clitzilla_Tentacle",
+        "GP_Clitzilla_TipUp",
+        "GP_Clitzilla_Wild",
+        "GP_Colon_Bumps1",
+        "GP_Colon_Bumps2",
+        "GP_Colon_ScaleDown",
+        "GP_GenMove_Front-Back",
+        "GP_GenMove_Side-Side",
+        "GP_GenMove_Up-Down",
+        "GP_GenScaleX",
+        "GP_GenScaleY",
+        "GP_GenScaleZ1",
+        "GP_GenScaleZ2",
+        "GP_GlutesWiden1_Left",
+        "GP_GlutesWiden1_Left_Adjust",
+        "GP_GlutesWiden1_Right",
+        "GP_GlutesWiden1_Right_Adjust",
+        "GP_GlutesWiden2_Left",
+        "GP_GlutesWiden2_Right",
+        "GP_Glutes_Up",
+        "GP_HoodOpening_Twist",
+        "GP_HoodRoot_Smooth",
+        "GP_HoodTip_Upper",
+        "GP_Hood_EdgeCrease1",
+        "GP_Hood_EdgeCrease2",
+        "GP_Hood_Enlarge",
+        "GP_Hood_Flatten1",
+        "GP_Hood_Flatten2",
+        "GP_Hood_Flatten3",
+        "GP_Hood_Flatten4",
+        "GP_Hood_Pinch1",
+        "GP_Hood_Pinch2",
+        "GP_Hood_Pinch3",
+        "GP_Hood_Pinch4",
+        "GP_Hood_Pinch5",
+        "GP_Hood_Pinch6",
+        "GP_Hood_Puffy",
+        "GP_Hood_Puffy2",
+        "GP_Hood_Reduce1",
+        "GP_Hood_Reduce2",
+        "GP_Hood_Shorten",
+        "GP_Hood_StretchAll",
+        "GP_Hood_StretchDown",
+        "GP_Hood_StretchForward1",
+        "GP_Hood_StretchForward2",
+        "GP_Hood_StretchOut1",
+        "GP_Hood_StretchOut2",
+        "GP_Hood_Thin",
+        "GP_Hood_Wrinkles",
+        "GP_Hood_Wrinkles2",
+        "GP_Hood_Wrinkles3",
+        "GP_Hood_Wrinkles4",
+        "GP_Hymen_AsymStretch",
+        "GP_Hymen_Edge01",
+        "GP_Hymen_Edge02",
+        "GP_Hymen_Edge03",
+        "GP_Hymen_Edge04",
+        "GP_Hymen_Edge05",
+        "GP_Hymen_Edge06",
+        "GP_Hymen_Edge07",
+        "GP_Hymen_Edge08",
+        "GP_Hymen_Edge09",
+        "GP_Hymen_Edge10",
+        "GP_Hymen_Pinch1",
+        "GP_Hymen_Pinch1_Move",
+        "GP_Hymen_Pinch2",
+        "GP_Hymen_Pinch2_Move",
+        "GP_Hymen_Pinch3",
+        "GP_Hymen_Pinch3_Move",
+        "GP_Hymen_Pull",
+        "GP_LegWiden5_Left",
+        "GP_LegWiden5_Left_Adjust",
+        "GP_LegWiden5_Right",
+        "GP_LegWiden5_Right_Adjust",
+        "GP_Majora_Back_Smooth",
+        "GP_Majora_BlowUpMore1_Left",
+        "GP_Majora_BlowUpMore1_Right",
+        "GP_Majora_BlowUpMore2_Left",
+        "GP_Majora_BlowUpMore2_Right",
+        "GP_Majora_BlowUp_Left",
+        "GP_Majora_BlowUp_Right",
+        "GP_Majora_ContourFix1",
+        "GP_Majora_ContourFix2",
+        "GP_Majora_ContourFix3",
+        "GP_Majora_ContourFix4",
+        "GP_Majora_Edge Crease 1",
+        "GP_Majora_Edge Crease 2",
+        "GP_Majora_Enlarge_Left",
+        "GP_Majora_Enlarge_Right",
+        "GP_Majora_Flatten_Left",
+        "GP_Majora_Flatten_Right",
+        "GP_Majora_Inflate_Left",
+        "GP_Majora_Inflate_Right",
+        "GP_Majora_Length_Left",
+        "GP_Majora_Length_Right",
+        "GP_Majora_Pinch1_FrontA",
+        "GP_Majora_Pinch1_FrontB",
+        "GP_Majora_Pinch1_FrontRounder",
+        "GP_Majora_Pinch1_Left",
+        "GP_Majora_Pinch1_Right",
+        "GP_Majora_Pinch2_Left",
+        "GP_Majora_Pinch2_Right",
+        "GP_Majora_Push1_Left",
+        "GP_Majora_Push1_Right",
+        "GP_Majora_Push2_Left",
+        "GP_Majora_Push2_Right",
+        "GP_Majora_Push3_Left",
+        "GP_Majora_Push3_Right",
+        "GP_Majora_Push4_Left",
+        "GP_Majora_Push4_Right",
+        "GP_Majora_PushBack",
+        "GP_Majora_Straight_Left",
+        "GP_Majora_Straight_Right",
+        "GP_MaleBulge_REM",
+        "GP_MinoraBack_Rounder2",
+        "GP_MinoraBack_Rounder",
+        "GP_Minora_BackSmooth",
+        "GP_MinoraBack_Forward",
+        "GP_Minora_Deflate",
+        "GP_Minora_Inflate Inside",
+        "GP_Minora_Inflate1",
+        "GP_Minora_Inflate2",
+        "GP_Minora_Inflate3",
+        "GP_Minora_Inflate_Back",
+        "GP_Minora_Inflate_Front",
+        "GP_Minora_Length01",
+        "GP_Minora_Length02",
+        "GP_Minora_Length03",
+        "GP_Minora_Length04",
+        "GP_Minora_Length05",
+        "GP_Minora_Length06",
+        "GP_Minora_Length07",
+        "GP_Minora_Length08",
+        "GP_Minora_Length09",
+        "GP_Minora_Length10",
+        "GP_Minora_Length11",
+        "GP_Minora_Length12",
+        "GP_Minora_Length13",
+        "GP_Minora_Length14",
+        "GP_Minora_Length15",
+        "GP_Minora_Length16",
+        "GP_Minora_Length17",
+        "GP_Minora_Move00_Root",
+        "GP_Minora_Move01_Left",
+        "GP_Minora_Move01_Right",
+        "GP_Minora_Move02_Left",
+        "GP_Minora_Move02_Right",
+        "GP_Minora_Move03_Left",
+        "GP_Minora_Move03_Right",
+        "GP_Minora_Move04_Left",
+        "GP_Minora_Move04_Right",
+        "GP_Minora_Move05_Left",
+        "GP_Minora_Move05_Right",
+        "GP_Minora_Move06_Left",
+        "GP_Minora_Move06_Right",
+        "GP_Minora_Move07_Left",
+        "GP_Minora_Move07_Right",
+        "GP_Minora_Move08_Left",
+        "GP_Minora_Move08_Right",
+        "GP_Minora_Move09_Left",
+        "GP_Minora_Move09_Right",
+        "GP_Minora_Move10_Left",
+        "GP_Minora_Move10_Right",
+        "GP_Minora_Move11_Left",
+        "GP_Minora_Move11_Right",
+        "GP_Minora_Move12_Left",
+        "GP_Minora_Move12_Right",
+        "GP_Minora_Move13_Left",
+        "GP_Minora_Move13_Right",
+        "GP_Minora_Move14_Left",
+        "GP_Minora_Move14_Right",
+        "GP_Minora_Move15_Left",
+        "GP_Minora_Move15_Right",
+        "GP_Minora_Pinch1_Left",
+        "GP_Minora_Pinch1_Right",
+        "GP_Minora_Pinch2_Left",
+        "GP_Minora_Pinch2_Right",
+        "GP_Minora_Step",
+        "GP_MonsVeneris_Front-Back1",
+        "GP_MonsVeneris_Front-Back2",
+        "GP_MonsVeneris_Up-Down",
+        "GP_Tentacle_HighA_Left",
+        "GP_Tentacle_HighA_Right",
+        "GP_Tentacle_HighB_Left",
+        "GP_Tentacle_HighB_Right",
+        "GP_Tentacle_HighC_Left",
+        "GP_Tentacle_HighC_Right",
+        "GP_Tentacle_HighD_Left",
+        "GP_Tentacle_HighD_Right",
+        "GP_Tentacle_LowA_Left",
+        "GP_Tentacle_LowA_Right",
+        "GP_Tentacle_LowB_Left",
+        "GP_Tentacle_LowB_Right",
+        "GP_Tentacle_LowC_Left",
+        "GP_Tentacle_LowC_Right",
+        "GP_Tentacle_LowD_Left",
+        "GP_Tentacle_LowD_Right",
+        "GP_Tentacle_MediumA",
+        "GP_Tentacle_MediumB_Left",
+        "GP_Tentacle_MediumB_Right",
+        "GP_Tentacle_MediumC_Left",
+        "GP_Tentacle_MediumC_Right",
+        "GP_Tentacle_MediumD_Left",
+        "GP_Tentacle_MediumD_Right",
+        "GP_Tentacle_MediumE",
+        "GP_UrethralOpening_Widen1",
+        "GP_UrethraOpen2",
+        "GP_UrethraOpen3",
+        "GP_UrethraOpen4",
+        "GP_Urethra_Cavernous",
+        "GP_Urethra_Front-Back",
+        "GP_Urethra_LongFolds",
+        "GP_Urethra_Shrinken1",
+        "GP_Urethra_Shrinken2",
+        "GP_Urethra_Up-Down",
+        "GP_UrethralOpening_Bump",
+        "GP_UrethralOpening_Close",
+        "GP_UrethralOpening_Deep",
+        "GP_UrethralOpening_Puffy1",
+        "GP_UrethralOpening_Puffy1_More",
+        "GP_UrethralOpening_Puffy2",
+        "GP_UrethralOpening_Puffy3",
+        "GP_VaginaBottom_Inflate",
+        "GP_VaginaProlapse1",
+        "GP_VaginaProlapse2",
+        "GP_VaginaProlapse_CervixOpening1",
+        "GP_VaginaProlapse_CervixOpening2",
+        "GP_VaginaProlapse_CervixOpening3",
+        "GP_VaginaProlapse_CervixOpening4",
+        "GP_VaginaProlapse_CervixShape1",
+        "GP_VaginaProlapse_CervixShape2",
+        "GP_VaginaProlapse_CervixShape3",
+        "GP_VaginaProlapse_CervixSmooth",
+        "GP_Vagina_FixFBM",
+        "GP_Vagina_Front-Back",
+        "GP_Vagina_PushBack",
+        "GP_Vagina_Open1",
+        "GP_Vagina_Open1_BWADD",
+        "GP_Vagina_Open1_BWSqueezeADD",
+        "GP_Vagina_Open1_BWStretchADD",
+        "GP_Vagina_Open1_FW1ADD",
+        "GP_Vagina_Open1_FW1SqueezeADD",
+        "GP_Vagina_Open1_FW1StretchADD",
+        "GP_Vagina_Open1_FW2ADD",
+        "GP_Vagina_Open1_FW2SqueezeADD",
+        "GP_Vagina_Open1_FW2StretchADD",
+        "GP_Vagina_Open1_Squeeze",
+        "GP_Vagina_Open1_SqueezeADD",
+        "GP_Vagina_Open1_Stretch",
+        "GP_Vagina_Open1_StretchADD",
+        "GP_Vagina_Open2",
+        "GP_Vagina_Open2_FWADD",
+        "GP_Vagina_Open2_FWADD2",
+        "GP_Vagina_Open2_FWSqueezeADD",
+        "GP_Vagina_Open2_FWStretchADD",
+        "GP_Vagina_Open2_Lower",
+        "GP_Vagina_Open2_Squeeze",
+        "GP_Vagina_Open2_SqueezeADD",
+        "GP_Vagina_Open2_Stretch",
+        "GP_Vagina_Open2_StretchADD",
+        "GP_Vagina_Open3",
+        "GP_Vagina_Open3_FWADD",
+        "GP_Vagina_Open3_FWADD2",
+        "GP_Vagina_Open3_FWSqueezeADD",
+        "GP_Vagina_Open3_FWStretchADD",
+        "GP_Vagina_Open3_Lower",
+        "GP_Vagina_Open3_Squeeze",
+        "GP_Vagina_Open3_SqueezeADD",
+        "GP_Vagina_Open3_Stretch",
+        "GP_Vagina_Open3_StretchADD",
+        "GP_Vagina_Open4",
+        "GP_Vagina_Open4_Lower",
+        "GP_Vagina_Open4_Squeeze",
+        "GP_Vagina_Open4_SqueezeADD",
+        "GP_Vagina_Open4_Stretch",
+        "GP_Vagina_Open4_StretchADD",
+        "GP_Vagina_Open5",
+        "GP_Vagina_Open5_Lower",
+        "GP_Vagina_Open5_Squeeze",
+        "GP_Vagina_Open5_SqueezeADD",
+        "GP_Vagina_Shrink03_VO_Fix",
+        "GP_Vagina_Shrink1",
+        "GP_Vagina_Shrink2",
+        "GP_Vagina_Shrink3",
+        "GP_Vagina_Shrink4",
+        "GP_Vagina_Shrink5",
+        "GP_Vagina_Shrink6",
+        "GP_body_cbs_Improvement2_Left",
+        "GP_body_cbs_thigh_x35p_y75n_l_Add",
+        "GP_body_cbs_thigh_x35p_y75n_r_Add",
+        "GP_body_cbs_thigh_x35p_y75p_l_Add",
+        "GP_body_cbs_thigh_x35p_y75p_r_Add",
+        "HH Belle Body",
+        "Nikolai9_body_bs_Body",
+        "RedzKaz_body_bs_Body",
+        "Victoria9_body_bs_Body",
+        "body_bs_BodyHeavy",
+        "body_bs_BodyPearFigure",
+        "body_cbs_thigh_x115n_z90n_r",
+        "body_cbs_thigh_x115n_z90p_l",
+        "body_cbs_thigh_x115n_z90p_l_Add",
+        "body_cbs_thigh_x115n_z90p_r",
+        "body_cbs_thigh_x35p_l",
+        "body_cbs_thigh_x35p_r",
+        "body_cbs_thigh_x90n_l",
+        "body_cbs_thigh_x90n_r",
+        "body_cbs_thigh_z90n_r_Cor",
+        "body_cbs_thigh_z90n_r_VagCor",
+        "body_cbs_thigh_z90p_l_Cor",
+        "body_cbs_thigh_z90p_l_VagCor",
+        "SL_Anus Outline 1-0xa56d509",
+        "SL_Anus Outline 2-0xa56d5cf",
+        "SL_Bend Spread Shape A-0xa56b25c",
+        "SL_Bend Spread Shape B-0xa56b25c",
+        "SL_Bend Spread Shape C-0xa56b25c",
+        "SL_Bend Spread Shape D-0xa56b25c",
+        "SL_Bend Spread Shape E-0xa56c8c1",
+        "SL_Bend Spread Shape F-0xa56c8c1",
+        "SL_Bend Spread Shape G-0xa56c8c1",
+        "SL_Bend Spread Shape H-0xa56c8c1",
+        "SL_EdgeFix-0xa575cec",
+        "SL_EdgeFix2-0xa5aa70c",
+        "SL_EdgeFix3-0xa5b45e8",
+        "SL_Gape Deform 1-0xa56d627",
+        "SL_Gape Deform 2-0xa56d67f",
+        "SL_Glutes Spread-0xa5693cf",
+        "SL_Glutes Spread Fix-0xa5693cf",
+        "pJcmSL_AO1_Thigh_x-115+-0xa58e4d3",
+        "pJcmSL_AO1_lThigh_x-115-0xa59353b",
+        "pJcmSL_AO1_rThigh_x-115-0xa58d5f1",
+        "pJcmSL_AO2_Thigh_x-115+-0xa58e64d",
+        "pJcmSL_AO2_lThigh_x-115-0xa59353b",
+        "pJcmSL_AO2_rThigh_x-115-0xa58d5f1",
+        "pJcmSL_AO3_Thigh_x-115+-0xa58e6c1",
+        "pJcmSL_AO3_lThigh_x-115-0xa59353b",
+        "pJcmSL_AO3_rThigh_x-115-0xa58d5f1"
+      ],
+      "vertex_groups_count": 254,
+      "vertex_groups_amostra": [
+        "DEF-f_index.03.L",
+        "DEF-f_middle.03.L",
+        "DEF-f_ring.03.L",
+        "DEF-f_pinky.03.L",
+        "DEF-f_index.03.R",
+        "DEF-f_middle.03.R",
+        "DEF-f_ring.03.R",
+        "DEF-f_pinky.03.R",
+        "DEF-thumb.03.L",
+        "DEF-f_index.02.L",
+        "DEF-f_middle.02.L",
+        "DEF-f_ring.02.L",
+        "DEF-f_pinky.02.L",
+        "DEF-thumb.03.R",
+        "DEF-f_index.02.R",
+        "DEF-f_middle.02.R",
+        "DEF-f_ring.02.R",
+        "DEF-f_pinky.02.R",
+        "DEF-thumb.02.L",
+        "DEF-f_index.01.L"
+      ],
+      "materiais": [
+        "Fingernails-2",
+        "Toenails-2",
+        "Legs-2",
+        "Mouth Cavity-2",
+        "Arms-2",
+        "Head-2",
+        "Body-2",
+        "GP_Torso",
+        "GP_Vagina",
+        "GP_Rectum",
+        "GP_Torso_Back",
+        "GP_Urethra",
+        "GP_Labia Minora"
+      ],
+      "modificadores": [
+        "ARMATURE",
+        "SUBSURF"
+      ]
+    },
+    {
+      "nome": "Serena_Arm Mesh",
+      "visivel": true,
+      "vertices": 25826,
+      "poligonos": 50928,
+      "dimensoes": [
+        1.1927,
+        0.2338,
+        0.5386
+      ],
+      "shape_keys_count": 4,
+      "shape_keys_amostra": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0"
+      ],
+      "shape_keys_todos": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0"
+      ],
+      "vertex_groups_count": 54,
+      "vertex_groups_amostra": [
+        "DEF-f_index.03.L",
+        "DEF-f_middle.03.L",
+        "DEF-f_ring.03.L",
+        "DEF-f_pinky.03.L",
+        "DEF-f_index.03.R",
+        "DEF-f_middle.03.R",
+        "DEF-f_ring.03.R",
+        "DEF-f_pinky.03.R",
+        "DEF-thumb.03.L",
+        "DEF-f_index.02.L",
+        "DEF-f_middle.02.L",
+        "DEF-f_ring.02.L",
+        "DEF-f_pinky.02.L",
+        "DEF-thumb.03.R",
+        "DEF-f_index.02.R",
+        "DEF-f_middle.02.R",
+        "DEF-f_ring.02.R",
+        "DEF-f_pinky.02.R",
+        "DEF-thumb.02.L",
+        "DEF-f_index.01.L"
+      ],
+      "materiais": [
+        "Serena_PartB-1",
+        "Serena_PartA-1"
+      ],
+      "modificadores": [
+        "ARMATURE"
+      ]
+    },
+    {
+      "nome": "Serena_Boots Mesh",
+      "visivel": true,
+      "vertices": 10564,
+      "poligonos": 20682,
+      "dimensoes": [
+        0.3486,
+        0.2256,
+        0.6775
+      ],
+      "shape_keys_count": 5,
+      "shape_keys_amostra": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0",
+        "SL_Thighs Inflate In-0xa564328"
+      ],
+      "shape_keys_todos": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0",
+        "SL_Thighs Inflate In-0xa564328"
+      ],
+      "vertex_groups_count": 12,
+      "vertex_groups_amostra": [
+        "DEF-toe.L",
+        "metatarsal.L",
+        "DEF-toe.R",
+        "metatarsal.R",
+        "DEF-foot.L",
+        "DEF-foot.R",
+        "DEF-shin.L",
+        "DEF-thigh.L",
+        "DEF-thigh.L.001",
+        "DEF-shin.R",
+        "DEF-thigh.R",
+        "DEF-thigh.R.001"
+      ],
+      "materiais": [
+        "Serena_PartB_Serena_Boots.001-1"
+      ],
+      "modificadores": [
+        "ARMATURE"
+      ]
+    },
+    {
+      "nome": "Serena_Chest Mesh",
+      "visivel": true,
+      "vertices": 6486,
+      "poligonos": 12794,
+      "dimensoes": [
+        0.3131,
+        0.2863,
+        0.2142
+      ],
+      "shape_keys_count": 7,
+      "shape_keys_amostra": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0",
+        "SL_Abdomen Narrow 1-0xa560976",
+        "SL_Abdomen Narrow 2-0xa560976",
+        "SL_Abdomen Narrow Back-0xa560976"
+      ],
+      "shape_keys_todos": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0",
+        "SL_Abdomen Narrow 1-0xa560976",
+        "SL_Abdomen Narrow 2-0xa560976",
+        "SL_Abdomen Narrow Back-0xa560976"
+      ],
+      "vertex_groups_count": 10,
+      "vertex_groups_amostra": [
+        "DEF-upper_arm.L",
+        "DEF-upper_arm.R",
+        "DEF-shoulder.L",
+        "DEF-shoulder.R",
+        "DEF-spine.004",
+        "pectoral.L",
+        "pectoral.R",
+        "DEF-spine.003",
+        "DEF-spine.002",
+        "DEF-spine.001"
+      ],
+      "materiais": [
+        "Serena_PartB_Serena_Chest-1"
+      ],
+      "modificadores": [
+        "ARMATURE"
+      ]
+    },
+    {
+      "nome": "Serena_Dress Mesh",
+      "visivel": true,
+      "vertices": 3879,
+      "poligonos": 6528,
+      "dimensoes": [
+        0.3045,
+        0.3134,
+        0.9137
+      ],
+      "shape_keys_count": 41,
+      "shape_keys_amostra": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0",
+        "A9 - RoundBreasts-0xa65c648",
+        "SL_Abdomen Narrow 1-0xa560976",
+        "SL_Abdomen Narrow 2-0xa560976",
+        "SL_Abdomen Narrow Back-0xa560976",
+        "SL_Glutes Bottom Down-0xa560976",
+        "SL_Glutes Crease-0xa560976",
+        "SL_Glutes Inflate-0xa564f96",
+        "SL_Glutes Inflate Back 1-0xa560976",
+        "SL_Glutes Inflate Back 2-0xa560976",
+        "SL_Glutes Inflate Bottom Back-0xa560976",
+        "SL_Glutes Inflate Lateral 1-0xa560976",
+        "SL_Glutes Inflate Lateral 2-0xa560976",
+        "SL_Glutes Inflate More-0xa560976",
+        "SL_Glutes Narrow-0xa560976",
+        "SL_Glutes SS Left-0xa560976",
+        "SL_Glutes SS Right-0xa560976",
+        "SL_Glutes Spread-0xa568643",
+        "SL_Glutes Spread Fix-0xa56868f",
+        "SL_Glutes Spread More-0xa567012",
+        "SL_Glutes Top Inflate-0xa560976",
+        "SL_Glutes Up_Down Left-0xa560976",
+        "SL_Glutes Up_Down Right-0xa560976",
+        "SL_Hips Bend Spandex-0xa560976",
+        "SL_Hips Bend Spandex More-0xa560976",
+        "SL_Thighs Inflate Backwards 1-0xa560976",
+        "SL_Thighs Inflate Backwards 2-0xa560976"
+      ],
+      "shape_keys_todos": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0",
+        "A9 - RoundBreasts-0xa65c648",
+        "SL_Abdomen Narrow 1-0xa560976",
+        "SL_Abdomen Narrow 2-0xa560976",
+        "SL_Abdomen Narrow Back-0xa560976",
+        "SL_Glutes Bottom Down-0xa560976",
+        "SL_Glutes Crease-0xa560976",
+        "SL_Glutes Inflate-0xa564f96",
+        "SL_Glutes Inflate Back 1-0xa560976",
+        "SL_Glutes Inflate Back 2-0xa560976",
+        "SL_Glutes Inflate Bottom Back-0xa560976",
+        "SL_Glutes Inflate Lateral 1-0xa560976",
+        "SL_Glutes Inflate Lateral 2-0xa560976",
+        "SL_Glutes Inflate More-0xa560976",
+        "SL_Glutes Narrow-0xa560976",
+        "SL_Glutes SS Left-0xa560976",
+        "SL_Glutes SS Right-0xa560976",
+        "SL_Glutes Spread-0xa568643",
+        "SL_Glutes Spread Fix-0xa56868f",
+        "SL_Glutes Spread More-0xa567012",
+        "SL_Glutes Top Inflate-0xa560976",
+        "SL_Glutes Up_Down Left-0xa560976",
+        "SL_Glutes Up_Down Right-0xa560976",
+        "SL_Hips Bend Spandex-0xa560976",
+        "SL_Hips Bend Spandex More-0xa560976",
+        "SL_Thighs Inflate Backwards 1-0xa560976",
+        "SL_Thighs Inflate Backwards 2-0xa560976",
+        "SL_Thighs Inflate In-0xa564328",
+        "SL_Thighs Inflate Side-0xa564220",
+        "pJcmSL_AO1_lThigh_x-115-0xa58eff4",
+        "pJcmSL_AO1_lThigh_x-115+-0xa58f283",
+        "pJcmSL_AO1_Thigh_x-115-0xa58c521",
+        "pJcmSL_AO2_lThigh_x-115-0xa58eff4",
+        "pJcmSL_AO2_lThigh_x-115+-0xa58f283",
+        "pJcmSL_AO2_Thigh_x-115-0xa58ce63",
+        "pJcmSL_AO3_lThigh_x-115-0xa58eff4",
+        "pJcmSL_AO3_lThigh_x-115+-0xa58f283",
+        "pJcmSL_AO3_Thigh_x-115-0xa58d084"
+      ],
+      "vertex_groups_count": 18,
+      "vertex_groups_amostra": [
+        "DEF-upper_arm.L",
+        "DEF-upper_arm.R",
+        "DEF-shoulder.L",
+        "DEF-shoulder.R",
+        "DEF-spine.004",
+        "pectoral.L",
+        "pectoral.R",
+        "DEF-shin.L",
+        "DEF-thigh.L",
+        "DEF-thigh.L.001",
+        "DEF-shin.R",
+        "DEF-thigh.R",
+        "DEF-thigh.R.001",
+        "DEF-spine.003",
+        "DEF-spine.002",
+        "pelvis",
+        "DEF-spine.001",
+        "dForce Pin"
+      ],
+      "materiais": [
+        "Serena_PartA_Sim-1"
+      ],
+      "modificadores": [
+        "ARMATURE"
+      ]
+    },
+    {
+      "nome": "Serena_HaIR (2) Mesh",
+      "visivel": true,
+      "vertices": 29373,
+      "poligonos": 30233,
+      "dimensoes": [
+        0.2659,
+        0.2475,
+        0.2955
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 69,
+      "vertex_groups_amostra": [
+        "aHair02_15",
+        "aHair08_15",
+        "aHair03_15",
+        "aHair01_15",
+        "aHair02_14",
+        "aHair08_14",
+        "aHair04_14",
+        "aHair07_14",
+        "aHair05_14",
+        "aHair03_14",
+        "aHair01_14",
+        "aHair02_13",
+        "aHair08_13",
+        "aHair04_13",
+        "aHair07_13",
+        "aHair05_13",
+        "aHair10_23",
+        "aHair11_33",
+        "aHair03_13",
+        "aHair01_13"
+      ],
+      "materiais": [
+        "PC_019_A_VAR_HEAD_000_Hair_MI-3"
+      ],
+      "modificadores": [
+        "ARMATURE"
+      ]
+    },
+    {
+      "nome": "Serena_HaIR Mesh",
+      "visivel": false,
+      "vertices": 29373,
+      "poligonos": 30233,
+      "dimensoes": [
+        0.2659,
+        0.2475,
+        0.2955
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 69,
+      "vertex_groups_amostra": [
+        "aHair02_15",
+        "aHair08_15",
+        "aHair03_15",
+        "aHair01_15",
+        "aHair02_14",
+        "aHair08_14",
+        "aHair04_14",
+        "aHair07_14",
+        "aHair05_14",
+        "aHair03_14",
+        "aHair01_14",
+        "aHair02_13",
+        "aHair08_13",
+        "aHair04_13",
+        "aHair07_13",
+        "aHair05_13",
+        "aHair10_23",
+        "aHair11_33",
+        "aHair03_13",
+        "aHair01_13"
+      ],
+      "materiais": [
+        "PC_019_A_VAR_HEAD_000_Hair_MI-2"
+      ],
+      "modificadores": [
+        "ARMATURE"
+      ]
+    },
+    {
+      "nome": "Serena_Lace Mesh",
+      "visivel": true,
+      "vertices": 7464,
+      "poligonos": 14268,
+      "dimensoes": [
+        0.4774,
+        0.2353,
+        0.2889
+      ],
+      "shape_keys_count": 4,
+      "shape_keys_amostra": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0"
+      ],
+      "shape_keys_todos": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0"
+      ],
+      "vertex_groups_count": 16,
+      "vertex_groups_amostra": [
+        "lowerjaw",
+        "DEF-upper_arm.L",
+        "DEF-upper_arm.L.001",
+        "DEF-upper_arm.R",
+        "DEF-upper_arm.R.001",
+        "DEF-spine.007",
+        "DEF-spine.006",
+        "DEF-shoulder.L",
+        "DEF-shoulder.R",
+        "DEF-spine.005",
+        "DEF-spine.004",
+        "pectoral.L",
+        "pectoral.R",
+        "DEF-spine.003",
+        "DEF-spine.002",
+        "DEF-spine.001"
+      ],
+      "materiais": [
+        "Serena_Lace_Cover-1",
+        "Serena_Lace-3"
+      ],
+      "modificadores": [
+        "ARMATURE"
+      ]
+    },
+    {
+      "nome": "Serena_Neck Mesh",
+      "visivel": true,
+      "vertices": 3319,
+      "poligonos": 6606,
+      "dimensoes": [
+        0.3602,
+        0.214,
+        0.1833
+      ],
+      "shape_keys_count": 4,
+      "shape_keys_amostra": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0"
+      ],
+      "shape_keys_todos": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0"
+      ],
+      "vertex_groups_count": 14,
+      "vertex_groups_amostra": [
+        "lowerjaw",
+        "DEF-upper_arm.L",
+        "DEF-upper_arm.L.001",
+        "DEF-upper_arm.R",
+        "DEF-upper_arm.R.001",
+        "DEF-spine.007",
+        "DEF-spine.006",
+        "DEF-shoulder.L",
+        "DEF-shoulder.R",
+        "DEF-spine.005",
+        "DEF-spine.004",
+        "pectoral.L",
+        "pectoral.R",
+        "DEF-spine.003"
+      ],
+      "materiais": [
+        "Serena_PartA_Serena_Neck-1"
+      ],
+      "modificadores": [
+        "ARMATURE"
+      ]
+    },
+    {
+      "nome": "Serena_Shoulder Mesh",
+      "visivel": true,
+      "vertices": 4066,
+      "poligonos": 8052,
+      "dimensoes": [
+        0.5036,
+        0.2184,
+        0.2204
+      ],
+      "shape_keys_count": 4,
+      "shape_keys_amostra": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0"
+      ],
+      "shape_keys_todos": [
+        "Basic",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0"
+      ],
+      "vertex_groups_count": 7,
+      "vertex_groups_amostra": [
+        "DEF-shoulder.L",
+        "DEF-shoulder.R",
+        "DEF-spine.005",
+        "DEF-spine.004",
+        "pectoral.L",
+        "pectoral.R",
+        "DEF-spine.003"
+      ],
+      "materiais": [
+        "Serena_PartB_Serena_Shoulder-1"
+      ],
+      "modificadores": [
+        "ARMATURE"
+      ]
+    },
+    {
+      "nome": "Serena_Waist Mesh",
+      "visivel": true,
+      "vertices": 1810,
+      "poligonos": 3604,
+      "dimensoes": [
+        0.3611,
+        0.2762,
+        0.2349
+      ],
+      "shape_keys_count": 22,
+      "shape_keys_amostra": [
+        "Basic",
+        "A9 - ButtShape1-0xa6586f0",
+        "A9 - ButtShape2-0xa6586f0",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0",
+        "SL_Glutes Bottom Down-0xa560976",
+        "SL_Glutes Inflate-0xa564f96",
+        "SL_Glutes Inflate Back 1-0xa560976",
+        "SL_Glutes Inflate Back 2-0xa560976",
+        "SL_Glutes Inflate Bottom Back-0xa560976",
+        "SL_Glutes Inflate Lateral 1-0xa560976",
+        "SL_Glutes Inflate Lateral 2-0xa560976",
+        "SL_Glutes Inflate More-0xa560976",
+        "SL_Glutes Narrow-0xa560976",
+        "SL_Glutes SS Left-0xa560976",
+        "SL_Glutes SS Right-0xa560976",
+        "SL_Glutes Spread-0xa568643",
+        "SL_Glutes Spread More-0xa567012",
+        "SL_Glutes Top Inflate-0xa560976",
+        "SL_Glutes Up_Down Left-0xa560976",
+        "SL_Glutes Up_Down Right-0xa560976"
+      ],
+      "shape_keys_todos": [
+        "Basic",
+        "A9 - ButtShape1-0xa6586f0",
+        "A9 - ButtShape2-0xa6586f0",
+        "A9 - CurvyShape-0xa6586f0",
+        "A9 - CurvyShape2-0xa6586f0",
+        "A9 - CurvyShape3-0xa6586f0",
+        "SL_Glutes Bottom Down-0xa560976",
+        "SL_Glutes Inflate-0xa564f96",
+        "SL_Glutes Inflate Back 1-0xa560976",
+        "SL_Glutes Inflate Back 2-0xa560976",
+        "SL_Glutes Inflate Bottom Back-0xa560976",
+        "SL_Glutes Inflate Lateral 1-0xa560976",
+        "SL_Glutes Inflate Lateral 2-0xa560976",
+        "SL_Glutes Inflate More-0xa560976",
+        "SL_Glutes Narrow-0xa560976",
+        "SL_Glutes SS Left-0xa560976",
+        "SL_Glutes SS Right-0xa560976",
+        "SL_Glutes Spread-0xa568643",
+        "SL_Glutes Spread More-0xa567012",
+        "SL_Glutes Top Inflate-0xa560976",
+        "SL_Glutes Up_Down Left-0xa560976",
+        "SL_Glutes Up_Down Right-0xa560976"
+      ],
+      "vertex_groups_count": 6,
+      "vertex_groups_amostra": [
+        "DEF-thigh.L",
+        "DEF-thigh.R",
+        "DEF-spine.003",
+        "DEF-spine.002",
+        "pelvis",
+        "DEF-spine.001"
+      ],
+      "materiais": [
+        "Serena_PartB_Serena_Waist-1",
+        "Serena_PartA_Serena_Waist-1"
+      ],
+      "modificadores": [
+        "ARMATURE"
+      ]
+    },
+    {
+      "nome": "Tear",
+      "visivel": true,
+      "vertices": 280,
+      "poligonos": 220,
+      "dimensoes": [
+        0.0859,
+        0.0099,
+        0.0113
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 9,
+      "vertex_groups_amostra": [
+        "browinner.L",
+        "browinner.R",
+        "eyelidupper.L",
+        "eyelidlower.L",
+        "eyelidupper.R",
+        "eyelidlower.R",
+        "squint.L",
+        "squint.R",
+        "DEF-spine.007"
+      ],
+      "materiais": [
+        "Tear-1"
+      ],
+      "modificadores": [
+        "ARMATURE",
+        "SUBSURF"
+      ]
+    },
+    {
+      "nome": "WGT-rig_chest",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.4237,
+        0.1926,
+        0.4237
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_index.01.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0223,
+        0.0,
+        0.0223
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_index.01.L.001",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0061,
+        0.0,
+        0.0061
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_index.01.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0223,
+        0.0,
+        0.0223
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_index.01.R.001",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0061,
+        0.0,
+        0.0061
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_index.01_master.L",
+      "visivel": false,
+      "vertices": 6,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0134,
+        0.1472,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_index.01_master.R",
+      "visivel": false,
+      "vertices": 6,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0134,
+        0.1472,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_index.02.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0119,
+        0.0,
+        0.0119
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_index.02.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0119,
+        0.0,
+        0.0119
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_index.03.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0121,
+        0.0,
+        0.0121
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_index.03.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0121,
+        0.0,
+        0.0121
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_middle.01.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0247,
+        0.0,
+        0.0247
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_middle.01.L.001",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0061,
+        0.0,
+        0.0061
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_middle.01.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0247,
+        0.0,
+        0.0247
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_middle.01.R.001",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0061,
+        0.0,
+        0.0061
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_middle.01_master.L",
+      "visivel": false,
+      "vertices": 6,
+      "poligonos": 0,
+      "dimensoes": [
+        0.015,
+        0.1648,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_middle.01_master.R",
+      "visivel": false,
+      "vertices": 6,
+      "poligonos": 0,
+      "dimensoes": [
+        0.015,
+        0.1648,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_middle.02.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0153,
+        0.0,
+        0.0153
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_middle.02.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0153,
+        0.0,
+        0.0153
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_middle.03.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0122,
+        0.0,
+        0.0122
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_middle.03.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0122,
+        0.0,
+        0.0122
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_pinky.01.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.016,
+        0.0,
+        0.016
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_pinky.01.L.001",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.005,
+        0.0,
+        0.005
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_pinky.01.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.016,
+        0.0,
+        0.016
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_pinky.01.R.001",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.005,
+        0.0,
+        0.005
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_pinky.01_master.L",
+      "visivel": false,
+      "vertices": 6,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0101,
+        0.1106,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_pinky.01_master.R",
+      "visivel": false,
+      "vertices": 6,
+      "poligonos": 0,
+      "dimensoes": [
+        0.01,
+        0.1105,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_pinky.02.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0096,
+        0.0,
+        0.0096
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_pinky.02.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0096,
+        0.0,
+        0.0096
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_pinky.03.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0099,
+        0.0,
+        0.0099
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_pinky.03.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0099,
+        0.0,
+        0.0099
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_ring.01.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0228,
+        0.0,
+        0.0228
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_ring.01.L.001",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.006,
+        0.0,
+        0.006
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_ring.01.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0228,
+        0.0,
+        0.0228
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_ring.01.R.001",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.006,
+        0.0,
+        0.006
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_ring.01_master.L",
+      "visivel": false,
+      "vertices": 6,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0137,
+        0.1502,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_ring.01_master.R",
+      "visivel": false,
+      "vertices": 6,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0137,
+        0.1502,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_ring.02.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0125,
+        0.0,
+        0.0125
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_ring.02.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0125,
+        0.0,
+        0.0125
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_ring.03.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0119,
+        0.0,
+        0.0119
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_f_ring.03.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0119,
+        0.0,
+        0.0119
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_foot_fk.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1074,
+        0.0,
+        0.1074
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_foot_fk.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1074,
+        0.0,
+        0.1074
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_foot_heel_ik.L",
+      "visivel": false,
+      "vertices": 52,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0656,
+        0.0158,
+        0.0656
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_foot_heel_ik.R",
+      "visivel": false,
+      "vertices": 52,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0656,
+        0.0158,
+        0.0656
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_foot_ik.L.001",
+      "visivel": false,
+      "vertices": 8,
+      "poligonos": 0,
+      "dimensoes": [
+        0.188,
+        0.235,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": [
+        "SUBSURF"
+      ]
+    },
+    {
+      "nome": "WGT-rig_foot_ik.R.001",
+      "visivel": false,
+      "vertices": 8,
+      "poligonos": 0,
+      "dimensoes": [
+        0.188,
+        0.235,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": [
+        "SUBSURF"
+      ]
+    },
+    {
+      "nome": "WGT-rig_foot_spin_ik.L",
+      "visivel": false,
+      "vertices": 52,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0492,
+        0.0492,
+        0.0119
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_foot_spin_ik.R",
+      "visivel": false,
+      "vertices": 52,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0492,
+        0.0492,
+        0.0119
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_foot_tweak.L",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0336,
+        0.0336,
+        0.0336
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_foot_tweak.R",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0336,
+        0.0336,
+        0.0336
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_forearm_fk.L",
+      "visivel": false,
+      "vertices": 34,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1237,
+        0.2473,
+        0.1237
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_forearm_fk.R",
+      "visivel": false,
+      "vertices": 34,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1237,
+        0.2474,
+        0.1237
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_forearm_tweak.L",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0618,
+        0.0618,
+        0.0618
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_forearm_tweak.L.001",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0618,
+        0.0618,
+        0.0618
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_forearm_tweak.R",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0618,
+        0.0618,
+        0.0618
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_forearm_tweak.R.001",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0618,
+        0.0618,
+        0.0618
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_hand_fk.L.001",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0693,
+        0.0,
+        0.0693
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_hand_fk.R.001",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0693,
+        0.0,
+        0.0693
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_hand_ik.L.001",
+      "visivel": false,
+      "vertices": 8,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0,
+        0.1515,
+        0.1212
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": [
+        "SUBSURF"
+      ]
+    },
+    {
+      "nome": "WGT-rig_hand_ik.R.001",
+      "visivel": false,
+      "vertices": 8,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0,
+        0.1515,
+        0.1212
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": [
+        "SUBSURF"
+      ]
+    },
+    {
+      "nome": "WGT-rig_hand_tweak.L",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0216,
+        0.0216,
+        0.0216
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_hand_tweak.R",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0216,
+        0.0216,
+        0.0216
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_head",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0318,
+        0.0,
+        0.0318
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_hips",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.3178,
+        0.1445,
+        0.3178
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_neck",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.236,
+        0.0,
+        0.236
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_palm.L",
+      "visivel": false,
+      "vertices": 16,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0193,
+        0.0611,
+        0.0489
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": [
+        "SUBSURF"
+      ]
+    },
+    {
+      "nome": "WGT-rig_palm.R",
+      "visivel": false,
+      "vertices": 16,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0193,
+        0.0611,
+        0.0489
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": [
+        "SUBSURF"
+      ]
+    },
+    {
+      "nome": "WGT-rig_root.001",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        2.7107,
+        2.7107,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_shin_fk.L",
+      "visivel": false,
+      "vertices": 34,
+      "poligonos": 0,
+      "dimensoes": [
+        0.2123,
+        0.4246,
+        0.2123
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_shin_fk.R",
+      "visivel": false,
+      "vertices": 34,
+      "poligonos": 0,
+      "dimensoes": [
+        0.2123,
+        0.4245,
+        0.2123
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_shin_tweak.L",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1061,
+        0.1061,
+        0.1061
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_shin_tweak.L.001",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1061,
+        0.1061,
+        0.1061
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_shin_tweak.R",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1061,
+        0.1061,
+        0.1061
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_shin_tweak.R.001",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1061,
+        0.1061,
+        0.1061
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_shoulder.L",
+      "visivel": false,
+      "vertices": 34,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0994,
+        0.0994,
+        0.0497
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_shoulder.R",
+      "visivel": false,
+      "vertices": 34,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0993,
+        0.0993,
+        0.0497
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_spine_fk",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.3149,
+        0.0,
+        0.3149
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_spine_fk.001",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.185,
+        0.0,
+        0.185
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_spine_fk.002",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1462,
+        0.0,
+        0.1462
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_spine_fk.003",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.2453,
+        0.0,
+        0.2453
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_spine_fk.004",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.2643,
+        0.0,
+        0.2643
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thigh_fk.L",
+      "visivel": false,
+      "vertices": 34,
+      "poligonos": 0,
+      "dimensoes": [
+        0.2106,
+        0.4213,
+        0.2106
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thigh_fk.R",
+      "visivel": false,
+      "vertices": 34,
+      "poligonos": 0,
+      "dimensoes": [
+        0.2107,
+        0.4213,
+        0.2107
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thigh_ik.L",
+      "visivel": false,
+      "vertices": 14,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1685,
+        0.4213,
+        0.2528
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thigh_ik.R",
+      "visivel": false,
+      "vertices": 14,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1685,
+        0.4213,
+        0.2528
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thigh_ik_target.L",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1057,
+        0.1057,
+        0.1057
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thigh_ik_target.R",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1057,
+        0.1057,
+        0.1057
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thigh_parent.L",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.237,
+        0.0,
+        0.237
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thigh_parent.R",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.237,
+        0.0,
+        0.237
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thigh_tweak.L",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1053,
+        0.1053,
+        0.1053
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thigh_tweak.L.001",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1053,
+        0.1053,
+        0.1053
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thigh_tweak.R",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1053,
+        0.1053,
+        0.1053
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thigh_tweak.R.001",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1053,
+        0.1053,
+        0.1053
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thumb.01.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0233,
+        0.0,
+        0.0233
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thumb.01.L.001",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0082,
+        0.0,
+        0.0082
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thumb.01.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0233,
+        0.0,
+        0.0233
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thumb.01.R.001",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0082,
+        0.0,
+        0.0082
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thumb.01_master.L",
+      "visivel": false,
+      "vertices": 6,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0155,
+        0.1702,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thumb.01_master.R",
+      "visivel": false,
+      "vertices": 6,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0155,
+        0.1702,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thumb.02.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0168,
+        0.0,
+        0.0168
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thumb.02.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0168,
+        0.0,
+        0.0168
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thumb.03.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0164,
+        0.0,
+        0.0164
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_thumb.03.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0164,
+        0.0,
+        0.0164
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_toe_fk.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0379,
+        0.0,
+        0.0379
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_toe_fk.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0379,
+        0.0,
+        0.0379
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_toe_ik.L",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0379,
+        0.0,
+        0.0379
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_toe_ik.R",
+      "visivel": false,
+      "vertices": 32,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0379,
+        0.0,
+        0.0379
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_torso",
+      "visivel": false,
+      "vertices": 8,
+      "poligonos": 0,
+      "dimensoes": [
+        0.3467,
+        0.3467,
+        0.3467
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_tweak_spine",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0787,
+        0.0787,
+        0.0787
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_tweak_spine.001",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0462,
+        0.0462,
+        0.0462
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_tweak_spine.002",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0365,
+        0.0365,
+        0.0365
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_tweak_spine.003",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0613,
+        0.0613,
+        0.0613
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_tweak_spine.004",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0661,
+        0.0661,
+        0.0661
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_tweak_spine.005",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0289,
+        0.0289,
+        0.0289
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_tweak_spine.006",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0303,
+        0.0303,
+        0.0303
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_upper_arm_fk.L",
+      "visivel": false,
+      "vertices": 34,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1177,
+        0.2355,
+        0.1177
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_upper_arm_fk.R",
+      "visivel": false,
+      "vertices": 34,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1177,
+        0.2353,
+        0.1177
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_upper_arm_ik.L",
+      "visivel": false,
+      "vertices": 14,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0942,
+        0.2355,
+        0.1413
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_upper_arm_ik.R",
+      "visivel": false,
+      "vertices": 14,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0941,
+        0.2353,
+        0.1412
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_upper_arm_ik_target.L",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0597,
+        0.0597,
+        0.0597
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_upper_arm_ik_target.R",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0597,
+        0.0597,
+        0.0597
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_upper_arm_parent.L",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1325,
+        0.0,
+        0.1325
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_upper_arm_parent.R",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.1324,
+        0.0,
+        0.1324
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_upper_arm_tweak.L",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0589,
+        0.0589,
+        0.0589
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_upper_arm_tweak.L.001",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0589,
+        0.0589,
+        0.0589
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_upper_arm_tweak.R",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0588,
+        0.0588,
+        0.0588
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_upper_arm_tweak.R.001",
+      "visivel": false,
+      "vertices": 48,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0588,
+        0.0588,
+        0.0588
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_VIS_thigh_ik_pole.L",
+      "visivel": false,
+      "vertices": 2,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0,
+        0.8455,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_VIS_thigh_ik_pole.R",
+      "visivel": false,
+      "vertices": 2,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0,
+        0.8456,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_VIS_upper_arm_ik_pole.L",
+      "visivel": false,
+      "vertices": 2,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0,
+        0.4778,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "WGT-rig_VIS_upper_arm_ik_pole.R",
+      "visivel": false,
+      "vertices": 2,
+      "poligonos": 0,
+      "dimensoes": [
+        0.0,
+        0.4777,
+        0.0
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 0,
+      "vertex_groups_amostra": [],
+      "materiais": [],
+      "modificadores": []
+    },
+    {
+      "nome": "Wings Mesh",
+      "visivel": false,
+      "vertices": 23144,
+      "poligonos": 28540,
+      "dimensoes": [
+        2.2729,
+        0.1583,
+        0.9792
+      ],
+      "shape_keys_count": 0,
+      "shape_keys_amostra": [],
+      "shape_keys_todos": [],
+      "vertex_groups_count": 5,
+      "vertex_groups_amostra": [
+        "Pt_Wing_Down_L",
+        "Pt_Wing_Down_R",
+        "Pt_Wing_Up_R",
+        "Pt_Wing_Up_L",
+        "Pt_Body"
+      ],
+      "materiais": [
+        "PC_019_A_Body_000_Wing_Ml-1"
+      ],
+      "modificadores": [
+        "ARMATURE"
+      ]
+    }
+  ],
+  "armatures": [
+    {
+      "nome": "Rig",
+      "ossos_total": 777,
+      "ossos_faciais_count": 82,
+      "ossos_faciais": [
+        "eye.L",
+        "eye.R",
+        "lowerjaw",
+        "tongue01",
+        "tongue02",
+        "tongue03",
+        "tongue04",
+        "tongue05",
+        "lowerfacerig",
+        "lipcorner.L",
+        "liplower.L",
+        "liplowermiddle",
+        "liplower.R",
+        "lipcorner.R",
+        "cheeklower.L",
+        "cheeklower.R",
+        "l_lipcorner(drv)",
+        "l_liplower(drv)",
+        "liplowermiddle(drv)",
+        "r_liplower(drv)",
+        "r_lipcorner(drv)",
+        "l_cheeklower(drv)",
+        "r_cheeklower(drv)",
+        "ear.L",
+        "ear.R",
+        "upperfacerig",
+        "browinner.L",
+        "browouter.L",
+        "browinner.R",
+        "browouter.R",
+        "centerbrow",
+        "eyelidupper.L",
+        "eyelidupper.R",
+        "eyelidlower.L",
+        "eyelidlower.R",
+        "cheek.L",
+        "cheek.R",
+        "lipuppermiddle",
+        "lipupper.L",
+        "lipupper.R",
+        "l_browinner(drv)",
+        "l_browouter(drv)",
+        "r_browinner(drv)",
+        "r_browouter(drv)",
+        "l_eyelidupper(drv)",
+        "l_eyelidlower(drv)",
+        "r_eyelidupper(drv)",
+        "r_eyelidlower(drv)",
+        "lipuppermiddle(drv)",
+        "l_lipupper(drv)",
+        "r_lipupper(drv)",
+        "lowerjaw(drv)",
+        "eye.L(drv)",
+        "eye.R(drv)",
+        "MCH-ROT-head",
+        "head",
+        "ORG-forearm.L",
+        "MCH-forearm_tweak.L",
+        "forearm_tweak.L",
+        "MCH-forearm_tweak.L.001",
+        "forearm_tweak.L.001",
+        "forearm_fk.L",
+        "MCH-forearm_ik.L",
+        "DEF-forearm.L",
+        "DEF-forearm.L.001",
+        "l_forearmtwist1",
+        "l_forearmtwist2",
+        "l_forearmtwist1(drv)",
+        "l_forearmtwist2(drv)",
+        "ORG-forearm.R",
+        "MCH-forearm_tweak.R",
+        "forearm_tweak.R",
+        "MCH-forearm_tweak.R.001",
+        "forearm_tweak.R.001",
+        "forearm_fk.R",
+        "MCH-forearm_ik.R",
+        "DEF-forearm.R",
+        "DEF-forearm.R.001",
+        "r_forearmtwist1",
+        "r_forearmtwist2",
+        "r_forearmtwist1(drv)",
+        "r_forearmtwist2(drv)"
+      ],
+      "ossos_amostra": [
+        "root",
+        "DEF-spine",
+        "DEF-spine.001",
+        "DEF-spine.002",
+        "DEF-spine.003",
+        "DEF-spine.004",
+        "DEF-spine.005",
+        "DEF-spine.006",
+        "DEF-spine.007",
+        "eye.L",
+        "eye.R",
+        "lowerjaw",
+        "lowerteeth",
+        "tongue01",
+        "tongue02",
+        "tongue03",
+        "tongue04",
+        "tongue05",
+        "lowerfacerig",
+        "lipcorner.L",
+        "liplower.L",
+        "liplowermiddle",
+        "liplower.R",
+        "lipcorner.R",
+        "cheeklower.L",
+        "cheeklower.R",
+        "chin",
+        "l_lipcorner(drv)",
+        "l_liplower(drv)",
+        "liplowermiddle(drv)",
+        "r_liplower(drv)",
+        "r_lipcorner(drv)",
+        "l_cheeklower(drv)",
+        "r_cheeklower(drv)",
+        "chin(drv)",
+        "ear.L",
+        "ear.R",
+        "upperteeth",
+        "upperfacerig",
+        "browinner.L"
+      ]
+    },
+    {
+      "nome": "Serena_HaIR",
+      "ossos_total": 87,
+      "ossos_faciais_count": 0,
+      "ossos_faciais": [],
+      "ossos_amostra": [
+        "Hair",
+        "aHair02",
+        "aHair02_1",
+        "aHair02_11",
+        "aHair02_12",
+        "aHair02_13",
+        "aHair02_14",
+        "aHair02_15",
+        "aHair02_16",
+        "aHair08",
+        "aHair08_1",
+        "aHair08_11",
+        "aHair08_12",
+        "aHair08_13",
+        "aHair08_14",
+        "aHair08_15",
+        "aHair08_16",
+        "aHair04",
+        "aHair04_1",
+        "aHair04_11",
+        "aHair04_12",
+        "aHair04_13",
+        "aHair04_14",
+        "aHair04_15",
+        "aHair07",
+        "aHair07_1",
+        "aHair07_11",
+        "aHair07_12",
+        "aHair07_13",
+        "aHair07_14",
+        "aHair07_15",
+        "aHair12",
+        "aHair12_4",
+        "aHair12_41",
+        "aHair12_42",
+        "aHair12_43",
+        "aHair05",
+        "aHair05_1",
+        "aHair05_11",
+        "aHair05_12"
+      ]
+    },
+    {
+      "nome": "Serena_HaIR (2)",
+      "ossos_total": 87,
+      "ossos_faciais_count": 0,
+      "ossos_faciais": [],
+      "ossos_amostra": [
+        "Hair",
+        "aHair02",
+        "aHair02_1",
+        "aHair02_11",
+        "aHair02_12",
+        "aHair02_13",
+        "aHair02_14",
+        "aHair02_15",
+        "aHair02_16",
+        "aHair08",
+        "aHair08_1",
+        "aHair08_11",
+        "aHair08_12",
+        "aHair08_13",
+        "aHair08_14",
+        "aHair08_15",
+        "aHair08_16",
+        "aHair04",
+        "aHair04_1",
+        "aHair04_11",
+        "aHair04_12",
+        "aHair04_13",
+        "aHair04_14",
+        "aHair04_15",
+        "aHair07",
+        "aHair07_1",
+        "aHair07_11",
+        "aHair07_12",
+        "aHair07_13",
+        "aHair07_14",
+        "aHair07_15",
+        "aHair12",
+        "aHair12_4",
+        "aHair12_41",
+        "aHair12_42",
+        "aHair12_43",
+        "aHair05",
+        "aHair05_1",
+        "aHair05_11",
+        "aHair05_12"
+      ]
+    },
+    {
+      "nome": "Wings Rig",
+      "ossos_total": 26,
+      "ossos_faciais_count": 0,
+      "ossos_faciais": [],
+      "ossos_amostra": [
+        "Pt_Body",
+        "Pt_Wing_Mid",
+        "Pt_Wing_Down_L",
+        "Pt_Wing_Down_L1",
+        "Pt_Wing_Down_L2",
+        "Pt_Wing_Down_L3",
+        "Pt_Wing_Down_L4",
+        "Pt_Wing_Down_L5",
+        "Pt_Wing_Down_L6",
+        "Pt_Wing_Down_R",
+        "Pt_Wing_Down_R1",
+        "Pt_Wing_Down_R2",
+        "Pt_Wing_Down_R3",
+        "Pt_Wing_Down_R4",
+        "Pt_Wing_Down_R5",
+        "Pt_Wing_Down_R6",
+        "Pt_Wing_Up_R",
+        "Pt_Wing_Up_R1",
+        "Pt_Wing_Up_R2",
+        "Pt_Wing_Up_R3",
+        "Pt_Wing_Up_R4",
+        "Pt_Wing_Up_L",
+        "Pt_Wing_Up_L1",
+        "Pt_Wing_Up_L2",
+        "Pt_Wing_Up_L3",
+        "Pt_Wing_Up_L4"
+      ]
+    }
+  ],
+  "materiais": [
+    {
+      "nome": "Anus_SG",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Gens_N.png",
+          "filepath": "//textures\\Gens_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Gens_S.png",
+          "filepath": "//textures\\Gens_S.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Torso_Detail.png",
+          "filepath": "//textures\\SG_Torso_Detail.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Torso_N.png",
+          "filepath": "//textures\\SG_Torso_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Gens_D.jpg",
+          "filepath": "//textures\\Gens_D.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_01.png",
+          "filepath": "//textures\\SkinMicro_01.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Gens_T.jpg",
+          "filepath": "//textures\\Gens_T.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Torso_D.png",
+          "filepath": "//textures\\SG_Torso_D.png"
+        }
+      ]
+    },
+    {
+      "nome": "Arms-2",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Arms_NM_1004",
+          "filepath": "//textures\\G9Feminine01_Arms_NM_1004.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Arms_D_1004",
+          "filepath": "//textures\\G9Feminine01_Arms_D_1004.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Arms_R_1004",
+          "filepath": "//textures\\G9Feminine01_Arms_R_1004.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_02.png",
+          "filepath": "//textures\\SkinMicro_02.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_01.png",
+          "filepath": "//textures\\SkinMicro_01.png"
+        }
+      ]
+    },
+    {
+      "nome": "Arms_SG",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Arms_N.png",
+          "filepath": "//textures\\SG_Arms_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Arms_Detail.png",
+          "filepath": "//textures\\SG_Arms_Detail.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_02.png",
+          "filepath": "//textures\\SkinMicro_02.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_01.png",
+          "filepath": "//textures\\SkinMicro_01.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Arms_D.png",
+          "filepath": "//textures\\SG_Arms_D.png"
+        }
+      ]
+    },
+    {
+      "nome": "Body-2",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_NM_1002",
+          "filepath": "//textures\\G9Feminine01_Body_NM_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_D_1002",
+          "filepath": "//textures\\G9Feminine01_Body_D_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_R_1002",
+          "filepath": "//textures\\G9Feminine01_Body_R_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_02.png",
+          "filepath": "//textures\\SkinMicro_02.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_01.png",
+          "filepath": "//textures\\SkinMicro_01.png"
+        }
+      ]
+    },
+    {
+      "nome": "Bodysuit-1",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "CBAD04_Bodysuit_NM_blk",
+          "filepath": "//textures\\CBAD04_Bodysuit_NM_blk.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "CBAD04_Bodysuit_BM_blk",
+          "filepath": "//textures\\CBAD04_Bodysuit_BM_blk.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "CBAD04_Bodysuit_Base_blk",
+          "filepath": "//textures\\CBAD04_Bodysuit_Base_blk.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "CBAD04_Bodysuit_MTL_blk",
+          "filepath": "//textures\\CBAD04_Bodysuit_MTL_blk.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "CBAD04_Bodysuit_R_blk",
+          "filepath": "//textures\\CBAD04_Bodysuit_R_blk.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "CBAD04_Bodysuit_OP_blk",
+          "filepath": "//textures\\CBAD04_Bodysuit_OP_blk.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "CBAD04_Bodysuit_DISP_blk",
+          "filepath": "//textures\\CBAD04_Bodysuit_DISP_blk.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "Cornea_SG",
+      "usuarios": 0,
+      "texturas": []
+    },
+    {
+      "nome": "Eye Left",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9_Eyes_SLW",
+          "filepath": "//textures\\G9_Eyes_SLW.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "Eyebrows_Primary-1",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "NormalMap01_Thin",
+          "filepath": "//textures\\NormalMap01_Thin.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "AlbedoVariation01_Light_Thin",
+          "filepath": "//textures\\AlbedoVariation01_Light_Thin.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "AlbedoVariation02_Medium_Thin",
+          "filepath": "//textures\\AlbedoVariation02_Medium_Thin.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "OpacityCutout01_Thin",
+          "filepath": "//textures\\OpacityCutout01_Thin.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "Eyebrows_Secondary-1",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "NormalMap01_Thin",
+          "filepath": "//textures\\NormalMap01_Thin.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "AlbedoVariation01_Light_Thin",
+          "filepath": "//textures\\AlbedoVariation01_Light_Thin.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "AlbedoVariation02_Medium_Thin",
+          "filepath": "//textures\\AlbedoVariation02_Medium_Thin.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "OpacityCutout01_Thin",
+          "filepath": "//textures\\OpacityCutout01_Thin.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "Eyelashes_SG",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Eyelashes.jpg",
+          "filepath": "//textures\\SG_Eyelashes.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "EyeMoisture Left-1",
+      "usuarios": 1,
+      "texturas": []
+    },
+    {
+      "nome": "EyeMoisture_SG",
+      "usuarios": 0,
+      "texturas": []
+    },
+    {
+      "nome": "EyeMoisture_SG.001",
+      "usuarios": 0,
+      "texturas": []
+    },
+    {
+      "nome": "Face2_SG",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Face_N.png",
+          "filepath": "//textures\\SG_Face_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "MicroSkin_N_01.jpg",
+          "filepath": "//textures\\MicroSkin_N_01.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Face_Detail.png",
+          "filepath": "//textures\\SG_Face_Detail.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Face_D.png",
+          "filepath": "//textures\\SG_Face_D.png"
+        }
+      ]
+    },
+    {
+      "nome": "Face_SG",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_02.png",
+          "filepath": "//textures\\SkinMicro_02.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_01.png",
+          "filepath": "//textures\\SkinMicro_01.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Face_N.png",
+          "filepath": "//textures\\SG_Face_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Face_Detail.png",
+          "filepath": "//textures\\SG_Face_Detail.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PG_Face_R.png",
+          "filepath": "//textures\\PG_Face_R.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PG_Face_D.png",
+          "filepath": "//textures\\PG_Face_D.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Face_D.png",
+          "filepath": "//textures\\SG_Face_D.png"
+        }
+      ]
+    },
+    {
+      "nome": "Fingernails-2",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Nails_D_1005",
+          "filepath": "//textures\\G9Feminine01_Nails_D_1005.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Skin_SLW",
+          "filepath": "//textures\\Skin_SLW.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Nails_R_1005",
+          "filepath": "//textures\\G9Feminine01_Nails_R_1005.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "Fingernails_SG",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Arms_Detail.png",
+          "filepath": "//textures\\SG_Arms_Detail.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Arms_N.png",
+          "filepath": "//textures\\SG_Arms_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Arms_D.png",
+          "filepath": "//textures\\SG_Arms_D.png"
+        }
+      ]
+    },
+    {
+      "nome": "Genitalia_SG",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Gens_N.png",
+          "filepath": "//textures\\Gens_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Gens_S.png",
+          "filepath": "//textures\\Gens_S.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Torso_N.png",
+          "filepath": "//textures\\SG_Torso_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Torso_Detail.png",
+          "filepath": "//textures\\SG_Torso_Detail.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Gens_T.jpg",
+          "filepath": "//textures\\Gens_T.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Gens_D.jpg",
+          "filepath": "//textures\\Gens_D.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_01.png",
+          "filepath": "//textures\\SkinMicro_01.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Torso_D.png",
+          "filepath": "//textures\\SG_Torso_D.png"
+        }
+      ]
+    },
+    {
+      "nome": "GP_Labia Minora",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_NM_1002",
+          "filepath": "//textures\\G9Feminine01_Body_NM_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_D_1002",
+          "filepath": "//textures\\G9Feminine01_Body_D_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Skin_SLW",
+          "filepath": "//textures\\Skin_SLW.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_R_1002",
+          "filepath": "//textures\\G9Feminine01_Body_R_1002.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "GP_Rectum",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_NM_1002",
+          "filepath": "//textures\\G9Feminine01_Body_NM_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_D_1002",
+          "filepath": "//textures\\G9Feminine01_Body_D_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_R_1002",
+          "filepath": "//textures\\G9Feminine01_Body_R_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_02.png",
+          "filepath": "//textures\\SkinMicro_02.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_01.png",
+          "filepath": "//textures\\SkinMicro_01.png"
+        }
+      ]
+    },
+    {
+      "nome": "GP_Torso",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_NM_1002",
+          "filepath": "//textures\\G9Feminine01_Body_NM_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_D_1002",
+          "filepath": "//textures\\G9Feminine01_Body_D_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_R_1002",
+          "filepath": "//textures\\G9Feminine01_Body_R_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_02.png",
+          "filepath": "//textures\\SkinMicro_02.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_01.png",
+          "filepath": "//textures\\SkinMicro_01.png"
+        }
+      ]
+    },
+    {
+      "nome": "GP_Torso_Back",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_NM_1002",
+          "filepath": "//textures\\G9Feminine01_Body_NM_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_D_1002",
+          "filepath": "//textures\\G9Feminine01_Body_D_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_R_1002",
+          "filepath": "//textures\\G9Feminine01_Body_R_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_02.png",
+          "filepath": "//textures\\SkinMicro_02.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_01.png",
+          "filepath": "//textures\\SkinMicro_01.png"
+        }
+      ]
+    },
+    {
+      "nome": "GP_Urethra",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_NM_1002",
+          "filepath": "//textures\\G9Feminine01_Body_NM_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_D_1002",
+          "filepath": "//textures\\G9Feminine01_Body_D_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_R_1002",
+          "filepath": "//textures\\G9Feminine01_Body_R_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_02.png",
+          "filepath": "//textures\\SkinMicro_02.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_01.png",
+          "filepath": "//textures\\SkinMicro_01.png"
+        }
+      ]
+    },
+    {
+      "nome": "GP_Vagina",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_NM_1002",
+          "filepath": "//textures\\G9Feminine01_Body_NM_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_D_1002",
+          "filepath": "//textures\\G9Feminine01_Body_D_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Body_R_1002",
+          "filepath": "//textures\\G9Feminine01_Body_R_1002.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_02.png",
+          "filepath": "//textures\\SkinMicro_02.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_01.png",
+          "filepath": "//textures\\SkinMicro_01.png"
+        }
+      ]
+    },
+    {
+      "nome": "Hair_SG",
+      "usuarios": 0,
+      "texturas": []
+    },
+    {
+      "nome": "Head-2",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Serena-G9-Malimali_Head_N",
+          "filepath": "//textures\\Serena-G9-Malimali_Head_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Serena-G9-Malimali_Head_D_1",
+          "filepath": "//textures\\Serena-G9-Malimali_Head_D 1.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Head_R_1001",
+          "filepath": "//textures\\G9Feminine01_Head_R_1001.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_02.png",
+          "filepath": "//textures\\SkinMicro_02.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_01.png",
+          "filepath": "//textures\\SkinMicro_01.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PG_Face_R.png",
+          "filepath": "//textures\\PG_Face_R.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Serena-G9-Malimali_Head_D_1",
+          "filepath": "//textures\\Serena-G9-Malimali_Head_D 1.png"
+        }
+      ]
+    },
+    {
+      "nome": "Irises_SG",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "HQ_Eyes_N.png",
+          "filepath": "//textures\\HQ_Eyes_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Eyes_D2.jpg",
+          "filepath": "//textures\\SG_Eyes_D2.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "Legs-2",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Legs_NM_1003",
+          "filepath": "//textures\\G9Feminine01_Legs_NM_1003.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Legs_D_1003",
+          "filepath": "//textures\\G9Feminine01_Legs_D_1003.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Skin_SLW",
+          "filepath": "//textures\\Skin_SLW.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Legs_R_1003",
+          "filepath": "//textures\\G9Feminine01_Legs_R_1003.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_01.png",
+          "filepath": "//textures\\SkinMicro_01.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_02.png",
+          "filepath": "//textures\\SkinMicro_02.png"
+        }
+      ]
+    },
+    {
+      "nome": "Legs_SG",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Legs_Detail.png",
+          "filepath": "//textures\\SG_Legs_Detail.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Legs_N.png",
+          "filepath": "//textures\\SG_Legs_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_01.png",
+          "filepath": "//textures\\SkinMicro_01.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_02.png",
+          "filepath": "//textures\\SkinMicro_02.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Legs_D.png",
+          "filepath": "//textures\\SG_Legs_D.png"
+        }
+      ]
+    },
+    {
+      "nome": "Material",
+      "usuarios": 0,
+      "texturas": []
+    },
+    {
+      "nome": "Mouth",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Genesis9_Mouth_NM_1001",
+          "filepath": "//textures\\Genesis9_Mouth_NM_1001.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Genesis9_Mouth_D_1001",
+          "filepath": "//textures\\Genesis9_Mouth_D_1001.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Genesis9_Mouth_R_1001",
+          "filepath": "//textures\\Genesis9_Mouth_R_1001.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "Mouth Cavity-2",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Head_NM_1001",
+          "filepath": "//textures\\G9Feminine01_Head_NM_1001.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Head_D_1001",
+          "filepath": "//textures\\G9Feminine01_Head_D_1001.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Head_R_1001",
+          "filepath": "//textures\\G9Feminine01_Head_R_1001.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "Mouth_SG",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Mouth_N.png",
+          "filepath": "//textures\\SG_Mouth_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "risotto_map_nrm.tga",
+          "filepath": "//textures\\risotto_map_nrm.tga"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Mouth_D.jpg",
+          "filepath": "//textures\\SG_Mouth_D.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "PC_019_A0101_Eyebrow_MI-1",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "T_eyebrow_d",
+          "filepath": "//textures\\T_eyebrow_d.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "T_eyebrow_d_g",
+          "filepath": "//textures\\T_eyebrow_d_g.png"
+        }
+      ]
+    },
+    {
+      "nome": "PC_019_A0101_Eyelash_MI-1",
+      "usuarios": 1,
+      "texturas": []
+    },
+    {
+      "nome": "PC_019_A_Body_000_Wing_Ml-1",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_Wing_N",
+          "filepath": "//textures\\PC_019_A_Body_000_Wing_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_Wing_C",
+          "filepath": "//textures\\PC_019_A_Body_000_Wing_C.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_WIng_ID_g",
+          "filepath": "//textures\\PC_019_A_Body_000_WIng_ID_g.tga"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_Wing_P_o",
+          "filepath": "//textures\\PC_019_A_Body_000_Wing_P_o.tga"
+        }
+      ]
+    },
+    {
+      "nome": "PC_019_A_VAR_HEAD_000_Hair_MI-2",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A0101_Hair_P_s",
+          "filepath": "//textures\\PC_019_A0101_Hair_P_s.tga"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A0101_Hair_P_o",
+          "filepath": "//textures\\PC_019_A0101_Hair_P_o.tga"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A0101_Hair_P_g",
+          "filepath": "//textures\\PC_019_A0101_Hair_P_g.png"
+        }
+      ]
+    },
+    {
+      "nome": "PC_019_A_VAR_HEAD_000_Hair_MI-3",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A0101_Hair_P_s",
+          "filepath": "//textures\\PC_019_A0101_Hair_P_s.tga"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A0101_Hair_P_o",
+          "filepath": "//textures\\PC_019_A0101_Hair_P_o.tga"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A0101_Hair_P_g",
+          "filepath": "//textures\\PC_019_A0101_Hair_P_g.png"
+        }
+      ]
+    },
+    {
+      "nome": "Pupils_SG",
+      "usuarios": 0,
+      "texturas": []
+    },
+    {
+      "nome": "Sclera_SG",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "HQ_Eyes_N.png",
+          "filepath": "//textures\\HQ_Eyes_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Eyes_D2.jpg",
+          "filepath": "//textures\\SG_Eyes_D2.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "Serena_Lace-3",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_Lace_N",
+          "filepath": "//textures\\PC_019_A_Body_000_Lace_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_Lace_Alpha",
+          "filepath": "//textures\\PC_019_A_Body_000_Lace_Alpha.png"
+        }
+      ]
+    },
+    {
+      "nome": "Serena_Lace_Cover-1",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_Lace_Cover_N",
+          "filepath": "//textures\\PC_019_A_Body_000_Lace_Cover_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_Lace_Cover_C_s",
+          "filepath": "//textures\\PC_019_A_Body_000_Lace_Cover_C_s.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_Lace_Cover_P",
+          "filepath": "//textures\\PC_019_A_Body_000_Lace_Cover_P.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_Lace_Cover_C_g",
+          "filepath": "//textures\\PC_019_A_Body_000_Lace_Cover_C_g.png"
+        }
+      ]
+    },
+    {
+      "nome": "Serena_PartA-1",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_N",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_C",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_C.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_P",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_P.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_ID_g",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_ID_g.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_ID_s",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_ID_s.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_P_o",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_P_o.png"
+        }
+      ]
+    },
+    {
+      "nome": "Serena_PartA_Serena_Leg-1",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_N",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_C",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_C.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_ID_g",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_ID_g.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_ID_s",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_ID_s.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_P_o",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_P_o.png"
+        }
+      ]
+    },
+    {
+      "nome": "Serena_PartA_Serena_Neck-1",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_N",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_C",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_C.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_ID_g",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_ID_g.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_ID_s",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_ID_s.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_P_o",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_P_o.png"
+        }
+      ]
+    },
+    {
+      "nome": "Serena_PartA_Serena_Waist-1",
+      "usuarios": 1,
+      "texturas": []
+    },
+    {
+      "nome": "Serena_PartA_Sim-1",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_N",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_C",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_C.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_P",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_P.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_ID_g",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_ID_g.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_ID_s",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_ID_s.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartA_P_o",
+          "filepath": "//textures\\PC_019_A_Body_000_PartA_P_o.png"
+        }
+      ]
+    },
+    {
+      "nome": "Serena_PartB-1",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_N",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_C",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_C.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_ID_g",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_ID_g.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_ID_s",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_ID_s.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_P_o",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_P_o.png"
+        }
+      ]
+    },
+    {
+      "nome": "Serena_PartB_Serena_Boots.001-1",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_N",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_C",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_C.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_P_g",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_P_g.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_ID_g",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_ID_g.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_ID_s",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_ID_s.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_P_o",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_P_o.png"
+        }
+      ]
+    },
+    {
+      "nome": "Serena_PartB_Serena_Chest-1",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_N",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_C",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_C.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_ID_g",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_ID_g.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_ID_s",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_ID_s.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_P_o",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_P_o.png"
+        }
+      ]
+    },
+    {
+      "nome": "Serena_PartB_Serena_Shoulder-1",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_N",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_C",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_C.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_P",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_P.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_ID_g",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_ID_g.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_ID_s",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_ID_s.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_P_o",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_P_o.png"
+        }
+      ]
+    },
+    {
+      "nome": "Serena_PartB_Serena_Waist-1",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_N",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_C",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_C.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_ID_g",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_ID_g.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_ID_s",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_ID_s.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "PC_019_A_Body_000_PartB_P_o",
+          "filepath": "//textures\\PC_019_A_Body_000_PartB_P_o.png"
+        }
+      ]
+    },
+    {
+      "nome": "Tear-1",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9TearNormal",
+          "filepath": "//textures\\G9TearNormal.tif"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9TearOpacity",
+          "filepath": "//textures\\G9TearOpacity.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "Teeth",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Genesis9_Mouth_NM_1001",
+          "filepath": "//textures\\Genesis9_Mouth_NM_1001.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Genesis9_Mouth_D_1001",
+          "filepath": "//textures\\Genesis9_Mouth_D_1001.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Genesis9_Mouth_R_1001",
+          "filepath": "//textures\\Genesis9_Mouth_R_1001.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "Teeth_SG",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "risotto_map_nrm.tga",
+          "filepath": "//textures\\risotto_map_nrm.tga"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Mouth_N.png",
+          "filepath": "//textures\\SG_Mouth_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Mouth_D.jpg",
+          "filepath": "//textures\\SG_Mouth_D.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "Toenails-2",
+      "usuarios": 1,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Nails_D_1005",
+          "filepath": "//textures\\G9Feminine01_Nails_D_1005.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "Skin_SLW",
+          "filepath": "//textures\\Skin_SLW.jpg"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "G9Feminine01_Nails_R_1005",
+          "filepath": "//textures\\G9Feminine01_Nails_R_1005.jpg"
+        }
+      ]
+    },
+    {
+      "nome": "Toenails_SG",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Legs_Detail.png",
+          "filepath": "//textures\\SG_Legs_Detail.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Legs_N.png",
+          "filepath": "//textures\\SG_Legs_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Legs_D.png",
+          "filepath": "//textures\\SG_Legs_D.png"
+        }
+      ]
+    },
+    {
+      "nome": "Torso_SG",
+      "usuarios": 0,
+      "texturas": [
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Torso_Detail.png",
+          "filepath": "//textures\\SG_Torso_Detail.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Torso_N.png",
+          "filepath": "//textures\\SG_Torso_N.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_02.png",
+          "filepath": "//textures\\SkinMicro_02.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SkinMicro_01.png",
+          "filepath": "//textures\\SkinMicro_01.png"
+        },
+        {
+          "tipo": "TEX_IMAGE",
+          "imagem": "SG_Torso_D.png",
+          "filepath": "//textures\\SG_Torso_D.png"
+        }
+      ]
+    }
+  ],
+  "imagens": [
+    {
+      "nome": "AlbedoVariation01_Light_Thin",
+      "filepath": "//textures\\AlbedoVariation01_Light_Thin.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "AlbedoVariation02_Medium_Thin",
+      "filepath": "//textures\\AlbedoVariation02_Medium_Thin.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "CBAD04_Bodysuit_Base_blk",
+      "filepath": "//textures\\CBAD04_Bodysuit_Base_blk.jpg",
+      "resolucao": [
+        8192,
+        8192
+      ]
+    },
+    {
+      "nome": "CBAD04_Bodysuit_BM_blk",
+      "filepath": "//textures\\CBAD04_Bodysuit_BM_blk.jpg",
+      "resolucao": [
+        8192,
+        8192
+      ]
+    },
+    {
+      "nome": "CBAD04_Bodysuit_DISP_blk",
+      "filepath": "//textures\\CBAD04_Bodysuit_DISP_blk.jpg",
+      "resolucao": [
+        8192,
+        8192
+      ]
+    },
+    {
+      "nome": "CBAD04_Bodysuit_MTL_blk",
+      "filepath": "//textures\\CBAD04_Bodysuit_MTL_blk.jpg",
+      "resolucao": [
+        8192,
+        8192
+      ]
+    },
+    {
+      "nome": "CBAD04_Bodysuit_NM_blk",
+      "filepath": "//textures\\CBAD04_Bodysuit_NM_blk.jpg",
+      "resolucao": [
+        8192,
+        8192
+      ]
+    },
+    {
+      "nome": "CBAD04_Bodysuit_OP_blk",
+      "filepath": "//textures\\CBAD04_Bodysuit_OP_blk.jpg",
+      "resolucao": [
+        8192,
+        8192
+      ]
+    },
+    {
+      "nome": "CBAD04_Bodysuit_R_blk",
+      "filepath": "//textures\\CBAD04_Bodysuit_R_blk.jpg",
+      "resolucao": [
+        8192,
+        8192
+      ]
+    },
+    {
+      "nome": "G9_Eyes_SLW",
+      "filepath": "//textures\\G9_Eyes_SLW.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Arms_D_1004",
+      "filepath": "//textures\\G9Feminine01_Arms_D_1004.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Arms_NM_1004",
+      "filepath": "//textures\\G9Feminine01_Arms_NM_1004.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Arms_R_1004",
+      "filepath": "//textures\\G9Feminine01_Arms_R_1004.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Arms_SSS_1004",
+      "filepath": "//textures\\G9Feminine01_Arms_SSS_1004.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Body_D_1002",
+      "filepath": "//textures\\G9Feminine01_Body_D_1002.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Body_NM_1002",
+      "filepath": "//textures\\G9Feminine01_Body_NM_1002.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Body_R_1002",
+      "filepath": "//textures\\G9Feminine01_Body_R_1002.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Body_SSS_1002",
+      "filepath": "//textures\\G9Feminine01_Body_SSS_1002.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Head_D_1001",
+      "filepath": "//textures\\G9Feminine01_Head_D_1001.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Head_NM_1001",
+      "filepath": "//textures\\G9Feminine01_Head_NM_1001.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Head_R_1001",
+      "filepath": "//textures\\G9Feminine01_Head_R_1001.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Head_SSS_1001",
+      "filepath": "//textures\\G9Feminine01_Head_SSS_1001.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Legs_D_1003",
+      "filepath": "//textures\\G9Feminine01_Legs_D_1003.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Legs_NM_1003",
+      "filepath": "//textures\\G9Feminine01_Legs_NM_1003.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Legs_R_1003",
+      "filepath": "//textures\\G9Feminine01_Legs_R_1003.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Legs_SSS_1003",
+      "filepath": "//textures\\G9Feminine01_Legs_SSS_1003.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Nails_D_1005",
+      "filepath": "//textures\\G9Feminine01_Nails_D_1005.jpg",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Nails_R_1005",
+      "filepath": "//textures\\G9Feminine01_Nails_R_1005.jpg",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "G9Feminine01_Nails_SSS_1005",
+      "filepath": "//textures\\G9Feminine01_Nails_SSS_1005.jpg",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "G9GP_Displacement",
+      "filepath": "//textures\\G9GP_Displacement.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9GP_LMin_CM1-3",
+      "filepath": "//textures\\G9GP_LMin_CM1-3.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "G9GP_LMin_TM2",
+      "filepath": "//textures\\G9GP_LMin_TM2.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "G9GP_LMin_TrM1-3",
+      "filepath": "//textures\\G9GP_LMin_TrM1-3.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "G9GP_NormalMap",
+      "filepath": "//textures\\G9GP_NormalMap.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9GP_Roughness",
+      "filepath": "//textures\\G9GP_Roughness.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9GP_Specularity",
+      "filepath": "//textures\\G9GP_Specularity.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9GP_Specularity2",
+      "filepath": "//textures\\G9GP_Specularity2.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9GP_Translucency",
+      "filepath": "//textures\\G9GP_Translucency.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "G9GP_TranslucencyCol",
+      "filepath": "//textures\\G9GP_TranslucencyCol.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "G9GP_TW_Maj06_TM",
+      "filepath": "//textures\\G9GP_TW_Maj06_TM.jpg",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "G9GP_TW_Wrinkles_02_BM",
+      "filepath": "//textures\\G9GP_TW_Wrinkles_02_BM.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "G9GP_TW_Wrinkles_02_CM_B3",
+      "filepath": "//textures\\G9GP_TW_Wrinkles_02_CM_B3.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "G9GP_TW_Wrinkles_02_CM_B6",
+      "filepath": "//textures\\G9GP_TW_Wrinkles_02_CM_B6.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "G9GP_TW_Wrinkles_02_NM",
+      "filepath": "//textures\\G9GP_TW_Wrinkles_02_NM.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "G9GP_TW_Wrinkles_02_SM",
+      "filepath": "//textures\\G9GP_TW_Wrinkles_02_SM.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "G9TearNormal",
+      "filepath": "//textures\\G9TearNormal.tif",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "G9TearOpacity",
+      "filepath": "//textures\\G9TearOpacity.jpg",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "Genesis9_Eyes_Iris_01",
+      "filepath": "//textures\\Genesis9_Eyes_Iris_01.png",
+      "resolucao": [
+        4096,
+        2048
+      ]
+    },
+    {
+      "nome": "Genesis9_Eyes_Iris_01_NM",
+      "filepath": "//textures\\Genesis9_Eyes_Iris_01_NM.png",
+      "resolucao": [
+        4096,
+        2048
+      ]
+    },
+    {
+      "nome": "Genesis9_Eyes_Sclera_01",
+      "filepath": "//textures\\Genesis9_Eyes_Sclera_01.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "Genesis9_Eyes_Sclera_01_NM",
+      "filepath": "//textures\\Genesis9_Eyes_Sclera_01_NM.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "Genesis9_Mouth_D_1001",
+      "filepath": "//textures\\Genesis9_Mouth_D_1001.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "Genesis9_Mouth_NM_1001",
+      "filepath": "//textures\\Genesis9_Mouth_NM_1001.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "Genesis9_Mouth_R_1001",
+      "filepath": "//textures\\Genesis9_Mouth_R_1001.jpg",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "Gens_D.jpg",
+      "filepath": "//textures\\Gens_D.jpg",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "Gens_N.png",
+      "filepath": "//textures\\Gens_N.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "Gens_S.png",
+      "filepath": "//textures\\Gens_S.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "Gens_T.jpg",
+      "filepath": "//textures\\Gens_T.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "HQ_Eyes_N.png",
+      "filepath": "//textures\\HQ_Eyes_N.png",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "Light_Detailer_Alt_Light_29",
+      "filepath": "//textures\\Light_Detailer_Alt_Light_29.exr",
+      "resolucao": [
+        4000,
+        2000
+      ]
+    },
+    {
+      "nome": "MicroSkin_N_01.jpg",
+      "filepath": "//textures\\MicroSkin_N_01.jpg",
+      "resolucao": [
+        512,
+        512
+      ]
+    },
+    {
+      "nome": "NormalMap01_Thin",
+      "filepath": "//textures\\NormalMap01_Thin.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "OpacityCutout01_Thin",
+      "filepath": "//textures\\OpacityCutout01_Thin.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A0101_Hair_P_g",
+      "filepath": "//textures\\PC_019_A0101_Hair_P_g.png",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "PC_019_A0101_Hair_P_o",
+      "filepath": "//textures\\PC_019_A0101_Hair_P_o.tga",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "PC_019_A0101_Hair_P_s",
+      "filepath": "//textures\\PC_019_A0101_Hair_P_s.tga",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_Lace_Alpha",
+      "filepath": "//textures\\PC_019_A_Body_000_Lace_Alpha.png",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_Lace_Cover_C_g",
+      "filepath": "//textures\\PC_019_A_Body_000_Lace_Cover_C_g.png",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_Lace_Cover_C_s",
+      "filepath": "//textures\\PC_019_A_Body_000_Lace_Cover_C_s.png",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_Lace_Cover_N",
+      "filepath": "//textures\\PC_019_A_Body_000_Lace_Cover_N.png",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_Lace_Cover_P",
+      "filepath": "//textures\\PC_019_A_Body_000_Lace_Cover_P.png",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_Lace_N",
+      "filepath": "//textures\\PC_019_A_Body_000_Lace_N.png",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_PartA_C",
+      "filepath": "//textures\\PC_019_A_Body_000_PartA_C.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_PartA_ID_g",
+      "filepath": "//textures\\PC_019_A_Body_000_PartA_ID_g.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_PartA_ID_s",
+      "filepath": "//textures\\PC_019_A_Body_000_PartA_ID_s.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_PartA_N",
+      "filepath": "//textures\\PC_019_A_Body_000_PartA_N.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_PartA_P",
+      "filepath": "//textures\\PC_019_A_Body_000_PartA_P.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_PartA_P_o",
+      "filepath": "//textures\\PC_019_A_Body_000_PartA_P_o.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_PartB_C",
+      "filepath": "//textures\\PC_019_A_Body_000_PartB_C.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_PartB_ID_g",
+      "filepath": "//textures\\PC_019_A_Body_000_PartB_ID_g.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_PartB_ID_s",
+      "filepath": "//textures\\PC_019_A_Body_000_PartB_ID_s.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_PartB_N",
+      "filepath": "//textures\\PC_019_A_Body_000_PartB_N.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_PartB_P",
+      "filepath": "//textures\\PC_019_A_Body_000_PartB_P.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_PartB_P_g",
+      "filepath": "//textures\\PC_019_A_Body_000_PartB_P_g.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_PartB_P_o",
+      "filepath": "//textures\\PC_019_A_Body_000_PartB_P_o.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_Wing_C",
+      "filepath": "//textures\\PC_019_A_Body_000_Wing_C.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_WIng_ID_g",
+      "filepath": "//textures\\PC_019_A_Body_000_WIng_ID_g.tga",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_Wing_N",
+      "filepath": "//textures\\PC_019_A_Body_000_Wing_N.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PC_019_A_Body_000_Wing_P_o",
+      "filepath": "//textures\\PC_019_A_Body_000_Wing_P_o.tga",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "PG_Face_D.png",
+      "filepath": "//textures\\PG_Face_D.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "PG_Face_R.png",
+      "filepath": "//textures\\PG_Face_R.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "Render Result",
+      "filepath": "",
+      "resolucao": [
+        0,
+        0
+      ]
+    },
+    {
+      "nome": "risotto_map_nrm.tga",
+      "filepath": "//textures\\risotto_map_nrm.tga",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "Serena-G9-Malimali_Head_D_1",
+      "filepath": "//textures\\Serena-G9-Malimali_Head_D 1.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "Serena-G9-Malimali_Head_N",
+      "filepath": "//textures\\Serena-G9-Malimali_Head_N.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "Serena-G9-Malimali_Head_SSS_1",
+      "filepath": "//textures\\Serena-G9-Malimali_Head_SSS 1.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "SG_Arms_D.png",
+      "filepath": "//textures\\SG_Arms_D.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "SG_Arms_Detail.png",
+      "filepath": "//textures\\SG_Arms_Detail.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "SG_Arms_N.png",
+      "filepath": "//textures\\SG_Arms_N.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "SG_Eyelashes.jpg",
+      "filepath": "//textures\\SG_Eyelashes.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "SG_Eyes_D2.jpg",
+      "filepath": "//textures\\SG_Eyes_D2.jpg",
+      "resolucao": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "nome": "SG_Face_D.png",
+      "filepath": "//textures\\SG_Face_D.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "SG_Face_Detail.png",
+      "filepath": "//textures\\SG_Face_Detail.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "SG_Face_N.png",
+      "filepath": "//textures\\SG_Face_N.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "SG_Legs_D.png",
+      "filepath": "//textures\\SG_Legs_D.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "SG_Legs_Detail.png",
+      "filepath": "//textures\\SG_Legs_Detail.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "SG_Legs_N.png",
+      "filepath": "//textures\\SG_Legs_N.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "SG_Mouth_D.jpg",
+      "filepath": "//textures\\SG_Mouth_D.jpg",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "SG_Mouth_N.png",
+      "filepath": "//textures\\SG_Mouth_N.png",
+      "resolucao": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "nome": "SG_Torso_D.png",
+      "filepath": "//textures\\SG_Torso_D.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "SG_Torso_Detail.png",
+      "filepath": "//textures\\SG_Torso_Detail.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "SG_Torso_N.png",
+      "filepath": "//textures\\SG_Torso_N.png",
+      "resolucao": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "nome": "Skin_SLW",
+      "filepath": "//textures\\Skin_SLW.jpg",
+      "resolucao": [
+        256,
+        256
+      ]
+    },
+    {
+      "nome": "SkinMicro_01.png",
+      "filepath": "//textures\\SkinMicro_01.png",
+      "resolucao": [
+        512,
+        512
+      ]
+    },
+    {
+      "nome": "SkinMicro_02.png",
+      "filepath": "//textures\\SkinMicro_02.png",
+      "resolucao": [
+        512,
+        512
+      ]
+    },
+    {
+      "nome": "T_eyebrow_d",
+      "filepath": "//textures\\T_eyebrow_d.png",
+      "resolucao": [
+        256,
+        256
+      ]
+    },
+    {
+      "nome": "T_eyebrow_d_g",
+      "filepath": "//textures\\T_eyebrow_d_g.png",
+      "resolucao": [
+        256,
+        256
+      ]
+    }
+  ]
+}

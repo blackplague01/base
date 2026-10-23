@@ -1,0 +1,6 @@
+# Ambiente TTS isolado - nada disto vai para o versionamento
+.venv/
+models/
+out/
+__pycache__/
+*.pyc

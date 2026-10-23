@@ -1,0 +1,211 @@
+{
+  "timestamp": "2026-10-18T14:19:33.455Z",
+  "logsConsole": [
+    {
+      "tipo": "warn",
+      "texto": "THREE.WebGLProgram: Program Info Log: C:\\fakepath(213,81-129): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision\nC:\\fakepath(212,37-61): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision\nC:\\fakepath(213,82-106): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision\nC:\\fakepath(212,37-61): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision\nC:\\fakepath(213,82-106): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision\n\n\n\u0000"
+    },
+    {
+      "tipo": "warn",
+      "texto": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "tipo": "warn",
+      "texto": "The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu"
+    },
+    {
+      "tipo": "warn",
+      "texto": "The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu"
+    }
+  ],
+  "raioX": {
+    "telemetria": {
+      "glb": true,
+      "malhas": 16,
+      "morphs": 24,
+      "estados": 24,
+      "estado": "Conversa",
+      "erro": null,
+      "faltam": {},
+      "limites": [
+        "eyeWide nao existe no asset: o arregalar e' sugerido por sobrancelha e mandibula.",
+        "mouthPucker nao existe: beijo e sussurro feitos com mouthClose + mouthStretch.",
+        "As palpebras do rig estao incompletas (so' eyelidupper.R e eyelidlower.L pesam)."
+      ],
+      "pesos": {},
+      "fala": "",
+      "ts": null,
+      "mandibula": {
+        "abertura": 0,
+        "restX": 2.1551,
+        "currentX": 2.1551
+      },
+      "olhos": {
+        "gaze": [
+          -0.001,
+          0
+        ],
+        "pitch": 0,
+        "yaw": 0,
+        "visao": false
+      },
+      "blink": 0,
+      "fps": 60
+    },
+    "ossosReconhecidos": {
+      "mandibula": {
+        "nome": "lowerjaw",
+        "tipo": "Bone",
+        "posicao": {
+          "x": -0.00042331291479058564,
+          "y": 0.011233797296881676,
+          "z": 0.017881540581583977
+        },
+        "rotacao": {
+          "x": 2.155088301474539,
+          "y": 0.0008677832655723568,
+          "z": -0.002932214149017713
+        }
+      },
+      "dentesInferiores": {
+        "nome": "lowerteeth",
+        "tipo": "Bone",
+        "posicao": {
+          "x": 0.0004923220840282738,
+          "y": 0.0450863279402256,
+          "z": 0.003366580232977867
+        },
+        "rotacao": {
+          "x": -0.20933723038685087,
+          "y": -6.4208425600112515e-9,
+          "z": -1.4684883345453813e-8
+        }
+      },
+      "olhoEsquerdo": {
+        "nome": "eyeL",
+        "tipo": "Bone",
+        "posicao": {
+          "x": 0.03020046465098858,
+          "y": 0.03684175759553909,
+          "z": 0.08090513944625854
+        },
+        "rotacao": {
+          "x": -1.397540290759482,
+          "y": -0.0019666943230997047,
+          "z": -3.086696771798263
+        }
+      },
+      "olhoDireito": {
+        "nome": "eyeR",
+        "tipo": "Bone",
+        "posicao": {
+          "x": -0.03020334057509899,
+          "y": 0.03668186068534851,
+          "z": 0.081013023853302
+        },
+        "rotacao": {
+          "x": -1.3975402925681257,
+          "y": -0.0019671158879028794,
+          "z": 3.091768582534495
+        }
+      }
+    },
+    "controlesGlobais": {
+      "falar": true,
+      "setEstado": true,
+      "setMorph": true,
+      "setRoupa": true,
+      "setCamera": true,
+      "cameraModo": "close",
+      "roupaAtiva": true
+    }
+  },
+  "telemetriaFalando": {
+    "glb": true,
+    "malhas": 16,
+    "morphs": 24,
+    "estados": 24,
+    "estado": "Conversa",
+    "erro": null,
+    "faltam": {},
+    "limites": [
+      "eyeWide nao existe no asset: o arregalar e' sugerido por sobrancelha e mandibula.",
+      "mouthPucker nao existe: beijo e sussurro feitos com mouthClose + mouthStretch.",
+      "As palpebras do rig estao incompletas (so' eyelidupper.R e eyelidlower.L pesam)."
+    ],
+    "pesos": {
+      "browInnerUp": 0.061,
+      "cheekSquintLeft": 0.067,
+      "cheekSquintRight": 0.067,
+      "jawOpen": 0.08,
+      "jawOpenWide": 0.056,
+      "mouthDimpleLeft": 0.061,
+      "mouthDimpleRight": 0.061,
+      "mouthSmileLeft": 0.107,
+      "mouthSmileRight": 0.107
+    },
+    "fala": "A verdade do Vazio ressoa em cada fibra do código.",
+    "ts": "11:19:31",
+    "mandibula": {
+      "abertura": 0.08,
+      "restX": 2.1551,
+      "currentX": 2.1647
+    },
+    "olhos": {
+      "gaze": [
+        -0.009,
+        0.012
+      ],
+      "pitch": -0.001,
+      "yaw": -0.001,
+      "visao": false
+    },
+    "blink": 0,
+    "fps": 2
+  },
+  "telemetriaAlegria": {
+    "glb": true,
+    "malhas": 16,
+    "morphs": 24,
+    "estados": 24,
+    "estado": "Alegria",
+    "erro": null,
+    "faltam": {},
+    "limites": [
+      "eyeWide nao existe no asset: o arregalar e' sugerido por sobrancelha e mandibula.",
+      "mouthPucker nao existe: beijo e sussurro feitos com mouthClose + mouthStretch.",
+      "As palpebras do rig estao incompletas (so' eyelidupper.R e eyelidlower.L pesam)."
+    ],
+    "pesos": {
+      "browInnerUp": 0.29,
+      "cheekSquintLeft": 0.516,
+      "cheekSquintRight": 0.516,
+      "jawOpen": 0.279,
+      "jawOpenWide": 0.195,
+      "mouthDimpleLeft": 0.409,
+      "mouthDimpleRight": 0.409,
+      "mouthSmileLeft": 0.686,
+      "mouthSmileRight": 0.686,
+      "mouthStretchRight": 0.167,
+      "mouthStretchLeft": 0.167
+    },
+    "fala": "A verdade do Vazio ressoa em cada fibra do código.",
+    "ts": "11:19:31",
+    "mandibula": {
+      "abertura": 0.28,
+      "restX": 2.1551,
+      "currentX": 2.1886
+    },
+    "olhos": {
+      "gaze": [
+        -0.014,
+        0.018
+      ],
+      "pitch": -0.002,
+      "yaw": -0.002,
+      "visao": false
+    },
+    "blink": 0,
+    "fps": 2
+  }
+}
