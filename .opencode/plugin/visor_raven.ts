@@ -163,6 +163,9 @@ export const VisorRaven: Plugin = async (input) => {
   // espera comecou (a reconciliacao usa-o para nao deixar a barra acesa a noite).
   const aEsperarModelo = new Map<string, number>()
   const ESPERA_MAX_MS = 10 * 60_000
+  // QUANTAS FALAS DO CRIADOR ESPERAM A VEZ nesta sessão (o turno anterior ainda
+  // corre). ==Entregue não é recebido: a fila diz-se, não se esconde.==
+  const emFilaPorSessao = new Map<string, number>()
   // Quem espera PERMISSAO — o conjunto das sessoes.
   const permissaoPendente = new Set<string>()
   // O MODELO VIVO — o que cada SESSAO usa de facto (lido das stats de cada
@@ -276,9 +279,14 @@ export const VisorRaven: Plugin = async (input) => {
   // ==Escreve-se no canal da SESSAO; o global so' espelha a VIVA.==
   function publicarAtividade(ativo: boolean, oQue: string, sessao?: string) {
     const ses = String(sessao ?? sessaoAtual ?? "")
+    // AS FALAS À ESPERA (2026-10-23): uma mensagem do Criador entregue a meio de
+    // um turno fica NA FILA da sessão — não se perde, mas também não chegou. ==A
+    // consola diz «N em fila» em vez de fingir que ela já está a responder.==
+    const fila = emFilaPorSessao.get(ses) ?? 0
     const payload = {
       ativo,
       o_que: oQue || "",
+      ...(fila > 0 ? { fila } : {}),
       ts: new Date().toTimeString().slice(0, 8),
       sessao: ses,
       de: process.pid,
@@ -932,8 +940,18 @@ export const VisorRaven: Plugin = async (input) => {
         return { ok: true, erro: "", dados: { id: String(d?.id ?? "") } }
       }
       if (acao === "interromper") {
-        await s.abort({ path: { id: alvo } })
-        return { ok: true, erro: "", dados: {} }
+        // O CLIQUE TEM DE ACONTECER JÁ: o abort do opencode espera pelo passo
+        // corrente (uma ferramenta longa leva dezenas de segundos). ==A barra diz
+        // «a parar» no instante em que o pedido chega== — o veredicto confirma
+        // depois. Sem isto, o botão parecia morto enquanto o abort caminhava.
+        publicarAtividade(true, "a parar", alvo)
+        try {
+          await s.abort({ path: { id: alvo } })
+          return { ok: true, erro: "", dados: {} }
+        } catch (e) {
+          recomputarAtividade(alvo)
+          throw e
+        }
       }
       return { ok: false, erro: `acao '${acao}' desconhecida`, dados: {} }
     } catch (e) {
@@ -988,10 +1006,9 @@ export const VisorRaven: Plugin = async (input) => {
         if (v && v.ativo && !limpo.startsWith("[evento visual")) {
           if (v.presente) {
             const quem = v.conhecido ? (v.nome || "Marcus") : "rosto desconhecido"
-            const scoreStr = v.score ? ` (score ${v.score})` : ""
             const expr = v.expressao ? ` · expressão: ${v.expressao}` : ""
             const foco = v.atencao ? " · olhar: atento ao ecrã" : ""
-            notaVisao = `[visão: ${quem}${scoreStr}${expr}${foco}]`
+            notaVisao = `[visão: ${quem}${expr}${foco}]`
           } else {
             notaVisao = `[visão: câmara ativa, ninguém diante do ecrã]`
           }
@@ -1589,6 +1606,30 @@ export const VisorRaven: Plugin = async (input) => {
     void atual
   }
 
+  // A FILA DIZ-SE (2026-10-23): quem entra atrás de um turno conta-se. ==A
+  // consola mostra «N em fila» — a mensagem não se perdeu nem está a ser lida:
+  // está à espera da vez.== Ao começar a tarefa, o contador desce (o turno em
+  // curso passa a ser a testemunha) e os eventos do opencode fazem o resto.
+  function mudarFila(ses: string, delta: number) {
+    const n = Math.max(0, (emFilaPorSessao.get(ses) ?? 0) + delta)
+    if (n > 0) emFilaPorSessao.set(ses, n)
+    else emFilaPorSessao.delete(ses)
+    if (delta > 0) recomputarAtividade(ses)
+  }
+
+  // O DONO DA FALA AINDA VIVE? Uma fala endereçada a um plugin que já morreu
+  // (opencode reiniciado) não tem quem a entregue — e o cadeado dela ficava «em
+  // voo» para sempre. ==Pergunta-se ao sistema, não se adivinha.==
+  function pidVivo(pid: number): boolean {
+    if (!Number.isInteger(pid) || pid <= 0) return false
+    try {
+      process.kill(pid, 0)
+      return true
+    } catch (e) {
+      return (e as { code?: string })?.code !== "ESRCH"
+    }
+  }
+
   function drenarFalas() {
     let entradas: string[] = []
     try {
@@ -1644,6 +1685,21 @@ export const VisorRaven: Plugin = async (input) => {
         }
         continue
       }
+      // ENDERECO (multi-execucao): so o plugin com este pid entrega. ==E se o
+      // pid que a pediu já morreu (opencode reiniciado), ninguém a entrega:
+      // retira-se AQUI — antes do cadeado, senão o «em voo» ficava eterno e
+      // bloqueava a fila dessa conversa.==
+      if (alvo && String(process.pid) !== alvo) {
+        if (pidVivo(Number(alvo))) continue
+        try {
+          rmSync(caminho, { force: true })
+          rmSync(join(falaDir, `fala_${id}.claim`), { force: true })
+          rmSync(join(dirname(falaDir), `fala_${id}.claim`), { force: true })
+        } catch {
+          /* silencio */
+        }
+        continue
+      }
       // ==EM VOO NAO SE TOCA:== se o cadeado existe, a mensagem JA' foi entregue
       // (a promessa do opencode ainda nao resolveu). ==Nao se apaga uma mensagem
       // que esta' a caminho so' porque o turno demora.==
@@ -1665,8 +1721,6 @@ export const VisorRaven: Plugin = async (input) => {
       } catch {
         /* sem stat: segue */
       }
-      // ENDERECO (multi-execucao): so o plugin com este pid entrega.
-      if (alvo && String(process.pid) !== alvo) continue
       // O CADEADO: um ficheiro por fala, uma entrega so'.
       if (!reclamarEm(caminho, "fala", id)) continue
       // O CADEADO LEGADO: se o plugin antigo ja' reclamou esta fala, a fila
@@ -1687,7 +1741,11 @@ export const VisorRaven: Plugin = async (input) => {
       const destino = sessao || sessaoAtual || "__global"
       const claim = join(falaDir, `fala_${id}.claim`)
       const claimLegado = join(dirname(falaDir), `fala_${id}.claim`)
+      // Já há um turno na frente? Então esta fala ESPERA a vez — conta-se.
+      const atras = filasPorSessao.has(destino)
+      if (atras) mudarFila(destino, +1)
       enfileirarPorSessao(destino, async () => {
+        if (atras) mudarFila(destino, -1)
         const ok = await entregarFala(texto, sessao, modelo, interrompida, ouvidoAte)
         if (ok) {
           try {

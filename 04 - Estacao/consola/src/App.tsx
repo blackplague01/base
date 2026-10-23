@@ -191,7 +191,7 @@ export default function App() {
       // ==E ela diz DE QUEM é o trabalho:== com duas conversas, a barra e o PARAR
       // têm de saber a quem obedecem.
       if (e.tipo === "atividade") {
-        definirAtivo(Boolean(e.ativo), e.o_que || "", e.sessao || "")
+        definirAtivo(Boolean(e.ativo), e.o_que || "", e.sessao || "", e.fila ?? 0)
         return
       }
       if (e.tipo === "fala_parcial" && e.texto) {
@@ -1365,6 +1365,7 @@ function IndicadorVivo() {
   const ativo = usarLoja((s) => s.ativo)
   const oQue = usarLoja((s) => s.oQueAtivo)
   const trabalhoDe = usarLoja((s) => s.trabalhoDe)
+  const emFila = usarLoja((s) => s.emFila)
   const processando = usarLoja((s) => s.processando)
   const pensamento = usarLoja((s) => s.pensamento)
   const aba = usarAbaAtiva()
@@ -1390,7 +1391,7 @@ function IndicadorVivo() {
   const seg = inicio.current ? Math.floor((Date.now() - inicio.current) / 1000) : 0
   const espera = meu && (oQue === "pergunta" || oQue === "permissao")
   const pensaAqui = meu && !espera && Boolean(pensamento)
-  const rotulo = alheio
+  const base = alheio
     ? `a trabalhar noutra conversa${oQue ? " · " + oQue : ""}`
     : espera
       ? oQue === "permissao"
@@ -1400,9 +1401,13 @@ function IndicadorVivo() {
         ? "a pensar"
         : oQue === "esperar"
           ? "à espera do modelo"
-          : oQue
-            ? `a trabalhar · ${oQue}`
-            : "a processar…"
+          : oQue === "a parar"
+            ? "a parar…"
+            : oQue
+              ? `a trabalhar · ${oQue}`
+              : "a processar…"
+  // AS FALAS À ESPERA (2026-10-23): dizer quantas são — ==entregue não é lido.==
+  const rotulo = emFila > 0 ? `${base} · ${emFila} em fila` : base
   return (
     <div
       className={"vivo" + (espera ? " espera" : "")}
@@ -2454,6 +2459,42 @@ function ColunaSessao() {
 // estava certo: uma linha `| A | B |` virava duas e a tabela rachava. Por isso o
 // texto passa CRU. ==Nunca reescrever o que o parser já sabe ler.==
 
+function processarFalaItem(texto: string, quem: string) {
+  if (quem !== "voce") {
+    return { textoExibicao: texto, badgeVisao: null, ehProativo: false, rotuloProativo: "" }
+  }
+
+  // Evento proativo autónomo
+  if (texto.startsWith("[evento visual proativo:")) {
+    const match = texto.match(/\[evento visual proativo:\s*([^\]\.]+)/)
+    const rotulo = match ? match[1].trim() : "Presença diante da Estação"
+    return {
+      textoExibicao: "",
+      badgeVisao: null,
+      ehProativo: true,
+      rotuloProativo: rotulo,
+    }
+  }
+
+  // Nota de visão contextual anexada [visão: ...]
+  const matchVisao = texto.match(/^\[visão:\s*([^\]]+)\]\n?/)
+  if (matchVisao) {
+    const rawTag = matchVisao[1]
+    const textoLimpo = texto.replace(/^\[visão:\s*([^\]]+)\]\n?/, "")
+    const limpoTag = rawTag.replace(/\(score\s*[\d\.]+\)/gi, "").trim()
+    const partes = limpoTag.split("·").map((p) => p.trim())
+    const badgeCurto = partes.filter((p) => !p.startsWith("olhar:")).join(" · ")
+    return {
+      textoExibicao: textoLimpo,
+      badgeVisao: badgeCurto,
+      ehProativo: false,
+      rotuloProativo: "",
+    }
+  }
+
+  return { textoExibicao: texto, badgeVisao: null, ehProativo: false, rotuloProativo: "" }
+}
+
 function Chat() {
   const locais = usarLoja((s) => s.falas)
   const definirFioContagem = usarLoja((s) => s.definirFioContagem)
@@ -2520,37 +2561,57 @@ function Chat() {
           escreve abaixo — e a Raven responde de verdade.
         </div>
       ) : (
-        falas.map((f, i) => (
-          <div key={i} className={"fala " + f.quem}>
-            <div className="quem">
-              {f.quem === "raven" ? "Raven" : "Você"}
-              {f.estado ? " · " + f.estado : ""} · {f.hora}
-              {/* ==O SELO DO MOTOR:== com que modelo esta fala saiu — ==uma
-                  mensagem de outro motor passa a ver-se.== */}
-              {f.modelo ? (
-                <span className="fala-modelo" title={f.modelo}>
-                  {f.modelo.split("/").slice(-1)[0]}
-                </span>
-              ) : null}
-              {f.id && fonte.length ? (
-                <button
-                  type="button"
-                  className="fala-reverter"
-                  title="reverter a conversa até aqui (o opencode volta a este turno)"
-                  disabled={aReverter === f.id}
-                  onClick={() => reverter(f.id)}
-                >
-                  {aReverter === f.id ? "a reverter…" : "↩ reverter até aqui"}
-                </button>
-              ) : null}
+        falas.map((f, i) => {
+          const { textoExibicao, badgeVisao, ehProativo, rotuloProativo } = processarFalaItem(
+            f.texto,
+            f.quem,
+          )
+
+          if (ehProativo) {
+            return (
+              <div key={i} className="evento-presenca-divider">
+                <span>⚡ {rotuloProativo}</span>
+              </div>
+            )
+          }
+
+          return (
+            <div key={i} className={"fala " + f.quem}>
+              <div className="quem">
+                {f.quem === "raven" ? "Raven" : "Você"}
+                {f.estado ? " · " + f.estado : ""} · {f.hora}
+                {badgeVisao ? (
+                  <span className="fala-visao-tag" title="Percepção visual da Raven no momento da mensagem">
+                    👁 {badgeVisao}
+                  </span>
+                ) : null}
+                {/* ==O SELO DO MOTOR:== com que modelo esta fala saiu — ==uma
+                    mensagem de outro motor passa a ver-se.== */}
+                {f.modelo ? (
+                  <span className="fala-modelo" title={f.modelo}>
+                    {f.modelo.split("/").slice(-1)[0]}
+                  </span>
+                ) : null}
+                {f.id && fonte.length ? (
+                  <button
+                    type="button"
+                    className="fala-reverter"
+                    title="reverter a conversa até aqui (o opencode volta a este turno)"
+                    disabled={aReverter === f.id}
+                    onClick={() => reverter(f.id)}
+                  >
+                    {aReverter === f.id ? "a reverter…" : "↩ reverter até aqui"}
+                  </button>
+                ) : null}
+              </div>
+              <div className="texto-markdown">
+                <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
+                  {textoExibicao}
+                </ReactMarkdown>
+              </div>
             </div>
-            <div className="texto-markdown">
-              <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
-                {f.texto}
-              </ReactMarkdown>
-            </div>
-          </div>
-        ))
+          )
+        })
       )}
       <div ref={fim} />
     </div>

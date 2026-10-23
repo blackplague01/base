@@ -522,14 +522,21 @@ class VisaoSubsystem {
   }
 
   private tratarRostoAusente(): void {
-    const decorrido = performance.now() - this.ultimoRostoDetectado
+    const agora = performance.now()
+    const decorrido = agora - this.ultimoRostoDetectado
+
+    // O preview da câmara NUNCA congela: continua a desenhar o vídeo real a cada quadro
+    this.desenharPreview()
+
     if (decorrido > 2500) {
       this.sincronizarComHub(false)
     }
-    if (decorrido > 1800) {
-      const dt = Math.max(0.016, (performance.now() - this.tempoUltimoQuadro) / 1000)
-      this.tempoUltimoQuadro = performance.now()
-      const k = 1 - Math.exp(-dt / 0.45)
+
+    // Após 300ms de ausência, retorna suavemente o olhar e a rotação ao centro neutro
+    if (decorrido > 300) {
+      const dt = Math.max(0.016, (agora - this.tempoUltimoQuadro) / 1000)
+      this.tempoUltimoQuadro = agora
+      const k = 1 - Math.exp(-dt / 0.25)
       this.gazeX += (0 - this.gazeX) * k
       this.gazeY += (0 - this.gazeY) * k
       this.headYaw += (0 - this.headYaw) * k
@@ -544,6 +551,9 @@ class VisaoSubsystem {
           headYaw: this.headYaw,
           headPitch: this.headPitch,
           headRoll: this.headRoll,
+          expressao: "neutro",
+          atencao: false,
+          sinais: { sorriso: 0, foco: 0, fadiga: 0, surpresa: 0 },
         })
       }
     }
