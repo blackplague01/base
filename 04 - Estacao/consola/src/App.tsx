@@ -1195,6 +1195,8 @@ function Avatar() {
   const cameraModo = usarLoja((s) => s.cameraModo)
   const alternarCameraModo = usarLoja((s) => s.alternarCameraModo)
   const roupaAtiva = usarLoja((s) => s.roupaAtiva)
+  const modeloAvatar = usarLoja((s) => s.modeloAvatar)
+  const alternarModeloAvatar = usarLoja((s) => s.alternarModeloAvatar)
   const alternarRoupaAtiva = usarLoja((s) => s.alternarRoupaAtiva)
   const controlesAvatar = usarLoja((s) => s.controlesAvatar)
 
@@ -1316,6 +1318,16 @@ function Avatar() {
             aria-expanded={verSeletor}
           >
             {verSeletor ? "×" : "ensaio"}
+          </button>
+          <button
+            type="button"
+            className={"alca-estados" + (modeloAvatar === "teste" ? " teste" : "")}
+            onClick={alternarModeloAvatar}
+            title="Trocar de corpo: Raven oficial (VRM 1.0) / modelo de ensaio"
+            aria-label={`Modelo: ${modeloAvatar === "teste" ? "ensaio" : "oficial"}`}
+            aria-pressed={modeloAvatar === "teste"}
+          >
+            {modeloAvatar === "teste" ? "teste" : "oficial"}
           </button>
         </div>
       ) : null}
