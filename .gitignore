@@ -61,3 +61,12 @@ rede_consola.txt
 # Versionar isto era guardar o rascunho do que ja esta guardado.
 *.bak.json
 *.bak.vrm
+
+# --- Os corpos NAO se versionam (2026-10-28) ---
+# A regra ja era essa (o `.gitignore` so isentava `raven_teste.vrm`), mas dois
+# corpos tinham entrado por engano: `raven.vrm` e `raven_v01.vrm` -- e eram
+# ==byte-a-byte o mesmo ficheiro de 14,8 MB==, 30 MB duplicados no index.
+# A rede de seguranca e' `public/assets/AVATARES.sha256`: 6 avatares, 105,6 MB,
+# com hash e tamanho. Perder o ficheiro passa a ser detectavel; o git nunca foi
+# o sitio certo para o carregar.
+*.vrm
