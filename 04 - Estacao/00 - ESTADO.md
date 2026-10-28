@@ -9,14 +9,22 @@
 > hub `test_parsear_fala.py` **48/48** + `test_evolucao.py` **90/90** · `tsc -b` + `vite build` verdes ·
 > hub `/health` **200**.
 
+**Cura QDSAA (28/10).** O plano que manda é `00 - Plano Master (QDSAA).md` (raiz da casa). O que ele já
+mediu: **70** rotas (68 vivas, **0 mortas**), **106/106** módulos no fecho de importações (**0 órfãos**),
+CSS com **42 classes mortas** (184 linhas, 1%, *não apagadas*). Apagado: `visor/verificacao_e2e.json`
+(**3,9 MB**, sonda regenerável). Nasceu `consola/public/assets/AVATARES.sha256` (6 avatares, 105,6 MB),
+porque `*.vrm` está fora do git. ==Achado: nenhum dos ficheiros curados hoje é zona livre== — a cerca
+cobre o corpo e a cara (`anims/`, `cara/`, `paineis/`, `paginas/`, `index.css`), não os **instrumentos**
+(planos, manifestos, dados do hub).
+
 ---
 
 ## Os quatro corpos
 
 | Corpo | Onde | O que faz | Porta |
 | :--- | :--- | :--- | :--- |
-| **Consola** | `consola/` | React 19 + Vite 8 + R3F + Zustand; 92 ficheiros em `src/` (32 067 linhas) | `:5173` (LAN) |
-| **Hub** | `visor/servidor.py` (5 289 linhas) | lê os canais, publica **SSE** `/eventos`, serve `/api/*`, `/img`, `/studio`, `/atendimento`, `/api/evolucao` | `:8770` |
+| **Consola** | `consola/` | React 19 + Vite 8 + R3F + Zustand; 104 ficheiros `.ts/.tsx` em `src/` (31 878 linhas) | `:5173` (LAN) |
+| **Hub** | `visor/servidor.py` (5 887 linhas) | lê os canais, publica **SSE** `/eventos`, serve `/api/*`, `/img`, `/studio`, `/atendimento`, `/api/evolucao` | `:8770` |
 | **Plugin** | `.opencode/plugin/visor_raven.ts` (2 155 linhas) + `canais.ts` · `sessoes.ts` · `governo.ts` · `falas.ts` · `espelho_corpo.ts` · `turno.ts` · `telemetria_turno.ts` · `canal_atividade.ts` | **o único escritor** de `canal_*.json`; traduz opencode → estação e injeta o espelho do corpo + evolução no prompt da Raven | — |
 | **Atendimento** | `consola/atendimento/` (sub-app, 4 246 linhas) + `visor/atendimento/` (Python + SQLite) | CRM do ofício — ==dados pessoais fora do git== | `#/agenda` |
 
@@ -34,7 +42,7 @@ cd "C:\Users\marcu\Raven\04 - Estacao\consola"; npm run dev
 python "C:\Users\marcu\Raven\04 - Estacao\visor\servidor.py"
 
 # provas
-npm test --prefix "04 - Estacao/consola"          # 179/179
+npm test --prefix "04 - Estacao/consola"          # 188/188
 npm run build --prefix "04 - Estacao/consola"     # tsc -b && vite build
 node .opencode/testes_plugin/correr.mjs           # 92/92 — TODOS os testes do plugin
 python "04 - Estacao/visor/test_parsear_fala.py"  # 48/48
@@ -72,7 +80,7 @@ python "04 - Estacao/visor/test_evolucao.py"      # 90/90
 | Ferida | Detalhe |
 | :--- | :--- |
 | **Visor antigo retirado (23/10)** | `visor/index.html`, `rosto.js`, `rosto3d.js`, `visao.js`, `escuta.js`, `rosto.css` foram movidos para `legado/visor-antigo/` e desligados do hub (`GET /` → `302` `:5173`); se o hub em `:8770` não tiver reiniciado desde a mudança, reiniciar com `gerir_visor.ps1 -Acao reiniciar` |
-| **Monólitos restantes** | `App.tsx` está em **839 linhas** (o desmembramento de 26/10 deixou-o em 717; voltou a crescer); permanecem extensos `index.css` (10 345) · `Admin.tsx` (1 876) · `servidor.py` (5 887) · **`visor_raven.ts` (2 155 — eram 2 625 a 28/10 antes dos quatro degraus)** |
+| **Monólitos restantes** | `App.tsx` está em **839 linhas** (o desmembramento de 26/10 deixou-o em 717; voltou a crescer); permanecem extensos `index.css` (10 749) · `Admin.tsx` (1 876) · `servidor.py` (5 887) · **`visor_raven.ts` (2 155 — eram 2 625 a 28/10 antes dos quatro degraus)** |
 | **Lint** | `.oxlintrc.json` já ignora `public/**` (`npm run lint` sai **0** com warnings) |
 | **Ponte legada** | `fala_usuario.json` continua a ser escrito como espelho (`_entregar_fala`) |
 | **Lixo de runtime** | 1 175 `.claim` limpos a 23/10; voltam a nascer e `testar_*.mjs`/`teste_*.mjs` do visor antigo continuam na raiz de `visor/` |

@@ -42,8 +42,7 @@ Uma afirmação sem marca é uma opinião, e opiniões não entram aqui.
 
 | Alvo | Peso | Prova de que está morto |
 | :--- | ---: | :--- |
-| `visor/verificacao_e2e.json` | **3,9 MB** | **Zero** referências em todo o código (consola + plugin + hub) |
-| `visor/estado_jogo.exemplo.json` | 0 KB | Zero referências — é um exemplo, não um canal |
+| `visor/verificacao_e2e.json` | **3,9 MB** | Relatório de sonda **regenerável**, escrito por `verificar_e2e.ps1`; gitignorado; já tinha sido apagado em 23/10 e voltou. ==Apagado em 28/10== |
 | `consola_chat_v1` (localStorage) | — | Já apagada em 28/10: gaveta única sem dono, 119 falas e 11 repetidas |
 | Legado `.claim` fantasma | — | Mecanismo que criava lixo de 300 em 300 ms; corrigido em 28/10 (`6c6ea00`) |
 
@@ -59,6 +58,7 @@ Uma afirmação sem marca é uma opinião, e opiniões não entram aqui.
 | Alvo | Razão |
 | :--- | :--- |
 | `raven_oficial.vrm.bak`, `raven_teste.vrm.bak` (2 + 2) | `*.vrm` está **fora do git** — estes `.bak` podem ser a única cópia anterior dos avatares |
+| `visor/estado_jogo.exemplo.json` | **Não apagar.** Parece um canal, é o ==contrato do pulso do jogo== (a `_nota` explica como ensaiar o painel de Sistemas sem o motor). Mover para `02-arquitetura/`, nunca deitar fora |
 | `f_0.bak`, `f_1.bak` | Desconhecido; abrir antes de decidir |
 
 ### Restos sem casa (Q por responder)
@@ -77,6 +77,9 @@ Uma afirmação sem marca é uma opinião, e opiniões não entram aqui.
 | Evidência de turno | ✅ `turno.ts` + `telemetria_turno.ts` | `.opencode/plugin/` |
 | Monólito `visor_raven.ts` | ⏳ 2 625 → **2 154** linhas; falta decidir quem fica com `publicarSessoes` | por decidir |
 | `Admin.tsx` 1 876 linhas · `index.css` 10 749 linhas | ⏳ nunca questionados | por medir |
+| **Rotas do hub** | ✅ **70** medidas: **68** com consumidor literal, 1 automática (`/favicon.ico`), 1 indeterminada (`/projeto.tar`, só citada num plano). ==Não há rotas mortas== | `servidor.py` |
+| **Módulos da consola** | ✅ **106/106** dentro do fecho de importações desde `main.tsx` — ==zero ficheiros órfãos== | `consola/src` |
+| **`index.css`** | ⚠️ 583 classes, **42 nunca usadas** em 375 ficheiros varridos (45 regras, **184 linhas, 1%**). Dominante: `agenda-*` (31) — restos da agenda que migrou para o Atendimento | `consola/src` |
 | `servidor.py` 5 887 linhas | ⏳ núcleo protegido; mexer pede aprovação | Marcus |
 
 ---
@@ -85,7 +88,8 @@ Uma afirmação sem marca é uma opinião, e opiniões não entram aqui.
 
 | Medida | Valor | Data | Nota |
 | :--- | :--- | :--- | :--- |
-| `npm test` (consola) | 188 testes, ~11 s | 2026-10-28 | O portão mais barato que temos |
+| `npm test` (consola) | 188 testes, **18,6 s** (medido 28/10; a estimativa de 11 s era palpite) | 2026-10-28 | O portão mais barato que temos |
+| `npm run build` (consola) | **8,96 s**, verde, mas ==com um bloco acima de 500 kB== | 2026-10-28 | `Accelerate` já tem número |
 | `node .opencode/testes_plugin/correr.mjs` | 92 testes, um comando | 2026-10-28 | Rede de segurança do plugin |
 | `python -m unittest test_evolucao` | 90 testes | 2026-10-28 | Sistema de vontade |
 | Dreno de falas | 300 ms | 2026-10-28 | **por medir**: é o ritmo certo? |
@@ -113,6 +117,7 @@ Uma afirmação sem marca é uma opinião, e opiniões não entram aqui.
 3. **As entradas da vontade estão fechadas** — a autonomia cresce de duas fontes fixas; não aprende com sintomas reais.
 4. **Ponte de compatibilidade sem prazo** — `fala_usuario.json` continua a ser escrito para um plugin que já não existe.
 5. **RAM a 92%** (11,01 / 11,91 GiB) — o único sinal vermelho verdadeiro, medido em 28/10.
+6. **O peso é vivo, não é lixo** — medido: 0 rotas mortas em 70, 0 módulos órfãos em 106, 1% de CSS sem uso. O que dói não é o que sobra: é o que **não dá para ver** (1) e o que **não fecha** (2).
 
 ---
 
@@ -120,6 +125,12 @@ Uma afirmação sem marca é uma opinião, e opiniões não entram aqui.
 
 | Data | Cirurgia | Prova |
 | :--- | :--- | :--- |
+| 2026-10-28 | **Ponto de restauro**: a obra do Criador a meio (Santuário, chat, CSS +351, resumo episódico) presa em commit depois de medida verde | 188/188 · build 8,96 s · `ee338d2` |
+| 2026-10-28 | **`verificacao_e2e.json` apagado** (3,9 MB, regenerável, gitignorado) | ficheiro ausente do disco |
+| 2026-10-28 | **Manifesto SHA-256 dos avatares** — 6 ficheiros, 105,6 MB, porque `*.vrm` está fora do git | `consola/public/assets/AVATARES.sha256` |
+| 2026-10-28 | **Rotas medidas**: 70 encontradas, 68 vivas, 0 mortas confirmadas | varredura de 276 consumidores, literal terminado |
+| 2026-10-28 | **Módulos medidos**: 106/106 no fecho de importações | grafo de imports próprio |
+| 2026-10-28 | **CSS medido**: 42 classes mortas, 184 linhas (1%) — **não apagadas** (ver §8) | 375 ficheiros de corpus |
 | 2026-10-28 | **Nasce o Plano Master.** Primeira medição: 928 ficheiros versionados, 33 canais, 2 órfãos (3,9 MB), `.git` 360,3 MB | Este documento |
 | 2026-10-28 | Conversa repetida: gaveta única → **uma por conversa**, v1 apagada (não migrada) | medido no browser: 119 falas/11 repetidas → 0 · `89fa197` |
 | 2026-10-28 | 8.º sinal de diagnóstico (`cache`) + vontade `medir_antes_de_acusar` provada | 188/188 · `421c81a` |
@@ -129,12 +140,27 @@ Uma afirmação sem marca é uma opinião, e opiniões não entram aqui.
 
 ## §8 · Por medir (a fila)
 
+**Resolvido em 28/10** — ~~que rotas ninguém chama~~ (0 mortas) · ~~que ficheiros de `consola/src` não são importados~~ (0 órfãos) · ~~quanto do `index.css` não é usado~~ (1%).
+
+Vivos na fila:
+
+- **`/projeto.tar`** (`servidor.py` l.3657) — a única rota sem consumidor: só aparece num plano de 23/10. Decidir se morre (é núcleo: pede aprovação).
+- **184 linhas de CSS morto** (45 regras, bloco `agenda-*`) — medido, **não apagado**: `index.css` está a meio do teu redesenho e 1% não paga o risco de conflito. Cirurgia para depois do WIP fechar.
+- **Duplicado de 14,8 MB**: `material a ser curado/raven_v01.vrm` é **byte-a-byte igual** a `consola/public/assets/raven.vrm` (mesmo SHA-256). Não apaguei — é a tua pasta de curadoria.
 - Quantos dos **1 338 scripts** alguma vez correram? (não há telemetria de execução de scripts)
-- Que **rotas** do `servidor.py` ninguém chama? (cruzar o `if caminho ==` com as chamadas na consola e no plugin)
-- Que **ficheiros** de `consola/src` não são importados por ninguém?
 - Peso real de `sandbox_snapshots/` e o que já pode ser deitado fora.
 - Quantas **notas do Palácio** não são citadas por nenhum axónio (memória morta).
-- `Admin.tsx` (1 876) e `index.css` (10 749): quanto é código sem uso?
+- `Admin.tsx` (1 876 linhas): quanto é lógica que já vive noutro sítio?
+
+---
+
+## §8-bis · Lições de medição (custaram-me duas correcções numa hora)
+
+1. **Uma varredura que omite uma extensão mente.** A primeira passagem por canais não incluía `.ps1` e declarou «zero referências» a um ficheiro que um script escreve. A segunda, sobre CSS, não incluía `.mjs` e declarou mortas duas classes que uma sonda Playwright usa.
+   → **Regra:** o corpus é *todo o texto executável* da árvore (`.ts .tsx .js .mjs .cjs .html .ps1 .bat .cmd .py .sh`), excluindo só `node_modules`, builds e dados de sessão.
+2. **Contar ocorrências não é medir uso.** `"/estado"` casava dentro de `"/api/estado"` e deu 115 falsos consumidores; o resultado honesto só apareceu quando o literal passou a exigir terminador (`"`, `'`, `` ` ``, `?`, `,`, `)`, espaço).
+3. **O que parece morto pode ser contrato.** `estado_jogo.exemplo.json` parecia um canal órfão; é a especificação do pulso do jogo, com instruções de ensaio. Apagar teria destruído documentação com 532 bytes.
+4. **Medir também mata hipóteses boas.** Eu esperava encontrar lixo em quantidade (rotas mortas, módulos órfãos, CSS ao abandono). Não há: ==a casa não está cheia de lixo, está cheia de peso vivo==. A cura não é apagar — é instrumentar.
 
 ---
 

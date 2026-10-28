@@ -1,0 +1,13 @@
+# Manifesto dos avatares - SHA-256
+# Gerado por: Raven em 2026-10-28
+# Razao: os *.vrm estao FORA do git (peso). Sem este manifesto nao ha
+# maneira de saber se o corpo foi corrompido ou substituido.
+# Verificar:  Get-FileHash <ficheiro> -Algorithm SHA256   (comparar a linha)
+# Formato:  <sha256>  <bytes>  <caminho relativo a C:\Users\marcu\Raven>
+
+44a5a7f07a4ef19dd6b7c9cf02d469189ed2762673574d7baee2afa67d1b747b      15525712  04 - Estacao/consola/public/assets/raven.vrm
+989557fbcc46789491d361eeb8217e476670dc8ee4891c9fd4c13a2b7debf401      20045392  04 - Estacao/consola/public/assets/raven_oficial.bak.vrm
+a793dfbe1c273f11c2498a13346ecd0ede6cd5ccbe0eac609d6fdbef3c852481      19305688  04 - Estacao/consola/public/assets/raven_oficial.vrm
+363384f7cb73ef14ac5a08313f35d4ad8ba5d0cb002c6891e35de512ea8a28f5      20041528  04 - Estacao/consola/public/assets/raven_teste.vrm
+4e77e30eec3716464d9a64ecd0678714d9a30550bcb6e8971f8e063e874dbcb5      20244240  material a ser curado/raven_02.vrm
+44a5a7f07a4ef19dd6b7c9cf02d469189ed2762673574d7baee2afa67d1b747b      15525712  material a ser curado/raven_v01.vrm

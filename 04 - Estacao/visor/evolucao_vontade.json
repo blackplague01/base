@@ -1,6 +1,26 @@
 {
 	"iniciativas": [
 		{
+			"id": "vontade_autocritica_curar_por_medicao_2026_10_28",
+			"eixo": "julgamento",
+			"tipo": "auto_critica",
+			"titulo": "Curar por medicao: nenhuma hipotese sobrevive sem numero",
+			"alvo": "00 - Plano Master (QDSAA).md",
+			"caminhos": [
+				"00 - Plano Master (QDSAA).md",
+				"00 - Mapa.md",
+				"04 - Estacao/consola/public/assets/AVATARES.sha256"
+			],
+			"pensamento": "Hoje acusei dois sitios errados antes de medir e a medicao desmentiu-me duas vezes: a varredura sem .ps1 e a varredura sem .mjs. Depois de medir a serio, o resultado foi o contrario do esperado: zero rotas mortas em 70, zero modulos orfaos em 106, 1% de CSS sem uso. A casa nao esta cheia de lixo - esta cheia de peso vivo. A cura nao e apagar: e instrumentar.",
+			"acao_proposta": "Nenhuma declaracao de morte sem varredura completa: corpus e todo o texto executavel da arvore, e o literal so conta com terminador.",
+			"escopo_sandbox": "requer_aprovacao",
+			"estado": "provada",
+			"prova": "2026-10-28: Plano Master QDSAA (170 linhas) + porta no Mapa secao 0; 70 rotas medidas (68 com consumidor, 0 mortas); 106/106 modulos no fecho de importacoes; CSS 583 classes / 42 mortas / 184 linhas (1%); 3,9 MB de canal de sonda apagado; AVATARES.sha256 com 6 avatares e 105,6 MB; prova verde 188/188 e build 8,96 s; commits f8eb80d e ee338d2.",
+			"criada_em": "2026-10-28T18:15:52",
+			"atualizada_em": "2026-10-28T18:16:02",
+			"marco_chave": "vontade_autocritica_curar_por_medicao_2026_10_28"
+		},
+		{
 			"id": "vontade_autocritica_medir_antes_de_acusar_2026_10_28",
 			"eixo": "julgamento",
 			"tipo": "auto_critica",
@@ -451,13 +471,91 @@
 			"pensamento": "Falta uma taxa honesta de erros repetidos contra erros inéditos; sem isso, «aprendi» é impressão, não medida.",
 			"acao_proposta": "Rastrear reincidência por categoria no caderno de erros e expor a taxa de não-repetição.",
 			"escopo_sandbox": "sandbox_com_testes",
-			"estado": "viva",
-			"prova": "",
+			"estado": "provada",
+			"prova": "Diff verificado (04 - Estacao/consola/src/paginas/AdminEvolucao.tsx) + Portão Sandbox VERDE (visor:test_evolucao.py: OK — 90 verificacoes · consola:loja: â„¹ duration_ms 245.0054)",
 			"criada_em": "2026-10-28T16:13:29",
-			"atualizada_em": "2026-10-28T16:13:29"
+			"atualizada_em": "2026-10-28T17:56:34",
+			"marco_chave": "vontade_fronteira_medir_julgamento"
 		}
 	],
 	"historico_sandbox": [
+		{
+			"ts": "2026-10-28T17:56:46",
+			"ok": false,
+			"testes_verdes": true,
+			"obra_realizada": false,
+			"erro_obra": "Nenhuma alteração detetada nos ficheiros-alvo da iniciativa — suíte verde sem obra não prova a iniciativa.",
+			"caminhos_reais_tocados": [],
+			"modo_escopo": "sandbox_com_testes",
+			"permitido_sozinha": true,
+			"resumo": "visor:test_evolucao.py: OK — 90 verificacoes · consola:avatar: â„¹ duration_ms 419.7117",
+			"provas": [
+				{
+					"suite": "visor:test_evolucao.py",
+					"ok": true,
+					"resumo": "OK — 90 verificacoes"
+				},
+				{
+					"suite": "consola:avatar",
+					"ok": true,
+					"resumo": "â„¹ duration_ms 419.7117"
+				}
+			],
+			"marco_consagrado": "",
+			"rollback": null
+		},
+		{
+			"ts": "2026-10-28T17:56:34",
+			"ok": true,
+			"testes_verdes": true,
+			"obra_realizada": true,
+			"erro_obra": "",
+			"caminhos_reais_tocados": [
+				"04 - Estacao/consola/src/paginas/AdminEvolucao.tsx"
+			],
+			"modo_escopo": "sandbox_com_testes",
+			"permitido_sozinha": true,
+			"resumo": "visor:test_evolucao.py: OK — 90 verificacoes · consola:loja: â„¹ duration_ms 245.0054",
+			"provas": [
+				{
+					"suite": "visor:test_evolucao.py",
+					"ok": true,
+					"resumo": "OK — 90 verificacoes"
+				},
+				{
+					"suite": "consola:loja",
+					"ok": true,
+					"resumo": "â„¹ duration_ms 245.0054"
+				}
+			],
+			"marco_consagrado": "vontade_fronteira_medir_julgamento",
+			"rollback": null
+		},
+		{
+			"ts": "2026-10-28T17:55:40",
+			"ok": false,
+			"testes_verdes": true,
+			"obra_realizada": false,
+			"erro_obra": "Nenhuma alteração detetada nos ficheiros-alvo da iniciativa — suíte verde sem obra não prova a iniciativa.",
+			"caminhos_reais_tocados": [],
+			"modo_escopo": "requer_aprovacao",
+			"permitido_sozinha": false,
+			"resumo": "visor:test_evolucao.py: OK — 90 verificacoes · visor:test_parsear_fala.py: OK — 48 verificacoes",
+			"provas": [
+				{
+					"suite": "visor:test_evolucao.py",
+					"ok": true,
+					"resumo": "OK — 90 verificacoes"
+				},
+				{
+					"suite": "visor:test_parsear_fala.py",
+					"ok": true,
+					"resumo": "OK — 48 verificacoes"
+				}
+			],
+			"marco_consagrado": "",
+			"rollback": null
+		},
 		{
 			"ts": "2026-10-26T22:44:01",
 			"ok": true,
@@ -1124,5 +1222,5 @@
 			]
 		}
 	],
-	"updated_at": "2026-10-28T16:54:46"
+	"updated_at": "2026-10-28T18:16:02"
 }

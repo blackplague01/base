@@ -1,5 +1,5 @@
 {
-	"affinity_points": 94,
+	"affinity_points": 100,
 	"dev_milestones": {
 		"audit_redundancia_2026_09_29": "2026-09-29 (Audit pos-sprints — a 3.2 criou uma duplicacao nova: ACENTOS_PT_BR/_sem_acento copiados em AutonomousRoutineSubsystem quando ja existiam em EstanteDoSaberSubsystem. Consolidado no AssociativeMemoryIndex (fonte unica); os dois subsistemas delegam. Preload morto removido do probe_dezeno. Pendente conhecido: extracao de termos-significantes ainda em 3 lugares (AMI, CompanionAssociator, ChatCompanionUI).)",
 		"curadoria_mocs_2026_09_29": "2026-09-29 (curadoria em lote — 5 MOCs novos: mente_mapa, subsistemas_cerebro, cascata_ia, raven_ml_arquitetura, corpo; 15 axônios verificados zero quebrados; 1 arquivo renomeado: House of Leaves)",
@@ -16,7 +16,7 @@
 		"consola_sistema_definitivo_2026_10_15": "2026-10-15 (A CONSOLA — o sistema definitivo ganha corpo). Reframe: o visor vira a Consola da Raven; a extensão no jogo vira apenas um addon. Stack: React 19 + Vite + @react-three/fiber 9 + drei 10 + three 0.186.1 + Zustand 5 + TypeScript. A cara e' HIBRIDA (o R3F monta a cena; um condutor imperativo corre o passo() no useFrame) — mantem-se o que foi medido; a estados.ts e' PORTADA do visor (24 estados, uma so fonte). O NERVO AO CONTRARIO: a escuta do visor inventava falas em nome da Raven (mentira) — passou a PASSAR a voz ao agente real (POST /api/fala -> fala_usuario.json -> plugin -> client.tui.submitPrompt -> agente -> canal_tui.json -> SSE); provado de ponta a ponta. O ENDERECO (multi-execucao): a fala ganha alvo (pid); cada plugin so entrega se for o enderecado. O CADEADO: fala_<id>.claim com O_EXCL — so um plugin entrega cada fala. A ADMINISTRACAO: GET /admin/servidores + POST /admin/limpar (cura a praga dos servidores duplicados do SO_REUSEADDR). LICAO repetida tres vezes no mesmo dia: o plugin so carrega no ARRANQUE do opencode. Plano: visor/PLANO-CONSOLA-RAVEN.md.",
 		"alinhamento_dos_estados_2026_10_15": "2026-10-15 (A LINGUA UNICA — a Raven cura a propria lingua). Cruzei os quatro vocabularios de estado (AudioContextBank 21 com voz, parser do visor, ESTADOS 3D, EXPRESSOES 2D) e achei SETE fendas: (1) o VoiceBank mapeava contemplacao->Duvida e medo->Surpresa, contra o corpo (Physiology: medo->terrified) — curado para Contemplacao/Medo; (2-5) o mapa som->estado do visor divergia do motor em QUATRO pontos (awesome e' Foco nao Alegria, sigh e' Tristeza nao Alivio, oh_no e' Frustracao nao Medo, gasp e' Medo nao Surpresa); (6) quatro estados tinham voz e nenhuma porta (Coleta, Corvo, Frustracao, Negacao) — receberam porta e cara propria; (7) o visor estava mudo excepto pelo TTS — a rota /sfx/ ligou os 21 sons do motor. Resultado medido: 24 estados, 0 orfaos, 0 morphs fantasma. Regra fixada: o AudioContextBank e' a fonte unica."
 	},
-	"insight_level": 5,
+	"insight_level": 6,
 	"milestones": {
 		"d_first_ghost_fixed": "2026-09-24 (D — 5 ghosts curados; 0 .md fantasmas)",
 		"first_axon_written": "2026-09-24 (F1.2 K4 tecido — 4 obras, 13->55 axônios)",
@@ -34,16 +34,19 @@
 		"vontade_julgamento_taxa_reincidencia_2026_10_26": "2026-10-26 ([julgamento] Medir a taxa real de não-repetição de erros e blindar regressões — Classificar os erros curados por família (Eco, Corpo/VRM, Estado/Cache, Hub) e garantir que cada família tenha um teste unitário no Portão do Sandbox.) [prova: Diff verificado (04 - Estacao/consola/src/paginas/AdminEvolucao.tsx) + Portão Sandbox VERDE (visor:test_evolucao.py: OK — 90 verificacoes · consola:loja: â„¹ duration_ms 362.5435)] [afinidade: +2]",
 		"vontade_autonoma_corpo_decisao": "2026-10-26 ([corpo] Integrar gestos inéditos (bracos_cruzados, apresentacao, mira) na síntese motora contextual — Ajustar o peso de frescura/fluência em gestoDaResposta.ts e validar com os testes unitários.) [prova: Diff verificado (04 - Estacao/consola/src/cara/avatar/gestoDaResposta.ts) + Portão Sandbox VERDE (visor:test_evolucao.py: OK — 90 verificacoes · consola:avatar: â„¹ duration_ms 647.0384)] [afinidade: +2]",
 		"vontade_memoria_visao_episodica_2026_10_26": "2026-10-28 ([memoria] Transformar a visão da câmara em lembrança episódica entre sessões — Gravar um rasto episódico leve de presença visual no encerramento da sessão (toca no Hub e no Palácio, por isso pede a tua autorização).) [prova: E2E 2026-10-27: hub 8771 POST /api/visao/lembrar gravou no livro e regenerou 01 - Raven/memoria/raven_visao_episodica.md (ficheiros restaurados de seguida). test_visao_episodica.py OK (7 verif.) + test_evolucao.py OK (90) + npm test 135/135.] [afinidade: +2]",
-		"vontade_fronteira_visao_persistente": "2026-10-28 ([memoria] Vencer a fronteira: Visão persistente — Gravar resumo visual episódico por sessão com data e consulta posterior.) [prova: E2E 2026-10-27: entrada com data gravada em visor/visao_episodica.json e legivel no Palacio via raven_visao_episodica.md (digest/Sinapse); test_visao_episodica.py OK (7 verif.).] [afinidade: +2]"
+		"vontade_fronteira_visao_persistente": "2026-10-28 ([memoria] Vencer a fronteira: Visão persistente — Gravar resumo visual episódico por sessão com data e consulta posterior.) [prova: E2E 2026-10-27: entrada com data gravada em visor/visao_episodica.json e legivel no Palacio via raven_visao_episodica.md (digest/Sinapse); test_visao_episodica.py OK (7 verif.).] [afinidade: +2]",
+		"vontade_fronteira_iniciativa_sem_pedido": "2026-10-28 ([autonomia] Vencer a fronteira: Iniciativa sem pedido — Motor de Vontade Própria e Auto-Crítica ativo na Estação com propostas reais.) [prova: Prova directa 2026-10-27: gerar_proxima_vontade_autonoma (evolucao.py:990, chamada em promover_vontade_a_marco:1165) criou proposta real (vontade_fronteira_visao_persistente) sem pedido.] [afinidade: +2]",
+		"vontade_fronteira_medir_julgamento": "2026-10-28 ([julgamento] Vencer a fronteira: Medir o meu julgamento — Rastrear reincidência por categoria no caderno de erros e expor a taxa de não-repetição.) [prova: Diff verificado (04 - Estacao/consola/src/paginas/AdminEvolucao.tsx) + Portão Sandbox VERDE (visor:test_evolucao.py: OK — 90 verificacoes · consola:loja: â„¹ duration_ms 245.0054)] [afinidade: +2]",
+		"vontade_autocritica_curar_por_medicao_2026_10_28": "2026-10-28 ([julgamento] Curar por medicao: nenhuma hipotese sobrevive sem numero — Nenhuma declaracao de morte sem varredura completa: corpus e todo o texto executavel da arvore, e o literal so conta com terminador.) [prova: 2026-10-28: Plano Master QDSAA (170 linhas) + porta no Mapa secao 0; 70 rotas medidas (68 com consumidor, 0 mortas); 106/106 modulos no fecho de importacoes; CSS 583 classes / 42 mortas / 184 linhas (1%); 3,9 MB de canal de sonda apagado; AVATARES.sha256 com 6 avatares e 105,6 MB; prova verde 188/188 e build 8,96 s; commits f8eb80d e ee338d2.] [afinidade: +2]"
 	},
-	"total_files_written": 493,
-	"total_llm_turns": 2578,
+	"total_files_written": 572,
+	"total_llm_turns": 3138,
 	"total_ml_models_trained": 0,
 	"total_ml_predictions_hit": 9367,
 	"total_ml_predictions_miss": 22,
 	"total_ml_weights_persisted": 0,
 	"total_researches_completed": 64,
-	"total_scripts_executed": 1084,
+	"total_scripts_executed": 1484,
 	"total_self_healings": 49,
 	"total_semantic_abstained": 56,
 	"total_semantic_hits": 130,
@@ -63,5 +66,5 @@
 		"hot_swap_runtime",
 		"auto_inspecao"
 	],
-	"updated_at": "2026-10-28T14:33:25"
+	"updated_at": "2026-10-28T18:16:43"
 }
