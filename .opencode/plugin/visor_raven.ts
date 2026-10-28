@@ -4,6 +4,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  renameSync,
   rmSync,
   openSync,
   closeSync,
@@ -13,6 +14,14 @@ import {
 import { dirname, join, resolve } from "node:path"
 import { homedir, hostname } from "node:os"
 import { fileURLToPath } from "node:url"
+import { criarHookEspelho } from "./espelho_corpo"
+import {
+  atividadeHerdada,
+  atividadeParada,
+  LIMITE_FILA_MS,
+  sessaoDaParte,
+  testemunhaVencida,
+} from "./canal_atividade"
 
 /**
  * Visor da Raven — as DUAS direções da voz.
@@ -142,6 +151,10 @@ export const VisorRaven: Plugin = async (input) => {
   const serverUrl = String((input as { serverUrl?: any })?.serverUrl ?? "").replace(/\/$/, "")
 
   const roles = new Map<string, string>()
+  // MENSAGEM -> SESSAO: a segunda prova de atribuicao. Uma parte pode chegar sem
+  // `sessionID`; a mensagem a que pertence nunca mente. ==Sem este mapa, a parte
+  // caia na sessao «a vista» — e nascia a testemunha orfa de outra conversa.==
+  const sessaoDaMensagem = new Map<string, string>()
   const publicados = new Set<string>()
   const parciaisUltimo = new Map<string, { texto: string; ts: number }>()
   // A LEI DO TUI (F5): TUDO keyed por sessao. ==Nunca se funde o que e' de
@@ -163,9 +176,17 @@ export const VisorRaven: Plugin = async (input) => {
   // espera comecou (a reconciliacao usa-o para nao deixar a barra acesa a noite).
   const aEsperarModelo = new Map<string, number>()
   const ESPERA_MAX_MS = 10 * 60_000
+  // O CARIMBO DA ULTIMA TESTEMUNHA de cada sessao (ferramenta, raciocinio ou
+  // espera). ==Sem ele nao se distingue «esta a trabalhar» de «morreu a
+  // trabalhar»== — e a consola ficava a dizer «a trabalhar noutra conversa» para
+  // sempre. `testemunhaVencida` (canal_atividade.ts) e' quem julga.
+  const ultimoSinal = new Map<string, number>()
   // QUANTAS FALAS DO CRIADOR ESPERAM A VEZ nesta sessão (o turno anterior ainda
   // corre). ==Entregue não é recebido: a fila diz-se, não se esconde.==
   const emFilaPorSessao = new Map<string, number>()
+  // QUANDO a fila comecou a crescer. Uma fala que espera mais do que o limite nao
+  // esta' «a esperar a vez» — esta' perdida, e o contador tem de o admitir.
+  const filaDesde = new Map<string, number>()
   // Quem espera PERMISSAO — o conjunto das sessoes.
   const permissaoPendente = new Set<string>()
   // O MODELO VIVO — o que cada SESSAO usa de facto (lido das stats de cada
@@ -225,12 +246,7 @@ export const VisorRaven: Plugin = async (input) => {
     // A fala final carrega o id do texto parcial — a consola fecha a mesma sessão
     // de voz em vez de a repetir.
     if (partId) payload.part_id = partId
-    try {
-      mkdirSync(dirname(canal), { recursive: true })
-      writeFileSync(canal, JSON.stringify(payload), "utf8")
-    } catch {
-      // O visor nunca derruba a sessao. Falha em silencio.
-    }
+    escreverJson(canal, payload)
   }
 
   function publicarFalaParcial(texto: string, partId: string, fim: boolean) {
@@ -244,12 +260,7 @@ export const VisorRaven: Plugin = async (input) => {
       fim,
       de: process.pid,
     }
-    try {
-      mkdirSync(dirname(falaParcial), { recursive: true })
-      writeFileSync(falaParcial, JSON.stringify(payload), "utf8")
-    } catch {
-      // idem: o canal nunca derruba a sessao
-    }
+    escreverJson(falaParcial, payload)
   }
 
   // O PENSAMENTO (por sessao — F5.b): escreve o raciocinio ATUAL daQUELA conversa
@@ -320,11 +331,28 @@ export const VisorRaven: Plugin = async (input) => {
   // testemunhas VIVAS. A prioridade e': ==permissao > ferramenta > pensar==. A
   // barra so' desliga quando TODAS calam — e a permissao manda, para que a espera
   // nao seja engolida pela part da ferramenta que a originou.
+  // Apaga as testemunhas de uma sessao — ==sem tocar em permissoes ou perguntas
+  // pendentes: uma permissao pode esperar por um humano a noite inteira.==
+  function esquecerTestemunhas(ses: string) {
+    ferramentasAtivas.delete(ses)
+    aPensar.delete(ses)
+    aEsperarModelo.delete(ses)
+    ultimoSinal.delete(ses)
+  }
+
   function recomputarAtividade(sessao?: string) {
     const ses = String(sessao ?? sessaoAtual ?? "")
     const pedido = [...pedidosPendentes.values()].find((p) => p.sessao === ses)
     if (pedido) return publicarAtividade(true, pedido.tipo, ses)
     if (permissaoPendente.has(ses)) return publicarAtividade(true, "permissao", ses)
+    // A TESTEMUNHA VENCE (2026-10-27): nenhuma ferramenta, raciocinio ou espera
+    // fica «a trabalhar» para sempre. Passado o limite sem um unico sinal, apaga-se
+    // e a barra cai. ==Uma conversa abandonada a meio de um `bash` nao pode deixar
+    // a consola a dizer «a trabalhar noutra conversa» indefinidamente.==
+    if (testemunhaVencida(ultimoSinal.get(ses), Date.now())) {
+      esquecerTestemunhas(ses)
+      return publicarAtividade(false, "", ses)
+    }
     const ferm = ferramentasAtivas.get(ses)
     if (ferm && ferm.size > 0) {
       const nomes = [...ferm.values()]
@@ -353,16 +381,88 @@ export const VisorRaven: Plugin = async (input) => {
     escreverJson(pergunta, cartao?.cartao ?? {})
   }
 
+  // O VIGIA DAS TESTEMUNHAS (2026-10-27): a cada 30 s, uma sessao que ficou
+  // «a trabalhar» sem um unico sinal ha' mais de meia hora e' dada por morta e o
+  // canal e' corrigido — ==mesmo que a consola nunca volte a olhar para ela.== E
+  // uma fala que espera ha' mais de dez minutos deixa de se chamar «em fila»: nao
+  // esta' a esperar, esta' perdida.
+  const vigiaTestemunhas = setInterval(() => {
+    const agora = Date.now()
+    const comSinal = new Set<string>([
+      ...ferramentasAtivas.keys(),
+      ...aPensar,
+      ...aEsperarModelo.keys(),
+      ...ultimoSinal.keys(),
+      ...emFilaPorSessao.keys(),
+    ])
+    for (const ses of comSinal) {
+      const desde = filaDesde.get(ses)
+      if (desde !== undefined && agora - desde > LIMITE_FILA_MS) {
+        emFilaPorSessao.delete(ses)
+        filaDesde.delete(ses)
+      }
+      recomputarAtividade(ses)
+      if (
+        !ferramentasAtivas.has(ses) &&
+        !aPensar.has(ses) &&
+        !aEsperarModelo.has(ses) &&
+        !emFilaPorSessao.has(ses)
+      ) {
+        ultimoSinal.delete(ses)
+      }
+    }
+  }, 30_000)
+  if (typeof (vigiaTestemunhas as { unref?: () => void }).unref === "function") {
+    ;(vigiaTestemunhas as { unref: () => void }).unref()
+  }
+
   // ── O PROVIDER (o seletor da consola) ─────────────────────────────────────
   // O plugin e' a UNICA ponte para a API do opencode (a consola nao alcanca o
   // servidor). Aqui le-se a lista de providers/modelos e o modelo ATUAL, e
   // aplica-se a escolha do Criador. ==A consola escolhe; a API obedece.==
+  // ==ESCRITA ATOMICA:== um canal lido a meio de uma escrita aparecia VAZIO — a
+  // consola lia 0 bytes e a conversa parecia morta por um instante. Escreve-se num
+  // temporario e troca-se o nome: quem le ve' o ficheiro antigo ou o novo, nunca
+  // um pedaco. O temporario leva o pid para duas execucoes nao se atropelarem.
   function escreverJson(caminho: string, obj: unknown) {
     try {
       mkdirSync(dirname(caminho), { recursive: true })
-      writeFileSync(caminho, JSON.stringify(obj), "utf8")
+      const texto = JSON.stringify(obj)
+      const temporario = `${caminho}.${process.pid}.tmp`
+      writeFileSync(temporario, texto, "utf8")
+      try {
+        renameSync(temporario, caminho)
+        return
+      } catch {
+        // No Windows, trocar o nome falha se um leitor tiver o ficheiro aberto
+        // nesse instante. ==Nunca se perde a atualizacao por causa disso:== cai-se
+        // na escrita direta (o leitor pode apanhar o instante, mas o canal fica
+        // certo) e o temporario nao fica para tras.
+        rmSync(temporario, { force: true })
+      }
+      writeFileSync(caminho, texto, "utf8")
     } catch {
       /* o canal nunca derruba a sessao */
+    }
+  }
+
+  // ==A EVOLUÇÃO PASSOU A SER DA ESTAÇÃO (2026-10-25).== O addon (Godot) era o
+  // escritor do retrato e está em pousio; o hub passou a ser o dono. O plugin é a
+  // boca que diz o que ACONTECEU — um turno fechado, um ficheiro escrito, um script
+  // corrido. `id` é obrigatório: o hub conta cada facto UMA vez (idempotência), e um
+  // reload do plugin não infla o placar. Falha em silêncio: telemetria nunca
+  // derruba uma conversa.
+  function registarEvolucao(categoria: string, id: string) {
+    const chave = String(id ?? "").trim()
+    if (!categoria || !chave) return
+    try {
+      void fetch(`${HUB}/api/evolucao/evento`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: chave, categoria }),
+      }).catch(() => {})
+    } catch {
+      /* idem */
     }
   }
 
@@ -498,6 +598,30 @@ export const VisorRaven: Plugin = async (input) => {
   const PASTA_SESSOES_NAME = "sessoes"
   const pastaSessoes = join(pastaVisor, PASTA_SESSOES_NAME)
   const detalhesPublicados = new Map<string, string>()
+
+  // ==NAO SE HERDA O TRABALHO DOS MORTOS (2026-10-27):== ao arrancar, nenhum canal
+  // pode dizer `ativo: true` em nome de um processo que ja' nao existe. Era assim
+  // que uma conversa reaberta aparecia «a trabalhar» por um comando de ontem.
+  try {
+    const tsHerdado = new Date().toTimeString().slice(0, 8)
+    const limparHerdado = (caminho: string, nome: string) => {
+      try {
+        const d = JSON.parse(readFileSync(caminho, "utf8"))
+        if (atividadeHerdada(d, process.pid, pidVivo)) {
+          escreverJson(
+            caminho,
+            atividadeParada(String((d as { sessao?: unknown })?.sessao ?? nome), process.pid, tsHerdado),
+          )
+        }
+      } catch {
+        /* sem ficheiro ou ilegivel: nada a herdar */
+      }
+    }
+    limparHerdado(atividade, "")
+    for (const nome of readdirSync(pastaSessoes)) limparHerdado(join(pastaSessoes, nome, "atividade.json"), nome)
+  } catch {
+    /* sem pasta de sessoes: o canal global ja' foi visto */
+  }
 
   // O CANAL DE UMA SESSAO (F5.b): `sessoes/<ses>/<canal>.json`. ==Um directório
   // por conversa — o mesmo que o fio e as stats ja' usam.== O nome da sessao e'
@@ -974,6 +1098,24 @@ export const VisorRaven: Plugin = async (input) => {
   // por `session.prompt` com `body.model` (a proxima mensagem ja' sai com o motor
   // escolhido, sem tocar no config global, que o agente do Godot sobrepoe). Sem
   // sessao nem modelo, cai no metodo antigo (a TUI entrega) para NUNCA quebrar.
+  // ==UMA ENTREGA NAO FICA PENDURADA PARA SEMPRE (2026-10-27):== se o servidor nao
+  // responde em dez minutos, a promessa e' dada por perdida e a corrente daquela
+  // conversa anda. Antes, um turno preso bloqueava todas as falas seguintes e a
+  // consola dizia «N em fila» a noite inteira — a conversa parecia viva e estava
+  // morta. A fala nao se perde: os cadeados soltam-se e o drenador volta a tentar
+  // (ou abandona-a ao fim de dez minutos, como manda a regra).
+  const ENTREGA_MAX_MS = 10 * 60_000
+  class PrazoEsgotado extends Error {}
+  function comPrazo<T>(promessa: Promise<T>): Promise<T> {
+    return Promise.race([
+      promessa,
+      new Promise<T>((_, rejeitar) => {
+        const t = setTimeout(() => rejeitar(new PrazoEsgotado("entrega sem resposta")), ENTREGA_MAX_MS)
+        if (typeof (t as { unref?: () => void }).unref === "function") (t as { unref: () => void }).unref()
+      }),
+    ])
+  }
+
   async function entregarFala(
     texto: string,
     sessao?: string,
@@ -1008,7 +1150,8 @@ export const VisorRaven: Plugin = async (input) => {
             const quem = v.conhecido ? (v.nome || "Marcus") : "rosto desconhecido"
             const expr = v.expressao ? ` · expressão: ${v.expressao}` : ""
             const foco = v.atencao ? " · olhar: atento ao ecrã" : ""
-            notaVisao = `[visão: ${quem}${expr}${foco}]`
+            const gesto = v.gesto && v.gesto !== "nenhum" ? ` · gesto: ${v.gesto}` : ""
+            notaVisao = `[visão: ${quem}${expr}${foco}${gesto}]`
           } else {
             notaVisao = `[visão: câmara ativa, ninguém diante do ecrã]`
           }
@@ -1034,15 +1177,20 @@ export const VisorRaven: Plugin = async (input) => {
       const body: Record<string, unknown> = { parts: [{ type: "text", text: mensagem }] }
       if (modelo) body.model = modelo
       try {
-        await client.session.prompt({ path: { id: destino }, body: { ...body, agent: AGENTE_CONVERSA } })
+        await comPrazo(client.session.prompt({ path: { id: destino }, body: { ...body, agent: AGENTE_CONVERSA } }))
         return true
-      } catch {
+      } catch (e) {
+        // ==O PRAZO ESGOTADO NAO SE REPETE:== a fala pode ter sido entregue e o
+        // turno so' estar longo. Repetir entregava a MESMA mensagem duas vezes.
+        // Sai da fila (o chamador apaga o ficheiro) e a conversa anda.
+        if (e instanceof PrazoEsgotado) return true
         /* sem este agente nesta pasta: entrega-se sem ele, nunca sem resposta */
       }
       try {
-        await client.session.prompt({ path: { id: destino }, body })
+        await comPrazo(client.session.prompt({ path: { id: destino }, body }))
         return true
-      } catch {
+      } catch (e) {
+        if (e instanceof PrazoEsgotado) return true
         /* cai no metodo antigo: o nervo nao pode morrer por causa do seletor */
       }
     }
@@ -1612,8 +1760,13 @@ export const VisorRaven: Plugin = async (input) => {
   // curso passa a ser a testemunha) e os eventos do opencode fazem o resto.
   function mudarFila(ses: string, delta: number) {
     const n = Math.max(0, (emFilaPorSessao.get(ses) ?? 0) + delta)
-    if (n > 0) emFilaPorSessao.set(ses, n)
-    else emFilaPorSessao.delete(ses)
+    if (n > 0) {
+      emFilaPorSessao.set(ses, n)
+      if (!filaDesde.has(ses)) filaDesde.set(ses, Date.now())
+    } else {
+      emFilaPorSessao.delete(ses)
+      filaDesde.delete(ses)
+    }
     if (delta > 0) recomputarAtividade(ses)
   }
 
@@ -1700,6 +1853,20 @@ export const VisorRaven: Plugin = async (input) => {
         }
         continue
       }
+      // Mensagem velha (mais de 10 min) E' ABANDONADA — ==e o cadeado morre com
+      // ela.== A idade mede-se ANTES do «em voo»: um cadeado de uma entrega que
+      // ficou pendurada (servidor mudo, processo morto) bloqueava a fala para
+      // sempre, e a fila dessa conversa nunca mais andava.
+      try {
+        if (Date.now() - statSync(caminho).mtimeMs > 10 * 60_000) {
+          rmSync(caminho, { force: true })
+          rmSync(join(falaDir, `fala_${id}.claim`), { force: true })
+          rmSync(join(dirname(falaDir), `fala_${id}.claim`), { force: true })
+          continue
+        }
+      } catch {
+        /* sem stat: segue */
+      }
       // ==EM VOO NAO SE TOCA:== se o cadeado existe, a mensagem JA' foi entregue
       // (a promessa do opencode ainda nao resolveu). ==Nao se apaga uma mensagem
       // que esta' a caminho so' porque o turno demora.==
@@ -1711,16 +1878,6 @@ export const VisorRaven: Plugin = async (input) => {
         emVoo = false
       }
       if (emVoo) continue
-      // Mensagem velha (mais de 10 min) E' ABANDONADA (crash antigo): nao se
-      // entrega fora de tempo.
-      try {
-        if (Date.now() - statSync(caminho).mtimeMs > 10 * 60_000) {
-          rmSync(caminho, { force: true })
-          continue
-        }
-      } catch {
-        /* sem stat: segue */
-      }
       // O CADEADO: um ficheiro por fala, uma entrega so'.
       if (!reclamarEm(caminho, "fala", id)) continue
       // O CADEADO LEGADO: se o plugin antigo ja' reclamou esta fala, a fila
@@ -2174,6 +2331,12 @@ export const VisorRaven: Plugin = async (input) => {
       }
     },
 
+    // O ESPELHO DO CORPO (2026-10-24): a Raven ve' a propria fluencia no inicio
+    // do turno — gesto, maestria, usos, lidos do manifesto em disco. ==So' leitura:
+    // o corpo mostra, ela decide.== Um casador de palavras por fala do Criador foi
+    // medido e rejeitado no mesmo dia.
+    "experimental.chat.system.transform": criarHookEspelho(directory),
+
   // A PERMISSAO: quando o opencode te PEDE permissao (uma ferramenta que a
   // exige), ele ESPERA por ti — e o canal ficava mudo, como se eu tivesse
   // morrido. Este sinal diz a consola: «a espera da tua permissao».
@@ -2295,6 +2458,14 @@ export const VisorRaven: Plugin = async (input) => {
         // que conversa ELE esta' de facto. Guarda-se esse id — e' o que o registo
         // publica como viva quando a consola aponta para uma sessao que ja' nao
         // existe (o caso da mudança de pasta).
+        if (info?.id && info?.sessionID) {
+          sessaoDaMensagem.set(String(info.id), String(info.sessionID))
+          // O mapa nao cresce sem fim: 600 mensagens chegam para qualquer turno.
+          if (sessaoDaMensagem.size > 600) {
+            const maisVelha = sessaoDaMensagem.keys().next()
+            if (!maisVelha.done) sessaoDaMensagem.delete(String(maisVelha.value))
+          }
+        }
         if (info?.sessionID && info.role === "user") {
           sessaoReal = String(info.sessionID)
         }
@@ -2310,17 +2481,25 @@ export const VisorRaven: Plugin = async (input) => {
           }
         }
         // A «Stats»: só quando a mensagem do assistente FECHOU (tokens finais).
-        if (info.role === "assistant" && info.time?.completed) publicarStats(info)
+        if (info.role === "assistant" && info.time?.completed) {
+          publicarStats(info)
+          // ==UM TURNO ACONTECEU:== só conta quando FECHOU (nunca ao abrir). O id da
+          // mensagem impede que o mesmo turno conte duas vezes.
+          registarEvolucao("llm_turn", `turn:${info.id}`)
+        }
         // ==A ESPERA DO MODELO:== a mensagem do assistente ABRIU (ainda sem parte
         // nenhuma) ou FECHOU. Aberta = a barra nao se apaga enquanto o provider
         // pensa; fechada = a espera acabou. ==Um turno calado deixa de parecer
         // morto — e passa a dizer o que espera.==
         if (info.role === "assistant") {
-          const sMsg = String(info.sessionID ?? sessaoAtual ?? "")
-          if (info.time?.completed) {
+          // ==A VERDADE VEM DO EVENTO:== sem `sessionID` nao se adivinha a sessao
+          // (um palpite acendia a barra da conversa errada).
+          const sMsg = String(info.sessionID ?? "")
+          if (sMsg && info.time?.completed) {
             if (aEsperarModelo.delete(sMsg)) recomputarAtividade(sMsg)
-          } else if (!aEsperarModelo.has(sMsg)) {
+          } else if (sMsg && !aEsperarModelo.has(sMsg)) {
             aEsperarModelo.set(sMsg, Date.now())
+            ultimoSinal.set(sMsg, Date.now())
             recomputarAtividade(sMsg)
           }
         }
@@ -2334,17 +2513,23 @@ export const VisorRaven: Plugin = async (input) => {
           const st = (part as { state?: { status?: string } }).state?.status
           const nome = (part as { tool?: string }).tool || "ferramenta"
           const pid = String((part as { id?: string }).id ?? nome)
-          const sPart = String((part as { sessionID?: string }).sessionID ?? sessaoAtual)
-          const ferm = ferramentasAtivas.get(sPart) ?? new Map<string, string>()
-          ferramentasAtivas.set(sPart, ferm)
-          if (st === "pending" || st === "running") {
-            ferm.set(pid, nome)
-            // A ferramenta a CORRER significa que a permissao DAQUELA sessao foi
-            // respondida.
-            if (st === "running") permissaoPendente.delete(sPart)
-          } else {
-            ferm.delete(pid)
-            if (ferm.size === 0) ferramentasAtivas.delete(sPart)
+          // ==A SESSAO VEM DA PARTE, NUNCA DA ABA:== um palpite aqui escrevia a
+          // testemunha de uma conversa no canal de outra — e essa outra ficava a
+          // «trabalhar» para sempre.
+          const sPart = sessaoDaParte(part as { sessionID?: unknown; messageID?: unknown }, sessaoDaMensagem)
+          if (sPart) {
+            const ferm = ferramentasAtivas.get(sPart) ?? new Map<string, string>()
+            ferramentasAtivas.set(sPart, ferm)
+            if (st === "pending" || st === "running") {
+              ferm.set(pid, nome)
+              ultimoSinal.set(sPart, Date.now())
+              // A ferramenta a CORRER significa que a permissao DAQUELA sessao foi
+              // respondida.
+              if (st === "running") permissaoPendente.delete(sPart)
+            } else {
+              ferm.delete(pid)
+              if (ferm.size === 0) ferramentasAtivas.delete(sPart)
+            }
           }
           // A MEMORIA VIVA (P2): uma ferramenta de ESCRITA concluida no Palacio
           // publica o no'. ==Le-se o `state.input` — o que o agente tocou de
@@ -2357,17 +2542,32 @@ export const VisorRaven: Plugin = async (input) => {
             )
             if (alvo) publicarMemoria(alvo, "change")
           }
+          // ==O TRABALHO QUE CONTA (2026-10-25):== um ficheiro escrito e um script
+          // corrido são factos do turno. O id da FERRAMENTA é a chave — a mesma
+          // ferramenta nunca conta duas vezes, ainda que o evento se repita.
+          if (st === "completed") {
+            if (nome === "write" || nome === "edit" || nome === "patch") {
+              registarEvolucao("ficheiro_escrito", `file:${pid}`)
+            } else if (nome === "bash" || nome === "shell") {
+              registarEvolucao("script_executado", `bash:${pid}`)
+            }
+          }
           recomputarAtividade(sPart)
           return
         }
         if (part.type === "reasoning") {
           // O raciocinio chega por partes que CRESCEM — publica-se o estado atual.
           if (roles.get(part.messageID) === "assistant" && part.text) {
-            const sPart = String((part as { sessionID?: string }).sessionID ?? sessaoAtual)
+            const sPart = sessaoDaParte(part as { sessionID?: unknown; messageID?: unknown }, sessaoDaMensagem)
             publicarPensamento(part.text, part.id, Boolean(part.time?.end), sPart)
-            if (part.time?.end) aPensar.delete(sPart)
-            else aPensar.add(sPart)
-            recomputarAtividade(sPart)
+            if (sPart) {
+              if (part.time?.end) aPensar.delete(sPart)
+              else {
+                aPensar.add(sPart)
+                ultimoSinal.set(sPart, Date.now())
+              }
+              recomputarAtividade(sPart)
+            }
           }
           return
         }
@@ -2376,7 +2576,7 @@ export const VisorRaven: Plugin = async (input) => {
         const textoPart = String((part as { text?: string }).text ?? "")
         if (!textoPart) return
         const partId = String((part as { id?: string }).id ?? part.messageID ?? "")
-        const sPart = String((part as { sessionID?: string }).sessionID ?? sessaoAtual)
+        const sPart = sessaoDaParte(part as { sessionID?: unknown; messageID?: unknown }, sessaoDaMensagem)
 
         if (!part.time?.end) {
           const agoraMs = Date.now()
@@ -2399,11 +2599,14 @@ export const VisorRaven: Plugin = async (input) => {
         parciaisUltimo.delete(partId)
         // O FIO DA VIVA: a conversa muda agora — publica-se o detalhe sem esperar
         // pelo vigia dos 15 s. ==A fonte escreve-se quando fala, nao no relogio.==
+        if (!sPart) return
         void publicarDetalhe(sPart)
         // A FALA E' O FIM DAQUELA SESSAO: limpa SO' as testemunhas DELA — ==as
         // outras conversas nao se calam porque esta falou.==
         ferramentasAtivas.delete(sPart)
         aPensar.delete(sPart)
+        aEsperarModelo.delete(sPart)
+        ultimoSinal.delete(sPart)
         permissaoPendente.delete(sPart)
         recomputarAtividade(sPart)
       }

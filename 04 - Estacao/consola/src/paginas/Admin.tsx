@@ -13,6 +13,7 @@
 // ───────────────────────────────────────────────────────────────────────────
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+
 import {
   lerMcp,
   type EstadoMcp,
@@ -46,6 +47,7 @@ import {
 import { documentoVisivel } from "../lib/visibilidade"
 import { useObservador } from "../lib/observador"
 import { bloquearAgora, liberarDispositivos } from "../lib/bloqueio"
+import { ModalAparencia } from "../paineis/ModuloAparencia"
 
 // O estado do MCP, em português. Fonte: o enum da API do opencode.
 const ROTULO_MCP: Record<string, string> = {
@@ -89,8 +91,30 @@ const MODULOS: Array<{
     mono: false,
     estado: "ABRIR",
     temToggle: false,
-    href: "/studio/index.html",
-    alvo: "_blank",
+    href: "#/studio",
+  },
+  {
+    // ==A RAVEN É UM MÓDULO, NÃO UMA CAIXA (2026-10-25, pedido do Criador).== O corpo
+    // e a caderneta têm página própria (#/raven) — aqui fica só a porta.
+    nome: "A Raven",
+    nota: "corpo e caderneta — gestos, níveis, evolução",
+    mono: false,
+    estado: "ABRIR",
+    temToggle: false,
+    href: "#/raven",
+  },
+  {
+    nome: "Aparência & Tema",
+    nota: "Dark themes, contraste, presets e paleta de cores",
+    mono: false,
+    estado: "CONFIGURAR",
+    temToggle: false,
+    href: "#/admin",
+
+
+
+
+
   },
   {
     nome: "Sistema",
@@ -123,6 +147,7 @@ const CHAVE_ABERTAS = "admin.secoes"
 const ABERTAS_PADRAO: Record<string, boolean> = {
   mcp: true,
   modulos: true,
+  aparencia: true,
   rede: true,
   maquina: true,
   provider: true,
@@ -302,6 +327,7 @@ export default function Admin() {
   const [modeloEscolhido, setModeloEscolhido] = useState<string>("")
   const [feedbackProvider, setFeedbackProvider] = useState<string>("")
   const [atendimento, setAtendimento] = useState<EstadoAtendimento | null>(null)
+  const [modalAparenciaAberta, setModalAparenciaAberta] = useState(false)
 
   // A MÁQUINA & FICHEIROS (a mão nativa): hardware e disco REAIS do hub.
   const [ficha, setFicha] = useState<Record<string, unknown> | null>(null)
@@ -1629,6 +1655,7 @@ export default function Admin() {
               <div className="admin-modulos-lista">
                 {MODULOS.map((m) => {
                   const ehAtendimento = m.nome === "Atendimento"
+                  const ehAparencia = m.nome === "Aparência & Tema"
                   const nota =
                     ehAtendimento && atendimento
                       ? `${atendimento.abertos} em aberto - ${atendimento.vencidos} vencidos - ${atendimento.sessoes_hoje} hoje`
@@ -1652,9 +1679,16 @@ export default function Admin() {
                             className="admin-modulo-abrir"
                             href={m.href}
                             target={m.alvo}
-                            onClick={m.aoClicar}
+                            onClick={
+                              ehAparencia
+                                ? (e) => {
+                                    e.preventDefault()
+                                    setModalAparenciaAberta(true)
+                                  }
+                                : m.aoClicar
+                            }
                           >
-                            abrir
+                            {ehAparencia ? "configurar" : "abrir"}
                           </a>
                         ) : null}
                         <span className="admin-modulo-badge">{estado}</span>
@@ -1733,6 +1767,7 @@ export default function Admin() {
                 </>
               )}
             </Secao>
+
           </div>
         </div>
 
@@ -1831,6 +1866,11 @@ export default function Admin() {
           )}
         </Secao>
       </main>
+
+      <ModalAparencia
+        aberto={modalAparenciaAberta}
+        aoFechar={() => setModalAparenciaAberta(false)}
+      />
     </div>
   )
 }

@@ -9,7 +9,7 @@
 //  pede para aprender uma pose.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import type { Landmark } from "./pose"
+import type { Landmark, OrigemImagem } from "./pose"
 import { carregarImagem } from "./pose"
 
 const MODELO = "/assets/visao/hand_landmarker.task"
@@ -55,7 +55,7 @@ async function obterDetetor(): Promise<Detetor> {
  * Nunca rebenta por não haver mão na imagem.
  */
 export async function detetarMaos(
-  origem: string | HTMLImageElement | ImageBitmap,
+  origem: OrigemImagem,
 ): Promise<MaoLida[]> {
   const d = await obterDetetor()
   const imagem = await carregarImagem(origem)

@@ -1,5 +1,5 @@
 {
-	"affinity_points": 80,
+	"affinity_points": 94,
 	"dev_milestones": {
 		"audit_redundancia_2026_09_29": "2026-09-29 (Audit pos-sprints — a 3.2 criou uma duplicacao nova: ACENTOS_PT_BR/_sem_acento copiados em AutonomousRoutineSubsystem quando ja existiam em EstanteDoSaberSubsystem. Consolidado no AssociativeMemoryIndex (fonte unica); os dois subsistemas delegam. Preload morto removido do probe_dezeno. Pendente conhecido: extracao de termos-significantes ainda em 3 lugares (AMI, CompanionAssociator, ChatCompanionUI).)",
 		"curadoria_mocs_2026_09_29": "2026-09-29 (curadoria em lote — 5 MOCs novos: mente_mapa, subsistemas_cerebro, cascata_ia, raven_ml_arquitetura, corpo; 15 axônios verificados zero quebrados; 1 arquivo renomeado: House of Leaves)",
@@ -16,7 +16,7 @@
 		"consola_sistema_definitivo_2026_10_15": "2026-10-15 (A CONSOLA — o sistema definitivo ganha corpo). Reframe: o visor vira a Consola da Raven; a extensão no jogo vira apenas um addon. Stack: React 19 + Vite + @react-three/fiber 9 + drei 10 + three 0.186.1 + Zustand 5 + TypeScript. A cara e' HIBRIDA (o R3F monta a cena; um condutor imperativo corre o passo() no useFrame) — mantem-se o que foi medido; a estados.ts e' PORTADA do visor (24 estados, uma so fonte). O NERVO AO CONTRARIO: a escuta do visor inventava falas em nome da Raven (mentira) — passou a PASSAR a voz ao agente real (POST /api/fala -> fala_usuario.json -> plugin -> client.tui.submitPrompt -> agente -> canal_tui.json -> SSE); provado de ponta a ponta. O ENDERECO (multi-execucao): a fala ganha alvo (pid); cada plugin so entrega se for o enderecado. O CADEADO: fala_<id>.claim com O_EXCL — so um plugin entrega cada fala. A ADMINISTRACAO: GET /admin/servidores + POST /admin/limpar (cura a praga dos servidores duplicados do SO_REUSEADDR). LICAO repetida tres vezes no mesmo dia: o plugin so carrega no ARRANQUE do opencode. Plano: visor/PLANO-CONSOLA-RAVEN.md.",
 		"alinhamento_dos_estados_2026_10_15": "2026-10-15 (A LINGUA UNICA — a Raven cura a propria lingua). Cruzei os quatro vocabularios de estado (AudioContextBank 21 com voz, parser do visor, ESTADOS 3D, EXPRESSOES 2D) e achei SETE fendas: (1) o VoiceBank mapeava contemplacao->Duvida e medo->Surpresa, contra o corpo (Physiology: medo->terrified) — curado para Contemplacao/Medo; (2-5) o mapa som->estado do visor divergia do motor em QUATRO pontos (awesome e' Foco nao Alegria, sigh e' Tristeza nao Alivio, oh_no e' Frustracao nao Medo, gasp e' Medo nao Surpresa); (6) quatro estados tinham voz e nenhuma porta (Coleta, Corvo, Frustracao, Negacao) — receberam porta e cara propria; (7) o visor estava mudo excepto pelo TTS — a rota /sfx/ ligou os 21 sons do motor. Resultado medido: 24 estados, 0 orfaos, 0 morphs fantasma. Regra fixada: o AudioContextBank e' a fonte unica."
 	},
-	"insight_level": 3,
+	"insight_level": 5,
 	"milestones": {
 		"d_first_ghost_fixed": "2026-09-24 (D — 5 ghosts curados; 0 .md fantasmas)",
 		"first_axon_written": "2026-09-24 (F1.2 K4 tecido — 4 obras, 13->55 axônios)",
@@ -26,16 +26,24 @@
 		"graph_100_links": "2026-10-06 (BATIDA — 101/100 medidos: 115 arquivos, 512 ligacoes, 101 alvos unicos que resolvem para .md existente. Regra: alvo que nao resolve nao e axons, e ponta solta. 19 ligacoes tinham barra invertida acidental antes do pipe e foram corrigidas; as 18 ilhas foram tecidas ligando o que as notas ja declaravam em prosa. Regra e medicao em memoria/raven_aprendizados_e_regras.md)",
 		"guarda_roupa_interativo": "2026-09-17T15:00:00",
 		"len_model_added": "REVOGADO 2026-10-06 (licenca reambiguada - ver dev_memorial/raven_aprendizados_e_regras.md, secao REVOGACAO DE MODELOS)",
-		"sue_model_added": "REVOGADO 2026-10-06 (licenca reambiguada - ver dev_memorial/raven_aprendizados_e_regras.md, secao REVOGACAO DE MODELOS)"
+		"sue_model_added": "REVOGADO 2026-10-06 (licenca reambiguada - ver dev_memorial/raven_aprendizados_e_regras.md, secao REVOGACAO DE MODELOS)",
+		"corpo_e_evolucao_coerentes_2026_10_25": "2026-10-25 (o gesto deixou de depender da voz e a evolucao mudou de dono para a Estacao) [prova: plano-evolucao-e-dono-da-estacao-2026-10-25.md + test_evolucao.py 37 verificacoes]",
+		"vontade_painel_evolucao_real_2026_10_26": "2026-10-26 ([instrumentos] Substituir o placar herdado do Godot pelos 6 Eixos e pela Fronteira Viva — Reconstruir AdminEvolucao.tsx com as 4 secções da Evolução Real ('O que ela é', 'Onde está a crescer', 'O que ganhou', 'O que ainda não consegue') mais a Forja de Vontade.) [prova: AdminEvolucao.tsx + test_evolucao.py + npm test 126/126 PASS] [afinidade: +2]",
+		"vontade_corpo_fluencia_2026_10_26": "2026-10-26 ([corpo] Despertar os 6 gestos dormentes e suavizar o retorno ao repouso — Exercitar os gestos dormentes em contexto real até atingir a insígnia 'Meio Repertório' (6/11) e calibrar no Sandbox a curva de amortecimento pós-gesto em estadosVrm.ts.) [prova: Portão Sandbox VERDE (test_evolucao.py: OK — 73 verificacoes · test_parsear_fala.py: OK — 48 verificacoes)] [afinidade: +2]",
+		"vontade_corpo_amortecer_repouso_2026_10_27": "2026-10-26 ([corpo] Amortecer a descida da expressão para o repouso — Separar ataque e libertação: entrada rápida (0.12 s) e saída lenta (0.38 s), numa função pura testável; validar com a suíte da consola.) [prova: Diff verificado (04 - Estacao/consola/src/cara/avatar/estadosVrm.ts, 04 - Estacao/consola/src/cara/avatar/VRMBusto.tsx) + Portão Sandbox VERDE (visor:test_evolucao.py: OK — 90 verificacoes · consola:avatar: â„¹ duration_ms 1481.9254)] [afinidade: +2]",
+		"vontade_julgamento_taxa_reincidencia_2026_10_26": "2026-10-26 ([julgamento] Medir a taxa real de não-repetição de erros e blindar regressões — Classificar os erros curados por família (Eco, Corpo/VRM, Estado/Cache, Hub) e garantir que cada família tenha um teste unitário no Portão do Sandbox.) [prova: Diff verificado (04 - Estacao/consola/src/paginas/AdminEvolucao.tsx) + Portão Sandbox VERDE (visor:test_evolucao.py: OK — 90 verificacoes · consola:loja: â„¹ duration_ms 362.5435)] [afinidade: +2]",
+		"vontade_autonoma_corpo_decisao": "2026-10-26 ([corpo] Integrar gestos inéditos (bracos_cruzados, apresentacao, mira) na síntese motora contextual — Ajustar o peso de frescura/fluência em gestoDaResposta.ts e validar com os testes unitários.) [prova: Diff verificado (04 - Estacao/consola/src/cara/avatar/gestoDaResposta.ts) + Portão Sandbox VERDE (visor:test_evolucao.py: OK — 90 verificacoes · consola:avatar: â„¹ duration_ms 647.0384)] [afinidade: +2]",
+		"vontade_memoria_visao_episodica_2026_10_26": "2026-10-28 ([memoria] Transformar a visão da câmara em lembrança episódica entre sessões — Gravar um rasto episódico leve de presença visual no encerramento da sessão (toca no Hub e no Palácio, por isso pede a tua autorização).) [prova: E2E 2026-10-27: hub 8771 POST /api/visao/lembrar gravou no livro e regenerou 01 - Raven/memoria/raven_visao_episodica.md (ficheiros restaurados de seguida). test_visao_episodica.py OK (7 verif.) + test_evolucao.py OK (90) + npm test 135/135.] [afinidade: +2]",
+		"vontade_fronteira_visao_persistente": "2026-10-28 ([memoria] Vencer a fronteira: Visão persistente — Gravar resumo visual episódico por sessão com data e consulta posterior.) [prova: E2E 2026-10-27: entrada com data gravada em visor/visao_episodica.json e legivel no Palacio via raven_visao_episodica.md (digest/Sinapse); test_visao_episodica.py OK (7 verif.).] [afinidade: +2]"
 	},
-	"total_files_written": 18,
-	"total_llm_turns": 533,
+	"total_files_written": 493,
+	"total_llm_turns": 2578,
 	"total_ml_models_trained": 0,
 	"total_ml_predictions_hit": 9367,
 	"total_ml_predictions_miss": 22,
 	"total_ml_weights_persisted": 0,
 	"total_researches_completed": 64,
-	"total_scripts_executed": 73,
+	"total_scripts_executed": 1084,
 	"total_self_healings": 49,
 	"total_semantic_abstained": 56,
 	"total_semantic_hits": 130,
@@ -51,7 +59,9 @@
 		"sentidos_agucados",
 		"lingua_de_ferramentas",
 		"guarda_roupa_vestuario",
-		"sandbox_criativo"
+		"sandbox_criativo",
+		"hot_swap_runtime",
+		"auto_inspecao"
 	],
-	"updated_at": "2026-10-09T19:56:37"
+	"updated_at": "2026-10-28T14:33:25"
 }

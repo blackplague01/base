@@ -15,7 +15,7 @@
 | `opensim-org/opensim-core` | **Limites Articulares (*CoordinateLimitForce*)** | ✅ **EXECUTADO (B1)** | [`solucionador.ts`](file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/visao/solucionador.ts) |
 | `opensim-org/opensim-core` | **Ritmo Escápulo-Umeral (*Coupled Coordinates*)** | ✅ **EXECUTADO (B1)** | [`solucionador.ts`](file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/visao/solucionador.ts) |
 | `opensim-org/opensim-core` | **IK Ponderado por Confiança (*Weighted IK*)** | ✅ **EXECUTADO (B1)** | [`solucionador.ts`](file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/visao/solucionador.ts) |
-| `opensim/opensim` | **Padrão `PresenceService` (Encarnação Ativa)** | 📋 **PLANEADO (P1)** | [`servidor.py`](file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/servidor.py) |
+| `opensim/opensim` | **Padrão `PresenceService` (Encarnação Ativa)** | ✅ **EXECUTADO (P1)** | [`servidor.py`](file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/servidor.py) ↔ [`hub.ts`](file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/canais/hub.ts) |
 | `opensim/opensim` | **Separação `ROBUST (Grid)` vs. `Region Server`** | 📋 **PLANEADO (P2)** | [`servidor.py`](file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/servidor.py) ↔ [`addons/raven_copilot`](file:///c:/Users/marcu/Documents/abismo/addons/raven_copilot) |
 | `opensim/opensim` | **Código C# / Protocolo Second Life / LSL** | ❌ **DESCARTADO** | — *(incompatível com a pureza da stack)* |
 
@@ -50,15 +50,23 @@ Esta fatia fecha a pendência da **Fase 2 (Limites Biomecânicos)** do [`PLANO_S
 
 ---
 
-## 2. Fatia P1 — `PresenceService` na Estação (Um Estado, N Mundos) · 📋 PLANEADA
+## 2. Fatia P1 — `PresenceService` na Estação (Um Estado, N Mundos) · ✅ EXECUTADA E PROVADA (2026-10-23)
 
 Inspirada no `OpenSim.Services.PresenceService`, esta fatia governa onde a Raven está **encarnada** a cada instante dentro da malha de nós ([`plano-agentes-nos-e-admin-2026-10-16.md`](file:///c:/Users/marcu/Raven/04%20-%20Estacao/01-planos/Estacao/plano-agentes-nos-e-admin-2026-10-16.md)).
 
-* **O quê:**
-  * Formalizar no [`servidor.py`](file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/servidor.py) o registo de **Encarnação (`presenca`)** associado aos observadores e nós vivos (`consola:pc`, `consola:ipad`, `regiao:godot:Golem`).
-  * Expor em `GET /api/rede` qual superfície detém o **Corpo Ativo** (voz + render 3D VRM/Godot) vs. superfícies silenciosas (apenas texto/admin).
-* **Como se prova:**
-  * Sonda em `visor/forja/` verificando que, quando o modo `ON/OFF` do corpo é desligado numa aba ou transferido para o iPad/Godot, o estado de presença reflete a superfície ativa em `< 1 s`.
+* **O que foi construído:**
+  * No [`servidor.py`](file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/servidor.py):
+    * `Rede.definir_presenca` e `Rede.obter_presenca`: rastreia a superfície ativa (`ativo: bool`, `no_id`, `superficie`, `modo`, `ts`).
+    * Se um nó ativo expirar pelo TTL (`30 s`), a presença faz auto-release seguro (zero presenças fantasmas).
+    * `GET /api/presenca` e extensão de `GET /api/rede` expondo `presenca`.
+    * `POST /api/rede/presenca`: acionado com chave/caminho confiável e transmitido via SSE (`HUB.publicar({"tipo": "presenca", ...})`).
+    * `observar`: quando o anúncio da consola traz `corpo_ativo: true/false`, atualiza automaticamente a presença.
+  * Na Consola ([`hub.ts`](file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/canais/hub.ts) e [`observador.tsx`](file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/lib/observador.tsx)):
+    * Adicionados tipos `EncarnacaoPresenca` e função `definirPresenca`.
+    * `useObservador` propaga o estado de `corpoAtivo` e `modoVisual` no batimento periódico.
+* **Provas executadas:**
+  * **Hub Python:** `python visor/test_presenca.py` ➔ `5/5 OK` (inicial inativa, definição direta, takeover por observador ativo, release ao desligar corpo, auto-release por TTL de nó expirado).
+  * **Consola:** `npm test` ➔ `79/79 OK` e `npm run build` limpo em 7.39s.
 
 ---
 

@@ -69,7 +69,7 @@ publica a vida interior**.
 | `#/admin/agenda` | Redireciona para `/atendimento/#/agenda?fonte=palacio` | `main.tsx` |
 | `/atendimento/` | Sub-app React do CRM (`consola/atendimento/`) | bundle separado |
 | `/atendimento` | redireciona 302 → `/atendimento/` | hub |
-| `/studio/index.html` | Pose Studio (`ImageToVRMPose` em `consola/public/studio/`) | estático |
+| `#/studio` | Pose Studio React (`consola/src/paginas/PoseStudio.tsx`; edita, renomeia e apaga na aba «Curadoria») | consola |
 | `GET :8770/` | redireciona 302 → `http://<host>:5173/` (o visor antigo morreu a 2026-10-23) | hub |
 
 O roteamento é por `window.location.hash` — sem router externo
@@ -132,7 +132,7 @@ Atendimento).
 | Ações de rede | `POST /api/comando` | `arrancar`, `mudar_modelo`, `parar`, `reiniciar_hub`, `shell`, `tarefa`, `mostrar` (aviso no ecrã do iPad) |
 | Shell por nó | `POST /api/rede/shell` ou `tarefa` | alterna `permitir_shell` do hub ou do nó remoto selecionado (`ligar_shell`/`desligar_shell`) |
 | MÁQUINA & FICHEIROS | `POST /api/comando` (`alvo: ""`) + `/api/ipad/*` + `/api/visao/*` | pareamento do iPad (`/api/parear?token=`), bloquear/liberar dispositivos, ficha da máquina (`info_maquina`), explorador de pastas/ficheiros (`listar`/`ler_ficheiro`), envio iPad → PC (`visor/recebidos/`), reconhecimento e inscrição facial local (YuNet+SFace) e fichas reportadas pelos observadores |
-| Módulos | `MODULOS` + `GET /api/atendimento/status` | 3 cartões: **Atendimento** (`/atendimento/`, badge `VIVO` + contagens), **Pose Studio (`ImageToVRMPose`)** (`/studio/index.html`) e **Sistema** (`POR CONSTRUIR`) |
+| Módulos | `MODULOS` + `GET /api/atendimento/status` | 3 cartões: **Atendimento** (`/atendimento/`, badge `VIVO` + contagens), **Pose Studio** (`#/studio`) e **Sistema** (`POR CONSTRUIR`) |
 | Provider | `GET/POST /api/provider` | lista provider/modelo + estado do OmniRoute (`:20128`); aplica o pedido |
 | Comandos | `GET /api/auditoria` | histórico append-only, filtros (`todos/sucessos/erros/shell`), busca, destaque chave-valor, copiar log |
 

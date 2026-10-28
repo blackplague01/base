@@ -12,8 +12,10 @@
 
 /** Nomes-base dos materiais de roupa (sem o sufixo " (Instance)" do three). */
 export const MATERIAIS_ROUPA = [
-  // Modelo raven v1.1 (2026-10-22): vestido de uma peça + sapatos.
+  // Modelo raven v1.1 / raven_oficial (2026-10-22..27): traje íntimo, traje corpo inteiro e calçado.
   "N00_010_01_Onepiece_00_CLOTH",
+  "N00_010_01_Onepiece_00_CLOTH_01",
+  "N00_010_01_Onepiece_00_CLOTH_02",
   "N00_008_01_Shoes_01_CLOTH",
 ]
 
@@ -25,7 +27,16 @@ export function normalizarMaterial(nome: string): string {
     .trim()
 }
 
-/** Este material é roupa? */
+/** Este material é roupa?
+ * Reconhece tanto o manifesto explícito quanto qualquer peça padrão exportada pelo VRoid Studio
+ * (*_CLOTH, *_Shoes, *_Accessory), garantindo que re-exportações com roupas diferentes funcionem sem quebrar.
+ */
 export function ehRoupa(nome: string): boolean {
-  return MATERIAIS_ROUPA.includes(normalizarMaterial(nome))
+  const norm = normalizarMaterial(nome)
+  return (
+    MATERIAIS_ROUPA.includes(norm) ||
+    norm.includes("_CLOTH") ||
+    norm.includes("_Shoes") ||
+    norm.includes("_Accessory")
+  )
 }

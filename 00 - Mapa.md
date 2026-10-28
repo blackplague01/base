@@ -54,7 +54,7 @@ notas reais.
 | Caminho | O quê | Notas |
 |---|---|---:|
 | **`01 - Raven/`** | **o PALÁCIO** — a memória canónica | 124 |
-| ↳ `memoria/` | conhecimento vivo — **escrita do agente** | 57 *(76 recursivo)* |
+| ↳ `memoria/` | conhecimento vivo — **escrita do agente** | 59 *(81 recursivo)* |
 | ↳ `contextos_diversos/` | contextos curados — **escrita do Criador** | 44 (+17) |
 | ↳ `backups/` | **excepção declarada (23/10):** cópia de dados de clientes — ver `02 - ArtOfBlackPlague/00 - ESTADO.md` | — |
 | **`02 - ArtOfBlackPlague/`** | **o OFÍCIO** — o artista: criações, processo, portfólio | 1 |
@@ -129,7 +129,7 @@ iPad ──▶ Vite :5173 ──proxy──▶ hub :8770 ──▶ canais ──
 ## 6. O estado a 2026-10-23
 
 * **O mapa foi medido outra vez (23/10).** As notas do Palácio são **124** (não 112), os módulos
-  de `memoria/` **57** (76 com subpastas), o `servidor.py` tem **4 720** linhas, e o vault tem
+  de `memoria/` **59** (81 com subpastas), o `servidor.py` tem **4 720** linhas, e o vault tem
   **258** notas reais (638 com `node_modules`). ==O mapa contava o que lembrava; agora conta o que mede.==
 * **Plano de limites e organização aberto (23/10):** `01-planos/plano-limites-e-organizacao-2026-10-23.md`
   — inventário de legado, fronteiras por dono, fases com prova. Nasceu de quatro leitores

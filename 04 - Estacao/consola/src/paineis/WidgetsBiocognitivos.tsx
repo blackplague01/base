@@ -3,18 +3,20 @@
 //
 //  Espelha a referência do design:
 //  1. Osciloscópio Duplo (Ondas senoidais de modulação vocal e harmonia do Vazio)
-//  2. Radar / Biometria Pentagonal (Análise de Sanidade, Desejo, Lucidez, Afinidade, Postura)
+//  2. Radar / Biometria Tetragonal (Vetores do Jogo ou da Evolução da Estação)
 //  3. Grafo Neural & Indicador Circular de Convergência (Percentual cognitivo)
 // ───────────────────────────────────────────────────────────────────────────
 
-import { useEffect, useRef, useState } from "react"
+import { memo, useEffect, useRef, useState } from "react"
 import { AudioRaven } from "../canais/audio"
-import { lerGrafo, type Grafo, type GrafoNo } from "../canais/hub"
-import { usarLoja } from "../estado/loja"
+import { lerGrafo, type Grafo, type GrafoNo, type ResumoEvolucaoEstacao } from "../canais/hub"
+import { usarLoja, type Medida, type Pulso } from "../estado/loja"
 import { documentoVisivel } from "../lib/visibilidade"
 
-export function WidgetsBiocognitivos() {
+export const WidgetsBiocognitivos = memo(function WidgetsBiocognitivos() {
   const pulso = usarLoja((s) => s.pulso)
+  const evolucao = usarLoja((s) => s.evolucaoEstacao)
+  const medida = usarLoja((s) => s.medida)
   const visivel = usarLoja((s) => s.telemetriaVisivel)
   const definirVisivel = usarLoja((s) => s.definirTelemetriaVisivel)
 
@@ -41,8 +43,8 @@ export function WidgetsBiocognitivos() {
           {/* 1. Osciloscópio Duplo */}
           <WidgetOsciloscopio />
 
-          {/* 2. Radar Pentagonal Biométrico */}
-          <WidgetRadar pulso={pulso} />
+          {/* 2. Radar Biométrico (Jogo ou Estação) */}
+          <WidgetRadar pulso={pulso} evolucao={evolucao} medida={medida} />
 
           {/* 3. Constelação Neural & Gauge Circular */}
           <WidgetConstelacao />
@@ -50,7 +52,7 @@ export function WidgetsBiocognitivos() {
       )}
     </div>
   )
-}
+})
 
 function WidgetOsciloscopio() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -139,31 +141,54 @@ function WidgetOsciloscopio() {
   )
 }
 
-function WidgetRadar({ pulso }: { pulso: any }) {
-  // SÓ o que o MOTOR publica — e só enquanto for VIVO. ==Um número velho mostrado
-  // como vivo é a mentira.== Sem jogo, «sem sinal»; com dado frio, «frio» (a forma
-  // não se desenha). A `postura` saiu: o motor publica-a como TEXTO, nunca número.
-  const temDados = Boolean(pulso?.disponivel)
+function WidgetRadar({
+  pulso,
+  evolucao,
+  medida,
+}: {
+  pulso: Pulso
+  evolucao: ResumoEvolucaoEstacao | null
+  medida: Medida
+}) {
+  // 1. Se o JOGO estiver vivo (< 120s), mostra os 4 vetores psíquicos do motor Godot.
+  // 2. Se o jogo estiver em pousio, mas a ESTAÇÃO tiver evolução viva (`/api/evolucao`),
+  //    mostra os 4 vetores reais da Estação (Lucidez, Afinidade, Marcos, Confiança).
+  const temJogo = Boolean(pulso?.disponivel)
   const idadeS = typeof pulso?.idade_s === "number" ? pulso.idade_s : undefined
-  const vivo = temDados && (idadeS === undefined || idadeS < 120)
-  const nz = (v: unknown): number | null =>
-    typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(1, v / 100)) : null
+  const jogoVivo = temJogo && (idadeS === undefined || idadeS < 120)
+  const nz = (v: unknown, escala = 100): number | null =>
+    typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(1, v / escala)) : null
 
-  const valores = vivo
-    ? [nz(pulso?.sanidade), nz(pulso?.desejo), nz(pulso?.lucidez), nz(pulso?.afinidade)]
+  const valoresJogo = jogoVivo
+    ? [nz(pulso?.sanidade), nz(pulso?.desejo), nz(pulso?.lucidez, 10), nz(pulso?.afinidade)]
     : [null, null, null, null]
-  const completo = valores.every((v) => v !== null)
+  const jogoCompleto = valoresJogo.every((v) => v !== null)
+
+  const estacaoViva = Boolean(evolucao?.disponivel)
+  const valoresEstacao = estacaoViva
+    ? [
+        nz(evolucao!.lucidez, 10),
+        nz(evolucao!.afinidade, 100),
+        nz(Math.min(100, evolucao!.marcos * 8), 100),
+        nz(Math.max(25, medida?.confianca ?? 50), 100),
+      ]
+    : [null, null, null, null]
+  const estacaoCompleta = valoresEstacao.every((v) => v !== null)
+
+  const valores = jogoCompleto ? valoresJogo : estacaoCompleta ? valoresEstacao : [null, null, null, null]
+  const rotulos = jogoCompleto ? ["SAN", "DES", "LUC", "AFI"] : ["LUC", "AFI", "MRC", "CNF"]
+  const completo = jogoCompleto || estacaoCompleta
+  const fonteRadar = jogoCompleto ? "jogo" : estacaoCompleta ? "estação" : ""
   const n = valores.length
 
-  const raioMax = 28
+  const raioMax = 26
   const cx = 50
-  const cy = 42
+  const cy = 43
 
-  // Coordenadas dos vértices (só usadas quando há medida completa)
   const pontos = valores
     .map((v, i) => {
       const angulo = (i * 2 * Math.PI) / n - Math.PI / 2
-      const r = raioMax * Math.max(0.04, Math.min(1.0, v ?? 0))
+      const r = raioMax * Math.max(0.08, Math.min(1.0, v ?? 0))
       const x = cx + r * Math.cos(angulo)
       const y = cy + r * Math.sin(angulo)
       return `${x.toFixed(1)},${y.toFixed(1)}`
@@ -173,13 +198,21 @@ function WidgetRadar({ pulso }: { pulso: any }) {
   return (
     <div
       className="card-widget widget-radar"
-      title="Radar Biométrico: os vetores psíquicos que o MOTOR publica (Sanidade, Desejo, Lucidez, Afinidade). Sem jogo, fica vazio."
+      title={
+        jogoCompleto
+          ? "Radar Biométrico (Jogo): Sanidade, Desejo, Lucidez e Afinidade."
+          : estacaoCompleta
+            ? `Radar Biométrico (Estação): Lucidez Nv.${evolucao!.lucidez} · Afinidade ${evolucao!.afinidade}/100 · ${evolucao!.marcos} Marcos · Confiança ${medida.confianca}%.`
+            : "Radar Biométrico: à espera do hub."
+      }
     >
       <div className="widget-colchetes top-left" />
       <div className="widget-colchetes bottom-right" />
       <div className="widget-header-rotulo">
         <span className="widget-codigo">V-02</span>
-        <span className="widget-titulo">RADAR BIOMÉTRICO</span>
+        <span className="widget-titulo">
+          RADAR BIOMÉTRICO {fonteRadar ? `· ${fonteRadar.toUpperCase()}` : ""}
+        </span>
       </div>
       <svg viewBox="0 0 100 84" className="radar-svg">
         {/* Círculos concêntricos de grade */}
@@ -187,28 +220,42 @@ function WidgetRadar({ pulso }: { pulso: any }) {
         <circle cx={cx} cy={cy} r={raioMax * 0.66} fill="none" stroke="rgba(163, 136, 230, 0.15)" strokeWidth="0.8" />
         <circle cx={cx} cy={cy} r={raioMax} fill="none" stroke="rgba(163, 136, 230, 0.25)" strokeWidth="1" />
 
-        {/* Eixos radiais — os 4 vetores reais */}
+        {/* Eixos radiais e etiquetas dos 4 vetores */}
         {valores.map((_, i) => {
           const ang = (i * 2 * Math.PI) / n - Math.PI / 2
+          const lx = cx + (raioMax + 8) * Math.cos(ang)
+          const ly = cy + (raioMax + 7) * Math.sin(ang) + 1.8
           return (
-            <line
-              key={i}
-              x1={cx}
-              y1={cy}
-              x2={cx + raioMax * Math.cos(ang)}
-              y2={cy + raioMax * Math.sin(ang)}
-              stroke="rgba(163, 136, 230, 0.18)"
-              strokeWidth="0.8"
-            />
+            <g key={i}>
+              <line
+                x1={cx}
+                y1={cy}
+                x2={cx + raioMax * Math.cos(ang)}
+                y2={cy + raioMax * Math.sin(ang)}
+                stroke="rgba(163, 136, 230, 0.18)"
+                strokeWidth="0.8"
+              />
+              {completo ? (
+                <text
+                  x={lx}
+                  y={ly}
+                  textAnchor="middle"
+                  fontSize="4.6"
+                  fill="rgba(201, 162, 39, 0.78)"
+                  style={{ fontWeight: 600, letterSpacing: "0.4px" }}
+                >
+                  {rotulos[i]}
+                </text>
+              ) : null}
+            </g>
           )
         })}
 
-        {/* O polígono SÓ com medida real e completa. Sem ela, diz-se. */}
         {completo ? (
           <polygon
             points={pontos}
-            fill="rgba(163, 136, 230, 0.22)"
-            stroke="#a388e6"
+            fill={jogoCompleto ? "rgba(163, 136, 230, 0.22)" : "rgba(201, 162, 39, 0.20)"}
+            stroke={jogoCompleto ? "#a388e6" : "#c9a227"}
             strokeWidth="1.5"
           />
         ) : (
@@ -220,13 +267,17 @@ function WidgetRadar({ pulso }: { pulso: any }) {
             fill="rgba(163, 136, 230, 0.6)"
             style={{ letterSpacing: "0.5px" }}
           >
-            {temDados ? "frio" : "sem sinal"}
+            {temJogo ? "frio" : "sem sinal"}
           </text>
         )}
       </svg>
       <div className="widget-tooltip">
-        <b>Radar Biométrico</b>
-        <p>Os vetores psíquicos que o motor publica — Sanidade, Desejo, Lucidez e Afinidade. Sem jogo, o radar fica vazio.</p>
+        <b>Radar Biométrico ({fonteRadar || "offline"})</b>
+        <p>
+          {estacaoCompleta && !jogoCompleto
+            ? `Lucidez Nv.${evolucao!.lucidez} · Afinidade ${evolucao!.afinidade}/100 · ${evolucao!.marcos} marcos · ${evolucao!.turnos} turnos.`
+            : "Vetores psíquicos reais da Raven medidos na Estação e no motor."}
+        </p>
       </div>
     </div>
   )
@@ -265,6 +316,8 @@ function WidgetConstelacao() {
   const acesosRef = useRef<Set<string>>(new Set())
   const [nNos, setNNos] = useState(0)
   const falas = usarLoja((s) => s.falas)
+  const abaAtiva = usarLoja((s) => s.abaAtiva)
+  const fiosPorAba = usarLoja((s) => s.fiosPorAba)
 
   // Le o PALACIO (o grafo real). Re-le de vez em quando — porque eu escrevo nele.
   useEffect(() => {
@@ -294,15 +347,17 @@ function WidgetConstelacao() {
     }
   }, [])
 
-  // ACENDE os nós evocados nas últimas falas. É o "aceso a respirar".
+  // ACENDE os nós evocados nas últimas falas da conversa à vista (ou locais).
   useEffect(() => {
-    const texto = normalizar(falas.slice(-10).map((f) => f.texto).join(" "))
+    const daAba = abaAtiva ? fiosPorAba[abaAtiva] : undefined
+    const origem = daAba && daAba.length > 0 ? daAba : falas
+    const texto = normalizar(origem.slice(-10).map((f) => f.texto).join(" "))
     const acesos = new Set<string>()
     for (const [tok, ids] of chavesRef.current) {
       if (texto.includes(tok)) for (const id of ids) acesos.add(id)
     }
     acesosRef.current = acesos
-  }, [falas, nNos])
+  }, [falas, abaAtiva, fiosPorAba, nNos])
 
   useEffect(() => {
     const canvas = canvasRef.current

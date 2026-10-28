@@ -252,7 +252,10 @@ export function poseDosLandmarks(
   const saida = new Map<string, THREE.Quaternion>()
   for (const [osso, q] of local) {
     const no = vrm.humanoid.getNormalizedBoneNode(osso as never)
-    if (no) saida.set(no.name, q)
+    if (no) {
+      saida.set(no.name, q)
+      saida.set(osso, q)
+    }
   }
   return saida
 }
@@ -299,8 +302,12 @@ export function dedosDaMao(
       if (!Number.isFinite(angulo)) continue
       const graus = Math.min(THREE.MathUtils.radToDeg(angulo), MAX_DEDO)
       const q = new THREE.Quaternion().setFromAxisAngle(EIXO_Y, THREE.MathUtils.degToRad(graus) * sinal)
-      const no = vrm.humanoid.getNormalizedBoneNode(`${lado}${ossos[i]}` as never)
-      if (no) saida.set(no.name, q)
+      const canonicalName = `${lado}${ossos[i]}`
+      const no = vrm.humanoid.getNormalizedBoneNode(canonicalName as never)
+      if (no) {
+        saida.set(no.name, q)
+        saida.set(canonicalName, q)
+      }
     }
   }
   return saida

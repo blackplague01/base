@@ -37,4 +37,7 @@ O braço esquerdo **espelha** o direito (sinal invertido em Y e Z).
 
 - A consola é um **busto**: não há pose de pernas nem deslocamento; tudo abaixo da anca não existe.
 - A postura **não** é guardada no `catalogo.json` nem no Studio — vive na fala e morre com ela.
+- A postura **não conta maestria** (decisão de 2026-10-24). A gamificação cinestésica mede
+  repertório de clips (`.vrma` com ficha e telemetria); uma base sustentada não tem ficheiro nem
+  entrada no manifesto, e contá-la tornaria o número incomparável. Ver [[corpo_vivo|O Corpo Vivo]].
 - Não confundir com as poses `.vrma` (`pose_raven`, `bracos_cruzados`): essas são um clip estático com `hold`; a postura é um alvo contínuo convergido a cada frame.

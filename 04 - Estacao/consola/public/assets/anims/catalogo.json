@@ -31,9 +31,9 @@
     "intencao": "Gesto de Apontar (Indicando direção, aviso ou foco)",
     "gatilhos": "apontar, veja, olhe, ali, direcao",
     "ts": "2026-10-23T02:06:00",
-    "usos": 0,
+    "usos": 3,
     "maestria": 1,
-    "ultimo_uso": null
+    "ultimo_uso": "2026-10-28T11:20:38"
   },
   "apresentacao": {
     "url": "/assets/anims/apresentacao.vrma",
@@ -55,9 +55,9 @@
     "intencao": "Saudação e Boas-Vindas (Greeting)",
     "gatilhos": "ola, bem_vindo, saudacao, cumprimento",
     "ts": "2026-10-23T00:53:08",
-    "usos": 0,
-    "maestria": 1,
-    "ultimo_uso": null
+    "usos": 8,
+    "maestria": 2,
+    "ultimo_uso": "2026-10-28T11:14:51"
   },
   "paz": {
     "url": "/assets/anims/paz.vrma",
@@ -67,9 +67,9 @@
     "intencao": "Sinal de Paz e Vitória (Peace sign)",
     "gatilhos": "paz, vitoria, alegria, foto",
     "ts": "2026-10-23T00:53:21",
-    "usos": 0,
+    "usos": 2,
     "maestria": 1,
-    "ultimo_uso": null
+    "ultimo_uso": "2026-10-28T13:18:38"
   },
   "mira": {
     "url": "/assets/anims/mira.vrma",
@@ -103,6 +103,42 @@
     "intencao": "Coreografia Dinâmica ANSWER (Dança e ritmo envolvente)",
     "gatilhos": "danca, answer, resposta, ritmo, coreografia, animacao",
     "ts": "2026-10-23T02:19:53",
+    "usos": 0,
+    "maestria": 1,
+    "ultimo_uso": null
+  },
+  "guitarra": {
+    "url": "/assets/anims/guitarra.vrma",
+    "duracao": 1,
+    "hold": 3,
+    "origem": "console",
+    "intencao": "guiatarra imaginaria",
+    "gatilhos": "guitarra imaginaria",
+    "ts": "2026-10-24T18:56:36",
+    "usos": 0,
+    "maestria": 1,
+    "ultimo_uso": null
+  },
+  "forca": {
+    "url": "/assets/anims/forca.vrma",
+    "duracao": 1,
+    "hold": 3,
+    "origem": "console",
+    "intencao": "sinal de forca",
+    "gatilhos": "forca , poder",
+    "ts": "2026-10-24T19:37:29",
+    "usos": 3,
+    "maestria": 1,
+    "ultimo_uso": "2026-10-26T21:35:12"
+  },
+  "stand_pose": {
+    "url": "/assets/anims/stand_pose.vrma",
+    "duracao": 1.0,
+    "hold": 3.0,
+    "origem": "blender_pipeline",
+    "intencao": "Postura de Guarda e Presenca Stand Pose for ST",
+    "gatilhos": "stand, guarda, pose, st, presenca",
+    "ts": "2026-10-27T17:59:58",
     "usos": 0,
     "maestria": 1,
     "ultimo_uso": null

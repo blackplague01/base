@@ -81,7 +81,17 @@ test("todas as entradas têm campos obrigatórios válidos e telemetria íntegra
       )
     }
     if (entrada.ultimo_uso !== undefined && entrada.ultimo_uso !== null) {
-      assert.ok(typeof entrada.ultimo_uso === "string", `${chave}: ultimo_uso deve ser string ISO ou null`)
+      // ISO 8601 real (o hub grava `%Y-%m-%dT%H:%M:%S`): string sozinha não chega —
+      // um "ontem" escrito à mão passaria. ==Mede-se o que o documento promete.==
+      assert.match(
+        entrada.ultimo_uso,
+        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/,
+        `${chave}: ultimo_uso deve ser ISO 8601 (ex.: 2026-10-23T13:53:38)`,
+      )
+      assert.ok(
+        !Number.isNaN(Date.parse(entrada.ultimo_uso)),
+        `${chave}: ultimo_uso não é uma data válida ('${entrada.ultimo_uso}')`,
+      )
     }
   }
 })
@@ -140,5 +150,61 @@ test("detector de duplicatas: nenhum par de ficheiros .vrma partilha o mesmo has
       `Ficheiro duplicado detetado: '${vrma}' tem hash SHA-256 idêntico a '${duplicadoCom}' (${hash})`,
     )
     hashes.set(hash, vrma)
+  }
+})
+
+/** Lê o chunk JSON de um GLB (o `.vrma` é glTF binário). `null` se não for GLB. */
+function lerJsonGlb(caminho: string): Record<string, unknown> | null {
+  const d = readFileSync(caminho)
+  if (d.length < 12 || d.subarray(0, 4).toString("ascii") !== "glTF") return null
+  let off = 12
+  while (off + 8 <= d.length) {
+    const tam = d.readUInt32LE(off)
+    const tipo = d.subarray(off + 4, off + 8).toString("ascii")
+    off += 8
+    if (tipo.startsWith("JSON")) {
+      try {
+        return JSON.parse(d.subarray(off, off + tam).toString("utf-8")) as Record<string, unknown>
+      } catch {
+        return null
+      }
+    }
+    off += tam
+  }
+  return null
+}
+
+test("todo .vrma catalogado seria lido pelo loader (humanBones e bufferViews válidos)", () => {
+  // Um `.vrma` pode passar no teste de bytes e mesmo assim nunca tocar o corpo:
+  //  - `humanoid.humanBones` vazio → o loader não mapeia nenhum osso;
+  //  - `bufferView` sem `buffer` → o GLTFLoader rebenta ("reading 'type'").
+  // O exportador `Unity2VRMA Studio` produziu ambos os defeitos a 2026-10-24.
+  const catalogo = lerCatalogo()
+  for (const [chave, entrada] of Object.entries(catalogo)) {
+    const nomeFicheiro = entrada.url.replace(/^\/assets\/anims\//, "")
+    const caminho = resolve(PASTA_ANIMS, nomeFicheiro)
+
+    const json = lerJsonGlb(caminho)
+    assert.ok(json, `${chave}: sem chunk JSON legível no GLB`)
+
+    const extensions = (json.extensions ?? {}) as Record<string, unknown>
+    const ext = extensions["VRMC_vrm_animation"] as
+      | { humanoid?: { humanBones?: Record<string, unknown> } }
+      | undefined
+    assert.ok(ext, `${chave}: falta a extensão VRMC_vrm_animation`)
+
+    const humanBones = ext?.humanoid?.humanBones ?? {}
+    assert.ok(
+      Object.keys(humanBones).length > 0,
+      `${chave}: humanoid.humanBones vazio — o loader não mapeia nenhum osso e o clip não toca`,
+    )
+
+    const views = (json.bufferViews ?? []) as Array<{ buffer?: number }>
+    for (const [i, bv] of views.entries()) {
+      assert.ok(
+        typeof bv.buffer === "number",
+        `${chave}: bufferView ${i} sem 'buffer' — o GLTFLoader rebenta ao ler`,
+      )
+    }
   }
 })

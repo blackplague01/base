@@ -46,3 +46,11 @@
 04 - Estacao/visor/e2e_*.log
 rede_consola.txt
 04 - Estacao/consola/public/assets/raven_teste.vrm
+
+# --- A voz do Caderno de Estudo (2026-10-26) ---
+# Os WAV sao materia-prima regeneravel (python narrar.py); o MP3 e' o que se ouve.
+# 2026-10-28: o padrao antigo (`audio/*.wav`) NAO apanhava as subpastas — 131 MB de
+# WAV entraram no index por engano. `**` atravessa `audio/aulas/`.
+03 - Estudo-ACT/audio/**/*.wav
+03 - Estudo-ACT/audio/*.wav
+03 - Estudo-ACT/audio/*.log

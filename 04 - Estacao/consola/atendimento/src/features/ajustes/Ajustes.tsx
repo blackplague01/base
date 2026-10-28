@@ -6,6 +6,7 @@
  */
 
 import type { AtendimentoStatus } from '../../types/api'
+import { ModuloAparencia } from '../../lib/ModuloAparencia'
 
 export function Ajustes({ status }: { status?: AtendimentoStatus }) {
   const itens = [
@@ -63,6 +64,14 @@ export function Ajustes({ status }: { status?: AtendimentoStatus }) {
           de mensagem abre o WhatsApp ou o perfil, e o registo fica na
           timeline do cliente.
         </p>
+      </section>
+
+      <section className="rounded-[12px] border border-line bg-panel p-4">
+        <h2 className="mb-1 font-semibold">Aparência & Tema</h2>
+        <p className="mb-3 text-[12px] text-muted">
+          Personalização de temas escuros, contraste e acento de cor da Estação Raven (sincronizado globalmente).
+        </p>
+        <ModuloAparencia />
       </section>
     </div>
   )

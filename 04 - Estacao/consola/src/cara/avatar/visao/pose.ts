@@ -1,9 +1,8 @@
 // ───────────────────────────────────────────────────────────────────────────
-//  VISÃO — a pose de uma imagem (MediaPipe, 100% no browser)
+//  VISÃO — a pose de uma imagem ou vídeo (MediaPipe, 100% no browser)
 //
 //  Carregado a pedido (dynamic import): o pacote e o modelo (~5,5 MB + wasm)
-//  só entram quando alguém pede para aprender uma pose. O resto da consola
-//  não paga por eles.
+//  só entram quando alguém pede para aprender uma pose ou ligar a webcam.
 //
 //  Saída: os 33 world landmarks (metros, origem nas ancas) + os normalizados.
 // ───────────────────────────────────────────────────────────────────────────
@@ -16,6 +15,8 @@ export type PoseMediaPipe = {
   /** Normalizados (0..1) na imagem. */
   imagem: Landmark[]
 }
+
+export type OrigemImagem = string | HTMLImageElement | ImageBitmap | HTMLCanvasElement | HTMLVideoElement
 
 const MODELO = "/assets/visao/pose_landmarker_lite.task"
 const WASM = "/assets/visao/wasm"
@@ -51,8 +52,8 @@ async function obterDetetor(): Promise<Detetor> {
 
 /** Carrega a imagem uma vez (a pose e as mãos usam a mesma). */
 export async function carregarImagem(
-  origem: string | HTMLImageElement | ImageBitmap,
-): Promise<HTMLImageElement | ImageBitmap> {
+  origem: OrigemImagem,
+): Promise<HTMLImageElement | ImageBitmap | HTMLCanvasElement | HTMLVideoElement> {
   if (typeof origem !== "string") return origem
   return new Promise<HTMLImageElement>((res, rej) => {
     const img = new Image()
@@ -63,9 +64,9 @@ export async function carregarImagem(
   })
 }
 
-/** Deteta a pose numa imagem (URL, HTMLImageElement ou ImageBitmap). */
+/** Deteta a pose numa imagem ou elemento de vídeo/canvas. */
 export async function detetarPose(
-  origem: string | HTMLImageElement | ImageBitmap,
+  origem: OrigemImagem,
 ): Promise<PoseMediaPipe | null> {
   const d = await obterDetetor()
   const imagem = await carregarImagem(origem)

@@ -19,7 +19,20 @@
 // ───────────────────────────────────────────────────────────────────────────
 
 import * as THREE from "three"
-import type { VRM, VRMHumanBoneName } from "@pixiv/three-vrm"
+import type { VRM, VRMCore, VRMHumanBoneName } from "@pixiv/three-vrm"
+
+/**
+ * O eixo de cada braço no repouso (ombro → cotovelo), normalizado.
+ *
+ * É o que diz em que lado do corpo o modelo põe o braço: um VRM 1.0 olha para +Z
+ * e tem o esquerdo em **+X**; um VRM 0.x olha para −Z e tem-no em **−X**. A mesma
+ * rotação que desce o braço num levanta-o no outro — por isso a rotação do
+ * repouso deriva daqui e não de um ângulo com sinal fixo.
+ */
+export type EixosBraco = {
+  left: [number, number, number]
+  right: [number, number, number]
+}
 
 export type Medidas = {
   /** Y do ponto mais baixo do corpo. */
@@ -38,9 +51,25 @@ export type Medidas = {
   olhoY: number
   /** Inclinação nativa do braço no rig bind-pose (rad). 0 para T-pose; ~0.8 para A-pose (Daz). */
   inclinacaoBraco: number
+  /** O eixo real de cada braço. Opcional: sem ele assume-se a convenção VRM 1.0. */
+  eixosBraco?: EixosBraco
 }
 
 export type Moldura = { base: number; topo: number; altura: number }
+
+/**
+ * A moldura do rig: `+1` se o braço esquerdo está em **+X** (VRM 1.0, que olha
+ * para +Z); `−1` se está em **−X** (VRM 0.x, que olha para −Z).
+ *
+ * Numa moldura espelhada, uma rotação em X ou Z leva o membro para o lado
+ * oposto da mesma rotação num VRM 1.0 — as duas componentes têm de ser
+ * conjugadas (o Y não). O oficial é +1, por isso os ângulos medidos no v1.1
+ * continuam exactamente iguais.
+ */
+export function espelhoDoRig(vrm: VRMCore): 1 | -1 {
+  const no = vrm.humanoid.getNormalizedBoneNode("leftLowerArm")
+  return no && no.position.x < 0 ? -1 : 1
+}
 
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v))
 
@@ -90,7 +119,7 @@ export function medidasDoVrm(vrm: VRM): Medidas {
   // Detecta se o modelo nasce em A-pose (cotovelo abaixo do ombro) ou T-pose pura (Y alinhado)
   const inclinacaoBraco =
     ombro && cotovelo
-      ? Math.atan2(Math.max(0, ombro.y - cotovelo.y), Math.max(0.01, cotovelo.x - ombro.x))
+      ? Math.atan2(Math.max(0, ombro.y - cotovelo.y), Math.max(0.01, Math.abs(cotovelo.x - ombro.x)))
       : 0
 
   return {
@@ -102,7 +131,23 @@ export function medidasDoVrm(vrm: VRM): Medidas {
     braco,
     olhoY: olho ? olho.y : (cabeca?.y ?? topo - 0.12) + 0.06,
     inclinacaoBraco,
+    eixosBraco: { left: eixoDoBraco(vrm, "left"), right: eixoDoBraco(vrm, "right") },
   }
+}
+
+/**
+ * O eixo do braço no repouso (ombro → cotovelo), normalizado.
+ *
+ * Lido do offset local do antebraço no rig normalizado — o mesmo dado que o
+ * `An()` do studio usa. Devolve a convenção VRM 1.0 (+X à esquerda) quando o
+ * corpo não tem o osso, para nunca rebentar por falta de um braço.
+ */
+function eixoDoBraco(vrm: VRM, lado: "left" | "right"): [number, number, number] {
+  const no = vrm.humanoid.getNormalizedBoneNode(`${lado}LowerArm` as VRMHumanBoneName)
+  const v = no?.position
+  if (!v || v.lengthSq() < 1e-8) return lado === "left" ? [1, 0, 0] : [-1, 0, 0]
+  const n = v.length()
+  return [v.x / n, v.y / n, v.z / n]
 }
 
 /** Distância entre dois ossos vizinhos, a partir do offset local do filho. */

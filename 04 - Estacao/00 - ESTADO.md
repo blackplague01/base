@@ -4,7 +4,8 @@
 > opencode + o Atendimento. ==A consola **renderiza**; o hub **serve**; o plugin **escreve os
 > canais**. Nenhum deles pensa — quem pensa é o agente.==
 >
-> **Estado a 2026-10-23:** ativa. `npm test` **61/61** · `tsc -b` + `vite build` verdes ·
+> **Estado a 2026-10-28:** ativa. `npm test` **172/172** · plugin `espelho_corpo.test.ts` **15/15** ·
+> hub `test_parsear_fala.py` **48/48** + `test_evolucao.py` **90/90** · `tsc -b` + `vite build` verdes ·
 > hub `/health` **200**.
 
 ---
@@ -13,14 +14,14 @@
 
 | Corpo | Onde | O que faz | Porta |
 | :--- | :--- | :--- | :--- |
-| **Consola** | `consola/` | React 19 + Vite 8 + R3F + Zustand; 60 ficheiros em `src/` (20 276 linhas) | `:5173` (LAN) |
-| **Hub** | `visor/servidor.py` (4 635 linhas) | lê os canais, publica **SSE** `/eventos`, serve `/api/*`, `/img`, `/studio`, `/atendimento` | `:8770` |
-| **Plugin** | `.opencode/plugin/visor_raven.ts` | **o único escritor** de `canal_*.json`; traduz opencode → estação | — |
+| **Consola** | `consola/` | React 19 + Vite 8 + R3F + Zustand; 92 ficheiros em `src/` (32 067 linhas) | `:5173` (LAN) |
+| **Hub** | `visor/servidor.py` (5 289 linhas) | lê os canais, publica **SSE** `/eventos`, serve `/api/*`, `/img`, `/studio`, `/atendimento`, `/api/evolucao` | `:8770` |
+| **Plugin** | `.opencode/plugin/visor_raven.ts` + `espelho_corpo.ts` | **o único escritor** de `canal_*.json`; traduz opencode → estação e injeta o espelho do corpo + evolução no prompt da Raven | — |
 | **Atendimento** | `consola/atendimento/` (sub-app, 4 246 linhas) + `visor/atendimento/` (Python + SQLite) | CRM do ofício — ==dados pessoais fora do git== | `#/agenda` |
 
 **Transporte:** SSE para `fala` · `fala_parcial` · `pensamento` · `atividade` · `memoria`.
-Polling para sessões (4 s), fio (3 s), stats (4 s), pergunta (1,5 s), governo (4 s), provider (4 s),
-pulso (2 s), MCP/rede/sistema (4 s).
+Polling para sessões (4 s), fio (3 s com cache por aba `fiosPorAba` e fila otimista `pendentesPorAba`), stats (4 s com cache `statsPorAba`), pergunta (1,5 s), governo (4 s), provider (4 s),
+pulso + evolução da estação (2 s), MCP/rede/sistema (4 s), Palácio no tempo (10 s).
 
 ## Arrancar
 
@@ -32,26 +33,48 @@ cd "C:\Users\marcu\Raven\04 - Estacao\consola"; npm run dev
 python "C:\Users\marcu\Raven\04 - Estacao\visor\servidor.py"
 
 # provas
-npm test          # 61/61
-npm run build     # tsc -b && vite build
+npm test --prefix "04 - Estacao/consola"          # 172/172
+npm run build --prefix "04 - Estacao/consola"     # tsc -b && vite build
+node --test ".opencode/plugin/espelho_corpo.test.ts" # 15/15
+python "04 - Estacao/visor/test_parsear_fala.py"  # 48/48
+python "04 - Estacao/visor/test_evolucao.py"      # 90/90
 ```
+
+## Evoluções concluídas a 2026-10-26 (`plano-evolucao-consola-2026-10-26.md`)
+
+| Frente | Entrega provada |
+| :--- | :--- |
+| **1. Zero Piscadas & Cache por Aba** | `fiosPorAba[ses]`, `pendentesPorAba[ses]`, `statsPorAba[ses]`, `carregandoFioPorAba[ses]` com Skeleton Loading Cyber-Gótico, chaves estáveis `f.id`, seletores Zustand granulares no `Cabecalho` e comparadores rasos em `definirPulso`/`definirMedida`/`definirEvolucaoEstacao` |
+| **2. Gestão de Mensagens & Redesign AAA** | Rotas `POST /api/sessao/mensagem/ocultar` e `/restaurar` (`ocultas.json` por sessão no Hub), menu `.fala-acoes` (`📋 copiar` · `🗑 apagar` · `↩ reverter`), barra de restauração de ocultas, cabeçalho de código Markdown com botão `"📋 copiar"`, Smart Auto-Scroll (`↓ Ir para o fim`) e balões diferenciados por autor |
+| **3. Streaming Token-a-Token no Chat** | Evento SSE `fala_parcial` alimenta `falaParcial` na loja Zustand e renderiza o balão vivo `.fala-streaming` com cursor dourado `▋` |
+| **4. Evolução Soberana da Raven** | `espelho_corpo.ts` injeta `## A TUA EVOLUÇÃO AGORA` e `## A TUA VONTADE E AUTONOMIA (SANDBOX)` no system prompt da Raven; `WidgetRadar`, `Cabecalho` (`✦ nv.X · Y%`), `PillsAcoes` (`🐦 raven` → `#/raven`) e `Sistemas` consomem `/api/evolucao` mesmo com o Godot em pousio |
+| **5. Desmembramento do Monolito `App.tsx`** | `App.tsx` reduzido de **3 204** para **717 linhas** através da extração modular para `paineis/CabecalhoConsola.tsx`, `paineis/ConversasPainel.tsx`, `paineis/ChatPainel.tsx`, `paineis/RodapeEstacao.tsx` e `paineis/hooksSessao.ts`, todos protegidos com `React.memo` |
+| **6. Evolução Real, Vontade Própria, Homeostase & Sandbox (`#/raven`)** | `AdminEvolucao.tsx` e `evolucao.py` substituem o placar herdado do Godot pelas 4 secções de `raven_evolucao_real.md` (**O que ela é**, **Onde está a crescer — 6 Eixos**, **O que ganhou**, **O que ainda não consegue — 7 Fronteiras**) + **Motor de Vontade Própria, Instinto de Autopreservação (Homeostase) e Sandbox com Portão de Testes** (`/api/evolucao/vontade` e `/api/evolucao/sandbox/verificar`) |
+
+## Evoluções concluídas a 2026-10-28 (`plano-instrumentos-e-diagnostico-2026-10-28.md`)
+
+| Fase | Entrega provada |
+| :--- | :--- |
+| **1. R5 — O Palácio no tempo (`#/raven`)** | `paineis/palacioNoTempoDados.ts` (lógica pura, **10 testes**) + `paineis/PalacioNoTempo.tsx`, montado em `RavenPagina.tsx`. Lê `/api/memoria/resumo` e `/api/gesto/listar` — ==zero backend novo==. Ao vivo: «129 notas · 1014,3 KB · 1 fresca (24 h) · 1 na fronteira de hoje · 12 gestos · 19 execuções · 7 por estrear». Sem medida diz «à espera do hub», nunca um zero inventado. |
+| **2. R1 — A recusa explicada** | `cara/avatar/recusa.ts` (puro, **10 testes**) com três razões distintas — `manifesto_ausente`, `desconhecido`, `clip_falhou` — e sugestão por prefixo/distância. A loja ganhou `manifestoCarregado`, `clipsFalhados` e `recusasCorpo` (máx. 10, sem repetir a mesma); o `App.tsx` **recusa antes de tocar** e o `VRMBusto` regista o clip que falhou. Ao vivo: «⚠ o corpo recusou fest — não está no manifesto do corpo · quiseste dizer festa?». ==Informa, não substitui.== |
+| **3. R2 — O Diagnóstico (terceira aba de `#/raven`)** | `paginas/diagnostico.ts` (puro, **10 testes**) com **7 sinais** — hub, voz, caderneta, manifesto, recusas, fantasmas, máquina — e `paginas/AdminDiagnostico.tsx` a cruzar `/health`, `/api/sistema`, `/api/voz`, `/api/evolucao`, `/api/gesto/listar` com a loja. Hub em baixo **contamina** (nada se declara saudável); sem medida é `desconhecido`, nunca `ok`. Ao vivo: «7 sinais · 6 ok · 1 aviso · 0 falhas», com «RAM 81% (9.7/11.91 GiB) → fechar o que não está a ser usado». ==Só lê: nenhuma linha repara nada.== |
 
 ## Fragilidades conhecidas (ditas, não escondidas)
 
 | Ferida | Detalhe |
 | :--- | :--- |
 | **Visor antigo retirado (23/10)** | `visor/index.html`, `rosto.js`, `rosto3d.js`, `visao.js`, `escuta.js`, `rosto.css` foram movidos para `legado/visor-antigo/` e desligados do hub (`GET /` → `302` `:5173`); se o hub em `:8770` não tiver reiniciado desde a mudança, reiniciar com `gerir_visor.ps1 -Acao reiniciar` |
-| **Monólitos** | `App.tsx` 3 068 · `index.css` 4 551 · `Admin.tsx` 1 836 · `servidor.py` 4 720 |
+| **Monólitos restantes** | `App.tsx` está em **839 linhas** (o desmembramento de 26/10 deixou-o em 717; voltou a crescer); permanecem extensos `index.css` (10 345) · `Admin.tsx` (1 876) · `servidor.py` (5 887) · **`visor_raven.ts` (2 625)** |
 | **Lint** | `.oxlintrc.json` já ignora `public/**` (`npm run lint` sai **0** com warnings) |
 | **Ponte legada** | `fala_usuario.json` continua a ser escrito como espelho (`_entregar_fala`) |
-| **Leitura fria** | com fio frio, o `Chat` cai na loja global de falas (pode mostrar outra conversa) |
 | **Lixo de runtime** | 1 175 `.claim` limpos a 23/10; voltam a nascer e `testar_*.mjs`/`teste_*.mjs` do visor antigo continuam na raiz de `visor/` |
+| **`Set-Content` corrompe (28/10)** | Escrever com `Set-Content -Encoding UTF8` no PowerShell 5.1 faz **dupla codificação**: acentos e emojis morrem e entra BOM. Aconteceu duas vezes hoje (dois `.ts` e este ficheiro). ==A regra: escrever com a ferramenta de escrita do agente, ou confirmar os bytes depois.== |
 
 ## Onde estão os planos
 
-- `01-planos/Estacao/` — 11 planos (consola, hub, rede, sessões, visão, ponte, VRM).
+- `01-planos/Estacao/` — 19 planos (incluindo `plano-evolucao-consola-2026-10-26.md`, executado e provado, e `plano-instrumentos-e-diagnostico-2026-10-28.md`, em execução por fases).
 - `01-planos/00 - TRIAGEM-PLANOS-E-ARQUITETURA.md` — o registo da divisão por dono (76 documentos).
-- `01-planos/plano-limites-e-organizacao-2026-10-23.md` — **o plano vivo**: fronteiras, legado, fases com prova.
+- `01-planos/plano-limites-e-organizacao-2026-10-23.md` — fronteiras, legado, fases com prova.
 - `02-arquitetura/Estacao/` — como é feito (mapa funcional, constituição, voz, avatar).
 
 > **A regra:** *que ficheiro muda quando eu executo isto?* — `consola/` · `visor/` · `.opencode/` → **Estação**.

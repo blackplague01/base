@@ -12,6 +12,7 @@
 
 import * as THREE from "three"
 import type { VRM } from "@pixiv/three-vrm"
+import { espelhoDoRig } from "./contrato.ts"
 
 /** Quaternion a partir de Euler (radianos, YXZ) — local, para não depender de `clipes`. */
 function q(x = 0, y = 0, z = 0): [number, number, number, number] {
@@ -20,7 +21,15 @@ function q(x = 0, y = 0, z = 0): [number, number, number, number] {
     .toArray() as [number, number, number, number]
 }
 
-export type Braco = "baixo" | "cintura" | "peito" | "apontar"
+export type Braco =
+  | "baixo"
+  | "cintura"
+  | "peito"
+  | "apontar"
+  | "erguer_palma"
+  | "positivo"
+  | "vitoria"
+  | "pensativo"
 export type Cabeca = "erguida" | "baixa" | "inclinada_dir" | "inclinada_esq"
 export type Olhar = "frente" | "baixo" | "cima"
 
@@ -31,24 +40,28 @@ export type Postura = {
   olhar?: Olhar
 }
 
-/** Ângulos medidos (graus): [upperArm Y, lowerArm Y, lowerArm Z]. */
-const BRACOS: Record<Braco, [number, number, number, number]> = {
+/** Ângulos medidos (graus): [upperArm Y, upperArm Z, lowerArm Y, lowerArm Z]. */
+export const BRACOS: Record<Braco, [number, number, number, number]> = {
   // [upperArm Y, upperArm Z, lowerArm Y, lowerArm Z] em graus — medidos no
   // modelo raven v1.1 com a FK: cintura põe a mão em (-0,20; 0,95; 0,03).
   baixo: [0, 0, 0, 0],
   cintura: [-5, -35, 45, 55],
   peito: [5, 20, 100, 30],
-  apontar: [50, 0, 55, 0],
+  apontar: [45, -20, 50, 0],
+  erguer_palma: [40, -35, 75, 0],
+  positivo: [35, -30, 75, 0],
+  vitoria: [35, -30, 70, 0],
+  pensativo: [30, -15, 95, 10],
 }
 
-const CABECAS: Record<Cabeca, [number, number, number]> = {
+export const CABECAS: Record<Cabeca, [number, number, number]> = {
   erguida: [-8, 0, 0],
   baixa: [12, 0, 0],
   inclinada_dir: [0, 0, -12],
   inclinada_esq: [0, 0, 12],
 }
 
-const OLHARES: Record<Olhar, [number, number, number]> = {
+export const OLHARES: Record<Olhar, [number, number, number]> = {
   frente: [0, 0, 0],
   baixo: [8, 0, 0],
   cima: [-8, 0, 0],
@@ -95,6 +108,7 @@ export function alvosDaPostura(
 ): Map<string, THREE.Quaternion> {
   const alvos = new Map<string, THREE.Quaternion>()
   const base = (osso: string) => repouso.get(osso) ?? new THREE.Quaternion()
+  const espelho = espelhoDoRig(vrm)
 
   for (const lado of ["dir", "esq"] as const) {
     const braco = lado === "dir" ? postura.braco_dir : postura.braco_esq
@@ -107,12 +121,12 @@ export function alvosDaPostura(
     const noUa = vrm.humanoid.getNormalizedBoneNode(nomeUa)
     const noFa = vrm.humanoid.getNormalizedBoneNode(nomeFa)
     if (noUa) {
-      alvos.set(noUa.name, base(nomeUa).clone().multiply(new THREE.Quaternion(...q(0, (uaY * Math.PI * sinal) / 180, (uaZ * Math.PI * sinal) / 180))))
+      alvos.set(noUa.name, base(nomeUa).clone().multiply(new THREE.Quaternion(...q(0, (uaY * Math.PI * sinal) / 180, (uaZ * Math.PI * sinal * espelho) / 180))))
     }
     if (noFa) {
       alvos.set(
         noFa.name,
-        base(nomeFa).clone().multiply(new THREE.Quaternion(...q(0, (fY * Math.PI * sinal) / 180, (fZ * Math.PI * sinal) / 180))),
+        base(nomeFa).clone().multiply(new THREE.Quaternion(...q(0, (fY * Math.PI * sinal) / 180, (fZ * Math.PI * sinal * espelho) / 180))),
       )
     }
   }
@@ -130,7 +144,7 @@ export function alvosDaPostura(
     const no = vrm.humanoid.getNormalizedBoneNode("head")
     if (no) {
       alvos.set(no.name, base("head").clone().multiply(new THREE.Quaternion(...q(
-        (giro[0] * Math.PI) / 180, (giro[1] * Math.PI) / 180, (giro[2] * Math.PI) / 180,
+        (giro[0] * Math.PI * espelho) / 180, (giro[1] * Math.PI) / 180, (giro[2] * Math.PI * espelho) / 180,
       ))))
     }
   }

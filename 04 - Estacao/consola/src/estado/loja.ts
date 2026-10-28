@@ -1,10 +1,39 @@
 import { create } from "zustand"
 import type { DadosVisao } from "../canais/visao"
-import type { EstadoGoverno, EstadoSessoes, StatsSessao } from "../canais/hub"
+import type {
+  EstadoGoverno,
+  EstadoSessoes,
+  ResumoEvolucaoEstacao,
+  StatsSessao,
+} from "../canais/hub"
 
 export type Fala = {
   quem: "raven" | "voce"
   texto: string
+  hora: string
+  estado?: string
+}
+
+// O FIO DA FONTE: a conversa da aba, lida do opencode (via hub), com cache por
+// sessão e reconciliação otimista. Guarda-se o `id` de cada mensagem: é ele que
+// torna um turno REVERTÍVEL ou OCULTÁVEL pontualmente.
+export type FioItem = {
+  quem: "raven" | "voce"
+  texto: string
+  hora: string
+  id?: string
+  estado?: string
+  // O motor que produziu a mensagem (`provider/modelo`) — o selo da fala.
+  modelo?: string
+  // Marca otimista enquanto aguarda confirmação no `fio.json` da fonte.
+  pendente?: boolean
+}
+
+// A FALA EM FLUXO (streaming token-a-token no Chat via `fala_parcial` SSE).
+export type FalaParcial = {
+  id: string
+  texto: string
+  sessao: string
   hora: string
   estado?: string
 }
@@ -61,6 +90,21 @@ export type TelemetriaGesto = {
   ultimo_uso: string | null
 }
 
+/**
+ * UMA RECUSA DO CORPO (2026-10-28, Fase 2 da R1).
+ *
+ * O corpo não tem rede de segurança: um `[ANIM:<id>]` que não existe morre em
+ * silêncio. Aqui fica o registo do que morreu e porquê — ==informação, não
+ * substituição== (nenhuma regra escolhe o gesto por mim).
+ */
+export type RecusaCorpo = {
+  id: string
+  motivo: string
+  texto: string
+  sugestao: string | null
+  quando: number
+}
+
 type Loja = {
   estado: string
   fonteEstado: string
@@ -76,7 +120,20 @@ type Loja = {
   // ==A CONVERSA QUE ESTÁ A TRABALHAR:== o canal da atividade diz em QUÊ e em
   // QUEM. Com duas abas, a barra e o PARAR têm de saber a quem obedecem.
   trabalhoDe: string
+  // AS FALAS À ESPERA (2026-10-23): quantas mensagens do Criador estão na fila
+  // desta conversa. ==Não se perderam: esperam o turno.== 0 = nenhuma.
+  emFila: number
   falas: Fala[]
+  // CACHE DE FIOS POR ABA (antipiscadas G2): guarda as mensagens já lidas de cada
+  // sessão (`ses_…`) para que trocar de aba mostre a conversa instantaneamente.
+  fiosPorAba: Record<string, FioItem[]>
+  ocultasPorAba: Record<string, number>
+  carregandoFioPorAba: Record<string, boolean>
+  // FILA OTIMISTA POR ABA (conserto de G1): mensagens recém-enviadas nesta aba
+  // que aparecem no ato do Enter e reconciliam quando o `fio.json` as confirma.
+  pendentesPorAba: Record<string, FioItem[]>
+  // STREAMING VISUAL NO CHAT (`fala_parcial` SSE): o texto da Raven enquanto cresce.
+  falaParcial: FalaParcial | null
   // A CONTAGEM DO FIO (a conversa da aba à vista): o Chat lê o fio da FONTE e
   // publica o tamanho aqui. ==O cabeçalho deixa de contar as falas que chegaram
   // por SSE (que voltam a zero ao recarregar) e passa a mostrar a conversa.==
@@ -88,6 +145,9 @@ type Loja = {
   pulso: Pulso
   medida: Medida
   telemetria: Telemetria
+  // A EVOLUÇÃO DA ESTAÇÃO (G5): lucidez, afinidade, marcos e habilidades lidos de
+  // `/api/evolucao` para alimentar o cabeçalho, o Radar Biométrico e a barra Sistemas.
+  evolucaoEstacao: ResumoEvolucaoEstacao | null
 
   // AS SESSÕES (a FONTE): o registo das conversas reais e as stats da viva.
   // ==Um estado, N observadores: um só poll no App; todos leem daqui.==
@@ -95,6 +155,8 @@ type Loja = {
   stats: StatsSessao | null
   // As stats da ABA ACTIVA (por conversa) — o plugin publica-as; o frio diz-se.
   statsAba: StatsSessao | null
+  // CACHE DE STATS POR ABA (antipiscadas G3): evita que tokens/custo sumam ao trocar de aba.
+  statsPorAba: Record<string, StatsSessao>
   // A ABA ACTIVA: o `ses_…` da conversa que a consola mostra e endereça. Vazio =
   // a viva (==fechar uma aba não fecha a conversa; só deixa de a olhar.==)
   abaAtiva: string
@@ -150,23 +212,36 @@ type Loja = {
   pesosManuais: Record<string, number>
   gestosDisponiveis: string[]
   telemetriaGestos: Record<string, TelemetriaGesto>
+  /** O `catalogo.json` chegou alguma vez? Distingue «não existe» de «não chegou». */
+  manifestoCarregado: boolean
+  /** Os ids cujo `.vrma` falhou a carregar nesta sessão. */
+  clipsFalhados: string[]
+  /** As últimas recusas do corpo (máx. 10), para o painel dizer o que morreu. */
+  recusasCorpo: RecusaCorpo[]
 
   definirTelemetriaGestos: (mapa: Record<string, TelemetriaGesto>) => void
   atualizarTelemetriaGesto: (nome: string, dados: TelemetriaGesto) => void
+  registarRecusaCorpo: (r: RecusaCorpo) => void
+  registarFalhaClip: (id: string) => void
   definirEstado: (e: string) => void
   definirFonteEstado: (f: string) => void
   definirPensamento: (t: string) => void
   definirProcessando: (p: boolean, ses?: string) => void
-  definirAtivo: (a: boolean, oQue?: string, ses?: string) => void
+  definirAtivo: (a: boolean, oQue?: string, ses?: string, fila?: number) => void
   marcarLigado: (v: boolean) => void
-  acrescentar: (f: Fala) => void
+  acrescentar: (f: Fala, ses?: string) => void
+  definirFioAba: (ses: string, itens: FioItem[], ocultasTotal?: number) => void
+  definirCarregandoFioAba: (ses: string, carregando: boolean) => void
+  removerMensagemFioAba: (ses: string, msgId: string) => void
+  definirFalaParcial: (fp: FalaParcial | null) => void
+  definirEvolucaoEstacao: (evo: ResumoEvolucaoEstacao | null) => void
   definirAlvo: (p: number | null) => void
   definirPulso: (p: Pulso) => void
   definirMedida: (m: Medida) => void
   definirTelemetria: (t: Partial<Telemetria>) => void
   definirSessoes: (s: EstadoSessoes | null) => void
   definirStats: (s: StatsSessao | null) => void
-  definirStatsAba: (s: StatsSessao | null) => void
+  definirStatsAba: (s: StatsSessao | null, ses?: string) => void
   definirAbaAtiva: (id: string) => void
   definirCorpoAtivo: (v: boolean) => void
   definirControlesAvatar: (v: boolean) => void
@@ -294,6 +369,39 @@ function lerGavetas(): Record<string, boolean> {
   }
 }
 
+function limparTextoReconciliacao(texto: string): string {
+  return (texto ?? "")
+    .replace(/^\[interrompida[^\]]*\]\s*/gi, "")
+    .replace(/^\[visão:\s*[^\]]+\]\s*/gi, "")
+    .replace(/\[\s*(?:STATE|ESTADO|ANIM|POSTURA|POSE|SOUND|SOM|GESTO|OLHAR)\s*:[^\]]*\]/gi, "")
+    .trim()
+}
+
+function pulsoIgual(a: Pulso, b: Pulso): boolean {
+  return (
+    a.disponivel === b.disponivel &&
+    a.estado === b.estado &&
+    a.postura === b.postura &&
+    a.desejo === b.desejo &&
+    a.sanidade === b.sanidade &&
+    a.lucidez === b.lucidez &&
+    a.afinidade === b.afinidade &&
+    a.ts === b.ts &&
+    Math.floor((a.idade_s ?? 0) / 10) === Math.floor((b.idade_s ?? 0) / 10)
+  )
+}
+
+function medidaIgual(a: Medida, b: Medida): boolean {
+  return (
+    a.valencia === b.valencia &&
+    a.ativacao === b.ativacao &&
+    a.confianca === b.confianca &&
+    a.estado === b.estado &&
+    a.fontes.length === b.fontes.length &&
+    a.fontes.every((f, i) => f.fonte === b.fontes[i]?.fonte && f.estado === b.fontes[i]?.estado)
+  )
+}
+
 export const usarLoja = create<Loja>((set) => ({
   estado: "Foco",
   fonteEstado: "—",
@@ -303,16 +411,24 @@ export const usarLoja = create<Loja>((set) => ({
   ativo: false,
   oQueAtivo: "",
   trabalhoDe: "",
+  emFila: 0,
   falas: lerChat(),
+  fiosPorAba: {},
+  ocultasPorAba: {},
+  carregandoFioPorAba: {},
+  pendentesPorAba: {},
+  falaParcial: null,
   fioContagem: null,
   ligado: false,
   alvo: null,
   pulso: { disponivel: false },
   medida: { valencia: null, ativacao: null, confianca: 0, fontes: [], estado: "" },
   telemetria: { glb: false, morphs: 0, faltam: 0, fps: 0 },
+  evolucaoEstacao: null,
   sessoes: null,
   stats: null,
   statsAba: null,
+  statsPorAba: {},
   abaAtiva: "",
   // ==Por omissão, a LISTA (o modelo é o «plus»):== o corpo só aparece quando o
   // ligas (o `ON` no topo).
@@ -361,16 +477,31 @@ export const usarLoja = create<Loja>((set) => ({
   pesosManuais: {},
   gestosDisponiveis: ["olhar", "pose_raven", "bracos_cruzados"],
   telemetriaGestos: {},
+  manifestoCarregado: false,
+  clipsFalhados: [],
+  recusasCorpo: [],
 
   definirTelemetriaGestos: (telemetriaGestos) => set({ telemetriaGestos }),
   atualizarTelemetriaGesto: (nome, dados) =>
     set((s) => ({
       telemetriaGestos: { ...s.telemetriaGestos, [nome]: dados },
     })),
-  definirEstado: (estado) => set({ estado }),
-  definirFioContagem: (n) => set({ fioContagem: n }),
-  definirFonteEstado: (fonteEstado) => set({ fonteEstado }),
-  definirPensamento: (pensamento) => set({ pensamento }),
+  // A mesma recusa seguida não se repete: um log que grita a mesma coisa deixa
+  // de ser um aviso. ==Máx. 10, a mais recente no fim.==
+  registarRecusaCorpo: (r) =>
+    set((s) => {
+      const ultima = s.recusasCorpo[s.recusasCorpo.length - 1]
+      if (ultima && ultima.id === r.id && ultima.motivo === r.motivo) return s
+      return { recusasCorpo: [...s.recusasCorpo, r].slice(-10) }
+    }),
+  registarFalhaClip: (id) =>
+    set((s) => (s.clipsFalhados.includes(id) ? s : { clipsFalhados: [...s.clipsFalhados, id] })),
+  definirEstado: (estado) => set((s) => (s.estado === estado ? s : { estado })),
+  definirFioContagem: (n) => set((s) => (s.fioContagem === n ? s : { fioContagem: n })),
+  definirFonteEstado: (fonteEstado) =>
+    set((s) => (s.fonteEstado === fonteEstado ? s : { fonteEstado })),
+  definirPensamento: (pensamento) =>
+    set((s) => (s.pensamento === pensamento ? s : { pensamento })),
   definirProcessando: (processando, ses) =>
     set((s) => {
       // SEM sessão = o ciclo fechou (a fala chegou, ou a rede de segurança
@@ -383,28 +514,177 @@ export const usarLoja = create<Loja>((set) => ({
       else delete por[ses]
       return { processando: Object.keys(por).length > 0, processandoPor: por }
     }),
-  definirAtivo: (ativo, oQue, ses) =>
-    set({ ativo, oQueAtivo: oQue ?? "", trabalhoDe: ativo ? (ses ?? "") : "" }),
-  marcarLigado: (ligado) => set({ ligado }),
-  acrescentar: (f) =>
+  definirAtivo: (ativo, oQue, ses, fila) =>
+    set({
+      ativo,
+      oQueAtivo: oQue ?? "",
+      trabalhoDe: ativo ? (ses ?? "") : "",
+      emFila: ativo ? Math.max(0, fila ?? 0) : 0,
+    }),
+  marcarLigado: (ligado) => set((s) => (s.ligado === ligado ? s : { ligado })),
+  acrescentar: (f, ses) =>
     set((s) => {
-      const falas = [...s.falas.slice(-200), f]
-      try {
-        localStorage.setItem(CHAVE_CHAT, JSON.stringify(falas))
-      } catch {
-        /* sem persistência não é o fim do mundo */
+      const limpoNovo = limparTextoReconciliacao(f.texto)
+      const ultimaLocal = s.falas[s.falas.length - 1]
+      const jaUltimaLocal =
+        Boolean(ultimaLocal) &&
+        ultimaLocal.quem === f.quem &&
+        limparTextoReconciliacao(ultimaLocal.texto) === limpoNovo
+      const falas = jaUltimaLocal ? s.falas : [...s.falas.slice(-200), f]
+      if (!jaUltimaLocal) {
+        try {
+          localStorage.setItem(CHAVE_CHAT, JSON.stringify(falas))
+        } catch {
+          /* sem persistência não é o fim do mundo */
+        }
       }
-      return { falas }
+      // A fila otimista (`pendentesPorAba`) é exclusiva para as mensagens que o
+      // utilizador acabou de enviar e que ainda aguardam o próximo poll de `fio.json`.
+      // As falas da Raven vêm por `falaParcial` (streaming) e por `fio.json` (fonte) —
+      // colocá-las em `pendentesPorAba` duplicava a última resposta (especialmente
+      // porque o SSE reenvia `HUB.ultimo` ao abrir a ligação e sem as tags `[STATE:...]`).
+      if (f.quem !== "voce") return { falas }
+      const alvoSes = (ses ?? s.abaAtiva ?? s.stats?.sessao ?? s.sessoes?.viva ?? "").trim()
+      if (!alvoSes) return { falas }
+      const atuais = s.pendentesPorAba[alvoSes] ?? []
+      const jaNoFio = (s.fiosPorAba[alvoSes] ?? []).some(
+        (m) => m.quem === "voce" && limparTextoReconciliacao(m.texto) === limpoNovo,
+      )
+      if (jaNoFio || atuais.some((p) => limparTextoReconciliacao(p.texto) === limpoNovo)) {
+        return { falas }
+      }
+      const item: FioItem = {
+        quem: f.quem,
+        texto: f.texto,
+        hora: f.hora,
+        estado: f.estado,
+        id: `opt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        pendente: true,
+      }
+      return {
+        falas,
+        pendentesPorAba: {
+          ...s.pendentesPorAba,
+          [alvoSes]: [...atuais.slice(-10), item],
+        },
+      }
+    }),
+  definirFioAba: (ses, itens, ocultasTotal) =>
+    set((s) => {
+      if (!ses) return s
+      const textosFonte = new Set(
+        itens.map((m) => `${m.quem}|${limparTextoReconciliacao(m.texto)}`),
+      )
+      const pendentesAtuais = s.pendentesPorAba[ses] ?? []
+      // Remove da fila otimista tudo o que já entrou no fio oficial da fonte
+      // (mesmo quando o plugin anexou `[visão: ...]` ou `[interrompida ...]` ao texto).
+      const pendentesRestantes = pendentesAtuais.filter(
+        (p) => !textosFonte.has(`${p.quem}|${limparTextoReconciliacao(p.texto)}`),
+      )
+      const carregando = { ...s.carregandoFioPorAba, [ses]: false }
+      return {
+        fiosPorAba: { ...s.fiosPorAba, [ses]: itens },
+        ocultasPorAba:
+          typeof ocultasTotal === "number"
+            ? { ...s.ocultasPorAba, [ses]: ocultasTotal }
+            : s.ocultasPorAba,
+        pendentesPorAba: { ...s.pendentesPorAba, [ses]: pendentesRestantes },
+        carregandoFioPorAba: carregando,
+      }
+    }),
+  definirCarregandoFioAba: (ses, carregando) =>
+    set((s) => {
+      if (!ses) return s
+      if (Boolean(s.carregandoFioPorAba[ses]) === carregando) return s
+      return {
+        carregandoFioPorAba: { ...s.carregandoFioPorAba, [ses]: carregando },
+      }
+    }),
+  removerMensagemFioAba: (ses, msgId) =>
+    set((s) => {
+      if (!ses || !msgId) return s
+      const fioAtual = s.fiosPorAba[ses] ?? []
+      const pendAtual = s.pendentesPorAba[ses] ?? []
+      return {
+        fiosPorAba: {
+          ...s.fiosPorAba,
+          [ses]: fioAtual.filter((m) => m.id !== msgId),
+        },
+        pendentesPorAba: {
+          ...s.pendentesPorAba,
+          [ses]: pendAtual.filter((m) => m.id !== msgId),
+        },
+        ocultasPorAba: {
+          ...s.ocultasPorAba,
+          [ses]: (s.ocultasPorAba[ses] ?? 0) + (msgId.startsWith("opt_") ? 0 : 1),
+        },
+      }
+    }),
+  definirFalaParcial: (falaParcial) => set({ falaParcial }),
+  definirEvolucaoEstacao: (evolucaoEstacao) =>
+    set((s) => {
+      const a = s.evolucaoEstacao
+      const b = evolucaoEstacao
+      if (
+        a &&
+        b &&
+        a.lucidez === b.lucidez &&
+        a.afinidade === b.afinidade &&
+        a.marcos === b.marcos &&
+        a.turnos === b.turnos &&
+        a.ultimo_marco === b.ultimo_marco &&
+        a.habilidades.length === b.habilidades.length
+      ) {
+        return s
+      }
+      return { evolucaoEstacao }
     }),
   definirAlvo: (alvo) => set({ alvo }),
-  definirPulso: (pulso) => set({ pulso }),
-  definirMedida: (medida) => set({ medida }),
+  definirPulso: (pulso) => set((s) => (pulsoIgual(s.pulso, pulso) ? s : { pulso })),
+  definirMedida: (medida) => set((s) => (medidaIgual(s.medida, medida) ? s : { medida })),
   definirTelemetria: (t) =>
-    set((s) => ({ telemetria: { ...s.telemetria, ...t } })),
+    set((s) => {
+      const prox = { ...s.telemetria, ...t }
+      if (
+        prox.glb === s.telemetria.glb &&
+        prox.morphs === s.telemetria.morphs &&
+        prox.faltam === s.telemetria.faltam &&
+        prox.fps === s.telemetria.fps
+      ) {
+        return s
+      }
+      return { telemetria: prox }
+    }),
   definirSessoes: (sessoes) => set({ sessoes }),
-  definirStats: (stats) => set({ stats }),
-  definirStatsAba: (statsAba) => set({ statsAba }),
-  definirAbaAtiva: (abaAtiva) => set({ abaAtiva }),
+  definirStats: (stats) =>
+    set((s) => {
+      if (stats?.disponivel && stats.sessao) {
+        return {
+          stats,
+          statsPorAba: { ...s.statsPorAba, [stats.sessao]: stats },
+        }
+      }
+      return { stats }
+    }),
+  definirStatsAba: (statsAba, ses) =>
+    set((s) => {
+      const chave = (ses ?? statsAba?.sessao ?? "").trim()
+      if (statsAba?.disponivel && chave) {
+        return {
+          statsAba,
+          statsPorAba: { ...s.statsPorAba, [chave]: statsAba },
+        }
+      }
+      return { statsAba }
+    }),
+  definirAbaAtiva: (abaAtiva) =>
+    set((s) => {
+      const cacheStats = abaAtiva ? s.statsPorAba[abaAtiva] ?? null : null
+      return {
+        abaAtiva,
+        statsAba: cacheStats ?? s.statsAba,
+      }
+    }),
   definirCorpoAtivo: (corpoAtivo) => {
     try {
       localStorage.setItem("consola_corpo_ativo", corpoAtivo ? "1" : "0")
@@ -470,12 +750,14 @@ export const usarLoja = create<Loja>((set) => ({
       }
       return { pastasFechadas }
     }),
-  definirModeloVisivel: (modeloVisivel) => set({ modeloVisivel }),
+  definirModeloVisivel: (modeloVisivel) =>
+    set((s) => (s.modeloVisivel === modeloVisivel ? s : { modeloVisivel })),
   definirModeloAba: (ses, modelo) =>
     set((s) => {
       if (!ses) return {}
-      const modeloPorAba = { ...s.modeloPorAba }
       const v = (modelo ?? "").trim()
+      if (s.modeloPorAba[ses] === v) return s
+      const modeloPorAba = { ...s.modeloPorAba }
       if (v) modeloPorAba[ses] = v
       else delete modeloPorAba[ses]
       try {
@@ -534,5 +816,13 @@ export const usarLoja = create<Loja>((set) => ({
   definirPesoManual: (morph, valor) =>
     set((s) => ({ pesosManuais: { ...s.pesosManuais, [morph]: valor } })),
   resetarPesosManuais: () => set({ pesosManuais: {} }),
-  definirGestosDisponiveis: (gestosDisponiveis) => set({ gestosDisponiveis }),
+  // O manifesto chegou: a partir daqui, «não está» passa a ser «não existe» —
+  // e não «ainda não sei». A distinção é o coração da R1.
+  definirGestosDisponiveis: (gestosDisponiveis) => set({ gestosDisponiveis, manifestoCarregado: true }),
 }))
+
+// (DEV) a loja viva, para sondar o estado no browser — o mesmo padrão do
+// `avatarCtl`. ==Sem isto, provar a recusa ao vivo exige um evento SSE real.==
+if (import.meta.env?.DEV) {
+  ;(window as unknown as { __RAVEN_LOJA__?: unknown }).__RAVEN_LOJA__ = usarLoja
+}

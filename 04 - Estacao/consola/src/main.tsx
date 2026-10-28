@@ -5,12 +5,27 @@ import App from './App.tsx'
 import { DialogoHost } from './paineis/DialogoHost'
 import { Mao } from './lib/observador'
 import { inicializarTokenDispositivo } from './lib/tokenDispositivo'
+import { inicializarTema } from './lib/tema'
 import { estadoBloqueio, type EstadoCadeado } from './lib/bloqueio'
 import { Bloqueio } from './paineis/Bloqueio'
 import { SemHub } from './paineis/SemHub'
+// ==A CASA DA RAVEN VEM NO ARRANQUE (2026-10-26).== Era `lazy`; numa aba antiga o
+// pedaço dinâmico ficava pendurado atrás das ligações da voz (que estavam presas)
+// e a página ficava para sempre em «a abrir a Raven…». O módulo é pequeno.
+import { RavenPagina } from './paginas/RavenPagina.tsx'
+
+// Inicializa o tema visual (Dark Theme / Cores / Contraste) antes de renderizar
+inicializarTema()
 
 // O pareamento do iPad (`?token=…`) tem de acontecer ANTES de qualquer pedido.
 inicializarTokenDispositivo()
+
+// ==A MARCA DO CORPO (2026-10-25).== Diz no DevTools QUE código está a correr —
+// sem isto andei a adivinhar se a aba tinha o código novo ou o velho, e a culpa
+// caía sempre no sítio errado. Se esta linha não aparecer, a página é antiga.
+console.info(
+  "[consola] corpo v3 — gesto por resposta (independente da voz); admin em camada sobre o corpo",
+)
 
 // A ADMINISTRAÇÃO vive numa ROTA própria (#/admin) e carrega só quando visitada
 // (lazy) — ==assim as aplicações futuras não pesam sobre a consola==. Sem router
@@ -21,6 +36,14 @@ const Admin = lazy(() => import('./paginas/Admin.tsx'))
 // só pesam quando se olha para eles. ==A consola conversa; o Palácio mostra o que
 // ela sabe.== O grafo e cada nota vêm do hub, em leitura passiva.
 const Palacio = lazy(() => import('./paginas/Palacio.tsx'))
+
+// O POSE STUDIO (#/studio): o atelier cinestésico do avatar.
+// Manipulação direta 3D, segmentação de atores e batismo cognitivo.
+const PoseStudio = lazy(() => import('./paginas/PoseStudio.tsx'))
+
+// A RAVEN (#/raven): o corpo e a caderneta numa página própria (2026-10-25).
+// Não é uma caixa do admin — é um módulo, como o Palácio e o Studio. O import
+// vive no topo (carrega com a casa); aqui fica só a nota da decisão.
 
 /** A agenda antiga do Admin passou a viver no Atendimento. */
 function Redirecionar({ para }: { para: string }) {
@@ -65,11 +88,40 @@ function Raiz() {
         <Palacio />
       </Suspense>
     )
-  } else if (rota.startsWith('#/admin')) {
+  } else if (rota.startsWith('#/raven')) {
+    // ==O CORPO VIVE ONDE A RAVEN ESTÁ (2026-10-26).== Como na administração: a
+    // consola fica montada por baixo (é ela que tem o corpo e o contador) e a
+    // página é uma camada opaca por cima. Sem isto, a tabela de gestos olhava
+    // para um corpo que não estava em cena — e nenhuma execução podia contar.
     conteudo = (
-      <Suspense fallback={<div className="admin-carregando">a abrir a administração…</div>}>
-        <Admin />
+      <>
+        <App />
+        <div className="admin-camada">
+          <RavenPagina />
+        </div>
+      </>
+    )
+  } else if (rota.startsWith('#/studio')) {
+    conteudo = (
+      <Suspense fallback={<div className="admin-carregando">a abrir o Pose Studio…</div>}>
+        <PoseStudio />
       </Suspense>
+    )
+  } else if (rota.startsWith('#/admin')) {
+    // ==O CORPO NÃO SAI DE CENA NA ADMINISTRAÇÃO (2026-10-25).== Antes o admin
+    // SUBSTITUÍA a consola: o corpo desmontava, não havia gesto nem contagem — e
+    // os números ficavam a olhar para um passado que ninguém executava. Agora a
+    // consola continua montada por baixo e a administração é uma camada opaca por
+    // cima: ==o corpo vive onde a Raven está==, e o contador mede execuções reais.
+    conteudo = (
+      <>
+        <App />
+        <div className="admin-camada">
+          <Suspense fallback={<div className="admin-carregando">a abrir a administração…</div>}>
+            <Admin />
+          </Suspense>
+        </div>
+      </>
     )
   } else {
     conteudo = <App />

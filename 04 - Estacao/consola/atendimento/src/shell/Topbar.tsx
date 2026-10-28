@@ -5,16 +5,19 @@
  * retoques -- e o que muda sozinho e precisa estar visivel o tempo todo.
  */
 
+import { useState } from 'react'
 import {
   AlertTriangle,
   CalendarDays,
   Clock,
+  Palette,
   RefreshCw,
   RotateCcw,
   Users,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { AtendimentoStatus } from '../types/api'
+import { ModalAparencia } from '../lib/ModuloAparencia'
 
 export function Topbar({
   status,
@@ -25,6 +28,8 @@ export function Topbar({
   carregando: boolean
   aoRecarregar: () => void
 }) {
+  const [modalAparencia, setModalAparencia] = useState(false)
+
   return (
     <header className="flex h-11 shrink-0 items-center gap-3 border-b border-line bg-panel px-4">
       <span className="shrink-0 text-[12px] font-semibold">Atendimento</span>
@@ -69,15 +74,29 @@ export function Topbar({
         </span>
       </div>
 
-      <button
-        type="button"
-        onClick={aoRecarregar}
-        className="ml-auto shrink-0 rounded-[8px] border border-line bg-panel px-2 py-1.5 text-muted hover:text-txt"
-        title="Recarregar"
-        aria-label="Recarregar"
-      >
-        <RefreshCw size={13} className={carregando ? 'animate-spin' : ''} />
-      </button>
+      <div className="ml-auto flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          onClick={() => setModalAparencia(true)}
+          className="rounded-[8px] border border-line bg-panel px-2 py-1.5 text-muted hover:text-accent hover:border-accent transition-colors"
+          title="Personalizar Tema & Aparência"
+          aria-label="Personalizar Tema & Aparência"
+        >
+          <Palette size={13} />
+        </button>
+
+        <button
+          type="button"
+          onClick={aoRecarregar}
+          className="rounded-[8px] border border-line bg-panel px-2 py-1.5 text-muted hover:text-txt transition-colors"
+          title="Recarregar"
+          aria-label="Recarregar"
+        >
+          <RefreshCw size={13} className={carregando ? 'animate-spin' : ''} />
+        </button>
+      </div>
+
+      <ModalAparencia aberto={modalAparencia} aoFechar={() => setModalAparencia(false)} />
     </header>
   )
 }

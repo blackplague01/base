@@ -3,15 +3,22 @@
 //
 // O que se prova aqui:
 //   1. a hora do Criador escolhe o preset certo, sem buracos;
-//   2. todos os presets vestem o fundo (as quatro variáveis CSS);
+//   2. todos os presets vestem o fundo (as quatro variáveis CSS + --casa-imagem);
 //   3. a casa ficou MAIS QUIETA do que era: a soma das luzes de cada preset
 //      fica abaixo da soma antiga (2.6 + 1.1 + 2.4 + 0.65 + 0.5);
 //   4. em todos os presets a chave é a luz mais forte — a sala não tem duas
 //      vozes a mandar;
-//   5. a exposição nunca sobe acima de 0.95 (o "lavado" não volta).
+//   5. a exposição nunca sobe acima de 0.95 (o "lavado" não volta);
+//   6. o fundo acompanha a câmara (close / torso / inteiro) e os modos (hora / fixo / gradiente).
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { PRESETS_HORA, presetDaHora, type CasaHora } from "./hora.ts"
+import {
+  PRESETS_HORA,
+  presetDaHora,
+  resolverCssFundoCasa,
+  CONFIG_FUNDO_PADRAO,
+  type CasaHora,
+} from "./hora.ts"
 
 const ANTIGA_SOMA = 2.6 + 1.1 + 2.4 + 0.65 + 0.5
 
@@ -47,12 +54,13 @@ test("todas as 24 horas devolvem um preset conhecido", () => {
   }
 })
 
-test("todos os presets vestem o fundo (as quatro variáveis CSS)", () => {
-  const chaves = ["--casa-topo", "--casa-base", "--casa-lampada", "--casa-parede"]
+test("todos os presets vestem o fundo (as quatro variáveis CSS e a imagem da hora)", () => {
+  const chaves = ["--casa-topo", "--casa-base", "--casa-lampada", "--casa-parede", "--casa-imagem"]
   for (const [nome, casa] of Object.entries(PRESETS_HORA)) {
     for (const chave of chaves) {
       assert.ok(casa.css[chave], `${nome} sem ${chave}`)
     }
+    assert.ok(casa.imagem.includes(`fundo_${nome}`), `${nome} sem imagem correspondente`)
   }
 })
 
@@ -80,4 +88,20 @@ test("a exposição nunca volta a lavar a cara", () => {
   for (const [nome, casa] of Object.entries(PRESETS_HORA)) {
     assert.ok(casa.exposicao >= 0.85 && casa.exposicao <= 0.95, `${nome}: exposição ${casa.exposicao}`)
   }
+})
+
+test("o fundo acompanha o modo de câmara (close / torso / inteiro) e os modos de imagem", () => {
+  const cssClose = resolverCssFundoCasa(PRESETS_HORA.noite, "close", CONFIG_FUNDO_PADRAO)
+  const cssTorso = resolverCssFundoCasa(PRESETS_HORA.noite, "torso", CONFIG_FUNDO_PADRAO)
+  const cssInteiro = resolverCssFundoCasa(PRESETS_HORA.noite, "inteiro", CONFIG_FUNDO_PADRAO)
+
+  assert.notEqual(cssClose["--casa-img-escala"], cssInteiro["--casa-img-escala"])
+  assert.notEqual(cssClose["--casa-img-pos"], cssTorso["--casa-img-pos"])
+  assert.ok(cssClose["--casa-imagem"].includes("fundo_noite.png"))
+
+  const cssGradiente = resolverCssFundoCasa(PRESETS_HORA.dia, "inteiro", {
+    ...CONFIG_FUNDO_PADRAO,
+    modo: "gradiente",
+  })
+  assert.equal(cssGradiente["--casa-imagem"], "none")
 })

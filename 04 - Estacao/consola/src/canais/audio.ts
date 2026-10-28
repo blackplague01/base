@@ -385,7 +385,13 @@ class AudioSubsystem {
       const buf = await proxima
       if (minhaGeracao !== this.geracaoFala) break
       if (i + 1 < itens.length) proxima = buscar(i + 1) // pipelina o seguinte
-      if (!buf) continue
+      if (!buf) {
+        // ==A VOZ FALHOU, A CARA NÃO (2026-10-25):== sem áudio a frase era
+        // saltada inteira — e levava consigo a ação (estado/sons) que trazia.
+        const acaoSemVoz = itens[i].acao
+        if (acaoSemVoz) this.onAcaoFrase?.(acaoSemVoz)
+        continue
+      }
       try {
         const audioBuffer = await ctx.decodeAudioData(buf)
         if (minhaGeracao !== this.geracaoFala) break
@@ -502,6 +508,7 @@ class AudioSubsystem {
       if (this.ultimoFluxoId === chave) this.ultimoFluxoId = null
       return
     }
+    if (chave) this.fluxosFinalizados.add(chave)
     void this.reproduzirVozDora(texto, acoes)
   }
 
@@ -563,7 +570,12 @@ class AudioSubsystem {
         proxima =
           this.filaFluxo.length > 0 ? this.buscarFrase(this.filaFluxo[0].texto) : null
         if (geracao !== this.geracaoFluxo) break
-        if (!buf) continue
+        if (!buf) {
+          // ==A VOZ FALHOU, A CARA NÃO (2026-10-25):== a ação da frase não pode
+          // morrer com o Kokoro (nem com um timeout do TTS).
+          if (item.acao) this.onAcaoFrase?.(item.acao)
+          continue
+        }
         try {
           const audio = await ctx.decodeAudioData(buf)
           if (geracao !== this.geracaoFluxo) break

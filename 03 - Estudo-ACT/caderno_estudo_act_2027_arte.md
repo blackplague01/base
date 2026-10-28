@@ -1,8 +1,26 @@
 # Caderno de Estudo — ACT 2027 · Professor de ARTE
 
 > **Edital:** ACT nº 039/2026 — Prefeitura de Itapoá/SC · **Prova:** 22/11/2026, 08h–10h · 14 questões.
-> **O que é:** as cinco fichas do Palácio reunidas numa versão de impressão — sem wikilinks, sem blocos de curadoria, sem axônios. Só o conteúdo que se estuda.
+> **O que é:** as cinco fichas do Palácio reunidas numa versão de impressão e **consulta** — sem wikilinks, sem blocos de curadoria, sem axônios.
 > **Fonte de tudo:** texto literal da Proposta Curricular de Itapoá (2022), da LDB 9.394/96 e do ECA 8.069/90. As frases entre aspas são a fonte.
+
+---
+
+## O que este caderno é — e o que não é
+
+==**É uma ficha de consulta.**== Serve para confirmar em segundos uma frase, um inciso, uma página: «como diz a lei?», «onde está o campo Forma?», «qual é o inciso do rendimento?».
+
+==**Não é uma aula.**== Não explica o raciocínio, não diz por que a banca troca uma palavra, e em duas secções é sobretudo **índice de páginas**. Medido a 2026-10-26: 7 795 palavras, **132 citações** (41 com aspas literais) e **59 ponteiros de página** — 33 deles só na secção de Arte.
+
+Três peças, três funções:
+
+| Quero | Onde | O que é |
+|---|---|---|
+| **aprender** | `aulas/` → `audio/aulas/` | as 5 aulas faladas (40 min), escritas para o ouvido |
+| **treinar** | `jogo/` | o Caderno Vivo — 98 cartões, maestria e fila de revisão |
+| **confirmar** | **este caderno** | a fonte: a lei, as frases da Proposta e as páginas |
+
+> **Como ler:** as secções 2 e 3 são a **letra da lei** — fonte, não explicação. A secção 4 abre com dois blocos de **navegação**: a matéria só começa em «2. Os Quatro Eixos e os Cinco Conceitos».
 
 ---
 
@@ -17,6 +35,8 @@
 ---
 
 # 1. Fundamentos da Proposta
+
+> **O que é este bloco:** resumo da Proposta **com as frases literais** — a fonte das 7 questões gerais. O «Onde Está o Que» é navegação: salta-o na primeira leitura. A explicação falada está na **aula 01**.
 
 > **Fonte:** Proposta Curricular de Itapoá (2022) — *Educação Básica e Formação Humana Integral* (p. 25–26), *Concepções Norteadoras* (p. 33) e *Pedagogia Histórico-Crítica* (p. 47).
 > **É a fonte das 7 questões de CONHECIMENTOS GERAIS** — concepção de homem e conhecimento, papel social da escola, Pedagogia Histórico-Crítica, Educação Integral e Educação Especial/Inclusiva.
@@ -81,6 +101,8 @@ A Proposta trata a inclusão de modo **transversal**: a **educação integral** 
 ---
 
 # 2. LDB — Lei 9.394/96 (arts. 3º, 12, 13 e 14)
+
+> **O que é este bloco:** a **letra da lei**, inciso a inciso — fonte para citar, não explicação. É o que abre no dia da prova quando precisares da palavra exata. A matéria explicada está na **aula 02**.
 
 > **Fonte:** texto compilado do Planalto. As frases entre aspas são a lei. O art. 13 entrou porque o ECA **não** tem deveres do educador.
 
@@ -196,6 +218,8 @@ E o trio com o ECA, para não trocar: **educador → LDB 13 · escola → LDB 12
 ---
 
 # 3. ECA — Estatuto da Criança e do Adolescente (8.069/90)
+
+> **O que é este bloco:** a **letra do Estatuto** (arts. 53–59 e 98–101), com os avisos de vigência — as alterações recentes que a banca cobra. Fonte, não explicação: a matéria explicada está na **aula 03**.
 
 > **Fonte:** texto compilado do Planalto. Toda frase entre aspas é a lei.
 
@@ -330,6 +354,8 @@ Cinco capítulos, na ordem:
 ---
 
 # 4. Arte — Proposta Curricular de Itapoá
+
+> **O que é este bloco:** conceitos, e depois as **listas da matriz** (o vocabulário que a prova cobra). ==Atenção à ordem: as duas primeiras partes — «O Mapa da Seção» e «Páginas-chave» — são **navegação**, não matéria.== A matéria começa em «2. Os Quatro Eixos» e a explicação falada está na **aula 04**.
 
 > **Fonte:** Proposta Curricular do Ensino Fundamental — Município de Itapoá/SC (2022), **Seção Arte, p. 476–613**.
 > **Esta é a única referência de ARTE que o edital cita.** O número impresso da página e o número da página no PDF são o **mesmo número** — podes ir direto.
@@ -486,6 +512,8 @@ Mais **1 coluna exclusiva da Música** — **Notação e Registro Musical** — 
 ---
 
 # 5. História da Arte — Linha do Tempo
+
+> **O que é este bloco:** as três gavetas (séc. XIX · início do séc. XX · pós-guerra) e o contemporâneo, com as frases da fonte. Explicação falada: **aula 05**.
 
 > **Fonte:** Proposta de Itapoá (2022) — matriz de **Artes Visuais, col. Historicidade, 8º e 9º ano (p. 539–541 e 547–548)**.
 > **Consolida o que o edital chama de "linha do tempo dos movimentos principais"** — na Proposta, isso está distribuído entre 8º e 9º ano.

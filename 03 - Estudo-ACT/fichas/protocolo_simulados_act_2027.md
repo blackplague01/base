@@ -48,6 +48,7 @@
 5. **Pegadinhas de redação nova da lei:** LDB 12-VIII (só Conselho Tutelar), 14 (Fóruns), 3º-XV; ECA 54-IV (cinco anos, não seis), 58 (valores éticos), 5º-§ único (abandono afetivo), 2º (doze anos *incompletos*). ==Material "de concurso antigo" que cita juiz+MP, seis anos ou sem "éticos" está errado para o ACT 2026.==
 6. **No simulado de véspera (05):** montar quirúrgico — cada questão espelha um erro do [[erros_act_2027_arte|Caderno de Erros]].
 7. **Nunca inventar fonte**: se uma âncora não existe nas fichas, a questão não é feita. Honestidade sobre o material > quantidade.
+8. **A resposta certa distribui-se.** Em 14 questões, ==nenhuma letra pode concentrar mais de **5** respostas== (alvo: 3–4 por letra). Depois de montar o gabarito, corre `python embaralhar_simulado.py <origem> <destino>` e confirma a distribuição. **Um gabarito todo em A não mede nada — ensina a marcar a primeira letra.** Aconteceu nos Simulados **05 (A13), 06 (A14), 07 (A14) e 08 (A14)**; o 08 foi anulado e reembaralhado em 08b a 2026-10-26.
 
 ## 4. Nomenclatura e Arquivos
 
@@ -67,6 +68,7 @@
 
 ## 6. Como Conferir um Simulado Feito
 
+0. **Antes de conferir, mede o gabarito** (regra 8). Se uma letra concentrar mais de 5 respostas em 14, a prova está defeituosa: reembaralha com `embaralhar_simulado.py`, o Criador refaz, e só depois se conta. ==Conferir uma prova defeituosa é dar nota a um espelho.==
 1. Ler do arquivo as respostas marcadas (`- [x]`) — a Raven **lê o que o Criador marcou**, não confia em memória de chat.
 2. Encher a tabela de conferência: cada questão com `marcou · gabarito · ✓/✗`.
 3. Erro → entrar no Caderno com o padrão: *o que marcou / o correto / âncora / por quê*.

@@ -11,14 +11,17 @@
 import { Metricas } from "./metricas"
 import { enviarPulsoVisao, type SinaisVisao } from "./hub"
 import { documentoVisivel } from "../lib/visibilidade"
+import { AudioRaven } from "./audio"
+import { classificarGestoMao, type TipoGesto, type PontoLandmark } from "./gestos"
 import {
   classificarExpressaoFacial,
   type ExpressaoUsuario,
 } from "./expressao"
 
-export { classificarExpressaoFacial, type ExpressaoUsuario }
+export { classificarExpressaoFacial, type ExpressaoUsuario, classificarGestoMao, type TipoGesto }
 
 const MODELO_FACE = "/assets/visao/face_landmarker.task"
+const MODELO_HAND = "/assets/visao/hand_landmarker.task"
 const WASM_PATH = "/assets/visao/wasm"
 export const CHAVE_VISAO_AUTO = "consola_visao_ativa"
 export const CHAVE_VISAO_INVERTER_X = "consola_visao_inverter_x"
@@ -32,6 +35,9 @@ export type DadosVisao = {
   headRoll: number
   blendshapes?: Record<string, number>
   expressao?: ExpressaoUsuario
+  gesto?: TipoGesto
+  maoLandmarks?: PontoLandmark[] | null
+  inverterX?: boolean
   atencao?: boolean
   sinais?: SinaisVisao
   conhecido?: boolean
@@ -48,6 +54,7 @@ class VisaoSubsystem {
   private video: HTMLVideoElement | null = null
   private stream: MediaStream | null = null
   private faceLandmarker: any = null
+  private handLandmarker: any = null
   private animId: number | null = null
 
   public gazeX = 0
@@ -55,8 +62,11 @@ class VisaoSubsystem {
   public headYaw = 0
   public headPitch = 0
   public headRoll = 0
+  public gestoAtual: TipoGesto = "nenhum"
 
   private ultimoRostoDetectado = 0
+  private ultimoRastreioMaoMs = 0
+  private pontosMaoAtuais: PontoLandmark[] | null = null
   private tempoUltimoQuadro = performance.now()
 
   private amostraCanvas: HTMLCanvasElement | null = null
@@ -211,6 +221,30 @@ class VisaoSubsystem {
       )
 
       this.faceLandmarker = await Promise.race([promessaIA, timeoutPromessa])
+
+      // Carrega o HandLandmarker local para gestos (Degrau II)
+      try {
+        const vision = await import("@mediapipe/tasks-vision")
+        const fileset = await vision.FilesetResolver.forVisionTasks(WASM_PATH)
+        this.handLandmarker = await vision.HandLandmarker.createFromOptions(fileset, {
+          baseOptions: { modelAssetPath: MODELO_HAND, delegate: "GPU" },
+          runningMode: "VIDEO",
+          numHands: 1,
+        })
+      } catch {
+        try {
+          const vision = await import("@mediapipe/tasks-vision")
+          const fileset = await vision.FilesetResolver.forVisionTasks(WASM_PATH)
+          this.handLandmarker = await vision.HandLandmarker.createFromOptions(fileset, {
+            baseOptions: { modelAssetPath: MODELO_HAND, delegate: "CPU" },
+            runningMode: "VIDEO",
+            numHands: 1,
+          })
+        } catch {
+          this.handLandmarker = null
+        }
+      }
+
       return true
     } catch (err) {
       console.warn("[VISAO RAVEN] MediaPipe local falhou, usando óptica nativa:", err)
@@ -228,6 +262,8 @@ class VisaoSubsystem {
     this.conhecido = false
     this.nomeIdentificado = ""
     this.scoreIdentificado = null
+    this.pontosMaoAtuais = null
+    this.gestoAtual = "nenhum"
     if (this.animId) {
       cancelAnimationFrame(this.animId)
       this.animId = null
@@ -245,6 +281,12 @@ class VisaoSubsystem {
     if (estavaAtivo) {
       void enviarPulsoVisao({ ativo: false, presente: false })
     }
+  }
+
+  /** Um quadro para a memória episódica (só quando a câmara está viva). */
+  public capturarMomento(): string | undefined {
+    if (!this.ativo) return undefined
+    return this.capturarFrameJpeg()
   }
 
   private capturarFrameJpeg(): string | undefined {
@@ -311,6 +353,7 @@ class VisaoSubsystem {
       presente: true,
       expressao: this.expressaoAtual,
       atencao: this.atencaoAtual,
+      gesto: this.gestoAtual !== "nenhum" ? this.gestoAtual : undefined,
       sinais: this.sinaisAtuais,
       olhar: {
         x: Math.round(this.gazeX * 100) / 100,
@@ -424,6 +467,32 @@ class VisaoSubsystem {
 
         this.sincronizarComHub(true)
 
+        // ==DEGRAU II: RASTREIO DE MÃOS E BARGE-IN GESTUAL==
+        const agoraMs = performance.now()
+        if (agoraMs - this.ultimoRastreioMaoMs >= 120 && this.handLandmarker) {
+          this.ultimoRastreioMaoMs = agoraMs
+          try {
+            const resMao = this.handLandmarker.detectForVideo(this.video, timestamp)
+            if (resMao && resMao.landmarks && resMao.landmarks.length > 0) {
+              this.pontosMaoAtuais = resMao.landmarks[0]
+              const queixo = pontos[152] || { x: centroOlhosX, y: nariz.y + 0.12 }
+              const centroRosto = { x: (centroOlhosX + queixo.x) / 2, y: (nariz.y + queixo.y) / 2 }
+              const avalGesto = classificarGestoMao(this.pontosMaoAtuais, centroRosto)
+              this.gestoAtual = avalGesto.gesto
+
+              // Palma erguida interrompe imediatamente a fala vocal da Raven
+              if (this.gestoAtual === "palma_erguida" && performance.now() < AudioRaven.falandoAte) {
+                AudioRaven.interromper()
+              }
+            } else {
+              this.pontosMaoAtuais = null
+              this.gestoAtual = "nenhum"
+            }
+          } catch {
+            /* silêncio */
+          }
+        }
+
         const dados: DadosVisao = {
           detectado: true,
           gazeX: Math.max(-0.9, Math.min(0.9, this.gazeX)),
@@ -433,6 +502,9 @@ class VisaoSubsystem {
           headRoll: Math.max(-0.25, Math.min(0.25, this.headRoll)),
           blendshapes,
           expressao: this.expressaoAtual,
+          gesto: this.gestoAtual,
+          maoLandmarks: this.pontosMaoAtuais,
+          inverterX: this.inverterX,
           atencao: this.atencaoAtual,
           sinais: this.sinaisAtuais,
           conhecido: this.conhecido,
@@ -552,6 +624,9 @@ class VisaoSubsystem {
           headPitch: this.headPitch,
           headRoll: this.headRoll,
           expressao: "neutro",
+          gesto: "nenhum",
+          maoLandmarks: null,
+          inverterX: this.inverterX,
           atencao: false,
           sinais: { sorriso: 0, foco: 0, fadiga: 0, surpresa: 0 },
         })
@@ -577,6 +652,15 @@ class VisaoSubsystem {
         const px = (1 - p.x) * w
         const py = p.y * h
         ctx.fillRect(px - 1, py - 1, 2, 2)
+      }
+    }
+
+    if (this.pontosMaoAtuais && this.pontosMaoAtuais.length > 0) {
+      ctx.fillStyle = "rgba(201, 162, 39, 0.85)"
+      for (const p of this.pontosMaoAtuais) {
+        const px = (1 - p.x) * w
+        const py = p.y * h
+        ctx.fillRect(px - 1.5, py - 1.5, 3, 3)
       }
     }
   }

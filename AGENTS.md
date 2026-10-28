@@ -18,7 +18,7 @@ Um ficheiro tem **um** dono. Um sistema tem **uma** responsabilidade. Uma decis�
 ## Procurar antes de perguntar
 
 - **Mapa do vault:** `C:\Users\marcu\Raven\00 - Mapa.md` (contagens medidas, não de memória).
-- **Índice do Palácio:** `C:\Users\marcu\Raven\01 - Raven\memoria\tree_palacio.md` §5 — 57 módulos com título.
+- **Índice do Palácio:** `C:\Users\marcu\Raven\01 - Raven\memoria\tree_palacio.md` §5 — 59 módulos com título.
 - **Planos:** `04 - Estacao\01-planos\` · `05 - Raven-Addon\01-planos\` · `C:\Users\marcu\Documents\abismo\Docs_abismo\04 - Planos\`.
 - **Procura:** `rg -n "termo" "C:\Users\marcu\Raven\01 - Raven"`. A memória **lê-se** — não se pede resumo a ninguém.
 - O digest do prompt injecta só o princípio dos módulos (2 200 chars, 600 por ficheiro). ==Isso é uma
@@ -28,7 +28,7 @@ Um ficheiro tem **um** dono. Um sistema tem **uma** responsabilidade. Uma decis�
 
 | Sistema | Comando | Verde quando |
 | :--- | :--- | :--- |
-| Consola | `cd "C:\Users\marcu\Raven\04 - Estacao\consola"; npm test` · `npm run build` | `61/61` e build limpo |
+| Consola | `cd "C:\Users\marcu\Raven\04 - Estacao\consola"; npm test` · `npm run build` | `126/126` e build limpo |
 | Hub | `python "C:\Users\marcu\Raven\04 - Estacao\visor\servidor.py"` → `GET /health` | 200 |
 | Addon | `cd "C:\Users\marcu\Documents\abismo"; godot --headless -s res://addons/raven_copilot/tools/raven_ctl.gd testar` | exit 0 |
 | Jogo | `cd "C:\Users\marcu\Documents\abismo"; godot --headless -s res://tests/_probe_main_health.gd` | `PASS` sem `SCRIPT ERROR` |

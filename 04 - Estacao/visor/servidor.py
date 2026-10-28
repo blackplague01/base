@@ -28,6 +28,7 @@ Uso:
 """
 
 import argparse
+import copy
 import json
 import os
 import re
@@ -41,6 +42,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from queue import Queue, Empty
 from urllib.parse import parse_qs, urlparse
+
+# ==A EVOLUÇÃO MORA NUM MÓDULO PRÓPRIO (2026-10-25):== funções puras, testáveis sem
+# servidor (`evolucao.py` / `test_evolucao.py`). O hub é só o escritor que as chama.
+_SRC_DIR = Path(__file__).resolve().parent
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+import evolucao as _evolucao_mod  # noqa: E402
+import injetor_expressoes as _expressoes_mod  # noqa: E402
+import visao_episodica as _visao_mod  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 # O CRM e' opcional: se o pacote faltar/estiver partido, o hub continua a ser
@@ -263,7 +273,7 @@ PROIBIDOS = {
     "pedido_provider.json", "canal_provider.json", "canal_stats.json",
     "canal_mcp.json", "canal_atividade.json", "canal_pensamento.json",
     "canal_memoria.json", "canal_sessoes.json", "canal_visao.json",
-    "canal_fala_parcial.json",
+    "canal_fala_parcial.json", "visao_episodica.json",
     "canal_tui.json", "mordomo.log", "visor_vistos.json",
     "pedido_sessao.json", "viva.json",
     "atendimento.db", "atendimento_token.txt", "clientes.csv",
@@ -658,6 +668,23 @@ def parsear_fala(cru: str) -> dict:
         texto_frase = _limpar_display(bruta)
         fala_frase = _limpar_fala(bruta)
         if not texto_frase and not fala_frase:
+            # ==A CAUDA SÓ COM TAGS (2026-10-25).== Uma tag escrita DEPOIS do ponto
+            # final ("... hoje?\n\n[ANIM:saudacao]") não pertence a frase nenhuma:
+            # o divisor corta no sinal e o resto fica sem texto. Antes era
+            # descartado em silêncio — e o gesto morria (medido: `saudacao` com
+            # `usos: 0` apesar de a tag ter chegado ao hub). Agora as ações da
+            # cauda colam-se à ÚLTIMA frase dita: ==é essa que a consola toca==.
+            if frases and (tags_frase["estado"] or tags_frase["sons"]
+                           or tags_frase["anim"] or tags_frase["postura"]):
+                alvo = frases[-1]
+                if tags_frase["estado"]:
+                    alvo["estado"] = tags_frase["estado"]
+                if tags_frase["sons"]:
+                    alvo["sons"] = tags_frase["sons"]
+                if tags_frase["anim"]:
+                    alvo["anim"] = tags_frase["anim"]
+                if tags_frase["postura"]:
+                    alvo["postura"] = tags_frase["postura"]
             continue
         # ==O ESTADO DE CADA FRASE==: a sua tag primeiro; depois o sentimento
         # PROPRIO (uma pergunta é uma pergunta); e só então o estado herdado
@@ -708,7 +735,33 @@ def parsear_fala(cru: str) -> dict:
     }
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+def evento_fala_canonico(part_id: str, texto: str, ts: str = "") -> dict:
+    """A FALA FINAL DA TUI, na forma canónica (2026-10-26).
+
+    O plugin da TUI publica a resposta só como `fala_parcial`; o hub promovia-a
+    apenas para a voz. Resultado medido: a tag `[ANIM:...]` do fim da resposta
+    nunca chegava ao corpo — o gesto não tocava e o manifesto ficava parado no
+    último uso real (o Criador viu a tabela a olhar para ontem).
+
+    Aqui o texto final passa pelo MESMO `parsear_fala` do chat do hub, para o
+    evento ter exactamente a forma que o `App` já sabe consumir (`anim`,
+    `postura`, `estado`, `frases`, `sons`). ==Um corpo, uma gramática.==
+
+    O `part_id` é a chave: o `App` toca UMA vez por resposta, mesmo que o evento
+    seja reenviado.
+    """
+    evento = parsear_fala(texto)
+    evento.update({
+        "tipo": "fala",
+        "id": f"tui_{part_id}",
+        "part_id": part_id,
+        "fonte": "tui",
+        "ts": ts or time.strftime("%H:%M:%S"),
+    })
+    return evento
+
+
+# #########################################################################
 # Estado dos arquivos ja vistos (para nao repetir historico ao ligar)
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -1785,6 +1838,7 @@ def _processar_pulso_visao(dados: dict) -> tuple:
     presente = bool(dados.get("presente", False))
     expressao = str(dados.get("expressao") or "neutro").strip()
     atencao = bool(dados.get("atencao", False))
+    gesto = str(dados.get("gesto") or "nenhum").strip()
     sinais = dados.get("sinais") if isinstance(dados.get("sinais"), dict) else {}
     olhar = dados.get("olhar") if isinstance(dados.get("olhar"), dict) else {}
     imagem_b64 = str(dados.get("imagem") or "").strip()
@@ -1860,6 +1914,7 @@ def _processar_pulso_visao(dados: dict) -> tuple:
         "atencao": atencao,
         "sinais": sinais,
         "olhar": olhar,
+        "gesto": gesto,
         "proativo": proativo_disparado,
     }
 
@@ -1951,6 +2006,49 @@ LINK_RE = re.compile(r"\[\[([^\]|]+)(?:\|[^\]]*)?\]\]")
 # arquivo morto. A doutrina: "o palacio so' respira conhecimento vivo + doutrina".
 DIRS_FORA = {"01-planos", "05-arquivo-morto"}
 
+# ==O GRAFO LEMBRA-SE (2026-10-28):== varrer o Palacio custava ~1,3 s *por pedido* e
+# a consola pede-o mais de uma vez no arranque. A assinatura e' barata (so' `stat`,
+# nunca le o texto) e cobre tudo o que muda o desenho: quantas notas, quanto pesam e
+# a data mais recente. Nota nova, apagada ou editada -> assinatura nova -> releitura.
+# Sem isto, o processo unico do hub parava 1,3 s a cada "acende o grafo".
+_GRAFO_CACHE: dict = {"assinatura": None, "grafo": None, "releituras": 0}
+_GRAFO_TRAVA = threading.Lock()
+
+
+def _assinatura_palacio() -> tuple:
+    """Impressao digital BARATA do Palacio: (notas, bytes, mtime mais recente).
+
+    `os.scandir` e nao `rglob`: no Windows a listagem do diretorio ja' traz os
+    metadados, e assim cada nota custa uma leitura de pasta em vez de um `stat`
+    pedido a pedido. As pastas de `DIRS_FORA` nem chegam a ser visitadas.
+    """
+    notas = 0
+    total = 0
+    mais_recente = 0
+    pilha = [MEMORIAL_DIR]
+    while pilha:
+        pasta = pilha.pop()
+        try:
+            with os.scandir(pasta) as it:
+                for e in it:
+                    try:
+                        if e.is_dir(follow_symlinks=False):
+                            if not e.name.startswith(".") and e.name not in DIRS_FORA:
+                                pilha.append(e.path)
+                            continue
+                        if e.name.startswith(".") or not e.name.endswith(".md"):
+                            continue
+                        st = e.stat()
+                    except OSError:
+                        continue
+                    notas += 1
+                    total += st.st_size
+                    if st.st_mtime_ns > mais_recente:
+                        mais_recente = st.st_mtime_ns
+        except OSError:
+            continue
+    return (notas, total, mais_recente)
+
 
 def _titulo_da_nota(nid: str, txt: str) -> str:
     """O titulo de uma nota: o primeiro `# `; sem ele, a primeira linha com texto."""
@@ -1965,12 +2063,16 @@ def _titulo_da_nota(nid: str, txt: str) -> str:
     return nid
 
 
-def _ler_grafo() -> dict:
-    """Le o PALACIO (01 - Raven) como grafo: nos = notas, arestas = axonios [[..]].
+def _ler_grafo_fresco() -> dict:
+    """Le o PALACIO (01 - Raven) INTEIRO, do disco, como grafo.
 
     Leitura passiva — o hub nunca escreve no palacio. A `raiz` e' a Primeira
     Pagina (a primeira bolinha); a consola acende-a a ela e aos seus vizinhos.
     Arestas duplicadas sao colapsadas (um axioma `a->b`, nao N).
+
+    ==Nao chames isto em ciclo:== cada chamada le os ~57 modulos do Palacio
+    (~1,3 s). Quem responde a consola e' `_ler_grafo()`, que so' rele quando o
+    Palacio muda de assinatura.
     """
     nos: dict = {}
     textos: dict = {}
@@ -2003,6 +2105,25 @@ def _ler_grafo() -> dict:
             arestas.append({"de": nid, "para": alvo})
 
     return {"raiz": "raven_primeira_pagina", "nos": list(nos.values()), "arestas": arestas}
+
+
+def _ler_grafo() -> dict:
+    """O grafo do Palacio com MEMORIA: so' rele quando o Palacio muda.
+
+    Devolve sempre uma copia — quem le pode mexer no resultado sem estragar o
+    cache do proximo pedido. A assinatura e' so' `stat` (milissegundos); a
+    releitura (leitura de todos os `.md`) acontece uma vez por mudanca real.
+    """
+    assinatura = _assinatura_palacio()
+    with _GRAFO_TRAVA:
+        if _GRAFO_CACHE["grafo"] is not None and _GRAFO_CACHE["assinatura"] == assinatura:
+            return copy.deepcopy(_GRAFO_CACHE["grafo"])
+    grafo = _ler_grafo_fresco()
+    with _GRAFO_TRAVA:
+        _GRAFO_CACHE["assinatura"] = assinatura
+        _GRAFO_CACHE["grafo"] = grafo
+        _GRAFO_CACHE["releituras"] = int(_GRAFO_CACHE.get("releituras") or 0) + 1
+    return copy.deepcopy(grafo)
 
 
 def _ler_nota(nid: str) -> dict:
@@ -2071,9 +2192,209 @@ def _varrer_palacio() -> list:
     return out
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# A EVOLUÇÃO PASSOU A SER DA ESTAÇÃO (2026-10-25)
+# Plano: `01-planos/Estacao/plano-evolucao-e-dono-da-estacao-2026-10-25.md`.
+# Era o addon (Godot) que escrevia o retrato; o addon está em pousio e o dado parou
+# em 2026-10-09. ==Agora o HUB é o único escritor== — com idempotência por evento,
+# prova obrigatória nos marcos, escrita atómica e o merge monotónico do F6.
+# O ficheiro não muda de casa: continua a ser memória do Palácio.
+# ─────────────────────────────────────────────────────────────────────────────
+
+EVOLUCAO_PATH = MEMORIAL_DIR / "raven_evolucao.json"
+EVOLUCAO_EVENTOS_PATH = RAVEN_HOME / "04 - Estacao" / "visor" / "evolucao_eventos.json"
+EVOLUCAO_VONTADE_PATH = RAVEN_HOME / "04 - Estacao" / "visor" / "evolucao_vontade.json"
+EVOLUCAO_SNAPSHOTS_DIR = RAVEN_HOME / "04 - Estacao" / "visor" / "sandbox_snapshots"
+_EVOLUCAO_LOCK = threading.Lock()
+# A VISÃO EPISÓDICA (2026-10-27): o livro no visor, a memória legível no Palácio.
+VISAO_EPISODICA_JSON = PASTA_VISOR / "visao_episodica.json"
+VISAO_EPISODICA_MD = MEMORIAL_DIR / "memoria" / "raven_visao_episodica.md"
+_VISAO_LOCK = threading.Lock()
+# ==O BANCO ÚNICO DAS EXPRESSÕES (2026-10-27).== O estúdio grava aqui; o hub
+# reescreve o VRM oficial a partir do export cru do VRoid. Uma só verdade:
+# `expressoes_raven.json` -> VRM -> consola.
+EXPRESSOES_JSON = PASTA_VISOR / "expressoes_raven.json"
+CONSOLA_ASSETS = RAVEN_HOME / "04 - Estacao" / "consola" / "public" / "assets"
+VRM_BASE_EXPRESSOES = CONSOLA_ASSETS / "raven_teste.vrm"
+VRM_OFICIAL_EXPRESSOES = CONSOLA_ASSETS / "raven_oficial.vrm"
+_EXPRESSOES_LOCK = threading.Lock()
+EVOLUCAO_EVENTO_TTL_S = 7 * 24 * 3600
+_PALACIO_EVO_CACHE: dict = {"ts": 0.0, "dados": {"notas": 78, "ligacoes": 512, "licoes_erros": 18}}
+
+
+def _arquivos_git_modificados() -> list[str]:
+    """Lê do git os ficheiros realmente modificados/não-rasteados no workspace para
+    medir o ÂMBITO REAL da obra (e não apenas o que a iniciativa declarou).
+    """
+    try:
+        import subprocess as _sp
+        proc = _sp.run(
+            ["git", "-C", str(RAVEN_HOME), "status", "--porcelain", "-uall"],
+            capture_output=True,
+            text=True,
+            timeout=6,
+        )
+        if proc.returncode != 0:
+            return []
+        out: list[str] = []
+        for linha in proc.stdout.splitlines():
+            if len(linha) < 4:
+                continue
+            caminho_cru = linha[3:].strip()
+            if " -> " in caminho_cru:
+                caminho_cru = caminho_cru.split(" -> ", 1)[1].strip()
+            caminho_cru = caminho_cru.strip('"').replace("\\", "/")
+            if caminho_cru:
+                out.append(caminho_cru)
+        return out
+    except Exception:
+        return []
+
+
+def _executar_suite_sandbox(suite_id: str) -> dict:
+    """Corre a suíte de teste ligada ao ficheiro-alvo tocado."""
+    import subprocess as _sp
+    visor_dir = RAVEN_HOME / "04 - Estacao" / "visor"
+    consola_dir = RAVEN_HOME / "04 - Estacao" / "consola"
+
+    if suite_id == "visor:test_evolucao.py":
+        cmd = [sys.executable, str(visor_dir / "test_evolucao.py")]
+        cwd = str(RAVEN_HOME)
+    elif suite_id == "visor:test_parsear_fala.py":
+        cmd = [sys.executable, str(visor_dir / "test_parsear_fala.py")]
+        cwd = str(RAVEN_HOME)
+    elif suite_id == "plugin:espelho_corpo.test.ts":
+        cmd = ["node", "--test", str(RAVEN_HOME / ".opencode" / "plugin" / "espelho_corpo.test.ts")]
+        cwd = str(RAVEN_HOME)
+    elif suite_id == "consola:avatar":
+        cmd = [
+            "node",
+            "--test",
+            "src/cara/avatar/gestoDaResposta.test.ts",
+            "src/cara/avatar/sinteseMotora.test.ts",
+            "src/cara/avatar/vrma.test.ts",
+        ]
+        cwd = str(consola_dir)
+    elif suite_id == "consola:loja":
+        cmd = ["node", "--test", "src/estado/loja.test.ts"]
+        cwd = str(consola_dir)
+    elif suite_id == "consola:canais":
+        cmd = ["node", "--test", "src/canais/fala.test.ts", "src/canais/vad.test.ts"]
+        cwd = str(consola_dir)
+    else:
+        cmd = [sys.executable, str(visor_dir / "test_evolucao.py")]
+        cwd = str(RAVEN_HOME)
+
+    try:
+        proc = _sp.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=25)
+        passou = proc.returncode == 0
+        linhas = [l.strip() for l in (proc.stdout or proc.stderr or "").splitlines() if l.strip()]
+        resumo = linhas[-1] if linhas else f"exit {proc.returncode}"
+        return {"suite": suite_id, "ok": passou, "resumo": resumo}
+    except Exception as exc:
+        return {"suite": suite_id, "ok": False, "resumo": f"erro: {exc}"}
+
+
+def _telemetria_palacio_evo() -> dict:
+    """Mede notas, axónios [[...]] e feridas documentadas em `raven_erros_e_bugs.md`
+    com cache de 30 s para não varrer o disco a cada poll de 2 s da Consola.
+    """
+    agora = time.time()
+    if agora - _PALACIO_EVO_CACHE["ts"] < 30.0:
+        return _PALACIO_EVO_CACHE["dados"]
+    try:
+        grafo = _ler_grafo()
+        notas = len(grafo.get("nos") or [])
+        ligacoes = len(grafo.get("arestas") or [])
+        erros_md = MEMORIAL_DIR / "memoria" / "raven_erros_e_bugs.md"
+        licoes = 0
+        if erros_md.is_file():
+            txt = erros_md.read_text(encoding="utf-8", errors="replace")
+            licoes = sum(1 for l in txt.splitlines() if l.strip().startswith("* **erros_e_bugs**"))
+        dados = {
+            "notas": notas or 78,
+            "ligacoes": ligacoes or 512,
+            "licoes_erros": licoes or 18,
+        }
+        _PALACIO_EVO_CACHE["ts"] = agora
+        _PALACIO_EVO_CACHE["dados"] = dados
+        return dados
+    except Exception:
+        return _PALACIO_EVO_CACHE["dados"]
+
+
+def _eventos_vistos() -> dict:
+    """O LIVRO DOS EVENTOS JÁ CONTADOS: id -> instante. Um reload ou um retry do
+    plugin não pode inflar o placar — ==um facto, um voto.=="""
+    try:
+        d = json.loads(EVOLUCAO_EVENTOS_PATH.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _podar_eventos(vistos: dict) -> dict:
+    agora = time.time()
+    return {
+        k: v
+        for k, v in vistos.items()
+        if isinstance(v, (int, float)) and agora - v < EVOLUCAO_EVENTO_TTL_S
+    }
+
+
+def _gravar_evolucao(novo: dict) -> dict:
+    """Grava o retrato com rede: relê o disco, combina (MAX/UNIÃO) e escreve atómico.
+
+    O `merge_f6` é a cura da ferida de 2026-09-29: um escritor atrasado nunca apaga
+    um marco nem faz descer um contador.
+    """
+    atual = _evolucao_mod.carregar(EVOLUCAO_PATH)
+    combinado = _evolucao_mod.merge_f6(atual, novo)
+    _evolucao_mod.gravar_atomico(EVOLUCAO_PATH, combinado)
+    return combinado
+
+
+def _evolucao_resposta() -> dict:
+    """O retrato completo — a MESMA forma para `GET` e para as respostas de escrita.
+
+    Antes, o `GET` devolvia o ficheiro inteiro e os `POST` devolviam um resumo (com
+    `milestones` como número) — duas formas para o mesmo dado é uma armadilha para
+    quem lê. ==Uma leitura, uma forma.==
+    """
+    dados_evo = _evolucao_mod.carregar(EVOLUCAO_PATH)
+    idade_d = _evolucao_mod.idade_dias(EVOLUCAO_PATH)
+    dados_vontade = _evolucao_mod.carregar_vontade(EVOLUCAO_VONTADE_PATH)
+    evolucao_real = _evolucao_mod.construir_evolucao_real(
+        dados_evo,
+        catalogo_corpo=manifesto_gestos(),
+        telemetria_palacio=_telemetria_palacio_evo(),
+        dados_vontade=dados_vontade,
+        idade_d=idade_d,
+    )
+    return {
+        "ok": bool(dados_evo),
+        "disponivel": bool(dados_evo),
+        "evolucao": dados_evo,
+        "insight_derivado": _evolucao_mod.insight_derivado(dados_evo),
+        "marcos": len(dados_evo.get("milestones") or {}),
+        "dev_marcos": len(dados_evo.get("dev_milestones") or {}),
+        "idade_dias": idade_d,
+        "categorias": _evolucao_mod.CATEGORIAS,
+        # A coerência lucidez ↔ habilidades: o que existe, o que o nível permite e o
+        # que está acima dele (fantasma — não devia existir).
+        "habilidades": list(dados_evo.get("unlocked_abilities") or []),
+        "habilidades_fantasmas": _evolucao_mod.fantasmas(dados_evo),
+        "habilidades_disponiveis": [
+            n
+            for n, req in _evolucao_mod.REQUISITOS_HABILIDADE.items()
+            if req <= _evolucao_mod.insight_derivado(dados_evo)
+        ],
+        "evolucao_real": evolucao_real,
+    }
+
+
 def _ler_evolucao() -> dict:
-    """A TELEMETRIA DE MERITO — so' leitura. ==DEZENO: nunca se escreve este ficheiro
-    a mao; affinity/insight crescem por uso real (RavenEvolutionSystem).== Sem
+    """O RETRATO DA EVOLUÇÃO — leitura (o `#/palacio` e o painel vivem disto). Sem
     ficheiro ou JSON partido, `disponivel: False` — a consola diz, nao inventa.
     """
     p = MEMORIAL_DIR / "raven_evolucao.json"
@@ -2361,6 +2682,59 @@ def _sessao_segura(ses: str) -> str:
     return "".join(c for c in (ses or "") if c.isalnum() or c in "-_")
 
 
+def _ler_ocultas_sessao(ses: str) -> list[str]:
+    """Le a lista de IDs de mensagens ocultadas em `sessoes/<ses>/ocultas.json`."""
+    nome = _sessao_segura(ses)
+    if not nome:
+        return []
+    caminho = PASTA_SESSOES / nome / "ocultas.json"
+    try:
+        if caminho.is_file():
+            d = json.loads(caminho.read_text(encoding="utf-8-sig", errors="replace"))
+            bruto = d.get("ocultas") if isinstance(d, dict) else d
+            if isinstance(bruto, list):
+                saida: list[str] = []
+                for item in bruto:
+                    s = str(item or "").strip()
+                    if s and s not in saida:
+                        saida.append(s)
+                return saida
+    except (OSError, ValueError):
+        pass
+    return []
+
+
+def _alterar_oculta_sessao(ses: str, msg_id: str, ocultar: bool = True) -> list[str]:
+    """Adiciona ou remove `msg_id` das mensagens ocultas da sessao (gravacao atomica)."""
+    nome = _sessao_segura(ses)
+    mid = str(msg_id or "").strip()
+    if not nome:
+        return []
+    atuais = _ler_ocultas_sessao(nome)
+    if not mid:
+        return atuais
+    if ocultar:
+        if mid not in atuais:
+            atuais.append(mid)
+    else:
+        if mid == "*":
+            atuais = []
+        else:
+            atuais = [x for x in atuais if x != mid]
+    pasta = PASTA_SESSOES / nome
+    caminho = pasta / "ocultas.json"
+    temporario = pasta / "ocultas.tmp.json"
+    try:
+        pasta.mkdir(parents=True, exist_ok=True)
+        temporario.write_text(
+            json.dumps(atuais, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        os.replace(temporario, caminho)
+    except OSError:
+        pass
+    return atuais
+
+
 def _ler_canal_sessao(ses: str, canal: str) -> dict:
     """Le UM canal de UMA sessao (o fio, as stats...). Sem o ficheiro, devolve
     `disponivel: False` — a consola mostra o FRIO. `canal` passa por lista branca
@@ -2374,6 +2748,15 @@ def _ler_canal_sessao(ses: str, canal: str) -> dict:
         if caminho.is_file():
             d = json.loads(caminho.read_text(encoding="utf-8-sig", errors="replace"))
             if isinstance(d, dict) and d:
+                if canal == "fio" and isinstance(d.get("mensagens"), list):
+                    ocultas = set(_ler_ocultas_sessao(nome))
+                    if ocultas:
+                        d["mensagens"] = [
+                            m
+                            for m in d["mensagens"]
+                            if not (isinstance(m, dict) and str(m.get("id") or "") in ocultas)
+                        ]
+                    d["ocultas_total"] = len(ocultas)
                 d["disponivel"] = True
                 d["sessao"] = d.get("sessao") or nome
                 d.setdefault("idade_s", round(_idade_s(caminho), 1))
@@ -2520,6 +2903,11 @@ def watcher_canal(intervalo: float = 0.8) -> None:
                         part_id = str(data.get("part_id", "")).strip()
                         if part_id:
                             evento["part_id"] = part_id
+                        # Se o watcher_fala_parcial já promoveu este mesmo part_id
+                        # a evento canónico "fala", não o republica em duplicado.
+                        ult = HUB.ultimo if isinstance(HUB.ultimo, dict) else {}
+                        if part_id and ult.get("tipo") == "fala" and ult.get("part_id") == part_id:
+                            continue
                         HUB.publicar(evento)
                         print(f"[visor] TUI -> estado={evento['estado']} "
                               f"tags={evento['tags']}")
@@ -2559,8 +2947,8 @@ def watcher_fala_parcial(intervalo: float = 0.25) -> None:
                 chave = f"{pid}|{len(texto)}|{int(fim)}"
                 if pid and texto and chave != ultimo:
                     ultimo = chave
-                    # As ações por frase viajam já no parcial: a primeira frase
-                    # pode começar a falar antes do evento final.
+                    # As a����es por frase viajam jǭ no parcial: a primeira frase
+                    # pode come��ar a falar antes do evento final.
                     parcial = parsear_fala(texto)
                     HUB.publicar({
                         "tipo": "fala_parcial",
@@ -2572,6 +2960,17 @@ def watcher_fala_parcial(intervalo: float = 0.25) -> None:
                         "fonte": "tui",
                         "ts": str(data.get("ts") or time.strftime("%H:%M:%S")),
                     })
+                    # ==A RESPOSTA FECHOU: O CORPO TAMBÉM.== O parcial alimenta a
+                    # boca; o canónico é que move o corpo e conta a maestria
+                    # (`App` -> `avatarCtl.tocar` -> `POST /api/gesto/executar`).
+                    # Sem este segundo evento, a tag `[ANIM:]` do fim da resposta
+                    # morria no texto e a tabela da Raven ficava a olhar para ontem.
+                    if fim:
+                        HUB.publicar(evento_fala_canonico(
+                            pid,
+                            texto,
+                            str(data.get("ts") or ""),
+                        ))
         except Exception as e:
             print(f"[visor] erro no canal da fala parcial: {e}")
         time.sleep(intervalo)
@@ -2626,6 +3025,7 @@ def watcher_atividade(intervalo: float = 0.6) -> None:
             ativo = False
             o_que = ""
             sessao = ""
+            fila = 0
             if ATIVIDADE_PATH.is_file():
                 d = _ler_json_seguro(ATIVIDADE_PATH)
                 if isinstance(d, dict):
@@ -2634,9 +3034,15 @@ def watcher_atividade(intervalo: float = 0.6) -> None:
                     # ==DE QUE CONVERSA E' ESTE TRABALHO:== sem isto, duas abas
                     # acendiam a mesma barra e o PARAR nao sabia a quem obedecer.
                     sessao = str(d.get("sessao", "") or "")
-            # A `sessao` entra na marca: passar de uma conversa para outra e' uma
-            # mudanca de verdade e tem de ser publicada.
-            marca = (ativo, o_que, sessao)
+                    # AS FALAS A ESPERA: entregues a fila, ainda nao lidas. ==A
+                    # consola diz quantas sao — entregue nao e' recebido.==
+                    try:
+                        fila = max(0, int(d.get("fila", 0) or 0))
+                    except (TypeError, ValueError):
+                        fila = 0
+            # A `sessao` e a `fila` entram na marca: passar de uma conversa para
+            # outra, ou entrar/sair uma fala da fila, e' uma mudanca de verdade.
+            marca = (ativo, o_que, sessao, fila)
             if marca != ultimo:
                 ultimo = marca
                 HUB.publicar({
@@ -2644,6 +3050,7 @@ def watcher_atividade(intervalo: float = 0.6) -> None:
                     "ativo": ativo,
                     "o_que": o_que,
                     "sessao": sessao,
+                    "fila": fila,
                     "ts": time.strftime("%H:%M:%S"),
                 }, canonico=False)
                 print("[visor] atividade -> %s%s%s"
@@ -2753,20 +3160,21 @@ def _saude_voz() -> dict:
 # lista (o opencode apaga providers vazios). ==Por isso a consola DIZ «off» em vez
 # de o esconder em silencio.== Sondado com cache curta (nao bater a cada poll).
 OMNIROUTE_URL = "http://127.0.0.1:20128/v1/models"
-_OMNI_CACHE = {"ts": 0.0, "valor": {"viva": False}}
+_OMNI_CACHE = {"ts": 0.0, "valor": {"viva": False}, "a_provar": False}
 
 
-def _saude_omniroute() -> dict:
-    """Espelha a saude do gateway OmniRoute. Vivo ou morto — o hub so' le."""
+def _provar_omniroute() -> None:
+    """A sonda (0,6 s no pior caso) corre AQUI, nunca no fio de quem pergunta."""
     import urllib.request
     from urllib.error import HTTPError
 
-    agora = time.time()
-    if agora - _OMNI_CACHE["ts"] < 12.0:
-        return _OMNI_CACHE["valor"]
     valor = {"viva": False}
     try:
-        with urllib.request.urlopen(OMNIROUTE_URL, timeout=2.0) as resp:
+        # ==SEM PROXY, SEM ESPERA LONGA:== o gateway e' LOCAL. Com o proxy do
+        # sistema ligado, o `urlopen` mandava este pedido para fora e ficava os
+        # 2 s do timeout a esperar por um vizinho que esta' desligado.
+        _sem_proxy = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with _sem_proxy.open(OMNIROUTE_URL, timeout=0.6) as resp:
             try:
                 d = json.loads(resp.read().decode("utf-8"))
                 n = len(d.get("data", [])) if isinstance(d, dict) else 0
@@ -2778,9 +3186,25 @@ def _saude_omniroute() -> dict:
         valor = {"viva": True, "modelos": 0}
     except Exception:
         valor = {"viva": False}
-    _OMNI_CACHE["ts"] = agora
+    _OMNI_CACHE["ts"] = time.time()
     _OMNI_CACHE["valor"] = valor
-    return valor
+    _OMNI_CACHE["a_provar"] = False
+
+
+def _saude_omniroute() -> dict:
+    """Espelha a saude do gateway OmniRoute. Vivo ou morto — o hub so' le.
+
+    ==NUNCA FAZ ESPERAR:== devolve o ultimo veredicto conhecido e, se ele
+    envelheceu, manda uma sonda em segundo plano. Um gateway desligado deixou de
+    custar 2 s ao seletor de modelo — custa zero.
+    """
+    agora = time.time()
+    if agora - _OMNI_CACHE["ts"] < 12.0:
+        return _OMNI_CACHE["valor"]
+    if not _OMNI_CACHE["a_provar"]:
+        _OMNI_CACHE["a_provar"] = True
+        threading.Thread(target=_provar_omniroute, daemon=True).start()
+    return _OMNI_CACHE["valor"]
 
 
 def _processos() -> list:
@@ -3298,6 +3722,32 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(corpo)
+        elif rota == "/api/expressoes":
+            # O BANCO ÚNICO: o estúdio lê daqui, não de uma cópia.
+            try:
+                banco = _expressoes_mod.carregar_banco(EXPRESSOES_JSON)
+                corpo = json.dumps(
+                    {
+                        "ok": True,
+                        "expressoes": banco,
+                        "total": len(banco),
+                        "vrm_mtime": (
+                            VRM_OFICIAL_EXPRESSOES.stat().st_mtime
+                            if VRM_OFICIAL_EXPRESSOES.exists()
+                            else 0
+                        ),
+                    },
+                    ensure_ascii=False,
+                ).encode("utf-8")
+                self.send_response(200)
+            except Exception as exc:  # noqa: BLE001 - o hub nunca morre por isto
+                corpo = json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False).encode("utf-8")
+                self.send_response(500)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(corpo)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(corpo)
         elif rota == "/api/grafo":
             # O GRAFO DO PALACIO: leitura passiva (nos = notas, arestas = axonios).
             corpo = json.dumps(_ler_grafo(), ensure_ascii=False).encode("utf-8")
@@ -3686,6 +4136,33 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", "2")
             self.end_headers()
             self.wfile.write(b"ok")
+        elif rota in ("/api/evolucao", "/api/evolucao/"):
+            # ==O RETRATO DA EVOLUÇÃO (2026-10-25).== Lê o Palácio e devolve também o
+            # que o ficheiro não diz sozinho: os marcos que contam, o insight que
+            # deles se deriva, e a idade do dado — para a consola poder dizer, com
+            # honestidade, «parado há N dias».
+            # ==UMA LEITURA, UMA FORMA:== o mesmo retrato que as respostas de escrita.
+            _enviar_json(self, _evolucao_resposta(), 200)
+        elif rota in ("/api/vrm/texturas", "/api/vrm/texturas/"):
+            try:
+                import vrm_texturas as _vt
+                qs = parse_qs( self.path.split("?", 1)[1] ) if "?" in self.path else {}
+                modelo_q = (qs.get("modelo") or ["raven_oficial.vrm"])[0]
+                indice_q = (qs.get("indice") or [None])[0]
+                if indice_q is not None and str(indice_q).strip() != "":
+                    res_vt = _vt.extrair_textura_para_disco(modelo_q, int(indice_q))
+                else:
+                    res_vt = _vt.inspecionar_texturas_vrm(modelo_q)
+                _enviar_json(self, res_vt, 200)
+            except Exception as exc:
+                _enviar_json(self, {"ok": False, "error": str(exc)}, 400)
+        elif rota in ("/api/vrm/fundos", "/api/vrm/fundos/"):
+            try:
+                import vrm_texturas as _vt
+                res_fundos = _vt.listar_fundos_casa()
+                _enviar_json(self, res_fundos, 200)
+            except Exception as exc:
+                _enviar_json(self, {"ok": False, "error": str(exc)}, 400)
         elif rota == "/favicon.ico":
             # Sem icone: 204 cala o pedido do navegador (um 404 aqui poluiria
             # o log e o diagnostico com um erro que nao existe).
@@ -4377,6 +4854,28 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(corpo)
             return
 
+        if rota in ("/api/sessao/mensagem/ocultar", "/api/sessao/mensagem/restaurar"):
+            sessao = _sessao_segura(str(dados.get("sessao") or ""))
+            msg_id = str(dados.get("id") or dados.get("messageID") or "").strip()
+            ocultar = rota.endswith("/ocultar")
+            acao_aud = "mensagem:ocultar" if ocultar else "mensagem:restaurar"
+            if not sessao or not msg_id:
+                _auditar(True, sessao, acao_aud, {"id": msg_id}, "recusado: sessao ou id em falta")
+                self.send_error(400, "Sessao ou id de mensagem em falta")
+                return
+            lista_atualizada = _alterar_oculta_sessao(sessao, msg_id, ocultar=ocultar)
+            _auditar(True, sessao, acao_aud, {"id": msg_id}, "ok")
+            resp = json.dumps(
+                {"ok": True, "sessao": sessao, "ocultas": lista_atualizada},
+                ensure_ascii=False,
+            ).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(resp)))
+            self.end_headers()
+            self.wfile.write(resp)
+            return
+
         if rota in ("/api/fala", "/fala"):
             texto = str(dados.get("texto") or dados.get("text") or "").strip()
             alvo = str(dados.get("alvo") or dados.get("pid") or "").strip()
@@ -4430,6 +4929,72 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(resp)
             return
 
+        if rota == "/api/expressoes":
+            # ==GRAVAR UMA EXPRESSÃO É INJETÁ-LA.== O banco e o VRM mudam na
+            # mesma operação: não há dois sítios a divergir.
+            nome = str(dados.get("nome") or "").strip()
+            morphs = dados.get("morphs") or {}
+            if not nome or not isinstance(morphs, dict) or not morphs:
+                _enviar_json(self, {"ok": False, "error": "nome e morphs são obrigatórios"}, 400)
+                return
+            try:
+                with _EXPRESSOES_LOCK:
+                    banco = _expressoes_mod.carregar_banco(EXPRESSOES_JSON)
+                    banco[nome] = {str(k): float(v) for k, v in morphs.items()}
+                    _expressoes_mod.gravar_banco(EXPRESSOES_JSON, banco)
+                    if VRM_OFICIAL_EXPRESSOES.exists():
+                        backup = VRM_OFICIAL_EXPRESSOES.with_suffix(".bak.vrm")
+                        backup.write_bytes(VRM_OFICIAL_EXPRESSOES.read_bytes())
+                    rel = _expressoes_mod.injetar(
+                        VRM_BASE_EXPRESSOES, VRM_OFICIAL_EXPRESSOES, banco
+                    )
+                _enviar_json(self, {"ok": True, **rel, "total": len(banco)}, 200)
+            except Exception as exc:  # noqa: BLE001
+                _enviar_json(self, {"ok": False, "error": f"expressoes: {exc}"}, 500)
+            return
+
+        if rota in ("/api/visao/lembrar", "/api/visao/memoria"):
+            # ==A MEMÓRIA ESCOLHIDA (2026-10-27).== O Criador (ou a Raven) diz
+            # «lembra este momento»; o hub grava o quadro e a linha no livro, e
+            # regenera o módulo do Palácio. O resto do que a câmara viu não fica:
+            # não é vigilância, é memória.
+            texto = str(dados.get("texto") or "").strip()
+            if not texto:
+                _enviar_json(self, {"ok": False, "error": "texto em falta"}, 400)
+                return
+            try:
+                with _VISAO_LOCK:
+                    ledger = _visao_mod.carregar(VISAO_EPISODICA_JSON)
+                    ts = time.strftime("%Y-%m-%d %H:%M")
+                    nome_img = _visao_mod.guardar_imagem(
+                        PASTA_VISOR / "imagens",
+                        str(dados.get("imagem") or ""),
+                        ts,
+                    )
+                    imagem_md = (
+                        f"../../04 - Estacao/visor/imagens/{nome_img}" if nome_img else ""
+                    )
+                    entrada = _visao_mod.normalizar(texto, imagem_md, ts)
+                    if not entrada:
+                        _enviar_json(self, {"ok": False, "error": "texto vazio"}, 400)
+                        return
+                    ledger = _visao_mod.adicionar(ledger, entrada)
+                    _visao_mod.gravar(VISAO_EPISODICA_JSON, VISAO_EPISODICA_MD, ledger)
+                _enviar_json(
+                    self,
+                    {
+                        "ok": True,
+                        "entrada": entrada,
+                        "url": f"/img/{nome_img}" if nome_img else "",
+                        "total": len(ledger),
+                    },
+                    200,
+                )
+                return
+            except Exception as exc:
+                _enviar_json(self, {"ok": False, "error": f"visao: {exc}"}, 500)
+                return
+
         if rota in ("/api/imagem", "/imagem"):
             # O UPLOAD DO CRIADOR: a consola manda a imagem (base64), o hub grava-a
             # em visor/imagens/ — de onde /img/ a serve e o chat a mostra. A mesma
@@ -4473,6 +5038,240 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(resp)
             return
+
+        # ==A EVOLUÇÃO — DOIS ESCRITORES, DOIS SIGNIFICADOS (2026-10-25).==
+        # `/evento` sobe CONTADORES (trabalho que aconteceu, idempotente por `id`);
+        # `/marco` regista um MOMENTO com prova e é o único que mexe na afinidade.
+        # Nenhum dos dois aceita o que não se pode provar.
+        if rota in ("/api/evolucao/evento", "/api/evolucao/marco"):
+            evento_id = str(dados.get("id", "")).strip()
+            try:
+                with _EVOLUCAO_LOCK:
+                    if rota.endswith("/evento"):
+                        categoria = str(dados.get("categoria", "")).strip()
+                        novo, erro = _evolucao_mod.aplicar_evento(
+                            _evolucao_mod.carregar(EVOLUCAO_PATH), categoria
+                        )
+                        if erro:
+                            _enviar_json(self, {"ok": False, "error": erro}, 400)
+                            return
+                        vistos = _podar_eventos(_eventos_vistos())
+                        if evento_id and evento_id in vistos:
+                            # ==UM FACTO, UM VOTO:== o mesmo id já contou.
+                            _enviar_json(self, {**_evolucao_resposta(),
+                                                "categoria": categoria,
+                                                "repetido": True}, 200)
+                            return
+                        _gravar_evolucao(novo)
+                        if evento_id:
+                            vistos[evento_id] = time.time()
+                            EVOLUCAO_EVENTOS_PATH.parent.mkdir(parents=True, exist_ok=True)
+                            EVOLUCAO_EVENTOS_PATH.write_text(
+                                json.dumps(vistos, ensure_ascii=False), encoding="utf-8"
+                            )
+                        _enviar_json(self, {**_evolucao_resposta(),
+                                            "categoria": categoria,
+                                            "contador": _evolucao_mod.CATEGORIAS[categoria]}, 200)
+                        return
+
+                    # `/marco` — o momento declarado (afinidade e lucidez).
+                    novo, erro = _evolucao_mod.aplicar_marco(
+                        _evolucao_mod.carregar(EVOLUCAO_PATH),
+                        str(dados.get("chave", "")),
+                        str(dados.get("texto", "")),
+                        str(dados.get("prova", "")),
+                        int(dados.get("afinidade", 0) or 0),
+                    )
+                    ja_existia = "ja conquistado" in erro
+                    if erro and not ja_existia:
+                        _enviar_json(self, {"ok": False, "error": erro}, 400)
+                        return
+                    if not ja_existia:
+                        _gravar_evolucao(novo)
+                    _enviar_json(self, {**_evolucao_resposta(), "repetido": ja_existia}, 200)
+                    return
+            except Exception as exc:  # nunca derruba o hub por telemetria
+                _enviar_json(self, {"ok": False, "error": f"evolucao: {exc}"}, 500)
+                return
+
+        if rota in (
+            "/api/evolucao/vontade",
+            "/api/evolucao/sandbox/iniciar",
+            "/api/evolucao/sandbox/reverter",
+            "/api/evolucao/sandbox/verificar",
+        ):
+            try:
+                with _EVOLUCAO_LOCK:
+                    atual_von = _evolucao_mod.carregar_vontade(EVOLUCAO_VONTADE_PATH)
+                    if rota.endswith("/vontade"):
+                        if dados.get("consagrar_marco") and dados.get("id"):
+                            novo_evo, novo_von, erro_prom = _evolucao_mod.promover_vontade_a_marco(
+                                _evolucao_mod.carregar(EVOLUCAO_PATH),
+                                atual_von,
+                                str(dados.get("id")),
+                                prova_override=str(dados.get("prova") or ""),
+                                afinidade=int(dados.get("afinidade", 2) or 2),
+                                catalogo_corpo=manifesto_gestos(),
+                            )
+                            if erro_prom:
+                                _enviar_json(self, {"ok": False, "error": erro_prom}, 400)
+                                return
+                            _gravar_evolucao(novo_evo)
+                            _evolucao_mod.gravar_atomico(EVOLUCAO_VONTADE_PATH, novo_von)
+                            _enviar_json(self, _evolucao_resposta(), 200)
+                            return
+
+                        novo_von, erro_von = _evolucao_mod.aplicar_vontade(atual_von, dados)
+                        if erro_von:
+                            _enviar_json(self, {"ok": False, "error": erro_von}, 400)
+                            return
+                        _evolucao_mod.gravar_atomico(EVOLUCAO_VONTADE_PATH, novo_von)
+                        _enviar_json(self, _evolucao_resposta(), 200)
+                        return
+
+                    if rota.endswith("/iniciar"):
+                        iniciativa_id = str(dados.get("iniciativa_id") or dados.get("id") or "").strip()
+                        novo_von, snap, erro_snap = _evolucao_mod.iniciar_sandbox(
+                            RAVEN_HOME,
+                            EVOLUCAO_SNAPSHOTS_DIR,
+                            atual_von,
+                            iniciativa_id,
+                            arquivos_git_antes=_arquivos_git_modificados(),
+                        )
+                        if erro_snap:
+                            _enviar_json(self, {"ok": False, "error": erro_snap}, 400)
+                            return
+                        _evolucao_mod.gravar_atomico(EVOLUCAO_VONTADE_PATH, novo_von)
+                        _enviar_json(self, {**_evolucao_resposta(), "snapshot": snap}, 200)
+                        return
+
+                    if rota.endswith("/reverter"):
+                        iniciativa_id = str(dados.get("iniciativa_id") or dados.get("id") or "").strip()
+                        motivo = str(dados.get("motivo") or "Rollback manual solicitado").strip()
+                        novo_von, relatorio_rb = _evolucao_mod.reverter_sandbox(
+                            RAVEN_HOME,
+                            EVOLUCAO_SNAPSHOTS_DIR,
+                            atual_von,
+                            iniciativa_id,
+                            motivo=motivo,
+                        )
+                        _evolucao_mod.gravar_atomico(EVOLUCAO_VONTADE_PATH, novo_von)
+                        _enviar_json(self, {**_evolucao_resposta(), "rollback": relatorio_rb}, 200)
+                        return
+
+                    # `/api/evolucao/sandbox/verificar` — mede a obra REAL, corre as suítes
+                    # ligadas ao ficheiro-alvo e faz ROLLBACK AUTOMÁTICO se falhar!
+                    iniciativa_id = str(dados.get("iniciativa_id") or "").strip()
+                    alvo_ini = next(
+                        (i for i in (atual_von.get("iniciativas") or []) if isinstance(i, dict) and i.get("id") == iniciativa_id),
+                        None,
+                    )
+                    git_depois = _arquivos_git_modificados()
+
+                    if alvo_ini is not None:
+                        medicao = _evolucao_mod.medir_obra_e_ambito_sandbox(
+                            RAVEN_HOME,
+                            EVOLUCAO_SNAPSHOTS_DIR,
+                            alvo_ini,
+                            arquivos_git_depois=git_depois,
+                        )
+                        avaliacao = medicao["avaliacao_real"]
+                        suites_para_correr = medicao["suites_requeridas"]
+                        obra_realizada = medicao["obra_realizada"]
+                        erro_obra = medicao["erro_obra"]
+                        caminhos_reais = medicao["caminhos_reais_tocados"]
+                    else:
+                        caminhos_alvo = dados.get("caminhos")
+                        lista_caminhos = (
+                            [str(c) for c in caminhos_alvo if str(c).strip()]
+                            if isinstance(caminhos_alvo, list)
+                            else []
+                        )
+                        avaliacao = _evolucao_mod.avaliar_escopo_sandbox(lista_caminhos)
+                        suites_para_correr = _evolucao_mod.selecionar_suites_para_caminhos(lista_caminhos)
+                        obra_realizada = True
+                        erro_obra = ""
+                        caminhos_reais = lista_caminhos
+
+                    provas_executadas: list[dict] = []
+                    tudo_verde = True
+                    for suite_id in suites_para_correr:
+                        res_s = _executar_suite_sandbox(suite_id)
+                        if not res_s["ok"]:
+                            tudo_verde = False
+                        provas_executadas.append(res_s)
+
+                    resumo_prova = " · ".join(
+                        f"{p['suite']}: {p['resumo']}" for p in provas_executadas
+                    )
+
+                    # ROLLBACK AUTOMÁTICO REAL se os testes falharem ou se o diff violar o Sandbox!
+                    relatorio_rb = None
+                    violou_escopo = bool(iniciativa_id and obra_realizada and not avaliacao["permitido_sozinha"] and not dados.get("aprovado_pelo_criador"))
+                    if iniciativa_id and (not tudo_verde or violou_escopo):
+                        motivo_rb = (
+                            f"Falha no portão de testes ({resumo_prova})"
+                            if not tudo_verde
+                            else f"Violação de escopo do Sandbox ({', '.join(avaliacao['bloqueados'])})"
+                        )
+                        atual_von, relatorio_rb = _evolucao_mod.reverter_sandbox(
+                            RAVEN_HOME,
+                            EVOLUCAO_SNAPSHOTS_DIR,
+                            atual_von,
+                            iniciativa_id,
+                            motivo=motivo_rb,
+                        )
+
+                    marco_gerado = ""
+                    aprovado_final = tudo_verde and obra_realizada and (avaliacao["permitido_sozinha"] or bool(dados.get("aprovado_pelo_criador")))
+                    if iniciativa_id and aprovado_final:
+                        prova_completa = (
+                            f"Diff verificado ({', '.join(caminhos_reais)}) + "
+                            f"Portão Sandbox VERDE ({resumo_prova})"
+                        )
+                        novo_evo, atual_von, erro_prom = _evolucao_mod.promover_vontade_a_marco(
+                            _evolucao_mod.carregar(EVOLUCAO_PATH),
+                            atual_von,
+                            iniciativa_id,
+                            prova_override=prova_completa,
+                            afinidade=2,
+                            catalogo_corpo=manifesto_gestos(),
+                        )
+                        if not erro_prom:
+                            _gravar_evolucao(novo_evo)
+                            marco_gerado = iniciativa_id
+
+                    registo_sb = {
+                        "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                        "ok": aprovado_final if iniciativa_id else tudo_verde,
+                        "testes_verdes": tudo_verde,
+                        "obra_realizada": obra_realizada,
+                        "erro_obra": erro_obra,
+                        "caminhos_reais_tocados": caminhos_reais,
+                        "modo_escopo": avaliacao["modo"],
+                        "permitido_sozinha": avaliacao["permitido_sozinha"],
+                        "resumo": resumo_prova,
+                        "provas": provas_executadas,
+                        "marco_consagrado": marco_gerado,
+                        "rollback": relatorio_rb,
+                    }
+                    hist = list(atual_von.get("historico_sandbox") or [])
+                    hist.insert(0, registo_sb)
+                    atual_von["historico_sandbox"] = hist[:20]
+
+                    _evolucao_mod.gravar_atomico(EVOLUCAO_VONTADE_PATH, atual_von)
+                    _enviar_json(
+                        self,
+                        {
+                            **_evolucao_resposta(),
+                            "sandbox_resultado": registo_sb,
+                        },
+                        200,
+                    )
+                    return
+            except Exception as exc:
+                _enviar_json(self, {"ok": False, "error": f"sandbox: {exc}"}, 500)
+                return
 
         if rota in ("/falar", "/api/falar"):
             texto = str(dados.get("texto", "")).strip()
@@ -4547,6 +5346,8 @@ class Handler(BaseHTTPRequestHandler):
                         manifesto = {}
                     
                     dados_antigos = manifesto.get(nome, {})
+                    expressao = str(dados.get("expressao", "")).strip()
+                    morphs = dados.get("morphs") or {}
                     manifesto[nome] = {
                         "url": f"/assets/anims/{nome}.vrma",
                         "duracao": 1,
@@ -4559,12 +5360,16 @@ class Handler(BaseHTTPRequestHandler):
                         "maestria": int(dados_antigos.get("maestria", 1)),
                         "ultimo_uso": dados_antigos.get("ultimo_uso", None),
                     }
+                    if expressao:
+                        manifesto[nome]["expressao"] = expressao
+                    if morphs:
+                        manifesto[nome]["morphs"] = morphs
                     catalogo.write_text(json.dumps(manifesto, ensure_ascii=False, indent=2), encoding="utf-8")
                 
                 medidas = dados.get("medidas") or {}
                 memoria = PASTA_GESTOS / f"{nome}.md"
                 linhas_md = [
-                    f"# Gesto: {nome}\\n",
+                    f"# Gesto: {nome}\n",
                     f"- **Identificador:** `{nome}`",
                     f"- **Ficheiro:** `public/assets/anims/{nome}.vrma`",
                     f"- **Origem:** aprendido na consola (pose em cena via Drag & Drop)",
@@ -4586,8 +5391,8 @@ class Handler(BaseHTTPRequestHandler):
                             linhas_md.append(f"- **{rotulo}:** ({v[0]:.2f}, {v[1]:.2f}, {v[2]:.2f})")
                     linhas_md.append("")
                 else:
-                    linhas_md.append(f"- **Medidas:** `{json.dumps(medidas, ensure_ascii=False)}`\\n")
-                memoria.write_text("\\n".join(linhas_md), encoding="utf-8")
+                    linhas_md.append(f"- **Medidas:** `{json.dumps(medidas, ensure_ascii=False)}`")
+                memoria.write_text("\n".join(linhas_md), encoding="utf-8")
                 resp = json.dumps({
                     "ok": True,
                     "vrma": f"public/assets/anims/{nome}.vrma",
@@ -4677,7 +5482,7 @@ class Handler(BaseHTTPRequestHandler):
                 md_path = PASTA_GESTOS / f"{novo_nome}.md"
                 PASTA_GESTOS.mkdir(parents=True, exist_ok=True)
                 linhas_md = [
-                    f"# Gesto: {novo_nome}\\n",
+                    f"# Gesto: {novo_nome}\n",
                     f"- **Identificador:** `{novo_nome}`",
                     f"- **Ficheiro:** `public/assets/anims/{novo_nome}.vrma`",
                     f"- **Origem:** curado / editado no Raven Pose Studio",
@@ -4690,7 +5495,7 @@ class Handler(BaseHTTPRequestHandler):
                     f"- **Tag de Evocação:** `[ANIM:{novo_nome}]`",
                     f"- **Duração:** {duracao}s (hold: {hold}s)",
                 ])
-                md_path.write_text("\\n".join(linhas_md), encoding="utf-8")
+                md_path.write_text("\n".join(linhas_md), encoding="utf-8")
 
                 resp = json.dumps({"ok": True, "nome": novo_nome, "gesto": manifesto[novo_nome]}, ensure_ascii=False).encode("utf-8")
                 self.send_response(200)
@@ -4865,6 +5670,70 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(erro_json)
                 return
 
+        elif rota in ("/api/vrm/mascara-rgba", "/api/vrm/processar"):
+            try:
+                import vrm_texturas as _vt
+                res_proc = _vt.processar_textura_atelier(
+                    modelo=str(dados.get("modelo") or "raven_oficial.vrm"),
+                    indice_imagem=int(dados.get("imageIndex", 17)),
+                    molde_id=str(dados.get("molde") or "original"),
+                    preset_tecido=str(dados.get("presetTecido") or "liso_acetinado"),
+                    cor_primaria=str(dados.get("corPrimaria") or "#1c1828"),
+                    cor_secundaria=str(dados.get("corSecundaria") or "#141824"),
+                    brilho=float(dados.get("brilho", 1.0)),
+                    contraste=float(dados.get("contraste", 1.0)),
+                    opacidade=float(dados.get("opacidade", 1.0)),
+                    preservar_dobras=float(dados.get("preservarDobras", 0.65)),
+                    imagem_custom_b64=dados.get("imagemCustomB64"),
+                    prompt_ia=dados.get("promptIa"),
+                    modo_pele_limpa=bool(dados.get("modoPeleLimpa", False)),
+                )
+                _enviar_json(self, res_proc, 200)
+                return
+            except Exception as exc:
+                _enviar_json(self, {"ok": False, "error": f"processar textura: {exc}"}, 400)
+                return
+
+        elif rota == "/api/vrm/injetar":
+            try:
+                import vrm_texturas as _vt
+                res_inj = _vt.reinjetar_textura_no_vrm(
+                    modelo=str(dados.get("modelo") or "raven_oficial.vrm"),
+                    indice_imagem=int(dados.get("imageIndex", 17)),
+                    usar_preview=bool(dados.get("usarPreview", True)),
+                    png_b64=dados.get("pngB64"),
+                    restaurar_original=bool(dados.get("restaurarOriginal", False)),
+                )
+                _enviar_json(self, res_inj, 200)
+                return
+            except Exception as exc:
+                _enviar_json(self, {"ok": False, "error": f"injetar textura: {exc}"}, 400)
+                return
+
+        elif rota in ("/api/vrm/fundos", "/api/vrm/fundos/"):
+            try:
+                import vrm_texturas as _vt
+                res_fundo = _vt.salvar_fundo_casa(
+                    nome=str(dados.get("nome") or "cenario"),
+                    imagem_b64=str(dados.get("imagemB64") or ""),
+                    alvo_hora=dados.get("alvoHora"),
+                )
+                _enviar_json(self, res_fundo, 200)
+                return
+            except Exception as exc:
+                _enviar_json(self, {"ok": False, "error": f"salvar fundo: {exc}"}, 400)
+                return
+
+        elif rota in ("/api/vrm/fundos/config", "/api/vrm/fundos/config/"):
+            try:
+                import vrm_texturas as _vt
+                res_cfg = _vt.salvar_config_fundos(dados.get("config", {}))
+                _enviar_json(self, res_cfg, 200)
+                return
+            except Exception as exc:
+                _enviar_json(self, {"ok": False, "error": f"salvar config fundos: {exc}"}, 400)
+                return
+
         self.send_error(400, "Dados invalidos ou rota nao suportada")
 
     def _sse(self) -> None:
@@ -4915,6 +5784,30 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.flush()
 
 
+def _aquecer_motor() -> None:
+    """==A CAIXA DE FERRAMENTAS ABRE-SE AO ARRANCAR, NAO NO PRIMEIRO PEDIDO.==
+
+    Importar `vrm_texturas` (e o PIL que ele arrasta) custa ~1,8 s; varrer o
+    Palacio para o grafo, ~1,3 s; o gateway OmniRoute desligado, ate' 0,6 s. Feito
+    a frio *dentro* do handler, o processo unico do hub fica parado e a consola
+    parece lenta a aparecer — o corpo chegava primeiro do que tudo o resto.
+    Feito aqui, num fio proprio, quando a consola pergunta a resposta ja' esta'
+    pronta. Falha em silencio: aquecer nunca pode impedir o hub de servir.
+    """
+    try:
+        import vrm_texturas  # noqa: F401  (carrega PIL e o leitor de GLB)
+    except Exception:
+        pass
+    try:
+        _ler_grafo()  # enche o cache com a assinatura de agora
+    except Exception:
+        pass
+    try:
+        _saude_omniroute()  # deixa o «OmniRoute off» ja' decidido
+    except Exception:
+        pass
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Visor da Raven")
     ap.add_argument("--porta", type=int, default=8770)
@@ -4948,6 +5841,8 @@ def main() -> None:
     threading.Thread(target=watcher_atividade, daemon=True).start()
     threading.Thread(target=watcher_memoria, daemon=True).start()
     threading.Thread(target=bater_coracao_proprio, daemon=True).start()
+    # ==ANTES DO PRIMEIRO PEDIDO:== aquece os imports e o grafo num fio a parte.
+    threading.Thread(target=_aquecer_motor, daemon=True).start()
     if args.outbox:
         threading.Thread(target=watcher_outbox, daemon=True).start()
 

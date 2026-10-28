@@ -198,7 +198,7 @@ class CanvasErrorBoundary extends Component<{ children: ReactNode }, { error: Er
 }
 
 // ── O Palco WebGL com Preservação de Buffer para Captura ─────────────────────
-export function Cara({ estado = PADRAO }: { estado?: string }) {
+export function Cara({ estado = PADRAO, versao }: { estado?: string; versao?: number }) {
   const alvo = new THREE.Vector3(0, 1.55, 0)
   const pedeCaptura =
     typeof window !== "undefined" &&
@@ -235,7 +235,7 @@ export function Cara({ estado = PADRAO }: { estado?: string }) {
       <hemisphereLight color={casa.hemisferica.cor} groundColor="#12131a" intensity={casa.hemisferica.forca} />
       <Chao />
       <Suspense fallback={null}>
-        <VRMBusto estado={estado} />
+        <VRMBusto estado={estado} versao={versao} />
       </Suspense>
     </Canvas>
     </CanvasErrorBoundary>

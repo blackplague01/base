@@ -22,20 +22,29 @@ const PROXY = {
   '/img': { target: HUB, changeOrigin: true },
 }
 
-const studioRewritePlugin: Plugin = {
-  name: 'studio-rewrite',
+// O estúdio estático (`public/studio/index.html`) morreu a 2026-10-25 — a
+// curadoria foi portada para a aba «Curadoria» do `#/studio` (React). Um
+// marcador antigo em `/studio` passa a apontar para a rota viva, em vez de 404.
+const studioRedirectPlugin: Plugin = {
+  name: 'studio-redirect',
   configureServer(server) {
-    server.middlewares.use((req, _res, next) => {
+    server.middlewares.use((req, res, next) => {
       if (req.url === '/studio' || req.url === '/studio/') {
-        req.url = '/studio/index.html'
+        res.statusCode = 302
+        res.setHeader('Location', '/#/studio')
+        res.end()
+        return
       }
       next()
     })
   },
   configurePreviewServer(server) {
-    server.middlewares.use((req, _res, next) => {
+    server.middlewares.use((req, res, next) => {
       if (req.url === '/studio' || req.url === '/studio/') {
-        req.url = '/studio/index.html'
+        res.statusCode = 302
+        res.setHeader('Location', '/#/studio')
+        res.end()
+        return
       }
       next()
     })
@@ -45,7 +54,7 @@ const studioRewritePlugin: Plugin = {
 // https://vite.dev/config/
 // Raven Companion Consola - VRM 1.0 Ready
 export default defineConfig({
-  plugins: [react(), studioRewritePlugin],
+  plugins: [react(), studioRedirectPlugin],
   server: {
     // host:true = escuta em TODAS as interfaces (LAN). O telemovel abre
     // http://<IP-do-PC>:5173/ e conversa por chat. O hub continua privado.
@@ -54,7 +63,7 @@ export default defineConfig({
     // Ignora só os assets GRANDES (o .vrm de 15 MB engasga o watcher).
     // As pastas pequenas (anims/) ficam vigiadas — senão um .vrma novo só
     // aparecia depois de reiniciar o Vite.
-    watch: { ignored: ['**/public/assets/*.vrm', '**/public/assets/legado/**', '**/public/studio/lib/**'] },
+    watch: { ignored: ['**/public/assets/*.vrm', '**/public/assets/legado/**'] },
     proxy: PROXY,
   },
   // A build estatica (npm run build + npm run preview) tambem serve na LAN,

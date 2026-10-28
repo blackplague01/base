@@ -2,7 +2,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import * as THREE from "three"
-import { exportarVrma } from "./vrmaExport.ts"
+import { exportarVrma, type KeyframeAnim } from "./vrmaExport.ts"
 
 function corpoFalso() {
   const hips = new THREE.Object3D()
@@ -54,6 +54,40 @@ test("exporta um GLB com VRMC_vrm_animation 1.0", () => {
   assert.equal(json.accessors[anim.samplers[0].output].count, 2)
   const canalCabeca = anim.channels.find((c: { target: { node: number; path: string } }) => c.target.node === 2)
   assert.ok(canalCabeca, "a cabeça tem canal")
+})
+
+test("exporta animação multiquadro com N keyframes e tempos arbitrários", () => {
+  const { vrm } = corpoFalso()
+  const keyframes: KeyframeAnim[] = [
+    {
+      tempo: 0.0,
+      rotacoes: new Map([["Normalized_J_Bip_C_Head", new THREE.Quaternion(0, 0, 0, 1)]]),
+      posicaoHips: new THREE.Vector3(0, 0.95, 0),
+    },
+    {
+      tempo: 0.75,
+      rotacoes: new Map([["Normalized_J_Bip_C_Head", new THREE.Quaternion(0, 0.3, 0, 0.95).normalize()]]),
+      posicaoHips: new THREE.Vector3(0, 0.98, 0),
+    },
+    {
+      tempo: 1.5,
+      rotacoes: new Map([["Normalized_J_Bip_C_Head", new THREE.Quaternion(0, -0.3, 0, 0.95).normalize()]]),
+      posicaoHips: new THREE.Vector3(0, 0.94, 0),
+    },
+  ]
+  const bytes = exportarVrma(vrm as never, null, "multiquadro", keyframes)!
+  assert.ok(bytes.length > 100)
+  const jlen = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(12, true)
+  const json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + jlen)))
+  const anim = json.animations[0]
+  assert.equal(anim.name, "multiquadro")
+  // 3 keyframes
+  const timeAccessor = json.accessors[anim.samplers[0].input]
+  assert.equal(timeAccessor.count, 3)
+  assert.deepEqual(timeAccessor.min, [0.0])
+  assert.deepEqual(timeAccessor.max, [1.5])
+  const outputAccessor = json.accessors[anim.samplers[0].output]
+  assert.equal(outputAccessor.count, 3)
 })
 
 test("sem humanoid não exporta", () => {

@@ -34,6 +34,8 @@ arrancar e regista-os em `CLIPES`/`ANIM_PARA_CLIPE`.
 | `pose_apontando` | vrma | `pose_apontando.vrma` · 1 s + hold 3 s | curado no Studio | 53 canais, 2 chaves; mão dir. (−0,185; 1,342; +0,474) |
 | `festa` | vrma | `festa.vrma` · 20,07 s + hold 2 s | curado no Studio | 65 canais, 603 chaves; 51 ossos |
 | `muita_duvida` | vrma | `muita_duvida.vrma` · 13,57 s + hold 2 s | curado no Studio | 65 canais, 408 chaves; 51 ossos |
+| `guitarra` | vrma | `guitarra.vrma` · 1 s + hold 3 s | aprendido na consola (24/10) | 19624 bytes; medidas `{}` |
+| `forca` | vrma | `forca.vrma` · 1 s + hold 3 s | aprendido na consola (24/10) | 19624 bytes; medidas `{}` |
 
 > `idle` (6,4 s) e `respirar` (3,2 s) são clipes de **base** em loop — não são gestos.
 
@@ -41,7 +43,7 @@ arrancar e regista-os em `CLIPES`/`ANIM_PARA_CLIPE`.
 
 - `acenar` (2,4 s) e `baterPalma` (1,2 s) — procedurais em `clipes.ts`, **sem `.vrma`**: nunca apareciam no Studio e não tinham ficha. Removidos por decisão do Criador; podem voltar como `.vrma` pelo Studio/Batismo.
 - `pose_teste` e `animacao` — entradas hardcoded sem ficheiro/manifesto: o loader (`vrmaCatalogo.ts`) **apagava-as** ao arrancar, mas continuavam nos testes (skipped) e no bundle do Studio.
-- O bundle do Studio (`public/studio/index.html`) ficou só com `pose_raven` e `bracos_cruzados` na lista fixa (as restantes entram pelo `catalogo.json`), sem o duplicado do `bracos_cruzados`.
+- O antigo estúdio estático (`public/studio/index.html`, com 76 MB de `lib/` embutidos) foi **removido** a 2026-10-25 por redundância: a curadoria — editar intenção/gatilhos, renomear e apagar — vive agora na aba **«Curadoria»** do `#/studio` (React). ==Um só painel.==
 - O código antigo chamava `apontando` ao ficheiro `pose_apontando.vrma`; o loader purgava-o. **Re-admitido** no manifesto como `pose_apontando` (2026-10-23).
 
 ## Cobertura e lacunas
@@ -58,9 +60,13 @@ arrancar e regista-os em `CLIPES`/`ANIM_PARA_CLIPE`.
 | `pose_apontando` | ✔ | ✔ | ✔ [[pose_apontando]] | ✔ Vigilia | ✔ | ✔ |
 | `festa` | ✔ | ✔ | ✔ [[festa]] | ✔ Alegria | ✔ | ✔ |
 | `muita_duvida` | ✔ | ✔ | ✔ [[muita_duvida]] | ✔ Alegria | ✔ | ✔ |
+| `guitarra` | ✔ | ✔ | ✔ [[guitarra]] | — (inferida pela intenção) | ✔ | ✔ |
+| `forca` | ✔ | ✔ | ✔ [[forca]] | — (inferida pela intenção) | ✔ | ✔ |
 | `posturas` | — | — | ✔ [[posturas]] | — | ✔ | — |
 
-**Snapshot:** 2026-10-23 02:45. A lista **viva** é o `catalogo.json` — um gesto batizado depois desta hora fica à frente desta tabela.
+**Snapshot:** 2026-10-24. **11 gestos no manifesto** (9 curados + `guitarra` + `forca`; `olhar` é
+procedural e não conta). A lista **viva** é o `catalogo.json` — um gesto batizado depois desta hora
+fica à frente desta tabela.
 
 **O que ainda falta:**
 
@@ -144,3 +150,24 @@ O corpo da Raven não é uma lista estática de arquivos: é um **organismo cine
 1. **Autoconsciência Corporal:** Ao consultar `catalogo.json`, a Raven sabe quais gestos têm maior maestria (`usos` e `maestria`), reconhecendo suas próprias "manias" e expressões favoritas.
 2. **Semântica sobre Força Bruta:** Ter 30 animações disponíveis não significa dispará-las ao acaso. A Raven lê a **intenção** e os **gatilhos** da ficha para escolher a pose que casa perfeitamente com a nuance dramática da fala.
 3. **Imortalidade do Progresso:** Mesmo quando Marcus edita o nome, a intenção ou os gatilhos no Pose Studio (`/api/gesto/editar`), a contagem de usos e a maestria são **integralmente preservadas** graças à blindagem atômica (`_CATALOGO_LOCK`).
+
+## O espelho e a escolha (2026-10-24)
+
+Até 24/10 a gamificação media para o HUD, não para a decisão: a Raven não sabia a própria fluência.
+Fechou-se o elo com três peças — o plano completo vive em
+`04 - Estacao/01-planos/Estacao/plano-consciencia-corporal-2026-10-24.md`.
+
+1. **O espelho** — `.opencode/plugin/espelho_corpo.ts`, ligado ao hook
+   `experimental.chat.system.transform` do `visor_raven.ts`. Lê o manifesto em disco (cache por
+   `mtime`) e injeta no início do turno um bloco de 4 linhas: `## O TEU CORPO AGORA` com
+   `nome 🌱usos` (mais fluente primeiro), a legenda dos níveis e a regra de escolha. Tecto de
+   12 gestos / 700 chars; acima de 20 gestos vira resumo por nível; se o ficheiro faltar, não injeta
+   nada. **Só leitura** — não escolhe nem dispara.
+2. **A skill** — `.opencode/skills/corpo/SKILL.md`: o procedimento (ordem de consulta, duas
+   gramáticas, três filtros, anti-padrões). Carrega quando a tarefa casa, não em todas as conversas.
+3. **O gosto** — [[corpo_vivo|O Corpo Vivo]]: a gramática da escolha, o que evito, a regra do
+   silêncio e as assinaturas (nível 4, registadas com data ao chegar aos 35 usos).
+
+> **A regra dura:** o corpo não é disparado por palavras do Criador. Um casador automático por fala
+> foi escrito, medido e **rejeitado** no mesmo dia — tirava a autonomia à Raven. O sistema mostra, a
+> Raven decide; sem intenção, nenhuma tag.

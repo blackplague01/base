@@ -2,8 +2,11 @@
 //  VRMA EXPORT — escrever um `.vrma` a partir da pose que está em cena
 //
 //  Formato (público): glTF 2.0 (GLB) + `VRMC_vrm_animation` 1.0.
-//  Um nó por osso do humanoid (nome do osso), no repouso; uma animação "pose"
-//  com DUAS chaves iguais (t=0 e t=1) por osso + a translação das ancas.
+//  Um nó por osso do humanoid (nome do osso), no repouso; uma animação
+//  com trilhas de quaternions por osso + translação das ancas.
+//
+//  Suporta pose estática (chaves duplicadas em t=0 e t=1) ou micro-animações
+//  multiquadro com N keyframes e tempos arbitrários.
 //
 //  ==O QUE SE GUARDA SÃO AS ROTAÇÕES DO RIG NORMALIZADO== — as mesmas que o
 //  `VRMAnimationLoaderPlugin` lê. A translação das ancas vai no formato do
@@ -14,6 +17,12 @@ import * as THREE from "three"
 import type { VRM, VRMHumanBoneName } from "@pixiv/three-vrm"
 
 type Osso = { nome: VRMHumanBoneName; no: THREE.Object3D; pai: VRMHumanBoneName | null }
+
+export type KeyframeAnim = {
+  tempo: number // segundos, ex: 0.0, 0.5, 2.0
+  rotacoes?: Map<string, THREE.Quaternion>
+  posicaoHips?: THREE.Vector3
+}
 
 /** A posição de repouso de um osso no espaço do rig (soma das translações). */
 function repouso(no: THREE.Object3D): THREE.Vector3 {
@@ -28,13 +37,14 @@ function repouso(no: THREE.Object3D): THREE.Vector3 {
 }
 
 /**
- * Exporta a pose dada (ou a pose atual, se `pose` for null) como `.vrma`.
+ * Exporta a pose dada (ou animação multiquadro se `keyframesAnim` fornecido) como `.vrma`.
  * Devolve os bytes do GLB, ou null se o corpo não tiver humanoid.
  */
 export function exportarVrma(
   vrm: VRM,
   pose: Map<string, THREE.Quaternion> | null,
   nome = "pose",
+  keyframesAnim?: KeyframeAnim[],
 ): Uint8Array | null {
   const h = vrm.humanoid
   const cru = h.humanBones as unknown as Record<string, unknown>
@@ -97,12 +107,12 @@ export function exportarVrma(
   const humanBones: Record<string, { node: number }> = {}
   for (const o of lista) humanBones[o.nome] = { node: indice.get(o.nome)! }
 
-  // ── binário: tempos [0,1] + rotações + translação das ancas ───────────────
+  // ── binário: tempos + rotações + translação das ancas ───────────────
   const blocos: Float32Array[] = []
   const views: Array<{ buffer: number; byteOffset: number; byteLength: number }> = []
   const acessores: Array<Record<string, unknown>> = []
   let deslocamento = 0
-  const adicionar = (arr: Float32Array, tipo: string, count: number, minMax?: boolean) => {
+  const adicionar = (arr: Float32Array, tipo: string, count: number, min?: number[], max?: number[]) => {
     blocos.push(arr)
     views.push({ buffer: 0, byteOffset: deslocamento, byteLength: arr.byteLength })
     deslocamento += arr.byteLength
@@ -112,28 +122,61 @@ export function exportarVrma(
       count,
       type: tipo,
     }
-    if (minMax) {
-      acc.min = [0]
-      acc.max = [1]
+    if (min && max) {
+      acc.min = min
+      acc.max = max
     }
     acessores.push(acc)
     return acessores.length - 1
   }
 
-  const tempos = adicionar(new Float32Array([0, 1]), "SCALAR", 2, true)
+  // Define se é multiquadro ou estático de 2 chaves
+  const isMultitrack = Boolean(keyframesAnim && keyframesAnim.length >= 2)
+  const frames: KeyframeAnim[] = isMultitrack
+    ? [...keyframesAnim!].sort((a, b) => a.tempo - b.tempo)
+    : [
+        { tempo: 0, rotacoes: pose ?? undefined },
+        { tempo: 1, rotacoes: pose ?? undefined },
+      ]
+
+  const numFrames = frames.length
+  const temposArray = new Float32Array(numFrames)
+  for (let i = 0; i < numFrames; i++) {
+    temposArray[i] = frames[i].tempo
+  }
+  const tMin = temposArray[0]
+  const tMax = temposArray[numFrames - 1]
+
+  const tempos = adicionar(temposArray, "SCALAR", numFrames, [tMin], [tMax])
   const canais: Array<Record<string, unknown>> = []
   const samplers: Array<Record<string, unknown>> = []
+
   for (const n of nodes) {
-    const q = n._rot
-    const acc = adicionar(new Float32Array([q.x, q.y, q.z, q.w, q.x, q.y, q.z, q.w]), "VEC4", 2)
+    const qArray = new Float32Array(numFrames * 4)
+    for (let i = 0; i < numFrames; i++) {
+      const rot = frames[i].rotacoes?.get(n.name) ?? n._rot
+      qArray[i * 4 + 0] = rot.x
+      qArray[i * 4 + 1] = rot.y
+      qArray[i * 4 + 2] = rot.z
+      qArray[i * 4 + 3] = rot.w
+    }
+    const acc = adicionar(qArray, "VEC4", numFrames)
     samplers.push({ input: tempos, output: acc, interpolation: "LINEAR" })
     canais.push({ sampler: samplers.length - 1, target: { node: indice.get(n.name as VRMHumanBoneName)!, path: "rotation" } })
   }
-  // Translação das ancas (repouso).
+
+  // Translação das ancas (repouso ou animada).
   const anca = lista.find((o) => o.nome === "hips")
   if (anca) {
-    const r = repouso(anca.no)
-    const acc = adicionar(new Float32Array([r.x, r.y, r.z, r.x, r.y, r.z]), "VEC3", 2)
+    const rPadrao = repouso(anca.no)
+    const posArray = new Float32Array(numFrames * 3)
+    for (let i = 0; i < numFrames; i++) {
+      const p = frames[i].posicaoHips ?? rPadrao
+      posArray[i * 3 + 0] = p.x
+      posArray[i * 3 + 1] = p.y
+      posArray[i * 3 + 2] = p.z
+    }
+    const acc = adicionar(posArray, "VEC3", numFrames)
     samplers.push({ input: tempos, output: acc, interpolation: "LINEAR" })
     canais.push({ sampler: samplers.length - 1, target: { node: indice.get("hips")!, path: "translation" } })
   }

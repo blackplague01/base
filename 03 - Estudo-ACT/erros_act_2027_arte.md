@@ -6,7 +6,7 @@
 
 ---
 
-## Estado atual (2026-10-14)
+## Estado atual (2026-10-26)
 
 | Simulado | Acertos | Erros |
 |----------|---------|-------|
@@ -16,18 +16,24 @@
 | [[simulado_04_act_2027_arte|Simulado 04]] | 11/14 | 3 |
 | [[simulado_05_act_2027_arte|Simulado 05]] | 8/14 | 6 |
 | [[simulado_06_act_2027_arte|Simulado 06]] | 11/14 | 3 |
-| **Total** | **59/84** | **25** |
+| [[simulado_07_act_2027_arte|Simulado 07]] | **9/14** | **5** |
+| [[simulado_08_act_2027_arte|Simulado 08]] | **anulado** | — |
+| [[simulado_08b_act_2027_arte|Simulado 08b]] | **12/14** | **2** |
+| **Total** | **80/112** | **32** |
+
+> **O Simulado 08 foi anulado a 2026-10-26:** o gabarito dele tinha as **14 respostas em A** (como o 05 e o 06, quase todos em A). Uma prova assim não mede — ensina a marcar a primeira letra. As 14 questões mantêm-se e foram reembaralhadas em [[simulado_08b_act_2027_arte|Simulado 08b]], que é o que vale.
 
 > **Prova de Reversão** ([[prova_reversao_erros_act_2027_arte|16 questões, uma por erro]]): **15/16** — só **uma** resistiu, e é recidiva: o mesmo inciso do 02-01.
 
-**Padrão dominante dos 25 erros:** 6 mecanismos fazem todo o dano —
+**Padrão dominante dos 30 erros:** 6 mecanismos fazem todo o dano —
 
 1. **Troca de âncora de inciso** (LDB/ECA): guardar a *ideia* do inciso, não o número.
 2. **Inversão de sinal** — vale para a Proposta e para a lei: a alternativa que soa "de bom senso" (favor, exclusivo, natural, reprodução, "dado imediatamente") é a errada. Itapoá é direito, criação, mediação, transversalidade.
 3. **Eixo dos séculos** (História da Arte): não separar séc. XIX × início do séc. XX × pós-guerra.
-4. **Palavra literal × genérico:** a lei e a matriz têm um termo único ("menor **rendimento**", "**criação artística**"); trocá-lo pelo sinônimo ou pela frase bonita derruba a questão. ==Decorar a palavra exata, não o sentido aproximado.==
-5. **Troca de rótulo dentro da mesma taxonomia** (Dança/Laban): entregar os elementos de um campo/fator no nome de outro (Espaço × Dinâmica; peso × espaço). ==Fixar por par rótulo → elementos, nunca a lista solta.== ==**Terceira ocorrência em quatro simulados** (03-04, 05-05, 06-12) — é o mecanismo mais persistente do Caderno.==
-6. **==NOVO== — O verbo negativo do enunciado (06-06).** Quando a pergunta diz *"deve **superar**"*, pede o **defeito que se elimina**, não o **ideal que se constrói**. Ir buscar a omnilateralidade a uma pergunta sobre "superar a fragmentação" é ter o conteúdo certo no sítio errado. ==Regra de leitura: **superar / prescindir / afastar-se** → procura o defeito. **Garantir / assegurar / promover** → procura o dever.== A banca escreve o verbo decisivo **sem negrito**, e é ele que vira a questão.
+4. **Palavra literal × genérico:** a lei e a matriz têm um termo único ("menor **rendimento**", "**criação artística**", "**progressiva** extensão"); trocá-lo pelo sinônimo ou pela frase bonita derruba a questão. ==Decorar a palavra exata, não o sentido aproximado.==
+5. **Troca de rótulo dentro da mesma taxonomia** — o mecanismo mais caro do Caderno, e agora com duas famílias: **(a) Dança/Laban** (entregar os elementos de um campo no nome de outro: Espaço × Dinâmica, peso × espaço, Forma × Gesto, fluência × espaço) e **(b) as propriedades do som** (timbre × intensidade × altura × duração). ==**Cinco ocorrências** (03-04, 05-05, 06-12, e **duas no mesmo simulado**: 07-10 e 07-11). Fixar por par rótulo → elementos, nunca a lista solta.==
+6. **O verbo negativo do enunciado (06-06).** Quando a pergunta diz *"deve **superar**"*, pede o **defeito que se elimina**, não o **ideal que se constrói**. Ir buscar a omnilateralidade a uma pergunta sobre "superar a fragmentação" é ter o conteúdo certo no sítio errado. ==Regra de leitura: **superar / prescindir / afastar-se** → procura o defeito. **Garantir / assegurar / promover** → procura o dever.== A banca escreve o verbo decisivo **sem negrito**, e é ele que vira a questão.
+7. **Estética × Crítica — a coluna trocada (4.ª ocorrência, 07-13).** Não é só trocar palavras: é entregar a definição certa na coluna errada. **Sentir** (fruição, apreciação, vivência estética) é Estética; **julgar** (análise, interpretação, padrões de beleza) é Crítica.
 
 ---
 
@@ -205,6 +211,68 @@
 
 ---
 
+## Erros do Simulado 07 (2026-10-26) — 9/14
+
+> Conferido a partir das marcas `- [x]` do próprio arquivo, não de memória. Cinco erros, e **dois deles no mesmo mecanismo** — a noite em que a taxonomia se desfez.
+
+### 07-04 · ECA — «progressiva extensão» × «imediatamente» (art. 54, II)
+**Âncora:** ECA, art. 54, **II**
+**Marquei:** ensino médio obrigatório e gratuito, **imediatamente**.
+**Correto:** "**progressiva extensão** da obrigatoriedade e gratuidade ao ensino médio".
+**Por que errei:** mecanismo 4 — li «progressiva» e traduzi por «já». A lei promete extensão **progressiva**, nunca imediata. É a mesma mão do 03-01 (rendimento × desempenho): a palavra exata vence a frase que soa bem.
+
+### 07-09 · Música — intensidade × duração (Arte, p. 585)
+**Âncora:** Arte, p. 585
+**Marquei:** duração curta ou longa.
+**Correto:** **intensidade** = som **forte ou fraco**. Duração = curto ou longo; timbre = a fonte sonora; altura = agudo ou grave.
+**Por que errei:** mecanismo 5, família nova — **as propriedades do som trocadas entre si**. Fixar por par: intensidade→forte/fraco · altura→agudo/grave · duração→curto/longo · timbre→fonte. ==A altura, essa, acertei-a no 08-10: o problema é o par intensidade/duração, não o quarteto inteiro.==
+
+### 07-10 · Laban — fluência × espaço (Arte, p. 494)
+**Âncora:** Arte, p. 494
+**Marquei:** "movimentos que ocupam a dimensão máxima do corpo esticado" (isto é **espaço**).
+**Correto:** **fluência** = movimentos "ora **contidos**, ora com **liberdade de expressão**".
+**Por que errei:** mecanismo 5, quarta ocorrência (03-04, 05-05, 06-12, agora 07-10). Entreguei o fator *espaço* no nome da *fluência*.
+
+### 07-11 · Dança — Forma × Gesto (Arte, p. 568)
+**Âncora:** Arte, p. 568
+**Marquei:** "rotação, flexão, extensão e vibração" (isto é **Gesto**).
+**Correto:** **Forma** = a relação com o outro, com o espaço e com os objetos.
+**Por que errei:** mecanismo 5, **quinta ocorrência — e a segunda no mesmo simulado**. Quando a taxonomia se desfaz, desfaz-se em série: os dois erros de dança/Laban desta prova são o mesmo movimento mental.
+
+### 07-13 · Estética — julgamento × vivência (Arte, p. 599)
+**Âncora:** Arte, p. 599
+**Marquei:** "fruição e apreciação".
+**Correto:** **julgamento** = análise, interpretação e padrões de beleza. Fruição e apreciação são a **vivência estética**.
+**Por que errei:** mecanismo 6b, **quarta ocorrência** (02-06, 05-04, 06-13, 07-13). A pergunta dizia «julgamento» e eu entreguei o sentir. Enquanto a coluna não estiver colada à palavra, volta.
+
+---
+
+## Simulado 08 — anulado a 2026-10-26
+
+Aplicado em 2026-10-26 com **14/14** assinalado. Mas o gabarito tinha **as 14 respostas em A** — e as marcas do Criador foram todas em A. ==Não se pode distinguir conhecimento de padrão: a prova não mede nada.== Verificado o mesmo defeito no 05 (13 em A) e no 06 (14 em A), o que explica por que as notas desses dois nunca bateram certo com o esforço.
+
+**Correção estrutural:** as 14 questões foram reembaralhadas em [[simulado_08b_act_2027_arte|Simulado 08b]] (gabarito A2 · B5 · C2 · D5), com as mesmas alternativas e o mesmo conteúdo. A regra entrou no [[protocolo_simulados_act_2027|Protocolo]]: **nenhuma letra pode concentrar mais de 5 respostas em 14** — e a ferramenta é `03 - Estudo-ACT/embaralhar_simulado.py`.
+
+---
+
+## Erros do Simulado 08b (2026-10-26) — 12/14
+
+> Prova refeita com as alternativas reembaralhadas. **12/14 = 86%** — acima do corte (10/14) com dois de margem, e a melhor nota do ciclo. Os dois erros, porém, são de escola antiga.
+
+### 08b-06 · Fundamentos — visões reducionistas: o defeito, não o ideal (p. 25)
+**Âncora:** Fundamentos, p. 25
+**Marquei:** "o percurso formativo como continuum".
+**Correto:** "ou a dimensão **intelectual (cognitiva)** ou a dimensão **afetiva**" — é o que as visões reducionistas privilegiam.
+**Por que errei:** **mecanismo 7 (o verbo do enunciado), pela terceira vez.** A frase é «rompendo com visões reducionistas que privilegiam…»: o verbo é *romper*, logo a resposta é o **defeito descrito**, não o ideal que se defende. Escolhi uma frase bonita e verdadeira da Proposta — continuum — que responde a outra pergunta. ==O conteúdo certo no sítio errado: 06-06 outra vez, agora por outra porta.==
+
+### 08b-08 · Arte — o marco legal em três datas (p. 476)
+**Âncora:** Arte, p. 476
+**Marquei:** "a LDB 9.394/1996 incluiu as quatro linguagens no art. 26 desde sua promulgação".
+**Correto:** "a Lei 5.692/1971 criou a Educação Artística, entendida apenas como atividade/práticas artísticas; em 2016, a LDB passou a incluir Artes Visuais, Dança, Música e Teatro".
+**Por que errei:** **mecanismo 1 (datas e âncoras trocadas).** Em 1996 a Arte tornou-se obrigatória, mas *sem* nomear as quatro linguagens; foram elas que entraram em **2016**. A alternativa que marcaria certo diria três coisas: **1971 = Educação Artística como atividade · 1996 = obrigatoriedade · 2016 = as quatro linguagens**. ==Aqui não há nuance: é a única sequência que a ficha sustenta.==
+
+---
+
 ## Reversão dos erros — Prova de Reversão (2026-10-13)
 
 **Resultado: 15/16.** Das 16 questões (uma por erro dos 01–04), só **uma** resistiu — e é a mais teimosa do Caderno.
@@ -223,10 +291,12 @@
 - **Cartão 2 — Os 5 conceitos da Arte:** Historicidade (história) · **Processo de criação** (fazer artístico) · Linguagens (elementos/materialidades) · Estética (sentir) + Crítica (julgamento) — *um* conceito, duas colunas · Sistema da arte (espaços onde circulam obras e pessoas).
 - **Cartão 3 — LDB art. 3º, incisos-parede:** III pluralismo de ideias · **XII consideração com a diversidade étnico-racial** · XV acesso a informações públicas. ==Número decorado com a palavra exata, não com a ideia — e este XII já me traiu duas vezes (02-01 e RE-01). Martelar até colar: **3º-XII = étnico-racial**.==
 - **Cartão 4 — Sinal da Proposta:** se uma alternativa diz "natural", "exclusivo", "reprodução de modelos", "domínio técnico" — desconfia. Itapoá é criação, mediação, transversalidade, omnilateral.
-- **Cartão 5 — Campos da Dança (Arte, p. 568):** **Espaço** direção/nível/amplitude/foco/ordem/forma · **Ritmo** tempo/duração/ênfase/compasso · **Dinâmica** força/energia/tensão/relaxamento/fluxo · **Forma** relação com o outro, o espaço e os objetos · **Locomoção** caminhar/pular/correr/saltar/rolar/estirar/rodopiar · **Gesto** rotação/flexão/extensão/vibração. ==**Recidiva três vezes** (03-04, 05-05, 06-12): fixar por par *campo → elementos*, nunca pela lista solta.==
-- **Cartão 6 — Palavra literal da lei:** LDB 12-V "menor **rendimento**" · ECA 54-§1º "**direito público subjetivo**" · ECA 54-V "**criação artística**". ==A banca troca por sinônimo ou por frase genérica — o distrator é sempre o que soa bonito.==
-- **Cartão 6b — Estética × Crítica (p. 599), meia-coluna:** **Estética** = do campo do **sentir**; vivência estética = **fruição e apreciação**. **Crítica de Arte** = **julgamento**; análise, interpretação, padrões de beleza. ==Palavra certa na coluna errada — 3.ª ocorrência (02-06, 05-04, 06-13).==
-- **Cartão 8 — Verbo do enunciado (regra de leitura):** **superar / prescindir / afastar-se** → a resposta é o **defeito que se elimina**. **Garantir / assegurar / promover** → a resposta é o **dever**. ==A banca escreve o verbo decisivo sem negrito. Este erro custou a 06-06.==
+- **Cartão 5 — Campos da Dança (Arte, p. 568):** **Espaço** direção/nível/amplitude/foco/ordem/forma · **Ritmo** tempo/duração/ênfase/compasso · **Dinâmica** força/energia/tensão/relaxamento/fluxo · **Forma** relação com o outro, o espaço e os objetos · **Locomoção** caminhar/pular/correr/saltar/rolar/estirar/rodopiar · **Gesto** rotação/flexão/extensão/vibração. ==**Cinco ocorrências** (03-04, 05-05, 06-12, 07-10, 07-11 — as duas últimas na mesma prova): fixar por par *campo → elementos*, nunca pela lista solta.==
+- **Cartão 6 — Palavra literal da lei:** LDB 12-V "menor **rendimento**" · ECA 54-§1º "**direito público subjetivo**" · ECA 54-V "**criação artística**" · ECA 54-II "**progressiva extensão**" (nunca «imediatamente»). ==A banca troca por sinônimo ou por frase genérica — o distrator é sempre o que soa bonito.==
+- **Cartão 6b — Estética × Crítica (p. 599), meia-coluna:** **Estética** = do campo do **sentir**; vivência estética = **fruição e apreciação**. **Crítica de Arte** = **julgamento**; análise, interpretação, padrões de beleza. ==Palavra certa na coluna errada — 4.ª ocorrência (02-06, 05-04, 06-13, 07-13).==
+- **Cartão 9 — As propriedades do som (Arte, p. 585):** **timbre** = a fonte sonora · **intensidade** = forte ou fraco · **altura** = agudo ou grave · **duração** = curto ou longo. ==E os elementos constitutivos são três: melodia, harmonia e ritmo. O par que caiu foi intensidade × duração (07-09).==
+- **Cartão 8 — Verbo do enunciado (regra de leitura):** **superar / prescindir / afastar-se / romper** → a resposta é o **defeito que se elimina**. **Garantir / assegurar / promover** → a resposta é o **dever**. ==A banca escreve o verbo decisivo sem negrito. Este erro custou a 06-06 e voltou em 08b-06 (respondi «continuum» a uma pergunta sobre o que se rompe).==
+- **Cartão 10 — O marco legal da Arte em três datas (Arte, p. 476):** **1971** — a Lei 5.692 cria a Educação Artística, entendida apenas como atividade; **1996** — a LDB 9.394 torna a Arte componente obrigatório; **2016** — as quatro linguagens (Artes Visuais, Dança, Música e Teatro) entram no art. 26. ==Três datas, três factos distintos — trocar qualquer uma derruba a questão (08b-08).==
 - **Cartão 7 — Fatores de Laban (Arte, p. 494):** **tempo** pulso/ritmo/duração/intensidade/velocidade/começo-intervalo-encerramento · **peso** subida e descida + força necessária · **fluência** contido × livre · **espaço** a dimensão ocupada ao esticar os membros ao máximo. ==São quatro — não confundir "peso" com "espaço".==
 
 ---

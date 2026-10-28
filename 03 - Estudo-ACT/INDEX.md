@@ -9,6 +9,10 @@
 |---|---|
 | `simulados/` | As provas de treino. `completos/` = feitas · `novos/` = aguardando · `INDEX.md` = estado e próximo passo |
 | `erros_act_2027_arte.md` | O **Caderno de Erros** — cada erro cometido, com âncora e frase literal da ficha |
+| `jogo/` | **O Caderno Vivo** — o jogo de treino (HTML/JS, abre com duplo clique): parear campo→elementos, colunas (sentir × julgar) e a palavra literal. Munição em `jogo/itens.js`, progresso no `localStorage`. Documento vivo, com as regras e o diário de sessões: `jogo/README.md` |
+| `aulas/` | **As cinco aulas faladas** — prosa escrita para o ouvido (sem páginas, sem listas), narrada em `audio/aulas/`: **01 Fundamentos** 7,8 min · **02 LDB** 7,6 · **03 ECA** 8,7 · **04 Arte** 11,3 · **05 História da Arte** 4,7 (40 min no total). Fonte em `aulas/*.md`, voz por `python narrar_aula.py`. **É aqui que se aprende**; o caderno é para consultar |
+| `caderno_estudo_act_2027_arte.md` | **A ficha de consulta** — as cinco fichas em versão de impressão (8 190 palavras, 132 citações, 59 ponteiros de página). ==Não é aula==: as secções 2 e 3 são a letra da lei e a 4 abre com índice de páginas. A divisão das três peças está no topo do próprio ficheiro |
+| `livro/` | **O livro para imprimir** — `caderno-act-2027-arte.pdf`, **39 páginas A4** com sumário paginado e rodapé numerado. Monta-se das cinco aulas + a fonte do caderno + o capítulo dos erros: `python livro/construir.py` (gera o HTML), imprime-se, e `python livro/numerar.py passagem1.pdf` escreve os números do sumário na segunda passagem. Fontes editáveis: `livro/00-abertura.md`, `06-erros.md`, `99-apendice.md` |
 
 ## O método (no Memorial)
 

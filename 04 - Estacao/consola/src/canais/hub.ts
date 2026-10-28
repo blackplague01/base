@@ -32,7 +32,10 @@ export type EventoHub = {
   fim?: boolean // pensamento terminou / último parcial de fala
   part_id?: string // correlação entre fala_parcial e a fala final
   ativo?: boolean // na atividade (tipo "atividade"): o agente está a trabalhar agora?
-  o_que?: string // e em quê (ex.: "bash", "edit", "pensar", "pergunta")
+  o_que?: string // e em quê (ex.: "bash", "edit", "pensar", "pergunta", "a parar")
+  /** Quantas falas do Criador esperam a vez nesta conversa (entregues à fila,
+   *  ainda não lidas). ==A mensagem não se perdeu: está à espera do turno.== */
+  fila?: number
   // ==DE QUE CONVERSA É ESTE SINAL:== sem isto, duas abas acendiam a mesma barra.
   sessao?: string
 }
@@ -1111,6 +1114,7 @@ export type EstadoVisao = {
   atencao?: boolean
   sinais?: SinaisVisao
   olhar?: { x: number; y: number; yaw: number; pitch: number; roll: number }
+  gesto?: string
   idade_s?: number
   proativo?: boolean
 }
@@ -1122,6 +1126,7 @@ export type PulsoVisaoPayload = {
   atencao?: boolean
   sinais?: SinaisVisao
   olhar?: { x: number; y: number; yaw: number; pitch: number; roll: number }
+  gesto?: string
   imagem?: string
 }
 
@@ -1166,6 +1171,112 @@ export async function definirPresenca(
     if (!r.ok) return null
     const d = (await r.json()) as { ok?: boolean; presenca?: EncarnacaoPresenca }
     return d.presenca ?? null
+  } catch {
+    return null
+  }
+}
+
+
+// ── GESTÃO PONTUAL DE MENSAGENS DO FIO (ocultar / restaurar) ────────────────
+// Como o OpenCode guarda o fio em append-only (onde `revert` apaga tudo dali em
+// diante), o hub permite ocultar mensagens individuais em `sessoes/<ses>/ocultas.json`.
+export async function ocultarMensagemSessao(
+  sessao: string,
+  id: string,
+): Promise<{ ok: boolean; ocultas?: string[] }> {
+  const sesLimpo = (sessao ?? "").replace(/[^A-Za-z0-9_-]/g, "")
+  const idLimpo = (id ?? "").trim()
+  if (!sesLimpo || !idLimpo) return { ok: false }
+  try {
+    const r = await fetch("/api/sessao/mensagem/ocultar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessao: sesLimpo, id: idLimpo }),
+    })
+    if (!r.ok) return { ok: false }
+    return (await r.json()) as { ok: boolean; ocultas?: string[] }
+  } catch {
+    return { ok: false }
+  }
+}
+
+export async function restaurarMensagensSessao(
+  sessao: string,
+  id = "*",
+): Promise<{ ok: boolean; ocultas?: string[] }> {
+  const sesLimpo = (sessao ?? "").replace(/[^A-Za-z0-9_-]/g, "")
+  if (!sesLimpo) return { ok: false }
+  try {
+    const r = await fetch("/api/sessao/mensagem/restaurar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessao: sesLimpo, id: id || "*" }),
+    })
+    if (!r.ok) return { ok: false }
+    return (await r.json()) as { ok: boolean; ocultas?: string[] }
+  } catch {
+    return { ok: false }
+  }
+}
+
+// ── A EVOLUÇÃO DA ESTAÇÃO (leitura viva para Consola, Radar e Sistemas) ─────
+export type ResumoEvolucaoEstacao = {
+  disponivel: boolean
+  lucidez: number
+  derivada: number
+  afinidade: number
+  marcos: number
+  turnos: number
+  ficheiros: number
+  scripts: number
+  pesquisas: number
+  autocuras: number
+  habilidades: string[]
+  idade_dias: number | null
+  ultimo_marco: string
+}
+
+export async function lerEvolucaoEstacao(): Promise<ResumoEvolucaoEstacao | null> {
+  try {
+    const r = await fetch("/api/evolucao", { cache: "no-store" })
+    if (!r.ok) return null
+    const d = (await r.json()) as Record<string, unknown>
+    if (!d?.disponivel) return null
+    const evo = (d.evolucao ?? {}) as Record<string, unknown>
+    const num = (v: unknown) => {
+      const n = Number(v)
+      return Number.isFinite(n) ? n : 0
+    }
+    const milestones =
+      evo.milestones && typeof evo.milestones === "object"
+        ? (evo.milestones as Record<string, string>)
+        : {}
+    const ordenados = Object.values(milestones)
+      .map((s) => String(s ?? "").trim())
+      .filter(Boolean)
+      .sort((a, b) => b.localeCompare(a))
+    const habs = Array.isArray(d.habilidades)
+      ? d.habilidades.map((h) => String(h))
+      : Array.isArray(evo.unlocked_abilities)
+        ? evo.unlocked_abilities.map((h) => String(h))
+        : []
+    const declarada = num(evo.insight_level)
+    const derivada = num(d.insight_derivado)
+    return {
+      disponivel: true,
+      lucidez: Math.max(declarada, derivada, 1),
+      derivada: derivada || declarada || 1,
+      afinidade: num(evo.affinity_points),
+      marcos: num(d.marcos) || Object.keys(milestones).length,
+      turnos: num(evo.total_llm_turns),
+      ficheiros: num(evo.total_files_written),
+      scripts: num(evo.total_scripts_executed),
+      pesquisas: num(evo.total_researches_completed),
+      autocuras: num(evo.total_self_healings),
+      habilidades: habs,
+      idade_dias: typeof d.idade_dias === "number" ? d.idade_dias : null,
+      ultimo_marco: ordenados[0] ?? "",
+    }
   } catch {
     return null
   }

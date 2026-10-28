@@ -2,8 +2,9 @@
 //
 // O modelo é um VRM 1.0 (VRoid Studio) de corpo inteiro. Este componente:
 // - carrega com `VRMLoaderPlugin`;
-// - registra, em runtime, 24 custom expressions `Raven_<Estado>` a partir dos
-//   morphs `Fcl_*` do modelo (sem editar o arquivo);
+// - dirige a emoção pelos PRESETS do VRM (`neutral`, `happy`, `sad`, …), para
+//   que o rosto seja exatamente o que o Criador desenha no Expression Editor
+//   do VRoid — fidelidade total, decidida a 2026-10-27;
 // - dirige visemas (`aa`/`oh`), blink, lookAt e uma pose de idle procedural;
 // - respeita o toggle de roupa (Traje/Livre) e a telemetria da loja.
 //
@@ -22,11 +23,17 @@ import {
 import * as THREE from "three"
 import { AudioRaven } from "../../canais/audio"
 import { usarLoja } from "../../estado/loja"
-import { ESTADOS_VRM, FACS_PARA_VROID, NOMES_ESTADO_VRM } from "./estadosVrm"
+import {
+  FACS_PARA_VROID,
+  NOMES_ESTADO_VRM,
+  PRESETS_EMOCIONAIS,
+  passoCrossfade,
+  presetDoEstado,
+} from "./estadosVrm"
 import { aberturaPara, medidasDoVrm, type Medidas } from "./contrato"
 import { aplicarMaos, type PresetMao } from "./maos"
 import { ehRoupa } from "./roupa"
-import { alvosDaPostura, parsearPostura } from "./postura"
+import { alvosDaPostura, parsearPostura, type Postura } from "./postura"
 import { exportarVrma } from "./vrmaExport"
 import { carregarCatalogoAnims } from "./vrmaCatalogo"
 import { detetarPose, type Landmark } from "./visao/pose"
@@ -45,10 +52,12 @@ import {
   type ClipRaven,
 } from "./clipes"
 import { avatarCtl } from "./avatarCtl"
-import { PADRAO } from "../estados"
-
-const VRM_PADRAO = "/assets/raven.vrm"
+// O oficial é o VRM com as 24 expressões injetadas (2026-10-27). O `raven.vrm`
+// fica como base do VRoid, intacto.
+const VRM_PADRAO = "/assets/raven_oficial.vrm"
 const VRM_TESTE = "/assets/raven_teste.vrm"
+/** O prefixo das expressões que o injetor grava no próprio VRM. */
+const PREFIXO = "Raven_"
 
 /** O `?vrm=` ainda manda (ensaio pontual); sem ele, a LOJA decide o corpo. */
 function urlVrm(modelo: "oficial" | "teste"): string {
@@ -57,8 +66,6 @@ function urlVrm(modelo: "oficial" | "teste"): string {
   if (daQuery) return daQuery
   return modelo === "teste" ? VRM_TESTE : VRM_PADRAO
 }
-const PREFIXO = "Raven_"
-
 type AlvoMorph = { malha: THREE.Mesh; indice: number }
 
 type SetupVrm = {
@@ -66,6 +73,8 @@ type SetupVrm = {
   faltam: string[]
   expressoes: Set<string>
   presets: Set<string>
+  /** Expressões `Studio_<morph>`: aplicam uma edição guardada do estúdio. */
+  studio: Set<string>
   lookTarget: THREE.Object3D
   roupas: THREE.Material[]
   maosRepouso: { left?: THREE.Quaternion; right?: THREE.Quaternion }
@@ -87,9 +96,11 @@ const IDENTIDADE = new THREE.Quaternion()
 /** Quaternion de rascunho (evita alocar no loop). */
 const _q = new THREE.Quaternion()
 
-export function VRMBusto({ estado }: { estado: string }) {
+export function VRMBusto({ estado, versao }: { estado: string; versao?: number }) {
   const modeloAvatar = usarLoja((s) => s.modeloAvatar)
-  const VRM_URL = urlVrm(modeloAvatar)
+  const urlBase = urlVrm(modeloAvatar)
+  // O `versao` muda quando o hub reescreve o VRM: obriga o loader a reler.
+  const VRM_URL = versao ? `${urlBase}${urlBase.includes("?") ? "&" : "?"}v=${versao}` : urlBase
   const gltf = useLoader(GLTFLoader, VRM_URL, (loader) => {
     loader.register((parser) => new VRMLoaderPlugin(parser))
   })
@@ -98,11 +109,26 @@ export function VRMBusto({ estado }: { estado: string }) {
   const definirTelemetria = usarLoja((s) => s.definirTelemetria)
   const definirMoldura = usarLoja((s) => s.definirMoldura)
   const roupaAtiva = usarLoja((s) => s.roupaAtiva)
-  const dadosVisao = usarLoja((s) => s.dadosVisao)
 
   const pesos = useRef<Map<string, number>>(new Map())
   const aaAtual = useRef(0)
   const ohAtual = useRef(0)
+  /** As edições guardadas no estúdio (localStorage) — a consola também as vê. */
+  const edicoesRef = useRef<Record<string, Record<string, number>>>({})
+  useEffect(() => {
+    const ler = () => {
+      try {
+        edicoesRef.current = JSON.parse(
+          localStorage.getItem("raven_expressoes_custom") || "{}",
+        ) as Record<string, Record<string, number>>
+      } catch {
+        edicoesRef.current = {}
+      }
+    }
+    ler()
+    const id = setInterval(ler, 1000)
+    return () => clearInterval(id)
+  }, [])
   const gaze = useRef({ x: 0, y: 0 })
   const mouse = useRef({ x: 0, y: 0 })
   const sacada = useRef({ x: 0, y: 0, prox: 0 })
@@ -110,6 +136,9 @@ export function VRMBusto({ estado }: { estado: string }) {
   const quadro = useRef({ t: 0, n: 0 })
   /** Alvos da postura sustentada (null = sem postura). */
   const posturaAlvo = useRef<Map<string, THREE.Quaternion> | null>(null)
+  /** Alvos da postura de gesto via visão (espelho). */
+  const posturaGestoRef = useRef<Map<string, THREE.Quaternion> | null>(null)
+  const ultimoGestoRef = useRef<string>("nenhum")
   /** O valor CORRENTE da postura (o repouso é reposto a cada frame;
    *  sem isto o slerp recomeçava sempre de 5% e nunca convergia). */
   const posturaAtual = useRef<Map<string, THREE.Quaternion>>(new Map())
@@ -213,6 +242,7 @@ export function VRMBusto({ estado }: { estado: string }) {
     const faltam = new Set<string>()
     const expressoes = new Set<string>()
     const presets = new Set<string>()
+    const studio = new Set<string>()
 
     if (!marcado.__ravenExpressoes) {
       marcado.__ravenExpressoes = true
@@ -254,39 +284,54 @@ export function VRMBusto({ estado }: { estado: string }) {
         presets.add(presetNome)
       }
 
-      for (const [estadoNome, pesosEstado] of Object.entries(ESTADOS_VRM)) {
-        const nomeExp = PREFIXO + estadoNome
-        if (mgr.getExpression(nomeExp)) {
-          expressoes.add(nomeExp)
-          continue
-        }
-        const exp = new VRMExpression(nomeExp)
-        for (const [morph, peso] of Object.entries(pesosEstado)) {
-          const lista = alvos.get(morph)
-          if (!lista || lista.length === 0) {
-            faltam.add(morph)
-            continue
-          }
+      // Cada morph ganha uma expressão `Studio_<morph>`: é o caminho para
+      // aplicar no corpo uma edição guardada no estúdio (o `setValue` sobrevive
+      // ao `update`, a influência direta não).
+      for (const [nome, lista] of alvos) {
+        const id = "Studio_" + nome
+        let exp = mgr.getExpression(id)
+        if (!exp) {
+          exp = new VRMExpression(id)
           for (const { malha, indice } of lista) {
             exp.addBind(
               new VRMExpressionMorphTargetBind({
                 primitives: [malha],
                 index: indice,
-                weight: peso,
+                weight: 1,
               }),
             )
           }
+          mgr.registerExpression(exp)
         }
-        mgr.registerExpression(exp)
-        expressoes.add(nomeExp)
+        studio.add(id)
       }
 
+      // ==DOIS CAMINHOS, UMA CARA.==
+      // 1. Se o VRM já trouxer as expressões `Raven_<Estado>` (injetadas do
+      //    ensaio pelo `injetor_expressoes.py`), elas mandam — o ensaio é
+      //    oficial e não se reconstrói em runtime.
+      // 2. Se não trouxer, a cara usa os presets do VRoid — o que o Criador
+      //    desenha no Expression Editor é o que se vê.
+      for (const estadoNome of NOMES_ESTADO_VRM) {
+        const nomeExp = PREFIXO + estadoNome
+        if (mgr.getExpression(nomeExp)) expressoes.add(nomeExp)
+      }
+      for (const nome of ["aa", "ih", "ou", "ee", "oh", "blink", "happy", "angry", "sad", "relaxed", "surprised", "neutral"]) {
+        if (mgr.getExpression(nome)) presets.add(nome)
+      }
+
+      const ausentes = PRESETS_EMOCIONAIS.filter((nome) => !presets.has(nome))
+
       console.info(
-        `[VRM] ${NOMES_ESTADO_VRM.length} estados, ${expressoes.size} expressões, ` +
-          `${alvos.size} morphs, ${faltam.size} morphs ausentes.`,
+        `[VRM] ${NOMES_ESTADO_VRM.length} estados, ${expressoes.size} custom, ` +
+          `${presets.size} presets, ${alvos.size} morphs` +
+          (ausentes.length ? `, presets ausentes: ${ausentes.join(", ")}` : "."),
       )
     } else {
-      for (const nome of Object.keys(ESTADOS_VRM)) expressoes.add(PREFIXO + nome)
+      for (const estadoNome of NOMES_ESTADO_VRM) {
+        const nomeExp = PREFIXO + estadoNome
+        if (mgr.getExpression(nomeExp)) expressoes.add(nomeExp)
+      }
       for (const nome of ["aa", "ih", "ou", "ee", "oh", "blink", "happy", "angry", "sad", "relaxed", "surprised", "neutral"]) {
         if (mgr.getExpression(nome)) presets.add(nome)
       }
@@ -315,7 +360,7 @@ export function VRMBusto({ estado }: { estado: string }) {
     // montagem anterior. Aplicamos o repouso em absoluto — repetir é inofensivo.
     // A abertura vem do corpo, não de um número mágico.
     const abertura = aberturaPara(medidas)
-    const repouso = reposeInicial(abertura, medidas.inclinacaoBraco)
+    const repouso = reposeInicial(abertura, medidas.inclinacaoBraco, medidas.eixosBraco)
     for (const osso of OSSOS_VIVOS) reporRepouso(vrm as unknown as RigComOssos, osso, repouso)
 
     const base = criarClip(vrm as VRM, CLIPES.idle, repouso)
@@ -331,6 +376,7 @@ export function VRMBusto({ estado }: { estado: string }) {
       faltam: Array.from(faltam),
       expressoes,
       presets,
+      studio,
       lookTarget,
       roupas,
       maosRepouso,
@@ -391,9 +437,15 @@ export function VRMBusto({ estado }: { estado: string }) {
         clip = await carregarVrma(definicao.url, corpo)
       } catch (erro) {
         console.warn("[VRM] falhou a carregar o .vrma:", definicao.url, erro)
+        // R1 (2026-10-28): a falha deixa rasto. Sem isto, «o clip não carregou»
+        // era indistinguível de «este gesto não existe» — e o corpo ficava mudo.
+        usarLoja.getState().registarFalhaClip(definicao.anim)
         return
       }
-      if (!clip) return
+      if (!clip) {
+        usarLoja.getState().registarFalhaClip(definicao.anim)
+        return
+      }
       if (ehAnimada(clip)) {
         tocarAnimacao(clip)
         return
@@ -694,6 +746,9 @@ export function VRMBusto({ estado }: { estado: string }) {
       morphs: setup.alvos.size,
       faltam: setup.faltam,
       expressoes: setup.expressoes.size,
+      // Os nomes, sem prefixo: a gaveta "ensaio" da consola lista o que o
+      // modelo realmente sabe, incluindo as expressões criadas no estúdio.
+      nomesExpressoes: Array.from(setup.expressoes).map((n) => n.replace(/^Raven_/, "")),
       presets: Array.from(setup.presets),
       estados: NOMES_ESTADO_VRM.length,
     }
@@ -760,19 +815,47 @@ export function VRMBusto({ estado }: { estado: string }) {
     const mgr = vrm.expressionManager
     if (!mgr) return
 
-    // 1. Estado emocional → custom expressions (crossfade curto).
-    const alvoEstado = ESTADOS_VRM[estado] ? estado : PADRAO
-    const kExp = 1 - Math.exp(-dt / 0.18)
-    for (const nome of NOMES_ESTADO_VRM) {
-      const alvo = nome === alvoEstado ? 1 : 0
-      const atual = pesos.current.get(nome) ?? 0
-      const novo = Math.abs(alvo - atual) < 0.001 ? alvo : atual + (alvo - atual) * kExp
-      pesos.current.set(nome, novo)
-      const nomeExp = PREFIXO + nome
-      if (setup.expressoes.has(nomeExp)) mgr.setValue(nomeExp, novo)
+    // 1. Emoção -> expressão do VRM (2026-10-27).
+    //    Se o modelo trouxer `Raven_<Estado>` (injetada do ensaio), é ela que
+    //    manda; senão usa-se o preset do VRoid. Crossfade assimétrico: a
+    //    entrada responde depressa, a descida ao repouso demora.
+    //
+    // 0. ==A EDIÇÃO DO ESTÚDIO MANDA.== Se guardaste `Desejo` no ateliê, é essa
+    //    a face que o ensaio da consola mostra — sem esperar pela injeção no
+    //    ficheiro. As `Studio_<morph>` são o caminho que sobrevive ao update.
+    const edicao = edicoesRef.current[estado]
+    if (edicao && Object.keys(edicao).length) {
+      for (const nome of [...PRESETS_EMOCIONAIS, ...setup.expressoes]) {
+        if (setup.presets.has(nome) || setup.expressoes.has(nome)) mgr.setValue(nome, 0)
+      }
+      for (const id of setup.studio) mgr.setValue(id, 0)
+      for (const [morph, peso] of Object.entries(edicao)) {
+        const id = "Studio_" + morph
+        if (setup.studio.has(id)) mgr.setValue(id, peso)
+      }
+    } else {
+      // Um preset pedido diretamente pela gaveta ("happy") vale por si; um
+      // estado ("Desejo") procura a sua custom e, se não houver, o preset.
+      const estadoComoPreset = (PRESETS_EMOCIONAIS as string[]).includes(estado)
+      const nomeCustom = PREFIXO + estado
+      const alvoExp = estadoComoPreset
+        ? estado
+        : setup.expressoes.has(nomeCustom)
+          ? nomeCustom
+          : presetDoEstado(estado)
+      for (const nome of [...PRESETS_EMOCIONAIS, ...setup.expressoes]) {
+        const alvo = nome === alvoExp ? 1 : 0
+        const atual = pesos.current.get(nome) ?? 0
+        const novo = passoCrossfade(atual, alvo, dt)
+        pesos.current.set(nome, novo)
+        if (setup.presets.has(nome) || setup.expressoes.has(nome)) {
+          mgr.setValue(nome, novo)
+        }
+      }
+      for (const id of setup.studio) mgr.setValue(id, 0)
     }
 
-    // 2. Blink procedural assimétrico.
+    // 2. Blink: Fusão de Espelhamento do Olhar do Utilizador + Respiração Procedural
     const b = blink.current
     if (agora > b.prox && b.inicio === 0) {
       b.inicio = agora
@@ -797,9 +880,38 @@ export function VRMBusto({ estado }: { estado: string }) {
     } else {
       b.peso = 0
     }
+
+    // Leitura direta e sem latência do estado de visão da loja
+    const dadosVisao = usarLoja.getState().dadosVisao
+
+    let blinkEsq = b.peso
+    let blinkDir = b.peso
+    if (dadosVisao && dadosVisao.detectado && dadosVisao.blendshapes) {
+      const rawEsq = dadosVisao.blendshapes["eyeBlinkLeft"] ?? 0
+      const rawDir = dadosVisao.blendshapes["eyeBlinkRight"] ?? 0
+      const inverterX = dadosVisao.inverterX !== false
+      // No espelho: o olho esquerdo do utilizador na câmara reflete no olho direito do modelo
+      const userBlinkEsq = inverterX ? rawDir : rawEsq
+      const userBlinkDir = inverterX ? rawEsq : rawDir
+
+      if (userBlinkEsq > 0.20 || userBlinkDir > 0.20) {
+        blinkEsq = Math.max(blinkEsq, Math.min(1.0, (userBlinkEsq - 0.12) * 1.35))
+        blinkDir = Math.max(blinkDir, Math.min(1.0, (userBlinkDir - 0.12) * 1.35))
+      }
+    }
+
     const overrideBlink = (window as unknown as { __RAVEN_OVERRIDE_BLINK__?: number }).__RAVEN_OVERRIDE_BLINK__
-    const pesoBlinkFinal = typeof overrideBlink === "number" ? overrideBlink : b.peso
-    if (setup.presets.has("blink")) mgr.setValue("blink", pesoBlinkFinal)
+    if (typeof overrideBlink === "number") {
+      blinkEsq = overrideBlink
+      blinkDir = overrideBlink
+    }
+
+    if (setup.presets.has("blinkLeft") && setup.presets.has("blinkRight")) {
+      mgr.setValue("blinkLeft", blinkEsq)
+      mgr.setValue("blinkRight", blinkDir)
+    } else if (setup.presets.has("blink")) {
+      mgr.setValue("blink", Math.max(blinkEsq, blinkDir))
+    }
 
     // Suporte para fixação de expressões em testes e depuração
     const overrideExpr = (window as unknown as { __RAVEN_OVERRIDE_EXPR__?: Record<string, number> }).__RAVEN_OVERRIDE_EXPR__
@@ -866,12 +978,42 @@ export function VRMBusto({ estado }: { estado: string }) {
 
     
 
+    // ==GESTO VISUAL (Degrau II - Espelhamento do Braço no Espelho)==
+    const gestoVisao = dadosVisao?.detectado && dadosVisao.gesto ? dadosVisao.gesto : "nenhum"
+    if (gestoVisao !== ultimoGestoRef.current) {
+      ultimoGestoRef.current = gestoVisao
+      if (gestoVisao !== "nenhum") {
+        const maoLandmarks = dadosVisao?.maoLandmarks
+        // Determina qual lado da câmara a mão está:
+        // No espelho ((1 - p.x) > 0.5), se a mão está na metade direita da câmara,
+        // aciona o braço esquerdo do modelo (renderizado à direita).
+        let ladoBraco: "braco_dir" | "braco_esq" = "braco_esq"
+        if (maoLandmarks && maoLandmarks.length > 0) {
+          const posEspelhoX = 1 - maoLandmarks[0].x
+          ladoBraco = posEspelhoX > 0.5 ? "braco_esq" : "braco_dir"
+        } else {
+          const inverterX = dadosVisao?.inverterX !== false
+          ladoBraco = inverterX ? "braco_esq" : "braco_dir"
+        }
+
+        const posturaGesto: Postura = {}
+        if (gestoVisao === "palma_erguida") posturaGesto[ladoBraco] = "erguer_palma"
+        else if (gestoVisao === "positivo") posturaGesto[ladoBraco] = "positivo"
+        else if (gestoVisao === "vitoria") posturaGesto[ladoBraco] = "vitoria"
+        else if (gestoVisao === "aponto") posturaGesto[ladoBraco] = "apontar"
+        else if (gestoVisao === "pensativo") posturaGesto[ladoBraco] = "pensativo"
+        posturaGestoRef.current = alvosDaPostura(vrm, posturaGesto, setup.repouso)
+      } else {
+        posturaGestoRef.current = null
+      }
+    }
+
     // ==A POSTURA==: um ESTADO próprio que converge (o repouso é reposto a
     // cada frame; copiar o valor corrente é o que faz a postura "pegar").
     // Fica ANTES do mixer — um gesto (clip) ainda ganha por cima.
-    const alvosPostura = posturaAlvo.current
+    const alvosPostura = posturaAlvo.current ?? posturaGestoRef.current
     if (alvosPostura || posturaAtual.current.size) {
-      const kPostura = 1 - Math.exp(-dt / 0.35)
+      const kPostura = 1 - Math.exp(-dt / 0.30)
       const nomes = alvosPostura ? [...alvosPostura.keys()] : [...posturaAtual.current.keys()]
       for (const nome of nomes) {
         const no = vrm.scene.getObjectByName(nome)
@@ -949,7 +1091,32 @@ export function VRMBusto({ estado }: { estado: string }) {
       : false
 
     if (!animacaoVrmaAtiva.current && !poseTemDedos) {
-      aplicarMaos(vrm, maoAtual.current)
+      // Determina a forma da mão a partir do gesto visual ou do preset
+      let presetMao = maoAtual.current
+      if (gestoVisao === "palma_erguida") presetMao = "open"
+      else if (gestoVisao === "positivo") presetMao = "positivo"
+      else if (gestoVisao === "vitoria") presetMao = "vitoria"
+      else if (gestoVisao === "aponto") presetMao = "point"
+      else if (gestoVisao === "pensativo") presetMao = "cup"
+
+      if (gestoVisao !== "nenhum") {
+        aplicarMaos(vrm, presetMao)
+      } else if (dadosVisao?.maoLandmarks && dadosVisao.maoLandmarks.length >= 21) {
+        const maoLandmarks = dadosVisao.maoLandmarks
+        const posEspelhoX = 1 - maoLandmarks[0].x
+        const ladoMao = posEspelhoX > 0.5 ? "left" : "right"
+        try {
+          const dedosRot = dedosDaMao(vrm, ladoMao, maoLandmarks as unknown as Landmark[])
+          for (const [nome, qDedo] of dedosRot) {
+            const noDedo = vrm.scene.getObjectByName(nome)
+            if (noDedo) noDedo.quaternion.copy(qDedo)
+          }
+        } catch {
+          /* silêncio */
+        }
+      } else {
+        aplicarMaos(vrm, maoAtual.current)
+      }
     }
 
     // ==A POSE .vrma (se houver)==: aplicada DEPOIS do mixer e da camada viva,
@@ -992,40 +1159,58 @@ export function VRMBusto({ estado }: { estado: string }) {
       }
     }
 
-    // ==MICRO-ESPELHAMENTO EMPÁTICO (Córtex Visual Fase 4)==: quando o Criador
-    // sorri para a câmara e a Raven está em repouso/escuta (sem falar nem em
-    // estado de dor/raiva/tristeza), ela retribui visivelmente o sorriso.
+    // ==MICRO-ESPELHAMENTO EMPÁTICO (Córtex Visual)==: quando o Criador
+    // sorri para a câmara ou abre a boca, a Raven reflete a expressão com naturalidade:
+    // - Sorriso: Fcl_MTH_Joy calibrado (sorriso natural, sem subir a boca para o nariz)
+    // - Boca aberta: Fcl_MTH_A (abertura da mandíbula / visema "A")
+    // - Olhos: brilho suave (Fcl_EYE_Joy sutil), mantendo os olhos abertos
     const sinalSorriso = dadosVisao?.sinais?.sorriso ?? 0
+    const jawOpen = dadosVisao?.blendshapes?.jawOpen ?? dadosVisao?.blendshapes?.mouthOpen ?? 0
     if (
       aaAtual.current <= 0.01 &&
       ohAtual.current <= 0.01 &&
       dadosVisao?.detectado &&
-      sinalSorriso > 0.15 &&
       !["Tristeza", "Dor", "Raiva", "Medo", "Frustracao"].includes(estado)
     ) {
-      const intensidade = Math.min(0.70, (sinalSorriso - 0.12) * 1.35)
-      for (const { malha, indice } of setup.alvos.get("Fcl_MTH_Joy") ?? []) {
-        if (malha.morphTargetInfluences) {
-          malha.morphTargetInfluences[indice] = Math.max(
-            malha.morphTargetInfluences[indice] ?? 0,
-            intensidade,
-          )
+      if (sinalSorriso > 0.15) {
+        const intensidadeSorriso = Math.min(0.70, (sinalSorriso - 0.12) * 1.25)
+        // Fcl_MTH_Fun é o autêntico sorriso de boca fechada (Tanoshii) no VRoid
+        for (const { malha, indice } of setup.alvos.get("Fcl_MTH_Fun") ?? []) {
+          if (malha.morphTargetInfluences) {
+            malha.morphTargetInfluences[indice] = Math.max(
+              malha.morphTargetInfluences[indice] ?? 0,
+              intensidadeSorriso,
+            )
+          }
+        }
+        for (const { malha, indice } of setup.alvos.get("Fcl_EYE_Joy") ?? []) {
+          if (malha.morphTargetInfluences) {
+            malha.morphTargetInfluences[indice] = Math.max(
+              malha.morphTargetInfluences[indice] ?? 0,
+              intensidadeSorriso * 0.3,
+            )
+          }
+        }
+        for (const { malha, indice } of setup.alvos.get("Fcl_BRW_Joy") ?? []) {
+          if (malha.morphTargetInfluences) {
+            malha.morphTargetInfluences[indice] = Math.max(
+              malha.morphTargetInfluences[indice] ?? 0,
+              intensidadeSorriso * 0.35,
+            )
+          }
         }
       }
-      for (const { malha, indice } of setup.alvos.get("Fcl_EYE_Joy") ?? []) {
-        if (malha.morphTargetInfluences) {
-          malha.morphTargetInfluences[indice] = Math.max(
-            malha.morphTargetInfluences[indice] ?? 0,
-            intensidade * 0.6,
-          )
-        }
-      }
-      for (const { malha, indice } of setup.alvos.get("Fcl_BRW_Joy") ?? []) {
-        if (malha.morphTargetInfluences) {
-          malha.morphTargetInfluences[indice] = Math.max(
-            malha.morphTargetInfluences[indice] ?? 0,
-            intensidade * 0.5,
-          )
+
+      // Se o utilizador abrir a boca (jawOpen > 0.22), abre proporcionalmente via Fcl_MTH_A
+      if (jawOpen > 0.22) {
+        const abertura = Math.min(0.85, (jawOpen - 0.18) * 1.6)
+        for (const { malha, indice } of setup.alvos.get("Fcl_MTH_A") ?? []) {
+          if (malha.morphTargetInfluences) {
+            malha.morphTargetInfluences[indice] = Math.max(
+              malha.morphTargetInfluences[indice] ?? 0,
+              abertura,
+            )
+          }
         }
       }
     }

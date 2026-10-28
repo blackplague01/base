@@ -11,7 +11,7 @@
 import * as THREE from "three"
 import type { VRM, VRMHumanBoneName } from "@pixiv/three-vrm"
 
-export type PresetMao = "relaxed" | "point" | "fist" | "open" | "cup"
+export type PresetMao = "relaxed" | "point" | "fist" | "open" | "cup" | "vitoria" | "positivo" | "coracao"
 
 const DEDOS = ["Thumb", "Index", "Middle", "Ring", "Little"] as const
 const JUNTAS = ["Proximal", "Intermediate", "Distal"] as const
@@ -54,6 +54,27 @@ const CURL: Record<PresetMao, Curl> = {
     Middle: [28, 32, 18],
     Ring: [30, 34, 18],
     Little: [32, 36, 20],
+  },
+  vitoria: {
+    Thumb: [25, 30, 20],
+    Index: [0, 0, 0],
+    Middle: [0, 0, 0],
+    Ring: [70, 80, 45],
+    Little: [75, 85, 50],
+  },
+  positivo: {
+    Thumb: [0, 0, 0],
+    Index: [70, 80, 45],
+    Middle: [75, 85, 50],
+    Ring: [78, 88, 50],
+    Little: [80, 90, 55],
+  },
+  coracao: {
+    Thumb: [15, 20, 10],
+    Index: [25, 30, 20],
+    Middle: [75, 85, 50],
+    Ring: [78, 88, 50],
+    Little: [80, 90, 55],
   },
 }
 

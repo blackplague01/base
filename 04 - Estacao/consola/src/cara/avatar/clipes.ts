@@ -27,6 +27,8 @@
 
 import * as THREE from "three"
 import type { VRMCore, VRMHumanBoneName } from "@pixiv/three-vrm"
+import type { EixosBraco } from "./contrato.ts"
+import { espelhoDoRig } from "./contrato.ts"
 import type { PresetMao } from "./maos"
 
 export type FonteClip = "vrma" | "gerado"
@@ -104,21 +106,57 @@ function quedaDoBraco(aberturaGraus: number, inclinacaoBaseRad = 0): number {
 }
 
 /**
- * O repouso para uma abertura (graus) e inclinação nativa (rad).
+ * A direção que o braço deve tomar no repouso: para baixo, aberto o suficiente
+ * para a mão passar a coxa.
  *
- * Se o modelo já nasce em A-pose (inclinacaoBaseRad > 0.2 rad, como no Daz G8),
- * a queda necessária é apenas a diferença (ex: 80° - 45° = 35°), e os antebraços
- * não recebem rotação forçada externa (evitando torção não-anatômica).
+ * O lado (esquerda/direita) vem do EIXO do corpo, não de uma constante: se o
+ * braço está em +X, a abertura é para +X; se está em −X, é para −X. Assim a mão
+ * nunca cruza a linha do corpo, seja qual for o modelo.
+ */
+function alvoDoBraco(aberturaGraus: number, eixo: THREE.Vector3): THREE.Vector3 {
+  const a = (aberturaGraus * Math.PI) / 180
+  const lado = eixo.x >= 0 ? 1 : -1
+  return new THREE.Vector3(lado * Math.sin(a), -Math.cos(a), 0)
+}
+
+/** A rotação que leva o eixo real do braço até `alvoDoBraco` (padrão do studio: `An` + `setFromUnitVectors`). */
+function rotacaoDoBraco(aberturaGraus: number, eixo: EixosBraco["left"]): [number, number, number, number] {
+  const u = new THREE.Vector3(eixo[0], eixo[1], eixo[2])
+  if (u.lengthSq() < 1e-8) u.set(1, 0, 0)
+  u.normalize()
+  return new THREE.Quaternion().setFromUnitVectors(u, alvoDoBraco(aberturaGraus, u)).toArray() as [
+    number,
+    number,
+    number,
+    number,
+  ]
+}
+
+/**
+ * O repouso para uma abertura (graus) e eixos medidos do corpo.
+ *
+ * Com `eixos` (o caminho vivo), a queda nasce da direção REAL do braço: nenhum
+ * ângulo mágico e nenhuma suposição sobre o lado. Um VRM 1.0 tem o braço
+ * esquerdo em +X e a rotação é a de sempre; um VRM 0.x (que olha para −Z)
+ * tem-no em −X e a mesma conta desce-o em vez de o levantar.
+ *
+ * Sem `eixos` (rigs de teste) usa-se a fórmula angular, que é o caso particular
+ * do VRM 1.0. Se o modelo já nasce em A-pose (inclinacaoBaseRad > 0.2 rad, como
+ * no Daz G8), a queda é apenas a diferença e os antebraços não recebem rotação
+ * forçada externa (evitando torção não-anatômica).
  */
 export function repousoCom(
   aberturaGraus: number,
   inclinacaoBaseRad = 0,
+  eixos?: EixosBraco,
 ): Record<string, [number, number, number, number]> {
   const queda = quedaDoBraco(aberturaGraus, inclinacaoBaseRad)
   const ehApose = inclinacaoBaseRad > 0.2
+  const braco = (lado: "left" | "right") =>
+    eixos ? rotacaoDoBraco(aberturaGraus, eixos[lado]) : lado === "left" ? q(0, 0, -queda) : q(0, 0, queda)
   return {
-    leftUpperArm: q(0, 0, -queda),
-    rightUpperArm: q(0, 0, queda),
+    leftUpperArm: braco("left"),
+    rightUpperArm: braco("right"),
     leftLowerArm: ehApose ? q(0, 0, 0) : q(0, -0.12, -0.03),
     rightLowerArm: ehApose ? q(0, 0, 0) : q(0, 0.12, 0.03),
   }
@@ -146,9 +184,10 @@ export const OSSOS_VIVOS = [
 export function reposeInicial(
   aberturaGraus = ABERTURA_PADRAO,
   inclinacaoBaseRad = 0,
+  eixos?: EixosBraco,
 ): Map<string, THREE.Quaternion> {
   const mapa = new Map<string, THREE.Quaternion>()
-  for (const [osso, rot] of Object.entries(repousoCom(aberturaGraus, inclinacaoBaseRad))) {
+  for (const [osso, rot] of Object.entries(repousoCom(aberturaGraus, inclinacaoBaseRad, eixos))) {
     mapa.set(osso, new THREE.Quaternion(rot[0], rot[1], rot[2], rot[3]))
   }
   return mapa
@@ -214,6 +253,15 @@ function quat(eixo: "x" | "y" | "z", grau: number): THREE.Quaternion {
 }
 
 /**
+ * Um delta em graus, já conjugado com a moldura do corpo: numa moldura
+ * espelhada (VRM 0.x) as componentes X e Z invertem-se, o Y não. Sem isto o
+ * peito inspiraria para trás em vez de para a frente.
+ */
+function delta(eixo: "x" | "y" | "z", grau: number, espelho: 1 | -1): THREE.Quaternion {
+  return quat(eixo, eixo === "y" ? grau : grau * espelho)
+}
+
+/**
  * Um clip gerado: uma onda suave num osso.
  * `caminho` = [tempo, eixo, graus] — o valor é um DELTA em relação à pose de
  * repouso do rig (que já é a pose do modelo).
@@ -231,6 +279,7 @@ function clipGerado(
 ): THREE.AnimationClip | null {
   const no = noNormalizado(vrm, osso)
   if (!no) return null
+  const espelho = espelhoDoRig(vrm)
   // O repouso do rig normalizado é a IDENTIDADE (o three-vrm constrói-o assim);
   // os braços são a exceção e vêm no mapa. Nunca ler o quaternion do nó: no
   // momento em que o clip nasce ele pode já ter um gesto ou lixo de outra montagem.
@@ -238,7 +287,7 @@ function clipGerado(
   const tempos = caminho.map((c) => c[0])
   const valores: number[] = []
   for (const c of caminho) {
-    const q = base.clone().multiply(quat(c[1], c[2]))
+    const q = base.clone().multiply(delta(c[1], c[2], espelho))
     valores.push(q.x, q.y, q.z, q.w)
   }
   const track = new THREE.QuaternionKeyframeTrack(`${no.name}.quaternion`, tempos, valores)
@@ -356,11 +405,14 @@ export function criarClipDoGesto(
   repouso?: Map<string, THREE.Quaternion>,
 ): THREE.AnimationClip | null {
   const porOsso = new Map<string, { tempos: number[]; valores: number[] }>()
+  const espelho = espelhoDoRig(vrm)
   for (const [tempo, osso, ang] of gesto.chaves) {
     const no = noNormalizado(vrm, osso)
     if (!no) continue
     const base = repouso?.get(osso) ?? new THREE.Quaternion()
-    const alvo = base.clone().multiply(new THREE.Quaternion(...q(rad(ang.x), rad(ang.y), rad(ang.z))))
+    const alvo = base.clone().multiply(
+      new THREE.Quaternion(...q(rad(ang.x) * espelho, rad(ang.y), rad(ang.z) * espelho)),
+    )
     const acc = porOsso.get(no.name) ?? { tempos: [], valores: [] }
     acc.tempos.push(tempo)
     acc.valores.push(alvo.x, alvo.y, alvo.z, alvo.w)
