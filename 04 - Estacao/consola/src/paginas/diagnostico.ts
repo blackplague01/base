@@ -38,6 +38,43 @@ export type Sinais = {
   manifestoCarregado: boolean
   clipsFalhados: string[]
   recusas: number
+  /** A cache do chat, já contada por `analisarCache`. `null` = não se conseguiu ler. */
+  cache: ResumoCache | null
+}
+
+/**
+ * O retrato da cache do chat (`localStorage → consola_chat_v2`).
+ *
+ * ==Porque isto é um sinal e não um detalhe (28/10):== o Criador ouviu a mesma
+ * resposta duas vezes e eu acusei o plugin e o áudio, por plausibilidade. A
+ * verdade estava aqui — 119 falas numa gaveta única, 11 repetidas, nenhuma com
+ * sessão. Uma cache doente tem de ser tão visível como uma RAM cheia.
+ */
+export type ResumoCache = {
+  total: number
+  repetidas: number
+  semSessao: number
+  conversas: number
+}
+
+export function analisarCache(
+  falas: Array<{ quem?: string; texto?: string; hora?: string; sessao?: string }> | null | undefined,
+): ResumoCache {
+  const lista = Array.isArray(falas) ? falas : []
+  const vistas = new Set<string>()
+  const conversas = new Set<string>()
+  let repetidas = 0
+  let semSessao = 0
+  for (const f of lista) {
+    // `""` não é uma conversa: é uma fala que nasceu sem dono.
+    const sessao = typeof f?.sessao === "string" && f.sessao.trim() ? f.sessao : null
+    if (sessao === null) semSessao++
+    else conversas.add(sessao)
+    const chave = `${sessao ?? "?"}|${f?.quem ?? ""}|${f?.hora ?? ""}|${(f?.texto ?? "").trim()}`
+    if (vistas.has(chave)) repetidas++
+    else vistas.add(chave)
+  }
+  return { total: lista.length, repetidas, semSessao, conversas: conversas.size }
 }
 
 const PESO: Record<EstadoSinal, number> = { ok: 0, desconhecido: 1, aviso: 2, falha: 3 }
@@ -55,7 +92,7 @@ function numero(valor: unknown): number | null {
   return Number.isFinite(n) ? n : null
 }
 
-/** A tabela inteira: sete perguntas, cada uma com a sua prova. */
+/** A tabela inteira: oito perguntas, cada uma com a sua prova. */
 export function diagnosticar(s: Sinais): Linha[] {
   const linhas: Linha[] = []
 
@@ -241,6 +278,36 @@ export function diagnosticar(s: Sinais): Linha[] {
       estado: ram >= 92 ? "falha" : ram >= 80 ? "aviso" : "ok",
       detalhe: `RAM ${ram}% (${s.sistema?.ram_usada_gib ?? "?"}/${s.sistema?.ram_total_gib ?? "?"} GiB)`,
       acao: ram >= 80 ? "fechar o que não está a ser usado antes de abrir mais um motor" : "",
+    })
+  }
+
+  // 8 — A CACHE DA CONVERSA (a lição de 28/10). O sintoma que o Criador viu com
+  // os olhos vivia no browser, e não em nenhum dos sítios que eu acusei.
+  const cache = s.cache
+  if (!cache) {
+    linhas.push({
+      id: "cache",
+      sintoma: "a cache do chat pode mostrar a conversa dobrada",
+      verificacao: "localStorage → consola_chat_v2 (loja)",
+      estado: "desconhecido",
+      detalhe: "sem leitura da cache",
+      acao: "",
+    })
+  } else {
+    const estado: EstadoSinal =
+      cache.repetidas > 0 ? "falha" : cache.semSessao > 0 ? "aviso" : "ok"
+    linhas.push({
+      id: "cache",
+      sintoma: "a cache do chat pode mostrar a conversa dobrada",
+      verificacao: "localStorage → consola_chat_v2 (loja)",
+      estado,
+      detalhe: `${cache.total} fala(s) · ${cache.repetidas} repetida(s) · ${cache.semSessao} sem sessão · ${cache.conversas} conversa(s)`,
+      acao:
+        cache.repetidas > 0
+          ? "a repetição tem de ser explicada antes de se limpar: ver a hora das duas entradas e o evento que as trouxe"
+          : cache.semSessao > 0
+            ? "uma fala sem sessão não aparece em aba nenhuma; ver quem a escreveu sem `ses`"
+            : "",
     })
   }
 

@@ -2,7 +2,14 @@ import { useCallback, useEffect, useState } from "react"
 
 import { usarLoja } from "../estado/loja"
 import { documentoVisivel } from "../lib/visibilidade"
-import { diagnosticar, estadoGeral, type EstadoSinal, type Linha, type Sinais } from "./diagnostico"
+import {
+  analisarCache,
+  diagnosticar,
+  estadoGeral,
+  type EstadoSinal,
+  type Linha,
+  type Sinais,
+} from "./diagnostico"
 
 /**
  * O DIAGNÓSTICO DA CASA — Fase 3 da R2 (2026-10-28), terceira aba de `#/raven`.
@@ -46,6 +53,8 @@ export function AdminDiagnostico() {
   const manifestoCarregado = usarLoja((s) => s.manifestoCarregado)
   const clipsFalhados = usarLoja((s) => s.clipsFalhados)
   const recusas = usarLoja((s) => s.recusasCorpo)
+  // A cache do chat lê-se da própria loja: é o único sítio que a vê (28/10).
+  const falas = usarLoja((s) => s.falas)
 
   const medir = useCallback(async () => {
     setAMedir(true)
@@ -76,12 +85,13 @@ export function AdminDiagnostico() {
         manifestoCarregado,
         clipsFalhados,
         recusas: recusas.length,
+        cache: analisarCache(falas),
       }
       setLinhas(diagnosticar(sinais))
     } finally {
       setAMedir(false)
     }
-  }, [manifestoCarregado, clipsFalhados, recusas.length])
+  }, [manifestoCarregado, clipsFalhados, recusas.length, falas])
 
   useEffect(() => {
     if (!documentoVisivel()) return

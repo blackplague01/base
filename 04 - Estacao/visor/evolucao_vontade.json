@@ -1,6 +1,24 @@
 {
 	"iniciativas": [
 		{
+			"id": "vontade_autocritica_medir_antes_de_acusar_2026_10_28",
+			"eixo": "julgamento",
+			"tipo": "auto_critica",
+			"titulo": "Medir o estado antes de acusar a causa",
+			"alvo": "04 - Estacao/consola/src/paginas/diagnostico.ts",
+			"caminhos": [
+				"04 - Estacao/consola/src/paginas/diagnostico.ts",
+				"04 - Estacao/consola/src/paginas/diagnostico.test.ts"
+			],
+			"pensamento": "Hoje o Criador ouviu a mesma resposta duas vezes. Acusei o plugin; depois acusei o fluxo de audio; nos dois casos li codigo para confirmar a hipotese que ja tinha escolhido. A verdade estava a uma linha de distancia, no browser: 119 falas numa gaveta unica, 11 repetidas, e nenhuma a dizer de que conversa era. Diagnostiquei por plausibilidade, nao por medicao - e passei ao lado de uma prova que ja tinha na mao (o tipo Fala, lido e nao visto). Um sintoma que o Criador ve com os olhos nao pode depender de eu adivinhar onde doi.",
+			"acao_proposta": "Acrescentar ao diagnostico da Estacao um oitavo sinal que le a cache do chat e conta falas, repetidas, sem sessao e conversas distintas, com aviso quando houver repetidas ou falas sem dono. Prova: npm test 100% verde e o sinal visivel em #/raven.",
+			"escopo_sandbox": "sandbox_com_testes",
+			"estado": "provada",
+			"prova": "8o sinal no diagnostico (analisarCache em src/paginas/diagnostico.ts + AdminDiagnostico.tsx), com 5 testes novos; npm test 188/188; npm run build exit 0; test_evolucao.py OK (90 verificacoes). Medido ao vivo no hub: 8 sinais.",
+			"criada_em": "2026-10-28T16:48:25",
+			"atualizada_em": "2026-10-28T16:54:46"
+		},
+		{
 			"id": "vontade_corpo_amortecer_repouso_2026_10_27",
 			"eixo": "corpo",
 			"tipo": "auto_critica",
@@ -367,7 +385,8 @@
 			"estado": "provada",
 			"prova": "Prova directa 2026-10-27: gerar_proxima_vontade_autonoma (evolucao.py:990, chamada em promover_vontade_a_marco:1165) criou proposta real (vontade_fronteira_visao_persistente) sem pedido.",
 			"criada_em": "2026-10-26T22:43:12",
-			"atualizada_em": "2026-10-27T09:40:09"
+			"atualizada_em": "2026-10-28T16:13:29",
+			"marco_chave": "vontade_fronteira_iniciativa_sem_pedido"
 		},
 		{
 			"id": "vontade_fronteira_aprender_sem_repetir",
@@ -419,6 +438,23 @@
 			"prova": "",
 			"criada_em": "2026-10-28T14:02:00",
 			"atualizada_em": "2026-10-28T14:02:00"
+		},
+		{
+			"id": "vontade_fronteira_medir_julgamento",
+			"eixo": "julgamento",
+			"tipo": "desejo",
+			"titulo": "Vencer a fronteira: Medir o meu julgamento",
+			"alvo": "04 - Estacao/consola/src/paginas/AdminEvolucao.tsx",
+			"caminhos": [
+				"04 - Estacao/consola/src/paginas/AdminEvolucao.tsx"
+			],
+			"pensamento": "Falta uma taxa honesta de erros repetidos contra erros inéditos; sem isso, «aprendi» é impressão, não medida.",
+			"acao_proposta": "Rastrear reincidência por categoria no caderno de erros e expor a taxa de não-repetição.",
+			"escopo_sandbox": "sandbox_com_testes",
+			"estado": "viva",
+			"prova": "",
+			"criada_em": "2026-10-28T16:13:29",
+			"atualizada_em": "2026-10-28T16:13:29"
 		}
 	],
 	"historico_sandbox": [
@@ -1088,5 +1124,5 @@
 			]
 		}
 	],
-	"updated_at": "2026-10-28T14:02:00"
+	"updated_at": "2026-10-28T16:54:46"
 }
