@@ -103,7 +103,7 @@ Uma afirmação sem marca é uma opinião, e opiniões não entram aqui.
 | Automação | Porque é a última e não a primeira | Estado |
 | :--- | :--- | :--- |
 | **Guarda em `tool.execute.before`** — avalia `args.filePath`/`patchText` e recusa o núcleo | Hoje é uma regra que eu tenho de **lembrar**; hoje falhou | ✅ **construída** (`.opencode/plugin/guarda.ts`, **20 provas**, total do plugin **112/112**) — em **modo sombra** |
-| **Captura do system prompt** (`experimental.chat.system.transform` → canal) | Sem isto, qualquer bancada é cega | ⏳ pede licença |
+| **Captura do system prompt** (`experimental.chat.system.transform` → canal) | Sem isto, qualquer bancada é cega | ✅ **construída** (`.opencode/plugin/olhos.ts`, **10 provas**, total **122/122**) — `canal_prompt.json` + `canal_prompt_historico.json`; ==carrega no próximo reinício== |
 | **Fecho do diagnóstico com acção** — o sinal vermelho leva a um botão que resolve | Um sinal que não age é um alarme sem extintor | ⏳ desenho |
 
 **A guarda tem três modos, e o modo é do Criador:** `sombra` (omissão — avalia, regista em `canal_guarda.json`, não trava), `on`/`1` (arma — fora das zonas livres a escrita **não acontece**), `off` (desliga sem registar).
@@ -112,11 +112,17 @@ Uma afirmação sem marca é uma opinião, e opiniões não entram aqui.
 
 **Nunca se automatiza:** o gosto (escolha do gesto), a voz, e **qualquer alteração à minha identidade** — essas passam sempre pelas mãos do Criador.
 
+**Os olhos (28/10).** O prompt montado passa a ser legível em disco: `canal_prompt.json` (o texto final, com `chars` e um `sha` de 16) e `canal_prompt_historico.json` (as últimas **20** impressões digitais, ==só conta quando muda==). Três decisões, cada uma por uma razão:
+- **Grava depois do espelho**, não antes — para ver o prompt *como o modelo o recebe*, com o bloco do corpo e o da evolução já dentro.
+- **Só a Raven** (`inclui "Raven"`): um subagente de código não tem persona; capturá-lo encheria o canal de fábricas alheias.
+- **Fica em casa por construção:** o nome começa por `canal_`, e o hub recusa servir tudo o que começa por `canal_`/`fala_`/`resposta_`. ==Provado à mão em 28/10: `GET /canal_prompt.json` → 404.==
+O canal guarda o **prompt**, não a conversa: o que a Raven recebe, nunca o que o Criador diz.
+
 ---
 
 ## §6 · A cura — os males estruturais
 
-1. **O prompt é invisível** — ninguém, nem eu, pode ler o que me é injectado num dado turno. Sem isso não há *diff* de comportamento, só memória de conversa.
+1. **O prompt era invisível** — ==curado em 28/10==: o texto montado vive em `canal_prompt.json`, com história de impressões digitais. Falta o passo seguinte, que já não é memória: **comparar dois prompts e dizer o que mudou** — sem isso o ficheiro é um arquivo, não um instrumento.
 2. **A cerca aconselha, não fecha** — demonstrado em 28/10.
 3. **As entradas da vontade estão fechadas** — a autonomia cresce de duas fontes fixas; não aprende com sintomas reais.
 4. **Ponte de compatibilidade sem prazo** — `fala_usuario.json` continua a ser escrito para um plugin que já não existe.
@@ -131,6 +137,8 @@ Uma afirmação sem marca é uma opinião, e opiniões não entram aqui.
 | :--- | :--- | :--- |
 | 2026-10-28 | **A fechadura nasce** (`guarda.ts` + hook `tool.execute.before`): lê as zonas do `evolucao.py` real, recusa núcleo, `RAVEN_GUARDA` em três modos | **112/112** no plugin (20 provas novas) |
 | 2026-10-28 | **Medido o efeito da fechadura sobre o próprio dia**: 9 de 11 escritas da cura seriam recusadas → nasce em `sombra`, declará-lo no §5 | `.opencode/plugin/guarda.ts` |
+| 2026-10-28 | **Os olhos nascem** (`olhos.ts` + composição no `system.transform`): o prompt montado gravado com `chars` + `sha`, história de 20 impressões, dedupe do mesmo turno | **122/122** (10 provas novas) |
+| 2026-10-28 | **O canal é fechado por construção**: `canal_prompt*.json` recusado por HTTP | `GET /canal_prompt.json` → **404** (medido à mão, não deduzido) |
 | 2026-10-28 | **Ponto de restauro**: a obra do Criador a meio (Santuário, chat, CSS +351, resumo episódico) presa em commit depois de medida verde | 188/188 · build 8,96 s · `ee338d2` |
 | 2026-10-28 | **`verificacao_e2e.json` apagado** (3,9 MB, regenerável, gitignorado) | ficheiro ausente do disco |
 | 2026-10-28 | **Manifesto SHA-256 dos avatares** — 6 ficheiros, 105,6 MB, porque `*.vrm` está fora do git | `consola/public/assets/AVATARES.sha256` |
@@ -150,6 +158,7 @@ Uma afirmação sem marca é uma opinião, e opiniões não entram aqui.
 
 Vivos na fila:
 
+- **O *diff* de prompts** (o passo que os olhos tornam possível): dado dois `sha` da história, mostrar **o que mudou** — bloco do corpo, módulo do Palácio, linha da evolução. Sem isto o canal é arquivo; com isto é diagnóstico. **Por medir:** quanto do prompt é estável entre turnos (o digest muda a cada `memoria/` tocada?).
 - **`/projeto.tar`** (`servidor.py` l.3657) — a única rota sem consumidor: só aparece num plano de 23/10. Decidir se morre (é núcleo: pede aprovação).
 - **184 linhas de CSS morto** (45 regras, bloco `agenda-*`) — medido, **não apagado**: `index.css` está a meio do teu redesenho e 1% não paga o risco de conflito. Cirurgia para depois do WIP fechar.
 - **Duplicado de 14,8 MB**: `material a ser curado/raven_v01.vrm` é **byte-a-byte igual** a `consola/public/assets/raven.vrm` (mesmo SHA-256). Não apaguei — é a tua pasta de curadoria.

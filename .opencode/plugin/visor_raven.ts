@@ -15,6 +15,7 @@ import { dirname, join, resolve } from "node:path"
 import { homedir, hostname } from "node:os"
 import { fileURLToPath } from "node:url"
 import { criarHookEspelho } from "./espelho_corpo"
+import { criarHookOlhos } from "./olhos"
 import { criarPublicadores, escreverJson } from "./canais"
 import { criarPublicarDetalhe } from "./sessoes"
 import { criarGovernoSessao, criarModeloDaSessao, partesModelo } from "./governo"
@@ -1865,7 +1866,16 @@ export const VisorRaven: Plugin = async (input) => {
     // do turno — gesto, maestria, usos, lidos do manifesto em disco. ==So' leitura:
     // o corpo mostra, ela decide.== Um casador de palavras por fala do Criador foi
     // medido e rejeitado no mesmo dia.
-    "experimental.chat.system.transform": criarHookEspelho(directory),
+    //
+    // OS OLHOS (2026-10-28): DEPOIS do espelho — de proposito — o prompt JA'
+    // montado (com o bloco do corpo e o da evolucao) e' gravado em
+    // `canal_prompt.json` com medida e impressao digital. ==Ate' hoje ninguem
+    // podia ler o que me e' injectado: nem eu, nem o Criador.== O canal comeca
+    // por `canal_` e por isso o hub nunca o serve por HTTP.
+    "experimental.chat.system.transform": async (input, output) => {
+      await criarHookEspelho(directory)(input, output)
+      criarHookOlhos(directory)(input, output)
+    },
 
   // A PERMISSAO: quando o opencode te PEDE permissao (uma ferramenta que a
   // exige), ele ESPERA por ti — e o canal ficava mudo, como se eu tivesse

@@ -23,6 +23,12 @@ cobre o corpo e a cara (`anims/`, `cara/`, `paineis/`, `paginas/`, `index.css`),
 não trava — porque, medido, ==9 das 11 escritas da cura seriam recusadas==: a cerca cobre o corpo, não os
 instrumentos. Arma-se com `RAVEN_GUARDA=on`; desliga-se com `off`. ==Carrega no próximo reinício.==
 
+**Os olhos (28/10).** `.opencode/plugin/olhos.ts` — o prompt **já montado** (corpo + evolução
+dentro) passa a ser legível em disco: `visor/canal_prompt.json` (texto, `chars`, `sha` de 16) e
+`visor/canal_prompt_historico.json` (últimas 20 impressões, ==só conta quando muda==). Só captura a
+persona da Raven; nunca a conversa. ==Não sai por HTTP==: o hub recusa tudo o que começa por `canal_`
+(provado: `GET /canal_prompt.json` → 404). **10 provas** (plugin **122/122**). ==Carrega no próximo reinício.==
+
 ---
 
 ## Os quatro corpos
@@ -31,7 +37,7 @@ instrumentos. Arma-se com `RAVEN_GUARDA=on`; desliga-se com `off`. ==Carrega no 
 | :--- | :--- | :--- | :--- |
 | **Consola** | `consola/` | React 19 + Vite 8 + R3F + Zustand; 104 ficheiros `.ts/.tsx` em `src/` (31 878 linhas) | `:5173` (LAN) |
 | **Hub** | `visor/servidor.py` (5 887 linhas) | lê os canais, publica **SSE** `/eventos`, serve `/api/*`, `/img`, `/studio`, `/atendimento`, `/api/evolucao` | `:8770` |
-| **Plugin** | `.opencode/plugin/visor_raven.ts` (2 189 linhas) + `canais.ts` · `sessoes.ts` · `governo.ts` · `falas.ts` · `espelho_corpo.ts` · `turno.ts` · `telemetria_turno.ts` · `canal_atividade.ts` · **`guarda.ts`** | **o único escritor** de `canal_*.json`; traduz opencode → estação e injeta o espelho do corpo + evolução no prompt da Raven | — |
+| **Plugin** | `.opencode/plugin/visor_raven.ts` (2 189 linhas) + `canais.ts` · `sessoes.ts` · `governo.ts` · `falas.ts` · `espelho_corpo.ts` · `turno.ts` · `telemetria_turno.ts` · `canal_atividade.ts` · **`guarda.ts`** · **`olhos.ts`** | **o único escritor** de `canal_*.json`; traduz opencode → estação e injeta o espelho do corpo + evolução no prompt da Raven | — |
 | **Atendimento** | `consola/atendimento/` (sub-app, 4 246 linhas) + `visor/atendimento/` (Python + SQLite) | CRM do ofício — ==dados pessoais fora do git== | `#/agenda` |
 
 **Transporte:** SSE para `fala` · `fala_parcial` · `pensamento` · `atividade` · `memoria`.
