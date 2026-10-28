@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "sala": {
+      "type": "local",
+      "command": ["node", "C:\\Users\\marcu\\Raven\\04 - Estacao\\arcade\\mcp.mjs"],
+      "enabled": true,
+      "timeout": 30000
+    }
+  }
+}

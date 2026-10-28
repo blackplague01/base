@@ -54,3 +54,10 @@ rede_consola.txt
 03 - Estudo-ACT/audio/**/*.wav
 03 - Estudo-ACT/audio/*.wav
 03 - Estudo-ACT/audio/*.log
+
+# --- Copias de seguranca do runtime (2026-10-28) ---
+# O hub grava um `.bak` ANTES de reescrever a evolucao e a vontade. Sao rede de
+# seguranca, nao obra: 15 KB a cada reescrita, e os avatares pesam 19 MB cada.
+# Versionar isto era guardar o rascunho do que ja esta guardado.
+*.bak.json
+*.bak.vrm
