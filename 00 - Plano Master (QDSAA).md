@@ -126,7 +126,7 @@ O canal guarda o **prompt**, não a conversa: o que a Raven recebe, nunca o que 
 2. **A cerca aconselha, não fecha** — demonstrado em 28/10.
 3. **As entradas da vontade estão fechadas** — a autonomia cresce de duas fontes fixas; não aprende com sintomas reais.
 4. **Ponte de compatibilidade sem prazo** — `fala_usuario.json` continua a ser escrito para um plugin que já não existe.
-5. **RAM a 92%** (11,01 / 11,91 GiB) — o único sinal vermelho verdadeiro, medido em 28/10.
+5. **RAM** — ~~92% (11,01 / 11,91 GiB)~~ ==medido outra vez em 28/10, em repouso: **54,5%** (6,49 / 11,91 GiB), 893 MB no `opencode`, 425 MB no `python` do hub==. O 92% era uma **janela** (testes + build + browser ao mesmo tempo), não o estado da casa. Deixou de ser sinal vermelho crónico: passou a ser a regra de medir duas vezes, em dois regimes.
 6. **O peso é vivo, não é lixo** — medido: 0 rotas mortas em 70, 0 módulos órfãos em 106, 1% de CSS sem uso. O que dói não é o que sobra: é o que **não dá para ver** (1) e o que **não fecha** (2).
 
 ---
@@ -146,6 +146,8 @@ O canal guarda o **prompt**, não a conversa: o que a Raven recebe, nunca o que 
 | 2026-10-28 | **Módulos medidos**: 106/106 no fecho de importações | grafo de imports próprio |
 | 2026-10-28 | **CSS medido**: 42 classes mortas, 184 linhas (1%) — **não apagadas** (ver §8) | 375 ficheiros de corpus |
 | 2026-10-28 | **Nasce o Plano Master.** Primeira medição: 928 ficheiros versionados, 33 canais, 2 órfãos (3,9 MB), `.git` 360,3 MB | Este documento |
+| 2026-10-28 | **A ordem dos hooks provada** (`fumo_olhos.test.ts`): constrói o plugin real, chama o hook composto e exige que o canal tenha **o prompt final**. Mutação feita: invertida a ordem, o teste falha com a mensagem certa | **124/124** |
+| 2026-10-28 | **O sinal vermelho da RAM desmentido**: 92% era janela (testes+build+browser), não repouso — 54,5% medidos | `Get-CimInstance` + top 12 processos |
 | 2026-10-28 | Conversa repetida: gaveta única → **uma por conversa**, v1 apagada (não migrada) | medido no browser: 119 falas/11 repetidas → 0 · `89fa197` |
 | 2026-10-28 | 8.º sinal de diagnóstico (`cache`) + vontade `medir_antes_de_acusar` provada | 188/188 · `421c81a` |
 | 2026-10-28 | Cadeados de fala: deixaram de apagar todas as falas a cada 300 ms | `6c6ea00` (carrega no próximo arranque) |
@@ -176,6 +178,7 @@ Vivos na fila:
 2. **Contar ocorrências não é medir uso.** `"/estado"` casava dentro de `"/api/estado"` e deu 115 falsos consumidores; o resultado honesto só apareceu quando o literal passou a exigir terminador (`"`, `'`, `` ` ``, `?`, `,`, `)`, espaço).
 3. **O que parece morto pode ser contrato.** `estado_jogo.exemplo.json` parecia um canal órfão; é a especificação do pulso do jogo, com instruções de ensaio. Apagar teria destruído documentação com 532 bytes.
 4. **Medir também mata hipóteses boas.** Eu esperava encontrar lixo em quantidade (rotas mortas, módulos órfãos, CSS ao abandono). Não há: ==a casa não está cheia de lixo, está cheia de peso vivo==. A cura não é apagar — é instrumentar.
+5. **Uma medição de carga é uma janela, não um estado.** 92% de RAM foi lido durante testes + build + browser; em repouso são 54,5%. Se eu tivesse agido sobre a primeira leitura, teria «curado» uma casa saudável — e o número que denuncia isso é só a segunda medição, no regime oposto.
 
 ---
 
