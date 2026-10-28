@@ -15,6 +15,7 @@ import { dirname, join, resolve } from "node:path"
 import { homedir, hostname } from "node:os"
 import { fileURLToPath } from "node:url"
 import { criarHookEspelho } from "./espelho_corpo"
+import { criarPublicadores, escreverJson } from "./canais"
 import {
   atividadeHerdada,
   atividadeParada,
@@ -93,7 +94,6 @@ const MCP_NAME = "canal_mcp.json"
 // vem do `file.watcher.updated` do opencode, filtrado por `01 - Raven/`.
 // ==O Palacio deixa de ser um retrato: passa a respirar enquanto eu trabalho.==
 const MEMORIA_NAME = "canal_memoria.json"
-const MEMORIA_PREFIXO = "01 - Raven/"
 // A PERGUNTA / A PERMISSAO (o opencode ESPERA por ti): o CANAL (o pedido pendente
 // — uma permissao com once/always/reject, ou uma pergunta com opcoes) e a RESPOSTA
 // (a escolha do Criador, que aqui se entrega ao opencode pela ROTA certa). ==A
@@ -232,100 +232,23 @@ export const VisorRaven: Plugin = async (input) => {
     }
   >()
 
-  function publicar(texto: string, partId?: string) {
-    const limpo = (texto ?? "").trim()
-    if (!limpo) return
-    const agora = new Date()
-    const payload: Record<string, unknown> = {
-      id: `${agora.getTime()}`,
-      ts: agora.toTimeString().slice(0, 8),
-      texto: limpo,
-      // Quem falou: a consola mostra de qual execucao veio (multi-consola).
-      de: process.pid,
-    }
-    // A fala final carrega o id do texto parcial — a consola fecha a mesma sessão
-    // de voz em vez de a repetir.
-    if (partId) payload.part_id = partId
-    escreverJson(canal, payload)
-  }
-
-  function publicarFalaParcial(texto: string, partId: string, fim: boolean) {
-    if (!partId) return
-    const limpo = (texto ?? "").trim()
-    if (!limpo) return
-    const payload = {
-      id: partId,
-      ts: new Date().toTimeString().slice(0, 8),
-      texto: limpo,
-      fim,
-      de: process.pid,
-    }
-    escreverJson(falaParcial, payload)
-  }
-
-  // O PENSAMENTO (por sessao — F5.b): escreve o raciocinio ATUAL daQUELA conversa
-  // (cresce a cada update, por isso o ficheiro e' reescrito, nao acumulado). `fim`
-  // marca o instante em que o raciocinio termina — a consola deixa o 💭 respirar
-  // ate a fala chegar. ==O canal e' da SESSAO (`sessoes/<ses>/pensamento.json`);
-  // o global so' espelha a VIVA.==
-  function publicarPensamento(texto: string, id: string, fim: boolean, sessao?: string) {
-    const limpo = (texto ?? "").trim()
-    if (!limpo) return
-    const ses = String(sessao ?? sessaoAtual ?? "")
-    if (ses) pensamentos.set(ses, { id, texto: limpo, fim })
-    const payload = {
-      id,
-      ts: new Date().toTimeString().slice(0, 8),
-      texto: limpo,
-      fim,
-      sessao: ses,
-      de: process.pid,
-    }
-    if (ses) escreverJson(canalSessao(ses, "pensamento"), payload)
-    if (ses && ses === sessaoAtual) escreverJson(pensamento, payload)
-  }
-
-  // A ATIVIDADE (por sessao — F5.b): o estado ATUAL do trabalho DAQUELA conversa
-  // (reescrito, efemero). O hub vigia-o e transmite; a consola acende a barra.
-  // ==Escreve-se no canal da SESSAO; o global so' espelha a VIVA.==
-  function publicarAtividade(ativo: boolean, oQue: string, sessao?: string) {
-    const ses = String(sessao ?? sessaoAtual ?? "")
-    // AS FALAS À ESPERA (2026-10-23): uma mensagem do Criador entregue a meio de
-    // um turno fica NA FILA da sessão — não se perde, mas também não chegou. ==A
-    // consola diz «N em fila» em vez de fingir que ela já está a responder.==
-    const fila = emFilaPorSessao.get(ses) ?? 0
-    const payload = {
-      ativo,
-      o_que: oQue || "",
-      ...(fila > 0 ? { fila } : {}),
-      ts: new Date().toTimeString().slice(0, 8),
-      sessao: ses,
-      de: process.pid,
-    }
-    if (ses) escreverJson(canalSessao(ses, "atividade"), payload)
-    if (ses && ses === sessaoAtual) escreverJson(atividade, payload)
-  }
-
-  // A MEMORIA VIVA (P2): o agente escreveu (ou apagou) no Palacio. Publica-se o
-  // ULTIMO movimento — caminho relativo, id (o stem) e tipo — para a consola
-  // acender o no' e actualizar a «fronteira de hoje». ==So' o Palacio interessa:
-  // o resto da arvore fica de fora, senao o canal dispara a cada ficheiro.==
-  function publicarMemoria(arquivo: string, tipo: string) {
-    const rel = String(arquivo).replace(/\\/g, "/")
-    const i = rel.indexOf(MEMORIA_PREFIXO)
-    if (i < 0) return
-    const dentro = rel.slice(i + MEMORIA_PREFIXO.length)
-    if (!dentro.endsWith(".md")) return
-    const partes = dentro.split("/")
-    escreverJson(memoria, {
-      ativo: true,
-      caminho: dentro,
-      id: String(partes[partes.length - 1]).replace(/\.md$/, ""),
-      tipo,
-      ts: new Date().toISOString(),
-      de: process.pid,
+  // ==A BOCA DA RAVEN SAIU DO MONOLITO (2026-10-28).== Os cinco publicadores e o
+  // escritor atomico vivem em `canais.ts`, com nove testes proprios. Aqui so se
+  // liga o estado desta funcao aos canais - e o que pode nascer mais abaixo
+  // (`pastaSessoes`, `pensamentos`) vai como FUNCAO, lida so na chamada.
+  // ==Contrato intacto: mesmos canais, mesmos nomes de campo.==
+  const { publicar, publicarFalaParcial, publicarPensamento, publicarAtividade, publicarMemoria } =
+    criarPublicadores({
+      canal,
+      falaParcial,
+      pensamento,
+      atividade,
+      memoria,
+      pastaSessoes: () => pastaSessoes,
+      sessaoAtual: () => sessaoAtual,
+      filaDaSessao: (s) => emFilaPorSessao.get(s) ?? 0,
+      guardarPensamento: (s, v) => pensamentos.set(s, v),
     })
-  }
 
   // Recomputa a atividade de UMA sessao (por omissao, a viva) a partir das
   // testemunhas VIVAS. A prioridade e': ==permissao > ferramenta > pensar==. A
@@ -420,32 +343,6 @@ export const VisorRaven: Plugin = async (input) => {
   // O plugin e' a UNICA ponte para a API do opencode (a consola nao alcanca o
   // servidor). Aqui le-se a lista de providers/modelos e o modelo ATUAL, e
   // aplica-se a escolha do Criador. ==A consola escolhe; a API obedece.==
-  // ==ESCRITA ATOMICA:== um canal lido a meio de uma escrita aparecia VAZIO — a
-  // consola lia 0 bytes e a conversa parecia morta por um instante. Escreve-se num
-  // temporario e troca-se o nome: quem le ve' o ficheiro antigo ou o novo, nunca
-  // um pedaco. O temporario leva o pid para duas execucoes nao se atropelarem.
-  function escreverJson(caminho: string, obj: unknown) {
-    try {
-      mkdirSync(dirname(caminho), { recursive: true })
-      const texto = JSON.stringify(obj)
-      const temporario = `${caminho}.${process.pid}.tmp`
-      writeFileSync(temporario, texto, "utf8")
-      try {
-        renameSync(temporario, caminho)
-        return
-      } catch {
-        // No Windows, trocar o nome falha se um leitor tiver o ficheiro aberto
-        // nesse instante. ==Nunca se perde a atualizacao por causa disso:== cai-se
-        // na escrita direta (o leitor pode apanhar o instante, mas o canal fica
-        // certo) e o temporario nao fica para tras.
-        rmSync(temporario, { force: true })
-      }
-      writeFileSync(caminho, texto, "utf8")
-    } catch {
-      /* o canal nunca derruba a sessao */
-    }
-  }
-
   // ==A EVOLUÇÃO PASSOU A SER DA ESTAÇÃO (2026-10-25).== O addon (Godot) era o
   // escritor do retrato e está em pousio; o hub passou a ser o dono. O plugin é a
   // boca que diz o que ACONTECEU — um turno fechado, um ficheiro escrito, um script
