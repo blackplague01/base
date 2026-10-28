@@ -1,6 +1,24 @@
 {
 	"iniciativas": [
 		{
+			"id": "vontade_sandbox_fechadura_2026_10_28",
+			"eixo": "autonomia",
+			"tipo": "sandbox_patch",
+			"titulo": "A fechadura: a cerca passa a fechar em vez de avisar",
+			"alvo": ".opencode/plugin/guarda.ts",
+			"caminhos": [
+				".opencode/plugin/guarda.ts",
+				".opencode/plugin/visor_raven.ts"
+			],
+			"pensamento": "A cerca decidia na declaracao e nunca na escrita. Construi a guarda que fecha, provei-a com 20 testes contra o ficheiro real das zonas, e medi o proprio dia: 9 de 11 escritas minhas seriam recusadas. Nasce em sombra porque armar hoje parava a casa sem a proteger melhor - e o modo e do Criador, nao meu.",
+			"acao_proposta": "Armar com RAVEN_GUARDA=on quando as zonas incluirem os instrumentos de registo (proposta no Plano Master, secao 9).",
+			"escopo_sandbox": "requer_aprovacao",
+			"estado": "provada",
+			"prova": "2026-10-28: guarda.ts + hook tool.execute.before no visor_raven.ts; 20 provas novas (plugin 112/112); zonas lidas do evolucao.py real (teste compara com o ficheiro); 9 de 11 escritas da cura seriam recusadas -> nasce em modo sombra; commit c86b022.",
+			"criada_em": "2026-10-28T18:24:01",
+			"atualizada_em": "2026-10-28T18:24:01"
+		},
+		{
 			"id": "vontade_autocritica_curar_por_medicao_2026_10_28",
 			"eixo": "julgamento",
 			"tipo": "auto_critica",
@@ -1222,5 +1240,5 @@
 			]
 		}
 	],
-	"updated_at": "2026-10-28T18:16:02"
+	"updated_at": "2026-10-28T18:24:01"
 }
