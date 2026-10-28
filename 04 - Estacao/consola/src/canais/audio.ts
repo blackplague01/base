@@ -509,6 +509,18 @@ class AudioSubsystem {
       return
     }
     if (chave) this.fluxosFinalizados.add(chave)
+    // ==DIAGNÓSTICO DA VOZ DUPLICADA (2026-10-28):== chegar aqui com uma `chave`
+    // que o fluxo NÃO conhece significa que os parciais usaram outro id (o
+    // `e.id`) e o final trouxe outro (o `e.part_id`). A resposta é então dita
+    // INTEIRA outra vez, depois de o streaming já a ter dito em parte — é o
+    // «às vezes» que se ouve. ==O aviso nomeia a causa em vez de a esconder.==
+    if (chave && !sessao) {
+      console.warn(
+        `[AUDIO RAVEN] fala final sem sessão em fluxo (chave=${chave}, emFluxo=${[...this.sessoesFluxo.keys()].join(",") || "nenhuma"}) — a resposta vai ser dita outra vez`,
+      )
+    } else if (!chave) {
+      console.warn("[AUDIO RAVEN] fala final sem chave — não há como saber o que já foi dito")
+    }
     void this.reproduzirVozDora(texto, acoes)
   }
 
