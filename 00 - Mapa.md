@@ -6,6 +6,15 @@
 
 ---
 
+## 0. A cura — por onde se começa
+
+**`00 - Plano Master (QDSAA).md`** é o documento que manda na ordem do trabalho:
+*Question · Delete · Simplify · Accelerate · Automate* — e a última letra é a última porque
+==automatizar um processo doente só o torna mais rápido a adoecer==. Ele cresce por cirurgias
+(§7), não por reescrita; o que ainda não foi medido fica na fila (§8).
+
+---
+
 ## 1. As três árvores — e só uma está no vault
 
 | Árvore | O que é | Notas `.md` | No Obsidian? |
