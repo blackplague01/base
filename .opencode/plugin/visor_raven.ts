@@ -18,6 +18,7 @@ import { criarHookEspelho } from "./espelho_corpo"
 import { criarPublicadores, escreverJson } from "./canais"
 import { criarPublicarDetalhe } from "./sessoes"
 import { criarGovernoSessao, criarModeloDaSessao, partesModelo } from "./governo"
+import { criarDrenarFalas } from "./falas"
 import {
   atividadeHerdada,
   atividadeParada,
@@ -1402,19 +1403,6 @@ export const VisorRaven: Plugin = async (input) => {
     }
   }
 
-  // O CADEADO LEGADO: o plugin antigo (fala_usuario.json) usa este ficheiro.
-  // Durante a transicao, quem o criar primeiro entrega; o outro recua. Assim a
-  // fila nova e o nervo antigo nunca entregam a MESMA fala duas vezes.
-  function reclamarLegado(id: string): boolean {
-    try {
-      const fd = openSync(join(dirname(falaDir), `fala_${id}.claim`), "wx")
-      closeSync(fd)
-      return true
-    } catch {
-      return false
-    }
-  }
-
   // A FILA DE FALAS: um ficheiro por mensagem, drenado por sessao. ==O canal
   // unico era last-write-wins; duas falas em 19 ms perdiam a primeira.== Cada
   // conversa tem a sua corrente; sessoes diferentes correm em paralelo.
@@ -1458,154 +1446,20 @@ export const VisorRaven: Plugin = async (input) => {
     }
   }
 
-  function drenarFalas() {
-    let entradas: string[] = []
-    try {
-      mkdirSync(falaDir, { recursive: true })
-      entradas = readdirSync(falaDir)
-        .filter((n) => n.endsWith(".json"))
-        .sort()
-      // Limpa cadeados de mensagens que ja' nao existem (crash/restart).
-      for (const nome of readdirSync(falaDir)) {
-        if (!nome.endsWith(".claim")) continue
-        const id = nome.slice("fala_".length, -".claim".length)
-        if (!entradas.includes(`${id}.json`)) {
-          try {
-            rmSync(join(falaDir, nome), { force: true })
-          } catch {
-            /* silencio */
-          }
-        }
-      }
-    } catch {
-      return
-    }
-
-    for (const nome of entradas) {
-      const caminho = join(falaDir, nome)
-      let d: any
-      try {
-        d = JSON.parse(readFileSync(caminho, "utf8"))
-      } catch {
-        try {
-          rmSync(caminho, { force: true })
-        } catch {
-          /* silencio */
-        }
-        continue
-      }
-      const id = String(d?.id ?? "").trim()
-      const texto = String(d?.texto ?? "").trim()
-      const alvo = String(d?.alvo ?? "").trim()
-      const sessao = String(d?.sessao ?? "").trim()
-      // ==O MOTOR VIAJA NA FALA== — a escolha da ABA activa, escrita no pedido.
-      const modelo = String(d?.modelo ?? "").trim()
-      // ==A RAVEN FOI CALADA A MEIO== (oCriador falou por cima): o agente tem
-      // de saber que a resposta anterior ficou pela metade.
-      const interrompida = d?.interrompida === true || d?.interrompida === "1"
-      // ==ONDE FOI CORTADA:== a frase em voz no momento da interrupcao.
-      const ouvidoAte = String(d?.ouvido_ate ?? "").trim()
-      if (!id || !texto) {
-        try {
-          rmSync(caminho, { force: true })
-        } catch {
-          /* silencio */
-        }
-        continue
-      }
-      // ENDERECO (multi-execucao): so o plugin com este pid entrega. ==E se o
-      // pid que a pediu já morreu (opencode reiniciado), ninguém a entrega:
-      // retira-se AQUI — antes do cadeado, senão o «em voo» ficava eterno e
-      // bloqueava a fila dessa conversa.==
-      if (alvo && String(process.pid) !== alvo) {
-        if (pidVivo(Number(alvo))) continue
-        try {
-          rmSync(caminho, { force: true })
-          rmSync(join(falaDir, `fala_${id}.claim`), { force: true })
-          rmSync(join(dirname(falaDir), `fala_${id}.claim`), { force: true })
-        } catch {
-          /* silencio */
-        }
-        continue
-      }
-      // Mensagem velha (mais de 10 min) E' ABANDONADA — ==e o cadeado morre com
-      // ela.== A idade mede-se ANTES do «em voo»: um cadeado de uma entrega que
-      // ficou pendurada (servidor mudo, processo morto) bloqueava a fala para
-      // sempre, e a fila dessa conversa nunca mais andava.
-      try {
-        if (Date.now() - statSync(caminho).mtimeMs > 10 * 60_000) {
-          rmSync(caminho, { force: true })
-          rmSync(join(falaDir, `fala_${id}.claim`), { force: true })
-          rmSync(join(dirname(falaDir), `fala_${id}.claim`), { force: true })
-          continue
-        }
-      } catch {
-        /* sem stat: segue */
-      }
-      // ==EM VOO NAO SE TOCA:== se o cadeado existe, a mensagem JA' foi entregue
-      // (a promessa do opencode ainda nao resolveu). ==Nao se apaga uma mensagem
-      // que esta' a caminho so' porque o turno demora.==
-      let emVoo = false
-      try {
-        statSync(join(falaDir, `fala_${id}.claim`))
-        emVoo = true
-      } catch {
-        emVoo = false
-      }
-      if (emVoo) continue
-      // O CADEADO: um ficheiro por fala, uma entrega so'.
-      if (!reclamarEm(caminho, "fala", id)) continue
-      // O CADEADO LEGADO: se o plugin antigo ja' reclamou esta fala, a fila
-      // nova retira-se. Se fomos nos' os primeiros, ele tambem se retira.
-      if (!reclamarLegado(id)) {
-        try {
-          rmSync(caminho, { force: true })
-        } catch {
-          /* silencio */
-        }
-        try {
-          rmSync(join(falaDir, `fala_${id}.claim`), { force: true })
-        } catch {
-          /* silencio */
-        }
-        continue
-      }
-      const destino = sessao || sessaoAtual || "__global"
-      const claim = join(falaDir, `fala_${id}.claim`)
-      const claimLegado = join(dirname(falaDir), `fala_${id}.claim`)
-      // Já há um turno na frente? Então esta fala ESPERA a vez — conta-se.
-      const atras = filasPorSessao.has(destino)
-      if (atras) mudarFila(destino, +1)
-      enfileirarPorSessao(destino, async () => {
-        if (atras) mudarFila(destino, -1)
-        const ok = await entregarFala(texto, sessao, modelo, interrompida, ouvidoAte)
-        if (ok) {
-          try {
-            rmSync(caminho, { force: true })
-          } catch {
-            /* silencio */
-          }
-          try {
-            rmSync(claim, { force: true })
-          } catch {
-            /* silencio */
-          }
-        } else {
-          // Falhou (sem cliente): solta os cadeados para tentar de novo.
-          try {
-            rmSync(claim, { force: true })
-          } catch {
-            /* silencio */
-          }
-          try {
-            rmSync(claimLegado, { force: true })
-          } catch {
-            /* silencio */
-          }
-        }
-      })
-    }
-  }
+  // ==O DRENADOR SAIU DO MONOLITO (2026-10-28, Degrau 4).== As 148 linhas que
+  // decidem quem entrega o que, e quando, vivem em `falas.ts` - com a prova
+  // ponta a ponta (`fumo_falas.test.ts`) e as regras uma a uma (`falas.test.ts`).
+  // Aqui liga-se o estado desta funcao. ==O batimento continua a ser 300 ms.==
+  const drenarFalas = criarDrenarFalas({
+    falaDir,
+    sessaoAtual: () => sessaoAtual,
+    pidVivo,
+    reclamarEm,
+    entregarFala,
+    filasPorSessao,
+    enfileirarPorSessao,
+    mudarFila,
+  })
 
   const vigiaFalas = setInterval(drenarFalas, 300)
   if (typeof (vigiaFalas as { unref?: () => void }).unref === "function") {
