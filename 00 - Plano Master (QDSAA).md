@@ -148,6 +148,7 @@ O canal guarda o **prompt**, não a conversa: o que a Raven recebe, nunca o que 
 | 2026-10-28 | **Nasce o Plano Master.** Primeira medição: 928 ficheiros versionados, 33 canais, 2 órfãos (3,9 MB), `.git` 360,3 MB | Este documento |
 | 2026-10-28 | **A ordem dos hooks provada** (`fumo_olhos.test.ts`): constrói o plugin real, chama o hook composto e exige que o canal tenha **o prompt final**. Mutação feita: invertida a ordem, o teste falha com a mensagem certa | **124/124** |
 | 2026-10-28 | **O sinal vermelho da RAM desmentido**: 92% era janela (testes+build+browser), não repouso — 54,5% medidos | `Get-CimInstance` + top 12 processos |
+| 2026-10-28 | **`/projeto.tar` resolvida sem tocar no núcleo**: é contrato com outra máquina (`git archive` do **jogo**, não da casa), atrás de token que está fora do git | `RAIZ` → `~/Documents/abismo` · `permitir_shell = False` |
 | 2026-10-28 | Conversa repetida: gaveta única → **uma por conversa**, v1 apagada (não migrada) | medido no browser: 119 falas/11 repetidas → 0 · `89fa197` |
 | 2026-10-28 | 8.º sinal de diagnóstico (`cache`) + vontade `medir_antes_de_acusar` provada | 188/188 · `421c81a` |
 | 2026-10-28 | Cadeados de fala: deixaram de apagar todas as falas a cada 300 ms | `6c6ea00` (carrega no próximo arranque) |
@@ -161,7 +162,7 @@ O canal guarda o **prompt**, não a conversa: o que a Raven recebe, nunca o que 
 Vivos na fila:
 
 - **O *diff* de prompts** (o passo que os olhos tornam possível): dado dois `sha` da história, mostrar **o que mudou** — bloco do corpo, módulo do Palácio, linha da evolução. Sem isto o canal é arquivo; com isto é diagnóstico. **Por medir:** quanto do prompt é estável entre turnos (o digest muda a cada `memoria/` tocada?).
-- **`/projeto.tar`** (`servidor.py` l.3657) — a única rota sem consumidor: só aparece num plano de 23/10. Decidir se morre (é núcleo: pede aprovação).
+- ~~**`/projeto.tar`**~~ — ==fechado em 28/10: **não é morta, é contrato**.== Nenhum código a chama porque quem a chama é **outra máquina**: `git archive HEAD` com `cwd=RAIZ`, e `RAIZ` resolve para o **jogo** (`~/Documents/abismo`, tem `project.godot` e `.git`) — nunca para a casa, logo sem PII do Ofício. Porta fechada por token (`403` sem ele), e o token vive em `visor/rede.json`, que está **gitignorado** (`.gitignore` l.4) e não saiu nunca no histórico. Terceira vez que a lição 3 morde: o que parece morto pode ser contrato.
 - **184 linhas de CSS morto** (45 regras, bloco `agenda-*`) — medido, **não apagado**: `index.css` está a meio do teu redesenho e 1% não paga o risco de conflito. Cirurgia para depois do WIP fechar.
 - **Duplicado de 14,8 MB**: `material a ser curado/raven_v01.vrm` é **byte-a-byte igual** a `consola/public/assets/raven.vrm` (mesmo SHA-256). Não apaguei — é a tua pasta de curadoria.
 - Quantos dos **1 338 scripts** alguma vez correram? (não há telemetria de execução de scripts)
