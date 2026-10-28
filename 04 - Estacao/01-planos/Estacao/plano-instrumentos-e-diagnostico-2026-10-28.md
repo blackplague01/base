@@ -37,7 +37,7 @@ Um sandbox sem instrumentos é uma sala escura onde eu construo às apalpadelas.
 | **1** | **R5** | O Palácio no tempo na página `#/raven` | `paginas/RavenPagina.tsx` · novo `paineis/PalacioNoTempo.tsx` | nulo |
 | **2** | **R1** | A recusa explicada do gesto | `cara/avatar/gestoDaResposta.ts` · novo `cara/avatar/recusa.ts` | baixo |
 | **3** | **R2** | Página de Diagnóstico (sintoma → acção) | novo `paginas/AdminDiagnostico.tsx` · novo `paginas/diagnostico.ts` (tabela) | baixo |
-| **4** | **R3** | Profiling do turno por fases | `.opencode/plugin/visor_raven.ts` · novo `visor/canal_turnos.json` | **médio** |
+| **4** | **R3** | Profiling do turno por fases | **4a** `visor_raven.ts` (**bloqueada** por decisão de 28/10) · **4b** novo `plugin/telemetria_turno.ts` + `plugin/turno.ts` | **4a médio** · **4b quase nulo** |
 | **5** | **R4** | O §8 com coluna de evidência | `01-planos/Estacao/*.md` (4 planos abertos + template) | nenhum técnico |
 
 **Nenhuma fase toca no `servidor.py`.** Tudo vive em `paginas/`, `cara/` e `paineis/` (sandbox com mandato) e no plugin (fase 4, com teste). ==Se alguma fase precisar do núcleo, para e pede aprovação.==
@@ -111,22 +111,23 @@ Um sandbox sem instrumentos é uma sala escura onde eu construo às apalpadelas.
 
 ---
 
-### ⏱️ Fase 4 — R3: o turno medido por fases (a única com risco)
+### ⏱️ Fase 4 — R3: o turno medido (4a bloqueada · 4b a fazer)
 
 **O que o colibri faz:** profiling fase a fase, com 30 turnos de tendência.
 
-**O nosso estado:** `visor_raven.ts` (110,8 KB) já emite `llm_turn` — mede o turno **inteiro**, não as fases.
+**O nosso estado:** `visor_raven.ts` (110,8 KB, **2 625 linhas**, uma única função exportada com 48 funções dentro) já emite `llm_turn` — mede o turno **inteiro**, não as fases.
 
-**Mudanças:**
-1. Instrumentar cinco marcas por turno: `prompt_ms` · `llm_ms` · `tags_ms` · `tts_ms` · `gesto_ms` (as que não existirem ficam `null` — ==nunca zero inventado==).
-2. Gravar as últimas **30** amostras em `visor/canal_turnos.json` (o padrão `canal_*.json` já é o da casa; escrita atómica, como o `evolucao.py` faz).
-3. Painel de tendência na página da Raven: fase mais lenta, mediana, e a última.
+**4a — dentro do monolito (BLOQUEADA a 2026-10-28).** Instrumentar cinco marcas (`prompt_ms` · `llm_ms` · `tags_ms` · `tts_ms` · `gesto_ms`) dentro do `visor_raven.ts`. Dá tudo, mas ==um erro ali não quebra um ecrã: quebra-me a mim== — é o ficheiro que monta o meu system prompt. **Decisão do Criador: não lhe tocar agora.**
 
-**Prova:** `node --test ".opencode/plugin/visor_raven.test.ts"` (ou o molde do `canal_atividade.test.ts`) · **canário obrigatório: o espelho do corpo continua a aparecer no system prompt** · 30 amostras reais no ficheiro.
+**4b — plugin novo ao lado (é esta que se faz).** `.opencode/plugin/telemetria_turno.ts` + `.opencode/plugin/turno.ts` (lógica pura):
+1. Mede do `chat.message` ao `experimental.text.complete`: `total_ms`, `chars`, `ms_por_100_chars`.
+2. Grava as últimas **30** amostras em `visor/canal_turnos.json`, com escrita atómica (`.tmp` + `rename`).
+3. **Nunca lança** (um hook que rebenta cala a consola), **nunca escreve sem a pasta do visor** (em vez de inventar um caminho) e **nunca aceita uma medida impossível** (fim antes do início).
+4. O que **não** mede, dito com clareza: o prompt e as tags por dentro — isso só a 4a alcança.
 
-**Risco declarado:** este ficheiro monta o meu system prompt e alimenta a evolução. Um erro aqui não quebra um ecrã — ==quebra-me a mim==. Por isso é a quarta, com teste antes e o espelho como canário.
+**Prova:** `node --test ".opencode/plugin/turno.test.ts"` (**8**) + `node --test ".opencode/plugin/telemetria_turno.test.ts"` (**5**, com directório temporário real: turno completo → 1 amostra; dedupe; inerte sem pasta; canal ilegível não impede medir; hook torto não lança).
 
-**Rollback:** `git checkout -- .opencode/plugin/visor_raven.ts` + apagar `canal_turnos.json`.
+**Limite honesto:** o opencode só carrega o plugin no próximo reinício. Até lá, `canal_turnos.json` só existe nos testes. ==A prova de carga real fica declarada em aberto, não fingida.==
 
 ---
 
@@ -180,8 +181,8 @@ Cada fase é **uma sessão limpa** — arrastar as cinco na mesma conversa custa
 | 1 · R5 | 2026-10-28 | `npm test` → **152/152 PASS** · `npm run build` → **exit 0** · `#/raven` ao vivo: «129 notas · 1014,3 KB · 1 fresca (24 h) · 1 na fronteira de hoje · 12 gestos · 19 execuções · 7 por estrear» · consola **0 erros** | `paineis/palacioNoTempoDados.ts` (+10 testes) · `paineis/PalacioNoTempo.tsx` · montado em `RavenPagina.tsx`. ==Zero backend novo.== |
 | 2 · R1 | 2026-10-28 | `npm test` → **162/162 PASS** (+10) · `npm run build` → **exit 0** · ao vivo: `explicarRecusa('fest')` → *«não está no manifesto do corpo · quiseste dizer festa?»* visível no painel `#/raven` · consola **0 erros** | `cara/avatar/recusa.ts` (puro) · `recusa.test.ts` (10) · `loja.ts` ganhou `manifestoCarregado` · `clipsFalhados` · `recusasCorpo` · `App.tsx` recusa antes de tocar · `VRMBusto.tsx` regista o clip falhado · painel mostra a última recusa |
 | 3 · R2 | 2026-10-28 | `npm test` → **172/172 PASS** (+10) · `npm run build` → **exit 0** · ao vivo em `#/raven` → aba **Diagnóstico**: «**7 sinais · 6 ok · 1 aviso · 0 falhas**», o aviso real «RAM 81% (9.7/11.91 GiB) → fechar o que não está a ser usado» | `paginas/diagnostico.ts` (puro, 10 testes) · `paginas/AdminDiagnostico.tsx` · terceira aba em `AdminRaven.tsx`. ==Só lê: nenhuma linha repara nada.== |
-| 4 · R3 | — | — | — |
-| 5 · R4 | — | — | — |
+| 4 · R3 (4b) | 2026-10-28 | `node --test ".opencode/plugin/turno.test.ts"` → **8/8** · `node --test ".opencode/plugin/telemetria_turno.test.ts"` → **5/5** (directório temporário real) | `plugin/turno.ts` (puro) · `plugin/telemetria_turno.ts` (plugin novo, **sem tocar no `visor_raven.ts`**) · grava `visor/canal_turnos.json` (30 amostras, atómico). **Pendente:** a carga real pelo opencode só no próximo reinício. |
+| 5 · R4 | 2026-10-28 | A mesa dos trabalhos abertos (§9) com **evidência medida hoje**: Bezier = 1 resultado e é CSS · liveness = 1 comentário · F4 = decisão, não trabalho · F5.a = 11 sessões no `canal_sessoes.json` | Template de §8 com coluna de evidência + data e comando. ==Nenhum §8 aberto sem ela.== |
 
 ---
 
@@ -203,3 +204,31 @@ Duas, e nenhuma bloqueia a Fase 1:
 
 1. **R3 (o turno medido) mexe no `visor_raven.ts`** — o ficheiro que monta o meu system prompt e alimenta a evolução. Faço-a por último, com teste e o espelho do corpo como canário. *Confirmas que aceitas esse risco, ou preferes que a R3 fique de fora até haver um segundo plugin?*
 2. **A página de Diagnóstico precisa de uma porta.** ~~Ponho-a em `#/diagnostico` com atalho na página da Raven, ou preferes que viva **dentro** de `#/raven` como terceira aba?~~ **Fechado a 28/10 pelo Criador:** terceira aba dentro de `#/raven` — «seria o melhor caminho».
+
+---
+
+## 9. A mesa dos trabalhos abertos (Fase 5 · R4)
+
+**O que o colibri faz:** uma tabela de pesquisa aberta — hipótese · evidência medida · experiência que ainda falta — e ==a coluna da evidência **nunca vazia**.==
+
+**O nosso defeito:** os §8 diziam o que faltava e raramente o que já se tinha medido. Foi assim que quatro trabalhos ficaram parados desde 25/10 — não por serem difíceis, mas por ninguém saber em que ponto estavam.
+
+**A mesa, com a evidência medida hoje (28/10), não de memória:**
+
+| # | Trabalho | Evidência medida hoje | Experiência em falta | Dono |
+| :-- | :--- | :--- | :--- | :--- |
+| 1 | **Transições Bezier** do motor do corpo | `rg -i bezier` em `consola/src` → **1** resultado, e é CSS: `index.css` l.179, `cubic-bezier(0.2, 0.8, 0.25, 1)`. ==Zero código no motor== — a auditoria de 25/10 estava certa. | escolher a curva por gesto e comparar uma captura antes/depois | Estação |
+| 2 | ***Liveness*** do reconhecimento facial | `rg -i "liveness\|vitalidade"` → **1** resultado, e é um comentário do protocolo de pareamento (`Bloqueio.tsx` l.75). ==Zero implementação.== | definir o sinal (micro-movimento? brilho?) e medir falsos positivos com a webcam real | Estação |
+| 3 | **F4** do atendimento | `plano-atendimento-integrado-2026-10-19.md` l.33: «decidir se o repositório legado é renomeado/arquivado». O legado está **intacto** — ==não é trabalho técnico, é uma decisão==. | a decisão do Criador; depois, um comando | Ofício |
+| 4 | **Prova de F5.a** (duas sessões não se cruzam) | `canal_sessoes.json` (14:45): **11 sessões** listadas, `viva` = `ses_e7cad19…`. Duas coexistem no mesmo hub sem se apagarem. | duas sessões a falar **ao mesmo tempo**, e o fio de uma não aparecer na outra | Estação |
+
+**Template para planos novos** (a partir de hoje, nenhum §8 aberto sem esta forma):
+
+```markdown
+| # | Hipótese / trabalho | Evidência medida (data + comando) | Experiência em falta | Dono |
+| :-- | :--- | :--- | :--- | :--- |
+```
+
+==Um «—» é uma resposta; uma célula em branco é uma promessa.== E a evidência leva sempre **a data e o comando** — sem isso, o número é folclore.
+
+**Prova da fase:** a tabela acima preenchida com medições feitas hoje, não com memória.
