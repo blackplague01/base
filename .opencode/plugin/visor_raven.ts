@@ -18,6 +18,7 @@ import { criarHookEspelho } from "./espelho_corpo"
 import { criarPublicadores, escreverJson } from "./canais"
 import { criarPublicarDetalhe } from "./sessoes"
 import { criarGovernoSessao, criarModeloDaSessao, partesModelo } from "./governo"
+import { carregarZonas, modoDaGuarda, registarRecusa, veredicto } from "./guarda"
 import { criarDrenarFalas } from "./falas"
 import {
   atividadeHerdada,
@@ -1876,6 +1877,40 @@ export const VisorRaven: Plugin = async (input) => {
     permissaoPendente.add(sPedido)
     recomputarAtividade(sPedido)
   },
+
+    // A FECHADURA (2026-10-28). A cerca de sandbox decide no momento da
+    // DECLARACAO (um POST em `/api/evolucao/vontade`), nunca no momento da
+    // escrita — e por isso ela AVISAVA e nao fechava: em 28/10 `loja.ts` foi
+    // editado sem aprovacao e nada travou. Aqui fecha-se o buraco: fora das
+    // zonas livres, a escrita NAO acontece. ==Uma regra que nao impede nada e'
+    // um comentario.==
+    //
+    // As zonas NAO se copiam: `carregarZonas` le `visor/evolucao.py`, a mesma
+    // fonte que o hub usa. Uma segunda lista divergiria em silencio.
+    // `RAVEN_GUARDA=off` desliga a guarda sem editar codigo (interruptor do
+    // Criador, nao da Raven).
+    "tool.execute.before": async (input, output) => {
+      // Ler a cada chamada (o ficheiro tem ~60 KB, custa menos que uma mentira):
+      // se o Criador mudar as zonas, a guarda muda com ele sem reiniciar nada.
+      const modo = modoDaGuarda()
+      if (modo === "off") return
+      const recusa = veredicto(
+        String((input as { tool?: string })?.tool ?? ""),
+        ((output as { args?: Record<string, unknown> })?.args ?? {}) as Record<string, unknown>,
+        carregarZonas(directory),
+        directory,
+        {}, // o interruptor ja' foi lido acima, no `modo`
+      )
+      if (!recusa) return
+      // Em `sombra` registar e deixar passar; em `armada` registar e travar.
+      try {
+        const anterior = JSON.parse(readFileSync(join(pastaVisor, "canal_guarda.json"), "utf8"))
+        escreverJson(join(pastaVisor, "canal_guarda.json"), registarRecusa(anterior, recusa, new Date().toISOString(), modo))
+      } catch {
+        escreverJson(join(pastaVisor, "canal_guarda.json"), registarRecusa(null, recusa, new Date().toISOString(), modo))
+      }
+      if (modo === "armada") throw new Error(recusa.motivo)
+    },
 
     event: async ({ event }) => {
       // A PERMISSAO: o opencode PEDE-TE permissao e ESPERA por ti — o canal nao

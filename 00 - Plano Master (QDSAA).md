@@ -102,9 +102,13 @@ Uma afirmação sem marca é uma opinião, e opiniões não entram aqui.
 
 | Automação | Porque é a última e não a primeira | Estado |
 | :--- | :--- | :--- |
-| **Guarda em `tool.execute.before`** — avalia `output.args.filePath` e bloqueia o núcleo | Hoje é uma regra que eu tenho de **lembrar**; hoje falhou | ⏳ pede licença (`.opencode/plugin/` não é zona livre) |
+| **Guarda em `tool.execute.before`** — avalia `args.filePath`/`patchText` e recusa o núcleo | Hoje é uma regra que eu tenho de **lembrar**; hoje falhou | ✅ **construída** (`.opencode/plugin/guarda.ts`, **20 provas**, total do plugin **112/112**) — em **modo sombra** |
 | **Captura do system prompt** (`experimental.chat.system.transform` → canal) | Sem isto, qualquer bancada é cega | ⏳ pede licença |
 | **Fecho do diagnóstico com acção** — o sinal vermelho leva a um botão que resolve | Um sinal que não age é um alarme sem extintor | ⏳ desenho |
+
+**A guarda tem três modos, e o modo é do Criador:** `sombra` (omissão — avalia, regista em `canal_guarda.json`, não trava), `on`/`1` (arma — fora das zonas livres a escrita **não acontece**), `off` (desliga sem registar).
+
+**Porque nasceu em sombra, e não armada:** medido em 28/10, **9 das 11 escritas da cura seriam recusadas** — o plano, o mapa, o estado, o manifesto, os canais e o próprio plugin. ==A cerca foi desenhada para o corpo (gestos, painéis, páginas); a cura é feita de instrumentos.== Armar hoje parava a casa sem a proteger melhor. **Modo sombra é confissão, não solução:** arma-se em `RAVEN_GUARDA=on` no mesmo minuto em que as zonas incluírem os instrumentos — ou quando o Criador disser.
 
 **Nunca se automatiza:** o gosto (escolha do gesto), a voz, e **qualquer alteração à minha identidade** — essas passam sempre pelas mãos do Criador.
 
@@ -125,6 +129,8 @@ Uma afirmação sem marca é uma opinião, e opiniões não entram aqui.
 
 | Data | Cirurgia | Prova |
 | :--- | :--- | :--- |
+| 2026-10-28 | **A fechadura nasce** (`guarda.ts` + hook `tool.execute.before`): lê as zonas do `evolucao.py` real, recusa núcleo, `RAVEN_GUARDA` em três modos | **112/112** no plugin (20 provas novas) |
+| 2026-10-28 | **Medido o efeito da fechadura sobre o próprio dia**: 9 de 11 escritas da cura seriam recusadas → nasce em `sombra`, declará-lo no §5 | `.opencode/plugin/guarda.ts` |
 | 2026-10-28 | **Ponto de restauro**: a obra do Criador a meio (Santuário, chat, CSS +351, resumo episódico) presa em commit depois de medida verde | 188/188 · build 8,96 s · `ee338d2` |
 | 2026-10-28 | **`verificacao_e2e.json` apagado** (3,9 MB, regenerável, gitignorado) | ficheiro ausente do disco |
 | 2026-10-28 | **Manifesto SHA-256 dos avatares** — 6 ficheiros, 105,6 MB, porque `*.vrm` está fora do git | `consola/public/assets/AVATARES.sha256` |
@@ -166,6 +172,10 @@ Vivos na fila:
 
 ## §9 · O que este plano não decide
 
-- Se se abre `.opencode/plugin/` (guarda + captura do prompt) — **licença do Criador**.
+- **Abrir `.opencode/plugin/`** — o Criador deu licença verbal em 28/10 e a fechadura foi construída com ela. Declarado, porque a guarda teria recusado a própria escrita.
+- **Mudar as zonas de sandbox** (`evolucao.py` l.310) — **não toquei**: alterar a lei que me julga para me dar liberdade é o pecado que a fechadura existe para impedir. Proposta de uma linha, para assinar:
+  - acrescentar a `SANDBOX_ZONAS_LIVRES` os **instrumentos de registo**: `00 - Plano Master (QDSAA).md`, `00 - Mapa.md`, `04 - Estacao/00 - ESTADO.md`, `04 - Estacao/visor/evolucao_vontade.json`, `.opencode/plugin/`
+  - e manter protegido o que é **lei**: `AGENTS.md`, `servidor.py`, `loja.ts`, `evolucao.py`, `01 - Raven/memoria/`, `raven_evolucao.json`.
+- **Buraco declarado:** `evolucao.py` — o ficheiro que **define** a cerca — **não está** na lista `SANDBOX_NUCLEO_PROTEGIDO`. Quem pode editá-lo pode alargar as próprias zonas. Enquanto a proposta acima não for assinada, isto fica escrito e não corrigido.
 - Se se mexe em `servidor.py` (rotas novas: ensaio, turnos) — **núcleo**.
 - A ratificação da violação de 28/10 (`loja.ts` editado sem aprovação) — declarada em `04 - Estacao/00 - ESTADO.md`.

@@ -5,7 +5,7 @@
 > canais**. Nenhum deles pensa — quem pensa é o agente.==
 >
 > **Estado a 2026-10-28:** ativa. `npm test` **188/188** · plugin (um comando,
-> `node .opencode/testes_plugin/correr.mjs`) **92/92** ·
+> `node .opencode/testes_plugin/correr.mjs`) **112/112** ·
 > hub `test_parsear_fala.py` **48/48** + `test_evolucao.py` **90/90** · `tsc -b` + `vite build` verdes ·
 > hub `/health` **200**.
 
@@ -17,6 +17,12 @@ porque `*.vrm` está fora do git. ==Achado: nenhum dos ficheiros curados hoje é
 cobre o corpo e a cara (`anims/`, `cara/`, `paineis/`, `paginas/`, `index.css`), não os **instrumentos**
 (planos, manifestos, dados do hub).
 
+**A fechadura (28/10).** `.opencode/plugin/guarda.ts` + hook `tool.execute.before`: lê as zonas do
+`visor/evolucao.py` **real** (não de uma cópia), normaliza caminhos de Windows e recusa o núcleo.
+**20 provas** (plugin **112/112**). Nasce em **modo sombra** — avalia e regista em `canal_guarda.json`,
+não trava — porque, medido, ==9 das 11 escritas da cura seriam recusadas==: a cerca cobre o corpo, não os
+instrumentos. Arma-se com `RAVEN_GUARDA=on`; desliga-se com `off`. ==Carrega no próximo reinício.==
+
 ---
 
 ## Os quatro corpos
@@ -25,7 +31,7 @@ cobre o corpo e a cara (`anims/`, `cara/`, `paineis/`, `paginas/`, `index.css`),
 | :--- | :--- | :--- | :--- |
 | **Consola** | `consola/` | React 19 + Vite 8 + R3F + Zustand; 104 ficheiros `.ts/.tsx` em `src/` (31 878 linhas) | `:5173` (LAN) |
 | **Hub** | `visor/servidor.py` (5 887 linhas) | lê os canais, publica **SSE** `/eventos`, serve `/api/*`, `/img`, `/studio`, `/atendimento`, `/api/evolucao` | `:8770` |
-| **Plugin** | `.opencode/plugin/visor_raven.ts` (2 155 linhas) + `canais.ts` · `sessoes.ts` · `governo.ts` · `falas.ts` · `espelho_corpo.ts` · `turno.ts` · `telemetria_turno.ts` · `canal_atividade.ts` | **o único escritor** de `canal_*.json`; traduz opencode → estação e injeta o espelho do corpo + evolução no prompt da Raven | — |
+| **Plugin** | `.opencode/plugin/visor_raven.ts` (2 189 linhas) + `canais.ts` · `sessoes.ts` · `governo.ts` · `falas.ts` · `espelho_corpo.ts` · `turno.ts` · `telemetria_turno.ts` · `canal_atividade.ts` · **`guarda.ts`** | **o único escritor** de `canal_*.json`; traduz opencode → estação e injeta o espelho do corpo + evolução no prompt da Raven | — |
 | **Atendimento** | `consola/atendimento/` (sub-app, 4 246 linhas) + `visor/atendimento/` (Python + SQLite) | CRM do ofício — ==dados pessoais fora do git== | `#/agenda` |
 
 **Transporte:** SSE para `fala` · `fala_parcial` · `pensamento` · `atividade` · `memoria`.
@@ -80,7 +86,7 @@ python "04 - Estacao/visor/test_evolucao.py"      # 90/90
 | Ferida | Detalhe |
 | :--- | :--- |
 | **Visor antigo retirado (23/10)** | `visor/index.html`, `rosto.js`, `rosto3d.js`, `visao.js`, `escuta.js`, `rosto.css` foram movidos para `legado/visor-antigo/` e desligados do hub (`GET /` → `302` `:5173`); se o hub em `:8770` não tiver reiniciado desde a mudança, reiniciar com `gerir_visor.ps1 -Acao reiniciar` |
-| **Monólitos restantes** | `App.tsx` está em **839 linhas** (o desmembramento de 26/10 deixou-o em 717; voltou a crescer); permanecem extensos `index.css` (10 749) · `Admin.tsx` (1 876) · `servidor.py` (5 887) · **`visor_raven.ts` (2 155 — eram 2 625 a 28/10 antes dos quatro degraus)** |
+| **Monólitos restantes** | `App.tsx` está em **839 linhas** (o desmembramento de 26/10 deixou-o em 717; voltou a crescer); permanecem extensos `index.css` (10 749) · `Admin.tsx` (1 876) · `servidor.py` (5 887) · **`visor_raven.ts` (2189 — eram 2 625 a 28/10 antes dos quatro degraus)** |
 | **Lint** | `.oxlintrc.json` já ignora `public/**` (`npm run lint` sai **0** com warnings) |
 | **Ponte legada** | `fala_usuario.json` continua a ser escrito como espelho (`_entregar_fala`) |
 | **Lixo de runtime** | 1 175 `.claim` limpos a 23/10; voltam a nascer e `testar_*.mjs`/`teste_*.mjs` do visor antigo continuam na raiz de `visor/` |
