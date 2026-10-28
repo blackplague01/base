@@ -22,6 +22,8 @@ cobre o corpo e a cara (`anims/`, `cara/`, `paineis/`, `paginas/`, `index.css`),
 **20 provas** (plugin **112/112**). Nasce em **modo sombra** — avalia e regista em `canal_guarda.json`,
 não trava — porque, medido, ==9 das 11 escritas da cura seriam recusadas==: a cerca cobre o corpo, não os
 instrumentos. Arma-se com `RAVEN_GUARDA=on`; desliga-se com `off`. ==Carrega no próximo reinício.==
+Observada a decidir contra o `evolucao.py` **real** (28/10): 5 protegidas, 5 livres, núcleo recusado,
+`paineis/` passa e `paineis2/` não, e o registo de sombra sai com `modo`, `recusadas` e `ultimas`.
 
 **Os olhos (28/10).** `.opencode/plugin/olhos.ts` — o prompt **já montado** (corpo + evolução
 dentro) passa a ser legível em disco: `visor/canal_prompt.json` (texto, `chars`, `sha` de 16) e
