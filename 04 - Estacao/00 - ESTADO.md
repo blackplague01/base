@@ -4,7 +4,8 @@
 > opencode + o Atendimento. ==A consola **renderiza**; o hub **serve**; o plugin **escreve os
 > canais**. Nenhum deles pensa — quem pensa é o agente.==
 >
-> **Estado a 2026-10-28:** ativa. `npm test` **172/172** · plugin `espelho_corpo.test.ts` **15/15** ·
+> **Estado a 2026-10-28:** ativa. `npm test` **179/179** · plugin (um comando,
+> `node .opencode/testes_plugin/correr.mjs`) **92/92** ·
 > hub `test_parsear_fala.py` **48/48** + `test_evolucao.py` **90/90** · `tsc -b` + `vite build` verdes ·
 > hub `/health` **200**.
 
@@ -16,7 +17,7 @@
 | :--- | :--- | :--- | :--- |
 | **Consola** | `consola/` | React 19 + Vite 8 + R3F + Zustand; 92 ficheiros em `src/` (32 067 linhas) | `:5173` (LAN) |
 | **Hub** | `visor/servidor.py` (5 289 linhas) | lê os canais, publica **SSE** `/eventos`, serve `/api/*`, `/img`, `/studio`, `/atendimento`, `/api/evolucao` | `:8770` |
-| **Plugin** | `.opencode/plugin/visor_raven.ts` + `espelho_corpo.ts` | **o único escritor** de `canal_*.json`; traduz opencode → estação e injeta o espelho do corpo + evolução no prompt da Raven | — |
+| **Plugin** | `.opencode/plugin/visor_raven.ts` (2 155 linhas) + `canais.ts` · `sessoes.ts` · `governo.ts` · `falas.ts` · `espelho_corpo.ts` · `turno.ts` · `telemetria_turno.ts` · `canal_atividade.ts` | **o único escritor** de `canal_*.json`; traduz opencode → estação e injeta o espelho do corpo + evolução no prompt da Raven | — |
 | **Atendimento** | `consola/atendimento/` (sub-app, 4 246 linhas) + `visor/atendimento/` (Python + SQLite) | CRM do ofício — ==dados pessoais fora do git== | `#/agenda` |
 
 **Transporte:** SSE para `fala` · `fala_parcial` · `pensamento` · `atividade` · `memoria`.
@@ -33,12 +34,16 @@ cd "C:\Users\marcu\Raven\04 - Estacao\consola"; npm run dev
 python "C:\Users\marcu\Raven\04 - Estacao\visor\servidor.py"
 
 # provas
-npm test --prefix "04 - Estacao/consola"          # 172/172
+npm test --prefix "04 - Estacao/consola"          # 179/179
 npm run build --prefix "04 - Estacao/consola"     # tsc -b && vite build
-node --test ".opencode/plugin/espelho_corpo.test.ts" # 15/15
+node .opencode/testes_plugin/correr.mjs           # 92/92 — TODOS os testes do plugin
 python "04 - Estacao/visor/test_parsear_fala.py"  # 48/48
 python "04 - Estacao/visor/test_evolucao.py"      # 90/90
 ```
+
+> O `correr.mjs` existe porque os módulos do plugin se importam **sem extensão** (como o
+> opencode exige) e o `node --test` sozinho não resolve. Ele lê a lista do disco, liga o
+> resolver e força a saída dos `setInterval`. ==Um comando; um teste novo entra sozinho.==
 
 ## Evoluções concluídas a 2026-10-26 (`plano-evolucao-consola-2026-10-26.md`)
 
@@ -58,7 +63,8 @@ python "04 - Estacao/visor/test_evolucao.py"      # 90/90
 | **1. R5 — O Palácio no tempo (`#/raven`)** | `paineis/palacioNoTempoDados.ts` (lógica pura, **10 testes**) + `paineis/PalacioNoTempo.tsx`, montado em `RavenPagina.tsx`. Lê `/api/memoria/resumo` e `/api/gesto/listar` — ==zero backend novo==. Ao vivo: «129 notas · 1014,3 KB · 1 fresca (24 h) · 1 na fronteira de hoje · 12 gestos · 19 execuções · 7 por estrear». Sem medida diz «à espera do hub», nunca um zero inventado. |
 | **2. R1 — A recusa explicada** | `cara/avatar/recusa.ts` (puro, **10 testes**) com três razões distintas — `manifesto_ausente`, `desconhecido`, `clip_falhou` — e sugestão por prefixo/distância. A loja ganhou `manifestoCarregado`, `clipsFalhados` e `recusasCorpo` (máx. 10, sem repetir a mesma); o `App.tsx` **recusa antes de tocar** e o `VRMBusto` regista o clip que falhou. Ao vivo: «⚠ o corpo recusou fest — não está no manifesto do corpo · quiseste dizer festa?». ==Informa, não substitui.== |
 | **3. R2 — O Diagnóstico (terceira aba de `#/raven`)** | `paginas/diagnostico.ts` (puro, **10 testes**) com **7 sinais** — hub, voz, caderneta, manifesto, recusas, fantasmas, máquina — e `paginas/AdminDiagnostico.tsx` a cruzar `/health`, `/api/sistema`, `/api/voz`, `/api/evolucao`, `/api/gesto/listar` com a loja. Hub em baixo **contamina** (nada se declara saudável); sem medida é `desconhecido`, nunca `ok`. Ao vivo: «7 sinais · 6 ok · 1 aviso · 0 falhas», com «RAM 81% (9.7/11.91 GiB) → fechar o que não está a ser usado». ==Só lê: nenhuma linha repara nada.== |
-| **4. R3 (4b) — O turno medido, sem tocar no monolito** | `.opencode/plugin/turno.ts` (puro, **8 testes**) + `.opencode/plugin/telemetria_turno.ts` (**5 testes** com directório temporário real). Mede `total_ms`, `chars` e `ms_por_100_chars` do `chat.message` ao `text.complete`, e grava as últimas **30** amostras em `visor/canal_turnos.json` com escrita atómica. Nunca lança, nunca escreve sem a pasta do visor, nunca aceita medida impossível. ==O `visor_raven.ts` (2 625 linhas) ficou intacto — decisão de 28/10.== **Pendente:** a carga real só no próximo reinício do opencode. |
+| **4. R3 (4b) — O turno medido, sem tocar no monolito** | `.opencode/plugin/turno.ts` (puro, **8 testes**) + `.opencode/plugin/telemetria_turno.ts` (**5 testes** com directório temporário real). Mede `total_ms`, `chars` e `ms_por_100_chars` do `chat.message` ao `text.complete`, e grava as últimas **30** amostras em `visor/canal_turnos.json` com escrita atómica. Nunca lança, nunca escreve sem a pasta do visor, nunca aceita medida impossível. ==Esta fase não tocou no `visor_raven.ts` — decisão de 28/10.== **Pendente:** a carga real só no próximo reinício do opencode. |
+| **6. O monolito do plugin partido em quatro, com prova** | `visor_raven.ts`: **2 625 → 2 155 linhas** em quatro degraus, cada um com teste antes de mexer. `canais.ts` (escritor atómico + 5 publicadores, **9 testes**) · `sessoes.ts` (`extrairConversa` puro — fio e stats, **9 testes**) · `governo.ts` (tabela acção → rota real, **18 testes**) · `falas.ts` (o drenador da voz, **10 testes** + `fumo_falas.test.ts`, a prova ponta a ponta com visor real e cliente falso). ==Apanhado um defeito de produção ao extrair:== todos os cadeados de fala eram apagados a cada 300 ms, e um turno lento podia entregar a mesma fala duas vezes. Corrigido e preso por teste. |
 | **5. R4 — A mesa dos trabalhos abertos com evidência** | §9 do plano: os quatro trabalhos parados desde 25/10 ganharam **evidência medida hoje** — Bezier = 1 resultado e é CSS · *liveness* = 1 comentário · F4 do atendimento = decisão, não trabalho · F5.a = 11 sessões vivas no `canal_sessoes.json`. Template de §8 com coluna de evidência, data e comando. |
 
 ## Fragilidades conhecidas (ditas, não escondidas)
@@ -66,11 +72,13 @@ python "04 - Estacao/visor/test_evolucao.py"      # 90/90
 | Ferida | Detalhe |
 | :--- | :--- |
 | **Visor antigo retirado (23/10)** | `visor/index.html`, `rosto.js`, `rosto3d.js`, `visao.js`, `escuta.js`, `rosto.css` foram movidos para `legado/visor-antigo/` e desligados do hub (`GET /` → `302` `:5173`); se o hub em `:8770` não tiver reiniciado desde a mudança, reiniciar com `gerir_visor.ps1 -Acao reiniciar` |
-| **Monólitos restantes** | `App.tsx` está em **839 linhas** (o desmembramento de 26/10 deixou-o em 717; voltou a crescer); permanecem extensos `index.css` (10 345) · `Admin.tsx` (1 876) · `servidor.py` (5 887) · **`visor_raven.ts` (2 625)** |
+| **Monólitos restantes** | `App.tsx` está em **839 linhas** (o desmembramento de 26/10 deixou-o em 717; voltou a crescer); permanecem extensos `index.css` (10 345) · `Admin.tsx` (1 876) · `servidor.py` (5 887) · **`visor_raven.ts` (2 155 — eram 2 625 a 28/10 antes dos quatro degraus)** |
 | **Lint** | `.oxlintrc.json` já ignora `public/**` (`npm run lint` sai **0** com warnings) |
 | **Ponte legada** | `fala_usuario.json` continua a ser escrito como espelho (`_entregar_fala`) |
 | **Lixo de runtime** | 1 175 `.claim` limpos a 23/10; voltam a nascer e `testar_*.mjs`/`teste_*.mjs` do visor antigo continuam na raiz de `visor/` |
 | **`Set-Content` corrompe (28/10)** | Escrever com `Set-Content -Encoding UTF8` no PowerShell 5.1 faz **dupla codificação**: acentos e emojis morrem e entra BOM. Aconteceu duas vezes hoje (dois `.ts` e este ficheiro). ==A regra: escrever com a ferramenta de escrita do agente, ou confirmar os bytes depois.== |
+| **`publicarSessoes` ainda no monólito (28/10)** | É o único sobrevivente dos degraus: **muta** `sessaoAtual`, `ultimaViva` e `fixadasViva` e escreve o canal `viva`. Movê-lo não seria extrair — seria reescrever, com o dono do estado partido. ==Fica até o estado da sessão viva ter um dono só.== |
+| **`resumoRaven.ts` por commitar (28/10)** | `consola/src/paginas/resumoRaven.ts` (+ teste) existe no disco mas **nunca foi versionado**, e rebentava o `tsc` na l.97. Reparado em uma linha (`NonNullable<…>`) para o build voltar a verde; ==deixado por commitar de propósito== — é trabalho de outra frente. Quem o retomar confirma antes de assinar. |
 
 ## Onde estão os planos
 
