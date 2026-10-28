@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url"
 import { criarHookEspelho } from "./espelho_corpo"
 import { criarPublicadores, escreverJson } from "./canais"
 import { criarPublicarDetalhe } from "./sessoes"
+import { criarGovernoSessao, criarModeloDaSessao, partesModelo } from "./governo"
 import {
   atividadeHerdada,
   atividadeParada,
@@ -753,140 +754,19 @@ export const VisorRaven: Plugin = async (input) => {
 
   // O MODELO DE UMA SESSAO: o ultimo que ela usou, lido da FONTE. O `summarize`
   // exige-o, e ==nao se inventa um modelo== — sem nenhum, a acao recusa-se.
-  async function modeloDaSessao(id: string): Promise<string> {
-    const s = (client as { session?: any })?.session
-    if (typeof s?.messages !== "function") return ""
-    try {
-      const r = await s.messages({ path: { id }, query: { limit: 40 } })
-      const lista = r?.data ?? r
-      if (!Array.isArray(lista)) return ""
-      let modelo = ""
-      for (const m of lista) {
-        const info = m?.info ?? {}
-        if (String(info.role ?? "") !== "assistant") continue
-        if (info.providerID && info.modelID) modelo = `${info.providerID}/${info.modelID}`
-        else if (info.model?.providerID && info.model?.modelID) {
-          modelo = `${info.model.providerID}/${info.model.modelID}`
-        }
-      }
-      return modelo
-    } catch {
-      return ""
-    }
-  }
-
-  async function governarSessao(pedido: {
-    acao?: string
-    sessao?: string
-    args?: Record<string, unknown>
-  }): Promise<{ ok: boolean; erro: string; dados: Record<string, unknown> }> {
-    const s = (client as { session?: any })?.session
-    const acao = String(pedido?.acao ?? "").trim().toLowerCase()
-    const args = pedido?.args ?? {}
-    const alvo = String(pedido?.sessao ?? "").trim()
-    const seg = (v: unknown) => String(v ?? "").trim()
-    try {
-      if (acao === "nova") {
-        if (typeof s?.create !== "function") return { ok: false, erro: "cliente sem session.create", dados: {} }
-        const body: Record<string, unknown> = {}
-        const pai = seg(args?.pai)
-        const titulo = seg(args?.titulo)
-        if (pai) body.parentID = pai
-        if (titulo) body.title = titulo
-        const r = await s.create({ body })
-        const d = r?.data ?? r
-        const id = String(d?.id ?? "")
-        if (!id) return { ok: false, erro: "o opencode nao devolveu id", dados: {} }
-        return { ok: true, erro: "", dados: { id, titulo: String(d?.title ?? "") } }
-      }
-      if (!alvo) return { ok: false, erro: "sessao em falta", dados: {} }
-      if (acao === "renomear") {
-        const titulo = seg(args?.titulo)
-        if (!titulo) return { ok: false, erro: "titulo em falta", dados: {} }
-        await s.update({ path: { id: alvo }, body: { title: titulo } })
-        return { ok: true, erro: "", dados: { titulo } }
-      }
-      if (acao === "arquivar" || acao === "desarquivar") {
-        // A rota `PATCH /session/{id}` aceita `time.archived` (o cliente v1 nao o
-        // declara no tipo, mas o corpo passa CRU e a rota e' a mesma). ==Arquivar
-        // e' ESCONDER, nao expirar: o historico fica inteiro.==
-        const quando = acao === "arquivar" ? Date.now() : 0
-        await s.update({ path: { id: alvo }, body: { time: { archived: quando } } })
-        return { ok: true, erro: "", dados: { arquivada: quando } }
-      }
-      if (acao === "apagar") {
-        await s.delete({ path: { id: alvo } })
-        return { ok: true, erro: "", dados: {} }
-      }
-      if (acao === "partilhar" || acao === "despartilhar") {
-        const r = acao === "partilhar"
-          ? await s.share({ path: { id: alvo } })
-          : await s.unshare({ path: { id: alvo } })
-        const d = r?.data ?? r
-        return { ok: true, erro: "", dados: { url: String(d?.share?.url ?? "") } }
-      }
-      if (acao === "compactar") {
-        // O modelo vem da PROPRIA sessao; a viva e o config sao a reserva.
-        const ref =
-          (await modeloDaSessao(alvo)) ||
-          modelosVivos.get(alvo) ||
-          modelosVivos.get(sessaoAtual) ||
-          (await lerModeloAtual())
-        const par = partesModelo(ref)
-        if (!par) return { ok: false, erro: "sem modelo conhecido para resumir", dados: {} }
-        await s.summarize({ path: { id: alvo }, body: par })
-        return { ok: true, erro: "", dados: { modelo: ref } }
-      }
-      if (acao === "reverter") {
-        const messageID = seg(args?.messageID)
-        if (!messageID) return { ok: false, erro: "messageID em falta", dados: {} }
-        const body: Record<string, unknown> = { messageID }
-        const partID = seg(args?.partID)
-        if (partID) body.partID = partID
-        await s.revert({ path: { id: alvo }, body })
-        return { ok: true, erro: "", dados: { messageID } }
-      }
-      if (acao === "restaurar") {
-        await s.unrevert({ path: { id: alvo } })
-        return { ok: true, erro: "", dados: {} }
-      }
-      if (acao === "duplicar") {
-        const body: Record<string, unknown> = {}
-        const messageID = seg(args?.messageID)
-        if (messageID) body.messageID = messageID
-        const r = await s.fork({ path: { id: alvo }, body })
-        const d = r?.data ?? r
-        return { ok: true, erro: "", dados: { id: String(d?.id ?? "") } }
-      }
-      if (acao === "interromper") {
-        // O CLIQUE TEM DE ACONTECER JÁ: o abort do opencode espera pelo passo
-        // corrente (uma ferramenta longa leva dezenas de segundos). ==A barra diz
-        // «a parar» no instante em que o pedido chega== — o veredicto confirma
-        // depois. Sem isto, o botão parecia morto enquanto o abort caminhava.
-        publicarAtividade(true, "a parar", alvo)
-        try {
-          await s.abort({ path: { id: alvo } })
-          return { ok: true, erro: "", dados: {} }
-        } catch (e) {
-          recomputarAtividade(alvo)
-          throw e
-        }
-      }
-      return { ok: false, erro: `acao '${acao}' desconhecida`, dados: {} }
-    } catch (e) {
-      return { ok: false, erro: String((e as { message?: string })?.message ?? e), dados: {} }
-    }
-  }
-
-  // O MODELO NA MENSAGEM: parte a referencia `provider/modelo` no par que a API
-  // espera (`providerID`/`modelID`). Sem barra nao ha modelo — devolve-se `null` e
-  // a fala segue pelo caminho antigo. ==Nao se adivinha um modelo.==
-  function partesModelo(ref: string): { providerID: string; modelID: string } | null {
-    const s = (ref ?? "").trim()
-    const c = s.indexOf("/")
-    if (c <= 0 || c === s.length - 1) return null
-    return { providerID: s.slice(0, c), modelID: s.slice(c + 1) }
-  }
+  // ==O GOVERNO SAIU DO MONOLITO (2026-10-28, Degrau 3).== A tabela acao -> rota
+  // real vive em `governo.ts`, com 18 provas. Aqui liga-se o estado desta funcao;
+  // ==nenhuma rota mudou de forma, e nada passou a ser simulado.==
+  const modeloDaSessao = criarModeloDaSessao(() => (client as { session?: any })?.session)
+  const governarSessao = criarGovernoSessao({
+    sessaoApi: () => (client as { session?: any })?.session,
+    modeloDaSessao,
+    modelosVivos,
+    sessaoAtual: () => sessaoAtual,
+    lerModeloAtual,
+    publicarAtividade,
+    recomputarAtividade,
+  })
 
   // ENTREGAR A FALA (o nervo ao contrario) — com o MODELO e o ENDERECO na propria
   // mensagem. ==A sessao que viaja na fala manda; a viva e' a reserva.== Entrega-se
