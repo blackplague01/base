@@ -1,33 +1,32 @@
-import { useEffect, useState } from "react"
+// ───────────────────────────────────────────────────────────────────────────
+//  A RAVEN — O SANTUÁRIO SOBERANO (Rota `#/raven`)
+//
+//  Design System Cyber-Gótico AAA:
+//  - Altar Superior com Telemetria Biocognitiva, Homeostase e Lucidez
+//  - Navegação Estruturada em 5 Pilares Soberanos (Tabs)
+//  - Integração do Palácio da Memória e Visão Episódica em espaço nobre
+//  - Aderência estrita aos temas e contrastes dinâmicos
+// ───────────────────────────────────────────────────────────────────────────
 
+import { useEffect, useState } from "react"
 import { AdminRaven } from "./AdminRaven"
 import { ModalAparencia } from "../paineis/ModuloAparencia"
-import { PalacioNoTempo } from "../paineis/PalacioNoTempo"
 
-/**
- * A RAVEN — a página própria (rota `#/raven`, 2026-10-25).
- *
- * Pedido do Criador: o corpo e a caderneta **não** são uma caixa dentro da
- * Administração; são um módulo. ==Uma coisa grande merece uma página==, como o
- * Palácio e o Pose Studio. Aqui vive o `AdminRaven` (resumo + abas Corpo/Evolução),
- * com o cabeçalho da casa e o caminho de volta à consola.
- *
- * Regra da casa: aqui só se **lê**. A edição dos gestos vive no Pose Studio e a
- * decisão é da Raven.
- */
 export function RavenPagina() {
-  const [vivo, setVivo] = useState(false)
+  // Três estados, não dois: antes da primeira resposta não se sabe se o hub
+  // está morto — dizer «à espera» era já uma acusação (2026-10-28).
+  const [pulso, setPulso] = useState<"a_acordar" | "viva" | "morta">("a_acordar")
   const [modalAparencia, setModalAparencia] = useState(false)
 
-  // O pulso do hub: o mesmo sinal honesto das outras páginas (verde = responde).
+  // Pulso do hub: verde quando responde honestamente
   useEffect(() => {
     let activo = true
     const bater = async () => {
       try {
         const r = await fetch("/health", { cache: "no-store" })
-        if (activo) setVivo(r.ok)
+        if (activo) setPulso(r.ok ? "viva" : "morta")
       } catch {
-        if (activo) setVivo(false)
+        if (activo) setPulso("morta")
       }
     }
     void bater()
@@ -38,53 +37,69 @@ export function RavenPagina() {
     }
   }, [])
 
-  return (
-    <div className="admin moldura-gotica">
-      <div className="ornamento-canto top-left" />
-      <div className="ornamento-canto top-right" />
-      <div className="ornamento-canto bottom-left" />
-      <div className="ornamento-canto bottom-right" />
+  const vivo = pulso === "viva"
 
+  return (
+    <div className="admin moldura-gotica raven-santuario-pagina">
+      <div className="ornamento-canto top-left" aria-hidden="true" />
+      <div className="ornamento-canto top-right" aria-hidden="true" />
+      <div className="ornamento-canto bottom-left" aria-hidden="true" />
+      <div className="ornamento-canto bottom-right" aria-hidden="true" />
+
+      {/* ── CABEÇALHO DO SANTUÁRIO ── */}
       <header className="admin-cabecalho painel">
         <div className="admin-identidade">
           <span className="marca admin-marca">RAVEN</span>
           <span className="admin-divisor-v" aria-hidden="true" />
           <div className="admin-status-bloco">
-            <div className="admin-status-topo">A RAVEN</div>
+            <div className="admin-status-topo">SANTUÁRIO SOBERANO</div>
             <div className="admin-status-sub">
-              <span className={"ponto " + (vivo ? "on" : "off")} />
+              <span className={"ponto " + (vivo ? "on" : "off")} aria-hidden="true" />
               <span className={vivo ? "txt-esmeralda" : "txt-fraco"}>
-                {vivo ? "corpo e caderneta" : "à espera do hub…"}
+                {pulso === "a_acordar"
+                  ? "a acordar o hub…"
+                  : vivo
+                    ? "Consciência & Vontade Viva"
+                    : "sem resposta do hub"}
               </span>
             </div>
           </div>
         </div>
-        <div style={{ display: "flex", gap: "10px" }}>
+
+        <div className="admin-cabecalho-acoes">
           <button
             type="button"
-            className="admin-voltar"
+            className="admin-voltar btn-hud"
             onClick={() => setModalAparencia(true)}
-            title="personalizar tema, cores e contraste"
+            title="Personalizar tema, cores e contraste"
           >
             🎨 TEMA
           </button>
-          <a className="admin-voltar" href="#/admin" title="abrir a administração">
+          <a
+            className="admin-voltar btn-hud"
+            href="#/studio"
+            target="_blank"
+            rel="noreferrer"
+            title="Abrir o Raven Pose Studio para curadoria e edição de gestos"
+          >
+            STUDIO ↗
+          </a>
+          <a
+            className="admin-voltar btn-hud"
+            href="#/admin"
+            title="Abrir o painel geral de administração da infraestrutura"
+          >
             ADMINISTRAÇÃO
           </a>
-          <a className="admin-voltar" href="#/" title="voltar à consola">
+          <a className="admin-voltar btn-hud" href="#/" title="Voltar ao console principal de diálogo">
             ← CONSOLA
           </a>
         </div>
       </header>
 
-      <main style={{ padding: "0 18px 48px" }}>
-        {/* O Palácio no tempo (Fase 1 da R5, 2026-10-28): o que a memória é e o
-            que mexeu — lido de `/api/memoria/resumo` e `/api/gesto/listar`. */}
-        <PalacioNoTempo />
-
-        <div className="card-painel" style={{ padding: "14px 16px" }}>
-          <AdminRaven />
-        </div>
+      {/* ── CONTEÚDO PRINCIPAL (DASHBOARD EXECUTIVO) ── */}
+      <main className="raven-santuario-main">
+        <AdminRaven />
       </main>
 
       <ModalAparencia aberto={modalAparencia} aoFechar={() => setModalAparencia(false)} />

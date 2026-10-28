@@ -66,10 +66,20 @@ export function PalacioNoTempo() {
             o que a memória é, e o que ela mexeu
           </span>
         </div>
-        <span className={vista.disponivel ? "txt-esmeralda" : "txt-fraco"} style={{ fontSize: "12px" }}>
-          <span className={"ponto " + (vista.disponivel ? "on" : "off")} />{" "}
-          {vista.disponivel ? "a ler o Palácio" : vista.motivo}
-        </span>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+          <span className={vista.disponivel ? "txt-esmeralda" : "txt-fraco"} style={{ fontSize: "12px" }}>
+            <span className={"ponto " + (vista.disponivel ? "on" : "off")} />{" "}
+            {vista.disponivel ? "a ler o Palácio" : vista.motivo}
+          </span>
+          <a
+            href="#/palacio"
+            className="palacio-portal-btn"
+            title="Adentrar o Atlas Topológico, Grafo de Axónios e Leitor Integral de Memória"
+          >
+            <span>Adentrar Atlas & Grafo</span>
+            <span style={{ fontSize: "13px", lineHeight: 1 }}>↗</span>
+          </a>
+        </div>
       </div>
 
       {vista.disponivel ? (

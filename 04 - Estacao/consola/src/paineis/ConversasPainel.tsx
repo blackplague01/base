@@ -364,10 +364,21 @@ export const ColunaSessao = memo(function ColunaSessao() {
   return (
     <aside className="coluna-sessao" aria-label="artefactos da sessão">
       <div className="col-sessao-titulo">
-        <span className={"col-sessao-selo " + selo}>{selo}</span>
-        <span className="col-sessao-nome" title={id || ""}>
-          {rotulo || "sem sessão"}
-        </span>
+        <div style={{ display: "flex", alignItems: "center", gap: "6px", flex: 1, minWidth: 0, overflow: "hidden" }}>
+          <span className={"col-sessao-selo " + selo}>{selo}</span>
+          <span className="col-sessao-nome" title={id || ""}>
+            {rotulo || "sem sessão"}
+          </span>
+        </div>
+        <button
+          type="button"
+          className="btn-fechar-col-sessao"
+          onClick={() => usarLoja.getState().definirPainelSessaoVisivel(false)}
+          title="Ocultar painel da sessão"
+          aria-label="Ocultar painel da sessão"
+        >
+          ✕
+        </button>
       </div>
 
       <div className="col-sessao-corpo">

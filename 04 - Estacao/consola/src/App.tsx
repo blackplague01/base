@@ -75,6 +75,7 @@ export default function App() {
   const alvo = usarLoja((s) => s.alvo)
   const soChat = usarLoja((s) => s.soChat)
   const corpoAtivo = usarLoja((s) => s.corpoAtivo)
+  const painelSessaoVisivel = usarLoja((s) => s.painelSessaoVisivel)
   const definirCorpoAtivo = usarLoja((s) => s.definirCorpoAtivo)
   const fixadas = usarLoja((s) => s.fixadas)
   const modeloPorAba = usarLoja((s) => s.modeloPorAba)
@@ -478,7 +479,7 @@ export default function App() {
           <SubBarraChat />
           <div className="palco">
             <Chat />
-            <ColunaSessao />
+            {painelSessaoVisivel ? <ColunaSessao /> : null}
           </div>
           <PillsAcoes onAcao={enviarPromptAcao} />
           <IndicadorVivo />

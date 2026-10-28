@@ -31,9 +31,9 @@
     "intencao": "Gesto de Apontar (Indicando direção, aviso ou foco)",
     "gatilhos": "apontar, veja, olhe, ali, direcao",
     "ts": "2026-10-23T02:06:00",
-    "usos": 3,
-    "maestria": 1,
-    "ultimo_uso": "2026-10-28T11:20:38"
+    "usos": 5,
+    "maestria": 2,
+    "ultimo_uso": "2026-10-28T15:36:37"
   },
   "apresentacao": {
     "url": "/assets/anims/apresentacao.vrma",

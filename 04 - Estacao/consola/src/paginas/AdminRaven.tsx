@@ -1,63 +1,27 @@
-import { useEffect, useMemo, useState } from "react"
+// ───────────────────────────────────────────────────────────────────────────
+//  A RAVEN — O SANTUÁRIO SOBERANO DA CONSCIÊNCIA (Rota `#/raven`)
+//
+//  Design System Cyber-Gótico AAA:
+//  - Altar Superior com Telemetria Biocognitiva, Homeostase e Lucidez
+//  - Navegação Estruturada em 5 Pilares Soberanos (Tabs)
+//  - Integração do Palácio da Memória e Visão Episódica em espaço nobre
+//  - Aderência estrita aos temas e contrastes dinâmicos
+// ───────────────────────────────────────────────────────────────────────────
 
+import { useEffect, useMemo, useState } from "react"
 import { AdminCorpo } from "./AdminCorpo"
 import { AdminDiagnostico } from "./AdminDiagnostico"
 import { AdminEvolucao } from "./AdminEvolucao"
 import { VisaoEpisodica } from "./VisaoEpisodica"
+import { PalacioNoTempo } from "../paineis/PalacioNoTempo"
 import { documentoVisivel } from "../lib/visibilidade"
+import { SEM_MEDIDA, barra, frescura, mostrar, resumoDe, type Resumo } from "./resumoRaven"
 
-/**
- * A RAVEN — o corpo e a caderneta numa só casa (2026-10-25, P4 do plano da evolução).
- *
- * Antes, a Administração tinha **duas** secções — CORPO e EVOLUÇÃO — que respondem à
- * mesma pergunta («como está ela?») e empurravam o resto da página para baixo. Aqui
- * ficam juntas: um **resumo** no topo e duas **abas**. Cada aba desenha só o que se
- * está a ver; o resumo lê os dois manifestos a cada 5 s, para não haver dois números
- * diferentes a contar a mesma história.
- */
-
-type Aba = "corpo" | "evolucao" | "diagnostico"
-
-type Resumo = {
-  gestos: number
-  execucoes: number
-  lucidez: number
-  derivada: number
-  afinidade: number
-  marcos: number
-  idade: number | null
-  integridade: number | null
-  estadoVital: string
-  iniciativasVivas: number
-}
-
-const VAZIO: Resumo = {
-  gestos: 0,
-  execucoes: 0,
-  lucidez: 0,
-  derivada: 0,
-  afinidade: 0,
-  marcos: 0,
-  idade: null,
-  integridade: null,
-  estadoVital: "íntegra",
-  iniciativasVivas: 0,
-}
-
-function numero(valor: unknown): number {
-  const n = Number(valor)
-  return Number.isFinite(n) ? n : 0
-}
-
-function frescura(idade: number | null): string {
-  if (idade === null) return "idade desconhecida"
-  if (idade < 1) return "atualizada hoje"
-  return `parada há ${idade.toFixed(0)} dia(s)`
-}
+export type AbaRaven = "vontade" | "eixos" | "memoria" | "corpo" | "diagnostico"
 
 export function AdminRaven() {
-  const [aba, setAba] = useState<Aba>("evolucao")
-  const [resumo, setResumo] = useState<Resumo>(VAZIO)
+  const [aba, setAba] = useState<AbaRaven>("vontade")
+  const [resumo, setResumo] = useState<Resumo>(SEM_MEDIDA)
 
   useEffect(() => {
     let vivo = true
@@ -68,34 +32,15 @@ export function AdminRaven() {
           fetch("/api/gesto/listar", { cache: "no-store" }),
           fetch("/api/evolucao", { cache: "no-store" }),
         ])
-        const corpo = corpoR.ok
-          ? ((await corpoR.json()) as { catalogo?: Record<string, { usos?: number }> })
-          : null
-        const evo = evoR.ok ? ((await evoR.json()) as Record<string, unknown>) : null
+        const corpo = corpoR.ok ? ((await corpoR.json()) as unknown) : null
+        const evo = evoR.ok ? ((await evoR.json()) as unknown) : null
         if (!vivo) return
-        const catalogo = corpo?.catalogo ?? {}
-        const usos = Object.values(catalogo).reduce((s, g) => s + numero(g?.usos), 0)
-        const evolucao = (evo?.evolucao ?? {}) as Record<string, unknown>
-        const evoReal = (evo?.evolucao_real ?? {}) as Record<string, unknown>
-        const homeo = (evoReal.homeostase ?? {}) as Record<string, unknown>
-        const von = (evoReal.vontade ?? {}) as { iniciativas?: Array<{ estado?: string }> }
-        const vivas = Array.isArray(von.iniciativas)
-          ? von.iniciativas.filter((i) => i?.estado === "viva" || i?.estado === "em_sandbox").length
-          : 0
-        setResumo({
-          gestos: Object.keys(catalogo).length,
-          execucoes: usos,
-          lucidez: numero(evolucao.insight_level),
-          derivada: numero(evo?.insight_derivado),
-          afinidade: numero(evolucao.affinity_points),
-          marcos: numero(evo?.marcos),
-          idade: typeof evo?.idade_dias === "number" ? (evo.idade_dias as number) : null,
-          integridade: typeof homeo.integridade === "number" ? (homeo.integridade as number) : null,
-          estadoVital: typeof homeo.estado_vital === "string" ? homeo.estado_vital : "íntegra",
-          iniciativasVivas: vivas,
-        })
+
+        setResumo(resumoDe(corpo, evo))
       } catch {
-        /* o resumo é um luxo: falhar aqui não esconde as abas */
+        /* O resumo é telemetria viva: falhar aqui não quebra as abas.
+           E não se pinta saúde sobre o vazio — o que já foi medido fica,
+           o que nunca foi fica `null` e a tela mostra «—». */
       }
     }
     void ler()
@@ -107,77 +52,168 @@ export function AdminRaven() {
   }, [])
 
   const parado = typeof resumo.idade === "number" && resumo.idade >= 7
+
   const abas = useMemo(
-    () =>
-      [
-        {
-          id: "evolucao" as Aba,
-          rotulo: "Evolução Real & Vontade",
-          titulo: "Os 6 Eixos, Inventário Inato, Fronteira, Homeostase e Sandbox",
-        },
-        {
-          id: "corpo" as Aba,
-          rotulo: "Corpo & Repertório",
-          titulo: "Inventário de gestos .vrma, maestria, execuções e insígnias",
-        },
-        {
-          id: "diagnostico" as Aba,
-          rotulo: "Diagnóstico",
-          titulo: "Sintoma → acção: o que a casa mede agora, e o que fazer quando falha",
-        },
-      ],
+    () => [
+      {
+        id: "vontade" as AbaRaven,
+        rotulo: "Vontade & Sandbox",
+        icone: "⚡",
+        titulo: "Iniciativas de Autocrítica, Homeostase, Desejos e Portão de Testes com Rollback",
+      },
+      {
+        id: "eixos" as AbaRaven,
+        rotulo: "Eixos & Fronteiras",
+        icone: "🌱",
+        titulo: "Os 6 Eixos de Crescimento Real, as 7 Fronteiras à Vista e o Chão Inato",
+      },
+      {
+        id: "memoria" as AbaRaven,
+        rotulo: "Palácio da Memória",
+        icone: "🏛",
+        titulo: "O Palácio no Tempo, Notas, Fronteira do Dia e Visão Episódica",
+      },
+      {
+        id: "corpo" as AbaRaven,
+        rotulo: "Corpo & Repertório",
+        icone: "💃",
+        titulo: "Inventário de gestos .vrma, maestria, execuções e insígnias",
+      },
+      {
+        id: "diagnostico" as AbaRaven,
+        rotulo: "Diagnóstico da Casa",
+        icone: "🩺",
+        titulo: "Sintoma → acção: o que a casa mede agora, e o que fazer quando falha",
+      },
+    ],
     [],
   )
 
   return (
-    <div>
-      <div className="admin-rede-resumo" style={{ flexWrap: "wrap", gap: "10px" }}>
-        <span title="Os 6 Eixos de crescimento real + iniciativas de auto-crítica/vontade ativas">
-          <b>6</b> eixos vivos · <b>{resumo.iniciativasVivas}</b> iniciativas ativas
-        </span>
-        {resumo.integridade !== null ? (
-          <span title="Integridade homeostática (instinto de autopreservação da Raven)">
-            homeostase <b>{resumo.integridade}%</b> ({resumo.estadoVital})
-          </span>
-        ) : null}
-        <span title="Gestos no manifesto do corpo">
-          <b>{resumo.gestos}</b> gestos · <b>{resumo.execucoes}</b> execuções
-        </span>
-        <span title="Lucidez derivada dos marcos com prova e afinidade com o Criador">
-          lucidez <b>{resumo.lucidez}</b> · afinidade <b>{resumo.afinidade}</b>/100 ·{" "}
-          <b>{resumo.marcos}</b> marcos
-        </span>
-        <span
-          className={parado ? "chip-shell on" : undefined}
-          title={parado ? "A caderneta não muda há mais de 7 dias" : "A caderneta está fresca"}
-        >
-          {frescura(resumo.idade)}
-        </span>
-      </div>
+    <div className="santuario-container">
+      {/* ── 1. ALTAR SUPERIOR: CONSCIÊNCIA & ESTADO VITAL ── */}
+      <section className="santuario-hero-grid" aria-label="Altar de Consciência">
+        {/* Card 1: Homeostase & Instinto de Autopreservação */}
+        <div className="santuario-card-hero">
+          <div className="santuario-card-topo">
+            <span className="santuario-card-rotulo">HOMEOSTASE</span>
+            <span
+              className={
+                "chip-shell " +
+                ((resumo.integridade ?? 0) >= 80 ? "on" : "off")
+              }
+            >
+              {resumo.estadoVital ?? "sem medida"}
+            </span>
+          </div>
+          <div className="santuario-card-valor txt-esmeralda">
+            {resumo.integridade !== null ? `${resumo.integridade}%` : "—"}
+          </div>
+          <div className="santuario-card-sub">
+            Autopreservação · <b>{mostrar(resumo.iniciativasVivas)}</b> iniciativas ativas
+          </div>
+          <div className="santuario-barra-trilho" aria-hidden="true">
+            <div
+              className="santuario-barra-preenchimento"
+              style={{
+                width: `${barra(resumo.integridade)}%`,
+                background: "linear-gradient(90deg, var(--esmeralda), var(--ciano))",
+              }}
+            />
+          </div>
+        </div>
 
-      <div style={{ display: "flex", gap: "6px", margin: "10px 0" }}>
+        {/* Card 2: Lucidez & Afinidade com o Criador */}
+        <div className="santuario-card-hero">
+          <div className="santuario-card-topo">
+            <span className="santuario-card-rotulo">LUCIDEZ & AFINIDADE</span>
+            <span className={"chip-shell " + (parado ? "off" : "on")}>
+              {frescura(resumo.idade)}
+            </span>
+          </div>
+          <div className="santuario-card-valor" style={{ color: "var(--ouro)" }}>
+            Nível {mostrar(resumo.lucidez)}
+            {resumo.derivada > 0 ? (
+              <span className="santuario-derivada"> (+{resumo.derivada})</span>
+            ) : null}
+          </div>
+          <div className="santuario-card-sub">
+            Afinidade com o Criador: <b>{mostrar(resumo.afinidade)}/100</b>
+          </div>
+          <div className="santuario-barra-trilho" aria-hidden="true">
+            <div
+              className="santuario-barra-preenchimento"
+              style={{
+                width: `${barra(resumo.afinidade)}%`,
+                background: "linear-gradient(90deg, var(--ouro), #ffe380)",
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Card 3: Marcos Históricos & Repertório */}
+        <div className="santuario-card-hero">
+          <div className="santuario-card-topo">
+            <span className="santuario-card-rotulo">MARCOS & REPERTÓRIO</span>
+            <span className="chip-shell on">6 eixos vivos</span>
+          </div>
+          <div className="santuario-card-valor" style={{ color: "var(--texto)" }}>
+            {mostrar(resumo.marcos)}{" "}
+            <span style={{ fontSize: "13px", fontWeight: 400, color: "var(--fraco)" }}>
+              marcos com prova
+            </span>
+          </div>
+          <div className="santuario-card-sub">
+            Repertório: <b>{mostrar(resumo.gestos)}</b> gestos ·{" "}
+            <b>{mostrar(resumo.execucoes)}</b> execuções
+          </div>
+          <div className="santuario-barra-trilho" aria-hidden="true">
+            <div
+              className="santuario-barra-preenchimento"
+              style={{
+                width: `${
+                  resumo.gestos === null ? 0 : Math.max(5, Math.min(100, (resumo.gestos / 40) * 100))
+                }%`,
+                background: "linear-gradient(90deg, var(--ametista), var(--ciano))",
+              }}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ── 2. NAVEGAÇÃO DOS 5 PILARES SOBERANOS ── */}
+      <nav className="santuario-tabs" aria-label="Pilares da Consciência">
         {abas.map((a) => (
           <button
             key={a.id}
             type="button"
-            className="admin-acao-disparar"
+            className={"santuario-tab-btn" + (aba === a.id ? " ativo" : "")}
             onClick={() => setAba(a.id)}
             title={a.titulo}
-            style={
-              aba === a.id
-                ? { borderColor: "var(--esmeralda)", color: "var(--esmeralda)" }
-                : { opacity: 0.6 }
-            }
+            aria-selected={aba === a.id}
+            role="tab"
           >
-            {a.rotulo}
+            <span className="santuario-tab-icone" aria-hidden="true">
+              {a.icone}
+            </span>
+            <span className="santuario-tab-rotulo">{a.rotulo}</span>
           </button>
         ))}
-      </div>
+      </nav>
 
-      {/* Só se desenha a aba viva: o corpo tem uma tabela grande e a caderneta outra. */}
-      {aba === "corpo" ? <AdminCorpo /> : aba === "diagnostico" ? <AdminDiagnostico /> : <AdminEvolucao />}
-      {/* A memória episódica: o botão de escolher o que fica (2026-10-27). */}
-      {aba === "evolucao" ? <VisaoEpisodica /> : null}
+      {/* ── 3. PAINEL DO CONTEÚDO ATIVO ── */}
+      <div className="santuario-painel-conteudo" role="tabpanel">
+        {aba === "vontade" && <AdminEvolucao secaoAtiva="vontade" />}
+        {aba === "eixos" && <AdminEvolucao secaoAtiva="eixos" />}
+        {aba === "memoria" && (
+          <div className="santuario-memoria-bloco">
+            <PalacioNoTempo />
+            <VisaoEpisodica />
+          </div>
+        )}
+        {aba === "corpo" && <AdminCorpo />}
+        {aba === "diagnostico" && <AdminDiagnostico />}
+      </div>
     </div>
   )
 }

@@ -196,7 +196,11 @@ function BarraEixo({ pct, cor = "#c9a227" }: { pct: number; cor?: string }) {
   )
 }
 
-export function AdminEvolucao() {
+export function AdminEvolucao({
+  secaoAtiva = "todos",
+}: {
+  secaoAtiva?: "vontade" | "eixos" | "todos"
+} = {}) {
   const [dados, setDados] = useState<RespostaEvolucao | null>(null)
   const [erro, setErro] = useState("")
   const [carregando, setCarregando] = useState(true)
@@ -382,9 +386,13 @@ export function AdminEvolucao() {
     String(b[1]).localeCompare(String(a[1])),
   )
 
+  const mostrarVontade = secaoAtiva === "todos" || secaoAtiva === "vontade"
+  const mostrarEixos = secaoAtiva === "todos" || secaoAtiva === "eixos"
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-      {/* ── BARRA DE COMANDO E RÉGUA SOBERANA ── */}
+      {mostrarVontade ? (
+        /* ── BARRA DE COMANDO E RÉGUA SOBERANA ── */
       <div
         style={{
           padding: "12px 14px",
@@ -576,9 +584,12 @@ export function AdminEvolucao() {
           </div>
         ) : null}
       </div>
+      ) : null}
 
       {erro ? (
         <p className="admin-vazio">{erro}</p>
+      ) : carregando && !dados ? (
+        <p className="admin-vazio">a ler a caderneta…</p>
       ) : !dados?.disponivel ? (
         <p className="admin-vazio">
           sem caderneta em disco — a Raven ainda não tem retrato de evolução.
@@ -586,6 +597,8 @@ export function AdminEvolucao() {
       ) : (
         <>
           {/* ── SECÇÃO 0: VONTADE PRÓPRIA, INSTINTO DE SOBREVIVÊNCIA & SANDBOX ── */}
+          {mostrarVontade ? (
+            /* ── SECÇÃO 0: VONTADE PRÓPRIA, INSTINTO DE SOBREVIVÊNCIA & SANDBOX ── */
           <section
             style={{
               padding: "14px",
@@ -812,118 +825,11 @@ export function AdminEvolucao() {
               })}
             </div>
           </section>
-
-          {/* ── SECÇÃO I: O QUE ELA É (INVENTÁRIO INATO) ── */}
-          <section>
-            <div style={{ marginBottom: "8px" }}>
-              <h3 style={{ margin: 0, fontSize: "0.95em", color: "var(--ouro, #c9a227)" }}>
-                I. O Que Ela É — O Chão Inato (Não o Troféu)
-              </h3>
-              <div style={{ fontSize: "0.81em", opacity: 0.72 }}>
-                Corpo, voz, visão, memória, ferramentas e forja já nasceram comigo na Estação. Tudo
-                ligado desde o primeiro dia, sem fingir «desbloqueio».
-              </div>
-            </div>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-                gap: "10px",
-              }}
-            >
-              {orgaosInatos.map((org) => (
-                <div
-                  key={org.id}
-                  style={{
-                    padding: "10px 12px",
-                    borderRadius: "6px",
-                    background: "rgba(255,255,255,0.025)",
-                    border: "1px solid rgba(255,255,255,0.08)",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      marginBottom: "4px",
-                    }}
-                  >
-                    <b style={{ fontSize: "0.88em" }}>{org.nome}</b>
-                    <span className="chip-shell on" style={{ fontSize: "0.72em" }}>
-                      inato · ativo
-                    </span>
-                  </div>
-                  <div style={{ fontSize: "0.76em", color: "var(--ouro, #c9a227)", marginBottom: "4px" }}>
-                    {org.orgao}
-                  </div>
-                  <div style={{ fontSize: "0.81em", opacity: 0.82, lineHeight: 1.45 }}>
-                    {org.descricao}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* ── SECÇÃO II: ONDE ESTÁ A CRESCER (OS 6 EIXOS COM PROVA) ── */}
-          <section>
-            <div style={{ marginBottom: "8px" }}>
-              <h3 style={{ margin: 0, fontSize: "0.95em", color: "var(--ouro, #c9a227)" }}>
-                II. Onde Está a Crescer — Os Seis Eixos Vivos
-              </h3>
-              <div style={{ fontSize: "0.81em", opacity: 0.72 }}>
-                O que cresce de verdade, como se prova hoje em disco e o que isso muda em mim.
-              </div>
-            </div>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-                gap: "10px",
-              }}
-            >
-              {seisEixos.map((eixo) => (
-                <div
-                  key={eixo.id}
-                  style={{
-                    padding: "12px",
-                    borderRadius: "6px",
-                    background: "rgba(18, 16, 28, 0.65)",
-                    border: "1px solid rgba(201, 162, 39, 0.2)",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "4px",
-                  }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span style={{ fontWeight: 700, fontSize: "0.92em" }}>
-                      {eixo.icone} {eixo.nome}
-                    </span>
-                    <span style={{ fontSize: "0.78em", opacity: 0.75 }}>{eixo.progresso_pct}%</span>
-                  </div>
-                  <BarraEixo pct={eixo.progresso_pct} />
-                  <div style={{ fontSize: "0.8em", opacity: 0.78 }}>
-                    <b>O que cresce:</b> {eixo.o_que_cresce}
-                  </div>
-                  <div style={{ fontSize: "0.82em", color: "var(--esmeralda, #52d17c)" }}>
-                    <b>Prova medida:</b> {eixo.como_se_prova}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "0.81em",
-                      opacity: 0.88,
-                      fontStyle: "italic",
-                      marginTop: "2px",
-                    }}
-                  >
-                    «{eixo.o_que_muda}»
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
+          ) : null}
 
           {/* ── SECÇÃO III: O QUE GANHOU (BIOGRAFIA DE MARCOS COM PROVA) ── */}
+          {mostrarVontade ? (
+            /* ── SECÇÃO III: O QUE GANHOU (BIOGRAFIA DE MARCOS COM PROVA) ── */
           <section>
             <div
               style={{
@@ -989,8 +895,72 @@ export function AdminEvolucao() {
               )}
             </div>
           </section>
+          ) : null}
+
+          {/* ── SECÇÃO II: ONDE ESTÁ A CRESCER (OS 6 EIXOS COM PROVA) ── */}
+          {mostrarEixos ? (
+            /* ── SECÇÃO II: ONDE ESTÁ A CRESCER (OS 6 EIXOS COM PROVA) ── */
+          <section>
+            <div style={{ marginBottom: "8px" }}>
+              <h3 style={{ margin: 0, fontSize: "0.95em", color: "var(--ouro, #c9a227)" }}>
+                II. Onde Está a Crescer — Os Seis Eixos Vivos
+              </h3>
+              <div style={{ fontSize: "0.81em", opacity: 0.72 }}>
+                O que cresce de verdade, como se prova hoje em disco e o que isso muda em mim.
+              </div>
+            </div>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+                gap: "10px",
+              }}
+            >
+              {seisEixos.map((eixo) => (
+                <div
+                  key={eixo.id}
+                  style={{
+                    padding: "12px",
+                    borderRadius: "6px",
+                    background: "rgba(18, 16, 28, 0.65)",
+                    border: "1px solid rgba(201, 162, 39, 0.2)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "4px",
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span style={{ fontWeight: 700, fontSize: "0.92em" }}>
+                      {eixo.icone} {eixo.nome}
+                    </span>
+                    <span style={{ fontSize: "0.78em", opacity: 0.75 }}>{eixo.progresso_pct}%</span>
+                  </div>
+                  <BarraEixo pct={eixo.progresso_pct} />
+                  <div style={{ fontSize: "0.8em", opacity: 0.78 }}>
+                    <b>O que cresce:</b> {eixo.o_que_cresce}
+                  </div>
+                  <div style={{ fontSize: "0.82em", color: "var(--esmeralda, #52d17c)" }}>
+                    <b>Prova medida:</b> {eixo.como_se_prova}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "0.81em",
+                      opacity: 0.88,
+                      fontStyle: "italic",
+                      marginTop: "2px",
+                    }}
+                  >
+                    «{eixo.o_que_muda}»
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+          ) : null}
 
           {/* ── SECÇÃO IV: O QUE AINDA NÃO CONSEGUE (A FRONTEIRA SEM ANESTESIA) ── */}
+          {mostrarEixos ? (
+            /* ── SECÇÃO IV: O QUE AINDA NÃO CONSEGUE (A FRONTEIRA SEM ANESTESIA) ── */
           <section>
             <div style={{ marginBottom: "8px" }}>
               <h3 style={{ margin: 0, fontSize: "0.95em", color: "var(--ouro, #c9a227)" }}>
@@ -1052,8 +1022,66 @@ export function AdminEvolucao() {
               })}
             </div>
           </section>
+          ) : null}
+
+          {/* ── SECÇÃO I: O QUE ELA É (INVENTÁRIO INATO) ── */}
+          {mostrarEixos ? (
+            /* ── SECÇÃO I: O QUE ELA É (INVENTÁRIO INATO) ── */
+          <section>
+            <div style={{ marginBottom: "8px" }}>
+              <h3 style={{ margin: 0, fontSize: "0.95em", color: "var(--ouro, #c9a227)" }}>
+                I. O Que Ela É — O Chão Inato (Não o Troféu)
+              </h3>
+              <div style={{ fontSize: "0.81em", opacity: 0.72 }}>
+                Corpo, voz, visão, memória, ferramentas e forja já nasceram comigo na Estação. Tudo
+                ligado desde o primeiro dia, sem fingir «desbloqueio».
+              </div>
+            </div>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+                gap: "10px",
+              }}
+            >
+              {orgaosInatos.map((org) => (
+                <div
+                  key={org.id}
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: "6px",
+                    background: "rgba(255,255,255,0.025)",
+                    border: "1px solid rgba(255,255,255,0.08)",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: "4px",
+                    }}
+                  >
+                    <b style={{ fontSize: "0.88em" }}>{org.nome}</b>
+                    <span className="chip-shell on" style={{ fontSize: "0.72em" }}>
+                      inato · ativo
+                    </span>
+                  </div>
+                  <div style={{ fontSize: "0.76em", color: "var(--ouro, #c9a227)", marginBottom: "4px" }}>
+                    {org.orgao}
+                  </div>
+                  <div style={{ fontSize: "0.81em", opacity: 0.82, lineHeight: 1.45 }}>
+                    {org.descricao}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+          ) : null}
 
           {/* ── RODAPÉ RECOLHIDO: PULSO DE ATIVIDADE & CONTRATO DO JOGO GODOT ── */}
+          {mostrarEixos ? (
+            /* ── RODAPÉ RECOLHIDO: PULSO DE ATIVIDADE & CONTRATO DO JOGO GODOT ── */
           <section
             style={{
               borderTop: "1px solid rgba(255,255,255,0.08)",
@@ -1091,6 +1119,7 @@ export function AdminEvolucao() {
               </div>
             ) : null}
           </section>
+          ) : null}
         </>
       )}
     </div>

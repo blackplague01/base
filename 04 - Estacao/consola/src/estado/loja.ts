@@ -211,6 +211,7 @@ type Loja = {
   visaoAtiva: boolean
   debugAberto: boolean
   telemetriaVisivel: boolean
+  painelSessaoVisivel: boolean
   abaAtivaMobile: "auto" | "avatar" | "chat"
   soChat: boolean
   dadosVisao: DadosVisao | null
@@ -273,6 +274,8 @@ type Loja = {
   definirVisaoAtiva: (v: boolean) => void
   definirDebugAberto: (d: boolean) => void
   definirTelemetriaVisivel: (v: boolean) => void
+  definirPainelSessaoVisivel: (v: boolean) => void
+  alternarPainelSessaoVisivel: () => void
   definirAbaAtivaMobile: (a: "auto" | "avatar" | "chat") => void
   definirSoChat: (v: boolean) => void
   definirDadosVisao: (d: DadosVisao | null) => void
@@ -437,6 +440,81 @@ function medidaIgual(a: Medida, b: Medida): boolean {
   )
 }
 
+function fiosIguais(a?: FioItem[], b?: FioItem[]): boolean {
+  if (a === b) return true
+  if (!a || !b) return false
+  if (a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) {
+    const m1 = a[i]
+    const m2 = b[i]
+    if (
+      m1.id !== m2.id ||
+      m1.quem !== m2.quem ||
+      m1.texto !== m2.texto ||
+      m1.hora !== m2.hora ||
+      m1.modelo !== m2.modelo ||
+      m1.estado !== m2.estado
+    ) {
+      return false
+    }
+  }
+  return true
+}
+
+function sessoesIguais(a: EstadoSessoes | null, b: EstadoSessoes | null): boolean {
+  if (a === b) return true
+  if (!a || !b) return false
+  if (a.viva !== b.viva || a.disponivel !== b.disponivel) return false
+  const as = a.sessoes ?? []
+  const bs = b.sessoes ?? []
+  if (as.length !== bs.length) return false
+  for (let i = 0; i < as.length; i++) {
+    const s1 = as[i]
+    const s2 = bs[i]
+    if (
+      s1.id !== s2.id ||
+      s1.titulo !== s2.titulo ||
+      s1.tocada !== s2.tocada ||
+      s1.arquivada !== s2.arquivada ||
+      s1.a_resumir !== s2.a_resumir ||
+      s1.ficheiros !== s2.ficheiros ||
+      s1.mais !== s2.mais ||
+      s1.menos !== s2.menos
+    ) {
+      return false
+    }
+  }
+  return true
+}
+
+function statsIguais(a: StatsSessao | null, b: StatsSessao | null): boolean {
+  if (a === b) return true
+  if (!a || !b) return false
+  return (
+    a.sessao === b.sessao &&
+    a.tokens_in === b.tokens_in &&
+    a.tokens_out === b.tokens_out &&
+    a.cache_read === b.cache_read &&
+    a.custo === b.custo &&
+    a.disponivel === b.disponivel
+  )
+}
+
+function governoIgual(a: EstadoGoverno | null, b: EstadoGoverno | null): boolean {
+  if (a === b) return true
+  if (!a || !b) return false
+  if (a.pendente !== b.pendente) return false
+  if (
+    a.resposta?.id !== b.resposta?.id ||
+    a.resposta?.ok !== b.resposta?.ok ||
+    a.resposta?.acao !== b.resposta?.acao ||
+    a.resposta?.erro !== b.resposta?.erro
+  ) {
+    return false
+  }
+  return true
+}
+
 export const usarLoja = create<Loja>((set) => ({
   estado: "Foco",
   fonteEstado: "—",
@@ -502,10 +580,10 @@ export const usarLoja = create<Loja>((set) => ({
   vozInterrompida: false,
   visaoAtiva: false,
   debugAberto: false,
-  // No telefone, a telemetria começa recolhida: o fio e a escrita primeiro.
+  // A telemetria começa recolhida por padrão: o diálogo e a escrita primeiro.
   // Continua a um clique de distância no botão «EXIBIR GRÁFICOS».
-  telemetriaVisivel:
-    typeof window === "undefined" ? true : window.innerWidth > 860,
+  telemetriaVisivel: false,
+  painelSessaoVisivel: false,
   abaAtivaMobile: "auto",
   soChat: false,
   dadosVisao: null,
@@ -629,7 +707,18 @@ export const usarLoja = create<Loja>((set) => ({
       const pendentesRestantes = pendentesAtuais.filter(
         (p) => !textosFonte.has(`${p.quem}|${limparTextoReconciliacao(p.texto)}`),
       )
-      const carregando = { ...s.carregandoFioPorAba, [ses]: false }
+      
+      // Guarda antipiscadas G4: se o fio, pendentes, ocultas e status já carregado não mudaram, não re-renderiza!
+      const fioAtual = s.fiosPorAba[ses]
+      const ocultasAtual = s.ocultasPorAba[ses]
+      const jaCarregado = s.carregandoFioPorAba[ses] === false
+      const semMudancaPendentes = pendentesAtuais.length === pendentesRestantes.length
+      const semMudancaOcultas = typeof ocultasTotal === "number" ? ocultasAtual === ocultasTotal : true
+
+      if (fioAtual && fiosIguais(fioAtual, itens) && jaCarregado && semMudancaPendentes && semMudancaOcultas) {
+        return s
+      }
+
       return {
         fiosPorAba: { ...s.fiosPorAba, [ses]: itens },
         ocultasPorAba:
@@ -637,7 +726,7 @@ export const usarLoja = create<Loja>((set) => ({
             ? { ...s.ocultasPorAba, [ses]: ocultasTotal }
             : s.ocultasPorAba,
         pendentesPorAba: { ...s.pendentesPorAba, [ses]: pendentesRestantes },
-        carregandoFioPorAba: carregando,
+        carregandoFioPorAba: { ...s.carregandoFioPorAba, [ses]: false },
       }
     }),
   definirCarregandoFioAba: (ses, carregando) =>
@@ -703,27 +792,34 @@ export const usarLoja = create<Loja>((set) => ({
       }
       return { telemetria: prox }
     }),
-  definirSessoes: (sessoes) => set({ sessoes }),
+  definirSessoes: (sessoes) =>
+    set((s) => (sessoesIguais(s.sessoes, sessoes) ? s : { sessoes })),
   definirStats: (stats) =>
     set((s) => {
+      const igual = statsIguais(s.stats, stats)
       if (stats?.disponivel && stats.sessao) {
+        const cacheIgual = statsIguais(s.statsPorAba[stats.sessao] ?? null, stats)
+        if (igual && cacheIgual) return s
         return {
           stats,
-          statsPorAba: { ...s.statsPorAba, [stats.sessao]: stats },
+          statsPorAba: cacheIgual ? s.statsPorAba : { ...s.statsPorAba, [stats.sessao]: stats },
         }
       }
-      return { stats }
+      return igual ? s : { stats }
     }),
   definirStatsAba: (statsAba, ses) =>
     set((s) => {
       const chave = (ses ?? statsAba?.sessao ?? "").trim()
+      const igual = statsIguais(s.statsAba, statsAba)
       if (statsAba?.disponivel && chave) {
+        const cacheIgual = statsIguais(s.statsPorAba[chave] ?? null, statsAba)
+        if (igual && cacheIgual) return s
         return {
           statsAba,
-          statsPorAba: { ...s.statsPorAba, [chave]: statsAba },
+          statsPorAba: cacheIgual ? s.statsPorAba : { ...s.statsPorAba, [chave]: statsAba },
         }
       }
-      return { statsAba }
+      return igual ? s : { statsAba }
     }),
   definirAbaAtiva: (abaAtiva) =>
     set((s) => {
@@ -815,7 +911,8 @@ export const usarLoja = create<Loja>((set) => ({
       }
       return { modeloPorAba }
     }),
-  definirGoverno: (governo) => set({ governo }),
+  definirGoverno: (governo) =>
+    set((s) => (governoIgual(s.governo, governo) ? s : { governo })),
 
   definirModoVisual: (modoVisual) => set({ modoVisual }),
   definirCameraModo: (cameraModo) => set({ cameraModo }),
@@ -858,6 +955,8 @@ export const usarLoja = create<Loja>((set) => ({
   definirVisaoAtiva: (visaoAtiva) => set({ visaoAtiva }),
   definirDebugAberto: (debugAberto) => set({ debugAberto }),
   definirTelemetriaVisivel: (telemetriaVisivel) => set({ telemetriaVisivel }),
+  definirPainelSessaoVisivel: (painelSessaoVisivel) => set({ painelSessaoVisivel }),
+  alternarPainelSessaoVisivel: () => set((s) => ({ painelSessaoVisivel: !s.painelSessaoVisivel })),
   definirAbaAtivaMobile: (abaAtivaMobile) => set({ abaAtivaMobile }),
   definirSoChat: (soChat) => set({ soChat }),
   definirDadosVisao: (dadosVisao) => set({ dadosVisao }),

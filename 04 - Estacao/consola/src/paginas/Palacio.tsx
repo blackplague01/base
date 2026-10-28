@@ -188,9 +188,14 @@ export default function Palacio() {
             </div>
           </div>
         </div>
-        <a className="admin-voltar" href="#/" title="voltar à consola">
-          ← CONSOLA
-        </a>
+        <div className="admin-cabecalho-acoes">
+          <a className="admin-voltar" href="#/raven" title="voltar ao santuário da Raven">
+            ← SANTUÁRIO
+          </a>
+          <a className="admin-voltar" href="#/" title="voltar à consola">
+            ← CONSOLA
+          </a>
+        </div>
       </header>
 
       <main className="palacio-corpo">

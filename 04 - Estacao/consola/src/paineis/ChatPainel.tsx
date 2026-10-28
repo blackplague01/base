@@ -53,6 +53,8 @@ export const SubBarraChat = memo(function SubBarraChat() {
   const statsViva = usarLoja((s) => s.stats)
   const statsAba = usarLoja((s) => s.statsAba)
   const statsPorAba = usarLoja((s) => s.statsPorAba)
+  const painelSessaoVisivel = usarLoja((s) => s.painelSessaoVisivel)
+  const alternarPainelSessao = usarLoja((s) => s.alternarPainelSessaoVisivel)
   const aba = usarAbaAtiva()
 
   const statsCache = aba.id ? statsPorAba[aba.id] : undefined
@@ -116,6 +118,15 @@ export const SubBarraChat = memo(function SubBarraChat() {
             <b>{compacto(stats?.tokens_out)}</b>
           </>
         ) : null}
+        <button
+          type="button"
+          className={"btn-toggle-sessao-subbarra" + (painelSessaoVisivel ? " ativo" : "")}
+          onClick={alternarPainelSessao}
+          title={painelSessaoVisivel ? "Ocultar detalhes da sessão" : "Exibir detalhes da sessão"}
+        >
+          <span style={{ fontSize: "11px", lineHeight: 1 }}>◫</span>
+          <span>{painelSessaoVisivel ? "Ocultar Sessão" : "Sessão"}</span>
+        </button>
       </div>
     </div>
   )
@@ -217,6 +228,108 @@ const COMPONENTES_MARKDOWN = {
   code: BlocoCodigoMarkdown,
 }
 
+type MensagemCardProps = {
+  fala: FioItem
+  chaveItem: string
+  copiado: boolean
+  podeApagar: boolean
+  podeReverter: boolean
+  revertendo: boolean
+  onCopiar: (chave: string, texto: string) => void
+  onApagar: (id: string) => void
+  onReverter: (id: string) => void
+}
+
+const MensagemCard = memo(function MensagemCard({
+  fala,
+  chaveItem,
+  copiado,
+  podeApagar,
+  podeReverter,
+  revertendo,
+  onCopiar,
+  onApagar,
+  onReverter,
+}: MensagemCardProps) {
+  const { textoExibicao, badgeVisao, ehProativo, rotuloProativo } = useMemo(
+    () => processarFalaItem(fala.texto, fala.quem),
+    [fala.texto, fala.quem],
+  )
+
+  if (ehProativo) {
+    return (
+      <div className="evento-presenca-divider">
+        <span>⚡ {rotuloProativo}</span>
+      </div>
+    )
+  }
+
+  return (
+    <div className={"fala " + fala.quem}>
+      <div className="quem">
+        <span className="quem-identidade">
+          <span className="quem-autor">{fala.quem === "raven" ? "Raven" : "Você"}</span>
+          {fala.estado ? <span className="fala-estado-chip">{fala.estado}</span> : null}
+          <span className="fala-hora">{fala.hora}</span>
+          {badgeVisao ? (
+            <span
+              className="fala-visao-tag"
+              title="Percepção visual da Raven no momento da mensagem"
+            >
+              👁 {badgeVisao}
+            </span>
+          ) : null}
+          {fala.modelo ? (
+            <span className="fala-modelo" title={fala.modelo}>
+              {fala.modelo.split("/").slice(-1)[0]}
+            </span>
+          ) : null}
+        </span>
+
+        <span className="fala-acoes">
+          <button
+            type="button"
+            className={"fala-btn-acao" + (copiado ? " copiado" : "")}
+            title="Copiar texto da mensagem"
+            onClick={() => onCopiar(chaveItem, textoExibicao)}
+          >
+            {copiado ? "✓ copiado" : "📋 copiar"}
+          </button>
+          {podeApagar && fala.id ? (
+            <button
+              type="button"
+              className="fala-btn-acao perigo"
+              title="Apagar esta mensagem da vista da conversa"
+              onClick={() => onApagar(fala.id!)}
+            >
+              🗑 apagar
+            </button>
+          ) : null}
+          {podeReverter && fala.id ? (
+            <button
+              type="button"
+              className="fala-reverter"
+              title="reverter a conversa até aqui (o opencode volta a este turno)"
+              disabled={revertendo}
+              onClick={() => onReverter(fala.id!)}
+            >
+              {revertendo ? "a reverter…" : "↩ reverter"}
+            </button>
+          ) : null}
+        </span>
+      </div>
+      <div className="texto-markdown">
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm, remarkBreaks]}
+          components={COMPONENTES_MARKDOWN}
+        >
+          {textoExibicao}
+        </ReactMarkdown>
+      </div>
+    </div>
+  )
+})
+
 export const Chat = memo(function Chat() {
   const locaisBrutos = usarLoja((s) => s.falas)
   const definirFioContagem = usarLoja((s) => s.definirFioContagem)
@@ -294,27 +407,33 @@ export const Chat = memo(function Chat() {
     }
   }, [aba.id, falas.length, falaParcial?.texto, rolarParaOFim])
 
-  async function reverter(id?: string) {
-    if (!id || !aba.id) return
-    const ok = await confirmarDialogo({
-      titulo: "Reverter conversa",
-      mensagem:
-        "A conversa volta a este turno. As mensagens seguintes saem do fio (o histórico no opencode é que manda).",
-      confirmar: "Reverter",
-      perigo: true,
-    })
-    if (!ok) return
-    setAReverter(id)
-    await governarEAguardar("reverter", aba.id, { messageID: id })
-    setAReverter("")
-    await atualizarFioSessao(aba.id)
-  }
+  const reverter = useCallback(
+    async (id?: string) => {
+      if (!id || !aba.id) return
+      const ok = await confirmarDialogo({
+        titulo: "Reverter conversa",
+        mensagem:
+          "A conversa volta a este turno. As mensagens seguintes saem do fio (o histórico no opencode é que manda).",
+        confirmar: "Reverter",
+        perigo: true,
+      })
+      if (!ok) return
+      setAReverter(id)
+      await governarEAguardar("reverter", aba.id, { messageID: id })
+      setAReverter("")
+      await atualizarFioSessao(aba.id)
+    },
+    [aba.id],
+  )
 
-  async function apagarMensagem(id?: string) {
-    if (!id || !aba.id) return
-    removerMensagemFioAba(aba.id, id)
-    await ocultarMensagemSessao(aba.id, id)
-  }
+  const apagarMensagem = useCallback(
+    async (id?: string) => {
+      if (!id || !aba.id) return
+      removerMensagemFioAba(aba.id, id)
+      await ocultarMensagemSessao(aba.id, id)
+    },
+    [aba.id, removerMensagemFioAba],
+  )
 
   async function restaurarOcultas() {
     if (!aba.id) return
@@ -324,7 +443,7 @@ export const Chat = memo(function Chat() {
     setARestaurar(false)
   }
 
-  function copiarMensagem(chave: string, texto: string) {
+  const copiarMensagem = useCallback((chave: string, texto: string) => {
     try {
       void navigator.clipboard.writeText(texto)
       setCopiadoId(chave)
@@ -332,7 +451,7 @@ export const Chat = memo(function Chat() {
     } catch {
       /* ambiente sem clipboard */
     }
-  }
+  }, [])
 
   // Verifica se há streaming parcial ativo para esta conversa e que ainda não
   // entrou como última fala oficial do fio.
@@ -389,83 +508,20 @@ export const Chat = memo(function Chat() {
         )
       ) : (
         falas.map((f, i) => {
-          const { textoExibicao, badgeVisao, ehProativo, rotuloProativo } = processarFalaItem(
-            f.texto,
-            f.quem,
-          )
           const chaveItem = f.id || `${f.quem}-${f.hora}-${i}`
-
-          if (ehProativo) {
-            return (
-              <div key={chaveItem} className="evento-presenca-divider">
-                <span>⚡ {rotuloProativo}</span>
-              </div>
-            )
-          }
-
           return (
-            <div key={chaveItem} className={"fala " + f.quem}>
-              <div className="quem">
-                <span className="quem-identidade">
-                  <span className="quem-autor">{f.quem === "raven" ? "Raven" : "Você"}</span>
-                  {f.estado ? <span className="fala-estado-chip">{f.estado}</span> : null}
-                  <span className="fala-hora">{f.hora}</span>
-                  {badgeVisao ? (
-                    <span
-                      className="fala-visao-tag"
-                      title="Percepção visual da Raven no momento da mensagem"
-                    >
-                      👁 {badgeVisao}
-                    </span>
-                  ) : null}
-                  {f.modelo ? (
-                    <span className="fala-modelo" title={f.modelo}>
-                      {f.modelo.split("/").slice(-1)[0]}
-                    </span>
-                  ) : null}
-                </span>
-
-                <span className="fala-acoes">
-                  <button
-                    type="button"
-                    className={"fala-btn-acao" + (copiadoId === chaveItem ? " copiado" : "")}
-                    title="Copiar texto da mensagem"
-                    onClick={() => copiarMensagem(chaveItem, textoExibicao)}
-                  >
-                    {copiadoId === chaveItem ? "✓ copiado" : "📋 copiar"}
-                  </button>
-                  {f.id && aba.id ? (
-                    <button
-                      type="button"
-                      className="fala-btn-acao perigo"
-                      title="Apagar esta mensagem da vista da conversa"
-                      onClick={() => apagarMensagem(f.id)}
-                    >
-                      🗑 apagar
-                    </button>
-                  ) : null}
-                  {f.id && fonte.length ? (
-                    <button
-                      type="button"
-                      className="fala-reverter"
-                      title="reverter a conversa até aqui (o opencode volta a este turno)"
-                      disabled={aReverter === f.id}
-                      onClick={() => reverter(f.id)}
-                    >
-                      {aReverter === f.id ? "a reverter…" : "↩ reverter"}
-                    </button>
-                  ) : null}
-                </span>
-              </div>
-              <div className="texto-markdown">
-                <ReactMarkdown
-                  remarkPlugins={[remarkGfm, remarkBreaks]}
-                  components={COMPONENTES_MARKDOWN}
-                >
-                  {textoExibicao}
-                </ReactMarkdown>
-              </div>
-            </div>
+            <MensagemCard
+              key={chaveItem}
+              fala={f}
+              chaveItem={chaveItem}
+              copiado={copiadoId === chaveItem}
+              podeApagar={Boolean(f.id && aba.id)}
+              podeReverter={Boolean(f.id && fonte.length)}
+              revertendo={aReverter === f.id}
+              onCopiar={copiarMensagem}
+              onApagar={apagarMensagem}
+              onReverter={reverter}
+            />
           )
         })
       )}
@@ -850,10 +906,19 @@ export const Input = memo(function Input() {
   const oQueAtivo = usarLoja((s) => s.oQueAtivo)
   const trabalhoDe = usarLoja((s) => s.trabalhoDe)
   const ficheiroRef = useRef<HTMLInputElement | null>(null)
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null)
 
   const chave = aba.id || "sem-sessao"
   const texto = rascunhos[chave] ?? ""
   const setTexto = (v: string) => setRascunhos((r) => ({ ...r, [chave]: v }))
+
+  useEffect(() => {
+    const el = textareaRef.current
+    if (!el) return
+    el.style.height = "auto"
+    const novaAltura = Math.min(Math.max(el.scrollHeight, 42), 240)
+    el.style.height = `${novaAltura}px`
+  }, [texto])
 
   const trabalhoAqui =
     ativo &&
@@ -872,6 +937,9 @@ export const Input = memo(function Input() {
     const t = texto.trim()
     if (!t) return
     setTexto("")
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "42px"
+    }
     acrescentar({ quem: "voce", texto: t, hora: hora() }, aba.id)
     definirProcessando(true, chave)
     if (aba.id) void marcarViva(aba.id)
@@ -958,10 +1026,11 @@ export const Input = memo(function Input() {
       }}
     >
       <textarea
+        ref={textareaRef}
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
         onKeyDown={aoTeclar}
-        placeholder="Escreve à Raven…"
+        placeholder="Escreve à Raven… (Shift+Enter para nova linha)"
         title="Enter: envia · Shift+Enter: nova linha · Esc: para"
         rows={1}
         autoFocus
