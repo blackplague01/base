@@ -12,6 +12,11 @@ export type Fala = {
   texto: string
   hora: string
   estado?: string
+  // ==DE QUEM É A FALA (28/10):== sem esta marca a gaveta da cache era uma só
+  // para todas as conversas — e ao continuar uma, a consola mostrava o que lá
+  // estivesse de outra. O fio da fonte já é por sessão; a cache também passa a
+  // ser. Vazio = fala que nasceu sem conversa (nunca se mistura com as outras).
+  sessao?: string
 }
 
 // O FIO DA FONTE: a conversa da aba, lida do opencode (via hub), com cache por
@@ -282,17 +287,47 @@ export const hora = () =>
 // O FIO VISÍVEL: as falas viviam SÓ em memória — um recarregamento (ou o HMR a
 // aplicar código) apagava a conversa. Agora guardam-se no browser, para que
 // «reiniciar» deixe de ser «perder». ==A consola não inventa; só não esquece.==
-const CHAVE_CHAT = "consola_chat_v1"
+//
+// ==v2 (28/10):== a v1 era uma gaveta ÚNICA sem etiqueta — todas as conversas
+// caídas juntas, e ao continuar uma elas apareciam à mistura (119 falas, 11
+// repetidas, medido no browser). A v1 NÃO se migra: não há como saber de que
+// conversa era cada fala, e adivinhar seria pior do que esquecer.
+const CHAVE_CHAT = "consola_chat_v2"
+const CHAVE_CHAT_LEGADA = "consola_chat_v1"
 
 function lerChat(): Fala[] {
+  try {
+    localStorage.removeItem(CHAVE_CHAT_LEGADA)
+  } catch {
+    /* sem browser (testes) não há legado a limpar */
+  }
   try {
     const cru = localStorage.getItem(CHAVE_CHAT)
     if (!cru) return []
     const dados = JSON.parse(cru)
-    return Array.isArray(dados) ? (dados as Fala[]) : []
+    if (!Array.isArray(dados)) return []
+    // Uma fala sem `sessao` é de uma versão do esquema que já não se aceita:
+    // fica de fora em vez de aparecer em todas as abas.
+    return (dados as Fala[]).filter((f) => f && typeof f.texto === "string" && typeof f.sessao === "string")
   } catch {
     return []
   }
+}
+
+// ==O TECTO É DE CADA CONVERSA, NÃO DA GAVETA (28/10):== 200 falas por sessão,
+// mantendo a ordem cronológica global. Antes o corte era um só e uma conversa
+// longa empurrava as outras para fora da memória do browser.
+const TECTO_POR_CONVERSA = 200
+
+function podarFalas(todas: Fala[]): Fala[] {
+  const contagem: Record<string, number> = {}
+  const saida: Fala[] = []
+  for (let i = todas.length - 1; i >= 0; i--) {
+    const chave = todas[i].sessao ?? ""
+    contagem[chave] = (contagem[chave] ?? 0) + 1
+    if (contagem[chave] <= TECTO_POR_CONVERSA) saida.unshift(todas[i])
+  }
+  return saida
 }
 
 // AS FIXADAS — o «pin» que sobrevive ao recarregamento. ==Quem o Criador prende
@@ -525,13 +560,27 @@ export const usarLoja = create<Loja>((set) => ({
   acrescentar: (f, ses) =>
     set((s) => {
       const limpoNovo = limparTextoReconciliacao(f.texto)
-      const ultimaLocal = s.falas[s.falas.length - 1]
-      const jaUltimaLocal =
-        Boolean(ultimaLocal) &&
-        ultimaLocal.quem === f.quem &&
-        limparTextoReconciliacao(ultimaLocal.texto) === limpoNovo
-      const falas = jaUltimaLocal ? s.falas : [...s.falas.slice(-200), f]
-      if (!jaUltimaLocal) {
+      // A conversa desta fala: a que veio dita, ou a aba que está à frente.
+      const alvoSes = (ses ?? s.abaAtiva ?? s.stats?.sessao ?? s.sessoes?.viva ?? "").trim()
+      const fala: Fala = { ...f, sessao: alvoSes }
+
+      // ==A MESMA FALA NÃO ENTRA DUAS VEZES (28/10):== a dedupe antiga olhava só
+      // para a ÚLTIMA da gaveta — bastava outra conversa pelo meio para a mesma
+      // resposta voltar a entrar (o SSE reenvia `HUB.ultimo` ao reconectar, e o
+      // `fio.json` devolve o que já estava). Agora compara-se dentro da conversa
+      // inteira, com a HORA como desempate: a repetição traz o MESMO instante;
+      // uma frase igual dita noutro turno traz outro, e essa fica.
+      const jaExiste = s.falas.some(
+        (m) =>
+          (m.sessao ?? "") === alvoSes &&
+          m.quem === fala.quem &&
+          (m.hora ?? "") === (fala.hora ?? "") &&
+          limparTextoReconciliacao(m.texto) === limpoNovo,
+      )
+      // Tecto POR CONVERSA (200), não por gaveta: uma conversa longa não pode
+      // empurrar para fora as outras. A ordem cronológica global mantém-se.
+      const falas = jaExiste ? s.falas : podarFalas([...s.falas, fala])
+      if (!jaExiste) {
         try {
           localStorage.setItem(CHAVE_CHAT, JSON.stringify(falas))
         } catch {
@@ -544,7 +593,6 @@ export const usarLoja = create<Loja>((set) => ({
       // colocá-las em `pendentesPorAba` duplicava a última resposta (especialmente
       // porque o SSE reenvia `HUB.ultimo` ao abrir a ligação e sem as tags `[STATE:...]`).
       if (f.quem !== "voce") return { falas }
-      const alvoSes = (ses ?? s.abaAtiva ?? s.stats?.sessao ?? s.sessoes?.viva ?? "").trim()
       if (!alvoSes) return { falas }
       const atuais = s.pendentesPorAba[alvoSes] ?? []
       const jaNoFio = (s.fiosPorAba[alvoSes] ?? []).some(

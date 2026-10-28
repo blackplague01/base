@@ -129,3 +129,45 @@ test("loja: comparadores rasos evitam mutação de estado quando pulso/medida/ev
   const refDepois = usarLoja.getState().evolucaoEstacao
   assert.strictEqual(refAntes, refDepois)
 })
+
+// ─── A GAVETA DA CACHE É DE CADA CONVERSA (28/10) ──────────────────────────
+// Medido no browser antes do conserto: 119 falas numa lista única, 11
+// repetidas, e nenhuma dizia de que conversa era. Ao continuar uma conversa,
+// aparecia o que lá estivesse. Estes três testes prendem o conserto.
+
+test("cache: a fala fica marcada com a sua conversa", () => {
+  usarLoja.setState({ falas: [], pendentesPorAba: {}, fiosPorAba: {} })
+  usarLoja.getState().acrescentar({ quem: "raven", texto: "Olá", hora: "12:00" }, "ses_a")
+  const falas = usarLoja.getState().falas
+  assert.equal(falas.length, 1)
+  assert.equal(falas[0]?.sessao, "ses_a")
+})
+
+test("cache: o mesmo evento repetido (mesma hora) não entra duas vezes", () => {
+  usarLoja.setState({ falas: [], pendentesPorAba: {}, fiosPorAba: {} })
+  const s = usarLoja.getState()
+  s.acrescentar({ quem: "raven", texto: "A resposta", hora: "12:01" }, "ses_b")
+  s.acrescentar({ quem: "raven", texto: "A resposta", hora: "12:01" }, "ses_b")
+  assert.equal(usarLoja.getState().falas.length, 1)
+})
+
+test("cache: a mesma frase dita noutro instante é outra fala", () => {
+  usarLoja.setState({ falas: [], pendentesPorAba: {}, fiosPorAba: {} })
+  const s = usarLoja.getState()
+  s.acrescentar({ quem: "raven", texto: "Sim.", hora: "12:02" }, "ses_c")
+  s.acrescentar({ quem: "raven", texto: "Sim.", hora: "12:09" }, "ses_c")
+  assert.equal(usarLoja.getState().falas.length, 2)
+})
+
+test("cache: falas de conversas diferentes não se apagam nem se confundem", () => {
+  usarLoja.setState({ falas: [], pendentesPorAba: {}, fiosPorAba: {} })
+  const s = usarLoja.getState()
+  s.acrescentar({ quem: "raven", texto: "Da A", hora: "12:03" }, "ses_d")
+  s.acrescentar({ quem: "raven", texto: "Da B", hora: "12:04" }, "ses_e")
+  const falas = usarLoja.getState().falas
+  assert.equal(falas.length, 2)
+  assert.deepEqual(
+    falas.map((f) => f.sessao).sort(),
+    ["ses_d", "ses_e"],
+  )
+})

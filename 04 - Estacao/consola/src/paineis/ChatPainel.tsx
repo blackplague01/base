@@ -14,6 +14,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
@@ -217,10 +218,19 @@ const COMPONENTES_MARKDOWN = {
 }
 
 export const Chat = memo(function Chat() {
-  const locais = usarLoja((s) => s.falas)
+  const locaisBrutos = usarLoja((s) => s.falas)
   const definirFioContagem = usarLoja((s) => s.definirFioContagem)
   const reg = usarLoja((s) => s.sessoes)
   const aba = usarAbaAtiva()
+  // ==CADA CONVERSA VÊ A SUA GAVETA (28/10):== a cache do browser guardava todas
+  // as falas numa só lista; ao continuar uma conversa, aparecia o que lá estava
+  // de outras. Agora filtra-se pela marca `sessao` — e o que não tem marca fica
+  // de fora, porque não se sabe de quem é. ==Melhor um vazio honesto do que uma
+  // conversa emprestada.==
+  const locais = useMemo(
+    () => locaisBrutos.filter((f) => (f.sessao ?? "") === (aba.id ?? "")),
+    [locaisBrutos, aba.id],
+  )
   const fonte = useFio(aba.id)
   const carregandoFio = usarLoja((s) => (aba.id ? Boolean(s.carregandoFioPorAba[aba.id]) : false))
   const ocultasTotal = usarLoja((s) => (aba.id ? s.ocultasPorAba[aba.id] ?? 0 : 0))
