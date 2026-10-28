@@ -16,6 +16,7 @@ import { homedir, hostname } from "node:os"
 import { fileURLToPath } from "node:url"
 import { criarHookEspelho } from "./espelho_corpo"
 import { criarPublicadores, escreverJson } from "./canais"
+import { criarPublicarDetalhe } from "./sessoes"
 import {
   atividadeHerdada,
   atividadeParada,
@@ -562,119 +563,16 @@ export const VisorRaven: Plugin = async (input) => {
     }
   }
 
-  async function publicarDetalhe(id: string) {
-    const seguro = String(id ?? "").replace(/[^A-Za-z0-9_-]/g, "")
-    const s = (client as { session?: any })?.session
-    if (!seguro) return
-    if (typeof s?.messages !== "function") {
-      anotarFio(seguro, "sem-metodo", Object.keys(s ?? {}).join(","))
-      return
-    }
-    try {
-      // ==DUAS FORMAS, UMA VERDADE:== a leitura pede-se com `limit` e, se a
-      // resposta nao vier em lista, pede-se sem `query`. Uma geracao do SDK pode
-      // recusar o limite — e sem isto o fio ficava vazio para sempre.
-      let lista: any[] | null = null
-      let erro: unknown = ""
-      for (const pedido of [
-        { path: { id: seguro }, query: { limit: 60 } },
-        { path: { id: seguro } },
-      ]) {
-        try {
-          const r = await s.messages(pedido)
-          const bruto = r?.data ?? r
-          const candidata = Array.isArray(bruto)
-            ? bruto
-            : Array.isArray(bruto?.messages)
-              ? bruto.messages
-              : Array.isArray(r?.messages)
-                ? r.messages
-                : null
-          if (candidata) {
-            lista = candidata
-            break
-          }
-          erro = r?.error ?? bruto ?? r
-        } catch (e) {
-          erro = e
-        }
-      }
-      if (!lista) {
-        anotarFio(seguro, "leitura-vazia", erro)
-        return
-      }
-      const mensagens: Array<{
-        id: string
-        ts: number
-        de: string
-        texto: string
-        modelo: string
-      }> = []
-      let modelo = ""
-      let stats: Record<string, unknown> | null = null
-      for (const m of lista) {
-        const info = m?.info ?? {}
-        const papel = String(info.role ?? "")
-        // ==O MOTOR DE CADA MENSAGEM:== o opencode diz-o no `providerID`/`modelID`
-        // (so' os assistentes o tem). ==Uma mensagem de outro motor passa a ver-se.==
-        let modeloMsg = ""
-        if (info.providerID && info.modelID) {
-          modeloMsg = `${info.providerID}/${info.modelID}`
-        } else if (info.model?.providerID && info.model?.modelID) {
-          modeloMsg = `${info.model.providerID}/${info.model.modelID}`
-        }
-        if (modeloMsg) modelo = modeloMsg
-        // As stats: a ULTIMA mensagem do assistente que FECHOU (tokens finais).
-        if (papel === "assistant" && info.time?.completed && info.tokens) {
-          stats = {
-            id: `${Date.now()}`,
-            ts: new Date().toTimeString().slice(0, 8),
-            disponivel: true,
-            sessao: seguro,
-            modelo,
-            tokens_in: Number(info.tokens?.input ?? 0),
-            tokens_out: Number(info.tokens?.output ?? 0),
-            cache_read: Number(info.tokens?.cache?.read ?? 0),
-            custo: Number(info.cost ?? 0),
-            de: process.pid,
-          }
-        }
-        const texto = (Array.isArray(m?.parts) ? m.parts : [])
-          .filter((p: any) => p?.type === "text" && !p?.synthetic && p?.text)
-          .map((p: any) => String(p.text))
-          .join("\n")
-          .trim()
-        if (!texto) continue
-        mensagens.push({
-          id: String(info.id ?? ""),
-          ts: Number(info.time?.created ?? 0),
-          de: papel === "user" ? "criador" : "raven",
-          // ==SEM TECTO POR MENSAGEM:== o fio e' a conversa da FONTE. Um corte
-          // aos 4000 caracteres partia respostas longas a meio ("Testes automat").
-          // O tecto da pasta e' o numero de mensagens (60), nao o texto.
-          texto,
-          modelo: modeloMsg,
-        })
-      }
-      const fio = {
-        id: `${Date.now()}`,
-        ts: new Date().toTimeString().slice(0, 8),
-        disponivel: true,
-        sessao: seguro,
-        modelo,
-        mensagens,
-        de: process.pid,
-      }
-      const caminhoFio = join(pastaSessoes, seguro, "fio.json")
-      const marca = `${modelo}|${JSON.stringify(mensagens)}`
-      if (detalhesPublicados.get(seguro) === marca && existsSync(caminhoFio)) return
-      detalhesPublicados.set(seguro, marca)
-      escreverJson(caminhoFio, fio)
-      if (stats) escreverJson(join(pastaSessoes, seguro, "stats.json"), stats)
-    } catch {
-      /* o fio nunca derruba a sessao */
-    }
-  }
+  // ==O FIO SAIU DO MONOLITO (2026-10-28, Degrau 2).== A leitura da conversa vive
+  // em `sessoes.ts` (`extrairConversa`, pura, com testes) e a casca que escreve o
+  // fio e as stats e' criada aqui, com o estado desta funcao. ==Mesmos ficheiros,
+  // mesmas regras: duas formas uma verdade, e so' se escreve quando muda.==
+  const publicarDetalhe = criarPublicarDetalhe({
+    obterSessao: () => (client as { session?: any })?.session,
+    pastaSessoes,
+    anotarFio,
+    publicados: detalhesPublicados,
+  })
 
   // A LEI DA CASA (F4) — o TECTO do que fica escrito. O fio ja' le' so' as ultimas
   // 40 mensagens (a conversa inteira vive na FONTE, em `session.messages`); aqui
