@@ -141,20 +141,30 @@ flowchart LR
 | Versão | Ação | Destino | Status |
 | :--- | :--- | :--- | :--- |
 | **v3.5.0** | Build Monolítica Consagrada | `desktop@192.168.15.42:~/raven/apps/town-builder/` | Consagrado (`HTTP 200 OK`) |
-| **v3.6.0** | Evolução Modular em 4 Fases | `apps/town-builder/` + Nó Macbunto | **Consagrado (`HTTP 200 OK`, 0 erros)** |
+| **v3.6.0** | Evolução Modular em 4 Fases | `apps/town-builder/` + Nó Macbunto | Consagrado (`HTTP 200 OK`, 0 erros) |
+| **v3.7.0** | Áudio WebAudio + Ciclo Cósmico + Integração Consola | `apps/town-builder/` + `CentralForja.tsx` + Staging Macbunto | **Consagrado (`HTTP 200 OK`, Build Limpo)** |
 
 ---
 
-## 🔮 7. Próximas Conquistas: Roadmap v3.7 (Áudio Visceral & Ciclo Cósmico)
+## 🔮 7. Conquistas Consagradas: Roadmap v3.7 (Áudio Visceral, Ciclo Cósmico & Central da Forja)
 
 1. **Sintetizador Procedural de Áudio Web (Web Audio API):**
    - Criação de `js/core/SoundSystem.js` sintetizando efeitos táteis sem assets de áudio externos (zero downloads):
-     - *Martelar da Forja:* Onda triangular com decaimento exponencial curto.
-     - *Corte do Talho:* Ruído branco filtrado passa-baixa simulando lâmina na carne.
-     - *Consagração de Tomo:* Acorde menor harmônico com reverb convolutivo em harmônicos puros.
-     - *Colheita de Madeira:* Estalo seco de percussão rústica.
+     - *Martelar da Forja:* Onda triangular com decaimento exponencial curto (`playBuild`).
+     - *Corte do Talho:* Ruído branco filtrado passa-baixa simulando lâmina na carne (`playDemolish`).
+     - *Consagração de Tomo:* Harmônicos puros em acorde estelar (`playTomoUnlock`).
+     - *Banquete da Transmutação:* Vibração harmônica pura de mutação (`playMutate`).
+     - *Aprimoramento de Edifício:* Ondas duplas senoidais ascendentes (`playUpgrade`).
+     - *Controle de Mute Tátil:* Botão dual `#btnAudio` no topo e `#btnMapaAudio` no HUD flutuante do mapa.
+
 2. **Ciclo Cósmico Dia / Noite Contínuo:**
-   - Transição suave entre dia, crepúsculo e noite estelar através de interpolação senoidal no `RenderSystem`, acendendo automaticamente as lanternas e tochas das criaturas durante a escuridão.
+   - Transição suave entre dia e noite estelar através de interpolação senoidal no `RenderSystem` (período de 180s com transições suaves nos quadrantes de crepúsculo/alvorecer).
+   - Botão tri-estado de comando: `Auto (Ciclo Contínuo)` $\rightarrow$ `Forçar Noite` $\rightarrow$ `Forçar Dia`.
+   - Ignição automática das lanternas e tochas das criaturas durante a escuridão cósmica.
+
 3. **Integração na Central de Aplicações da Consola:**
-   - Adicionar cartão interativo de acesso direto ao Town Builder em `04 - Estacao/consola/src/paginas/CentralForja.tsx`.
+   - Catálogo `apps/catalogo.json` e endpoint remoto `GET /apps/api` sincronizados com metadados ricos: ícone `🏛️`, versão `3.7.0`, tags completas (`["tycoon", "isometria-2-1", "necro", "void-os", "web-audio", "mobile-pwa"]`) e status `consagrado`.
+   - `CentralForja.tsx` aprimorado com badges dinâmicos baseados nas tags canônicas da aplicação (`#TYCOON`).
+   - Teste de build da consola validado com sucesso (`npm run build` limpo e sem warnings bloqueantes).
+   - Prova de vida no nó Macbunto validada via Puppeteer (`HTTP 200 OK`, 0 erros em console, teste funcional de toggle de áudio aprovado).
 

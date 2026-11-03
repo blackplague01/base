@@ -58,8 +58,8 @@
         <option value="clear">✨ Dissolver: Campo Aberto</option>
       </select>
 
-      <button id="btnNoite" class="btn-acao" title="Alternar Noite Profunda do Vazio">
-        🌙 Noite: OFF
+      <button id="btnNoite" class="btn-acao" title="Alternar Ciclo Cósmico (Auto / Noite / Dia)">
+        🌙 Noite: AUTO
       </button>
 
       <button id="btnRaioX" class="btn-acao" title="Alternar Visão Raio-X das construções (Tecla X)">
@@ -80,6 +80,10 @@
 
       <button id="btnAnimar" class="btn-acao ativo" title="Pausar ou retomar animações do mundo">
         ▶ Vontade: ON
+      </button>
+
+      <button id="btnAudio" class="btn-acao ativo" title="Alternar Áudio Procedural Web Audio">
+        🔊 Som: ON
       </button>
 
       <button id="btnSnapshot" class="btn-acao destaque" title="Exportar imagem do reino em alta resolução (2176×1216)">
@@ -163,6 +167,7 @@
         <button class="btn-flutuante-mapa" id="btnMapaCentralizar" title="Centralizar Câmera no Reino">⌖</button>
         <button class="btn-flutuante-mapa" id="btnMapaDesfazer" title="Desfazer Ação (↺)">↺</button>
         <button class="btn-flutuante-mapa" id="btnMapaRaioX" title="Visão Espectral Raio-X">💀</button>
+        <button class="btn-flutuante-mapa ativo" id="btnMapaAudio" title="Alternar Áudio Procedural (Som ON/OFF)">🔊</button>
       </div>
 
       <!-- FITA DE AÇÃO INFERIOR ERGONÔMICA (THUMB ZONE MOBILE) -->
@@ -231,8 +236,7 @@
         <div class="mobile-tiles-scroll" id="tilesContainerMobile"></div>
       </div>
 
-      <!-- ABA 2: FERRAMENTAS & ESCALA -->
-            <!-- ABA 2: MUTAÇÃO & CRIA DO VAZIO (v3.4) -->
+      <!-- ABA 2: MUTAÇÃO & CRIA DO VAZIO (v3.4) -->
       <div class="drawer-aba-painel" id="tab-mutacao">
         <!-- METAMORFOSE DO DOMÍNIO: OS TOMOS CANÔNICOS (v3.5) -->
         <div class="painel-tomos-container" id="painelTomosMetamorfose"></div>
@@ -249,6 +253,7 @@
         </div>
       </div>
 
+      <!-- ABA 3: FERRAMENTAS & ESCALA -->
       <div class="drawer-aba-painel" id="tab-ferramentas">
         <div class="ferramentas-fita" style="grid-template-columns: repeat(5, 1fr); margin-bottom: 8px;">
           <button class="btn-ferramenta" data-ferramenta="cursor" title="Cursor de Inspeção e Lore">
@@ -295,12 +300,15 @@
             ⌖ Centralizar
           </button>
           <button class="btn-acao" id="btnNoiteMobile" style="flex: 1; justify-content: center;">
-            🌙 Noite: OFF
+            🌙 Noite: AUTO
+          </button>
+          <button class="btn-acao" id="btnAudioMobile" style="flex: 1; justify-content: center;">
+            🔊 Som: ON
           </button>
         </div>
       </div>
 
-      <!-- ABA 3: TELEMETRIA / CÓDICE EXISTENCIAL -->
+      <!-- ABA 4: TELEMETRIA / CÓDICE EXISTENCIAL -->
       <div class="drawer-aba-painel" id="tab-telemetria">
         <div class="void-stats-grid">
           <div class="void-stat-card">
@@ -336,7 +344,7 @@
         </div>
       </div>
 
-      <!-- ABA 4: PRESETS BASEADOS NOS ATOS DO LORE -->
+      <!-- ABA 5: PRESETS BASEADOS NOS ATOS DO LORE -->
       <div class="drawer-aba-painel" id="tab-reino">
         <div style="display: flex; flex-direction: column; gap: 8px;">
           <button class="btn-acao" onclick="aplicarPreset('dark_forest'); fecharDrawer();">🌲 Ato I: Floresta Negra</button>
@@ -355,10 +363,9 @@
     </div>
   </div>
 
-  <!-- MODAL DE EXPORTAÇÃO SNAPSHOT PNG -->
-    <!-- ══════════════════════════════════════════════════════════════════════
-       CARD DE INSPEÇÃO CULTURAL & FUNCIONAL (MODO CURSOR v3.4)
-       ══════════════════════════════════════════════════════════════════════ -->
+  <!-- ══════════════════════════════════════════════════════════════════════
+     CARD DE INSPEÇÃO CULTURAL & FUNCIONAL (MODO CURSOR v3.4)
+     ══════════════════════════════════════════════════════════════════════ -->
   <div class="painel-inspecao-flutuante" id="cardInspecaoCultural" style="display: none;">
     <div class="inspecao-cabecalho">
       <div class="inspecao-titulo-grupo">

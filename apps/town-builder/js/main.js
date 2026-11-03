@@ -197,10 +197,31 @@ function alternarModoRaioX() {
   modoRaioX = !modoRaioX;
   const b1 = document.getElementById("btnRaioX");
   const b2 = document.getElementById("btnRaioXMobile");
+  const b3 = document.getElementById("btnMapaRaioX");
   if (b1) { b1.classList.toggle("ativo", modoRaioX); b1.textContent = modoRaioX ? "💀 Raio-X: ON" : "💀 Raio-X: OFF"; }
   if (b2) { b2.classList.toggle("ativo", modoRaioX); b2.textContent = modoRaioX ? "💀 Raio-X: ON" : "💀 Raio-X: OFF"; }
+  if (b3) { b3.classList.toggle("ativo", modoRaioX); }
   dispararSussurro(modoRaioX ? "Visão espectral ativada: estruturas se tornam etéreas." : "Visão corpórea restaurada.");
   if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(20);
+}
+
+function alternarAudio() {
+  SoundSystem.iniciar();
+  const mutado = SoundSystem.toggleMute();
+  const rotulo = mutado ? "🔇 Som: OFF" : "🔊 Som: ON";
+  const icone = mutado ? "🔇" : "🔊";
+
+  const b1 = document.getElementById("btnAudio");
+  const b2 = document.getElementById("btnAudioMobile");
+  const b3 = document.getElementById("btnMapaAudio");
+
+  if (b1) { b1.classList.toggle("ativo", !mutado); b1.textContent = rotulo; }
+  if (b2) { b2.classList.toggle("ativo", !mutado); b2.textContent = rotulo; }
+  if (b3) { b3.classList.toggle("ativo", !mutado); b3.textContent = icone; }
+
+  dispararSussurro(mutado ? "Silêncio do Vazio: ecos sonoros contidos." : "Sinfonia Arcana: sintetizador ativado.");
+  if (!mutado) SoundSystem.playClick();
+  if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(15);
 }
 
 function alternarNoite() {
@@ -381,17 +402,25 @@ function configurarEventosDOM() {
 
   document.getElementById("btnDesfazer").onclick = desfazer;
   const btnDM = document.getElementById("btnDesfazerMobile"); if (btnDM) btnDM.onclick = desfazer;
+  const btnMapaD = document.getElementById("btnMapaDesfazer"); if (btnMapaD) btnMapaD.onclick = desfazer;
+
   const btnR = document.getElementById("btnRefazer"); if (btnR) btnR.onclick = refazer;
   const btnRM = document.getElementById("btnRefazerMobile"); if (btnRM) btnRM.onclick = refazer;
 
   const btnRX = document.getElementById("btnRaioX"); if (btnRX) btnRX.onclick = alternarModoRaioX;
   const btnRXM = document.getElementById("btnRaioXMobile"); if (btnRXM) btnRXM.onclick = alternarModoRaioX;
+  const btnMapaRX = document.getElementById("btnMapaRaioX"); if (btnMapaRX) btnMapaRX.onclick = alternarModoRaioX;
 
   document.getElementById("btnCentralizar").onclick = () => centralizarCamera(true);
   const btnCM = document.getElementById("btnCentralizarMobile"); if (btnCM) btnCM.onclick = () => centralizarCamera(true);
+  const btnMapaC = document.getElementById("btnMapaCentralizar"); if (btnMapaC) btnMapaC.onclick = () => centralizarCamera(true);
 
   document.getElementById("btnNoite").onclick = alternarNoite;
   const btnNM = document.getElementById("btnNoiteMobile"); if (btnNM) btnNM.onclick = alternarNoite;
+
+  const btnAud = document.getElementById("btnAudio"); if (btnAud) btnAud.onclick = alternarAudio;
+  const btnAudM = document.getElementById("btnAudioMobile"); if (btnAudM) btnAudM.onclick = alternarAudio;
+  const btnMapaAud = document.getElementById("btnMapaAudio"); if (btnMapaAud) btnMapaAud.onclick = alternarAudio;
 
   document.getElementById("btnAnimar").onclick = () => {
     animacoesAtivas = !animacoesAtivas;

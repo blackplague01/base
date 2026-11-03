@@ -1,14 +1,22 @@
 {
-  "atualizado_em": "2026-11-03T02:55:00Z",
+  "atualizado_em": "2026-11-03T16:15:00Z",
   "apps": [
     {
       "id": "town-builder",
-      "nome": "Isometric Town Builder",
-      "descricao": "Estúdio interativo de construção de vilas e reinos em pixel art com projeção isométrica 2:1, partículas e exportação PNG 2176x1216.",
-      "icone": "🏰",
-      "versao": "1.0.0",
+      "nome": "Isometric Town Builder · VOID_OS",
+      "descricao": "Tycoon e simulador de colônia em grade isométrica 2:1 pura com DNA visceral do Necro, 16 Criaturas Soberanas, sintetizador procedural Web Audio e ciclo cósmico dia/noite contínuo.",
+      "icone": "🏛️",
+      "versao": "3.7.0",
       "autor": "Raven e Marcus",
-      "tags": ["isometria", "pixel-art", "2:1", "particulas", "builder"],
+      "status": "consagrado",
+      "tags": [
+        "tycoon",
+        "isometria-2-1",
+        "necro",
+        "void-os",
+        "web-audio",
+        "mobile-pwa"
+      ],
       "rota": "/apps/town-builder/",
       "url": "/apps/town-builder/"
     }
