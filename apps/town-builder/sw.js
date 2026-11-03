@@ -1,12 +1,16 @@
 /**
- * VOID_OS · Isometric Town Builder Service Worker v1.0
- * Garante carregamento offline e resiliência no mobile.
+ * VOID_OS · Isometric Town Builder Service Worker v2.0
+ * Garante carregamento offline e resiliência no mobile com suporte modular.
  */
-const CACHE_NAME = "void-os-town-builder-v1";
+const CACHE_NAME = "void-os-town-builder-v2";
 const ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./css/void_tokens.css",
+  "./css/void_layout.css",
+  "./css/void_drawer.css",
+  "./css/void_modals.css"
 ];
 
 self.addEventListener("install", (event) => {

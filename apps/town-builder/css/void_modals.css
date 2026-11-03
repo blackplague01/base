@@ -1,0 +1,243 @@
+/**
+ * VOID_OS DESIGN SYSTEM · MODAIS & INSPEÇÃO
+ * Bottom Sheet Cultural (Modo Cursor), Sussurros Flutuantes e Snapshots
+ */
+
+/* ══════════════════════════════════════════════════════════════════════
+   CARD FLUTUANTE DE INSPEÇÃO CULTURAL & UPGRADES (BOTTOM SHEET)
+   ══════════════════════════════════════════════════════════════════════ */
+.painel-inspecao-flutuante {
+  position: fixed;
+  bottom: calc(68px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 24px);
+  max-width: 440px;
+  max-height: 42vh;
+  background: rgba(9, 10, 15, 0.96);
+  border: 1px solid var(--borda-realce);
+  border-radius: 8px;
+  padding: 12px 14px;
+  z-index: 25;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.95), 0 0 16px rgba(201, 162, 39, 0.2);
+  animation: subirInspecao 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes subirInspecao {
+  from { opacity: 0; transform: translate(-50%, 15px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.inspecao-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--borda-gotica);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.inspecao-titulo-grupo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inspecao-icone {
+  font-size: 20px;
+}
+
+.inspecao-nome {
+  font-family: var(--fonte-titulo);
+  font-size: 12.5px;
+  letter-spacing: 0.5px;
+  color: var(--gold);
+}
+
+.inspecao-ordem-badge {
+  font-family: var(--fonte-mono);
+  font-size: 8.5px;
+  font-weight: bold;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: rgba(201, 162, 39, 0.12);
+  border: 1px solid var(--borda-gotica);
+}
+
+.btn-fechar-inspecao {
+  background: none;
+  border: none;
+  color: var(--ash);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px;
+  transition: color 0.15s ease;
+}
+
+.btn-fechar-inspecao:hover {
+  color: var(--gold);
+}
+
+.inspecao-corpo {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+  scrollbar-width: none;
+}
+.inspecao-corpo::-webkit-scrollbar { display: none; }
+
+.inspecao-secao {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.inspecao-lbl {
+  font-family: var(--fonte-mono);
+  font-size: 8.5px;
+  color: var(--ash);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.inspecao-txt {
+  font-size: 10.5px;
+  color: var(--bone);
+  line-height: 1.35;
+}
+
+.inspecao-acoes {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--borda-gotica);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-acao-inspecao {
+  background: rgba(220, 38, 38, 0.14);
+  border: 1px solid var(--blood);
+  color: #fca5a5;
+  padding: 8px 12px;
+  border-radius: 3px;
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  cursor: pointer;
+  text-transform: uppercase;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  transition: all 0.15s ease;
+  width: 100%;
+}
+
+.btn-acao-inspecao:hover:not(:disabled) {
+  background: var(--blood);
+  color: #fff;
+}
+
+.btn-acao-inspecao.primario {
+  background: rgba(201, 162, 39, 0.22);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.btn-acao-inspecao.primario:hover:not(:disabled) {
+  background: var(--gold);
+  color: #050508;
+}
+
+.btn-acao-inspecao:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  border-color: #555;
+  color: #888;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   SUSSURRO EXISTENCIAL FLUTUANTE & CANVAS HUD
+   ══════════════════════════════════════════════════════════════════════ */
+.sussurro-banner {
+  position: absolute;
+  bottom: calc(64px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(10, 11, 16, 0.94);
+  border: 1px solid var(--borda-gotica);
+  border-radius: 4px;
+  padding: 6px 14px;
+  font-size: 10.5px;
+  color: var(--gold-bright);
+  font-style: italic;
+  z-index: 14;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sussurro-banner.visivel {
+  opacity: 1;
+}
+
+.canvas-hud {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  background: rgba(9, 10, 15, 0.85);
+  border: 1px solid var(--borda-gotica);
+  padding: 4px 8px;
+  border-radius: 3px;
+  font-size: 9.5px;
+  color: var(--ash);
+  z-index: 12;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   MODAL SNAPSHOT PREVIEW
+   ══════════════════════════════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  backdrop-filter: blur(8px);
+}
+
+.modal-caixa {
+  background: #0c0d13;
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  padding: 16px;
+  max-width: 90vw;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.95);
+}
+
+.modal-titulo {
+  font-family: var(--fonte-titulo);
+  color: var(--gold);
+  font-size: 14px;
+}

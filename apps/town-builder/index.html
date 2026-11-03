@@ -13,1063 +13,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 
-  <style>
-    :root {
-      --void: #050508;
-      --surface: #0a0b10;
-      --elevated: #12141d;
-      --card: #181b27;
-      --borda-gotica: #262a3b;
-      --borda-realce: #c9a227;
-      --gold: #c9a227;
-      --gold-hover: #e0b838;
-      --gold-dim: #8a7322;
-      --blood: #dc2626;
-      --necro: #9333ea;
-      --tele: #22d3ee;
-      --bone: #e2e4ec;
-      --ash: #7a819b;
-      --ok: #4ade80;
-      --warn: #fbbf24;
-      --fonte-mono: "JetBrains Mono", "Fira Code", monospace;
-      --fonte-titulo: "Cinzel", Georgia, serif;
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --safe-left: env(safe-area-inset-left, 0px);
-      --safe-right: env(safe-area-inset-right, 0px);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: none;
-    }
-
-    body {
-      background: var(--void);
-      color: var(--bone);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      height: 100vh;
-      height: 100dvh;
-      width: 100vw;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      overscroll-behavior: none;
-    }
-
-    /* ══════════════════════════════════════════════════════════════════════
-       BARRA SUPERIOR (VOID TOPBAR) & TELEMETRIA DO DOMÍNIO
-       ══════════════════════════════════════════════════════════════════════ */
-    header.forja-topo {
-      height: calc(48px + var(--safe-top));
-      padding-top: var(--safe-top);
-      padding-left: calc(14px + var(--safe-left));
-      padding-right: calc(14px + var(--safe-right));
-      background: var(--surface);
-      border-bottom: 1px solid var(--borda-gotica);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      z-index: 20;
-      flex-shrink: 0;
-      gap: 8px;
-    }
-
-    .topo-marca {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .marca-titulo {
-      font-family: var(--fonte-titulo);
-      font-weight: 700;
-      font-size: 13px;
-      letter-spacing: 1.5px;
-      color: var(--gold);
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .marca-tag {
-      font-family: var(--fonte-mono);
-      font-size: 9px;
-      background: rgba(201, 162, 39, 0.12);
-      border: 1px solid rgba(201, 162, 39, 0.35);
-      color: var(--gold);
-      padding: 2px 6px;
-      border-radius: 2px;
-    }
-
-    .legiao-fita {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid var(--borda-gotica);
-      padding: 4px 10px;
-      border-radius: 4px;
-      font-family: var(--fonte-mono);
-      font-size: 10px;
-      color: var(--ash);
-    }
-
-    .legiao-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-    }
-
-    .legiao-item strong {
-      color: var(--bone);
-    }
-
-    .topo-telemetria-mobile {
-      display: none;
-      font-family: var(--fonte-mono);
-      font-size: 10px;
-      color: var(--ash);
-      gap: 8px;
-      align-items: center;
-    }
-
-    .topo-telemetria-mobile strong {
-      color: var(--ok);
-    }
-
-    .topo-controles {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-acao {
-      background: var(--card);
-      border: 1px solid var(--borda-gotica);
-      color: var(--bone);
-      font-size: 11px;
-      padding: 6px 10px;
-      border-radius: 3px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.15s ease;
-      font-family: var(--fonte-mono);
-      white-space: nowrap;
-    }
-
-    .btn-acao:hover {
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-
-    .btn-acao:active {
-      transform: scale(0.96);
-    }
-
-    .btn-acao.ativo {
-      background: rgba(201, 162, 39, 0.18);
-      border-color: var(--gold);
-      color: var(--gold);
-      font-weight: bold;
-    }
-
-    .btn-acao.destaque {
-      background: var(--gold);
-      color: #050508;
-      border-color: var(--gold);
-      font-weight: bold;
-    }
-
-    .btn-acao.destaque:hover {
-      background: var(--gold-hover);
-    }
-
-    .select-preset {
-      background: var(--card);
-      border: 1px solid var(--borda-gotica);
-      color: var(--bone);
-      font-size: 11px;
-      padding: 6px 10px;
-      border-radius: 3px;
-      outline: none;
-      font-family: var(--fonte-mono);
-      cursor: pointer;
-    }
-
-    /* ══════════════════════════════════════════════════════════════════════
-       ÁREA PRINCIPAL (CANVAS + SIDEBAR DESKTOP)
-       ══════════════════════════════════════════════════════════════════════ */
-    .forja-estudio {
-      flex: 1;
-      display: flex;
-      position: relative;
-      overflow: hidden;
-    }
-
-    aside.paleta-painel {
-      width: 310px;
-      background: var(--surface);
-      border-right: 1px solid var(--borda-gotica);
-      display: flex;
-      flex-direction: column;
-      z-index: 10;
-      flex-shrink: 0;
-    }
-
-    .paleta-secao-titulo {
-      padding: 9px 14px;
-      font-size: 10px;
-      text-transform: uppercase;
-      font-family: var(--fonte-mono);
-      color: var(--ash);
-      background: rgba(0, 0, 0, 0.35);
-      border-bottom: 1px solid var(--borda-gotica);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      letter-spacing: 0.5px;
-    }
-
-    .btn-brush-size {
-      background: var(--card);
-      border: 1px solid var(--gold-dim);
-      color: var(--gold);
-      font-family: var(--fonte-mono);
-      font-size: 10px;
-      padding: 2px 7px;
-      border-radius: 3px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .ferramentas-fita {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      padding: 10px;
-      border-bottom: 1px solid var(--borda-gotica);
-    }
-
-    .filtro-camadas-fita {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      padding: 6px 10px 10px;
-      border-bottom: 1px solid var(--borda-gotica);
-      background: rgba(0, 0, 0, 0.25);
-    }
-
-    .btn-camada-filtro {
-      background: var(--card);
-      border: 1px solid var(--borda-gotica);
-      color: var(--ash);
-      padding: 5px 2px;
-      border-radius: 3px;
-      cursor: pointer;
-      font-size: 9px;
-      font-family: var(--fonte-mono);
-      text-align: center;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .btn-camada-filtro:hover {
-      border-color: var(--gold);
-      color: var(--bone);
-    }
-
-    .btn-camada-filtro.ativa {
-      background: rgba(201, 162, 39, 0.18);
-      border-color: var(--gold);
-      color: var(--gold);
-      font-weight: bold;
-    }
-
-    .btn-ferramenta {
-      background: var(--card);
-      border: 1px solid var(--borda-gotica);
-      color: var(--bone);
-      padding: 8px 4px;
-      border-radius: 3px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 10px;
-      transition: all 0.15s ease;
-      font-family: var(--fonte-mono);
-    }
-
-    .btn-ferramenta:hover {
-      border-color: var(--gold);
-    }
-
-    .btn-ferramenta:active {
-      transform: scale(0.95);
-    }
-
-    .btn-ferramenta.ativo {
-      background: rgba(201, 162, 39, 0.22);
-      border-color: var(--gold);
-      color: var(--gold);
-      font-weight: bold;
-    }
-
-    .categorias-abas {
-      display: flex;
-      overflow-x: auto;
-      border-bottom: 1px solid var(--borda-gotica);
-      background: rgba(0, 0, 0, 0.25);
-      scrollbar-width: none;
-    }
-    .categorias-abas::-webkit-scrollbar { display: none; }
-
-    .aba-cat {
-      padding: 8px 10px;
-      font-size: 10px;
-      color: var(--ash);
-      background: none;
-      border: none;
-      border-bottom: 2px solid transparent;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s ease;
-      font-family: var(--fonte-mono);
-    }
-
-    .aba-cat:hover {
-      color: var(--bone);
-    }
-
-    .aba-cat.ativa {
-      color: var(--gold);
-      border-bottom-color: var(--gold);
-      font-weight: bold;
-    }
-
-    .tiles-grid {
-      flex: 1;
-      overflow-y: auto;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      padding: 12px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      align-content: flex-start;
-    }
-    .tiles-grid::-webkit-scrollbar { display: none; }
-
-    .tile-card {
-      background: var(--card);
-      border: 1px solid var(--borda-gotica);
-      border-radius: 4px;
-      padding: 8px 4px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-      position: relative;
-    }
-
-    .tile-badge-ordem {
-      position: absolute;
-      top: 3px;
-      right: 4px;
-      font-size: 8px;
-      padding: 1px 4px;
-      border-radius: 2px;
-      font-family: var(--fonte-mono);
-      font-weight: bold;
-    }
-
-    .tile-card:hover {
-      border-color: rgba(201, 162, 39, 0.5);
-      transform: translateY(-1px);
-    }
-
-    .tile-card:active {
-      transform: scale(0.95);
-    }
-
-    .tile-card.ativo {
-      border-color: var(--gold);
-      background: rgba(201, 162, 39, 0.18);
-      box-shadow: 0 0 10px rgba(201, 162, 39, 0.25);
-    }
-
-    .tile-card.bloqueado {
-      opacity: 0.42;
-      filter: grayscale(0.9);
-      cursor: not-allowed;
-      border: 1px dashed rgba(239, 68, 68, 0.45);
-    }
-    .tile-card.bloqueado:hover {
-      border-color: #ef4444;
-      transform: none;
-    }
-    .badge-tomo-lock {
-      position: absolute;
-      bottom: 3px;
-      background: rgba(10, 10, 15, 0.92);
-      border: 1px solid #71717a;
-      color: #fbbf24;
-      font-size: 7.5px;
-      padding: 1px 4px;
-      border-radius: 2px;
-      font-family: var(--fonte-mono);
-      font-weight: bold;
-      letter-spacing: 0.5px;
-    }
-
-    .painel-tomos-container {
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid var(--borda-gotica);
-      border-radius: 4px;
-      padding: 10px;
-      margin-bottom: 12px;
-    }
-    .btn-consagrar-tomo {
-      background: rgba(201, 162, 39, 0.18);
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      padding: 7px 12px;
-      border-radius: 3px;
-      font-family: var(--fonte-mono);
-      font-size: 10px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      width: 100%;
-      margin-top: 6px;
-      text-transform: uppercase;
-      font-weight: bold;
-      letter-spacing: 0.5px;
-    }
-    .btn-consagrar-tomo:hover:not(:disabled) {
-      background: var(--gold);
-      color: #050508;
-    }
-    .btn-consagrar-tomo:disabled {
-      opacity: 0.38;
-      cursor: not-allowed;
-      border-color: #555;
-      color: #888;
-    }
-
-    .tile-preview {
-      width: 48px;
-      height: 48px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .tile-nome {
-      font-size: 9px;
-      color: var(--bone);
-      text-align: center;
-      line-height: 1.2;
-      font-family: var(--fonte-mono);
-    }
-
-    .detalhe-bloco {
-      padding: 10px 14px;
-      background: rgba(0, 0, 0, 0.45);
-      border-top: 1px solid var(--borda-gotica);
-      font-size: 11px;
-    }
-
-    .detalhe-ordem-tag {
-      font-family: var(--fonte-mono);
-      font-size: 9px;
-      text-transform: uppercase;
-      font-weight: bold;
-      letter-spacing: 0.5px;
-      margin-bottom: 2px;
-    }
-
-    .detalhe-titulo {
-      color: var(--gold);
-      font-weight: bold;
-      margin-bottom: 3px;
-      font-family: var(--fonte-titulo);
-      letter-spacing: 0.5px;
-    }
-
-    .detalhe-sub {
-      color: var(--ash);
-      font-size: 10px;
-      line-height: 1.3;
-    }
-
-    /* ══════════════════════════════════════════════════════════════════════
-       CANVAS ISOMÉTRICO 2:1 & SUSSURROS DO VAZIO
-       ══════════════════════════════════════════════════════════════════════ */
-    .canvas-embrulho {
-      flex: 1;
-      position: relative;
-      overflow: hidden;
-      cursor: crosshair;
-      background: radial-gradient(circle at center, #151824 0%, #050508 100%);
-      touch-action: none;
-    }
-
-    .canvas-embrulho.arrastando {
-      cursor: grab;
-    }
-
-    canvas#isometricCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-    }
-
-    .canvas-hud {
-      pointer-events: none;
-      position: absolute;
-      bottom: calc(16px + var(--safe-bottom));
-      right: calc(16px + var(--safe-right));
-      background: rgba(10, 11, 16, 0.88);
-      border: 1px solid var(--borda-gotica);
-      backdrop-filter: blur(8px);
-      padding: 6px 12px;
-      border-radius: 4px;
-      display: flex;
-      gap: 14px;
-      font-family: var(--fonte-mono);
-      font-size: 11px;
-      color: var(--ash);
-      pointer-events: none;
-      z-index: 10;
-    }
-
-    .canvas-hud strong {
-      color: var(--gold);
-    }
-
-    .instrucoes-overlay {
-      position: absolute;
-      top: 14px;
-      right: calc(14px + var(--safe-right));
-      background: rgba(10, 11, 16, 0.85);
-      border: 1px solid var(--borda-gotica);
-      backdrop-filter: blur(6px);
-      padding: 8px 12px;
-      border-radius: 4px;
-      font-size: 10px;
-      color: var(--ash);
-      line-height: 1.5;
-      pointer-events: none;
-      z-index: 10;
-    }
-
-    /* SUSSURRO FLUTUANTE DO SERVO / LORD INSPECTOR */
-    .sussurro-banner {
-      pointer-events: none;
-      position: absolute;
-      bottom: calc(16px + var(--safe-bottom));
-      left: calc(16px + var(--safe-left));
-      background: rgba(5, 5, 8, 0.92);
-      border: 1px solid var(--borda-realce);
-      border-left: 3px solid var(--necro);
-      backdrop-filter: blur(10px);
-      padding: 8px 14px;
-      border-radius: 4px;
-      max-width: 380px;
-      pointer-events: none;
-      z-index: 10;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
-      transition: opacity 0.3s ease;
-    }
-
-    .sussurro-autor {
-      font-family: var(--fonte-mono);
-      font-size: 9px;
-      color: var(--tele);
-      text-transform: uppercase;
-      margin-bottom: 2px;
-    }
-
-    .sussurro-texto {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-style: italic;
-      font-size: 13px;
-      color: var(--bone);
-      line-height: 1.25;
-    }
-
-    /* ══════════════════════════════════════════════════════════════════════
-       VIRTUAL JOYSTICK (TOUCH CONTROLLER)
-       ══════════════════════════════════════════════════════════════════════ */
-    .touch-stick-container {
-      position: absolute;
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      border: 2px dashed rgba(201, 162, 39, 0.45);
-      background: radial-gradient(circle, rgba(201, 162, 39, 0.08) 0%, rgba(0, 0, 0, 0.5) 80%);
-      pointer-events: none;
-      transform: translate(-50%, -50%);
-      display: none;
-      z-index: 15;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.65);
-    }
-
-    .touch-stick-knob {
-      position: absolute;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #e0b838 0%, #c9a227 60%, #8a7322 100%);
-      border: 1px solid #ffffff;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      box-shadow: 0 0 12px rgba(201, 162, 39, 0.75);
-    }
-
-    /* ══════════════════════════════════════════════════════════════════════
-       MOBILE BOTTOM DRAWER (VOID_OS DRAWER HUD)
-       ══════════════════════════════════════════════════════════════════════ */
-    .mobile-drawer-toggle {
-      display: none;
-      position: absolute;
-      bottom: calc(14px + var(--safe-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--elevated);
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      font-family: var(--fonte-titulo);
-      font-size: 11px;
-      letter-spacing: 1px;
-      padding: 9px 20px;
-      border-radius: 20px;
-      z-index: 15;
-      cursor: pointer;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85), 0 0 10px rgba(201, 162, 39, 0.3);
-      white-space: nowrap;
-    }
-
-    .mobile-drawer {
-      display: none;
-      pointer-events: none;
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(10, 11, 16, 0.96);
-      border-top: 1px solid var(--borda-realce);
-      backdrop-filter: blur(14px);
-      z-index: 30;
-      flex-direction: column;
-      transform: translateY(100%);
-      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-      padding-bottom: var(--safe-bottom);
-      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.95);
-      max-height: 75vh;
-    }
-
-    .mobile-drawer.aberto {
-      transform: translateY(0);
-      pointer-events: auto;
-    }
-
-    .drawer-handle {
-      width: 48px;
-      height: 5px;
-      background: var(--borda-gotica);
-      border-radius: 3px;
-      margin: 10px auto 6px auto;
-      cursor: pointer;
-    }
-
-    .drawer-nav-tabs {
-      display: flex;
-      border-bottom: 1px solid var(--borda-gotica);
-      background: rgba(0, 0, 0, 0.4);
-    }
-
-    .drawer-tab-btn {
-      flex: 1;
-      padding: 10px 4px;
-      background: none;
-      border: none;
-      border-bottom: 2px solid transparent;
-      color: var(--ash);
-      font-family: var(--fonte-mono);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-    }
-
-    .drawer-tab-btn.ativa {
-      color: var(--gold);
-      border-bottom-color: var(--gold);
-      font-weight: bold;
-      background: rgba(201, 162, 39, 0.08);
-    }
-
-    .drawer-corpo {
-      overflow-y: auto;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      padding: 12px;
-      max-height: calc(65vh - 50px);
-    }
-    .drawer-corpo::-webkit-scrollbar { display: none; }
-
-    .drawer-aba-painel {
-      display: none;
-    }
-    .drawer-aba-painel.ativa {
-      display: block;
-    }
-
-    .mobile-tiles-scroll {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-      gap: 8px;
-      padding-top: 6px;
-    }
-
-    .void-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .void-stat-card {
-      background: var(--card);
-      border: 1px solid var(--borda-gotica);
-      padding: 8px;
-      border-radius: 4px;
-      text-align: center;
-    }
-
-    .void-stat-card .val {
-      font-family: var(--fonte-mono);
-      font-size: 13px;
-      color: var(--gold);
-      font-weight: bold;
-    }
-
-    .void-stat-card .lbl {
-      font-family: var(--fonte-mono);
-      font-size: 8px;
-      color: var(--ash);
-      text-transform: uppercase;
-      margin-top: 3px;
-    }
-
-    /* ══════════════════════════════════════════════════════════════════════
-       MODAL DE SNAPSHOT PNG EM ALTA RESOLUÇÃO
-       ══════════════════════════════════════════════════════════════════════ */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.88);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
-    }
-
-    .modal-overlay.aberto {
-      display: flex;
-    }
-
-    .modal-janela {
-      background: var(--surface);
-      border: 1px solid var(--borda-realce);
-      border-radius: 6px;
-      width: 100%;
-      max-width: 900px;
-      max-height: 90vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.95);
-    }
-
-    .modal-topo {
-      padding: 12px 18px;
-      border-bottom: 1px solid var(--borda-gotica);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-topo h3 {
-      font-family: var(--fonte-titulo);
-      color: var(--gold);
-      font-size: 13px;
-      letter-spacing: 1px;
-    }
-
-    .modal-preview {
-      flex: 1;
-      padding: 16px;
-      overflow: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #000;
-    }
-
-    .modal-preview img {
-      max-width: 100%;
-      max-height: 55vh;
-      border: 1px solid var(--borda-gotica);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-    }
-
-    .modal-rodape {
-      padding: 12px 18px;
-      border-top: 1px solid var(--borda-gotica);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(0, 0, 0, 0.3);
-      gap: 12px;
-    }
-
-    /* ══════════════════════════════════════════════════════════════════════
-       RESPONSIVIDADE: MEDIA QUERY MOBILE / TABLET (< 840px)
-       ══════════════════════════════════════════════════════════════════════ */
-    @media (max-width: 840px) {
-      aside.paleta-painel {
-        display: none;
-      }
-
-      .legiao-fita {
-        display: none;
-      }
-
-      .instrucoes-overlay {
-        display: none;
-      }
-
-      .mobile-drawer-toggle {
-        display: block;
-      }
-
-      .mobile-drawer {
-        display: flex;
-      }
-
-      .topo-controles .select-preset,
-      .topo-controles #btnDesfazer,
-      .topo-controles #btnRefazer,
-      .topo-controles #btnRaioX,
-      .topo-controles #btnCentralizar,
-      .topo-controles #btnAnimar {
-        display: none;
-      }
-
-      .topo-telemetria-mobile {
-        display: flex;
-      }
-
-      .canvas-hud {
-        display: none;
-      }
-
-      .sussurro-banner {
-        bottom: calc(64px + var(--safe-bottom));
-        max-width: calc(100vw - 32px);
-      }
-    }
-  
-    /* ══════════════════════════════════════════════════════════════════════
-       CARD FLUTUANTE DE INSPEÇÃO CULTURAL (MODO CURSOR)
-       ══════════════════════════════════════════════════════════════════════ */
-    .painel-inspecao-flutuante {
-      position: fixed;
-      bottom: calc(70px + var(--safe-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 28px);
-      max-width: 440px;
-      background: rgba(10, 11, 16, 0.96);
-      border: 1px solid var(--borda-realce);
-      border-radius: 6px;
-      padding: 12px 14px;
-      z-index: 25;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.95), 0 0 16px rgba(201, 162, 39, 0.25);
-      animation: subirInspecao 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    @keyframes subirInspecao {
-      from { opacity: 0; transform: translate(-50%, 15px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
-
-    .inspecao-cabecalho {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--borda-gotica);
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-    }
-
-    .inspecao-titulo-grupo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .inspecao-icone {
-      font-size: 22px;
-    }
-
-    .inspecao-nome {
-      font-family: var(--fonte-titulo);
-      font-size: 13px;
-      letter-spacing: 1px;
-      color: var(--gold);
-    }
-
-    .inspecao-ordem-badge {
-      font-family: var(--fonte-mono);
-      font-size: 9px;
-      padding: 1px 6px;
-      border-radius: 2px;
-      background: rgba(201, 162, 39, 0.12);
-      border: 1px solid rgba(201, 162, 39, 0.35);
-      color: var(--gold);
-      display: inline-block;
-      margin-top: 2px;
-    }
-
-    .btn-fechar-inspecao {
-      background: none;
-      border: none;
-      color: var(--ash);
-      font-size: 14px;
-      cursor: pointer;
-      padding: 4px;
-    }
-    .btn-fechar-inspecao:hover {
-      color: var(--gold);
-    }
-
-    .inspecao-corpo {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .inspecao-secao {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .inspecao-lbl {
-      font-family: var(--fonte-mono);
-      font-size: 9px;
-      color: var(--ash);
-      letter-spacing: 0.5px;
-    }
-
-    .inspecao-txt {
-      font-size: 11px;
-      line-height: 1.45;
-      color: var(--bone);
-    }
-
-    .inspecao-acoes {
-      margin-top: 6px;
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-acao-inspecao {
-      flex: 1;
-      padding: 7px 10px;
-      background: var(--card);
-      border: 1px solid var(--borda-gotica);
-      color: var(--bone);
-      font-family: var(--fonte-mono);
-      font-size: 10px;
-      cursor: pointer;
-      border-radius: 3px;
-      text-align: center;
-    }
-    .btn-acao-inspecao.primario {
-      background: rgba(201, 162, 39, 0.2);
-      border-color: var(--gold);
-      color: var(--gold);
-      font-weight: bold;
-    }
-    .btn-acao-inspecao:hover {
-      border-color: var(--gold-hover);
-    }
-
-    /* CARD DE MUTAÇÃO NA LISTA */
-    .card-mutacao-criatura {
-      background: var(--card);
-      border: 1px solid var(--borda-gotica);
-      padding: 8px 10px;
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .card-mutacao-criatura:hover {
-      border-color: var(--borda-realce);
-    }
-    .criatura-info-bloco {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .criatura-tier-badge {
-      font-family: var(--fonte-mono);
-      font-size: 9px;
-      font-weight: bold;
-    }
-    .btn-evoluir-cria {
-      background: rgba(201, 162, 39, 0.15);
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      font-family: var(--fonte-mono);
-      font-size: 10px;
-      padding: 5px 8px;
-      border-radius: 3px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-evoluir-cria:hover {
-      background: rgba(201, 162, 39, 0.3);
-    }
-    .btn-evoluir-cria:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      border-color: var(--borda-gotica);
-      color: var(--ash);
-    }
-
-  </style>
+  <link rel="stylesheet" href="./css/void_tokens.css">
+  <link rel="stylesheet" href="./css/void_layout.css">
+  <link rel="stylesheet" href="./css/void_drawer.css">
+  <link rel="stylesheet" href="./css/void_modals.css">
 </head>
 <body>
 
@@ -1092,11 +39,13 @@
       <span class="legiao-item" title="Essência Pura Fabricada (Ápice Tier 3)">🔮 <strong id="cntEstoqueEssencia" style="color: #a78bfa;">0</strong></span>
     </div>
 
-    <div class="topo-telemetria-mobile" id="telemetriaMobile">
-      <span>FPS:<strong id="mFps">60</strong></span>
-      <span>TOMO:<strong id="mCurTomo" style="color: var(--gold);">I</strong></span>
-      <span>CRIAS:<strong id="mCriaturas">0/16</strong></span>
-      <span>ESSÊNCIA:<strong id="mEssencia" style="color: #c084fc;">0</strong></span>
+    <!-- TICKER ECONÔMICO MOBILE UNIFICADO (SEMPRE VISÍVEL) -->
+    <div class="topo-recursos-mobile" id="recursosMobileTopo">
+      <span class="topo-recurso-item" title="Tomo Ativo">📜 <strong id="mCurTomo" style="color: var(--gold);">I</strong></span>
+      <span class="topo-recurso-item" title="Criaturas Soberanas">👥 <strong id="mCriaturas">0/16</strong></span>
+      <span class="topo-recurso-item" style="border-left: 1px solid var(--borda-gotica); padding-left: 5px;" title="Estoque de Madeira">🪵 <strong id="mEstoqueMadeira" style="color: #fbbf24;">0</strong></span>
+      <span class="topo-recurso-item" title="Estoque de Carne & Ossos">🦴 <strong id="mEstoqueCarne" style="color: #f87171;">0</strong></span>
+      <span class="topo-recurso-item" title="Essência Pura Fabricada">🔮 <strong id="mEstoqueEssencia" style="color: #c084fc;">0</strong></span>
     </div>
 
     <div class="topo-controles">
@@ -1209,7 +158,22 @@
     <div class="canvas-embrulho" id="canvasEmbrulho">
       <canvas id="isometricCanvas"></canvas>
 
-      <!-- VIRTUAL JOYSTICK (STICK FLUTUANTE) -->
+      <!-- HUD FLUTUANTE DO MAPA (AÇÕES RÁPIDAS TOP-RIGHT) -->
+      <div class="mapa-hud-flutuante" id="mapaHudFlutuante">
+        <button class="btn-flutuante-mapa" id="btnMapaCentralizar" title="Centralizar Câmera no Reino">⌖</button>
+        <button class="btn-flutuante-mapa" id="btnMapaDesfazer" title="Desfazer Ação (↺)">↺</button>
+        <button class="btn-flutuante-mapa" id="btnMapaRaioX" title="Visão Espectral Raio-X">💀</button>
+      </div>
+
+      <!-- FITA DE AÇÃO INFERIOR ERGONÔMICA (THUMB ZONE MOBILE) -->
+      <div class="fita-acao-inferior" id="fitaAcaoInferior">
+        <button class="btn-fita-acao" id="btnFitaCursor" data-ferramenta="cursor" title="Modo Cursor / Inspeção">🔍 Cursor</button>
+        <button class="btn-fita-acao ativo" id="btnFitaPintar" data-ferramenta="pintar" title="Modo Construção">🖌️ Pintar</button>
+        <button class="btn-fita-acao" id="btnFitaPincel" title="Tamanho do Pincel">📐 1×1</button>
+        <button class="btn-fita-acao primario" id="btnFitaGaveta" title="Abrir Ordens e Códice">🏛️ Ordens</button>
+      </div>
+
+      <!-- VIRTUAL JOYSTICK (STICK FLUTUANTE DINÂMICO) -->
       <div class="touch-stick-container" id="touchStickContainer">
         <div class="touch-stick-knob" id="touchStickKnob"></div>
       </div>
@@ -1236,10 +200,7 @@
         <span>COORD: <strong id="hudCoord">0, 0</strong></span>
       </div>
 
-      <!-- BOTÃO DE ABERTURA DO DRAWER MOBILE -->
-      <button class="mobile-drawer-toggle" id="btnAbrirDrawer">
-        ⚡ CÓDICE & ORDENS ▲
-      </button>
+
     </div>
   </main>
 
@@ -1656,11 +617,41 @@
     const agentes = criaturas; // Alias de retrocompatibilidade
     let contadorIdCriatura = 1;
 
-    // A Tríade da Economia Visceral
+    // Os Três Tomos Sagrados de Progressão Canônica (v3.5)
+    const TOMOS = {
+      1: {
+        numero: 1,
+        titulo: "Tomo do Despertar",
+        subtitulo: "Ato I: Floresta Negra",
+        icone: "📜",
+        desc: "Fundação primordial do domínio. Libera celas, caminhos de pedra, madeiras ancestrais e agricultura rústica.",
+        custoDesbloqueio: null
+      },
+      2: {
+        numero: 2,
+        titulo: "Tomo da Podridão & O Talho",
+        subtitulo: "Ato II: Refino Visceral & Defesa",
+        icone: "🩸",
+        desc: "A carne é desossada e a forja ganha vida. Libera o Talho dos Exumados, Ceifadores (Tier 2 acelerado), Forjas e Muros de Ossos.",
+        custoDesbloqueio: { madeira: 30, carneOssos: 20 }
+      },
+      3: {
+        numero: 3,
+        titulo: "Tomo da Ascensão do Vazio",
+        subtitulo: "Ato III: O Ápice & O Éter",
+        icone: "✨",
+        desc: "O Véu se rompe. Libera a Fonte Primordial, Templos de Devoção, Monólitos Flutuantes, Portais e os Guardiões Ascensos.",
+        custoDesbloqueio: { carneOssos: 50, essencia: 20 }
+      }
+    };
+
+    // A Tríade da Economia Visceral Soberana
+    const STATE_STORAGE_KEY = "void_os_town_builder_state_v3_5";
     const GameState = {
+      tomoAtual: 1,
       estoque: {
-        madeira: 15,
-        carneOssos: 10,
+        madeira: 25,
+        carneOssos: 15,
         essencia: 0
       },
       criaturas: criaturas,
@@ -1681,26 +672,26 @@
         lore: "Nascida das cinzas e da terra negra. Seus ossos flexíveis carregam a madeira ancestral para a forja da colônia."
       },
       2: {
-        nome: "Esfolador Carniçal",
-        papel: "Refino Visceral de Carne & Ossos",
+        nome: "Ceifador Carniçal",
+        papel: "Refino Visceral de Carne & Ossos (Bônus do Talho)",
         recursoGerado: "carneOssos",
         qtdPorCiclo: 3,
         cor: "#dc2626", // Carmesim
         custoProximo: { carneOssos: 50 },
         proximoTier: 3,
         icone: "🩸",
-        lore: "Alimentado pelo banquete visceral. Seus cutelos desossam a matéria dos campos da morte com rapidez estóica."
+        lore: "Especialista visceral consagrado pelo Talho dos Exumados. Seus cutelos extraem carne e ossos com agilidade aterradora."
       },
       3: {
-        nome: "Ascenso do Vazio (Ápice)",
-        papel: "Fabricação Contínua de Essência Pura",
+        nome: "Guardião Ascenso (Ápice)",
+        papel: "Fabricação de Essência Pura & Vigília Mística",
         recursoGerado: "essencia",
         qtdPorCiclo: 4,
         cor: "#c084fc", // Púrpura / Éter
         custoProximo: null, // Ápice alcançado!
         proximoTier: null,
         icone: "✨",
-        lore: "O ápice da linhagem. Transcendendo a carne perecível, flutua como um farol etéreo que sintetiza a pura Essência das Fendas."
+        lore: "O ápice supremo da linhagem. Transcendendo a carne frágil, une sacerdócio e vigília para tecer a pura Essência das Fendas."
       }
     };
 
@@ -1735,37 +726,68 @@
       } catch (e) {}
     }
 
-    // Helper: Verifica se existe determinado edifício no reino
-    function gridTemObjeto(idObjeto) {
-      for (let x = 0; x < GRID_SIZE; x++) {
-        for (let y = 0; y < GRID_SIZE; y++) {
-          if (grid[x][y].objeto === idObjeto) return true;
-        }
-      }
-      return false;
-    }
-
-    // Persistência Soberana do GameState
-    function salvarEstadoJogo() {
-      try {
-        localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify({
-          tomoAtual: GameState.tomoAtual,
-          estoque: GameState.estoque
-        }));
-      } catch (e) {}
-    }
-
-    function carregarEstadoJogo() {
-      try {
-        const raw = localStorage.getItem(STATE_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed.tomoAtual) GameState.tomoAtual = parsed.tomoAtual;
-          if (parsed.estoque) Object.assign(GameState.estoque, parsed.estoque);
-        }
-      } catch (e) {}
-    }
-
+    // Helper: Verifica se existe determinado edifício no reino
+
+    function gridTemObjeto(idObjeto) {
+
+      for (let x = 0; x < GRID_SIZE; x++) {
+
+        for (let y = 0; y < GRID_SIZE; y++) {
+
+          if (grid[x][y].objeto === idObjeto) return true;
+
+        }
+
+      }
+
+      return false;
+
+    }
+
+
+
+    // Persistência Soberana do GameState
+
+    function salvarEstadoJogo() {
+
+      try {
+
+        localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify({
+
+          tomoAtual: GameState.tomoAtual,
+
+          estoque: GameState.estoque
+
+        }));
+
+      } catch (e) {}
+
+    }
+
+
+
+    function carregarEstadoJogo() {
+
+      try {
+
+        const raw = localStorage.getItem(STATE_STORAGE_KEY);
+
+        if (raw) {
+
+          const parsed = JSON.parse(raw);
+
+          if (parsed.tomoAtual) GameState.tomoAtual = parsed.tomoAtual;
+
+          if (parsed.estoque) Object.assign(GameState.estoque, parsed.estoque);
+
+        }
+
+      } catch (e) {}
+
+    }
+
+
+
     // Biblioteca de Lore Cultural para o Modo Cursor
     const LORE_CULTURAL = {
       // Edifícios
@@ -1963,14 +985,115 @@
       const elCarn = document.getElementById("cntEstoqueCarne"); if (elCarn) elCarn.textContent = GameState.estoque.carneOssos;
       const elEsse = document.getElementById("cntEstoqueEssencia"); if (elEsse) elEsse.textContent = GameState.estoque.essencia;
 
+      // Sincronização direta com o Ticker Mobile Superior
       const mM = document.getElementById("mCriaturas"); if (mM) mM.textContent = `${criaturas.length}/${MAX_CRIATURAS}`;
-      const mE = document.getElementById("mEssencia"); if (mE) mE.textContent = GameState.estoque.essencia;
+      const mMada = document.getElementById("mEstoqueMadeira"); if (mMada) mMada.textContent = GameState.estoque.madeira;
+      const mCarn = document.getElementById("mEstoqueCarne"); if (mCarn) mCarn.textContent = GameState.estoque.carneOssos;
+      const mEsse = document.getElementById("mEstoqueEssencia"); if (mEsse) mEsse.textContent = GameState.estoque.essencia;
+      const mTom = document.getElementById("mCurTomo"); if (mTom) mTom.textContent = ["I", "II", "III"][GameState.tomoAtual - 1] || "I";
+
+      const elTomo = document.getElementById("cntTomoAtivo");
+      if (elTomo) elTomo.textContent = `Tomo ${GameState.tomoAtual}`;
 
       const stS = document.getElementById("statVitalsServicais"); if (stS) stS.textContent = t1;
       const stE = document.getElementById("statVitalsEsfoladores"); if (stE) stE.textContent = t2;
       const stM = document.getElementById("statVitalsSacerdotes"); if (stM) stM.textContent = t3;
       const stL = document.getElementById("statVitalsLegiao"); if (stL) stL.textContent = criaturas.length;
-      const stV = document.getElementById("statVitalsVazio"); if (stV) stV.textContent = "ÁPICE ATIVO";
+      const stV = document.getElementById("statVitalsVazio"); if (stV) stV.textContent = `TOMO ${GameState.tomoAtual} ATIVO`;
+
+      renderizarPainelTomos();
+    }
+
+    // Painel e Consagração de Tomos Rúnicos (Metamorfose do Domínio v3.5)
+    function renderizarPainelTomos() {
+      const container = document.getElementById("painelTomosMetamorfose");
+      if (!container) return;
+
+      const tAtual = GameState.tomoAtual;
+      const defAtual = TOMOS[tAtual];
+      if (!defAtual) return;
+      const proxTomo = tAtual < 3 ? TOMOS[tAtual + 1] : null;
+
+      let proxHtml = "";
+      if (proxTomo) {
+        const c = proxTomo.custoDesbloqueio;
+        const partesCusto = [];
+        if (c.madeira) partesCusto.push(`${c.madeira} 🪵`);
+        if (c.carneOssos) partesCusto.push(`${c.carneOssos} 🦴`);
+        if (c.essencia) partesCusto.push(`${c.essencia} ✨`);
+        const custoTxt = partesCusto.join(", ");
+
+        const pode = (!c.madeira || GameState.estoque.madeira >= c.madeira) &&
+                     (!c.carneOssos || GameState.estoque.carneOssos >= c.carneOssos) &&
+                     (!c.essencia || GameState.estoque.essencia >= c.essencia);
+
+        proxHtml = `
+          <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--borda-gotica);">
+            <div style="font-size: 10px; color: var(--gold); margin-bottom: 3px; font-weight: bold;">
+              PRÓXIMO TOMO: ${proxTomo.icone} ${proxTomo.titulo} (${proxTomo.subtitulo})
+            </div>
+            <div style="font-size: 9.5px; color: var(--ash); margin-bottom: 6px; line-height: 1.3;">
+              ${proxTomo.desc}
+            </div>
+            <button class="btn-consagrar-tomo" ${pode ? "" : "disabled"} onclick="consagrarTomo(${proxTomo.numero})">
+              Consagrar ${proxTomo.titulo} (${custoTxt})
+            </button>
+          </div>
+        `;
+      } else {
+        proxHtml = `
+          <div style="margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--borda-gotica); text-align: center;">
+            <span style="font-family: var(--fonte-mono); font-size: 10px; color: #c084fc; font-weight: bold;">✨ TODOS OS TOMOS CONSAGRADOS · O DOMÍNIO ATINGIU O ÁPICE</span>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+          <span style="font-family: var(--fonte-titulo); font-size: 11px; color: var(--gold); letter-spacing: 0.5px;">${defAtual.icone} TOMO ATIVO: ${defAtual.titulo.toUpperCase()}</span>
+          <span style="font-family: var(--fonte-mono); font-size: 9px; color: #fbbf24; background: rgba(251,191,36,0.15); padding: 1px 5px; border-radius: 2px;">ATO ${tAtual}</span>
+        </div>
+        <div style="font-size: 10px; color: var(--ash); line-height: 1.3;">${defAtual.desc}</div>
+        ${proxHtml}
+      `;
+    }
+
+    function consagrarTomo(numeroTomo) {
+      const def = TOMOS[numeroTomo];
+      if (!def || !def.custoDesbloqueio) return;
+      const c = def.custoDesbloqueio;
+
+      if (c.madeira && GameState.estoque.madeira < c.madeira) {
+        dispararSussurro(`Madeira insuficiente para consagrar o ${def.titulo} (${c.madeira} necessária).`);
+        return;
+      }
+      if (c.carneOssos && GameState.estoque.carneOssos < c.carneOssos) {
+        dispararSussurro(`Carne & Ossos insuficientes para consagrar o ${def.titulo} (${c.carneOssos} necessária).`);
+        return;
+      }
+      if (c.essencia && GameState.estoque.essencia < c.essencia) {
+        dispararSussurro(`Essência insuficiente para consagrar o ${def.titulo} (${c.essencia} necessária).`);
+        return;
+      }
+
+      if (c.madeira) GameState.estoque.madeira -= c.madeira;
+      if (c.carneOssos) GameState.estoque.carneOssos -= c.carneOssos;
+      if (c.essencia) GameState.estoque.essencia -= c.essencia;
+
+      GameState.tomoAtual = numeroTomo;
+      dispararSussurro(`🏛️ CONSAGRAÇÃO REALIZADA: ${def.titulo} foi aberto!`);
+
+      // Efeito de celebração de partículas rúnicas
+      for (let i = 0; i < 35; i++) {
+        const rx = (Math.random() - 0.5) * 400;
+        const ry = (Math.random() - 0.5) * 300;
+        spawnParticula(rx, ry, (Math.random() - 0.5) * 40, -30 - Math.random() * 30, 1.2, 4.5, numeroTomo === 3 ? "magia" : "ouro");
+      }
+
+      if (window.navigator.vibrate) window.navigator.vibrate([40, 60, 40]);
+      salvarEstadoJogo();
+      atualizarHUDTotais();
+      montarCatalogoUI(categoriaAtual);
     }
 
     // Painel de Mutação no Drawer (VOID_OS)
@@ -2416,53 +1539,100 @@
       abrirInspecaoCultural(gx, gy);
     }
 
-    // Aprimoramento e Consagração Visual de Edifícios (Níveis 1, 2 e 3)
-    function aprimorarEdificio(gx, gy) {
-      if (gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) return;
-      const c = grid[gx][gy];
-      if (!c || !c.objeto) return;
-
-      const nv = c.nivel || 1;
-      const def = CATALOGO[c.objeto];
-
-      if (nv === 1) {
-        if (GameState.estoque.madeira < 25 || GameState.estoque.carneOssos < 15) {
-          dispararSussurro("Recursos insuficientes para o aprimoramento rúnico!");
-          return;
-        }
-        GameState.estoque.madeira -= 25;
-        GameState.estoque.carneOssos -= 15;
-        c.nivel = 2;
-      } else if (nv === 2) {
-        if (GameState.estoque.madeira < 50 || GameState.estoque.carneOssos < 30 || GameState.estoque.essencia < 10) {
-          dispararSussurro("Recursos insuficientes para a consagração do ápice!");
-          return;
-        }
-        GameState.estoque.madeira -= 50;
-        GameState.estoque.carneOssos -= 30;
-        GameState.estoque.essencia -= 10;
-        c.nivel = 3;
-      } else {
-        return;
-      }
-
-      // Efeito de partículas na coordenada isométrica da estrutura
-      const px = isoX(gx, gy);
-      const py = isoY(gx, gy);
-      for (let i = 0; i < 22; i++) {
-        spawnParticula(px, py, (Math.random() - 0.5) * 35, -20 - Math.random() * 25, 0.85, 3.8, c.nivel === 3 ? "magia" : "fogo");
-      }
-
-      dispararSussurro(`${def ? def.nome : "Estrutura"} aprimorada para Nível ${c.nivel}! Carapaças rúnicas ativadas.`);
-      if (window.navigator.vibrate) window.navigator.vibrate([40, 60, 40]);
-
-      salvarHistorico();
-      salvarEstadoJogo();
-      sincronizarAgentesComReino();
-      atualizarHUDTotais();
-      abrirInspecaoCultural(gx, gy);
-    }
-
+    // Aprimoramento e Consagração Visual de Edifícios (Níveis 1, 2 e 3)
+
+    function aprimorarEdificio(gx, gy) {
+
+      if (gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) return;
+
+      const c = grid[gx][gy];
+
+      if (!c || !c.objeto) return;
+
+
+
+      const nv = c.nivel || 1;
+
+      const def = CATALOGO[c.objeto];
+
+
+
+      if (nv === 1) {
+
+        if (GameState.estoque.madeira < 25 || GameState.estoque.carneOssos < 15) {
+
+          dispararSussurro("Recursos insuficientes para o aprimoramento rúnico!");
+
+          return;
+
+        }
+
+        GameState.estoque.madeira -= 25;
+
+        GameState.estoque.carneOssos -= 15;
+
+        c.nivel = 2;
+
+      } else if (nv === 2) {
+
+        if (GameState.estoque.madeira < 50 || GameState.estoque.carneOssos < 30 || GameState.estoque.essencia < 10) {
+
+          dispararSussurro("Recursos insuficientes para a consagração do ápice!");
+
+          return;
+
+        }
+
+        GameState.estoque.madeira -= 50;
+
+        GameState.estoque.carneOssos -= 30;
+
+        GameState.estoque.essencia -= 10;
+
+        c.nivel = 3;
+
+      } else {
+
+        return;
+
+      }
+
+
+
+      // Efeito de partículas na coordenada isométrica da estrutura
+
+      const px = isoX(gx, gy);
+
+      const py = isoY(gx, gy);
+
+      for (let i = 0; i < 22; i++) {
+
+        spawnParticula(px, py, (Math.random() - 0.5) * 35, -20 - Math.random() * 25, 0.85, 3.8, c.nivel === 3 ? "magia" : "fogo");
+
+      }
+
+
+
+      dispararSussurro(`${def ? def.nome : "Estrutura"} aprimorada para Nível ${c.nivel}! Carapaças rúnicas ativadas.`);
+
+      if (window.navigator.vibrate) window.navigator.vibrate([40, 60, 40]);
+
+
+
+      salvarHistorico();
+
+      salvarEstadoJogo();
+
+      sincronizarAgentesComReino();
+
+      atualizarHUDTotais();
+
+      abrirInspecaoCultural(gx, gy);
+
+    }
+
+
+
     function demolirTileInspecionado(gx, gy) {
       if (gx >= 0 && gx < GRID_SIZE && gy >= 0 && gy < GRID_SIZE) {
         grid[gx][gy].objeto = null;
@@ -3906,6 +3076,8 @@
       const bM = document.getElementById("btnBrushSizeMobile");
       if (bD) bD.textContent = `Pincel: ${tamanhoPincel}×${tamanhoPincel}`;
       if (bM) bM.textContent = `📐 Pincel: ${tamanhoPincel}×${tamanhoPincel}`;
+      const bF = document.getElementById("btnFitaPincel");
+      if (bF) bF.textContent = `📐 ${tamanhoPincel}×${tamanhoPincel}`;
       if (window.navigator.vibrate) window.navigator.vibrate(15);
     }
 
@@ -3916,6 +3088,10 @@
       document.querySelectorAll(".btn-ferramenta").forEach((btn) => {
         btn.classList.toggle("ativo", btn.dataset.ferramenta === ferramentaAtual);
       });
+      const bFC = document.getElementById("btnFitaCursor");
+      if (bFC) bFC.classList.toggle("ativo", ferramentaAtual === "cursor");
+      const bFP = document.getElementById("btnFitaPintar");
+      if (bFP) bFP.classList.toggle("ativo", ferramentaAtual === "pintar");
     }
 
     document.querySelectorAll(".btn-ferramenta").forEach((btn) => {
@@ -4096,6 +3272,7 @@
       aplicarPreset("dark_forest");
     }
     carregarEstadoJogo();
+    atualizarHUDTotais();
     montarCatalogoUI("infra");
     selecionarTile("shack");
     centralizarCamera();
