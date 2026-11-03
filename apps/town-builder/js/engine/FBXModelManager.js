@@ -3,42 +3,232 @@
  * Sistema Soberano de Carregamento, Parsing e Renderização Isométrica 2:1 de Modelos FBX 3D Reais.
  * Carrega a geometria real (.fbx) via THREE.FBXLoader, normaliza escalas e malhas,
  * e gera projeções isométricas puras (30° elevação, 45° azimute) com iluminação dark fantasy.
+ * Possui algoritmo de resolução por proximidade semântica e fonética para garantir que 100% dos itens possuam malha 3D real.
  */
 
 import { CATALOGO } from '../data/DB_Catalogo.js';
 
+// Catálogo dos 128 Modelos FBX Físicos Verificados em /assets/models/
+export const AVAILABLE_FBX_MODELS = [
+  "comercio_ancoradouro_estigio_era1.fbx",
+  "comercio_bazar_escombros_era1_nv1.fbx",
+  "comercio_bazar_escombros_era1_nv2.fbx",
+  "comercio_bazar_escombros_era1_nv3.fbx",
+  "comercio_entreposto_almas_era2_nv1.fbx",
+  "comercio_entreposto_almas_era2_nv2.fbx",
+  "comercio_entreposto_almas_era2_nv3.fbx",
+  "comercio_porto_abissal_era2_nv1.fbx",
+  "comercio_porto_abissal_era2_nv2.fbx",
+  "comercio_porto_abissal_era2_nv3.fbx",
+  "comercio_porto_pesqueiro_era1_nv1.fbx",
+  "comercio_porto_pesqueiro_era1_nv2.fbx",
+  "comercio_porto_pesqueiro_era1_nv3.fbx",
+  "flora_arvoredo_ancestral.fbx",
+  "flora_arvoredo_ancestral_degradado.fbx",
+  "flora_bosque_pinheiros_degradado.fbx",
+  "flora_bosque_pinheiros_sombrios.fbx",
+  "flora_carvalho_ancestral_1.fbx",
+  "flora_carvalho_ancestral_2.fbx",
+  "flora_pinheiro_sombrio.fbx",
+  "infra_camara_despojos_era1_nv1.fbx",
+  "infra_camara_despojos_era1_nv2.fbx",
+  "infra_camara_despojos_era1_nv3.fbx",
+  "infra_camara_relicario_era2_nv1.fbx",
+  "infra_camara_relicario_era2_nv2.fbx",
+  "infra_camara_relicario_era2_nv3.fbx",
+  "infra_campo_cultivo_terroso_nv1.fbx",
+  "infra_campo_cultivo_terroso_nv2.fbx",
+  "infra_campo_cultivo_terroso_nv3.fbx",
+  "infra_cela_habitacao_tipo1_era1_nv1.fbx",
+  "infra_cela_habitacao_tipo1_era1_nv2.fbx",
+  "infra_cela_habitacao_tipo1_era1_nv3.fbx",
+  "infra_cela_habitacao_tipo2_era1_nv1.fbx",
+  "infra_cela_habitacao_tipo2_era1_nv2.fbx",
+  "infra_cela_habitacao_tipo2_era1_nv3.fbx",
+  "infra_cela_habitacao_tipo3_era1_nv1.fbx",
+  "infra_cela_habitacao_tipo3_era1_nv2.fbx",
+  "infra_cela_habitacao_tipo3_era1_nv3.fbx",
+  "infra_granja_visceral_era1_nv1.fbx",
+  "infra_granja_visceral_era1_nv1_trigo.fbx",
+  "infra_granja_visceral_era1_nv2.fbx",
+  "infra_granja_visceral_era1_nv2_trigo.fbx",
+  "infra_granja_visceral_era1_nv3.fbx",
+  "infra_granja_visceral_era1_nv3_trigo.fbx",
+  "infra_herdade_abissal_era2_nv1.fbx",
+  "infra_herdade_abissal_era2_nv1_trigo.fbx",
+  "infra_herdade_abissal_era2_nv2.fbx",
+  "infra_herdade_abissal_era2_nv2_trigo.fbx",
+  "infra_herdade_abissal_era2_nv3.fbx",
+  "infra_herdade_abissal_era2_nv3_trigo.fbx",
+  "infra_mansao_abissal_tipo1_era2_nv1.fbx",
+  "infra_mansao_abissal_tipo1_era2_nv2.fbx",
+  "infra_mansao_abissal_tipo1_era2_nv3.fbx",
+  "infra_mansao_abissal_tipo2_era2_nv1.fbx",
+  "infra_mansao_abissal_tipo2_era2_nv2.fbx",
+  "infra_mansao_abissal_tipo2_era2_nv3.fbx",
+  "infra_mansao_abissal_tipo3_era2_nv1.fbx",
+  "infra_mansao_abissal_tipo3_era2_nv2.fbx",
+  "infra_mansao_abissal_tipo3_era2_nv3.fbx",
+  "infra_morada_torre_vigia_era1.fbx",
+  "infra_morada_torre_vigia_era2.fbx",
+  "magia_santuario_devocao_era1_nv1.fbx",
+  "magia_santuario_devocao_era1_nv2.fbx",
+  "magia_santuario_devocao_era1_nv3.fbx",
+  "magia_templo_primordial_era2_nv1.fbx",
+  "magia_templo_primordial_era2_nv2.fbx",
+  "magia_templo_primordial_era2_nv3.fbx",
+  "militar_baluarte_espectral_era2_nv1.fbx",
+  "militar_baluarte_espectral_era2_nv2.fbx",
+  "militar_baluarte_espectral_era2_nv3.fbx",
+  "militar_bastilha_flecheiros_era1_nv1.fbx",
+  "militar_bastilha_flecheiros_era1_nv2.fbx",
+  "militar_bastilha_flecheiros_era1_nv3.fbx",
+  "militar_caserna_legiao_era1_nv1.fbx",
+  "militar_caserna_legiao_era1_nv2.fbx",
+  "militar_caserna_legiao_era1_nv3.fbx",
+  "militar_guarnicao_abissal_era2_nv1.fbx",
+  "militar_guarnicao_abissal_era2_nv2.fbx",
+  "militar_guarnicao_abissal_era2_nv3.fbx",
+  "militar_muralha_baluarte_era2.fbx",
+  "militar_muralha_pedra_era1.fbx",
+  "militar_portico_levadico_aberto_era1.fbx",
+  "militar_portico_levadico_aberto_era2.fbx",
+  "militar_portico_levadico_fechado_era1.fbx",
+  "militar_portico_levadico_fechado_era2.fbx",
+  "militar_torreao_muralha_era1.fbx",
+  "militar_torreao_muralha_era2.fbx",
+  "poi_circulo_monolitico_maravilha_era1.fbx",
+  "poi_circulo_runico_nexus_era2.fbx",
+  "poi_cordilheira_espectros_1.fbx",
+  "poi_cordilheira_espectros_2.fbx",
+  "poi_maravilha_ancestral_era1_nv1.fbx",
+  "poi_maravilha_ancestral_era1_nv2.fbx",
+  "poi_maravilha_ancestral_era1_nv3.fbx",
+  "poi_mina_extracao_carvao_e_ossos.fbx",
+  "poi_montanha_escarpada_solitaria.fbx",
+  "poi_montanha_penedo_monolitico.fbx",
+  "poi_nexus_primordial_era2_nv1.fbx",
+  "poi_nexus_primordial_era2_nv2.fbx",
+  "poi_nexus_primordial_era2_nv3.fbx",
+  "poi_nucleo_senhorial_era1_nv1.fbx",
+  "poi_nucleo_senhorial_era1_nv2.fbx",
+  "poi_nucleo_senhorial_era1_nv3.fbx",
+  "poi_torre_vigia_obsidiana_era1_nv1.fbx",
+  "poi_torre_vigia_obsidiana_era1_nv2.fbx",
+  "poi_torre_vigia_obsidiana_era1_nv3.fbx",
+  "poi_torre_vigilante_espectro_era2_nv1.fbx",
+  "poi_torre_vigilante_espectro_era2_nv2.fbx",
+  "poi_torre_vigilante_espectro_era2_nv3.fbx",
+  "poi_trono_cidadela_abissal_era2_nv1.fbx",
+  "poi_trono_cidadela_abissal_era2_nv2.fbx",
+  "poi_trono_cidadela_abissal_era2_nv3.fbx",
+  "prop_agrupamento_rochas_abissais.fbx",
+  "prop_barril_visceral.fbx",
+  "prop_caixote_despojos.fbx",
+  "prop_monolito_rocha_negra.fbx",
+  "prop_pilha_caixotes_1.fbx",
+  "prop_pilha_caixotes_2.fbx",
+  "prop_pilha_caixotes_grande.fbx",
+  "prop_pilha_toras_negras.fbx",
+  "recurso_jazida_ouro_almas_1.fbx",
+  "recurso_jazida_ouro_almas_2.fbx",
+  "recurso_jazida_ouro_almas_3.fbx",
+  "recurso_jazida_pedra_vazio_1.fbx",
+  "recurso_jazida_pedra_vazio_2.fbx",
+  "recurso_jazida_pedra_vazio_3.fbx",
+  "refino_moinho_arcano_era2.fbx",
+  "refino_moinho_vento_era1.fbx"
+];
+
+// Dicionário de Sinônimos Semânticos para mapeamento de conceitos
+const SEMANTIC_SYNONYMS = {
+  tree: ['flora', 'carvalho', 'arvoredo', 'pinheiro'],
+  arvore: ['flora', 'carvalho', 'arvoredo', 'pinheiro'],
+  oak: ['flora_carvalho', 'carvalho', 'flora'],
+  pine: ['flora_pinheiro', 'pinheiro', 'flora'],
+  wood: ['toras', 'madeira', 'flora'],
+  forest: ['bosque', 'flora'],
+  flora: ['flora', 'carvalho', 'pinheiro'],
+  stump: ['arvoredo_ancestral_degradado', 'flora'],
+  shack: ['cela_habitacao', 'cela', 'infra'],
+  cottage: ['cela_habitacao_tipo1_era1_nv2', 'mansao', 'infra'],
+  house: ['cela', 'habitacao', 'infra'],
+  granary: ['granja_visceral', 'camara_despojos', 'granja'],
+  stockpile: ['camara_despojos', 'despojos'],
+  store: ['camara_despojos', 'bazar'],
+  tower: ['torre_vigia', 'bastilha', 'militar'],
+  sawmill: ['moinho_vento', 'torre_vigia', 'refino', 'toras'],
+  blacksmith: ['morada_torre_vigia_era2', 'mina', 'refino'],
+  windmill: ['moinho_vento', 'moinho_arcano', 'refino'],
+  nexus: ['poi_nexus_primordial', 'nexus'],
+  temple: ['santuario_devocao', 'templo_primordial', 'magia'],
+  shrine: ['santuario_devocao', 'magia'],
+  totem: ['monolito_rocha_negra', 'prop'],
+  obelisk: ['monolito_rocha_negra', 'prop'],
+  altar: ['circulo_monolitico', 'magia'],
+  crypt: ['mina_extracao', 'cordilheira_espectros', 'ossos'],
+  wall: ['muralha_pedra', 'bastilha', 'militar'],
+  wall_h: ['militar_muralha_pedra_era1', 'muralha'],
+  wall_v: ['militar_muralha_pedra_era1', 'muralha'],
+  bone_wall: ['militar_muralha_pedra_era1', 'muralha'],
+  gate: ['portico_levadico_aberto', 'militar'],
+  void_gate: ['guarnicao_abissal', 'militar'],
+  fountain: ['circulo_runico_nexus', 'nexus'],
+  soul_well: ['circulo_runico_nexus', 'nexus'],
+  lantern: ['monolito_rocha_negra', 'prop'],
+  crates: ['pilha_caixotes_grande', 'caixote'],
+  graveyard: ['cordilheira_espectros_1', 'ossos'],
+  flowers: ['flora_carvalho_ancestral_2', 'flora'],
+  rocks_deco: ['montanha_penedo_monolitico', 'rochas']
+};
+
 class FBXModelManagerClass {
   constructor() {
-    this.models = new Map(); // id -> { fbxObject, spriteCanvas, width, height, anchorY, meta }
+    this.models = new Map(); // id ou fileName -> { fbxObject, spriteCanvas, width, height, anchorY, meta }
     this.loadingPromises = new Map(); // id -> Promise
     this.offscreenRenderer = null;
     this.offscreenScene = null;
     this.offscreenCamera = null;
     this.offscreenCanvas = null;
     this.isInitialized = false;
-    this.renderSize = 256; // Resolução do render offscreen
+    this.renderSize = 256;
     this.onModelReadyCallbacks = [];
-    
-    // Mapeamento canônico de fallback para IDs legados
+
+    // Mapeamento Canônico Direto de IDs para FBX Reais Existentes
     this.idToFbxMap = {
+      tree: "flora_carvalho_ancestral_1.fbx",
+      oak: "flora_carvalho_ancestral_1.fbx",
+      pine: "flora_pinheiro_sombrio.fbx",
+      stump: "flora_arvoredo_ancestral_degradado.fbx",
       shack: "infra_cela_habitacao_tipo1_era1_nv1.fbx",
       cottage: "infra_cela_habitacao_tipo1_era1_nv2.fbx",
-      stockpile: "infra_celeiro_provisoes_era1_nv1.fbx",
-      granary: "infra_celeiro_provisoes_era1_nv2.fbx",
-      tower: "militar_bastilha_flecheiros_era1_nv1.fbx",
-      tree: "flora_carvalho_ancestral_1.fbx",
-      pine: "flora_pinheiro_sombrio.fbx",
-      oak: "flora_carvalho_ancestral_2.fbx",
+      stockpile: "infra_camara_despojos_era1_nv1.fbx",
+      granary: "infra_granja_visceral_era1_nv1.fbx",
+      tower: "poi_torre_vigia_obsidiana_era1_nv1.fbx",
+      butcher_table: "infra_granja_visceral_era1_nv2.fbx",
+      sawmill: "infra_morada_torre_vigia_era1.fbx",
+      blacksmith: "infra_morada_torre_vigia_era2.fbx",
+      windmill: "refino_moinho_vento_era1.fbx",
+      nexus: "poi_nexus_primordial_era2_nv1.fbx",
       nexus_void: "poi_nexus_primordial_era2_nv1.fbx",
-      butcher_table: "refino_talho_carnica_era1_nv1.fbx",
-      sawmill: "infra_serraria_abissal_era1_nv1.fbx",
-      blacksmith: "infra_forja_almas_era1_nv1.fbx",
-      windmill: "infra_moinho_ossos_era1_nv1.fbx",
-      graveyard: "magic_ossario_comunal_era1_nv1.fbx",
-      obelisk: "magic_obelisco_vigia_era1_nv1.fbx",
-      blood_altar: "magic_altar_sangue_era1_nv1.fbx",
-      fountain: "poi_nexus_primordial_era1_nv1.fbx",
-      crypt: "magic_cripta_ancestral_era1_nv1.fbx"
+      temple: "magia_santuario_devocao_era1_nv1.fbx",
+      worship_totem: "prop_monolito_rocha_negra.fbx",
+      blood_altar: "poi_circulo_monolitico_maravilha_era1.fbx",
+      soul_well: "poi_circulo_runico_nexus_era2.fbx",
+      crypt: "poi_mina_extracao_carvao_e_ossos.fbx",
+      void_obelisk: "prop_monolito_rocha_negra.fbx",
+      void_gate: "militar_guarnicao_abissal_era2_nv1.fbx",
+      bone_wall: "militar_muralha_pedra_era1.fbx",
+      gate: "militar_portico_levadico_aberto_era1.fbx",
+      wood_bridge: "comercio_ancoradouro_estigio_era1.fbx",
+      wall_h: "militar_muralha_pedra_era1.fbx",
+      wall_v: "militar_muralha_pedra_era1.fbx",
+      fountain: "poi_circulo_runico_nexus_era2.fbx",
+      lantern: "prop_monolito_rocha_negra.fbx",
+      crates: "prop_pilha_caixotes_grande.fbx",
+      graveyard: "poi_cordilheira_espectros_1.fbx",
+      flowers: "flora_carvalho_ancestral_2.fbx",
+      rocks_deco: "poi_montanha_penedo_monolitico.fbx"
     };
   }
 
@@ -74,9 +264,7 @@ class FBXModelManagerClass {
 
       this.offscreenScene = new THREE.Scene();
 
-      // Câmera Ortográfica Isométrica 2:1 Canônica
-      // Elevação: 30° (sin(30°) = 0.5, proporcionando inclinação vertical perfeita de 1:2)
-      // Azimute: 45°
+      // Câmera Ortográfica Isométrica 2:1 Canônica (30° elevação, 45° azimute)
       const aspect = 1.0;
       const d = 50;
       this.offscreenCamera = new THREE.OrthographicCamera(
@@ -139,14 +327,106 @@ class FBXModelManagerClass {
   }
 
   /**
-   * Obtém o nome do arquivo FBX associado a um ID
+   * Algoritmo de resolução inteligente por proximidade semântica e fonética.
+   * Garante que mesmo itens desconhecidos ou árvores variantes encontrem o FBX real mais adequado.
+   */
+  resolveClosestFBX(id) {
+    if (!id) return "flora_carvalho_ancestral_1.fbx";
+
+    const cleanId = String(id).toLowerCase().trim().replace(/\.fbx$/i, '');
+
+    // 1. Mapeamento direto pré-definido
+    if (this.idToFbxMap[cleanId]) {
+      return this.idToFbxMap[cleanId];
+    }
+
+    // 2. Coincidência direta exata na lista de arquivos físicos
+    for (const f of AVAILABLE_FBX_MODELS) {
+      const fClean = f.toLowerCase().replace(/\.fbx$/i, '');
+      if (fClean === cleanId || f.toLowerCase() === `${cleanId}.fbx`) {
+        return f;
+      }
+    }
+
+    // 3. Expansão semântica de tokens via glossário
+    const rawTokens = cleanId.split(/[^a-z0-9]+/i).filter(t => t.length >= 2);
+    const searchTokens = new Set(rawTokens);
+    for (const t of rawTokens) {
+      if (SEMANTIC_SYNONYMS[t]) {
+        for (const s of SEMANTIC_SYNONYMS[t]) {
+          searchTokens.add(s);
+        }
+      }
+    }
+
+    // 4. Pontuação ponderada contra os 128 modelos FBX físicos
+    let bestFile = null;
+    let bestScore = -1;
+    let minLenDiff = 999;
+
+    for (const f of AVAILABLE_FBX_MODELS) {
+      const fClean = f.toLowerCase().replace(/\.fbx$/i, '');
+      let score = 0;
+
+      for (const t of searchTokens) {
+        if (fClean.includes(t)) {
+          score += t.length * 3;
+        }
+      }
+
+      const lenDiff = Math.abs(fClean.length - cleanId.length);
+      if (score > bestScore || (score === bestScore && lenDiff < minLenDiff)) {
+        bestScore = score;
+        minLenDiff = lenDiff;
+        bestFile = f;
+      }
+    }
+
+    if (bestFile && bestScore > 0) {
+      return bestFile;
+    }
+
+    // 5. Fallback por categoria (árvore vs estrutura)
+    if (cleanId.includes('tree') || cleanId.includes('flora') || cleanId.includes('arvore') || cleanId.includes('mato')) {
+      return "flora_carvalho_ancestral_1.fbx";
+    }
+
+    return "infra_cela_habitacao_tipo1_era1_nv1.fbx";
+  }
+
+  /**
+   * Obtém o nome do arquivo FBX associado a um ID, garantindo existência física
    */
   getFBXFileName(id) {
+    if (!id) return "flora_carvalho_ancestral_1.fbx";
+
+    // 1. Se já é um arquivo .fbx presente na lista física
+    if (AVAILABLE_FBX_MODELS.includes(id)) {
+      return id;
+    }
+
+    // 2. Se o catálogo declara um fbx físico válido
+    if (CATALOGO[id] && CATALOGO[id].fbx && AVAILABLE_FBX_MODELS.includes(CATALOGO[id].fbx)) {
+      return CATALOGO[id].fbx;
+    }
+
+    // 3. Resolução por proximidade semântica
+    return this.resolveClosestFBX(id);
+  }
+
+  /**
+   * Obtém dados do modelo em cache pelo ID original ou pelo nome de arquivo resolvido
+   */
+  getModelData(id) {
     if (!id) return null;
-    if (id.toLowerCase().endsWith('.fbx')) return id;
-    if (CATALOGO[id] && CATALOGO[id].fbx) return CATALOGO[id].fbx;
-    if (this.idToFbxMap[id]) return this.idToFbxMap[id];
-    return `${id}.fbx`;
+    if (this.models.has(id)) {
+      return this.models.get(id);
+    }
+    const fileName = this.getFBXFileName(id);
+    if (fileName && this.models.has(fileName)) {
+      return this.models.get(fileName);
+    }
+    return null;
   }
 
   /**
@@ -157,8 +437,9 @@ class FBXModelManagerClass {
       this.init();
     }
 
-    if (this.models.has(id)) {
-      return this.models.get(id);
+    const cached = this.getModelData(id);
+    if (cached) {
+      return cached;
     }
 
     this.loadModel(id);
@@ -169,8 +450,12 @@ class FBXModelManagerClass {
    * Carrega e renderiza um modelo FBX real
    */
   async loadModel(id) {
-    if (this.models.has(id)) {
-      return this.models.get(id);
+    const existing = this.getModelData(id);
+    if (existing) {
+      if (!this.models.has(id)) {
+        this.models.set(id, existing);
+      }
+      return existing;
     }
 
     if (this.loadingPromises.has(id)) {
@@ -185,19 +470,29 @@ class FBXModelManagerClass {
     const fileName = this.getFBXFileName(id);
     if (!fileName) return null;
 
+    // Se o arquivo já foi carregado por outro alias/id
+    if (this.models.has(fileName)) {
+      const baked = this.models.get(fileName);
+      this.models.set(id, baked);
+      this._notifyReady(id, baked);
+      return baked;
+    }
+
     const url = `./assets/models/${fileName}`;
 
     const promise = new Promise((resolve) => {
       const loader = new THREE.FBXLoader();
-      
+
       loader.load(
         url,
         (object) => {
           try {
             const renderedItem = this._processAndBakeModel(id, object, fileName);
             this.models.set(id, renderedItem);
+            this.models.set(fileName, renderedItem);
             this.loadingPromises.delete(id);
             this._notifyReady(id, renderedItem);
+            this._notifyReady(fileName, renderedItem);
             resolve(renderedItem);
           } catch (err) {
             console.error(`[FBXModelManager] Erro ao processar malha 3D de '${id}':`, err);
@@ -207,7 +502,7 @@ class FBXModelManagerClass {
         },
         undefined,
         (err) => {
-          // Arquivo pode não existir localmente; silencia e remove pendência
+          console.warn(`[FBXModelManager] Falha de carga em '${url}':`, err);
           this.loadingPromises.delete(id);
           resolve(null);
         }
@@ -222,7 +517,6 @@ class FBXModelManagerClass {
    * Normaliza a malha 3D, atribui materiais dark fantasy e assa o sprite isométrico
    */
   _processAndBakeModel(id, object, fileName) {
-    // 1. Extração de Estatísticas e Metadados
     let vertexCount = 0;
     let triangleCount = 0;
 
@@ -242,34 +536,27 @@ class FBXModelManagerClass {
           }
         }
 
-        // Refinamento de Materiais
         this._enhanceMaterials(child, id, fileName);
       }
     });
 
-    // 2. Cálculo da Bounding Box e Centralização na Base
     const box = new THREE.Box3().setFromObject(object);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
 
-    // Alinha a base da malha em y = 0 e centraliza em X e Z
     object.position.x = -center.x;
     object.position.y = -box.min.y;
     object.position.z = -center.z;
 
-    // Normalização de Escala para enquadrar na grade isométrica
-    // Uma casa de 1x1 na tela tem largura aproximada de 64 a 90px
     const maxDimension = Math.max(size.x, size.z);
-    const targetBaseSize = 34; // Tamanho ideal da base em unidades 3D
+    const targetBaseSize = 34;
     const scaleFactor = targetBaseSize / (maxDimension || 1);
-    
-    // Altura relativa
+
     const modelGroup = new THREE.Group();
     modelGroup.add(object);
     modelGroup.scale.set(scaleFactor, scaleFactor, scaleFactor);
 
-    // 3. Montagem na Cena Offscreen
-    // Limpa objetos anteriores mantendo apenas as luzes
+    // Limpa a cena offscreen mantendo apenas as luzes
     const toRemove = [];
     for (const child of this.offscreenScene.children) {
       if (!child.isLight) {
@@ -282,7 +569,6 @@ class FBXModelManagerClass {
 
     this.offscreenScene.add(modelGroup);
 
-    // Ajusta o enquadramento da câmera ortográfica ao objeto escalado
     const scaledBox = new THREE.Box3().setFromObject(modelGroup);
     const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
     const scaledSize = scaledBox.getSize(new THREE.Vector3());
@@ -296,22 +582,17 @@ class FBXModelManagerClass {
     this.offscreenCamera.bottom = -halfSpan + scaledSize.y * 0.25;
     this.offscreenCamera.updateProjectionMatrix();
 
-    // Mira a câmera no centro de massa
     this.offscreenCamera.lookAt(scaledCenter.x, scaledCenter.y, scaledCenter.z);
 
-    // 4. Renderização do Frame Isométrico
     this.offscreenRenderer.clear();
     this.offscreenRenderer.render(this.offscreenScene, this.offscreenCamera);
 
-    // 5. Transferência para Canvas 2D Dedicado
     const spriteCanvas = document.createElement('canvas');
     spriteCanvas.width = this.renderSize;
     spriteCanvas.height = this.renderSize;
     const ctx = spriteCanvas.getContext('2d');
     ctx.drawImage(this.offscreenCanvas, 0, 0);
 
-    // Calcula dimensões de exibição no Canvas Isométrico do jogo
-    // Altura visual em pixels adaptada à proporção do modelo
     const visualWidth = Math.round(Math.max(64, scaledSize.x * 2.2));
     const visualHeight = Math.round(visualWidth * (scaledSize.y / Math.max(1, scaledSize.x)) + 16);
 
@@ -348,7 +629,6 @@ class FBXModelManagerClass {
       const nodeName = (child.name || '').toLowerCase();
       const fileLower = (fileName || '').toLowerCase();
 
-      // Paleta PBR Dark Fantasy Baseada na Semântica do Modelo
       if (matName.includes('wood') || nodeName.includes('wood') || matName.includes('timber') || matName.includes('tronco')) {
         mat.color = new THREE.Color(0x6b4226);
         mat.roughness = 0.8;
@@ -359,11 +639,11 @@ class FBXModelManagerClass {
         mat.color = new THREE.Color(0x575c66);
         mat.roughness = 0.9;
       } else if (matName.includes('roof') || nodeName.includes('roof') || matName.includes('telhado')) {
-        mat.color = new THREE.Color(0x7f1d1d); // Telha carmesim envelhecida
+        mat.color = new THREE.Color(0x7f1d1d);
         mat.roughness = 0.75;
       } else if (matName.includes('gold') || matName.includes('relic') || fileLower.includes('nexus') || matName.includes('main')) {
         if (fileLower.includes('nexus')) {
-          mat.color = new THREE.Color(0x8b5cf6); // Ametista primordial
+          mat.color = new THREE.Color(0x8b5cf6);
           mat.emissive = new THREE.Color(0x2e1065);
           mat.emissiveIntensity = 0.4;
         } else {
@@ -374,7 +654,6 @@ class FBXModelManagerClass {
         mat.color = new THREE.Color(0xd6d3d1);
         mat.roughness = 0.55;
       } else {
-        // Fallback para modelos sem nome nos materiais: previne pretume absoluto
         if (mat.color && (mat.color.r < 0.1 && mat.color.g < 0.1 && mat.color.b < 0.1)) {
           mat.color = new THREE.Color(0x64748b);
           mat.roughness = 0.8;
@@ -391,12 +670,18 @@ class FBXModelManagerClass {
       'poi_nexus_primordial_era2_nv1',
       'flora_carvalho_ancestral_1',
       'flora_carvalho_ancestral_2',
+      'flora_pinheiro_sombrio',
       'infra_cela_habitacao_tipo1_era1_nv1',
-      'infra_mansao_abissal_tipo1_era2_nv1',
-      'militar_guarnicao_abissal_era2_nv1',
-      'militar_bastilha_flecheiros_era1_nv1',
-      'refino_talho_carnica_era1_nv1',
-      'magic_santuario_almas_era2_nv1',
+      'infra_camara_despojos_era1_nv1',
+      'infra_granja_visceral_era1_nv1',
+      'infra_granja_visceral_era1_nv2',
+      'infra_morada_torre_vigia_era1',
+      'infra_morada_torre_vigia_era2',
+      'refino_moinho_vento_era1',
+      'magia_santuario_devocao_era1_nv1',
+      'prop_monolito_rocha_negra',
+      'prop_pilha_caixotes_grande',
+      'poi_torre_vigia_obsidiana_era1_nv1',
       'tree',
       'pine',
       'oak',
@@ -408,7 +693,8 @@ class FBXModelManagerClass {
       'butcher_table',
       'sawmill',
       'blacksmith',
-      'windmill'
+      'windmill',
+      'nexus'
     ];
 
     for (const id of essentials) {
@@ -441,7 +727,6 @@ class FBXModelManagerClass {
     renderer.shadowMap.enabled = true;
     renderer.outputEncoding = THREE.sRGBEncoding;
 
-    // Controles de Órbita
     let controls = null;
     if (typeof THREE.OrbitControls !== 'undefined') {
       controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -452,7 +737,6 @@ class FBXModelManagerClass {
       controls.target.set(0, 10, 0);
     }
 
-    // Luzes
     const amb = new THREE.AmbientLight(0xffffff, 1.2);
     scene.add(amb);
 
@@ -464,16 +748,14 @@ class FBXModelManagerClass {
     fill.position.set(-40, 20, -30);
     scene.add(fill);
 
-    // Grid Rúnica de Referência
     const grid = new THREE.GridHelper(30, 10, 0xc9a227, 0x1f293d);
     grid.position.y = 0;
     scene.add(grid);
 
-    // Carregamento do Modelo Específico
     let modelInstance = null;
     let animId = null;
 
-    const cached = this.models.get(modelId);
+    const cached = this.getModelData(modelId);
     if (cached && cached.fbxObject) {
       modelInstance = cached.fbxObject.clone();
       scene.add(modelInstance);
@@ -484,13 +766,12 @@ class FBXModelManagerClass {
       modelInstance.scale.set(s, s, s);
       modelInstance.position.y = 0;
     } else {
-      // Carrega em tempo real se ainda não cacheado
       const fileName = this.getFBXFileName(modelId);
       if (fileName) {
         const loader = new THREE.FBXLoader();
         loader.load(`./assets/models/${fileName}`, (obj) => {
           this._processAndBakeModel(modelId, obj, fileName);
-          const c = this.models.get(modelId);
+          const c = this.getModelData(modelId);
           if (c && c.fbxObject) {
             modelInstance = c.fbxObject.clone();
             scene.add(modelInstance);
@@ -505,7 +786,6 @@ class FBXModelManagerClass {
       }
     }
 
-    // Loop de Renderização Interativo
     let angle = 0;
     const animate = () => {
       animId = requestAnimationFrame(animate);

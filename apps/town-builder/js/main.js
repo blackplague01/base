@@ -1012,6 +1012,8 @@ export function inicializar() {
   sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
 
   // INICIALIZA O MOTOR 3D ISOMÉTRICO (ThreeMapEngine)
+  window.ThreeMapEngine = ThreeMapEngine;
+  window.FBXModelManager = FBXModelManager;
   ThreeMapEngine.init(canvas, embrulho);
   ThreeMapEngine.onTileClick = (gx, gy, e) => {
     handleAplicarPincel(gx, gy);

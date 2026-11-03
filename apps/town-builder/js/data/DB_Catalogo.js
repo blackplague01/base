@@ -16,6 +16,7 @@ export const CATALOGO = {
     pop: 1,
     casta: "servical",
     corCasta: "#d97706",
+    fbx: "infra_cela_habitacao_tipo1_era1_nv1.fbx",
     proximaEvolucao: "cottage",
     custoEvolucao: { madeira: 25, carneOssos: 15, essencia: 0 }
   },
@@ -27,6 +28,7 @@ export const CATALOGO = {
     tomo: 2,
     altura: 34,
     desc: "Armazenamento logístico (+5 Provisões).",
+    fbx: "infra_camara_despojos_era1_nv1.fbx",
     proximaEvolucao: "infra_camara_despojos_era1_nv2",
     custoEvolucao: { madeira: 35, carneOssos: 20, essencia: 0 }
   },
@@ -37,6 +39,7 @@ export const CATALOGO = {
     tipo: "predio",
     tomo: 1,
     altura: 36,
+    fbx: "infra_granja_visceral_era1_nv1.fbx",
     desc: "Armazém para secagem de grãos e fardos (+4 Provisões)."
   },
   cottage: {
@@ -51,6 +54,7 @@ export const CATALOGO = {
     casta: "colono",
     corCasta: "#10b981",
     chamine: [18, -26],
+    fbx: "infra_cela_habitacao_tipo1_era1_nv2.fbx",
     proximaEvolucao: "infra_mansao_abissal_tipo1_era2_nv1",
     custoEvolucao: { madeira: 50, carneOssos: 30, essencia: 10 }
   },
@@ -65,6 +69,7 @@ export const CATALOGO = {
     pop: 1,
     casta: "guarda",
     corCasta: "#94a3b8",
+    fbx: "poi_torre_vigia_obsidiana_era1_nv1.fbx",
     proximaEvolucao: "poi_torre_vigia_obsidiana_era1_nv2",
     custoEvolucao: { madeira: 40, carneOssos: 25, essencia: 5 }
   },
@@ -82,6 +87,7 @@ export const CATALOGO = {
     corCasta: "#dc2626",
     chamine: [14, -30],
     faiscas: true,
+    fbx: "infra_granja_visceral_era1_nv2.fbx",
     luz: [0, -12, 34, "rgba(220,38,38,0.7)"]
   },
   sawmill: {
@@ -97,6 +103,7 @@ export const CATALOGO = {
     chamine: [16, -28],
     faiscas: true,
     animado: true,
+    fbx: "infra_morada_torre_vigia_era1.fbx",
     luz: [0, -10, 38, "rgba(234,88,12,0.7)"]
   },
   blacksmith: {
@@ -110,6 +117,7 @@ export const CATALOGO = {
     chamine: [16, -28],
     faiscas: true,
     animado: true,
+    fbx: "infra_morada_torre_vigia_era2.fbx",
     luz: [0, -10, 38, "rgba(255,140,40,0.65)"]
   },
   windmill: {
@@ -120,6 +128,7 @@ export const CATALOGO = {
     tomo: 2,
     altura: 56,
     desc: "Moinho com pás giratórias contínuas (+5 Provisões).",
+    fbx: "refino_moinho_vento_era1.fbx",
     animado: true
   },
 
@@ -150,6 +159,7 @@ export const CATALOGO = {
     corCasta: "#9333ea",
     luz: [0, -26, 45, "rgba(147,51,234,0.75)"],
     alma: 6,
+    fbx: "magia_santuario_devocao_era1_nv1.fbx",
     proximaEvolucao: "magia_templo_primordial_era2_nv1",
     custoEvolucao: { madeira: 60, carneOssos: 40, essencia: 25 }
   },
@@ -162,6 +172,7 @@ export const CATALOGO = {
     altura: 26,
     desc: "Âncora rúnica contra as fendas do Vazio (+2 Almas).",
     animado: true,
+    fbx: "prop_monolito_rocha_negra.fbx",
     luz: [0, -14, 28, "rgba(34,211,238,0.7)"],
     alma: 2
   },
@@ -174,6 +185,7 @@ export const CATALOGO = {
     altura: 28,
     desc: "Piscina de Sangue primordial (+5 Almas, canalização cósmica).",
     animado: true,
+    fbx: "poi_circulo_monolitico_maravilha_era1.fbx",
     luz: [0, -10, 36, "rgba(220,38,38,0.75)"],
     alma: 5,
     vazio: 8
@@ -187,6 +199,7 @@ export const CATALOGO = {
     altura: 24,
     desc: "Vórtice espectral de onde emana a essência pura (+4 Almas).",
     animado: true,
+    fbx: "poi_circulo_runico_nexus_era2.fbx",
     luz: [0, -8, 32, "rgba(34,211,238,0.65)"],
     alma: 4
   },
@@ -203,6 +216,7 @@ export const CATALOGO = {
     pop: 4,
     casta: "falange",
     corCasta: "#e2e8f0",
+    fbx: "poi_mina_extracao_carvao_e_ossos.fbx",
     luz: [0, -18, 38, "rgba(74,222,128,0.65)"]
   },
   void_obelisk: {
@@ -214,6 +228,7 @@ export const CATALOGO = {
     altura: 72,
     desc: "Cristal pulsante da fenda interplanar que guia os Guardiões Ascensos.",
     animado: true,
+    fbx: "prop_monolito_rocha_negra.fbx",
     luz: [0, -42, 50, "rgba(192,132,252,0.8)"],
     alma: 8,
     vazio: 12
@@ -227,6 +242,7 @@ export const CATALOGO = {
     altura: 38,
     desc: "Arcada interplanar guardada pela Vontade do Lorde.",
     animado: true,
+    fbx: "militar_guarnicao_abissal_era2_nv1.fbx",
     luz: [0, -16, 40, "rgba(168,85,247,0.7)"],
     vazio: 10
   },
@@ -238,6 +254,7 @@ export const CATALOGO = {
     tomo: 2,
     altura: 26,
     desc: "Paredão maciço de costelas e crânios. Fonte e defesa.",
+    fbx: "militar_bastilha_flecheiros_era1_nv2.fbx",
     vazio: 2
   },
   gate: {
@@ -247,6 +264,7 @@ export const CATALOGO = {
     tipo: "objeto",
     tomo: 3,
     altura: 32,
+    fbx: "militar_caserna_legiao_era1_nv1.fbx",
     desc: "Arcada de granito com grade levadiça levada pela legião."
   },
 
@@ -343,6 +361,7 @@ export const CATALOGO = {
     tipo: "objeto",
     tomo: 1,
     altura: 14,
+    fbx: "comercio_ancoradouro_estigio_era1.fbx",
     desc: "Passarela elevada para cruzar correntes e pântanos."
   },
   wall_h: {
@@ -352,6 +371,7 @@ export const CATALOGO = {
     tipo: "objeto",
     tomo: 1,
     altura: 24,
+    fbx: "militar_bastilha_flecheiros_era1_nv1.fbx",
     desc: "Muralha de pedra com baluartes defensivos."
   },
   wall_v: {
@@ -361,10 +381,21 @@ export const CATALOGO = {
     tipo: "objeto",
     tomo: 1,
     altura: 24,
+    fbx: "militar_bastilha_flecheiros_era1_nv2.fbx",
     desc: "Muralha de pedra para fechamento perimetral."
   },
 
   // 7. NATUREZA & PROPS
+  tree: {
+    id: "tree",
+    nome: "Carvalho Ancestral",
+    cat: "natureza",
+    tipo: "objeto",
+    tomo: 1,
+    altura: 42,
+    desc: "Árvore vegetal frondosa da floresta ancestral.",
+    fbx: "flora_carvalho_ancestral_1.fbx"
+  },
   pine: {
     id: "pine",
     nome: "Pinheiro da Floresta",
@@ -394,7 +425,8 @@ export const CATALOGO = {
     altura: 26,
     desc: "Monumento imperial com jorro d'água cristalina (+1 Alma).",
     animado: true,
-    alma: 1
+    alma: 1,
+    fbx: "poi_circulo_runico_nexus_era2.fbx"
   },
   lantern: {
     id: "lantern",
@@ -405,6 +437,7 @@ export const CATALOGO = {
     altura: 24,
     desc: "Luminária de ferro fundido com chama crepitante.",
     animado: true,
+    fbx: "prop_monolito_rocha_negra.fbx",
     luz: [0, -21, 34, "rgba(255,179,0,0.7)"]
   },
   crates: {
@@ -414,6 +447,7 @@ export const CATALOGO = {
     tipo: "objeto",
     tomo: 1,
     altura: 16,
+    fbx: "prop_pilha_caixotes_grande.fbx",
     desc: "Barris e caixas com espólios recuperados."
   },
   graveyard: {
@@ -425,7 +459,8 @@ export const CATALOGO = {
     altura: 18,
     desc: "Lápides e cruzes cobertas de líquen (+2 Almas).",
     alma: 2,
-    vazio: 2
+    vazio: 2,
+    fbx: "poi_cordilheira_espectros_1.fbx"
   },
   flowers: {
     id: "flowers",
@@ -434,6 +469,7 @@ export const CATALOGO = {
     tipo: "objeto",
     tomo: 1,
     altura: 8,
+    fbx: "flora_carvalho_ancestral_1.fbx",
     desc: "Pequenas flores que brotam na beira dos caminhos."
   },
   rocks_deco: {
@@ -443,6 +479,7 @@ export const CATALOGO = {
     tipo: "objeto",
     tomo: 1,
     altura: 12,
+    fbx: "poi_montanha_penedo_monolitico.fbx",
     desc: "Agrupamento de pedras e afloramento rochoso."
   },
   stump: {

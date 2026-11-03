@@ -3,6 +3,7 @@
  * Sistema Soberano de Renderização 3D Isométrica em Tempo Real (Three.js WebGL).
  * Sustenta o mapa completo em 3D, com terrenos em relevo prismático, modelos FBX reais,
  * rotação dinâmica da câmera (360° / 45° snaps), ciclo dia/noite e seleção por Raycaster.
+ * Iluminação Global calibrada com ponto de luz marcante focal e neblina estígia (Fog) para economia e atmosfera.
  */
 
 import { GRID_SIZE } from './WorldSystem.js';
@@ -46,7 +47,9 @@ export class ThreeMapEngineClass {
     this.materiaisTerreno = new Map();
     this.luzSolar = null;
     this.luzAmbiente = null;
-    this.luzNoite = null;
+    this.fillLight = null;
+    this.pontoLuzMarcante = null;
+    this.beaconGroup = null;
 
     this.isInitialized = false;
     this.isDragging = false;
@@ -61,7 +64,7 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Inicializa o renderizador WebGL, cena 3D e iluminação
+   * Inicializa o renderizador WebGL, cena 3D e iluminação calibrada
    */
   init(canvasElement, containerElement) {
     if (this.isInitialized || !canvasElement) return;
@@ -71,7 +74,7 @@ export class ThreeMapEngineClass {
     const width = this.container.clientWidth || 800;
     const height = this.container.clientHeight || 600;
 
-    // 1. Renderizador WebGL de Alta Precisão
+    // 1. Renderizador WebGL de Alta Precisão e Contenção Térmica
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: true,
@@ -84,11 +87,13 @@ export class ThreeMapEngineClass {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputEncoding = THREE.sRGBEncoding;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.2;
+    this.renderer.toneMappingExposure = 1.25;
 
-    // 2. Cena Abissal
+    // 2. Cena Abissal com Fog Atmosférico para Otimização de Processamento
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x06070a); // Preto ébano com matiz estígio
+    this.scene.background = new THREE.Color(0x06070a); // Preto ébano estígio
+    // Neblina estígia: dissolve as bordas além da grade de 24x24 (240 a 520 unidades)
+    this.scene.fog = new THREE.Fog(0x06070a, 240, 520);
 
     // 3. Câmera Ortográfica Isométrica
     this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 3000);
@@ -111,7 +116,7 @@ export class ThreeMapEngineClass {
     this.scene.add(this.cursorGroup);
     this.scene.add(this.luzesGroup);
 
-    // 6. Configurar Materiais, Luzes e Plano de Pick
+    // 6. Configurar Materiais, Luzes Calibradas e Plano de Pick
     this._initMaterials();
     this._initLighting();
     this._initCursor();
@@ -126,7 +131,7 @@ export class ThreeMapEngineClass {
     });
 
     this.isInitialized = true;
-    console.log('[ThreeMapEngine] Reino Isométrico 3D ancorado com soberania.');
+    console.log('[ThreeMapEngine] Reino Isométrico 3D ancorado com iluminação focal e fog estígio.');
   }
 
   /**
@@ -160,14 +165,16 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Iluminação de 3 Pontos com Sol Direcional e Luzes Abissais
+   * Iluminação Global Calibrada com Ponto de Luz Marcante Central
    */
   _initLighting() {
-    this.luzAmbiente = new THREE.AmbientLight(0xdbeafe, 0.95);
+    // 1. Luz Ambiente Calibrada para preservar contrastes dramáticos
+    this.luzAmbiente = new THREE.AmbientLight(0xd4d8e8, 0.55);
     this.luzesGroup.add(this.luzAmbiente);
 
-    this.luzSolar = new THREE.DirectionalLight(0xfff7ed, 2.2);
-    this.luzSolar.position.set(200, 350, 180);
+    // 2. Sol Direcional (Key Light) em tom âmbar quente suave
+    this.luzSolar = new THREE.DirectionalLight(0xffecd1, 2.0);
+    this.luzSolar.position.set(200, 360, 180);
     this.luzSolar.castShadow = true;
     this.luzSolar.shadow.mapSize.width = 2048;
     this.luzSolar.shadow.mapSize.height = 2048;
@@ -181,10 +188,42 @@ export class ThreeMapEngineClass {
     this.luzSolar.shadow.bias = -0.0005;
     this.luzesGroup.add(this.luzSolar);
 
-    // Luz de preenchimento (Fill celeste/espectral)
-    const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.7);
-    fillLight.position.set(-250, 120, -150);
-    this.luzesGroup.add(fillLight);
+    // 3. Luz de Preenchimento Espectral (Fill celeste/espectral suave)
+    this.fillLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+    this.fillLight.position.set(-250, 120, -150);
+    this.luzesGroup.add(this.fillLight);
+
+    // 4. PONTO DE LUZ MARCANTE (Baliza Focal do Domínio)
+    // Ponto de luz áureo-ametista vigoroso sobre o centro do reino
+    this.pontoLuzMarcante = new THREE.PointLight(0xfbbf24, 3.8, 320, 1.6);
+    this.pontoLuzMarcante.position.set(0, 36, 0);
+    this.pontoLuzMarcante.castShadow = true;
+    this.pontoLuzMarcante.shadow.mapSize.width = 1024;
+    this.pontoLuzMarcante.shadow.mapSize.height = 1024;
+    this.pontoLuzMarcante.shadow.bias = -0.001;
+    this.luzesGroup.add(this.pontoLuzMarcante);
+
+    // 5. Geometria da Baliza Rúnica Focal (Beacon Físico Visível)
+    this.beaconGroup = new THREE.Group();
+    this.beaconGroup.position.set(0, 36, 0);
+
+    const coreGeom = new THREE.OctahedronGeometry(3.0, 0);
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
+    const coreMesh = new THREE.Mesh(coreGeom, coreMat);
+    this.beaconGroup.add(coreMesh);
+
+    const haloGeom = new THREE.RingGeometry(4.5, 5.5, 24);
+    const haloMat = new THREE.MeshBasicMaterial({
+      color: 0xfbbf24,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.85
+    });
+    const haloMesh = new THREE.Mesh(haloGeom, haloMat);
+    haloMesh.rotation.x = Math.PI / 2;
+    this.beaconGroup.add(haloMesh);
+
+    this.luzesGroup.add(this.beaconGroup);
   }
 
   /**
@@ -257,7 +296,7 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Converte coordenadas de grade (gx, gz) em posição cartesian 3D
+   * Converte coordenadas de grade (gx, gz) em posição cartesiana 3D
    */
   gridToWorld(gx, gz, elev = 0) {
     const offset = (GRID_SIZE - 1) / 2;
@@ -308,7 +347,7 @@ export class ThreeMapEngineClass {
 
         tileMesh.position.set(wpos.x, wpos.y - 5, wpos.z);
 
-        // 2. Atualizar ou Instanciar Edifício / Prop FBX 3D Real
+        // 2. Atualizar ou Instanciar Edifício / Árvore / Prop FBX 3D Real
         this.updateBuildingTile(x, y, c.objeto, c.nivel || 1);
       }
     }
@@ -329,8 +368,8 @@ export class ThreeMapEngineClass {
       return;
     }
 
-    // Se já é o mesmo objeto montado, apenas preserva
-    if (existing && existing.userData.objetoId === objetoId && existing.userData.nivel === nivel) {
+    // Se já é o mesmo objeto montado e já é um FBX completo, preserva
+    if (existing && existing.userData.objetoId === objetoId && existing.userData.nivel === nivel && existing.userData.isFBX) {
       return;
     }
 
@@ -341,16 +380,18 @@ export class ThreeMapEngineClass {
 
     const wpos = this.gridToWorld(gx, gy, 0);
 
-    // Tenta obter o modelo FBX 3D do gerenciador
-    const fbxData = FBXModelManager.models.get(objetoId);
+    // Consulta o modelo FBX real do gerenciador
+    const fbxData = FBXModelManager.getModelData(objetoId);
     let obj3D = null;
+    let isFBX = false;
 
     if (fbxData && fbxData.fbxObject) {
       obj3D = fbxData.fbxObject.clone(true);
+      isFBX = true;
 
       // Normaliza escala proporcional à célula 3D
       const maxDim = Math.max(fbxData.dimensions.x, fbxData.dimensions.z) || 30;
-      const targetSize = this.TILE_SIZE * 0.85;
+      const targetSize = this.TILE_SIZE * 0.88;
       const scale = targetSize / maxDim;
 
       obj3D.scale.set(scale, scale, scale);
@@ -362,21 +403,21 @@ export class ThreeMapEngineClass {
         }
       });
     } else {
-      // Dispara o carregamento do FBX se ainda não carregado
+      // Dispara o carregamento do FBX real se ainda pendente
       FBXModelManager.loadModel(objetoId);
 
-      // Fallback volumétrico elegante enquanto o FBX baixa
+      // Fallback volumétrico temporário enquanto a malha 3D carrega
       const h = 14;
       const geom = new THREE.BoxGeometry(this.TILE_SIZE * 0.65, h, this.TILE_SIZE * 0.65);
       const mat = new THREE.MeshStandardMaterial({
-        color: 0x64748b,
+        color: 0x475569,
         roughness: 0.8
       });
       obj3D = new THREE.Mesh(geom, mat);
       obj3D.position.set(wpos.x, wpos.y + h / 2, wpos.z);
     }
 
-    obj3D.userData = { objetoId, nivel, gx, gy };
+    obj3D.userData = { objetoId, nivel, gx, gy, isFBX };
     this.edificiosGroup.add(obj3D);
     this.edificioMeshes.set(key, obj3D);
   }
@@ -386,9 +427,10 @@ export class ThreeMapEngineClass {
    */
   refreshBuildingsForId(objetoId) {
     for (const [key, mesh] of this.edificioMeshes.entries()) {
-      if (mesh.userData.objetoId === objetoId) {
+      const currentId = mesh.userData.objetoId;
+      if (currentId === objetoId || FBXModelManager.getFBXFileName(currentId) === objetoId) {
         const [gx, gy] = key.split(',').map(Number);
-        this.updateBuildingTile(gx, gy, objetoId, mesh.userData.nivel);
+        this.updateBuildingTile(gx, gy, currentId, mesh.userData.nivel);
       }
     }
   }
@@ -495,7 +537,6 @@ export class ThreeMapEngineClass {
         const dy = e.clientY - this.dragStart.y;
         const speed = 0.85 / this.zoom;
 
-        // Projeção do pan alinhada ao ângulo atual da câmera
         const sinY = Math.sin(this.currentYaw);
         const cosY = Math.cos(this.currentYaw);
 
@@ -508,7 +549,6 @@ export class ThreeMapEngineClass {
 
     // Pressionar Botão
     this.canvas.addEventListener('pointerdown', (e) => {
-      // Botão do Meio ou Botão Direito: Rotação / Pan
       if (e.button === 1 || (e.button === 0 && e.altKey)) {
         this.isRotating = true;
         this.dragStart.x = e.clientX;
@@ -526,7 +566,6 @@ export class ThreeMapEngineClass {
         return;
       }
 
-      // Botão Esquerdo: Ação de Jogo no Tile
       if (e.button === 0) {
         this._updateRaycastHover();
         if (this.mouseGrid.x >= 0 && this.mouseGrid.x < GRID_SIZE &&
@@ -599,7 +638,7 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Loop de Renderização e Animação 3D
+   * Loop de Renderização e Animação 3D com Iluminação Dinâmica e Fog
    */
   render(dt = 0.016, modoNoite = false, opacidadeNoite = 0) {
     if (!this.renderer || !this.scene || !this.camera) return;
@@ -622,18 +661,34 @@ export class ThreeMapEngineClass {
       const sunAngle = this.currentYaw + (modoNoite ? Math.PI : 0.6);
       this.luzSolar.position.set(
         Math.sin(sunAngle) * 280,
-        modoNoite ? 80 : 360,
+        modoNoite ? 70 : 360,
         Math.cos(sunAngle) * 280
       );
-      this.luzSolar.intensity = modoNoite ? 0.45 : 2.2;
+      this.luzSolar.intensity = modoNoite ? 0.35 : 2.0;
     }
 
     if (this.luzAmbiente) {
-      this.luzAmbiente.color.setHex(modoNoite ? 0x1e1b4b : 0xdbeafe);
-      this.luzAmbiente.intensity = modoNoite ? 0.35 : 0.95;
+      this.luzAmbiente.color.setHex(modoNoite ? 0x1e1b4b : 0xd4d8e8);
+      this.luzAmbiente.intensity = modoNoite ? 0.22 : 0.55;
     }
 
-    // 4. Renderização WebGL pura
+    // 4. Pulsação e Rotação do Ponto de Luz Marcante
+    if (this.pontoLuzMarcante) {
+      const pulse = Math.sin(Date.now() * 0.0025);
+      this.pontoLuzMarcante.intensity = (modoNoite ? 4.4 : 3.8) + pulse * 0.5;
+
+      if (this.beaconGroup) {
+        this.beaconGroup.rotation.y += 0.015;
+        this.beaconGroup.position.y = 36 + pulse * 1.5;
+      }
+    }
+
+    // 5. Sincronização do Fog com Ciclo Noturno
+    if (this.scene.fog) {
+      this.scene.fog.color.setHex(modoNoite ? 0x030305 : 0x06070a);
+    }
+
+    // 6. Renderização WebGL pura
     this.renderer.render(this.scene, this.camera);
   }
 }
