@@ -1,6 +1,27 @@
 {
-  "atualizado_em": "2026-11-03T16:15:00Z",
+  "atualizado_em": "2026-11-03T17:20:00Z",
   "apps": [
+    {
+      "id": "fbx-forge",
+      "nome": "FBX Forge · Necro Model & Animation Inspector",
+      "descricao": "Visualizador 3D, catalogador e organizador visceral de modelos e animações FBX com inspeção de esqueleto, filtragem em tempo real, reprodução de clips e gestão de arquivos.",
+      "icone": "🦴",
+      "versao": "1.0.0",
+      "autor": "Raven e Marcus",
+      "status": "consagrado",
+      "tags": [
+        "fbx",
+        "3d",
+        "animacao",
+        "inspecao",
+        "organizador",
+        "isometria-2-1",
+        "necro",
+        "void-os"
+      ],
+      "rota": "/apps/fbx-forge/",
+      "url": "/apps/fbx-forge/"
+    },
     {
       "id": "town-builder",
       "nome": "Isometric Town Builder · VOID_OS",

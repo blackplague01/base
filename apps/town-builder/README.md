@@ -53,18 +53,18 @@ A economia opera com zero consumo excessivo de CPU (< 0.25ms por frame) em 16 Cr
 
 ---
 
-## 🏛️ 4. Upgrades Visuais de Infraestrutura (Níveis 1, 2 e 3)
+## 🏛️ 4. Evolução Ontológica por Substituição Real (Linhagens FBX v4.0)
 
-Qualquer edifício erguido no reino pode ser aprimorado diretamente através do **Modo Cursor & Inspeção Cultural**:
-- **Nível 1 (Estrutura Bruta):** Forma básica funcional.
-- **Nível 2 (Aprimoramento Rúnico):**
-  - **Custo:** 25 Madeira (`🪵`) e 15 Carne & Ossos (`🦴`).
-  - **Visual:** Brasas incandescentes pulsantes na base e cantoneiras de runas carmesim/âmbar.
-  - **Mecânica:** Expande slots populacionais e acelera a absorção de recursos.
-- **Nível 3 (Consagração do Ápice):**
-  - **Custo:** 50 Madeira (`🪵`), 30 Carne & Ossos (`🦴`) e 10 Essência Pura (`✨`).
-  - **Visual:** Carapaça saliente de ossos pontiagudos ancestrais e orbe flutuante de Essência Pura no zênite da estrutura.
-  - **Mecânica:** Capacidade máxima da colônia e catalisador de essência cósmica.
+Em vez de overlays genéricos, qualquer edifício com evolução definida é **consumido fisicamente e substituído pelo próximo modelo da linhagem**:
+- **Cela dos Servos I** (`infra_cela_habitacao_tipo1_era1_nv1.fbx`, 1 servo) $\rightarrow$ **Cela Enxaimel II** (`infra_cela_habitacao_tipo1_era1_nv2.fbx`, 2 colonos) $\rightarrow$ **Mansão Abissal III** (`infra_mansao_abissal_tipo1_era2_nv1.fbx`, 4 aristocratas/guardas).
+- **Caserna da Legião I** (`militar_caserna_legiao_era1_nv1.fbx`) $\rightarrow$ **Caserna Blindada II** (`militar_caserna_legiao_era1_nv2.fbx`) $\rightarrow$ **Guarnição Abissal III** (`militar_guarnicao_abissal_era2_nv1.fbx`).
+- **Bastilha de Flecheiros I** $\rightarrow$ **Bastilha Reforçada II** $\rightarrow$ **Baluarte Espectral III**.
+- **Atalaia de Madeira I** $\rightarrow$ **Torre de Obsidiana II** $\rightarrow$ **Agulha Astral III**.
+- **Núcleo Pioneiro I** $\rightarrow$ **Salão Senhorial II** $\rightarrow$ **Trono da Cidadela III**.
+- **Depósito de Despojos I** $\rightarrow$ **Armazém Murado II** $\rightarrow$ **Relicário Abissal III**.
+- **Capela dos Ecos I** $\rightarrow$ **Santuário Consagrado II** $\rightarrow$ **Templo Primordial III**.
+- **Granja de Trigo I** $\rightarrow$ **Granja Expandida II** $\rightarrow$ **Herdade Abissal III**.
+- **Acervo Importado:** 128 modelos tridimensionais FBX ancorados em `assets/models/` com manifesto completo `DB_FBX_Lore.js`.
 
 ---
 

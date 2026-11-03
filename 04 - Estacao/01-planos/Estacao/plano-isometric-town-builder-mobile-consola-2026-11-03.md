@@ -207,3 +207,52 @@ flowchart LR
 3. **Caixa de Diálogos e Sussurros 16-bit SNES (Fiel à Imagem 2 · Shadowrun):**
    - Transmuta o `#sussurroBanner` para o padrão clássico: fundo bordô/carmesim escuro `#2a0505`, borda interna dupla branca sólida `#ffffff`, contorno externo bordô e texto nítido em pixel art de alto contraste.
 
+---
+
+## 🏛️ 10. Conquistas Consagradas: Roadmap v4.0 (Importação dos 128 FBX & Substituição Ontológica Real)
+
+> **Regra da Forja (.opencode/skills/forja/):** Toda build nasce como uma aplicação independente, auto-suficiente, sem dependências pesadas externas e com seus assets devidamente ancorados em disco para execução imediata no nó Macbunto (:8080).
+
+### 1. Importação Física do Acervo FBX para a Aplicação:
+- **Destino Canônico:** `apps/town-builder/assets/models/`.
+- **Total Importado:** **128 modelos FBX**, acompanhados de `MANIFESTO_LORE_FBX.json` e `README_LORE_ASSETS.md`.
+- **Higienização de Nomenclatura:** Nomes genéricos de pacotes foram extirpados. Todos os arquivos foram catalogados e rebatizados sob o padrão snake_case visceral: `<categoria>_<subtipo>_<era>_<nivel>.fbx` (`poi_`, `infra_`, `militar_`, `magia_`, `refino_`, `comercio_`, `recurso_`, `flora_`, `prop_`).
+
+### 2. A Mecânica da Substituição Ontológica Real (Substituição por Outro Melhor):
+Em conformidade estrita com a visão do Arquiteto do Vazio, **evolução não é um mero incremento numérico ou adição de overlays**. É a consumação física da estrutura arcaica e sua substituição definitiva pelo modelo superior correspondente:
+- **Transmutação Física no Grid:**
+  ```javascript
+  // InspecaoModal.js -> aprimorarEdificio()
+  c.objeto = def.proximaEvolucao;
+  c.nivel = 1; // A nova estrutura assume sua identidade canônica
+  ```
+- **Consumo de Recursos & Trava de Tomos:** A evolução respeita os custos em `🪵 Madeira`, `🦴 Carne & Ossos` e `✨ Essência Pura`, travada pelo Tomo requerido no Códice de Progressão.
+- **Recálculo Demográfico Imediato:** Expande a capacidade habitacional ($1 \rightarrow 2 \rightarrow 4$ criaturas) e reordena os passos dos agentes no mapa.
+- **Feedback Tátil & Diálogo:** Vórtice de partículas na coordenada isométrica e notificação solene no `#sussurroBanner`.
+
+### 3. Matriz de Linhagens FBX Ativas no DOM & no Catálogo:
+
+| Linhagem | Nível 1 (Tomo 1) | Nível 2 (Tomo 2) | Nível 3 / Ápice (Tomo 3) | Arquivos FBX Importados |
+| :--- | :--- | :--- | :--- | :--- |
+| **Habitação dos Servos** | `infra_cela_habitacao_tipo1_era1_nv1` *(Cela dos Servos I)* | `infra_cela_habitacao_tipo1_era1_nv2` *(Cela Enxaimel II)* | `infra_mansao_abissal_tipo1_era2_nv1` *(Mansão Abissal III)* | `infra_cela_habitacao_tipo1_era1_nv1.fbx`<br>`infra_cela_habitacao_tipo1_era1_nv2.fbx`<br>`infra_mansao_abissal_tipo1_era2_nv1.fbx` |
+| **Casernas da Legião** | `militar_caserna_legiao_era1_nv1` *(Caserna da Legião I)* | `militar_caserna_legiao_era1_nv2` *(Caserna Blindada II)* | `militar_guarnicao_abissal_era2_nv1` *(Guarnição Abissal III)* | `militar_caserna_legiao_era1_nv1.fbx`<br>`militar_caserna_legiao_era1_nv2.fbx`<br>`militar_guarnicao_abissal_era2_nv1.fbx` |
+| **Arquearia & Balística** | `militar_bastilha_flecheiros_era1_nv1` *(Bastilha de Flecheiros I)* | `militar_bastilha_flecheiros_era1_nv2` *(Bastilha Reforçada II)* | `militar_baluarte_espectral_era2_nv1` *(Baluarte Espectral III)* | `militar_bastilha_flecheiros_era1_nv1.fbx`<br>`militar_bastilha_flecheiros_era1_nv2.fbx`<br>`militar_baluarte_espectral_era2_nv1.fbx` |
+| **Torres de Vigia** | `poi_torre_vigia_obsidiana_era1_nv1` *(Atalaia de Madeira I)* | `poi_torre_vigia_obsidiana_era1_nv2` *(Torre de Obsidiana II)* | `poi_torre_vigilante_espectro_era2_nv1` *(Agulha Astral III)* | `poi_torre_vigia_obsidiana_era1_nv1.fbx`<br>`poi_torre_vigia_obsidiana_era1_nv2.fbx`<br>`poi_torre_vigilante_espectro_era2_nv1.fbx` |
+| **Câmara de Despojos** | `infra_camara_despojos_era1_nv1` *(Depósito I)* | `infra_camara_despojos_era1_nv2` *(Armazém Murado II)* | `infra_camara_relicario_era2_nv1` *(Relicário Abissal III)* | `infra_camara_despojos_era1_nv1.fbx`<br>`infra_camara_despojos_era1_nv2.fbx`<br>`infra_camara_relicario_era2_nv1.fbx` |
+| **Devoção Arcana** | `magia_santuario_devocao_era1_nv1` *(Capela dos Ecos I)* | `magia_santuario_devocao_era1_nv2` *(Santuário Consagrado II)* | `magia_templo_primordial_era2_nv1` *(Templo Primordial III)* | `magia_santuario_devocao_era1_nv1.fbx`<br>`magia_santuario_devocao_era1_nv2.fbx`<br>`magia_templo_primordial_era2_nv1.fbx` |
+| **Centro de Comando** | `poi_nucleo_senhorial_era1_nv1` *(Núcleo Pioneiro I)* | `poi_nucleo_senhorial_era1_nv2` *(Salão Senhorial II)* | `poi_trono_cidadela_abissal_era2_nv1` *(Trono da Cidadela III)* | `poi_nucleo_senhorial_era1_nv1.fbx`<br>`poi_nucleo_senhorial_era1_nv2.fbx`<br>`poi_trono_cidadela_abissal_era2_nv1.fbx` |
+| **Cultivo de Trigo** | `infra_granja_visceral_era1_nv1_trigo` *(Granja I)* | `infra_granja_visceral_era1_nv2_trigo` *(Granja II)* | `infra_herdade_abissal_era2_nv1_trigo` *(Herdade III)* | `infra_granja_visceral_era1_nv1_trigo.fbx`<br>`infra_granja_visceral_era1_nv2_trigo.fbx`<br>`infra_herdade_abissal_era2_nv1_trigo.fbx` |
+| **POIs Supremos & Props** | — | — | — | `poi_nexus_primordial_era2_nv1.fbx`<br>`poi_maravilha_ancestral_era1_nv1.fbx`<br>`poi_mina_extracao_carvao_e_ossos.fbx`<br>`recurso_jazida_ouro_almas_1.fbx`<br>`prop_barril_visceral.fbx`<br>`prop_caixote_despojos.fbx`<br>`prop_pilha_toras_negras.fbx` |
+
+### 4. Integração com a Skill da Forja (`apps/fbx-forge/`):
+- O pipeline aproveita as ferramentas locais de `apps/fbx-forge/vendor/`:
+  - `FBXLoader.js` + `three.min.js` + `fflate.min.js`.
+  - Preset de câmera com ângulo 2:1 isométrico exato (`Math.atan(0.5)` ~ 26.565° com rotação em 45°).
+  - Capacidade de pré-renderizar os FBX em sprites isométricos de alta definição para injeção no `AtlasCache.js` offscreen sem sobrecarregar navegadores mobile.
+
+### 5. Prova de Vida e Validação em Staging:
+- Todos os 128 arquivos FBX foram importados para o projeto.
+- O catálogo `DB_Catalogo.js` foi expandido e sincronizado no nó Macbunto.
+- Ciclo de substituição ontológica testado via Puppeteer no navegador real (`HTTP 200 OK`, transmutação de entidade validada em tempo de execução).
+
+
