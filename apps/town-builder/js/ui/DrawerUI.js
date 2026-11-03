@@ -1,0 +1,425 @@
+/**
+ * VOID_OS DrawerUI
+ * Interface etérea do VOID_OS: Gaveta retrátil mobile, Abas de Categorias,
+ * Catálogo com cadeados rúnicos (🔒), Painel de Mutação das Criaturas e Altar de Tomos.
+ */
+
+let timerEsconderSussurro = null;
+
+/**
+ * Dispara um sussurro efêmero no banner superior
+ */
+export function dispararSussurro(texto, autor = "💀 Sussurro do Domínio") {
+  if (typeof document === "undefined") return;
+  const banner = document.getElementById("sussurroBanner");
+  const elAutor = document.getElementById("sussurroAutor");
+  const elTexto = document.getElementById("sussurroTexto");
+  if (!banner || !elTexto) return;
+
+  if (elAutor) elAutor.textContent = autor;
+  elTexto.textContent = `"${texto}"`;
+  banner.style.opacity = "1";
+  banner.style.transform = "translateY(0)";
+
+  if (timerEsconderSussurro) clearTimeout(timerEsconderSussurro);
+  timerEsconderSussurro = setTimeout(() => {
+    banner.style.opacity = "0";
+  }, 5000);
+}
+
+/**
+ * Dispara um sussurro existencial aleatório da lista canônica
+ */
+export function dispararSussurroAleatorio(SUSSURROS_CANONICOS) {
+  if (!SUSSURROS_CANONICOS || SUSSURROS_CANONICOS.length === 0) return;
+  const s = SUSSURROS_CANONICOS[Math.floor(Math.random() * SUSSURROS_CANONICOS.length)];
+  dispararSussurro(s);
+}
+
+/**
+ * Atualiza os contadores numéricos do HUD superior (desktop e mobile)
+ */
+export function atualizarHUDTotais(criaturas, maxCriaturas, GameState, TOMOS, onConsagrarTomo = null) {
+  if (typeof document === "undefined") return;
+
+  const t1 = criaturas.filter(c => c.tier === 1).length;
+  const t2 = criaturas.filter(c => c.tier === 2).length;
+  const t3 = criaturas.filter(c => c.tier === 3).length;
+
+  const elTot = document.getElementById("cntCriaturasTotal"); if (elTot) elTot.textContent = `${criaturas.length}/${maxCriaturas}`;
+  const elT1 = document.getElementById("cntTier1"); if (elT1) elT1.textContent = t1;
+  const elT2 = document.getElementById("cntTier2"); if (elT2) elT2.textContent = t2;
+  const elT3 = document.getElementById("cntTier3"); if (elT3) elT3.textContent = t3;
+
+  const elMada = document.getElementById("cntEstoqueMadeira"); if (elMada) elMada.textContent = GameState.estoque.madeira;
+  const elCarn = document.getElementById("cntEstoqueCarne"); if (elCarn) elCarn.textContent = GameState.estoque.carneOssos;
+  const elEsse = document.getElementById("cntEstoqueEssencia"); if (elEsse) elEsse.textContent = GameState.estoque.essencia;
+
+  // Sincronização direta com o Ticker Mobile Superior
+  const mM = document.getElementById("mCriaturas"); if (mM) mM.textContent = `${criaturas.length}/${maxCriaturas}`;
+  const mMada = document.getElementById("mEstoqueMadeira"); if (mMada) mMada.textContent = GameState.estoque.madeira;
+  const mCarn = document.getElementById("mEstoqueCarne"); if (mCarn) mCarn.textContent = GameState.estoque.carneOssos;
+  const mEsse = document.getElementById("mEstoqueEssencia"); if (mEsse) mEsse.textContent = GameState.estoque.essencia;
+  const mTom = document.getElementById("mCurTomo"); if (mTom) mTom.textContent = ["I", "II", "III"][GameState.tomoAtual - 1] || "I";
+
+  const elTomo = document.getElementById("cntTomoAtivo");
+  if (elTomo) elTomo.textContent = `Tomo ${GameState.tomoAtual}`;
+
+  const stS = document.getElementById("statVitalsServicais"); if (stS) stS.textContent = t1;
+  const stE = document.getElementById("statVitalsEsfoladores"); if (stE) stE.textContent = t2;
+  const stM = document.getElementById("statVitalsSacerdotes"); if (stM) stM.textContent = t3;
+  const stL = document.getElementById("statVitalsLegiao"); if (stL) stL.textContent = criaturas.length;
+  const stV = document.getElementById("statVitalsVazio"); if (stV) stV.textContent = `TOMO ${GameState.tomoAtual} ATIVO`;
+
+  renderizarPainelTomos(TOMOS, GameState, onConsagrarTomo);
+}
+
+/**
+ * Atualiza coordenadas e zoom na telemetria
+ */
+export function atualizarHud(coordX = "-", coordY = "-", camera, fps, ultimoTilesVisiveis, gridSize = 24) {
+  if (typeof document === "undefined") return;
+  const zStr = Math.round(camera.zoom * 100) + "%";
+  const cStr = `${coordX}, ${coordY}`;
+  const totalCells = gridSize * gridSize;
+  const cullStr = `${ultimoTilesVisiveis}/${totalCells}`;
+
+  const hudZ = document.getElementById("hudZoom"); if (hudZ) hudZ.textContent = zStr;
+  const hudC = document.getElementById("hudCoord"); if (hudC) hudC.textContent = cStr;
+  const hudCl = document.getElementById("hudCull"); if (hudCl) hudCl.textContent = cullStr;
+
+  const mZ = document.getElementById("statVitalsZoom"); if (mZ) mZ.textContent = zStr;
+  const mCl = document.getElementById("statVitalsCull"); if (mCl) mCl.textContent = cullStr;
+}
+
+/**
+ * Atualiza o estado visual dos botões de desfazer / refazer
+ */
+export function atualizarBotoesHistorico(historico, historicoRefazer) {
+  if (typeof document === "undefined") return;
+  const podeDesfazer = historico.length > 1;
+  const podeRefazer = historicoRefazer.length > 0;
+  const btnD = document.getElementById("btnDesfazer");
+  if (btnD) { btnD.disabled = !podeDesfazer; btnD.style.opacity = podeDesfazer ? "1" : "0.4"; }
+  const btnDM = document.getElementById("btnDesfazerMobile");
+  if (btnDM) { btnDM.disabled = !podeDesfazer; btnDM.style.opacity = podeDesfazer ? "1" : "0.4"; }
+  const btnR = document.getElementById("btnRefazer");
+  if (btnR) { btnR.disabled = !podeRefazer; btnR.style.opacity = podeRefazer ? "1" : "0.4"; }
+  const btnRM = document.getElementById("btnRefazerMobile");
+  if (btnRM) { btnRM.disabled = !podeRefazer; btnRM.style.opacity = podeRefazer ? "1" : "0.4"; }
+}
+
+/**
+ * Monta os cards de catálogo no desktop e no mobile drawer
+ */
+export function montarCatalogoUI(
+  categoria,
+  CATALOGO,
+  ORDENS,
+  TOMOS,
+  GameState,
+  tileSelecionado,
+  onSelectTile,
+  desenharTileTerrenoVetorial,
+  desenharObjetoVetorial
+) {
+  if (typeof document === "undefined") return;
+
+  const renderizarEmContainer = (containerId) => {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = "";
+
+    const itens = Object.values(CATALOGO).filter((c) => c.cat === categoria);
+    const countLbl = document.getElementById("categoriaCount");
+    if (countLbl) countLbl.textContent = `${itens.length} tiles`;
+
+    for (const item of itens) {
+      const card = document.createElement("div");
+      const ordemDef = ORDENS[item.cat];
+      const tomoReq = item.tomo || 1;
+      const bloqueado = tomoReq > GameState.tomoAtual;
+
+      card.className = `tile-card ${tileSelecionado === item.id ? "ativo" : ""} ${bloqueado ? "bloqueado" : ""}`;
+      const badgeLockHtml = bloqueado ? `<span class="badge-tomo-lock">🔒 Tomo ${tomoReq}</span>` : "";
+
+      card.innerHTML = `
+        <span class="tile-badge-ordem" style="background: ${ordemDef ? ordemDef.cor + '22' : '#333'}; color: ${ordemDef ? ordemDef.cor : '#aaa'};">${ordemDef ? ordemDef.badge : ''}</span>
+        <div class="tile-preview">
+          <canvas width="48" height="48" id="${containerId}_prev_${item.id}"></canvas>
+        </div>
+        <span class="tile-nome">${item.nome}</span>
+        ${badgeLockHtml}
+      `;
+
+      card.onclick = () => {
+        if (bloqueado) {
+          dispararSussurro(`🔒 Saber selado! Consagre o Tomo ${tomoReq} no Códice de Mutação para erguer este bloco.`);
+          if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate([25, 40, 25]);
+          return;
+        }
+        if (onSelectTile) onSelectTile(item.id);
+        if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(15);
+      };
+
+      container.appendChild(card);
+
+      setTimeout(() => {
+        const cv = document.getElementById(`${containerId}_prev_${item.id}`);
+        if (cv) {
+          const cx = cv.getContext("2d");
+          cx.clearRect(0, 0, 48, 48);
+          if (item.tipo === "terreno") {
+            if (desenharTileTerrenoVetorial) desenharTileTerrenoVetorial(cx, 24, 8, item.id, 0);
+          } else {
+            if (desenharTileTerrenoVetorial) desenharTileTerrenoVetorial(cx, 24, 16, item.cat === "legiao" ? "corrupted_soil" : "dark_grass", 0);
+            if (desenharObjetoVetorial) desenharObjetoVetorial(cx, 24, 0, item.id, 0, 0);
+          }
+        }
+      }, 10);
+    }
+  };
+
+  renderizarEmContainer("tilesContainer");
+  renderizarEmContainer("tilesContainerMobile");
+}
+
+/**
+ * Sincroniza visualmente a aba ativa de categoria
+ */
+export function sincronizarAbasCategoria(cat) {
+  if (typeof document === "undefined") return;
+  document.querySelectorAll("#catAbasDesktop .aba-cat, #catAbasMobile .aba-cat").forEach((a) => {
+    a.classList.toggle("ativa", a.dataset.cat === cat);
+  });
+}
+
+/**
+ * Atualiza visual dos botões de ferramenta (pintar, apagar, gotas, balde, cursor)
+ */
+export function atualizarBotoesFerramentas(ferramentaAtual) {
+  if (typeof document === "undefined") return;
+  document.querySelectorAll(".btn-ferramenta").forEach((btn) => {
+    btn.classList.toggle("ativo", btn.dataset.ferramenta === ferramentaAtual);
+  });
+  const bFC = document.getElementById("btnFitaCursor");
+  if (bFC) bFC.classList.toggle("ativo", ferramentaAtual === "cursor");
+  const bFP = document.getElementById("btnFitaPintar");
+  if (bFP) bFP.classList.toggle("ativo", ferramentaAtual === "pintar");
+}
+
+/**
+ * Altera ciclicamente o tamanho do pincel (1x1 -> 2x2 -> 3x3)
+ */
+export function alternarTamanhoPincel(tamanhoAtual) {
+  const novoTamanho = tamanhoAtual === 1 ? 2 : (tamanhoAtual === 2 ? 3 : 1);
+  if (typeof document !== "undefined") {
+    const bD = document.getElementById("btnBrushSizeDesktop");
+    const bM = document.getElementById("btnBrushSizeMobile");
+    if (bD) bD.textContent = `Pincel: ${novoTamanho}×${novoTamanho}`;
+    if (bM) bM.textContent = `📐 Pincel: ${novoTamanho}×${novoTamanho}`;
+    const bF = document.getElementById("btnFitaPincel");
+    if (bF) bF.textContent = `📐 ${novoTamanho}×${novoTamanho}`;
+    if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(15);
+  }
+  return novoTamanho;
+}
+
+/**
+ * Renderiza o painel de mutação das criaturas na gaveta mobile
+ */
+export function renderizarPainelMutacao(criaturas, GameState, TIERS_EVOLUCAO, onEvoluirCriatura) {
+  if (typeof document === "undefined") return;
+  const container = document.getElementById("listaCriaturasDrawer");
+  if (!container) return;
+  container.innerHTML = "";
+
+  if (criaturas.length === 0) {
+    container.innerHTML = `<div style="padding: 12px; text-align: center; color: var(--ash); font-size: 11px;">Nenhuma criatura habitando o Domínio. Erga uma Cela Santuário para despertá-las.</div>`;
+    return;
+  }
+
+  for (const cria of criaturas) {
+    const tDef = TIERS_EVOLUCAO[cria.tier];
+    const card = document.createElement("div");
+    card.className = "cartao-criatura";
+
+    let btnHtml = "";
+    if (cria.tier === 1) {
+      const pode = GameState.estoque.carneOssos >= 30;
+      btnHtml = `<button class="btn-evoluir-criatura" ${pode ? "" : "disabled"} id="btnEvoluir_${cria.id}">Evoluir (30 🦴)</button>`;
+    } else if (cria.tier === 2) {
+      const pode = GameState.estoque.carneOssos >= 50;
+      btnHtml = `<button class="btn-evoluir-criatura" ${pode ? "" : "disabled"} style="border-color: #c084fc; color: #c084fc;" id="btnEvoluir_${cria.id}">Ascender (50 🦴)</button>`;
+    } else {
+      btnHtml = `<span style="font-family: var(--fonte-mono); font-size: 9.5px; color: #c084fc; font-weight: bold;">✨ ÁPICE ALCANÇADO</span>`;
+    }
+
+    card.innerHTML = `
+      <div class="info-criatura">
+        <span class="badge-tier" style="color: ${tDef.cor};">${tDef.icone} Tier ${cria.tier} · ${tDef.nome}</span>
+        <span class="nome-criatura">${cria.nome}</span>
+        <span class="funcao-criatura">${tDef.papel} (+${tDef.qtdPorCiclo} ${tDef.recursoGerado}/ciclo)</span>
+      </div>
+      <div>
+        ${btnHtml}
+      </div>
+    `;
+
+    container.appendChild(card);
+
+    if (cria.tier < 3) {
+      const btn = document.getElementById(`btnEvoluir_${cria.id}`);
+      if (btn && onEvoluirCriatura) {
+        btn.onclick = () => onEvoluirCriatura(cria.id);
+      }
+    }
+  }
+}
+
+/**
+ * Renderiza o altar de consagração de Tomos
+ */
+export function renderizarPainelTomos(TOMOS, GameState, onConsagrarTomo) {
+  if (typeof document === "undefined") return;
+  const container = document.getElementById("painelTomosMetamorfose");
+  if (!container) return;
+
+  const tAtual = GameState.tomoAtual;
+  const defAtual = TOMOS[tAtual];
+  if (!defAtual) return;
+  const proxTomo = tAtual < 3 ? TOMOS[tAtual + 1] : null;
+
+  let proxHtml = "";
+  if (proxTomo) {
+    const c = proxTomo.custoDesbloqueio;
+    const partesCusto = [];
+    if (c.madeira) partesCusto.push(`${c.madeira} 🪵`);
+    if (c.carneOssos) partesCusto.push(`${c.carneOssos} 🦴`);
+    if (c.essencia) partesCusto.push(`${c.essencia} ✨`);
+    const custoTxt = partesCusto.join(", ");
+
+    const pode = (!c.madeira || GameState.estoque.madeira >= c.madeira) &&
+                 (!c.carneOssos || GameState.estoque.carneOssos >= c.carneOssos) &&
+                 (!c.essencia || GameState.estoque.essencia >= c.essencia);
+
+    proxHtml = `
+      <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--borda-gotica);">
+        <div style="font-size: 10px; color: var(--gold); margin-bottom: 3px; font-weight: bold;">
+          PRÓXIMO TOMO: ${proxTomo.icone} ${proxTomo.titulo} (${proxTomo.subtitulo})
+        </div>
+        <div style="font-size: 9.5px; color: var(--ash); margin-bottom: 6px; line-height: 1.3;">
+          ${proxTomo.desc}
+        </div>
+        <button class="btn-consagrar-tomo" id="btnConsagrarTomoProx" ${pode ? "" : "disabled"}>
+          Consagrar ${proxTomo.titulo} (${custoTxt})
+        </button>
+      </div>
+    `;
+  } else {
+    proxHtml = `
+      <div style="margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--borda-gotica); text-align: center;">
+        <span style="font-family: var(--fonte-mono); font-size: 10px; color: #c084fc; font-weight: bold;">✨ TODOS OS TOMOS CONSAGRADOS · O DOMÍNIO ATINGIU O ÁPICE</span>
+      </div>
+    `;
+  }
+
+  container.innerHTML = `
+    <div style="font-family: var(--fonte-mono); font-size: 9px; color: var(--ash); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px;">
+      CÓDICE DE PROGRESSÃO CANÔNICA
+    </div>
+    <div style="font-family: var(--fonte-titulo); font-size: 13px; color: var(--carmim); font-weight: bold; margin-bottom: 2px;">
+      ${defAtual.icone} TOMO ${defAtual.numero}: ${defAtual.titulo.toUpperCase()}
+    </div>
+    <div style="font-size: 10px; color: var(--gold); margin-bottom: 6px;">
+      ${defAtual.subtitulo}
+    </div>
+    <div style="font-size: 9.5px; color: var(--ash); line-height: 1.35; margin-bottom: 6px;">
+      ${defAtual.desc}
+    </div>
+    ${proxHtml}
+  `;
+
+  if (proxTomo) {
+    const btn = document.getElementById("btnConsagrarTomoProx");
+    if (btn && onConsagrarTomo) {
+      btn.onclick = () => onConsagrarTomo(proxTomo.numero);
+    }
+  }
+}
+
+/**
+ * Consagra um tomo consumindo recursos e desbloqueando novos blocos
+ */
+export function consagrarTomo(numeroTomo, TOMOS, GameState, callbacks = {}) {
+  const {
+    spawnParticula,
+    isoX,
+    isoY,
+    dispararSussurro,
+    salvarEstadoJogo,
+    atualizarHUDTotaisRef,
+    montarCatalogoUIRef,
+    categoriaAtual = "infra",
+    gridSize = 24
+  } = callbacks;
+
+  const tomoAlvo = TOMOS[numeroTomo];
+  if (!tomoAlvo || !tomoAlvo.custoDesbloqueio) return false;
+
+  const c = tomoAlvo.custoDesbloqueio;
+  if (c.madeira && GameState.estoque.madeira < c.madeira) return false;
+  if (c.carneOssos && GameState.estoque.carneOssos < c.carneOssos) return false;
+  if (c.essencia && GameState.estoque.essencia < c.essencia) return false;
+
+  if (c.madeira) GameState.estoque.madeira -= c.madeira;
+  if (c.carneOssos) GameState.estoque.carneOssos -= c.carneOssos;
+  if (c.essencia) GameState.estoque.essencia -= c.essencia;
+
+  GameState.tomoAtual = numeroTomo;
+
+  if (dispararSussurro) {
+    dispararSussurro(`✨ ${tomoAlvo.icone} CONSAGRAÇÃO REALIZADA: ${tomoAlvo.titulo}! Novos blocos canônicos destravados.`);
+  }
+
+  if (spawnParticula && isoX && isoY) {
+    const rx = isoX(gridSize / 2, gridSize / 2);
+    const ry = isoY(gridSize / 2, gridSize / 2);
+    for (let i = 0; i < 28; i++) {
+      spawnParticula(rx, ry, (Math.random() - 0.5) * 40, -30 - Math.random() * 30, 1.2, 4.5, numeroTomo === 3 ? "magia" : "ouro");
+    }
+  }
+
+  if (typeof navigator !== "undefined" && navigator.vibrate) {
+    navigator.vibrate([40, 70, 40]);
+  }
+
+  if (salvarEstadoJogo) salvarEstadoJogo();
+  if (atualizarHUDTotaisRef) atualizarHUDTotaisRef();
+  if (montarCatalogoUIRef) montarCatalogoUIRef(categoriaAtual);
+
+  return true;
+}
+
+/**
+ * Abre a gaveta retrátil mobile
+ */
+export function abrirDrawer() {
+  if (typeof document === "undefined") return;
+  const drawer = document.getElementById("mobileDrawer");
+  const btnAbrirDrawer = document.getElementById("btnAbrirDrawer");
+  if (drawer) drawer.classList.add("aberto");
+  if (btnAbrirDrawer) btnAbrirDrawer.style.display = "none";
+  if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(20);
+}
+
+/**
+ * Fecha a gaveta retrátil mobile
+ */
+export function fecharDrawer() {
+  if (typeof document === "undefined") return;
+  const drawer = document.getElementById("mobileDrawer");
+  const btnAbrirDrawer = document.getElementById("btnAbrirDrawer");
+  if (drawer) drawer.classList.remove("aberto");
+  if (btnAbrirDrawer) btnAbrirDrawer.style.display = "block";
+}

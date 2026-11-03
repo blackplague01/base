@@ -1,8 +1,9 @@
 /**
- * VOID_OS · Isometric Town Builder Service Worker v2.0
- * Garante carregamento offline e resiliência no mobile com suporte modular.
+ * VOID_OS · Isometric Town Builder Service Worker v3.0
+ * Garante carregamento offline granular e resiliência soberana no mobile.
+ * Protocolo do Arquiteto do Vazio.
  */
-const CACHE_NAME = "void-os-town-builder-v2";
+const CACHE_NAME = "void-os-town-builder-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,7 +11,23 @@ const ASSETS = [
   "./css/void_tokens.css",
   "./css/void_layout.css",
   "./css/void_drawer.css",
-  "./css/void_modals.css"
+  "./css/void_modals.css",
+  "./js/main.js",
+  "./js/core/EngineRegistry.js",
+  "./js/core/GameState.js",
+  "./js/core/ParticlePool.js",
+  "./js/data/DB_Ordens.js",
+  "./js/data/DB_Tomos.js",
+  "./js/data/DB_Catalogo.js",
+  "./js/data/DB_Lore.js",
+  "./js/engine/WorldSystem.js",
+  "./js/engine/AtlasCache.js",
+  "./js/engine/RenderSystem.js",
+  "./js/engine/AgentSystem.js",
+  "./js/input/TouchHandler.js",
+  "./js/ui/DrawerUI.js",
+  "./js/ui/InspecaoModal.js",
+  "./js/ui/PresetSystem.js"
 ];
 
 self.addEventListener("install", (event) => {

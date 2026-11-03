@@ -1,0 +1,912 @@
+/**
+ * VOID_OS Town Builder - Main Entrypoint
+ * Orquestração dos Subsistemas Canônicos, Loop 60 FPS e Bootstrap da Aplicação.
+ * Protocolo do Arquiteto do Vazio.
+ */
+
+import { EngineRegistry } from "./core/EngineRegistry.js";
+import { GameState, MAX_CRIATURAS, TIERS_EVOLUCAO, salvarEstadoJogo, carregarEstadoJogo } from "./core/GameState.js";
+import { MAX_PARTICULAS, particlePool, spawnParticula, contarParticulasAtivas, atualizarParticulas, renderizarParticulas } from "./core/ParticlePool.js";
+import { ORDENS } from "./data/DB_Ordens.js";
+import { TOMOS } from "./data/DB_Tomos.js";
+import { CATALOGO } from "./data/DB_Catalogo.js";
+import { LORE_CULTURAL, SUSSURROS_CANONICOS } from "./data/DB_Lore.js";
+import {
+  WorldSystem,
+  GRID_SIZE,
+  TILE_W,
+  TILE_H,
+  STORAGE_KEY,
+  isoX,
+  isoY,
+  screenToIso,
+  ehCelulaCaminhavel,
+  ehViaPreferencial,
+  gridTemObjeto,
+  salvarNoStorage,
+  carregarDoStorage
+} from "./engine/WorldSystem.js";
+import { AtlasCache } from "./engine/AtlasCache.js";
+import {
+  desenharTileTerrenoVetorial,
+  desenharTileTerreno,
+  desenharObjetoVetorial,
+  desenharObjetoPixelArt,
+  desenharBordaAbismo,
+  desenharReticulaCursor,
+  renderizarIluminacaoNoite,
+  atualizarFauna,
+  renderizarFauna
+} from "./engine/RenderSystem.js";
+import {
+  buscarRecursoParaTier,
+  sincronizarAgentesComReino,
+  evoluirCriatura,
+  atualizarAgentes,
+  desenharAgenteColono
+} from "./engine/AgentSystem.js";
+import {
+  touchState,
+  STICK_MAX_RADIUS,
+  atualizarVirtualStickMovement,
+  obterPosicaoRelativa,
+  floodFillTerreno,
+  aplicarPincel
+} from "./input/TouchHandler.js";
+import {
+  dispararSussurro,
+  dispararSussurroAleatorio,
+  atualizarHUDTotais,
+  atualizarHud,
+  atualizarBotoesHistorico,
+  montarCatalogoUI,
+  sincronizarAbasCategoria,
+  atualizarBotoesFerramentas,
+  alternarTamanhoPincel,
+  renderizarPainelMutacao,
+  renderizarPainelTomos,
+  consagrarTomo,
+  abrirDrawer,
+  fecharDrawer
+} from "./ui/DrawerUI.js";
+import {
+  abrirInspecaoCultural,
+  fecharInspecaoCultural,
+  aprimorarEdificio,
+  demolirTileInspecionado,
+  getCelulaInspecionada,
+  setCelulaInspecionada
+} from "./ui/InspecaoModal.js";
+import { aplicarPreset } from "./ui/PresetSystem.js";
+
+// ESTADO GLOBAL DO AMBIENTE
+const isMobile = typeof navigator !== "undefined" && (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (typeof window !== "undefined" && window.innerWidth < 840));
+
+let grid = [];
+let historico = [];
+let historicoRefazer = [];
+const MAX_HISTORICO = 30;
+
+const camera = {
+  x: 0,
+  y: 0,
+  zoom: isMobile ? 0.85 : 1.0,
+  arrastando: false,
+  inicioMouseX: 0,
+  inicioMouseY: 0,
+  cameraInicioX: 0,
+  cameraInicioY: 0
+};
+
+let ferramentaAtual = "pintar";
+let tamanhoPincel = 1;
+let tileSelecionado = "shack";
+let categoriaAtual = "infra";
+let filtroCamada = "todas";
+let animacoesAtivas = true;
+let modoNoite = false;
+let modoRaioX = false;
+let tempoGlobal = 0;
+let fps = 60;
+let ultimoTempoFps = typeof performance !== "undefined" ? performance.now() : 0;
+let contagemQuadros = 0;
+let ultimoTilesVisiveis = 576;
+let mouseGridX = -1;
+let mouseGridY = -1;
+let clicando = false;
+let tempoUltimoSussurro = 0;
+const contadorIdRef = { val: 1 };
+
+// REGISTRO DE SUBSISTEMAS NO ENGINEREGISTRY
+EngineRegistry.register("World", WorldSystem);
+EngineRegistry.register("Atlas", AtlasCache);
+EngineRegistry.register("GameState", GameState);
+EngineRegistry.register("ParticlePool", { pool: particlePool, spawn: spawnParticula, count: contarParticulasAtivas });
+EngineRegistry.register("Touch", touchState);
+
+// SETUP DO CANVAS
+const canvas = typeof document !== "undefined" ? document.getElementById("isometricCanvas") : null;
+const ctx = canvas ? canvas.getContext("2d") : null;
+const embrulho = typeof document !== "undefined" ? document.getElementById("canvasEmbrulho") : null;
+const stickContainer = typeof document !== "undefined" ? document.getElementById("touchStickContainer") : null;
+const stickKnob = typeof document !== "undefined" ? document.getElementById("touchStickKnob") : null;
+
+function ajustarTamanhoCanvas() {
+  if (!canvas || !embrulho || !ctx) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+  canvas.width = embrulho.clientWidth * dpr;
+  canvas.height = embrulho.clientHeight * dpr;
+  ctx.imageSmoothingEnabled = false;
+}
+
+function centralizarCamera(vibrar = false) {
+  if (!canvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+  const centroIsoX = isoX(GRID_SIZE / 2, GRID_SIZE / 2);
+  const centroIsoY = isoY(GRID_SIZE / 2, GRID_SIZE / 2);
+  camera.x = (canvas.width / (2 * dpr)) - centroIsoX;
+  camera.y = (canvas.height / (2 * dpr)) - centroIsoY;
+  camera.zoom = isMobile ? 0.85 : 1.0;
+  atualizarHud(mouseGridX, mouseGridY, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
+  if (vibrar && typeof navigator !== "undefined" && navigator.vibrate) {
+    try { navigator.vibrate(15); } catch (e) {}
+  }
+}
+
+function salvarHistorico() {
+  if (historico.length >= MAX_HISTORICO) historico.shift();
+  historico.push(JSON.stringify(grid));
+  historicoRefazer = [];
+  salvarNoStorage(grid, STORAGE_KEY);
+  sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
+  atualizarBotoesHistorico(historico, historicoRefazer);
+}
+
+function desfazer() {
+  if (historico.length > 1) {
+    const atual = historico.pop();
+    historicoRefazer.push(atual);
+    const anterior = historico[historico.length - 1];
+    grid = JSON.parse(anterior);
+    salvarNoStorage(grid, STORAGE_KEY);
+    sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
+    atualizarBotoesHistorico(historico, historicoRefazer);
+    dispararSussurro("A realidade recua sob a Vontade do Lorde.");
+    if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(20);
+  }
+}
+
+function refazer() {
+  if (historicoRefazer.length > 0) {
+    const proximo = historicoRefazer.pop();
+    historico.push(proximo);
+    grid = JSON.parse(proximo);
+    salvarNoStorage(grid, STORAGE_KEY);
+    sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
+    atualizarBotoesHistorico(historico, historicoRefazer);
+    dispararSussurro("A Vontade avança: reconstrução consolidada.");
+    if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(20);
+  }
+}
+
+function alternarModoRaioX() {
+  modoRaioX = !modoRaioX;
+  const b1 = document.getElementById("btnRaioX");
+  const b2 = document.getElementById("btnRaioXMobile");
+  if (b1) { b1.classList.toggle("ativo", modoRaioX); b1.textContent = modoRaioX ? "💀 Raio-X: ON" : "💀 Raio-X: OFF"; }
+  if (b2) { b2.classList.toggle("ativo", modoRaioX); b2.textContent = modoRaioX ? "💀 Raio-X: ON" : "💀 Raio-X: OFF"; }
+  dispararSussurro(modoRaioX ? "Visão espectral ativada: estruturas se tornam etéreas." : "Visão corpórea restaurada.");
+  if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(20);
+}
+
+function alternarNoite() {
+  modoNoite = !modoNoite;
+  const b1 = document.getElementById("btnNoite");
+  const b2 = document.getElementById("btnNoiteMobile");
+  if (b1) { b1.classList.toggle("ativo", modoNoite); b1.textContent = modoNoite ? "🌙 Noite: ON" : "🌙 Noite: OFF"; }
+  if (b2) { b2.classList.toggle("ativo", modoNoite); b2.textContent = modoNoite ? "🌙 Noite: ON" : "🌙 Noite: OFF"; }
+}
+
+function definirFiltroCamada(camada) {
+  filtroCamada = camada;
+  document.querySelectorAll(".btn-camada-filtro").forEach((btn) => {
+    btn.classList.toggle("ativa", btn.dataset.camada === camada);
+  });
+  const lbl = document.getElementById("filtroCamadaLabel");
+  if (lbl) lbl.textContent = camada.toUpperCase();
+  const titulos = { todas: "Todas as Camadas", terreno: "Apenas Terreno / Solo", objetos: "Apenas Estruturas / Prédios" };
+  dispararSussurro(`Filtro de Edição ativo: ${titulos[camada] || camada}`);
+  if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(15);
+}
+
+function handleSelecionarTile(id) {
+  tileSelecionado = id;
+  const def = CATALOGO[id];
+  if (def) {
+    const dOrdem = document.getElementById("detalheOrdem");
+    const ordemDef = ORDENS[def.cat];
+    if (dOrdem && ordemDef) {
+      dOrdem.textContent = `ORDEM: ${ordemDef.nome.toUpperCase()}`;
+      dOrdem.style.color = ordemDef.cor;
+    }
+    const dNome = document.getElementById("detalheNome"); if (dNome) dNome.textContent = def.nome;
+    const dDesc = document.getElementById("detalheDesc"); if (dDesc) dDesc.textContent = def.desc;
+  }
+  montarCatalogoUI(categoriaAtual, CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);
+}
+
+function handleConsagrarTomo(num) {
+  consagrarTomo(num, TOMOS, GameState, {
+    spawnParticula,
+    isoX,
+    isoY,
+    dispararSussurro,
+    salvarEstadoJogo,
+    atualizarHUDTotaisRef: () => atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo),
+    montarCatalogoUIRef: (cat) => montarCatalogoUI(cat, CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial),
+    categoriaAtual,
+    gridSize: GRID_SIZE
+  });
+}
+
+function handleEvoluirCriatura(id) {
+  const ok = evoluirCriatura(
+    id,
+    GameState.criaturas,
+    GameState,
+    TIERS_EVOLUCAO,
+    spawnParticula,
+    dispararSussurro,
+    isoX,
+    isoY,
+    (idObj, g) => gridTemObjeto(idObj, g),
+    grid
+  );
+  if (ok) {
+    salvarEstadoJogo();
+    atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
+    renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura);
+  } else {
+    alert("Estoque insuficiente de Carne & Ossos para realizar esta mutação!");
+  }
+}
+
+function handleAprimorarEdificio(gx, gy) {
+  aprimorarEdificio(gx, gy, grid, CATALOGO, GameState, {
+    spawnParticula,
+    isoX,
+    isoY,
+    dispararSussurro,
+    salvarHistorico,
+    salvarEstadoJogo,
+    sincronizarAgentesComReino: () => sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE),
+    atualizarHUDTotais: () => atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo),
+    abrirInspecaoCulturalRef: (x, y) => abrirInspecaoCultural(x, y, grid, CATALOGO, ORDENS, LORE_CULTURAL, TIERS_EVOLUCAO, GameState, GameState.criaturas, {
+      onEvoluirCriatura: handleEvoluirCriatura,
+      onAprimorarEdificio: handleAprimorarEdificio,
+      onDemolirTile: handleDemolirTile,
+      gridSize: GRID_SIZE
+    }),
+    gridSize: GRID_SIZE
+  });
+}
+
+function handleDemolirTile(gx, gy) {
+  demolirTileInspecionado(gx, gy, grid, {
+    salvarHistorico,
+    sincronizarAgentesComReino: () => sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE),
+    fecharInspecao: fecharInspecaoCultural,
+    dispararSussurro,
+    gridSize: GRID_SIZE
+  });
+}
+
+function handleAplicarPincel(gx, gy) {
+  aplicarPincel(
+    gx,
+    gy,
+    ferramentaAtual,
+    tileSelecionado,
+    tamanhoPincel,
+    filtroCamada,
+    grid,
+    CATALOGO,
+    {
+      abrirInspecaoCultural: (x, y) => abrirInspecaoCultural(x, y, grid, CATALOGO, ORDENS, LORE_CULTURAL, TIERS_EVOLUCAO, GameState, GameState.criaturas, {
+        onEvoluirCriatura: handleEvoluirCriatura,
+        onAprimorarEdificio: handleAprimorarEdificio,
+        onDemolirTile: handleDemolirTile,
+        gridSize: GRID_SIZE
+      }),
+      selecionarTile: handleSelecionarTile,
+      atualizarBotoesFerramentas: (novaFerramenta) => {
+        ferramentaAtual = novaFerramenta;
+        atualizarBotoesFerramentas(ferramentaAtual);
+      },
+      salvarHistorico,
+      dispararSussurro,
+      gridSize: GRID_SIZE
+    }
+  );
+}
+
+// SETUP DE EVENTOS DOM E TOUCH
+function configurarEventosDOM() {
+  window.addEventListener("resize", ajustarTamanhoCanvas);
+
+  document.getElementById("btnDesfazer").onclick = desfazer;
+  const btnDM = document.getElementById("btnDesfazerMobile"); if (btnDM) btnDM.onclick = desfazer;
+  const btnR = document.getElementById("btnRefazer"); if (btnR) btnR.onclick = refazer;
+  const btnRM = document.getElementById("btnRefazerMobile"); if (btnRM) btnRM.onclick = refazer;
+
+  const btnRX = document.getElementById("btnRaioX"); if (btnRX) btnRX.onclick = alternarModoRaioX;
+  const btnRXM = document.getElementById("btnRaioXMobile"); if (btnRXM) btnRXM.onclick = alternarModoRaioX;
+
+  document.getElementById("btnCentralizar").onclick = () => centralizarCamera(true);
+  const btnCM = document.getElementById("btnCentralizarMobile"); if (btnCM) btnCM.onclick = () => centralizarCamera(true);
+
+  document.getElementById("btnNoite").onclick = alternarNoite;
+  const btnNM = document.getElementById("btnNoiteMobile"); if (btnNM) btnNM.onclick = alternarNoite;
+
+  document.getElementById("btnAnimar").onclick = () => {
+    animacoesAtivas = !animacoesAtivas;
+    const btn = document.getElementById("btnAnimar");
+    if (btn) {
+      btn.classList.toggle("ativo", animacoesAtivas);
+      btn.textContent = animacoesAtivas ? "▶ Vontade: ON" : "⏸ Vontade: PAUSA";
+    }
+  };
+
+  document.querySelectorAll(".btn-camada-filtro").forEach((btn) => {
+    btn.onclick = () => definirFiltroCamada(btn.dataset.camada);
+  });
+
+  document.getElementById("btnBrushSizeDesktop").onclick = () => {
+    tamanhoPincel = alternarTamanhoPincel(tamanhoPincel);
+  };
+  document.getElementById("btnBrushSizeMobile").onclick = () => {
+    tamanhoPincel = alternarTamanhoPincel(tamanhoPincel);
+  };
+
+  const btnFPincel = document.getElementById("btnFitaPincel");
+  if (btnFPincel) {
+    btnFPincel.onclick = () => {
+      tamanhoPincel = alternarTamanhoPincel(tamanhoPincel);
+    };
+  }
+
+  const btnFCursor = document.getElementById("btnFitaCursor");
+  if (btnFCursor) {
+    btnFCursor.onclick = () => {
+      ferramentaAtual = "cursor";
+      atualizarBotoesFerramentas(ferramentaAtual);
+      dispararSussurro("Modo Cursor ativado: toque em qualquer bloco ou criatura para inspecionar.");
+    };
+  }
+
+  const btnFPintar = document.getElementById("btnFitaPintar");
+  if (btnFPintar) {
+    btnFPintar.onclick = () => {
+      ferramentaAtual = "pintar";
+      atualizarBotoesFerramentas(ferramentaAtual);
+    };
+  }
+
+  const btnFOrdens = document.getElementById("btnFitaOrdens");
+  if (btnFOrdens) {
+    btnFOrdens.onclick = abrirDrawer;
+  }
+
+  document.querySelectorAll(".btn-ferramenta").forEach((btn) => {
+    btn.onclick = () => {
+      ferramentaAtual = btn.dataset.ferramenta;
+      atualizarBotoesFerramentas(ferramentaAtual);
+      if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(15);
+    };
+  });
+
+  document.querySelectorAll(".aba-cat").forEach((aba) => {
+    aba.onclick = () => {
+      categoriaAtual = aba.dataset.cat;
+      sincronizarAbasCategoria(categoriaAtual);
+      montarCatalogoUI(categoriaAtual, CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);
+    };
+  });
+
+  const presetSelect = document.getElementById("presetSelect");
+  if (presetSelect) {
+    presetSelect.onchange = (e) => {
+      aplicarPreset(e.target.value, grid, GRID_SIZE, {
+        salvarHistorico,
+        dispararSussurro,
+        dispararSussurroAleatorio: () => dispararSussurroAleatorio(SUSSURROS_CANONICOS),
+        onModoNoiteChange: (n) => {
+          modoNoite = n;
+          const b1 = document.getElementById("btnNoite"); if (b1) { b1.classList.toggle("ativo", n); b1.textContent = n ? "🌙 Noite: ON" : "🌙 Noite: OFF"; }
+          const b2 = document.getElementById("btnNoiteMobile"); if (b2) { b2.classList.toggle("ativo", n); b2.textContent = n ? "🌙 Noite: ON" : "🌙 Noite: OFF"; }
+        }
+      });
+    };
+  }
+
+  const btnAbrirDrawer = document.getElementById("btnAbrirDrawer");
+  if (btnAbrirDrawer) btnAbrirDrawer.onclick = abrirDrawer;
+
+  const btnFecharDrawer = document.getElementById("btnFecharDrawer");
+  if (btnFecharDrawer) btnFecharDrawer.onclick = fecharDrawer;
+
+  document.querySelectorAll(".drawer-tab-btn").forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll(".drawer-tab-btn").forEach((b) => b.classList.remove("ativa"));
+      document.querySelectorAll(".drawer-aba-painel").forEach((p) => p.classList.remove("ativa"));
+      btn.classList.add("ativa");
+      const painelAlvo = document.getElementById(btn.dataset.dtab);
+      if (painelAlvo) painelAlvo.classList.add("ativa");
+    };
+  });
+
+  const btnFecharInspecao = document.getElementById("btnFecharInspecao");
+  if (btnFecharInspecao) btnFecharInspecao.onclick = fecharInspecaoCultural;
+
+  const btnFecharModal = document.getElementById("btnFecharModal");
+  if (btnFecharModal) {
+    btnFecharModal.onclick = () => {
+      const modal = document.getElementById("modalSnapshot");
+      if (modal) modal.classList.remove("aberto");
+    };
+  }
+
+  // SNAPSHOT PNG 2176 × 1216
+  const btnSnapshot = document.getElementById("btnSnapshot");
+  if (btnSnapshot) {
+    btnSnapshot.onclick = () => {
+      const snapCanvas = document.createElement("canvas");
+      snapCanvas.width = 2176;
+      snapCanvas.height = 1216;
+      const sCtx = snapCanvas.getContext("2d");
+      sCtx.imageSmoothingEnabled = false;
+
+      const grad = sCtx.createRadialGradient(1088, 608, 100, 1088, 608, 1200);
+      grad.addColorStop(0, modoNoite ? "#0d1021" : "#191c2b");
+      grad.addColorStop(1, "#050508");
+      sCtx.fillStyle = grad;
+      sCtx.fillRect(0, 0, snapCanvas.width, snapCanvas.height);
+
+      sCtx.save();
+      const centroIsoX = isoX(GRID_SIZE / 2, GRID_SIZE / 2);
+      const centroIsoY = isoY(GRID_SIZE / 2, GRID_SIZE / 2);
+      sCtx.translate(1088 - centroIsoX * 1.6, 608 - centroIsoY * 1.6);
+      sCtx.scale(1.6, 1.6);
+
+      for (let x = 0; x < GRID_SIZE; x++) {
+        for (let y = 0; y < GRID_SIZE; y++) {
+          const c = grid[x][y];
+          desenharTileTerreno(sCtx, isoX(x, y), isoY(x, y), c.terreno, tempoGlobal, AtlasCache, animacoesAtivas, TILE_W, TILE_H);
+          if (x === GRID_SIZE - 1 || y === GRID_SIZE - 1) {
+            desenharBordaAbismo(sCtx, x, y, isoX(x, y), isoY(x, y), GRID_SIZE, TILE_W, TILE_H);
+          }
+        }
+      }
+
+      const lista = [];
+      for (let x = 0; x < GRID_SIZE; x++) {
+        for (let y = 0; y < GRID_SIZE; y++) {
+          if (grid[x][y].objeto) {
+            lista.push({ tipoEntidade: "bloco", x, y, px: isoX(x, y), py: isoY(x, y), id: grid[x][y].objeto, fase: grid[x][y].faseAnim, z: x + y, nivel: grid[x][y].nivel || 1 });
+          }
+        }
+      }
+      for (const ag of GameState.criaturas) {
+        lista.push({ tipoEntidade: "agente", ag, px: isoX(ag.x, ag.y), py: isoY(ag.x, ag.y), z: ag.x + ag.y + 0.15 });
+      }
+      lista.sort((a, b) => a.z - b.z);
+
+      for (const item of lista) {
+        if (item.tipoEntidade === "agente") {
+          desenharAgenteColono(sCtx, item.px, item.py, item.ag, tempoGlobal, TIERS_EVOLUCAO, TILE_H, modoNoite);
+        } else {
+          desenharObjetoPixelArt(sCtx, item.px, item.py, item.id, tempoGlobal, item.fase, item.nivel || 1, false, AtlasCache, animacoesAtivas, CATALOGO, TILE_H);
+        }
+      }
+
+      renderizarParticulas(sCtx);
+      renderizarFauna(sCtx);
+      if (modoNoite) renderizarIluminacaoNoite(sCtx, lista, CATALOGO, isoX, isoY, tempoGlobal, TILE_H);
+
+      sCtx.restore();
+
+      sCtx.font = "14px 'Cinzel', Georgia, serif";
+      sCtx.fillStyle = "rgba(201, 162, 39, 0.75)";
+      sCtx.fillText("RAVEN · NECRO DOMÍNIO ISOMÉTRICO · VOID_OS", 40, 1176);
+
+      const urlData = snapCanvas.toDataURL("image/png");
+      const preview = document.getElementById("snapshotImgPreview");
+      const linkBaixar = document.getElementById("btnBaixarSnapshot");
+      const modal = document.getElementById("modalSnapshot");
+      if (preview) preview.src = urlData;
+      if (linkBaixar) linkBaixar.href = urlData;
+      if (modal) modal.classList.add("aberto");
+    };
+  }
+
+  // TOUCH & POINTER EVENTS
+  let espacoPressionado = false;
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && !espacoPressionado) {
+      espacoPressionado = true;
+      if (embrulho) embrulho.classList.add("arrastando");
+    }
+    if (e.ctrlKey && !e.shiftKey && (e.key === "z" || e.key === "Z")) { e.preventDefault(); desfazer(); }
+    if (e.ctrlKey && (e.key === "y" || e.key === "Y" || (e.shiftKey && (e.key === "z" || e.key === "Z")))) { e.preventDefault(); refazer(); }
+    if (!e.ctrlKey && !e.altKey && (e.key === "x" || e.key === "X")) { alternarModoRaioX(); }
+  });
+
+  window.addEventListener("keyup", (e) => {
+    if (e.code === "Space") {
+      espacoPressionado = false;
+      if (!camera.arrastando && embrulho) embrulho.classList.remove("arrastando");
+    }
+  });
+
+  if (embrulho) {
+    embrulho.addEventListener("pointerdown", (e) => {
+      touchState.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (touchState.touches.size === 2) {
+        touchState.pinchActive = true;
+        touchState.stickActive = false;
+        if (stickContainer) stickContainer.style.display = "none";
+        const pontos = Array.from(touchState.touches.values());
+        touchState.initialPinchDist = Math.hypot(pontos[0].x - pontos[1].x, pontos[0].y - pontos[1].y);
+        touchState.initialPinchZoom = camera.zoom;
+        return;
+      }
+
+      if (e.button === 1 || e.button === 2 || e.shiftKey || espacoPressionado) {
+        e.preventDefault();
+        camera.arrastando = true;
+        camera.inicioMouseX = e.clientX;
+        camera.inicioMouseY = e.clientY;
+        camera.cameraInicioX = camera.x;
+        camera.cameraInicioY = camera.y;
+        embrulho.classList.add("arrastando");
+        return;
+      }
+
+      const rect = embrulho.getBoundingClientRect();
+      const relativeX = e.clientX - rect.left;
+
+      // Se for touch e no quadrante dedicado ao thumbstick
+      if (e.pointerType === "touch" && relativeX < rect.width * 0.38 && (e.clientY - rect.top) > rect.height * 0.45 && !touchState.stickActive) {
+        touchState.stickActive = true;
+        touchState.stickId = e.pointerId;
+        touchState.startX = e.clientX;
+        touchState.startY = e.clientY;
+        touchState.currentX = e.clientX;
+        touchState.currentY = e.clientY;
+        touchState.vx = 0;
+        touchState.vy = 0;
+        if (stickContainer) {
+          stickContainer.style.left = `${relativeX}px`;
+          stickContainer.style.top = `${e.clientY - rect.top}px`;
+          stickContainer.style.display = "block";
+        }
+        if (stickKnob) stickKnob.style.transform = `translate(-50%, -50%)`;
+        return;
+      }
+
+      if (e.button === 0 || e.pointerType === "touch") {
+        clicando = true;
+        const { x, y } = obterPosicaoRelativa(e.clientX, e.clientY, canvas, camera, screenToIso);
+        mouseGridX = x;
+        mouseGridY = y;
+        atualizarHud(x, y, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
+        handleAplicarPincel(x, y);
+      }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (touchState.touches.has(e.pointerId)) {
+        touchState.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+
+      if (touchState.pinchActive && touchState.touches.size >= 2) {
+        const pontos = Array.from(touchState.touches.values());
+        const dist = Math.hypot(pontos[0].x - pontos[1].x, pontos[0].y - pontos[1].y);
+        if (touchState.initialPinchDist > 0) {
+          const escala = dist / touchState.initialPinchDist;
+          const novoZoom = Math.min(Math.max(touchState.initialPinchZoom * escala, 0.25), 3.0);
+          const midX = (pontos[0].x + pontos[1].x) / 2;
+          const midY = (pontos[0].y + pontos[1].y) / 2;
+          camera.x = midX - (midX - camera.x) * (novoZoom / camera.zoom);
+          camera.y = midY - (midY - camera.y) * (novoZoom / camera.zoom);
+          camera.zoom = novoZoom;
+          atualizarHud(mouseGridX, mouseGridY, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
+        }
+        return;
+      }
+
+      if (touchState.stickActive && e.pointerId === touchState.stickId) {
+        touchState.currentX = e.clientX;
+        touchState.currentY = e.clientY;
+        const deltaX = touchState.currentX - touchState.startX;
+        const deltaY = touchState.currentY - touchState.startY;
+        const distancia = Math.hypot(deltaX, deltaY);
+        const angulo = Math.atan2(deltaY, deltaX);
+        const limitado = Math.min(distancia, STICK_MAX_RADIUS);
+        const knobX = Math.cos(angulo) * limitado;
+        const knobY = Math.sin(angulo) * limitado;
+        if (stickKnob) {
+          stickKnob.style.transform = `translate(calc(-50% + ${knobX}px), calc(-50% + ${knobY}px))`;
+        }
+        if (distancia > 8) {
+          touchState.vx = knobX / STICK_MAX_RADIUS;
+          touchState.vy = knobY / STICK_MAX_RADIUS;
+        } else {
+          touchState.vx = 0;
+          touchState.vy = 0;
+        }
+        return;
+      }
+
+      if (camera.arrastando) {
+        camera.x = camera.cameraInicioX + (e.clientX - camera.inicioMouseX);
+        camera.y = camera.cameraInicioY + (e.clientY - camera.inicioMouseY);
+        return;
+      }
+
+      const { x, y } = obterPosicaoRelativa(e.clientX, e.clientY, canvas, camera, screenToIso);
+      mouseGridX = x;
+      mouseGridY = y;
+      atualizarHud(x, y, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
+
+      if (clicando && (ferramentaAtual === "pintar" || ferramentaAtual === "apagar")) {
+        handleAplicarPincel(x, y);
+      }
+    });
+
+    const liberarToque = (e) => {
+      touchState.touches.delete(e.pointerId);
+      if (e.pointerId === touchState.stickId) {
+        touchState.stickActive = false;
+        touchState.stickId = null;
+        touchState.vx = 0;
+        touchState.vy = 0;
+        if (stickContainer) stickContainer.style.display = "none";
+      }
+      if (touchState.touches.size < 2) touchState.pinchActive = false;
+      clicando = false;
+      if (camera.arrastando) {
+        camera.arrastando = false;
+        if (embrulho) embrulho.classList.remove("arrastando");
+      }
+    };
+
+    window.addEventListener("pointerup", liberarToque);
+    window.addEventListener("pointercancel", liberarToque);
+
+    embrulho.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const zoomAntigo = camera.zoom;
+      const fator = e.deltaY < 0 ? 1.15 : 0.85;
+      const novoZoom = Math.min(Math.max(camera.zoom * fator, 0.25), 3.0);
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+      camera.x = mouseX - (mouseX - camera.x) * (novoZoom / zoomAntigo);
+      camera.y = mouseY - (mouseY - camera.y) * (novoZoom / zoomAntigo);
+      camera.zoom = novoZoom;
+      atualizarHud(mouseGridX, mouseGridY, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
+    }, { passive: false });
+
+    if (canvas) {
+      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+    }
+  }
+}
+
+// LOOP PRINCIPAL DE RENDERIZAÇÃO 60 FPS
+let ultimoTempo = typeof performance !== "undefined" ? performance.now() : 0;
+
+function render(tempoAtual) {
+  const dt = Math.min((tempoAtual - ultimoTempo) / 1000, 0.1);
+  ultimoTempo = tempoAtual;
+  tempoGlobal += dt;
+
+  contagemQuadros++;
+  if (tempoAtual - ultimoTempoFps >= 1000) {
+    fps = contagemQuadros;
+    contagemQuadros = 0;
+    ultimoTempoFps = tempoAtual;
+    const hudFps = document.getElementById("hudFps"); if (hudFps) hudFps.textContent = fps;
+    const mFps = document.getElementById("mFps"); if (mFps) mFps.textContent = fps;
+    const sFps = document.getElementById("statVitalsFps"); if (sFps) sFps.textContent = `${fps} Hz`;
+    atualizarHud(mouseGridX, mouseGridY, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
+  }
+
+  // Atualizar simulação
+  atualizarVirtualStickMovement(dt, camera, touchState, () => atualizarHud(mouseGridX, mouseGridY, camera, fps, ultimoTilesVisiveis, GRID_SIZE));
+
+  tempoUltimoSussurro += dt;
+  if (tempoUltimoSussurro > 10.0) {
+    tempoUltimoSussurro = 0;
+    dispararSussurroAleatorio(SUSSURROS_CANONICOS);
+  }
+
+  atualizarAgentes(
+    dt,
+    animacoesAtivas,
+    grid,
+    GameState.criaturas,
+    GameState,
+    TIERS_EVOLUCAO,
+    spawnParticula,
+    isoX,
+    isoY,
+    (idObj, g) => gridTemObjeto(idObj, g),
+    (x, y, g) => ehCelulaCaminhavel(x, y, g),
+    (x, y, g) => ehViaPreferencial(x, y, g),
+    () => atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo)
+  );
+
+  atualizarParticulas(dt, animacoesAtivas, grid, CATALOGO, isoX, isoY, GRID_SIZE);
+  atualizarFauna(dt, animacoesAtivas, isoX, isoY, GRID_SIZE);
+
+  if (ctx && canvas && embrulho) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const viewW = embrulho.clientWidth;
+    const viewH = embrulho.clientHeight;
+    const frustumMinX = (-camera.x / camera.zoom) - TILE_W;
+    const frustumMaxX = ((viewW - camera.x) / camera.zoom) + TILE_W;
+    const frustumMinY = (-camera.y / camera.zoom) - TILE_H * 2;
+    const frustumMaxY = ((viewH - camera.y) / camera.zoom) + TILE_H * 3.5;
+
+    let visiveisCount = 0;
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.translate(camera.x, camera.y);
+    ctx.scale(camera.zoom, camera.zoom);
+
+    const listaObjetos = [];
+    for (let x = 0; x < GRID_SIZE; x++) {
+      for (let y = 0; y < GRID_SIZE; y++) {
+        const px = isoX(x, y);
+        const py = isoY(x, y);
+        if (px >= frustumMinX && px <= frustumMaxX && py >= frustumMinY && py <= frustumMaxY) {
+          visiveisCount++;
+          const c = grid[x][y];
+          desenharTileTerreno(ctx, px, py, c.terreno, tempoGlobal, AtlasCache, animacoesAtivas, TILE_W, TILE_H);
+          if (x === GRID_SIZE - 1 || y === GRID_SIZE - 1) {
+            desenharBordaAbismo(ctx, x, y, px, py, GRID_SIZE, TILE_W, TILE_H);
+          }
+          if (c.objeto) {
+            listaObjetos.push({ tipoEntidade: "bloco", x, y, px, py, id: c.objeto, fase: c.faseAnim, z: x + y, nivel: c.nivel || 1 });
+          }
+        }
+      }
+    }
+    ultimoTilesVisiveis = visiveisCount;
+
+    for (const ag of GameState.criaturas) {
+      const px = isoX(ag.x, ag.y);
+      const py = isoY(ag.x, ag.y);
+      if (px >= frustumMinX && px <= frustumMaxX && py >= frustumMinY && py <= frustumMaxY) {
+        listaObjetos.push({ tipoEntidade: "agente", ag, px, py, z: ag.x + ag.y + 0.15 });
+      }
+    }
+
+    listaObjetos.sort((a, b) => a.z - b.z);
+
+    for (const item of listaObjetos) {
+      if (item.tipoEntidade === "agente") {
+        desenharAgenteColono(ctx, item.px, item.py, item.ag, tempoGlobal, TIERS_EVOLUCAO, TILE_H, modoNoite);
+      } else {
+        desenharObjetoPixelArt(ctx, item.px, item.py, item.id, tempoGlobal, item.fase, item.nivel || 1, modoRaioX, AtlasCache, animacoesAtivas, CATALOGO, TILE_H);
+      }
+    }
+
+    renderizarParticulas(ctx);
+    renderizarFauna(ctx);
+
+    if (modoNoite) {
+      ctx.fillStyle = "rgba(4, 6, 18, 0.56)";
+      ctx.fillRect(frustumMinX - 100, frustumMinY - 100, (frustumMaxX - frustumMinX) + 200, (frustumMaxY - frustumMinY) + 200);
+      renderizarIluminacaoNoite(ctx, listaObjetos, CATALOGO, isoX, isoY, tempoGlobal, TILE_H);
+    }
+
+    // Retícula rúnica do Modo Cursor
+    const celInsp = getCelulaInspecionada();
+    if (celInsp) {
+      desenharReticulaCursor(ctx, celInsp.x, celInsp.y, tempoGlobal, isoX, isoY, TILE_W, TILE_H);
+    }
+
+    // Cursor de pintura isométrico multi-escala
+    if (mouseGridX >= 0 && mouseGridX < GRID_SIZE && mouseGridY >= 0 && mouseGridY < GRID_SIZE) {
+      const offset = Math.floor((tamanhoPincel - 1) / 2);
+      for (let dx = 0; dx < tamanhoPincel; dx++) {
+        for (let dy = 0; dy < tamanhoPincel; dy++) {
+          const gx = mouseGridX - offset + dx;
+          const gy = mouseGridY - offset + dy;
+          if (gx >= 0 && gx < GRID_SIZE && gy >= 0 && gy < GRID_SIZE) {
+            const px = isoX(gx, gy);
+            const py = isoY(gx, gy);
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(TILE_W / 2, TILE_H / 2);
+            ctx.lineTo(0, TILE_H);
+            ctx.lineTo(-TILE_W / 2, TILE_H / 2);
+            ctx.closePath();
+            ctx.strokeStyle = "rgba(201, 162, 39, 0.95)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = "rgba(201, 162, 39, 0.22)";
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+    }
+
+    ctx.restore();
+  }
+
+  requestAnimationFrame(render);
+}
+
+// BOOTSTRAP GERAL
+export function inicializar() {
+  AtlasCache.init(CATALOGO, TILE_W, TILE_H, desenharTileTerrenoVetorial, desenharObjetoVetorial);
+  ajustarTamanhoCanvas();
+
+  const savedGrid = carregarDoStorage(STORAGE_KEY, GRID_SIZE);
+  if (savedGrid) {
+    grid = savedGrid;
+    historico = [JSON.stringify(grid)];
+    historicoRefazer = [];
+  } else {
+    grid = [];
+    for (let x = 0; x < GRID_SIZE; x++) {
+      grid[x] = [];
+      for (let y = 0; y < GRID_SIZE; y++) {
+        grid[x][y] = { terreno: "dark_grass", objeto: null, elevacao: 0, faseAnim: Math.random() * Math.PI * 2, nivel: 1 };
+      }
+    }
+    aplicarPreset("dark_forest", grid, GRID_SIZE, {
+      salvarHistorico: () => {
+        historico = [JSON.stringify(grid)];
+        salvarNoStorage(grid, STORAGE_KEY);
+      }
+    });
+  }
+
+  carregarEstadoJogo();
+  sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
+
+  configurarEventosDOM();
+  montarCatalogoUI("infra", CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);
+  handleSelecionarTile("shack");
+  atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
+  renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura);
+  centralizarCamera();
+
+  if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  requestAnimationFrame(render);
+}
+
+// Iniciar quando o DOM estiver pronto
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", inicializar);
+  } else {
+    inicializar();
+  }
+}
