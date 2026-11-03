@@ -173,6 +173,9 @@ export function montarCatalogoUI(
           return;
         }
         if (onSelectTile) onSelectTile(item.id);
+        if (typeof window !== "undefined" && window.innerWidth <= 960) {
+          fecharDrawer();
+        }
         if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(15);
       };
 
@@ -220,6 +223,8 @@ export function atualizarBotoesFerramentas(ferramentaAtual) {
   if (bFC) bFC.classList.toggle("ativo", ferramentaAtual === "cursor");
   const bFP = document.getElementById("btnFitaPintar");
   if (bFP) bFP.classList.toggle("ativo", ferramentaAtual === "pintar");
+  const bFA = document.getElementById("btnFitaApagar");
+  if (bFA) bFA.classList.toggle("ativo", ferramentaAtual === "apagar");
 }
 
 /**
@@ -416,24 +421,34 @@ export function consagrarTomo(numeroTomo, TOMOS, GameState, callbacks = {}) {
 }
 
 /**
- * Abre a gaveta retrátil mobile
+ * Abre o painel do Códice / gaveta com foco opcional em uma aba
  */
-export function abrirDrawer() {
+export function abrirDrawer(tabId = null) {
   if (typeof document === "undefined") return;
   const drawer = document.getElementById("mobileDrawer");
-  const btnAbrirDrawer = document.getElementById("btnAbrirDrawer");
+  const backdrop = document.getElementById("drawerBackdrop");
   if (drawer) drawer.classList.add("aberto");
-  if (btnAbrirDrawer) btnAbrirDrawer.style.display = "none";
+  if (backdrop) backdrop.classList.add("ativo");
+
+  if (tabId) {
+    document.querySelectorAll(".drawer-tab-btn").forEach((b) => b.classList.remove("ativa"));
+    document.querySelectorAll(".drawer-aba-painel").forEach((p) => p.classList.remove("ativa"));
+    const btnAlvo = document.querySelector(`.drawer-tab-btn[data-dtab="${tabId}"]`);
+    if (btnAlvo) btnAlvo.classList.add("ativa");
+    const painelAlvo = document.getElementById(tabId);
+    if (painelAlvo) painelAlvo.classList.add("ativa");
+  }
+
   if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(20);
 }
 
 /**
- * Fecha a gaveta retrátil mobile
+ * Fecha o painel do Códice / gaveta
  */
 export function fecharDrawer() {
   if (typeof document === "undefined") return;
   const drawer = document.getElementById("mobileDrawer");
-  const btnAbrirDrawer = document.getElementById("btnAbrirDrawer");
+  const backdrop = document.getElementById("drawerBackdrop");
   if (drawer) drawer.classList.remove("aberto");
-  if (btnAbrirDrawer) btnAbrirDrawer.style.display = "block";
+  if (backdrop) backdrop.classList.remove("ativo");
 }

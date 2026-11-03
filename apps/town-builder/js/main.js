@@ -421,7 +421,7 @@ function handleAplicarPincel(gx, gy) {
 function configurarEventosDOM() {
   window.addEventListener("resize", ajustarTamanhoCanvas);
 
-  document.getElementById("btnDesfazer").onclick = desfazer;
+  const btnD = document.getElementById("btnDesfazer"); if (btnD) btnD.onclick = desfazer;
   const btnDM = document.getElementById("btnDesfazerMobile"); if (btnDM) btnDM.onclick = desfazer;
   const btnMapaD = document.getElementById("btnMapaDesfazer"); if (btnMapaD) btnMapaD.onclick = desfazer;
 
@@ -438,36 +438,42 @@ function configurarEventosDOM() {
   const btnGD = document.getElementById("btnGirarDir");
   if (btnGD) btnGD.onclick = () => ThreeMapEngine.rotateRight();
 
-  document.getElementById("btnCentralizar").onclick = () => centralizarCamera(true);
+  const btnC = document.getElementById("btnCentralizar"); if (btnC) btnC.onclick = () => centralizarCamera(true);
   const btnCM = document.getElementById("btnCentralizarMobile"); if (btnCM) btnCM.onclick = () => centralizarCamera(true);
   const btnMapaC = document.getElementById("btnMapaCentralizar"); if (btnMapaC) btnMapaC.onclick = () => centralizarCamera(true);
 
-  document.getElementById("btnNoite").onclick = alternarNoite;
+  const btnN = document.getElementById("btnNoite"); if (btnN) btnN.onclick = alternarNoite;
   const btnNM = document.getElementById("btnNoiteMobile"); if (btnNM) btnNM.onclick = alternarNoite;
 
   const btnAud = document.getElementById("btnAudio"); if (btnAud) btnAud.onclick = alternarAudio;
   const btnAudM = document.getElementById("btnAudioMobile"); if (btnAudM) btnAudM.onclick = alternarAudio;
   const btnMapaAud = document.getElementById("btnMapaAudio"); if (btnMapaAud) btnMapaAud.onclick = alternarAudio;
 
-  document.getElementById("btnAnimar").onclick = () => {
-    animacoesAtivas = !animacoesAtivas;
-    const btn = document.getElementById("btnAnimar");
-    if (btn) {
-      btn.classList.toggle("ativo", animacoesAtivas);
-      btn.textContent = animacoesAtivas ? "▶ Vontade: ON" : "⏸ Vontade: PAUSA";
-    }
-  };
+  const btnA = document.getElementById("btnAnimar");
+  if (btnA) {
+    btnA.onclick = () => {
+      animacoesAtivas = !animacoesAtivas;
+      btnA.classList.toggle("ativo", animacoesAtivas);
+      btnA.textContent = animacoesAtivas ? "▶ Vontade: ON" : "⏸ Vontade: PAUSA";
+    };
+  }
 
   document.querySelectorAll(".btn-camada-filtro").forEach((btn) => {
     btn.onclick = () => definirFiltroCamada(btn.dataset.camada);
   });
 
-  document.getElementById("btnBrushSizeDesktop").onclick = () => {
-    tamanhoPincel = alternarTamanhoPincel(tamanhoPincel);
-  };
-  document.getElementById("btnBrushSizeMobile").onclick = () => {
-    tamanhoPincel = alternarTamanhoPincel(tamanhoPincel);
-  };
+  const btnBSD = document.getElementById("btnBrushSizeDesktop");
+  if (btnBSD) {
+    btnBSD.onclick = () => {
+      tamanhoPincel = alternarTamanhoPincel(tamanhoPincel);
+    };
+  }
+  const btnBSM = document.getElementById("btnBrushSizeMobile");
+  if (btnBSM) {
+    btnBSM.onclick = () => {
+      tamanhoPincel = alternarTamanhoPincel(tamanhoPincel);
+    };
+  }
 
   const btnFPincel = document.getElementById("btnFitaPincel");
   if (btnFPincel) {
@@ -493,16 +499,40 @@ function configurarEventosDOM() {
     };
   }
 
-  const btnFOrdens = document.getElementById("btnFitaGaveta") || document.getElementById("btnFitaOrdens");
+  const btnFApagar = document.getElementById("btnFitaApagar");
+  if (btnFApagar) {
+    btnFApagar.onclick = () => {
+      ferramentaAtual = "apagar";
+      atualizarBotoesFerramentas(ferramentaAtual);
+      dispararSussurro("Modo Demolição ativado: toque em qualquer elemento para removê-lo.");
+    };
+  }
+
+  const btnFOrdens = document.getElementById("btnFitaOrdens") || document.getElementById("btnFitaGaveta");
   if (btnFOrdens) {
     btnFOrdens.onclick = () => {
-      abrirDrawer();
-      document.querySelectorAll(".drawer-tab-btn").forEach((b) => b.classList.remove("ativa"));
-      document.querySelectorAll(".drawer-aba-painel").forEach((p) => p.classList.remove("ativa"));
-      const tabBlocosBtn = document.querySelector('.drawer-tab-btn[data-dtab="tab-blocos"]');
-      if (tabBlocosBtn) tabBlocosBtn.classList.add("ativa");
-      const tabBlocosPainel = document.getElementById("tab-blocos");
-      if (tabBlocosPainel) tabBlocosPainel.classList.add("ativa");
+      abrirDrawer("tab-blocos");
+    };
+  }
+
+  const btnFMutacao = document.getElementById("btnFitaMutacao");
+  if (btnFMutacao) {
+    btnFMutacao.onclick = () => {
+      abrirDrawer("tab-mutacao");
+    };
+  }
+
+  const btnFAtos = document.getElementById("btnFitaAtos");
+  if (btnFAtos) {
+    btnFAtos.onclick = () => {
+      abrirDrawer("tab-reino");
+    };
+  }
+
+  const btnFDesfazer = document.getElementById("btnFitaDesfazer");
+  if (btnFDesfazer) {
+    btnFDesfazer.onclick = () => {
+      handleDesfazer();
     };
   }
 
@@ -546,6 +576,12 @@ function configurarEventosDOM() {
 
   const btnFecharDrawer = document.getElementById("btnFecharDrawer");
   if (btnFecharDrawer) btnFecharDrawer.onclick = fecharDrawer;
+
+  const btnFecharDrawerX = document.getElementById("btnFecharDrawerX");
+  if (btnFecharDrawerX) btnFecharDrawerX.onclick = fecharDrawer;
+
+  const drawerBackdrop = document.getElementById("drawerBackdrop");
+  if (drawerBackdrop) drawerBackdrop.onclick = fecharDrawer;
 
   document.querySelectorAll(".drawer-tab-btn").forEach((btn) => {
     btn.onclick = () => {

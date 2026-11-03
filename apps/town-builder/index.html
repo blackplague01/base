@@ -175,12 +175,16 @@
         <button class="btn-flutuante-mapa ativo" id="btnMapaAudio" title="Alternar Áudio Procedural (Som ON/OFF)">🔊</button>
       </div>
 
-      <!-- FITA DE AÇÃO INFERIOR ERGONÔMICA (THUMB ZONE MOBILE) -->
+      <!-- FITA DE AÇÃO INFERIOR ERGONÔMICA (THUMB ZONE & ATALHOS DIRETOS) -->
       <div class="fita-acao-inferior" id="fitaAcaoInferior">
         <button class="btn-fita-acao" id="btnFitaCursor" data-ferramenta="cursor" title="Modo Cursor / Inspeção">🔍 Cursor</button>
         <button class="btn-fita-acao ativo" id="btnFitaPintar" data-ferramenta="pintar" title="Modo Construção">🖌️ Pintar</button>
+        <button class="btn-fita-acao" id="btnFitaApagar" data-ferramenta="apagar" title="Modo Demolição">🧹 Apagar</button>
         <button class="btn-fita-acao" id="btnFitaPincel" title="Tamanho do Pincel">📐 1×1</button>
-        <button class="btn-fita-acao primario" id="btnFitaGaveta" title="Abrir Ordens e Códice">🏛️ Ordens</button>
+        <button class="btn-fita-acao primario" id="btnFitaOrdens" title="Abrir Códice de Ordens & Edifícios">🏛️ Ordens</button>
+        <button class="btn-fita-acao" id="btnFitaMutacao" title="Abrir Banquete de Mutação & Servos">🧬 Mutação</button>
+        <button class="btn-fita-acao" id="btnFitaAtos" title="Abrir Presets dos Atos do Reino">🌍 Atos</button>
+        <button class="btn-fita-acao" id="btnFitaDesfazer" title="Desfazer Ação (Ctrl+Z)">↺ Desfazer</button>
       </div>
 
       <!-- VIRTUAL JOYSTICK (STICK FLUTUANTE DINÂMICO) -->
@@ -214,32 +218,45 @@
     </div>
   </main>
 
-  <!-- MOBILE BOTTOM DRAWER (VOID_OS DRAWER) -->
+  <!-- MÁSCARA / BACKDROP DO CÓDICE -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- PAINEL SOBERANO DO CÓDICE (ORDENS, MUTAÇÃO & ATOS) -->
   <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header-bar">
+      <div class="drawer-header-titulo">
+        <span class="drawer-icone-titulo">🏛️</span>
+        <div>
+          <h3 class="drawer-titulo-texto">CÓDICE DO DOMÍNIO</h3>
+          <span class="drawer-subtitulo-texto">ORDENS, METAMORFOSE & REINO</span>
+        </div>
+      </div>
+      <button class="drawer-fechar-btn" id="btnFecharDrawerX" title="Fechar Códice">✕ Fechar</button>
+    </div>
+
     <div class="drawer-handle" id="btnFecharDrawer"></div>
 
     <div class="drawer-nav-tabs">
-      <button class="drawer-tab-btn ativa" data-dtab="tab-blocos">🏛️ Ordens</button>
-      <button class="drawer-tab-btn" data-dtab="tab-mutacao">🧬 Mutação</button>
-      <button class="drawer-tab-btn" data-dtab="tab-ferramentas">🖌️ Pincel</button>
-      <button class="drawer-tab-btn" data-dtab="tab-telemetria">📊 Códice</button>
-      <button class="drawer-tab-btn" data-dtab="tab-reino">🌍 Atos</button>
+      <button class="drawer-tab-btn ativa" data-dtab="tab-blocos">🏛️ Ordens & Edifícios</button>
+      <button class="drawer-tab-btn" data-dtab="tab-mutacao">🧬 Mutação & Tomos</button>
+      <button class="drawer-tab-btn" data-dtab="tab-reino">🌍 Atos & Presets</button>
+      <button class="drawer-tab-btn" data-dtab="tab-telemetria">📊 Telemetria</button>
     </div>
 
     <div class="drawer-corpo">
-      <!-- ABA 1: BLOCOS ORGANIZADOS POR ORDENS -->
+      <!-- ABA 1: BLOCOS ORGANIZADOS POR ORDENS (NUNCA QUEBRA) -->
       <div class="drawer-aba-painel ativa" id="tab-blocos">
-        <div class="categorias-abas" id="catAbasMobile" style="margin-bottom: 8px;">
+        <div class="categorias-abas" id="catAbasMobile">
           <button class="aba-cat ativa" data-cat="infra" style="color: #f59e0b;">⚙️ Infra</button>
           <button class="aba-cat" data-cat="refino" style="color: #f87171;">🩸 Refino</button>
           <button class="aba-cat" data-cat="magic" style="color: #c084fc;">🔮 Magia</button>
           <button class="aba-cat" data-cat="legiao" style="color: #cbd5e1;">💀 Legião</button>
-          <button class="aba-cat" data-cat="terrenos">Terrenos</button>
-          <button class="aba-cat" data-cat="aguas">Vias/Águas</button>
-          <button class="aba-cat" data-cat="natureza">Natureza</button>
+          <button class="aba-cat" data-cat="natureza" style="color: #10b981;">🌿 Natureza</button>
+          <button class="aba-cat" data-cat="aguas" style="color: #38bdf8;">🌊 Vias/Águas</button>
+          <button class="aba-cat" data-cat="terrenos" style="color: #94a3b8;">⛰️ Terrenos</button>
         </div>
         <div class="mobile-tiles-scroll" id="tilesContainerMobile"></div>
-        <div class="detalhe-bloco mobile-detalhe" id="boxDetalheMobile" style="margin-top: 10px;">
+        <div class="detalhe-bloco mobile-detalhe" id="boxDetalheMobile">
           <div class="detalhe-topo-amarelo" id="detalheNomeTopoMobile">Cela Santuário</div>
           <div class="detalhe-caixa-interna">
             <div class="detalhe-ordem-tag" id="detalheOrdemMobile" style="color: #f59e0b;">ORDEM: INFRAESTRUTURA</div>
@@ -254,7 +271,7 @@
         <!-- METAMORFOSE DO DOMÍNIO: OS TOMOS CANÔNICOS (v3.5) -->
         <div class="painel-tomos-container" id="painelTomosMetamorfose"></div>
 
-        <div style="font-family: var(--fonte-titulo); color: var(--gold); font-size: 12px; margin-bottom: 8px; letter-spacing: 1px; display: flex; justify-content: space-between; align-items: center;">
+        <div style="font-family: var(--fonte-titulo); color: var(--gold); font-size: 13px; margin: 12px 0 6px; letter-spacing: 1px; display: flex; justify-content: space-between; align-items: center;">
           <span>BANQUETE DA TRANSMUTAÇÃO</span>
           <span style="font-family: var(--fonte-mono); font-size: 10px; color: var(--ash);">16 CRIATURAS MÁX</span>
         </div>
@@ -266,58 +283,20 @@
         </div>
       </div>
 
-      <!-- ABA 3: FERRAMENTAS & ESCALA -->
-      <div class="drawer-aba-painel" id="tab-ferramentas">
-        <div class="ferramentas-fita" style="grid-template-columns: repeat(5, 1fr); margin-bottom: 8px;">
-          <button class="btn-ferramenta" data-ferramenta="cursor" title="Cursor de Inspeção e Lore">
-            <span style="font-size: 16px;">🔍</span>
-            <span>Cursor</span>
-          </button>
-          <button class="btn-ferramenta ativo" data-ferramenta="pintar">
-            <span style="font-size: 16px;">🖌️</span>
-            <span>Pintar</span>
-          </button>
-          <button class="btn-ferramenta" data-ferramenta="apagar">
-            <span style="font-size: 16px;">🧹</span>
-            <span>Apagar</span>
-          </button>
-          <button class="btn-ferramenta" data-ferramenta="gotas">
-            <span style="font-size: 16px;">🧪</span>
-            <span>Pipeta</span>
-          </button>
-          <button class="btn-ferramenta" data-ferramenta="balde">
-            <span style="font-size: 16px;">🪣</span>
-            <span>Balde</span>
-          </button>
-        </div>
-        <div style="font-family: var(--fonte-mono); font-size: 9px; color: var(--gold); margin: 4px 0 4px; text-transform: uppercase;">ALVO DE CAMADA / FILTRO:</div>
-        <div class="filtro-camadas-fita" id="filtroCamadasMobile" style="margin-bottom: 10px; border-radius: 4px;">
-          <button class="btn-camada-filtro ativa" data-camada="todas">Todas</button>
-          <button class="btn-camada-filtro" data-camada="terreno">Só Solo</button>
-          <button class="btn-camada-filtro" data-camada="objetos">Só Prédios</button>
-        </div>
-        <div style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;">
-          <button class="btn-acao" id="btnBrushSizeMobile" style="flex: 1; justify-content: center;">
-            📐 Pincel: 1×1
-          </button>
-          <button class="btn-acao" id="btnDesfazerMobile" style="flex: 1; justify-content: center;">
-            ↺ Desfazer
-          </button>
-          <button class="btn-acao" id="btnRefazerMobile" style="flex: 1; justify-content: center;" disabled>
-            ↻ Refazer
-          </button>
-          <button class="btn-acao" id="btnRaioXMobile" style="flex: 1; justify-content: center;">
-            💀 Raio-X: OFF
-          </button>
-          <button class="btn-acao" id="btnCentralizarMobile" style="flex: 1; justify-content: center;">
-            ⌖ Centralizar
-          </button>
-          <button class="btn-acao" id="btnNoiteMobile" style="flex: 1; justify-content: center;">
-            🌙 Noite: AUTO
-          </button>
-          <button class="btn-acao" id="btnAudioMobile" style="flex: 1; justify-content: center;">
-            🔊 Som: ON
-          </button>
+      <!-- ABA 3: PRESETS BASEADOS NOS ATOS DO LORE -->
+      <div class="drawer-aba-painel" id="tab-reino">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <button class="btn-acao" onclick="aplicarPreset('dark_forest'); fecharDrawer();">🌲 Ato I: Floresta Negra</button>
+          <button class="btn-acao" style="border-color: #ef4444; color: #fca5a5;" onclick="aplicarPreset('butcher_district'); fecharDrawer();">🩸 Distrito do Talho (Ciclo Visceral)</button>
+          <button class="btn-acao" style="border-color: #22d3ee; color: #a5f3fc;" onclick="aplicarPreset('swamp_pest'); fecharDrawer();">🧪 Ato II: Pântano da Peste</button>
+          <button class="btn-acao" style="border-color: #9333ea; color: #d8b4fe;" onclick="aplicarPreset('wasteland_dead'); fecharDrawer();">🏛️ Ato III: Terras Mortas</button>
+          <button class="btn-acao" onclick="aplicarPreset('living_village'); fecharDrawer();">🏰 Aldeia da Fronteira</button>
+          <div style="display: flex; gap: 8px; margin-top: 4px;">
+            <button class="btn-acao destaque" style="flex: 1; justify-content: center;" onclick="exportarReinoJSON();">💾 Exportar JSON</button>
+            <button class="btn-acao" style="flex: 1; justify-content: center;" onclick="document.getElementById('inputImportJSON').click();">📂 Importar JSON</button>
+            <input type="file" id="inputImportJSON" accept=".json" style="display: none;" onchange="importarReinoJSON(event)" />
+          </div>
+          <button class="btn-acao" style="border-color: var(--blood); color: #ff6666; justify-content: center;" onclick="aplicarPreset('clear'); fecharDrawer();">✨ Dissolver: Campo Aberto</button>
         </div>
       </div>
 
@@ -354,23 +333,6 @@
           <div style="font-family: var(--fonte-mono); font-size: 9px; color: var(--ash); line-height: 1.4;">
             "Servos não vivem; persistem pela Vontade do Lorde. O trabalho não é um fardo, é a única âncora contra o esquecimento absoluto do Vazio."
           </div>
-        </div>
-      </div>
-
-      <!-- ABA 5: PRESETS BASEADOS NOS ATOS DO LORE -->
-      <div class="drawer-aba-painel" id="tab-reino">
-        <div style="display: flex; flex-direction: column; gap: 8px;">
-          <button class="btn-acao" onclick="aplicarPreset('dark_forest'); fecharDrawer();">🌲 Ato I: Floresta Negra</button>
-          <button class="btn-acao" style="border-color: #ef4444; color: #fca5a5;" onclick="aplicarPreset('butcher_district'); fecharDrawer();">🩸 Distrito do Talho (Ciclo Visceral)</button>
-          <button class="btn-acao" style="border-color: #22d3ee; color: #a5f3fc;" onclick="aplicarPreset('swamp_pest'); fecharDrawer();">🧪 Ato II: Pântano da Peste</button>
-          <button class="btn-acao" style="border-color: #9333ea; color: #d8b4fe;" onclick="aplicarPreset('wasteland_dead'); fecharDrawer();">🏛️ Ato III: Terras Mortas</button>
-          <button class="btn-acao" onclick="aplicarPreset('living_village'); fecharDrawer();">🏰 Aldeia da Fronteira</button>
-          <div style="display: flex; gap: 8px; margin-top: 4px;">
-            <button class="btn-acao destaque" style="flex: 1; justify-content: center;" onclick="exportarReinoJSON();">💾 Exportar JSON</button>
-            <button class="btn-acao" style="flex: 1; justify-content: center;" onclick="document.getElementById('inputImportJSON').click();">📂 Importar JSON</button>
-            <input type="file" id="inputImportJSON" accept=".json" style="display: none;" onchange="importarReinoJSON(event)" />
-          </div>
-          <button class="btn-acao" style="border-color: var(--blood); color: #ff6666; justify-content: center;" onclick="aplicarPreset('clear'); fecharDrawer();">✨ Dissolver: Campo Aberto</button>
         </div>
       </div>
     </div>
