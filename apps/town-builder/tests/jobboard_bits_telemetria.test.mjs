@@ -11,6 +11,9 @@ import { JobBoardClass } from "../js/engine/JobBoard.js";
 import { BITS_EVOLUCAO } from "../js/data/DB_Bits.js";
 import {
   TIERS_EVOLUCAO,
+  BIOMAS_INICIAIS,
+  biomaInicialDesbloqueado,
+  resetarEstadoJogo,
   registrarEntregaRecurso,
   registrarGastoRecurso,
   itemDesbloqueadoPorBitOuTomo
@@ -219,4 +222,42 @@ const ehCaminhavelSimples = (x, y, grid) => {
   );
 }
 
-console.log("OK: JobBoard (reserva/TTL/ordens), Bits de Evolução por Entrega, Saldos e Conflito por Escassez");
+// 4. Seleção de Biomas Iniciais Desbloqueados por Conquistas + Reset de Save
+{
+  const estado = {
+    tomoAtual: 1,
+    estoque: { madeira: 90, carneOssos: 40, essencia: 10 },
+    acumulado: { madeira: 90, carneOssos: 40, essencia: 10 },
+    gasto: { madeira: 10, carneOssos: 0, essencia: 0 },
+    bitsAtivos: [],
+    telemetria: { entregas: 5, mortesConflito: 1, conflitosEscassez: 1, tensaoEscassez: 0, ledger: [] },
+    criaturas: [{ id: "cria_1" }]
+  };
+
+  const bFloresta = BIOMAS_INICIAIS.find((b) => b.id === "dark_forest");
+  const bTalho = BIOMAS_INICIAIS.find((b) => b.id === "butcher_district");
+  const bPantano = BIOMAS_INICIAIS.find((b) => b.id === "swamp_pest");
+  const bApice = BIOMAS_INICIAIS.find((b) => b.id === "wasteland_dead");
+
+  assert.equal(biomaInicialDesbloqueado(bFloresta, estado), true, "Floresta Negra está sempre liberada");
+  assert.equal(biomaInicialDesbloqueado(bTalho, estado), false, "Distrito do Talho começa bloqueado sem Bit II ou Tomo II");
+  assert.equal(biomaInicialDesbloqueado(bPantano, estado), false, "Pântano da Peste começa bloqueado sem Bit IV ou Tomo II");
+  assert.equal(biomaInicialDesbloqueado(bApice, estado), false, "Terras Mortas começa bloqueado sem Bit VI ou Tomo III");
+
+  // Desbloqueia Bit II (bit_madeira_60) -> libera Distrito do Talho mesmo no Tomo I
+  estado.bitsAtivos.push("bit_madeira_60");
+  assert.equal(biomaInicialDesbloqueado(bTalho, estado), true, "Distrito do Talho libera via Bit II (bit_madeira_60)");
+
+  // Consagra Tomo II -> libera Pântano da Peste
+  estado.tomoAtual = 2;
+  assert.equal(biomaInicialDesbloqueado(bPantano, estado), true, "Pântano da Peste libera ao alcançar Tomo II");
+
+  // Reset de Save limpa recursos, criaturas e bits da partida atual
+  resetarEstadoJogo(estado, true);
+  assert.equal(estado.tomoAtual, 1);
+  assert.equal(estado.estoque.madeira, 25);
+  assert.equal(estado.criaturas.length, 0);
+  assert.equal(estado.bitsAtivos.length, 0);
+}
+
+console.log("OK: JobBoard (reserva/TTL/ordens), Bits de Evolução por Entrega, Saldos, Conflito por Escassez e Biomas Desbloqueáveis");

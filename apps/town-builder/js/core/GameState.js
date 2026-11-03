@@ -8,8 +8,72 @@
 import { BITS_EVOLUCAO, MAPA_ITEM_BIT } from "../data/DB_Bits.js";
 
 export const STATE_STORAGE_KEY = "void_os_town_builder_state_v3_5";
+export const META_CONQUISTAS_KEY = "void_os_town_builder_meta_conquistas_v1";
 export const MAX_CRIATURAS = 16;
 export const MAX_LEDGER_ENTRADAS = 25;
+
+/**
+ * Biomas iniciais selecionáveis no Altar de Entrada do Domínio.
+ * Os biomas avançados são liberados permanentemente conforme o jogador conquista Bits de Evolução ou Tomos.
+ */
+export const BIOMAS_INICIAIS = [
+  {
+    id: "dark_forest",
+    nome: "Ato I · Floresta Negra",
+    subtitulo: "Assentamento Pioneiro (Tomo I)",
+    icone: "🌲",
+    cor: "#10b981",
+    sempreLiberado: true,
+    requisitoTexto: "Liberado desde a Origem",
+    desc: "Bosques densos de carvalhos centenários e pinheiros sombrios ao redor do Núcleo Pioneiro."
+  },
+  {
+    id: "living_village",
+    nome: "Aldeia da Fronteira",
+    subtitulo: "Vale Fluvial Verdejante (Tomo I)",
+    icone: "🏰",
+    cor: "#38bdf8",
+    sempreLiberado: true,
+    requisitoTexto: "Liberado desde a Origem",
+    desc: "Margens férteis cortadas pelo canal calmo, propícias para granjas, moinho e cottages."
+  },
+  {
+    id: "butcher_district",
+    nome: "Ato II · Distrito do Talho",
+    subtitulo: "Ciclo Visceral (Tomo II)",
+    icone: "🩸",
+    cor: "#ef4444",
+    sempreLiberado: false,
+    reqBit: "bit_madeira_60",
+    reqTomo: 2,
+    requisitoTexto: "Requer Bit da Ceifa (60 🪵 brutos) ou Tomo II",
+    desc: "Pátio pavimentado para dissecação cadavérica com Talho dos Exumados, Câmara Rúnica e Forja."
+  },
+  {
+    id: "swamp_pest",
+    nome: "Ato III · Pântano da Peste",
+    subtitulo: "Canais Estígios (Tomo II / III)",
+    icone: "🧪",
+    cor: "#22d3ee",
+    sempreLiberado: false,
+    reqBit: "bit_carne_50",
+    reqTomo: 2,
+    requisitoTexto: "Requer Bit do Talho (50 🦴 brutos) ou Tomo II",
+    desc: "Águas profundas estígias com Cais dos Ceifadores, Doca das Galés, Templo e Poço de Almas."
+  },
+  {
+    id: "wasteland_dead",
+    nome: "Ápice · Terras Mortas",
+    subtitulo: "Cidadela do Vazio (Tomo III)",
+    icone: "🏛️",
+    cor: "#c084fc",
+    sempreLiberado: false,
+    reqBit: "bit_essencia_25",
+    reqTomo: 3,
+    requisitoTexto: "Requer Bit da Ascensão (25 ✨ brutos) ou Tomo III",
+    desc: "Solo corrompido sob noite perpétua, guardado por Muralhas de Ossos, Criptas e o Monólito do Vazio."
+  }
+];
 
 export const TIERS_EVOLUCAO = {
   1: {
@@ -223,10 +287,93 @@ export function itemDesbloqueadoPorBitOuTomo(item, estado = GameState) {
 }
 
 /**
+ * Lê as meta-conquistas permanentes (persistem mesmo ao reiniciar o mapa de uma partida)
+ */
+export function lerMetaConquistas() {
+  try {
+    if (typeof localStorage === "undefined") return { maxTomo: 1, bitsHistoricos: [] };
+    const raw = localStorage.getItem(META_CONQUISTAS_KEY);
+    if (!raw) return { maxTomo: 1, bitsHistoricos: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      maxTomo: Math.max(1, Number(parsed.maxTomo) || 1),
+      bitsHistoricos: Array.isArray(parsed.bitsHistoricos) ? parsed.bitsHistoricos : []
+    };
+  } catch (e) {
+    return { maxTomo: 1, bitsHistoricos: [] };
+  }
+}
+
+/**
+ * Sincroniza as conquistas da sessão atual com o registro permanente de meta-conquistas
+ */
+export function sincronizarMetaConquistas(estado = GameState) {
+  try {
+    if (typeof localStorage === "undefined") return;
+    const atual = lerMetaConquistas();
+    const maxTomo = Math.max(atual.maxTomo || 1, estado.tomoAtual || 1);
+    const bitsSet = new Set([...(atual.bitsHistoricos || []), ...(estado.bitsAtivos || [])]);
+    localStorage.setItem(META_CONQUISTAS_KEY, JSON.stringify({
+      maxTomo,
+      bitsHistoricos: Array.from(bitsSet)
+    }));
+  } catch (e) {
+    console.warn("[GameState] Falha ao sincronizar meta-conquistas:", e);
+  }
+}
+
+/**
+ * Verifica se um bioma inicial está desbloqueado pelo estado atual ou pelas meta-conquistas históricas
+ */
+export function biomaInicialDesbloqueado(biomaDef, estado = GameState) {
+  if (!biomaDef) return false;
+  if (biomaDef.sempreLiberado) return true;
+  const meta = lerMetaConquistas();
+  const maxTomo = Math.max(estado.tomoAtual || 1, meta.maxTomo || 1);
+  if (biomaDef.reqTomo && maxTomo >= biomaDef.reqTomo) return true;
+  if (biomaDef.reqBit) {
+    if (Array.isArray(estado.bitsAtivos) && estado.bitsAtivos.includes(biomaDef.reqBit)) return true;
+    if (Array.isArray(meta.bitsHistoricos) && meta.bitsHistoricos.includes(biomaDef.reqBit)) return true;
+  }
+  return false;
+}
+
+/**
+ * Reinicia o estado econômico e de agentes para uma nova partida limpa
+ */
+export function resetarEstadoJogo(estado = GameState, apagarMetaConquistas = false) {
+  estado.tomoAtual = 1;
+  estado.estoque = { madeira: 25, carneOssos: 15, essencia: 0 };
+  estado.acumulado = { madeira: 25, carneOssos: 15, essencia: 0 };
+  estado.gasto = { madeira: 0, carneOssos: 0, essencia: 0 };
+  estado.bitsAtivos = [];
+  estado.telemetria = {
+    entregas: 0,
+    mortesConflito: 0,
+    conflitosEscassez: 0,
+    tensaoEscassez: 0,
+    ledger: []
+  };
+  estado.criaturas = [];
+  estado.tileInspecionado = null;
+  estado.contadorIdCriatura = 1;
+
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.removeItem(STATE_STORAGE_KEY);
+      if (apagarMetaConquistas) {
+        localStorage.removeItem(META_CONQUISTAS_KEY);
+      }
+    }
+  } catch (e) {}
+}
+
+/**
  * Persiste o estado atual da economia, bits, telemetria e criaturas no localStorage
  */
 export function salvarEstadoJogo(estado = GameState) {
   try {
+    sincronizarMetaConquistas(estado);
     if (typeof localStorage === "undefined") return;
     localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify({
       tomoAtual: estado.tomoAtual,

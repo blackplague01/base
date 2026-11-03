@@ -3,7 +3,7 @@
  * Garante carregamento offline granular e resiliência soberana no mobile.
  * Protocolo do Arquiteto do Vazio.
  */
-const CACHE_NAME = "void-os-town-builder-v4.8";
+const CACHE_NAME = "void-os-town-builder-v4.9";
 const ASSETS = [
   "./",
   "./index.html",
@@ -26,6 +26,7 @@ const ASSETS = [
   "./js/engine/WorldSystem.js",
   "./js/engine/FBXModelManager.js",
   "./js/engine/ThreeMapEngine.js",
+  "./js/engine/DebugSystem.js",
   "./js/engine/AtlasCache.js",
   "./js/engine/RenderSystem.js",
   "./js/engine/JobBoard.js",

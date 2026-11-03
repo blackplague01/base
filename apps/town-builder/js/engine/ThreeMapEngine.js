@@ -35,6 +35,7 @@ export class ThreeMapEngineClass {
     this.criaturasGroup = null;
     this.cursorGroup = null;
     this.luzesGroup = null;
+    this.debugGroup = null;
 
     // Mapas de Malhas Ativas
     this.tileMeshes = new Map(); // "x,y" -> Mesh
@@ -159,12 +160,14 @@ export class ThreeMapEngineClass {
     this.criaturasGroup = new THREE.Group();
     this.cursorGroup = new THREE.Group();
     this.luzesGroup = new THREE.Group();
+    this.debugGroup = new THREE.Group();
 
     this.scene.add(this.terrenoGroup);
     this.scene.add(this.edificiosGroup);
     this.scene.add(this.criaturasGroup);
     this.scene.add(this.cursorGroup);
     this.scene.add(this.luzesGroup);
+    this.scene.add(this.debugGroup);
 
     // 6. Configurar Materiais, Terreno Instanciado, Luzes Calibradas e Plano de Pick
     this._tmpMatriz = new THREE.Matrix4();

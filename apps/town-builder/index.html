@@ -49,6 +49,10 @@
     </div>
 
     <div class="topo-controles">
+      <button id="btnAbrirAltarInicio" class="btn-acao destaque" title="Abrir Altar de Início: Selecionar Bioma, Continuar Reino, Apagar Save ou Limpar Cache">
+        🏰 Início / Biomas
+      </button>
+
       <select id="presetSelect" class="select-preset">
         <option value="dark_forest">🌲 Ato I: Floresta Negra</option>
         <option value="butcher_district">🩸 Distrito do Talho</option>
@@ -84,6 +88,10 @@
 
       <button id="btnAudio" class="btn-acao ativo" title="Alternar Áudio Procedural Web Audio">
         🔊 Som: ON
+      </button>
+
+      <button id="btnTopoDebug" class="btn-acao" title="Alternar Painel de Debug de Colisores e NPCs (F3 / Tecla D)">
+        🐞 Debug
       </button>
 
       <button id="btnSnapshot" class="btn-acao destaque" title="Exportar imagem do reino em alta resolução (2176×1216)">
@@ -172,6 +180,7 @@
         <button class="btn-flutuante-mapa" id="btnMapaCentralizar" title="Centralizar Câmera no Reino">⌖</button>
         <button class="btn-flutuante-mapa" id="btnMapaDesfazer" title="Desfazer Ação (↺)">↺</button>
         <button class="btn-flutuante-mapa" id="btnMapaRaioX" title="Visão Espectral Raio-X">💀</button>
+        <button class="btn-flutuante-mapa" id="btnMapaDebug" title="Alternar Painel de Debug (F3 / D)">🐞</button>
         <button class="btn-flutuante-mapa ativo" id="btnMapaAudio" title="Alternar Áudio Procedural (Som ON/OFF)">🔊</button>
       </div>
 
@@ -307,20 +316,16 @@
         </div>
       </div>
 
-      <!-- ABA 3: PRESETS BASEADOS NOS ATOS DO LORE -->
+      <!-- ABA 3: PRESETS BASEADOS NOS ATOS DO LORE & GESTÃO DE SAVE/CACHE -->
       <div class="drawer-aba-painel" id="tab-reino">
-        <div style="display: flex; flex-direction: column; gap: 8px;">
-          <button class="btn-acao" onclick="aplicarPreset('dark_forest'); fecharDrawer();">🌲 Ato I: Floresta Negra</button>
-          <button class="btn-acao" style="border-color: #ef4444; color: #fca5a5;" onclick="aplicarPreset('butcher_district'); fecharDrawer();">🩸 Distrito do Talho (Ciclo Visceral)</button>
-          <button class="btn-acao" style="border-color: #22d3ee; color: #a5f3fc;" onclick="aplicarPreset('swamp_pest'); fecharDrawer();">🧪 Ato II: Pântano da Peste</button>
-          <button class="btn-acao" style="border-color: #9333ea; color: #d8b4fe;" onclick="aplicarPreset('wasteland_dead'); fecharDrawer();">🏛️ Ato III: Terras Mortas</button>
-          <button class="btn-acao" onclick="aplicarPreset('living_village'); fecharDrawer();">🏰 Aldeia da Fronteira</button>
-          <div style="display: flex; gap: 8px; margin-top: 4px;">
-            <button class="btn-acao destaque" style="flex: 1; justify-content: center;" onclick="exportarReinoJSON();">💾 Exportar JSON</button>
-            <button class="btn-acao" style="flex: 1; justify-content: center;" onclick="document.getElementById('inputImportJSON').click();">📂 Importar JSON</button>
-            <input type="file" id="inputImportJSON" accept=".json" style="display: none;" onchange="importarReinoJSON(event)" />
+        <div id="painelBiomasDrawerContainer" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;"></div>
+        <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px dashed var(--borda-gotica); padding-top: 10px;">
+          <button class="btn-acao destaque" id="btnDrawerAbrirAltar" style="justify-content: center;">🏰 Abrir Altar de Entrada (Biomas & Conquistas)</button>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-acao" id="btnDrawerResetSave" style="flex: 1; justify-content: center; border-color: var(--blood); color: #fca5a5;">🗑️ Apagar Save</button>
+            <button class="btn-acao" id="btnDrawerLimparCache" style="flex: 1; justify-content: center; border-color: #38bdf8; color: #7dd3fc;">🧹 Limpar Cache PWA</button>
           </div>
-          <button class="btn-acao" style="border-color: var(--blood); color: #ff6666; justify-content: center;" onclick="aplicarPreset('clear'); fecharDrawer();">✨ Dissolver: Campo Aberto</button>
+          <button class="btn-acao" style="border-color: var(--blood); color: #ff6666; justify-content: center;" id="btnDrawerCampoAberto">✨ Dissolver: Campo Aberto</button>
         </div>
       </div>
 
@@ -455,6 +460,38 @@
     </div>
   </div>
 
+  <!-- ══════════════════════════════════════════════════════════════════════
+     ALTAR DE ENTRADA DO DOMÍNIO (CONTINUAR · SELEÇÃO DE BIOMAS · SAVE · CACHE)
+     ══════════════════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modalAltarInicio">
+    <div class="modal-janela altar-inicio-janela">
+      <div class="modal-topo">
+        <div>
+          <h3>🏰 ALTAR DE ENTRADA DO DOMÍNIO · VOID_OS</h3>
+          <span style="font-family: var(--fonte-mono); font-size: 9.5px; color: var(--ash);">Selecione o Bioma Inicial desbloqueado pelas suas Conquistas (Bits & Tomos) ou retome o Reino salvo</span>
+        </div>
+        <button class="btn-acao" id="btnFecharAltarInicio">▶ Continuar Reino</button>
+      </div>
+      <div class="altar-inicio-corpo">
+        <!-- CARTÃO DO REINO SALVO ATUAL -->
+        <div class="altar-save-box" id="altarSaveResumoBox"></div>
+
+        <!-- GRADE DE BIOMAS DESBLOQUEADOS POR CONQUISTAS -->
+        <div class="altar-secao-titulo">🗺️ BIOMAS DO REINO (PROGRESSÃO POR CONQUISTAS / BITS)</div>
+        <div class="altar-biomas-grid" id="altarBiomasGrid"></div>
+      </div>
+      <div class="modal-rodape">
+        <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between; flex-wrap: wrap;">
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-acao" id="btnAltarApagarSave" style="border-color: var(--blood); color: #fca5a5;">🗑️ Apagar Save Atual</button>
+            <button class="btn-acao" id="btnAltarLimparCache" style="border-color: #38bdf8; color: #7dd3fc;">🧹 Limpar Cache PWA (Hard Reload)</button>
+          </div>
+          <button class="btn-acao destaque" id="btnAltarContinuarRodape">▶ Continuar Domínio Atual</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="modalSnapshot">
     <div class="modal-janela">
       <div class="modal-topo">
@@ -468,6 +505,121 @@
         <div style="display: flex; gap: 8px; width: 100%; justify-content: flex-end;">
           <button class="btn-acao" id="btnCopiarSnapshot">📋 Copiar Imagem</button>
           <a class="btn-acao destaque" id="btnBaixarSnapshot" download="necro-dominio-void.png">💾 Baixar PNG</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAINEL SOBERANO DE DEBUG: COLISORES, BOUNDING BOXES & TELEMETRIA NPC -->
+  <div class="painel-debug-soberano" id="painelDebugSoberano" style="display: none;">
+    <div class="debug-cabecalho">
+      <div class="debug-titulo-grupo">
+        <span class="debug-icone">🐞</span>
+        <div>
+          <h3 class="debug-titulo">NEXUS DE TELEMETRIA & DEBUG</h3>
+          <span class="debug-sub">Colisores Físicos · Modelos FBX · Automação FSM dos Servos</span>
+        </div>
+      </div>
+      <button class="btn-fechar-debug" id="btnFecharDebug" title="Fechar Painel de Debug (F3 / D)">✕</button>
+    </div>
+
+    <!-- NAVEGAÇÃO DE ABAS DE DEBUG -->
+    <div class="debug-abas-fita">
+      <button class="debug-tab-btn ativa" data-dtab="colisores">🧱 Colisores & Solo</button>
+      <button class="debug-tab-btn" data-dtab="npcs">👥 Telemetria Servos</button>
+      <button class="debug-tab-btn" data-dtab="controles">⚙️ Controles 3D</button>
+    </div>
+
+    <!-- CORPO DO PAINEL DE DEBUG -->
+    <div class="debug-conteudo">
+      <!-- ABA 1: COLISORES & INSPETOR DE CÉLULA -->
+      <div class="debug-aba-painel ativa" id="debugAba_colisores">
+        <div class="debug-metricas-grid">
+          <div class="dbg-metrica-card">
+            <span class="dbg-metrica-val" id="dbgStatBloqueados" style="color: #ef4444;">0</span>
+            <span class="dbg-metrica-rotulo">Bloqueados (Sólido)</span>
+          </div>
+          <div class="dbg-metrica-card">
+            <span class="dbg-metrica-val" id="dbgStatLivres" style="color: #22c55e;">0</span>
+            <span class="dbg-metrica-rotulo">Células Livres</span>
+          </div>
+          <div class="dbg-metrica-card">
+            <span class="dbg-metrica-val" id="dbgStatVias" style="color: #38bdf8;">0</span>
+            <span class="dbg-metrica-rotulo">Vias Rápidas</span>
+          </div>
+        </div>
+
+        <div class="debug-secao-titulo">🔍 CÉLULA SOB O CURSOR (RAYCASTER 3D)</div>
+        <div class="debug-inspetor-box">
+          <div class="dbg-linha-insp">
+            <span class="dbg-chave">Coordenada Grade:</span>
+            <strong class="dbg-valor" id="dbgInspCoord">(0, 0)</strong>
+          </div>
+          <div class="dbg-linha-insp">
+            <span class="dbg-chave">Terreno Bioma:</span>
+            <span class="dbg-valor" id="dbgInspTerreno">dark_grass</span>
+          </div>
+          <div class="dbg-linha-insp">
+            <span class="dbg-chave">Caminhabilidade:</span>
+            <strong class="dbg-valor" id="dbgInspCaminhavel" style="color: #22c55e;">LIVRE (SIM)</strong>
+          </div>
+          <div class="dbg-linha-insp">
+            <span class="dbg-chave">Objeto Construído:</span>
+            <span class="dbg-valor" id="dbgInspObjeto">Nenhum</span>
+          </div>
+          <div class="dbg-linha-insp">
+            <span class="dbg-chave">Malha Gráfica 3D:</span>
+            <span class="dbg-valor" id="dbgInspMalhaFBX">-</span>
+          </div>
+          <div class="dbg-linha-insp">
+            <span class="dbg-chave">Luz de Infraestrutura:</span>
+            <span class="dbg-valor" id="dbgInspLuz">Sem Luz</span>
+          </div>
+        </div>
+
+        <div class="debug-legenda-colisores">
+          <div class="dbg-legenda-item"><span class="dbg-box-cor" style="background: rgba(239, 68, 68, 0.5); border-color: #ef4444;"></span> Sólido / Bloqueado</div>
+          <div class="dbg-legenda-item"><span class="dbg-box-cor" style="background: rgba(139, 92, 246, 0.4); border-color: #8b5cf6;"></span> Água / Abismo</div>
+          <div class="dbg-legenda-item"><span class="dbg-box-cor" style="background: rgba(56, 189, 248, 0.4); border-color: #38bdf8;"></span> Via Rápida (Ponte/Caminho)</div>
+          <div class="dbg-legenda-item"><span class="dbg-box-cor" style="background: transparent; border-color: #fbbf24;"></span> Bounding Box FBX</div>
+        </div>
+      </div>
+
+      <!-- ABA 2: TELEMETRIA E AUTOMAÇÃO DOS NPCS -->
+      <div class="debug-aba-painel" id="debugAba_npcs">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span style="font-size: 10px; color: var(--gold); font-family: var(--fonte-mono);">COLONOS & SERVOS ATIVOS</span>
+          <button class="btn-acao" id="btnDebugPausarNPCs" style="font-size: 10px; padding: 4px 8px;">⏸ Pausar Automação</button>
+        </div>
+        <div class="dbg-lista-npcs" id="dbgListaNPCs">
+          <!-- Injetado dinamicamente via DebugSystem -->
+        </div>
+      </div>
+
+      <!-- ABA 3: CONTROLES E FILTROS DE VISUALIZAÇÃO -->
+      <div class="debug-aba-painel" id="debugAba_controles">
+        <div class="debug-secao-titulo">CAMADAS DE OVERLAY 3D</div>
+        <div class="dbg-controles-lista">
+          <label class="dbg-chk-label">
+            <input type="checkbox" id="chkDebugColisores" checked />
+            <span>Exibir Colisores Físicos da Grade (Prismas 3D)</span>
+          </label>
+          <label class="dbg-chk-label">
+            <input type="checkbox" id="chkDebugBoundingBoxes" checked />
+            <span>Exibir Bounding Boxes Reais das Malhas FBX (Aramados Dourados)</span>
+          </label>
+          <label class="dbg-chk-label">
+            <input type="checkbox" id="chkDebugNPCs" checked />
+            <span>Exibir Vetores de Navegação e Trajetórias dos Servos (Linhas A*)</span>
+          </label>
+          <label class="dbg-chk-label">
+            <input type="checkbox" id="chkDebugAlvos" checked />
+            <span>Exibir Anéis de Marcação de Destino no Solo</span>
+          </label>
+        </div>
+        <div class="debug-info-atalhos">
+          <span>💡 <strong>F3</strong> ou <strong>Tecla D:</strong> Alterna este painel de debug.</span>
+          <span>💡 <strong>Clique em '⌖ Seguir Câmera'</strong> em um NPC para travar a visão nele.</span>
         </div>
       </div>
     </div>

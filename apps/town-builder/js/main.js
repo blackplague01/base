@@ -6,7 +6,18 @@
 
 import { EngineRegistry } from "./core/EngineRegistry.js";
 import { SoundSystem } from "./core/SoundSystem.js";
-import { GameState, MAX_CRIATURAS, TIERS_EVOLUCAO, salvarEstadoJogo, carregarEstadoJogo } from "./core/GameState.js";
+import {
+  GameState,
+  MAX_CRIATURAS,
+  TIERS_EVOLUCAO,
+  BIOMAS_INICIAIS,
+  biomaInicialDesbloqueado,
+  lerMetaConquistas,
+  sincronizarMetaConquistas,
+  resetarEstadoJogo,
+  salvarEstadoJogo,
+  carregarEstadoJogo
+} from "./core/GameState.js";
 import { MAX_PARTICULAS, particlePool, spawnParticula, contarParticulasAtivas, atualizarParticulas, renderizarParticulas } from "./core/ParticlePool.js";
 import { ORDENS } from "./data/DB_Ordens.js";
 import { TOMOS } from "./data/DB_Tomos.js";
@@ -29,6 +40,7 @@ import { WorldSystem,
 } from "./engine/WorldSystem.js";
 import { FBXModelManager } from "./engine/FBXModelManager.js";
 import { ThreeMapEngine } from "./engine/ThreeMapEngine.js";
+import { DebugSystem } from "./engine/DebugSystem.js";
 import { AtlasCache } from "./engine/AtlasCache.js";
 import {
   desenharTileTerrenoVetorial,
@@ -327,7 +339,11 @@ function handleConsagrarTomo(num) {
     categoriaAtual,
     gridSize: GRID_SIZE
   });
-  if (ok) SoundSystem.playTomo();
+  if (ok) {
+    SoundSystem.playTomo();
+    sincronizarMetaConquistas(GameState);
+    renderizarAltarBiomas();
+  }
 }
 
 function handleEvoluirCriatura(id) {
@@ -423,6 +439,204 @@ function handleAplicarPincel(gx, gy) {
   );
 }
 
+// ALTAR DE ENTRADA DO DOMÍNIO (BIOMAS DESBLOQUEÁVEIS, CONTINUAR, RESET SAVE & CACHE)
+function renderizarAltarBiomas() {
+  if (typeof document === "undefined") return;
+  sincronizarMetaConquistas(GameState);
+  const meta = lerMetaConquistas();
+  const maxTomo = Math.max(GameState.tomoAtual || 1, meta.maxTomo || 1);
+  const totalBits = new Set([...(GameState.bitsAtivos || []), ...(meta.bitsHistoricos || [])]).size;
+
+  // Atualiza resumo do save atual no modal
+  const boxSave = document.getElementById("altarResumoSaveBox");
+  const txtSave = document.getElementById("altarResumoSaveTexto");
+  const temSave = typeof localStorage !== "undefined" && Boolean(localStorage.getItem(STORAGE_KEY));
+  if (boxSave && txtSave) {
+    const popAtual = Array.isArray(GameState.criaturas) ? GameState.criaturas.length : 0;
+    const est = GameState.estoque || { madeira: 0, carneOssos: 0, essencia: 0 };
+    txtSave.textContent = `${temSave ? "Domínio Ativo" : "Novo Domínio"} · Tomo ${GameState.tomoAtual || 1} (Máx Histórico: T${maxTomo}) · Pop ${popAtual}/${MAX_CRIATURAS} · 🪵${est.madeira || 0} 🦴${est.carneOssos || 0} ✨${est.essencia || 0} · ${totalBits}/6 Bits`;
+  }
+
+  // Atualiza select de presets na top-bar para refletir bloqueio de biomas
+  const presetSelect = document.getElementById("presetSelect");
+  if (presetSelect) {
+    Array.from(presetSelect.options).forEach((opt) => {
+      const bDef = BIOMAS_INICIAIS.find((b) => b.id === opt.value);
+      if (bDef) {
+        const liberado = biomaInicialDesbloqueado(bDef, GameState);
+        opt.disabled = !liberado;
+        opt.textContent = liberado
+          ? `${bDef.icone} ${bDef.nome} (${bDef.ato})`
+          : `🔒 ${bDef.nome} (${bDef.reqTexto})`;
+      }
+    });
+  }
+
+  const renderGridEm = (container, fecharAoEscolher) => {
+    if (!container) return;
+    container.innerHTML = "";
+    for (const bioma of BIOMAS_INICIAIS) {
+      const liberado = biomaInicialDesbloqueado(bioma, GameState);
+      const card = document.createElement("div");
+      card.className = `altar-bioma-card ${liberado ? "" : "bloqueado"}`;
+      card.innerHTML = `
+        <div class="altar-bioma-topo">
+          <div class="altar-bioma-titulo">
+            <span class="altar-bioma-icone">${bioma.icone}</span>
+            <div>
+              <div class="altar-bioma-nome">${bioma.nome}</div>
+              <div class="altar-bioma-ato">${bioma.ato}</div>
+            </div>
+          </div>
+          <span class="altar-bioma-status ${liberado ? "liberado" : "trancado"}">
+            ${liberado ? "✓ LIBERADO" : "🔒 BLOQUEADO"}
+          </span>
+        </div>
+        <div class="altar-bioma-desc">${bioma.desc}</div>
+        <div class="altar-bioma-req">
+          <span>📜 ${bioma.reqTexto}</span>
+          <span>${liberado ? "Toque para Inovar →" : "Conquista Pendente"}</span>
+        </div>
+      `;
+      card.onclick = () => {
+        if (!liberado) {
+          dispararSussurro(`Bioma selado! Requisito: ${bioma.reqTexto}.`);
+          return;
+        }
+        iniciarBiomaSelecionado(bioma.id, fecharAoEscolher);
+      };
+      container.appendChild(card);
+    }
+  };
+
+  renderGridEm(document.getElementById("altarBiomasGrid"), true);
+  renderGridEm(document.getElementById("painelBiomasDrawerContainer"), true);
+}
+
+function abrirAltarInicio() {
+  if (typeof document === "undefined") return;
+  renderizarAltarBiomas();
+  const modal = document.getElementById("modalAltarInicio");
+  if (modal) modal.classList.add("aberto");
+}
+
+function fecharAltarInicio() {
+  if (typeof document === "undefined") return;
+  const modal = document.getElementById("modalAltarInicio");
+  if (modal) modal.classList.remove("aberto");
+}
+
+function iniciarBiomaSelecionado(biomaId, fecharModais = true) {
+  const bDef = BIOMAS_INICIAIS.find((b) => b.id === biomaId);
+  if (bDef && !biomaInicialDesbloqueado(bDef, GameState)) {
+    dispararSussurro(`Este bioma ainda está selado (${bDef.reqTexto}).`);
+    return;
+  }
+
+  SoundSystem.playTomo();
+  aplicarPreset(biomaId, grid, GRID_SIZE, {
+    salvarHistorico,
+    dispararSussurro,
+    dispararSussurroAleatorio: () => dispararSussurroAleatorio(SUSSURROS_CANONICOS),
+    onModoNoiteChange: (n) => {
+      modoNoite = n;
+      const b1 = document.getElementById("btnNoite"); if (b1) { b1.classList.toggle("ativo", n); b1.textContent = n ? "🌙 Noite: ON" : "🌙 Noite: OFF"; }
+      const b2 = document.getElementById("btnNoiteMobile"); if (b2) { b2.classList.toggle("ativo", n); b2.textContent = n ? "🌙 Noite: ON" : "🌙 Noite: OFF"; }
+    }
+  });
+
+  // Precarrega modelos FBX do novo bioma
+  for (let x = 0; x < GRID_SIZE; x++) {
+    for (let y = 0; y < GRID_SIZE; y++) {
+      if (grid[x] && grid[x][y] && grid[x][y].objeto) {
+        FBXModelManager.loadModel(grid[x][y].objeto);
+      }
+    }
+  }
+
+  sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
+  salvarEstadoJogo();
+  atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
+  renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura);
+  renderizarPainelTelemetria(GameState);
+  renderizarAltarBiomas();
+
+  if (ThreeMapEngine.isInitialized) {
+    ThreeMapEngine.syncGrid(grid);
+    centralizarCamera(true);
+  }
+
+  if (fecharModais) {
+    fecharAltarInicio();
+    fecharDrawer();
+  }
+}
+
+function apagarSaveReino(confirmar = true) {
+  if (confirmar && typeof window !== "undefined" && typeof window.confirm === "function") {
+    const ok = window.confirm(
+      "Apagar o Save do Domínio atual e reiniciar recursos, criaturas e mapa?\n\n(Suas conquistas históricas de Biomas permanecerão desbloqueadas)."
+    );
+    if (!ok) return;
+  }
+
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+  } catch (e) {}
+
+  resetarEstadoJogo(GameState, false);
+  contadorIdRef.val = 1;
+
+  aplicarPreset("dark_forest", grid, GRID_SIZE, {
+    salvarHistorico: () => {
+      historico = [JSON.stringify(grid)];
+      historicoRefazer = [];
+      salvarNoStorage(grid, STORAGE_KEY);
+    },
+    dispararSussurro
+  });
+
+  sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
+  salvarEstadoJogo();
+  montarCatalogoUI(categoriaAtual, CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);
+  atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
+  renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura);
+  renderizarPainelTelemetria(GameState);
+  renderizarAltarBiomas();
+
+  if (ThreeMapEngine.isInitialized) {
+    ThreeMapEngine.syncGrid(grid);
+    centralizarCamera(true);
+  }
+
+  dispararSussurro("Save purgado! Um novo Domínio desperta na Floresta Negra.");
+}
+
+async function limparCacheAplicacao(recarregar = true) {
+  dispararSussurro("Purgando Cache PWA e Service Workers...");
+  try {
+    if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    }
+    if (typeof window !== "undefined" && "caches" in window) {
+      const keys = await window.caches.keys();
+      await Promise.all(keys.map((k) => window.caches.delete(k)));
+    }
+  } catch (e) {
+    console.warn("[VOID_OS] Erro ao limpar cache:", e);
+  }
+  if (recarregar && typeof window !== "undefined") {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("purgeCache");
+    url.searchParams.delete("resetSave");
+    url.searchParams.set("cb", String(Date.now()));
+    window.location.replace(url.toString());
+  }
+}
+
 // SETUP DE EVENTOS DOM E TOUCH
 function configurarEventosDOM() {
   window.addEventListener("resize", ajustarTamanhoCanvas);
@@ -454,6 +668,12 @@ function configurarEventosDOM() {
   const btnAud = document.getElementById("btnAudio"); if (btnAud) btnAud.onclick = alternarAudio;
   const btnAudM = document.getElementById("btnAudioMobile"); if (btnAudM) btnAudM.onclick = alternarAudio;
   const btnMapaAud = document.getElementById("btnMapaAudio"); if (btnMapaAud) btnMapaAud.onclick = alternarAudio;
+
+  const btnTopoDebug = document.getElementById("btnTopoDebug");
+  if (btnTopoDebug) btnTopoDebug.onclick = () => DebugSystem.toggle();
+
+  const btnMapaDebug = document.getElementById("btnMapaDebug");
+  if (btnMapaDebug) btnMapaDebug.onclick = () => DebugSystem.toggle();
 
   const btnA = document.getElementById("btnAnimar");
   if (btnA) {
@@ -539,6 +759,7 @@ function configurarEventosDOM() {
   const btnFAtos = document.getElementById("btnFitaAtos");
   if (btnFAtos) {
     btnFAtos.onclick = () => {
+      renderizarAltarBiomas();
       abrirDrawer("tab-reino");
     };
   }
@@ -546,7 +767,7 @@ function configurarEventosDOM() {
   const btnFDesfazer = document.getElementById("btnFitaDesfazer");
   if (btnFDesfazer) {
     btnFDesfazer.onclick = () => {
-      handleDesfazer();
+      desfazer();
     };
   }
 
@@ -569,19 +790,52 @@ function configurarEventosDOM() {
   const presetSelect = document.getElementById("presetSelect");
   if (presetSelect) {
     presetSelect.onchange = (e) => {
-      aplicarPreset(e.target.value, grid, GRID_SIZE, {
-        salvarHistorico,
-        dispararSussurro,
-        dispararSussurroAleatorio: () => dispararSussurroAleatorio(SUSSURROS_CANONICOS),
-        onModoNoiteChange: (n) => {
-          modoNoite = n;
-          const b1 = document.getElementById("btnNoite"); if (b1) { b1.classList.toggle("ativo", n); b1.textContent = n ? "🌙 Noite: ON" : "🌙 Noite: OFF"; }
-          const b2 = document.getElementById("btnNoiteMobile"); if (b2) { b2.classList.toggle("ativo", n); b2.textContent = n ? "🌙 Noite: ON" : "🌙 Noite: OFF"; }
-        }
-      });
-      if (ThreeMapEngine.isInitialized) {
-        ThreeMapEngine.syncGrid(grid);
+      const val = e.target.value;
+      const bDef = BIOMAS_INICIAIS.find((b) => b.id === val);
+      if (bDef && !biomaInicialDesbloqueado(bDef, GameState)) {
+        dispararSussurro(`Bioma selado! Requisito: ${bDef.reqTexto}.`);
+        return;
       }
+      iniciarBiomaSelecionado(val, false);
+    };
+  }
+
+  const btnAbrirAltarInicio = document.getElementById("btnAbrirAltarInicio");
+  if (btnAbrirAltarInicio) btnAbrirAltarInicio.onclick = abrirAltarInicio;
+
+  const btnFecharAltarInicio = document.getElementById("btnFecharAltarInicio");
+  if (btnFecharAltarInicio) btnFecharAltarInicio.onclick = fecharAltarInicio;
+
+  const btnAltarContinuarRodape = document.getElementById("btnAltarContinuarRodape");
+  if (btnAltarContinuarRodape) btnAltarContinuarRodape.onclick = fecharAltarInicio;
+
+  const btnAltarContinuarSave = document.getElementById("btnAltarContinuarSave");
+  if (btnAltarContinuarSave) btnAltarContinuarSave.onclick = fecharAltarInicio;
+
+  const btnAltarApagarSave = document.getElementById("btnAltarApagarSave");
+  if (btnAltarApagarSave) btnAltarApagarSave.onclick = () => apagarSaveReino(true);
+
+  const btnAltarLimparCache = document.getElementById("btnAltarLimparCache");
+  if (btnAltarLimparCache) btnAltarLimparCache.onclick = () => limparCacheAplicacao(true);
+
+  const btnDrawerAbrirAltar = document.getElementById("btnDrawerAbrirAltar");
+  if (btnDrawerAbrirAltar) {
+    btnDrawerAbrirAltar.onclick = () => {
+      fecharDrawer();
+      abrirAltarInicio();
+    };
+  }
+
+  const btnDrawerResetSave = document.getElementById("btnDrawerResetSave");
+  if (btnDrawerResetSave) btnDrawerResetSave.onclick = () => apagarSaveReino(true);
+
+  const btnDrawerLimparCache = document.getElementById("btnDrawerLimparCache");
+  if (btnDrawerLimparCache) btnDrawerLimparCache.onclick = () => limparCacheAplicacao(true);
+
+  const btnDrawerCampoAberto = document.getElementById("btnDrawerCampoAberto");
+  if (btnDrawerCampoAberto) {
+    btnDrawerCampoAberto.onclick = () => {
+      iniciarBiomaSelecionado("empty", true);
     };
   }
 
@@ -917,43 +1171,47 @@ function render(tempoAtual) {
     dispararSussurroAleatorio(SUSSURROS_CANONICOS);
   }
 
-  atualizarAgentes(
-    dt,
-    animacoesAtivas,
-    grid,
-    GameState.criaturas,
-    GameState,
-    TIERS_EVOLUCAO,
-    spawnParticula,
-    isoX,
-    isoY,
-    (idObj, g) => gridTemObjeto(idObj, g),
-    (x, y, g) => ehCelulaCaminhavel(x, y, g),
-    (x, y, g) => ehViaPreferencial(x, y, g),
-    () => {
-      salvarEstadoJogo();
-      atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
-      renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura);
-    },
-    {
-      jobBoard: JobBoard,
-      dispararSussurro,
-      onBitUnlocked: () => {
-        SoundSystem.playTomo();
-        montarCatalogoUI(
-          categoriaAtual,
-          CATALOGO,
-          ORDENS,
-          TOMOS,
-          GameState,
-          tileSelecionado,
-          handleSelecionarTile,
-          desenharTileTerrenoVetorial,
-          desenharObjetoVetorial
-        );
+  if (!DebugSystem.npcAutomacaoPausada) {
+    atualizarAgentes(
+      dt,
+      animacoesAtivas,
+      grid,
+      GameState.criaturas,
+      GameState,
+      TIERS_EVOLUCAO,
+      spawnParticula,
+      isoX,
+      isoY,
+      (idObj, g) => gridTemObjeto(idObj, g),
+      (x, y, g) => ehCelulaCaminhavel(x, y, g),
+      (x, y, g) => ehViaPreferencial(x, y, g),
+      () => {
+        salvarEstadoJogo();
+        atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
+        renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura);
+      },
+      {
+        jobBoard: JobBoard,
+        dispararSussurro,
+        onBitUnlocked: () => {
+          SoundSystem.playTomo();
+          sincronizarMetaConquistas(GameState);
+          renderizarAltarBiomas();
+          montarCatalogoUI(
+            categoriaAtual,
+            CATALOGO,
+            ORDENS,
+            TOMOS,
+            GameState,
+            tileSelecionado,
+            handleSelecionarTile,
+            desenharTileTerrenoVetorial,
+            desenharObjetoVetorial
+          );
+        }
       }
-    }
-  );
+    );
+  }
 
   // Ciclo Digestivo da Flora: germinação contínua de árvores e renovação de madeira
   if (animacoesAtivas) {
@@ -987,6 +1245,7 @@ function render(tempoAtual) {
   if (ThreeMapEngine.isInitialized) {
     ThreeMapEngine.syncCreatures(GameState.criaturas);
     ThreeMapEngine.render(dt, modoNoite, opacidadeNoiteAtual);
+    DebugSystem.update(dt, grid, GameState.criaturas, CATALOGO, GameState);
   } else if (ctx && canvas && embrulho) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1065,6 +1324,32 @@ function render(tempoAtual) {
 
 // BOOTSTRAP GERAL
 export function inicializar() {
+  // Inspeciona parâmetros enviados pela Central da Forja (#/forja) ou URL
+  let abrirAltarAutomaticamente = false;
+  if (typeof window !== "undefined") {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("purgeCache") === "1") {
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
+        }
+        if ("caches" in window) {
+          window.caches.keys().then((keys) => keys.forEach((k) => window.caches.delete(k))).catch(() => {});
+        }
+      }
+      if (params.get("resetSave") === "1") {
+        if (typeof localStorage !== "undefined") {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+        resetarEstadoJogo(GameState, false);
+        abrirAltarAutomaticamente = true;
+      }
+      if (params.get("altar") === "1") {
+        abrirAltarAutomaticamente = true;
+      }
+    } catch (e) {}
+  }
+
   FBXModelManager.init();
   FBXModelManager.preloadEssentialModels();
 
@@ -1107,7 +1392,9 @@ export function inicializar() {
   // INICIALIZA O MOTOR 3D ISOMÉTRICO (ThreeMapEngine)
   window.ThreeMapEngine = ThreeMapEngine;
   window.FBXModelManager = FBXModelManager;
+  window.DebugSystem = DebugSystem;
   ThreeMapEngine.init(canvas, embrulho);
+  DebugSystem.init(ThreeMapEngine);
   ThreeMapEngine.onTileClick = (gx, gy, e) => {
     handleAplicarPincel(gx, gy);
     ThreeMapEngine.syncGrid(grid);
@@ -1124,6 +1411,10 @@ export function inicializar() {
   handleSelecionarTile("shack");
   atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
   renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura);
+  renderizarAltarBiomas();
+  if (abrirAltarAutomaticamente) {
+    abrirAltarInicio();
+  }
   centralizarCamera();
 
   if (typeof document !== "undefined") {
