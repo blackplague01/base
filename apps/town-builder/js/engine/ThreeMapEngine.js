@@ -21,10 +21,10 @@ export class ThreeMapEngineClass {
     this.raycaster = null;
     this.mouseNDC = null;
 
-    // Configurações da Câmera Isométrica
+    // Configurações da Câmera Isométrica (Altura Default Próxima às Árvores e Detalhes)
     this.TILE_SIZE = 20; // Tamanho 3D de cada célula
     this.targetCenter = { x: 0, y: 0, z: 0 };
-    this.zoom = 1.0;
+    this.zoom = 1.15; // Zoom default tático próximo às árvores e construções
     this.pitch = 30 * (Math.PI / 180); // 30° de elevação para projeção dimétrica 2:1 pura
     this.currentYaw = 45 * (Math.PI / 180); // Inicia na clássica perspectiva isométrica
     this.targetYaw = 45 * (Math.PI / 180);
@@ -42,6 +42,11 @@ export class ThreeMapEngineClass {
     this.criaturaMeshes = new Map(); // id -> Object3D
     this.cursorMesh = null;
     this.pickPlane = null;
+
+    // Sistema Soberano de Luz por Infraestrutura (Local PointLights & Halos 3D)
+    this.infraLuzes = new Map(); // "x,y" -> { light, halo, corHex, baseIntensity, baseOpacity, phase }
+    this._haloTextureCache = new Map(); // corHex -> THREE.CanvasTexture
+    this._haloGeom = null;
 
     // Paleta de Materiais PBR Dark Fantasy + Iluminação Diorama Botânico (Botanics · Sujen Phea)
     this.materiaisTerreno = new Map();
@@ -132,13 +137,13 @@ export class ThreeMapEngineClass {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputEncoding = THREE.sRGBEncoding;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.25;
+    this.renderer.toneMappingExposure = 1.05; // Exposição calibrada para evitar estouro de brancos
 
-    // 2. Cena Abissal com Fog Atmosférico para Otimização de Processamento
+    // 2. Cena Abissal com Fog Atmosférico Calibrado (Névoa Suave Além das Bordas do Domínio)
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x06070a); // Preto ébano estígio
-    // Neblina estígia: dissolve as bordas além da grade de 24x24 (240 a 520 unidades)
-    this.scene.fog = new THREE.Fog(0x06070a, 240, 520);
+    // Neblina estígia: dissolve as bordas além da grade de 24x24 sem cortar a visão tática próxima
+    this.scene.fog = new THREE.Fog(0x06070a, 380, 850);
 
     // 3. Câmera Ortográfica Isométrica
     this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 3000);
@@ -285,25 +290,24 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Iluminação Global Calibrada (Referência: Botanics · Sujen Phea em Three.js)
-   * Combina irradiação hemisférica (céu âmbar / rebote de musgo esmeralda), sol direcional dourado,
-   * contraluz botânica de silhueta (rimLight) e pool de emanações locais sem cubemap shadow.
+   * Iluminação Global Calibrada Dark Fantasy (Sem Estouros Atmosféricos)
+   * Administra sol direcional dourado suave, atmosfera hemisférica balanceada,
+   * contraluz de silhueta (rimLight) e baliza rúnica contida.
    */
   _initLighting() {
-    // 1. Luz Ambiente Base para preservar contrastes dramáticos nas fendas
-    this.luzAmbiente = new THREE.AmbientLight(0xd4d8e8, 0.38);
+    // 1. Luz Ambiente Suave para preservar contrastes e relevos sombrios
+    this.luzAmbiente = new THREE.AmbientLight(0x94a3b8, 0.26);
     this.luzesGroup.add(this.luzAmbiente);
 
-    // 1.b Luz Hemisférica (Sky/Ground Bounce estilo Botanics):
-    // Céu pergaminho dourado (0xffe8c2) + rebote de solo musgo esmeralda (0x1b3b2b)
+    // 1.b Luz Hemisférica Balanceada (Céu Pêssego Dourado 0xffedd5 + Rebote Solo Musgo 0x14532d)
     if (typeof THREE.HemisphereLight !== 'undefined') {
-      this.luzHemisferio = new THREE.HemisphereLight(0xffe8c2, 0x1b3b2b, 0.88);
+      this.luzHemisferio = new THREE.HemisphereLight(0xffedd5, 0x14532d, 0.42);
       this.luzHemisferio.position.set(0, 320, 0);
       this.luzesGroup.add(this.luzHemisferio);
     }
 
-    // 2. Sol Direcional (Key Light) em tom dourado botânico quente
-    this.luzSolar = new THREE.DirectionalLight(0xfff1d0, 2.3);
+    // 2. Sol Direcional (Key Light) em tom dourado botânico moderado (1.35 sem estourar o centro)
+    this.luzSolar = new THREE.DirectionalLight(0xffeedb, 1.35);
     this.luzSolar.position.set(200, 360, 180);
     this.luzSolar.castShadow = true;
     // Mapa de sombra adaptativo: 1024² em telas de toque (mobile), 2048² no desktop
@@ -324,49 +328,37 @@ export class ThreeMapEngineClass {
     }
     this.luzesGroup.add(this.luzSolar);
 
-    // 3. Luz de Preenchimento Espectral (Fill celeste suave nas sombras opostas)
-    this.fillLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+    // 3. Luz de Preenchimento Celeste Suave nas sombras
+    this.fillLight = new THREE.DirectionalLight(0x38bdf8, 0.25);
     this.fillLight.position.set(-250, 120, -150);
     this.luzesGroup.add(this.fillLight);
 
-    // 3.b Contraluz Botânica de Silhueta (Rim Light esmeralda-dourada para copas e telhados)
-    this.rimLight = new THREE.DirectionalLight(0x86efac, 0.55);
+    // 3.b Contraluz Botânica de Silhueta (Rim Light esmeralda para árvores e telhados)
+    this.rimLight = new THREE.DirectionalLight(0x86efac, 0.35);
     this.rimLight.position.set(-180, 160, -220);
     this.luzesGroup.add(this.rimLight);
 
-    // 4. PONTO DE LUZ MARCANTE (Baliza Focal do Domínio)
-    // PointLight com sombra renderizaria a cena 6x por frame (cubemap): mantida só como luz de cor.
-    this.pontoLuzMarcante = new THREE.PointLight(0xfbbf24, 3.8, 320, 1.6);
-    this.pontoLuzMarcante.position.set(0, 36, 0);
+    // 4. BALIZA FOCAL RÚNICA (Chama Mística Suave e Contida sem Queimar o Solo)
+    this.pontoLuzMarcante = new THREE.PointLight(0xfbbf24, 1.4, 160, 2.0);
+    this.pontoLuzMarcante.position.set(0, 32, 0);
     this.pontoLuzMarcante.castShadow = false;
     this.luzesGroup.add(this.pontoLuzMarcante);
 
-    // 4.b Pool de 4 Luzes Pontuais de Emanação Local (para forjas, altares, lanternas e talho, sem sombra)
-    this.luzesEmanacaoPool = [];
-    for (let i = 0; i < 4; i++) {
-      const pt = new THREE.PointLight(0xf59e0b, 0, 140, 1.8);
-      pt.castShadow = false;
-      pt.visible = false;
-      pt.userData = { baseIntensity: 0, phase: i * 1.57 };
-      this.luzesGroup.add(pt);
-      this.luzesEmanacaoPool.push(pt);
-    }
-
     // 5. Geometria da Baliza Rúnica Focal (Beacon Físico Visível)
     this.beaconGroup = new THREE.Group();
-    this.beaconGroup.position.set(0, 36, 0);
+    this.beaconGroup.position.set(0, 32, 0);
 
-    const coreGeom = new THREE.OctahedronGeometry(3.0, 0);
+    const coreGeom = new THREE.OctahedronGeometry(2.6, 0);
     const coreMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
     const coreMesh = new THREE.Mesh(coreGeom, coreMat);
     this.beaconGroup.add(coreMesh);
 
-    const haloGeom = new THREE.RingGeometry(4.5, 5.5, 24);
+    const haloGeom = new THREE.RingGeometry(3.8, 4.8, 24);
     const haloMat = new THREE.MeshBasicMaterial({
       color: 0xfbbf24,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.85
+      opacity: 0.82
     });
     const haloMesh = new THREE.Mesh(haloGeom, haloMat);
     haloMesh.rotation.x = Math.PI / 2;
@@ -423,6 +415,7 @@ export class ThreeMapEngineClass {
 
   /**
    * Atualiza a matriz de projeção da câmera ortográfica conforme zoom e viewport
+   * Mantém a altura default de enquadramento próxima às copas das árvores e detalhes dos edifícios.
    */
   updateCameraProjection() {
     if (!this.container || !this.camera) return;
@@ -430,8 +423,9 @@ export class ThreeMapEngineClass {
     const height = this.container.clientHeight || 600;
     const aspect = width / height;
 
-    const baseSpan = 420;
-    const currentSpan = baseSpan / Math.max(0.2, this.zoom);
+    // Span calibrado em 260 para garantir visão tática diorama próxima dos itens e árvores
+    const baseSpan = 260;
+    const currentSpan = baseSpan / Math.max(0.65, this.zoom);
 
     this.camera.left = (-currentSpan * aspect) / 2;
     this.camera.right = (currentSpan * aspect) / 2;
@@ -616,6 +610,7 @@ export class ThreeMapEngineClass {
 
     if (!objetoId) {
       if (existing) {
+        this._removerLuzInfraestrutura(key);
         this.edificiosGroup.remove(existing);
         this.edificioMeshes.delete(key);
       }
@@ -637,6 +632,7 @@ export class ThreeMapEngineClass {
     }
 
     if (existing) {
+      this._removerLuzInfraestrutura(key);
       this.edificiosGroup.remove(existing);
       this.edificioMeshes.delete(key);
     }
@@ -706,7 +702,126 @@ export class ThreeMapEngineClass {
     }
     this.edificiosGroup.add(obj3D);
     this.edificioMeshes.set(key, obj3D);
+
+    // Anexa emissão de luz e halo de solo se a infraestrutura possuir definição de luz
+    this._anexarLuzInfraestrutura(key, obj3D, objetoId, gx, gy);
+
     this.markDirty();
+  }
+
+  /**
+   * Converte uma string de cor (hex ou rgba) em número hexadecimal Three.js
+   */
+  _parseColorHex(corStr) {
+    if (!corStr) return 0xfbbf24;
+    if (typeof corStr === 'number') return corStr;
+    const str = String(corStr).trim();
+    if (str.startsWith('#')) {
+      return parseInt(str.slice(1), 16);
+    }
+    const match = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+    if (match) {
+      const r = parseInt(match[1], 10);
+      const g = parseInt(match[2], 10);
+      const b = parseInt(match[3], 10);
+      return (r << 16) | (g << 8) | b;
+    }
+    return 0xfbbf24;
+  }
+
+  /**
+   * Cria ou reutiliza uma textura radial de luz suave para o halo de chão com blending aditivo
+   */
+  _obterTexturaHalo(corHex) {
+    if (this._haloTextureCache.has(corHex)) {
+      return this._haloTextureCache.get(corHex);
+    }
+    if (typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    const c = new THREE.Color(corHex);
+    const r = Math.round(c.r * 255);
+    const g = Math.round(c.g * 255);
+    const b = Math.round(c.b * 255);
+
+    const grad = ctx.createRadialGradient(32, 32, 1, 32, 32, 31);
+    grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.88)`);
+    grad.addColorStop(0.35, `rgba(${r}, ${g}, ${b}, 0.45)`);
+    grad.addColorStop(0.72, `rgba(${r}, ${g}, ${b}, 0.12)`);
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 64, 64);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    this._haloTextureCache.set(corHex, tex);
+    return tex;
+  }
+
+  /**
+   * Anexa a fonte de luz pontual e o halo emissivo de chão para uma infraestrutura
+   */
+  _anexarLuzInfraestrutura(key, obj3D, objetoId, gx, gy) {
+    const def = CATALOGO ? CATALOGO[objetoId] : null;
+    if (!def || !def.luz) return;
+
+    // Remove eventual luz anterior desta célula
+    this._removerLuzInfraestrutura(key);
+
+    const [offsetX, offsetY, raioOriginal, corStr] = def.luz;
+    const corHex = this._parseColorHex(corStr);
+    const raioMundo = Math.min(Math.max(raioOriginal * 0.72, 22), 48);
+
+    // 1. Halo de Chão Emissivo (Ground Light Disc com Additive Blending fiel ao backup 2D)
+    let haloMesh = null;
+    const tex = this._obterTexturaHalo(corHex);
+    if (tex) {
+      if (!this._haloGeom) {
+        this._haloGeom = new THREE.PlaneGeometry(1, 1);
+        this._haloGeom.rotateX(-Math.PI / 2);
+      }
+      const haloMat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        opacity: 0.55
+      });
+      haloMesh = new THREE.Mesh(this._haloGeom, haloMat);
+      haloMesh.position.set(0, 0.25, 0);
+      haloMesh.scale.set(raioMundo, 1, raioMundo);
+      obj3D.add(haloMesh);
+    }
+
+    // 2. PointLight Local Dinâmica Suave (sem sombras para alta taxa de quadros e sem estourar o cenário)
+    const alturaLuz = Math.min(Math.max(-offsetY * 0.45, 8), 24);
+    const pointLight = new THREE.PointLight(corHex, 0.85, raioMundo * 1.5, 2.0);
+    pointLight.position.set(offsetX * 0.35, alturaLuz, 0);
+    pointLight.castShadow = false;
+    obj3D.add(pointLight);
+
+    const phase = (gx * 37 + gy * 71) % 12;
+    this.infraLuzes.set(key, {
+      light: pointLight,
+      halo: haloMesh,
+      corHex,
+      baseIntensity: 0.85,
+      baseOpacity: 0.55,
+      phase
+    });
+  }
+
+  /**
+   * Remove luz e halo de infraestrutura quando a célula é limpa ou demolida
+   */
+  _removerLuzInfraestrutura(key) {
+    const item = this.infraLuzes.get(key);
+    if (item) {
+      if (item.light && item.light.parent) item.light.parent.remove(item.light);
+      if (item.halo && item.halo.parent) item.halo.parent.remove(item.halo);
+      this.infraLuzes.delete(key);
+    }
   }
 
   /**
@@ -832,14 +947,14 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Centraliza a câmera no coração do reino
+   * Centraliza a câmera no coração do reino preservando a altura default próxima aos itens
    */
   centerCamera() {
     this.targetCenter.x = 0;
     this.targetCenter.y = 0;
     this.targetCenter.z = 0;
     this.targetYaw = 45 * (Math.PI / 180);
-    this.zoom = 1.0;
+    this.zoom = 1.15; // Altura default tática próxima às árvores e construções
     this.updateCameraProjection();
     this._updateCameraTransform();
     this.markDirty();
@@ -857,7 +972,9 @@ export class ThreeMapEngineClass {
 
     this.camera.position.set(cx, cy, cz);
     this.camera.lookAt(this.targetCenter.x, this.targetCenter.y, this.targetCenter.z);
-    this.camera.updateMatrixWorld(true);
+    if (typeof this.camera.updateMatrixWorld === "function") {
+      this.camera.updateMatrixWorld(true);
+    }
   }
 
   /**
@@ -885,8 +1002,8 @@ export class ThreeMapEngineClass {
       pBefore = hitsBefore[0].point.clone();
     }
 
-    // 2. Aplica o novo zoom com limites estritos
-    const novoZoom = Math.min(Math.max(this.zoom * zoomFactor, 0.25), 4.0);
+    // 2. Aplica o novo zoom com limites estritos (evita encolhimento excessivo além da escala tática)
+    const novoZoom = Math.min(Math.max(this.zoom * zoomFactor, 0.65), 3.2);
     if (Math.abs(novoZoom - this.zoom) < 0.001) return;
     this.zoom = novoZoom;
     this.updateCameraProjection();
@@ -1065,55 +1182,61 @@ export class ThreeMapEngineClass {
     // 2. Posicionamento da Câmera em Órbita Isométrica
     this._updateCameraTransform();
 
-    // 3. Ajuste Dinâmico da Iluminação Solar, Hemisférica e Contraluz Botânica (Ciclo Cósmico Dia / Noite)
+    // 3. Ajuste Dinâmico da Iluminação Solar, Hemisférica e Contraluz Botânica (Sem Estouro)
     if (this.luzSolar) {
       const sunAngle = this.currentYaw + (modoNoite ? Math.PI : 0.6);
       const sx = Math.sin(sunAngle) * 280;
       const sz = Math.cos(sunAngle) * 280;
       this.luzSolar.position.set(sx, modoNoite ? 85 : 360, sz);
       if (this.luzSolar.color && this.luzSolar.color.setHex) {
-        this.luzSolar.color.setHex(modoNoite ? 0x818cf8 : 0xfff1d0);
+        this.luzSolar.color.setHex(modoNoite ? 0x6366f1 : 0xffeedb);
       }
-      this.luzSolar.intensity = modoNoite ? 0.55 : 2.3;
+      this.luzSolar.intensity = modoNoite ? 0.28 : 1.35; // Contido para preservar contrastes sem queimar o solo
 
       if (this.rimLight) {
         this.rimLight.position.set(-sx * 0.75, 160, -sz * 0.75);
         this.rimLight.color.setHex(modoNoite ? 0xa855f7 : 0x86efac);
-        this.rimLight.intensity = modoNoite ? 0.7 : 0.55;
+        this.rimLight.intensity = modoNoite ? 0.25 : 0.35;
       }
     }
 
     if (this.luzHemisferio) {
-      this.luzHemisferio.color.setHex(modoNoite ? 0x312e81 : 0xffe8c2);
+      this.luzHemisferio.color.setHex(modoNoite ? 0x312e81 : 0xffedd5);
       if (this.luzHemisferio.groundColor) {
-        this.luzHemisferio.groundColor.setHex(modoNoite ? 0x0f172a : 0x1b3b2b);
+        this.luzHemisferio.groundColor.setHex(modoNoite ? 0x0f172a : 0x14532d);
       }
-      this.luzHemisferio.intensity = modoNoite ? 0.42 : 0.88;
+      this.luzHemisferio.intensity = modoNoite ? 0.16 : 0.42;
     }
 
     if (this.luzAmbiente) {
-      this.luzAmbiente.color.setHex(modoNoite ? 0x1e1b4b : 0xd4d8e8);
-      this.luzAmbiente.intensity = modoNoite ? 0.22 : 0.38;
+      this.luzAmbiente.color.setHex(modoNoite ? 0x1e1b4b : 0x94a3b8);
+      this.luzAmbiente.intensity = modoNoite ? 0.12 : 0.26;
     }
 
-    // 4. Pulsação e Rotação do Ponto de Luz Marcante + Luzes de Emanação Local (guiadas pelo tempo acumulado)
+    // 4. Pulsação e Rotação da Baliza Rúnica Focal (Contida e Suave)
     if (this.pontoLuzMarcante) {
       const pulse = Math.sin(this.tempo * 2.5);
-      this.pontoLuzMarcante.intensity = (modoNoite ? 4.4 : 3.8) + pulse * 0.5;
+      this.pontoLuzMarcante.intensity = (modoNoite ? 1.6 : 1.2) + pulse * 0.22;
 
       if (this.beaconGroup) {
         this.beaconGroup.rotation.y += 0.9 * passo; // 0,9 rad/s (equivale aos 0,015 rad/frame a 60 fps)
-        this.beaconGroup.position.y = 36 + pulse * 1.5;
+        this.beaconGroup.position.y = 32 + pulse * 1.2;
       }
     }
 
-    if (this.luzesEmanacaoPool) {
-      for (let i = 0; i < this.luzesEmanacaoPool.length; i++) {
-        const pt = this.luzesEmanacaoPool[i];
-        if (!pt.visible) continue;
-        const osc = Math.sin(this.tempo * 3.2 + pt.userData.phase) * 0.35;
-        pt.intensity = (modoNoite ? pt.userData.baseIntensity * 1.35 : pt.userData.baseIntensity) + osc;
-      }
+    // 4.b Animação Orgânica de Tremulação (Flicker) das Luzes de Cada Infraestrutura do Domínio
+    if (this.infraLuzes && this.infraLuzes.size > 0) {
+      this.infraLuzes.forEach((item) => {
+        const osc = Math.sin(this.tempo * 4.6 + item.phase) * 0.12 + Math.cos(this.tempo * 2.1 + item.phase) * 0.06;
+        if (item.light) {
+          const mult = modoNoite ? 1.35 : 0.82;
+          item.light.intensity = mult * (item.baseIntensity + osc);
+        }
+        if (item.halo && item.halo.material) {
+          const multOp = modoNoite ? 1.3 : 0.75;
+          item.halo.material.opacity = multOp * (item.baseOpacity + osc * 0.15);
+        }
+      });
     }
 
     // 4.b Oscilação Orgânica de Vento nas Copas Botânicas (Botanics Wind Sway)
