@@ -1,0 +1,56 @@
+/**
+ * VOID_OS DB_Ordens
+ * As 7 Ordens Canônicas do Domínio e classificação arquitetural.
+ */
+
+export const ORDENS = {
+  infra: {
+    id: "infra",
+    nome: "Infraestrutura",
+    cor: "#f59e0b",
+    badge: "INFRA",
+    desc: "Logística, Armazenamento e Celas de Servos."
+  },
+  refino: {
+    id: "refino",
+    nome: "Refino Visceral",
+    cor: "#f87171",
+    badge: "REFINO",
+    desc: "Processamento de Matéria: Carne, Ossos e Aço Sombrio."
+  },
+  magic: {
+    id: "magic",
+    nome: "Magia & Âncoras",
+    cor: "#c084fc",
+    badge: "MAGIA",
+    desc: "Âncoras de Almas e Proteção contra a Sede."
+  },
+  legiao: {
+    id: "legiao",
+    nome: "Legião Imortal",
+    cor: "#cbd5e1",
+    badge: "LEGIÃO",
+    desc: "Criptas, Falanges e Defesa Soberana do Vazio."
+  },
+  terrenos: {
+    id: "terrenos",
+    nome: "Solos e Biomas",
+    cor: "#22c55e",
+    badge: "SOLO",
+    desc: "A carne da terra e os substratos do plano material."
+  },
+  aguas: {
+    id: "aguas",
+    nome: "Vias & Correntes",
+    cor: "#38bdf8",
+    badge: "VIAS",
+    desc: "Caminhos de pedra polida e canais de escoamento."
+  },
+  natureza: {
+    id: "natureza",
+    nome: "Natureza & Relíquias",
+    cor: "#a3e635",
+    badge: "PROPS",
+    desc: "Vegetação ancestral e monumentos esquecidos."
+  }
+};
