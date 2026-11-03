@@ -1,0 +1,4105 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#050508" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Isometric Town Builder · VOID_OS v3.5 · A Metamorfose do Domínio (Tomos & Upgrades)</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --void: #050508;
+      --surface: #0a0b10;
+      --elevated: #12141d;
+      --card: #181b27;
+      --borda-gotica: #262a3b;
+      --borda-realce: #c9a227;
+      --gold: #c9a227;
+      --gold-hover: #e0b838;
+      --gold-dim: #8a7322;
+      --blood: #dc2626;
+      --necro: #9333ea;
+      --tele: #22d3ee;
+      --bone: #e2e4ec;
+      --ash: #7a819b;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --fonte-mono: "JetBrains Mono", "Fira Code", monospace;
+      --fonte-titulo: "Cinzel", Georgia, serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: none;
+    }
+
+    body {
+      background: var(--void);
+      color: var(--bone);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      overscroll-behavior: none;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       BARRA SUPERIOR (VOID TOPBAR) & TELEMETRIA DO DOMÍNIO
+       ══════════════════════════════════════════════════════════════════════ */
+    header.forja-topo {
+      height: calc(48px + var(--safe-top));
+      padding-top: var(--safe-top);
+      padding-left: calc(14px + var(--safe-left));
+      padding-right: calc(14px + var(--safe-right));
+      background: var(--surface);
+      border-bottom: 1px solid var(--borda-gotica);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    .topo-marca {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .marca-titulo {
+      font-family: var(--fonte-titulo);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .marca-tag {
+      font-family: var(--fonte-mono);
+      font-size: 9px;
+      background: rgba(201, 162, 39, 0.12);
+      border: 1px solid rgba(201, 162, 39, 0.35);
+      color: var(--gold);
+      padding: 2px 6px;
+      border-radius: 2px;
+    }
+
+    .legiao-fita {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--borda-gotica);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-family: var(--fonte-mono);
+      font-size: 10px;
+      color: var(--ash);
+    }
+
+    .legiao-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .legiao-item strong {
+      color: var(--bone);
+    }
+
+    .topo-telemetria-mobile {
+      display: none;
+      font-family: var(--fonte-mono);
+      font-size: 10px;
+      color: var(--ash);
+      gap: 8px;
+      align-items: center;
+    }
+
+    .topo-telemetria-mobile strong {
+      color: var(--ok);
+    }
+
+    .topo-controles {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-acao {
+      background: var(--card);
+      border: 1px solid var(--borda-gotica);
+      color: var(--bone);
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      font-family: var(--fonte-mono);
+      white-space: nowrap;
+    }
+
+    .btn-acao:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .btn-acao:active {
+      transform: scale(0.96);
+    }
+
+    .btn-acao.ativo {
+      background: rgba(201, 162, 39, 0.18);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: bold;
+    }
+
+    .btn-acao.destaque {
+      background: var(--gold);
+      color: #050508;
+      border-color: var(--gold);
+      font-weight: bold;
+    }
+
+    .btn-acao.destaque:hover {
+      background: var(--gold-hover);
+    }
+
+    .select-preset {
+      background: var(--card);
+      border: 1px solid var(--borda-gotica);
+      color: var(--bone);
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 3px;
+      outline: none;
+      font-family: var(--fonte-mono);
+      cursor: pointer;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       ÁREA PRINCIPAL (CANVAS + SIDEBAR DESKTOP)
+       ══════════════════════════════════════════════════════════════════════ */
+    .forja-estudio {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    aside.paleta-painel {
+      width: 310px;
+      background: var(--surface);
+      border-right: 1px solid var(--borda-gotica);
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .paleta-secao-titulo {
+      padding: 9px 14px;
+      font-size: 10px;
+      text-transform: uppercase;
+      font-family: var(--fonte-mono);
+      color: var(--ash);
+      background: rgba(0, 0, 0, 0.35);
+      border-bottom: 1px solid var(--borda-gotica);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-brush-size {
+      background: var(--card);
+      border: 1px solid var(--gold-dim);
+      color: var(--gold);
+      font-family: var(--fonte-mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .ferramentas-fita {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px;
+      border-bottom: 1px solid var(--borda-gotica);
+    }
+
+    .filtro-camadas-fita {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      padding: 6px 10px 10px;
+      border-bottom: 1px solid var(--borda-gotica);
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-camada-filtro {
+      background: var(--card);
+      border: 1px solid var(--borda-gotica);
+      color: var(--ash);
+      padding: 5px 2px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 9px;
+      font-family: var(--fonte-mono);
+      text-align: center;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-camada-filtro:hover {
+      border-color: var(--gold);
+      color: var(--bone);
+    }
+
+    .btn-camada-filtro.ativa {
+      background: rgba(201, 162, 39, 0.18);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: bold;
+    }
+
+    .btn-ferramenta {
+      background: var(--card);
+      border: 1px solid var(--borda-gotica);
+      color: var(--bone);
+      padding: 8px 4px;
+      border-radius: 3px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      transition: all 0.15s ease;
+      font-family: var(--fonte-mono);
+    }
+
+    .btn-ferramenta:hover {
+      border-color: var(--gold);
+    }
+
+    .btn-ferramenta:active {
+      transform: scale(0.95);
+    }
+
+    .btn-ferramenta.ativo {
+      background: rgba(201, 162, 39, 0.22);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: bold;
+    }
+
+    .categorias-abas {
+      display: flex;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--borda-gotica);
+      background: rgba(0, 0, 0, 0.25);
+      scrollbar-width: none;
+    }
+    .categorias-abas::-webkit-scrollbar { display: none; }
+
+    .aba-cat {
+      padding: 8px 10px;
+      font-size: 10px;
+      color: var(--ash);
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      font-family: var(--fonte-mono);
+    }
+
+    .aba-cat:hover {
+      color: var(--bone);
+    }
+
+    .aba-cat.ativa {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+      font-weight: bold;
+    }
+
+    .tiles-grid {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      align-content: flex-start;
+    }
+    .tiles-grid::-webkit-scrollbar { display: none; }
+
+    .tile-card {
+      background: var(--card);
+      border: 1px solid var(--borda-gotica);
+      border-radius: 4px;
+      padding: 8px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .tile-badge-ordem {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: 8px;
+      padding: 1px 4px;
+      border-radius: 2px;
+      font-family: var(--fonte-mono);
+      font-weight: bold;
+    }
+
+    .tile-card:hover {
+      border-color: rgba(201, 162, 39, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .tile-card:active {
+      transform: scale(0.95);
+    }
+
+    .tile-card.ativo {
+      border-color: var(--gold);
+      background: rgba(201, 162, 39, 0.18);
+      box-shadow: 0 0 10px rgba(201, 162, 39, 0.25);
+    }
+
+    .tile-card.bloqueado {
+      opacity: 0.42;
+      filter: grayscale(0.9);
+      cursor: not-allowed;
+      border: 1px dashed rgba(239, 68, 68, 0.45);
+    }
+    .tile-card.bloqueado:hover {
+      border-color: #ef4444;
+      transform: none;
+    }
+    .badge-tomo-lock {
+      position: absolute;
+      bottom: 3px;
+      background: rgba(10, 10, 15, 0.92);
+      border: 1px solid #71717a;
+      color: #fbbf24;
+      font-size: 7.5px;
+      padding: 1px 4px;
+      border-radius: 2px;
+      font-family: var(--fonte-mono);
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    .painel-tomos-container {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--borda-gotica);
+      border-radius: 4px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .btn-consagrar-tomo {
+      background: rgba(201, 162, 39, 0.18);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 7px 12px;
+      border-radius: 3px;
+      font-family: var(--fonte-mono);
+      font-size: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      width: 100%;
+      margin-top: 6px;
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+    .btn-consagrar-tomo:hover:not(:disabled) {
+      background: var(--gold);
+      color: #050508;
+    }
+    .btn-consagrar-tomo:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      border-color: #555;
+      color: #888;
+    }
+
+    .tile-preview {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tile-nome {
+      font-size: 9px;
+      color: var(--bone);
+      text-align: center;
+      line-height: 1.2;
+      font-family: var(--fonte-mono);
+    }
+
+    .detalhe-bloco {
+      padding: 10px 14px;
+      background: rgba(0, 0, 0, 0.45);
+      border-top: 1px solid var(--borda-gotica);
+      font-size: 11px;
+    }
+
+    .detalhe-ordem-tag {
+      font-family: var(--fonte-mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .detalhe-titulo {
+      color: var(--gold);
+      font-weight: bold;
+      margin-bottom: 3px;
+      font-family: var(--fonte-titulo);
+      letter-spacing: 0.5px;
+    }
+
+    .detalhe-sub {
+      color: var(--ash);
+      font-size: 10px;
+      line-height: 1.3;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       CANVAS ISOMÉTRICO 2:1 & SUSSURROS DO VAZIO
+       ══════════════════════════════════════════════════════════════════════ */
+    .canvas-embrulho {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      cursor: crosshair;
+      background: radial-gradient(circle at center, #151824 0%, #050508 100%);
+      touch-action: none;
+    }
+
+    .canvas-embrulho.arrastando {
+      cursor: grab;
+    }
+
+    canvas#isometricCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .canvas-hud {
+      pointer-events: none;
+      position: absolute;
+      bottom: calc(16px + var(--safe-bottom));
+      right: calc(16px + var(--safe-right));
+      background: rgba(10, 11, 16, 0.88);
+      border: 1px solid var(--borda-gotica);
+      backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 4px;
+      display: flex;
+      gap: 14px;
+      font-family: var(--fonte-mono);
+      font-size: 11px;
+      color: var(--ash);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .canvas-hud strong {
+      color: var(--gold);
+    }
+
+    .instrucoes-overlay {
+      position: absolute;
+      top: 14px;
+      right: calc(14px + var(--safe-right));
+      background: rgba(10, 11, 16, 0.85);
+      border: 1px solid var(--borda-gotica);
+      backdrop-filter: blur(6px);
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 10px;
+      color: var(--ash);
+      line-height: 1.5;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* SUSSURRO FLUTUANTE DO SERVO / LORD INSPECTOR */
+    .sussurro-banner {
+      pointer-events: none;
+      position: absolute;
+      bottom: calc(16px + var(--safe-bottom));
+      left: calc(16px + var(--safe-left));
+      background: rgba(5, 5, 8, 0.92);
+      border: 1px solid var(--borda-realce);
+      border-left: 3px solid var(--necro);
+      backdrop-filter: blur(10px);
+      padding: 8px 14px;
+      border-radius: 4px;
+      max-width: 380px;
+      pointer-events: none;
+      z-index: 10;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+      transition: opacity 0.3s ease;
+    }
+
+    .sussurro-autor {
+      font-family: var(--fonte-mono);
+      font-size: 9px;
+      color: var(--tele);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .sussurro-texto {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--bone);
+      line-height: 1.25;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       VIRTUAL JOYSTICK (TOUCH CONTROLLER)
+       ══════════════════════════════════════════════════════════════════════ */
+    .touch-stick-container {
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 2px dashed rgba(201, 162, 39, 0.45);
+      background: radial-gradient(circle, rgba(201, 162, 39, 0.08) 0%, rgba(0, 0, 0, 0.5) 80%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      display: none;
+      z-index: 15;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.65);
+    }
+
+    .touch-stick-knob {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #e0b838 0%, #c9a227 60%, #8a7322 100%);
+      border: 1px solid #ffffff;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 12px rgba(201, 162, 39, 0.75);
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       MOBILE BOTTOM DRAWER (VOID_OS DRAWER HUD)
+       ══════════════════════════════════════════════════════════════════════ */
+    .mobile-drawer-toggle {
+      display: none;
+      position: absolute;
+      bottom: calc(14px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--elevated);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: var(--fonte-titulo);
+      font-size: 11px;
+      letter-spacing: 1px;
+      padding: 9px 20px;
+      border-radius: 20px;
+      z-index: 15;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85), 0 0 10px rgba(201, 162, 39, 0.3);
+      white-space: nowrap;
+    }
+
+    .mobile-drawer {
+      display: none;
+      pointer-events: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(10, 11, 16, 0.96);
+      border-top: 1px solid var(--borda-realce);
+      backdrop-filter: blur(14px);
+      z-index: 30;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      padding-bottom: var(--safe-bottom);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.95);
+      max-height: 75vh;
+    }
+
+    .mobile-drawer.aberto {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .drawer-handle {
+      width: 48px;
+      height: 5px;
+      background: var(--borda-gotica);
+      border-radius: 3px;
+      margin: 10px auto 6px auto;
+      cursor: pointer;
+    }
+
+    .drawer-nav-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--borda-gotica);
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    .drawer-tab-btn {
+      flex: 1;
+      padding: 10px 4px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--ash);
+      font-family: var(--fonte-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+
+    .drawer-tab-btn.ativa {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+      font-weight: bold;
+      background: rgba(201, 162, 39, 0.08);
+    }
+
+    .drawer-corpo {
+      overflow-y: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 12px;
+      max-height: calc(65vh - 50px);
+    }
+    .drawer-corpo::-webkit-scrollbar { display: none; }
+
+    .drawer-aba-painel {
+      display: none;
+    }
+    .drawer-aba-painel.ativa {
+      display: block;
+    }
+
+    .mobile-tiles-scroll {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 8px;
+      padding-top: 6px;
+    }
+
+    .void-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .void-stat-card {
+      background: var(--card);
+      border: 1px solid var(--borda-gotica);
+      padding: 8px;
+      border-radius: 4px;
+      text-align: center;
+    }
+
+    .void-stat-card .val {
+      font-family: var(--fonte-mono);
+      font-size: 13px;
+      color: var(--gold);
+      font-weight: bold;
+    }
+
+    .void-stat-card .lbl {
+      font-family: var(--fonte-mono);
+      font-size: 8px;
+      color: var(--ash);
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       MODAL DE SNAPSHOT PNG EM ALTA RESOLUÇÃO
+       ══════════════════════════════════════════════════════════════════════ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-overlay.aberto {
+      display: flex;
+    }
+
+    .modal-janela {
+      background: var(--surface);
+      border: 1px solid var(--borda-realce);
+      border-radius: 6px;
+      width: 100%;
+      max-width: 900px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.95);
+    }
+
+    .modal-topo {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--borda-gotica);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-topo h3 {
+      font-family: var(--fonte-titulo);
+      color: var(--gold);
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    .modal-preview {
+      flex: 1;
+      padding: 16px;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+
+    .modal-preview img {
+      max-width: 100%;
+      max-height: 55vh;
+      border: 1px solid var(--borda-gotica);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-rodape {
+      padding: 12px 18px;
+      border-top: 1px solid var(--borda-gotica);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.3);
+      gap: 12px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       RESPONSIVIDADE: MEDIA QUERY MOBILE / TABLET (< 840px)
+       ══════════════════════════════════════════════════════════════════════ */
+    @media (max-width: 840px) {
+      aside.paleta-painel {
+        display: none;
+      }
+
+      .legiao-fita {
+        display: none;
+      }
+
+      .instrucoes-overlay {
+        display: none;
+      }
+
+      .mobile-drawer-toggle {
+        display: block;
+      }
+
+      .mobile-drawer {
+        display: flex;
+      }
+
+      .topo-controles .select-preset,
+      .topo-controles #btnDesfazer,
+      .topo-controles #btnRefazer,
+      .topo-controles #btnRaioX,
+      .topo-controles #btnCentralizar,
+      .topo-controles #btnAnimar {
+        display: none;
+      }
+
+      .topo-telemetria-mobile {
+        display: flex;
+      }
+
+      .canvas-hud {
+        display: none;
+      }
+
+      .sussurro-banner {
+        bottom: calc(64px + var(--safe-bottom));
+        max-width: calc(100vw - 32px);
+      }
+    }
+  
+    /* ══════════════════════════════════════════════════════════════════════
+       CARD FLUTUANTE DE INSPEÇÃO CULTURAL (MODO CURSOR)
+       ══════════════════════════════════════════════════════════════════════ */
+    .painel-inspecao-flutuante {
+      position: fixed;
+      bottom: calc(70px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 440px;
+      background: rgba(10, 11, 16, 0.96);
+      border: 1px solid var(--borda-realce);
+      border-radius: 6px;
+      padding: 12px 14px;
+      z-index: 25;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.95), 0 0 16px rgba(201, 162, 39, 0.25);
+      animation: subirInspecao 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes subirInspecao {
+      from { opacity: 0; transform: translate(-50%, 15px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .inspecao-cabecalho {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--borda-gotica);
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .inspecao-titulo-grupo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .inspecao-icone {
+      font-size: 22px;
+    }
+
+    .inspecao-nome {
+      font-family: var(--fonte-titulo);
+      font-size: 13px;
+      letter-spacing: 1px;
+      color: var(--gold);
+    }
+
+    .inspecao-ordem-badge {
+      font-family: var(--fonte-mono);
+      font-size: 9px;
+      padding: 1px 6px;
+      border-radius: 2px;
+      background: rgba(201, 162, 39, 0.12);
+      border: 1px solid rgba(201, 162, 39, 0.35);
+      color: var(--gold);
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    .btn-fechar-inspecao {
+      background: none;
+      border: none;
+      color: var(--ash);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .btn-fechar-inspecao:hover {
+      color: var(--gold);
+    }
+
+    .inspecao-corpo {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .inspecao-secao {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .inspecao-lbl {
+      font-family: var(--fonte-mono);
+      font-size: 9px;
+      color: var(--ash);
+      letter-spacing: 0.5px;
+    }
+
+    .inspecao-txt {
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--bone);
+    }
+
+    .inspecao-acoes {
+      margin-top: 6px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-acao-inspecao {
+      flex: 1;
+      padding: 7px 10px;
+      background: var(--card);
+      border: 1px solid var(--borda-gotica);
+      color: var(--bone);
+      font-family: var(--fonte-mono);
+      font-size: 10px;
+      cursor: pointer;
+      border-radius: 3px;
+      text-align: center;
+    }
+    .btn-acao-inspecao.primario {
+      background: rgba(201, 162, 39, 0.2);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: bold;
+    }
+    .btn-acao-inspecao:hover {
+      border-color: var(--gold-hover);
+    }
+
+    /* CARD DE MUTAÇÃO NA LISTA */
+    .card-mutacao-criatura {
+      background: var(--card);
+      border: 1px solid var(--borda-gotica);
+      padding: 8px 10px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-mutacao-criatura:hover {
+      border-color: var(--borda-realce);
+    }
+    .criatura-info-bloco {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .criatura-tier-badge {
+      font-family: var(--fonte-mono);
+      font-size: 9px;
+      font-weight: bold;
+    }
+    .btn-evoluir-cria {
+      background: rgba(201, 162, 39, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: var(--fonte-mono);
+      font-size: 10px;
+      padding: 5px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-evoluir-cria:hover {
+      background: rgba(201, 162, 39, 0.3);
+    }
+    .btn-evoluir-cria:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: var(--borda-gotica);
+      color: var(--ash);
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- BARRA DE CONTROLE SUPERIOR (SAFE AREA COMPATÍVEL) -->
+  <header class="forja-topo">
+    <div class="topo-marca">
+      <span class="marca-titulo">TOWN BUILDER</span>
+      <span class="marca-tag">NECRO LORE</span>
+    </div>
+
+    <!-- TRÍADE DE PRODUÇÃO VISCERAL & CRIATURAS SOBERANAS (v3.5) -->
+    <div class="legiao-fita" id="legiaoTopbar">
+      <span class="legiao-item" style="border-right: 1px solid var(--borda-gotica); padding-right: 8px;" title="Tomo do Conhecimento Ativo">📜 <strong id="cntTomoAtivo" style="color: var(--gold);">Tomo I</strong></span>
+      <span class="legiao-item" title="Criaturas Ativas no Domínio">👥 <strong id="cntCriaturasTotal">0/16</strong></span>
+      <span class="legiao-item" title="Tier 1 · Crias Cadavéricas (Madeira)">🌱 <strong id="cntTier1" style="color: #fbbf24;">0</strong></span>
+      <span class="legiao-item" title="Tier 2 · Esfoladores Carniçais (Carne & Ossos)">🩸 <strong id="cntTier2" style="color: #f87171;">0</strong></span>
+      <span class="legiao-item" title="Tier 3 · Ascensos do Vazio (Ápice: Fabricação de Essência)">✨ <strong id="cntTier3" style="color: #c084fc;">0</strong></span>
+      <span class="legiao-item" style="border-left: 1px solid var(--borda-gotica); padding-left: 8px;" title="Estoque de Madeira & Provisões (Tier 1)">🪵 <strong id="cntEstoqueMadeira" style="color: #fbbf24;">0</strong></span>
+      <span class="legiao-item" title="Estoque de Carne & Ossos (Tier 2)">🦴 <strong id="cntEstoqueCarne" style="color: #f87171;">0</strong></span>
+      <span class="legiao-item" title="Essência Pura Fabricada (Ápice Tier 3)">🔮 <strong id="cntEstoqueEssencia" style="color: #a78bfa;">0</strong></span>
+    </div>
+
+    <div class="topo-telemetria-mobile" id="telemetriaMobile">
+      <span>FPS:<strong id="mFps">60</strong></span>
+      <span>TOMO:<strong id="mCurTomo" style="color: var(--gold);">I</strong></span>
+      <span>CRIAS:<strong id="mCriaturas">0/16</strong></span>
+      <span>ESSÊNCIA:<strong id="mEssencia" style="color: #c084fc;">0</strong></span>
+    </div>
+
+    <div class="topo-controles">
+      <select id="presetSelect" class="select-preset">
+        <option value="dark_forest">🌲 Ato I: Floresta Negra</option>
+        <option value="butcher_district">🩸 Distrito do Talho</option>
+        <option value="swamp_pest">🧪 Ato II: Pântano da Peste</option>
+        <option value="wasteland_dead">🏛️ Ato III: Terras Mortas</option>
+        <option value="living_village">🏰 Aldeia da Fronteira</option>
+        <option value="clear">✨ Dissolver: Campo Aberto</option>
+      </select>
+
+      <button id="btnNoite" class="btn-acao" title="Alternar Noite Profunda do Vazio">
+        🌙 Noite: OFF
+      </button>
+
+      <button id="btnRaioX" class="btn-acao" title="Alternar Visão Raio-X das construções (Tecla X)">
+        💀 Raio-X: OFF
+      </button>
+
+      <button id="btnDesfazer" class="btn-acao" title="Desfazer alteração (Ctrl+Z)">
+        ↺ Desfazer
+      </button>
+
+      <button id="btnRefazer" class="btn-acao" title="Refazer alteração (Ctrl+Y / Ctrl+Shift+Z)" disabled style="opacity: 0.4;">
+        ↻ Refazer
+      </button>
+
+      <button id="btnCentralizar" class="btn-acao" title="Centralizar câmera no reino">
+        ⌖ Centralizar
+      </button>
+
+      <button id="btnAnimar" class="btn-acao ativo" title="Pausar ou retomar animações do mundo">
+        ▶ Vontade: ON
+      </button>
+
+      <button id="btnSnapshot" class="btn-acao destaque" title="Exportar imagem do reino em alta resolução (2176×1216)">
+        📸 Snapshot HD
+      </button>
+    </div>
+  </header>
+
+  <!-- ESTÚDIO PRINCIPAL -->
+  <main class="forja-estudio">
+    <!-- PAINEL LATERAL DESKTOP ORGANIZADO PELAS ORDENS CANÔNICAS -->
+    <aside class="paleta-painel">
+      <div class="paleta-secao-titulo">
+        <span>FERRAMENTAS & ESCALA</span>
+        <button class="btn-brush-size" id="btnBrushSizeDesktop" title="Alternar tamanho do pincel (1x1, 2x2, 3x3)">Pincel: 1×1</button>
+      </div>
+
+      <div class="ferramentas-fita" style="grid-template-columns: repeat(5, 1fr);">
+        <button class="btn-ferramenta" data-ferramenta="cursor" title="Cursor: Inspecionar Objeto, Terreno ou Criatura e Ler Cultura do Tema">
+          <span>🔍</span>
+          <span>Cursor</span>
+        </button>
+        <button class="btn-ferramenta ativo" data-ferramenta="pintar">
+          <span>🖌️</span>
+          <span>Pintar</span>
+        </button>
+        <button class="btn-ferramenta" data-ferramenta="apagar">
+          <span>🧹</span>
+          <span>Apagar</span>
+        </button>
+        <button class="btn-ferramenta" data-ferramenta="gotas">
+          <span>🧪</span>
+          <span>Pipeta</span>
+        </button>
+        <button class="btn-ferramenta" data-ferramenta="balde">
+          <span>🪣</span>
+          <span>Balde</span>
+        </button>
+      </div>
+
+      <div class="paleta-secao-titulo" style="padding-top: 6px; padding-bottom: 4px;">
+        <span>FILTRO DE CAMADA</span>
+        <span id="filtroCamadaLabel" style="color: var(--gold); font-size: 9px;">TODAS</span>
+      </div>
+      <div class="filtro-camadas-fita" id="filtroCamadasDesktop">
+        <button class="btn-camada-filtro ativa" data-camada="todas" title="Edita todas as camadas">Todas</button>
+        <button class="btn-camada-filtro" data-camada="terreno" title="Edita somente solo, sem apagar construções">Só Solo</button>
+        <button class="btn-camada-filtro" data-camada="objetos" title="Edita somente prédios, sem alterar o terreno">Só Prédios</button>
+      </div>
+
+      <div class="paleta-secao-titulo">
+        <span>AS ORDENS DO DOMÍNIO</span>
+        <span id="categoriaCount">8 tiles</span>
+      </div>
+
+      <div class="categorias-abas" id="catAbasDesktop">
+        <button class="aba-cat ativa" data-cat="infra" style="color: #f59e0b;">⚙️ Infra</button>
+        <button class="aba-cat" data-cat="refino" style="color: #f87171;">🩸 Refino</button>
+        <button class="aba-cat" data-cat="magic" style="color: #c084fc;">🔮 Magia</button>
+        <button class="aba-cat" data-cat="legiao" style="color: #cbd5e1;">💀 Legião</button>
+        <button class="aba-cat" data-cat="terrenos">Terrenos</button>
+        <button class="aba-cat" data-cat="aguas">Águas & Vias</button>
+        <button class="aba-cat" data-cat="natureza">Natureza</button>
+      </div>
+
+      <div class="tiles-grid" id="tilesContainer"></div>
+
+      <div class="detalhe-bloco">
+        <div class="detalhe-ordem-tag" id="detalheOrdem" style="color: #f59e0b;">ORDEM: INFRAESTRUTURA</div>
+        <div class="detalhe-titulo" id="detalheNome">Cela Santuário</div>
+        <div class="detalhe-sub" id="detalheDesc">Abrigo rústico para até 3 servos. Gera Serviçais coletores de madeira e ferro.</div>
+      </div>
+    </aside>
+
+    <!-- CANVAS ISOMÉTRICO 2:1 -->
+    <div class="canvas-embrulho" id="canvasEmbrulho">
+      <canvas id="isometricCanvas"></canvas>
+
+      <!-- VIRTUAL JOYSTICK (STICK FLUTUANTE) -->
+      <div class="touch-stick-container" id="touchStickContainer">
+        <div class="touch-stick-knob" id="touchStickKnob"></div>
+      </div>
+
+      <!-- INSTRUÇÕES DESKTOP -->
+      <div class="instrucoes-overlay">
+        🖱️ <strong>Clique / Arraste:</strong> Pintar<br />
+        ✋ <strong>Espaço + Arraste (ou Botão Direito):</strong> Mover Câmera<br />
+        🔍 <strong>Roda do Mouse / Pinça:</strong> Zoom Contínuo
+      </div>
+
+      <!-- SUSSURRO EXISTENCIAL FLUTUANTE (SERVANT DIALOGUES) -->
+      <div class="sussurro-banner" id="sussurroBanner">
+        <div class="sussurro-autor" id="sussurroAutor">💀 Sussurro do Domínio</div>
+        <div class="sussurro-texto" id="sussurroTexto">"Trabalho não é escolha. É a única alternativa ao nada."</div>
+      </div>
+
+      <!-- HUD SOBREPOSTO DESKTOP -->
+      <div class="canvas-hud">
+        <span>FPS: <strong id="hudFps">60</strong></span>
+        <span>SERVOS: <strong id="hudAgentes">0</strong></span>
+        <span>VISÍVEIS: <strong id="hudCull">576/576</strong></span>
+        <span>ZOOM: <strong id="hudZoom">100%</strong></span>
+        <span>COORD: <strong id="hudCoord">0, 0</strong></span>
+      </div>
+
+      <!-- BOTÃO DE ABERTURA DO DRAWER MOBILE -->
+      <button class="mobile-drawer-toggle" id="btnAbrirDrawer">
+        ⚡ CÓDICE & ORDENS ▲
+      </button>
+    </div>
+  </main>
+
+  <!-- MOBILE BOTTOM DRAWER (VOID_OS DRAWER) -->
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-handle" id="btnFecharDrawer"></div>
+
+    <div class="drawer-nav-tabs">
+      <button class="drawer-tab-btn ativa" data-dtab="tab-blocos">🏛️ Ordens</button>
+      <button class="drawer-tab-btn" data-dtab="tab-mutacao">🧬 Mutação</button>
+      <button class="drawer-tab-btn" data-dtab="tab-ferramentas">🖌️ Pincel</button>
+      <button class="drawer-tab-btn" data-dtab="tab-telemetria">📊 Códice</button>
+      <button class="drawer-tab-btn" data-dtab="tab-reino">🌍 Atos</button>
+    </div>
+
+    <div class="drawer-corpo">
+      <!-- ABA 1: BLOCOS ORGANIZADOS POR ORDENS -->
+      <div class="drawer-aba-painel ativa" id="tab-blocos">
+        <div class="categorias-abas" id="catAbasMobile" style="margin-bottom: 8px;">
+          <button class="aba-cat ativa" data-cat="infra" style="color: #f59e0b;">⚙️ Infra</button>
+          <button class="aba-cat" data-cat="refino" style="color: #f87171;">🩸 Refino</button>
+          <button class="aba-cat" data-cat="magic" style="color: #c084fc;">🔮 Magia</button>
+          <button class="aba-cat" data-cat="legiao" style="color: #cbd5e1;">💀 Legião</button>
+          <button class="aba-cat" data-cat="terrenos">Terrenos</button>
+          <button class="aba-cat" data-cat="aguas">Vias/Águas</button>
+          <button class="aba-cat" data-cat="natureza">Natureza</button>
+        </div>
+        <div class="mobile-tiles-scroll" id="tilesContainerMobile"></div>
+      </div>
+
+      <!-- ABA 2: FERRAMENTAS & ESCALA -->
+            <!-- ABA 2: MUTAÇÃO & CRIA DO VAZIO (v3.4) -->
+      <div class="drawer-aba-painel" id="tab-mutacao">
+        <!-- METAMORFOSE DO DOMÍNIO: OS TOMOS CANÔNICOS (v3.5) -->
+        <div class="painel-tomos-container" id="painelTomosMetamorfose"></div>
+
+        <div style="font-family: var(--fonte-titulo); color: var(--gold); font-size: 12px; margin-bottom: 8px; letter-spacing: 1px; display: flex; justify-content: space-between; align-items: center;">
+          <span>BANQUETE DA TRANSMUTAÇÃO</span>
+          <span style="font-family: var(--fonte-mono); font-size: 10px; color: var(--ash);">16 CRIATURAS MÁX</span>
+        </div>
+        <div style="font-size: 11px; color: var(--ash); margin-bottom: 12px; line-height: 1.4;">
+          Evolua suas criaturas consumindo a matéria acumulada no domínio. O ápice da linhagem culmina na <strong>Fabricação de Essência Pura</strong>.
+        </div>
+        <div id="listaMutacaoCriaturas" style="display: flex; flex-direction: column; gap: 8px; max-height: 48vh; overflow-y: auto;">
+          <!-- Injetado dinamicamente via JS -->
+        </div>
+      </div>
+
+      <div class="drawer-aba-painel" id="tab-ferramentas">
+        <div class="ferramentas-fita" style="grid-template-columns: repeat(5, 1fr); margin-bottom: 8px;">
+          <button class="btn-ferramenta" data-ferramenta="cursor" title="Cursor de Inspeção e Lore">
+            <span style="font-size: 16px;">🔍</span>
+            <span>Cursor</span>
+          </button>
+          <button class="btn-ferramenta ativo" data-ferramenta="pintar">
+            <span style="font-size: 16px;">🖌️</span>
+            <span>Pintar</span>
+          </button>
+          <button class="btn-ferramenta" data-ferramenta="apagar">
+            <span style="font-size: 16px;">🧹</span>
+            <span>Apagar</span>
+          </button>
+          <button class="btn-ferramenta" data-ferramenta="gotas">
+            <span style="font-size: 16px;">🧪</span>
+            <span>Pipeta</span>
+          </button>
+          <button class="btn-ferramenta" data-ferramenta="balde">
+            <span style="font-size: 16px;">🪣</span>
+            <span>Balde</span>
+          </button>
+        </div>
+        <div style="font-family: var(--fonte-mono); font-size: 9px; color: var(--gold); margin: 4px 0 4px; text-transform: uppercase;">ALVO DE CAMADA / FILTRO:</div>
+        <div class="filtro-camadas-fita" id="filtroCamadasMobile" style="margin-bottom: 10px; border-radius: 4px;">
+          <button class="btn-camada-filtro ativa" data-camada="todas">Todas</button>
+          <button class="btn-camada-filtro" data-camada="terreno">Só Solo</button>
+          <button class="btn-camada-filtro" data-camada="objetos">Só Prédios</button>
+        </div>
+        <div style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;">
+          <button class="btn-acao" id="btnBrushSizeMobile" style="flex: 1; justify-content: center;">
+            📐 Pincel: 1×1
+          </button>
+          <button class="btn-acao" id="btnDesfazerMobile" style="flex: 1; justify-content: center;">
+            ↺ Desfazer
+          </button>
+          <button class="btn-acao" id="btnRefazerMobile" style="flex: 1; justify-content: center;" disabled>
+            ↻ Refazer
+          </button>
+          <button class="btn-acao" id="btnRaioXMobile" style="flex: 1; justify-content: center;">
+            💀 Raio-X: OFF
+          </button>
+          <button class="btn-acao" id="btnCentralizarMobile" style="flex: 1; justify-content: center;">
+            ⌖ Centralizar
+          </button>
+          <button class="btn-acao" id="btnNoiteMobile" style="flex: 1; justify-content: center;">
+            🌙 Noite: OFF
+          </button>
+        </div>
+      </div>
+
+      <!-- ABA 3: TELEMETRIA / CÓDICE EXISTENCIAL -->
+      <div class="drawer-aba-painel" id="tab-telemetria">
+        <div class="void-stats-grid">
+          <div class="void-stat-card">
+            <div class="val" id="statVitalsServicais">0</div>
+            <div class="lbl">⛏️ Serviçais (Infra)</div>
+          </div>
+          <div class="void-stat-card">
+            <div class="val" id="statVitalsEsfoladores">0</div>
+            <div class="lbl">🥩 Esfoladores (Refino)</div>
+          </div>
+          <div class="void-stat-card">
+            <div class="val" id="statVitalsSacerdotes">0</div>
+            <div class="lbl">🔮 Sacerdotes (Magia)</div>
+          </div>
+          <div class="void-stat-card">
+            <div class="val" id="statVitalsLegiao">0</div>
+            <div class="lbl">💀 Falanges (Militar)</div>
+          </div>
+          <div class="void-stat-card">
+            <div class="val" id="statVitalsFps">60 Hz</div>
+            <div class="lbl">Ressonância (FPS)</div>
+          </div>
+          <div class="void-stat-card">
+            <div class="val" id="statVitalsCull">576/576</div>
+            <div class="lbl">Frustum Visíveis</div>
+          </div>
+        </div>
+        <div style="margin-top: 10px; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 4px; border-left: 2px solid var(--gold);">
+          <div style="font-family: var(--fonte-mono); font-size: 10px; color: var(--gold); margin-bottom: 4px;">CÓDICE EXISTENCIAL DA LEGIÃO</div>
+          <div style="font-family: var(--fonte-mono); font-size: 9px; color: var(--ash); line-height: 1.4;">
+            "Servos não vivem; persistem pela Vontade do Lorde. O trabalho não é um fardo, é a única âncora contra o esquecimento absoluto do Vazio."
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 4: PRESETS BASEADOS NOS ATOS DO LORE -->
+      <div class="drawer-aba-painel" id="tab-reino">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <button class="btn-acao" onclick="aplicarPreset('dark_forest'); fecharDrawer();">🌲 Ato I: Floresta Negra</button>
+          <button class="btn-acao" style="border-color: #ef4444; color: #fca5a5;" onclick="aplicarPreset('butcher_district'); fecharDrawer();">🩸 Distrito do Talho (Ciclo Visceral)</button>
+          <button class="btn-acao" style="border-color: #22d3ee; color: #a5f3fc;" onclick="aplicarPreset('swamp_pest'); fecharDrawer();">🧪 Ato II: Pântano da Peste</button>
+          <button class="btn-acao" style="border-color: #9333ea; color: #d8b4fe;" onclick="aplicarPreset('wasteland_dead'); fecharDrawer();">🏛️ Ato III: Terras Mortas</button>
+          <button class="btn-acao" onclick="aplicarPreset('living_village'); fecharDrawer();">🏰 Aldeia da Fronteira</button>
+          <div style="display: flex; gap: 8px; margin-top: 4px;">
+            <button class="btn-acao destaque" style="flex: 1; justify-content: center;" onclick="exportarReinoJSON();">💾 Exportar JSON</button>
+            <button class="btn-acao" style="flex: 1; justify-content: center;" onclick="document.getElementById('inputImportJSON').click();">📂 Importar JSON</button>
+            <input type="file" id="inputImportJSON" accept=".json" style="display: none;" onchange="importarReinoJSON(event)" />
+          </div>
+          <button class="btn-acao" style="border-color: var(--blood); color: #ff6666; justify-content: center;" onclick="aplicarPreset('clear'); fecharDrawer();">✨ Dissolver: Campo Aberto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE EXPORTAÇÃO SNAPSHOT PNG -->
+    <!-- ══════════════════════════════════════════════════════════════════════
+       CARD DE INSPEÇÃO CULTURAL & FUNCIONAL (MODO CURSOR v3.4)
+       ══════════════════════════════════════════════════════════════════════ -->
+  <div class="painel-inspecao-flutuante" id="cardInspecaoCultural" style="display: none;">
+    <div class="inspecao-cabecalho">
+      <div class="inspecao-titulo-grupo">
+        <span class="inspecao-icone" id="inspIcone">🏛️</span>
+        <div>
+          <h4 class="inspecao-nome" id="inspNome">Nome da Estrutura</h4>
+          <span class="inspecao-ordem-badge" id="inspOrdem">ORDEM</span>
+        </div>
+      </div>
+      <button class="btn-fechar-inspecao" id="btnFecharInspecao" title="Fechar Inspeção">✕</button>
+    </div>
+    
+    <div class="inspecao-corpo">
+      <div class="inspecao-secao">
+        <span class="inspecao-lbl">⚙️ FUNCIONALIDADE NO CICLO</span>
+        <p class="inspecao-txt" id="inspFuncionalidade">Descrição mecânica do ciclo.</p>
+      </div>
+
+      <div class="inspecao-secao" style="border-left: 2px solid var(--gold); padding-left: 8px;">
+        <span class="inspecao-lbl" style="color: var(--gold);">📜 CULTURA DO TEMA (LORE NECRO)</span>
+        <p class="inspecao-txt" id="inspLore" style="font-style: italic; color: #e2e8f0;">Fragmento narrativo e sabedoria ancestral.</p>
+      </div>
+
+      <div class="inspecao-acoes" id="inspAcoes">
+        <!-- Botão contextual (ex: Evoluir Criatura / Demolir) -->
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalSnapshot">
+    <div class="modal-janela">
+      <div class="modal-topo">
+        <h3>SNAPSHOT ALTA RESOLUÇÃO (2176 × 1216)</h3>
+        <button class="btn-acao" id="btnFecharModal">✕ Fechar</button>
+      </div>
+      <div class="modal-preview">
+        <img id="snapshotImgPreview" alt="Snapshot Preview" />
+      </div>
+      <div class="modal-rodape">
+        <div style="display: flex; gap: 8px; width: 100%; justify-content: flex-end;">
+          <button class="btn-acao" id="btnCopiarSnapshot">📋 Copiar Imagem</button>
+          <a class="btn-acao destaque" id="btnBaixarSnapshot" download="necro-dominio-void.png">💾 Baixar PNG</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ─────────────────────────────────────────────────────────────────────────
+       ENGINE REGISTRY SINGLETON (PROTOCOLO DO ARQUITETO DO VAZIO)
+    ───────────────────────────────────────────────────────────────────────── */
+    const EngineRegistry = {
+      modules: new Map(),
+      register(name, instance) {
+        this.modules.set(name, instance);
+        window[name + "System"] = instance;
+      },
+      get(name) {
+        return this.modules.get(name) || null;
+      }
+    };
+    window.EngineRegistry = EngineRegistry;
+
+    const GRID_SIZE = 24;
+    const TILE_W = 64;
+    const TILE_H = 32;
+    const STORAGE_KEY = "void_os_town_builder_necro_lore_v3";
+
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 840;
+    const MAX_PARTICULAS = isMobile ? 45 : 130;
+    const MAX_AGENTES = isMobile ? 16 : 28;
+
+    // ══════════════════════════════════════════════════════════════════════
+    // ORDENS DO DOMÍNIO E CATÁLOGO CANÔNICO (DB_CATEGORIES & DB_ARCHITECTURES)
+    // ══════════════════════════════════════════════════════════════════════
+    const ORDENS = {
+      infra: { id: "infra", nome: "Infraestrutura", cor: "#f59e0b", badge: "INFRA", desc: "Logística, Armazenamento e Celas de Servos." },
+      refino: { id: "refino", nome: "Refino Visceral", cor: "#f87171", badge: "REFINO", desc: "Processamento de Matéria: Carne, Ossos e Aço Sombrio." },
+      magic: { id: "magic", nome: "Magia & Âncoras", cor: "#c084fc", badge: "MAGIA", desc: "Âncoras de Almas e Proteção contra a Sede." },
+      legiao: { id: "legiao", nome: "Legião Imortal", cor: "#cbd5e1", badge: "LEGIÃO", desc: "Criptas, Falanges e Defesa Soberana do Vazio." },
+      terrenos: { id: "terrenos", nome: "Solos e Biomas", cor: "#22c55e", badge: "SOLO", desc: "A carne da terra e os substratos do plano material." },
+      aguas: { id: "aguas", nome: "Vias & Correntes", cor: "#38bdf8", badge: "VIAS", desc: "Caminhos de pedra polida e canais de escoamento." },
+      natureza: { id: "natureza", nome: "Natureza & Relíquias", cor: "#a3e635", badge: "PROPS", desc: "Vegetação ancestral e monumentos esquecidos." }
+    };
+
+    const CATALOGO = {
+      // 1. INFRAESTRUTURA
+      shack: { id: "shack", nome: "Cela Santuário", cat: "infra", tipo: "predio", tomo: 1, altura: 36, desc: "Abrigo para servos primordiais. Ponto de repouso e descarga.", pop: 3, casta: "servical", corCasta: "#d97706" },
+      stockpile: { id: "stockpile", nome: "Câmara dos Despojos", cat: "infra", tipo: "predio", tomo: 2, altura: 34, desc: "Armazenamento logístico (+5 Provisões)." },
+      granary: { id: "granary", nome: "Celeiro Rústico", cat: "infra", tipo: "predio", tomo: 1, altura: 36, desc: "Armazém para secagem de grãos e fardos (+4 Provisões)." },
+      cottage: { id: "cottage", nome: "Cottage da Vila", cat: "infra", tipo: "predio", tomo: 1, altura: 38, desc: "Residência rural com chaminé ativa (+2 Colonos).", pop: 2, casta: "colono", corCasta: "#10b981", chamine: [18, -26] },
+      tower: { id: "tower", nome: "Torre de Obsidiana", cat: "infra", tipo: "predio", tomo: 2, altura: 68, desc: "Vigia fortificada com ameias (+1 Vigia).", pop: 1, casta: "guarda", corCasta: "#94a3b8" },
+
+      // 2. REFINO VISCERAL
+      butcher_table: { id: "butcher_table", nome: "Talho dos Exumados", cat: "refino", tipo: "predio", tomo: 2, altura: 44, desc: "Desperta o Ceifador (Tier 2)! Converte corpos em Carne & Ossos com +50% de eficácia.", pop: 2, casta: "esfolador", corCasta: "#dc2626", chamine: [14, -30], faiscas: true, luz: [0, -12, 34, "rgba(220,38,38,0.7)"] },
+      sawmill: { id: "sawmill", nome: "Câmara Rúnica", cat: "refino", tipo: "predio", tomo: 2, altura: 46, desc: "Forja rúnica onde o Forjador refina Ferro em Aço Sombrio.", pop: 2, casta: "forjador", corCasta: "#ea580c", chamine: [16, -28], faiscas: true, animado: true, luz: [0, -10, 38, "rgba(234,88,12,0.7)"] },
+      blacksmith: { id: "blacksmith", nome: "Forja Vulcânica", cat: "refino", tipo: "predio", tomo: 2, altura: 42, desc: "Forja viva com brasas incandescentes e faíscas.", chamine: [16, -28], faiscas: true, animado: true, luz: [0, -10, 38, "rgba(255,140,40,0.65)"] },
+      windmill: { id: "windmill", nome: "Moinho de Trigo", cat: "refino", tipo: "predio", tomo: 2, altura: 56, desc: "Moinho com pás giratórias contínuas (+5 Provisões).", animado: true },
+
+      // 3. MAGIA & ÂNCORAS
+      nexus: { id: "nexus", nome: "Fonte Primordial (Nexus)", cat: "magic", tipo: "predio", tomo: 3, altura: 80, desc: "Coração do Domínio. Catalisa a Essência Pura dos Guardiões Ascensos (+1 Essência extra).", luz: [0, -32, 60, "rgba(192,132,252,0.85)"], alma: 10 },
+      temple: { id: "temple", nome: "Templo da Devoção", cat: "magic", tipo: "predio", tomo: 3, altura: 64, desc: "Santuário sagrado onde os Guardiões Ascensos consagram o Éter.", pop: 2, casta: "sacerdote", corCasta: "#9333ea", luz: [0, -26, 45, "rgba(147,51,234,0.75)"], alma: 6 },
+      worship_totem: { id: "worship_totem", nome: "Totem de Adoração", cat: "magic", tipo: "objeto", tomo: 3, altura: 26, desc: "Âncora rúnica contra as fendas do Vazio (+2 Almas).", animado: true, luz: [0, -14, 28, "rgba(34,211,238,0.7)"], alma: 2 },
+      blood_altar: { id: "blood_altar", nome: "Altar de Sacrifícios", cat: "magic", tipo: "objeto", tomo: 3, altura: 28, desc: "Piscina de Sangue primordial (+5 Almas, canalização cósmica).", animado: true, luz: [0, -10, 36, "rgba(220,38,38,0.75)"], alma: 5, vazio: 8 },
+      soul_well: { id: "soul_well", nome: "Poço de Almas", cat: "magic", tipo: "objeto", tomo: 3, altura: 24, desc: "Vórtice espectral de onde emana a essência pura (+4 Almas).", animado: true, luz: [0, -8, 32, "rgba(34,211,238,0.65)"], alma: 4 },
+
+      // 4. LEGIÃO IMORTAL
+      crypt: { id: "crypt", nome: "Cripta de Ossos", cat: "legiao", tipo: "predio", tomo: 3, altura: 48, desc: "Tumba militar profana. Desperta guardiões e reforça os abrigos.", pop: 4, casta: "falange", corCasta: "#e2e8f0", luz: [0, -18, 38, "rgba(74,222,128,0.65)"] },
+      void_obelisk: { id: "void_obelisk", nome: "Monólito do Vazio", cat: "legiao", tipo: "predio", tomo: 3, altura: 72, desc: "Cristal pulsante da fenda interplanar que guia os Guardiões Ascensos.", animado: true, luz: [0, -42, 50, "rgba(192,132,252,0.8)"], alma: 8, vazio: 12 },
+      void_gate: { id: "void_gate", nome: "Portal das Fendas", cat: "legiao", tipo: "objeto", tomo: 3, altura: 38, desc: "Arcada interplanar guardada pela Vontade do Lorde.", animado: true, luz: [0, -16, 40, "rgba(168,85,247,0.7)"], vazio: 10 },
+      bone_wall: { id: "bone_wall", nome: "Muralha de Ossos", cat: "legiao", tipo: "objeto", tomo: 2, altura: 26, desc: "Paredão maciço de costelas e crânios. Fonte e defesa.", vazio: 2 },
+      gate: { id: "gate", nome: "Portão Nobre de Ferro", cat: "legiao", tipo: "objeto", tomo: 3, altura: 32, desc: "Arcada de granito com grade levadiça levada pela legião." },
+
+      // 5. TERRENOS
+      dark_grass: { id: "dark_grass", nome: "Relva Sombria (Ato I)", cat: "terrenos", tipo: "terreno", tomo: 1, desc: "Vegetação densa e úmida típica da Floresta Negra." },
+      corrupted_soil: { id: "corrupted_soil", nome: "Solo Abissal (Ato III)", cat: "terrenos", tipo: "terreno", tomo: 3, desc: "Terra escura com fissuras de energia carmesim e matéria do Vazio.", vazio: 2 },
+      grass: { id: "grass", nome: "Gramado Verde", cat: "terrenos", tipo: "terreno", tomo: 1, desc: "Vegetação viva dos limites do império." },
+      dirt: { id: "dirt", nome: "Terra Batida", cat: "terrenos", tipo: "terreno", tomo: 1, desc: "Solo rústico preparado para cultivo ou caminhos de servos." },
+      sand: { id: "sand", nome: "Areia Dourada", cat: "terrenos", tipo: "terreno", tomo: 1, desc: "Faixa litorânea ou terreno sedimentar." },
+      snow: { id: "snow", nome: "Neve Nórdica", cat: "terrenos", tipo: "terreno", tomo: 1, desc: "Manto gélido das montanhas esquecidas." },
+      rock: { id: "rock", nome: "Encosta Rochosa", cat: "terrenos", tipo: "terreno", tomo: 1, desc: "Platô de pedregulho e minério vil." },
+
+      // 6. ÁGUAS & VIAS
+      cobblestone: { id: "cobblestone", nome: "Calçada de Pedra", cat: "aguas", tipo: "terreno", tomo: 1, desc: "Pavimento polido. Via prioritária para os passos dos servos." },
+      water_deep: { id: "water_deep", nome: "Água Profunda", cat: "aguas", tipo: "terreno", tomo: 1, desc: "Abismo aquático com reflexos e correnteza.", animado: true },
+      water_shallow: { id: "water_shallow", nome: "Rio / Canal", cat: "aguas", tipo: "terreno", tomo: 1, desc: "Água rasa com ondulações suaves.", animado: true },
+      wood_bridge: { id: "wood_bridge", nome: "Ponte de Madeira", cat: "aguas", tipo: "objeto", tomo: 1, altura: 14, desc: "Passarela elevada para cruzar correntes e pântanos." },
+      wall_h: { id: "wall_h", nome: "Muro Leste", cat: "aguas", tipo: "objeto", tomo: 1, altura: 24, desc: "Muralha de pedra com baluartes defensivos." },
+      wall_v: { id: "wall_v", nome: "Muro Sul", cat: "aguas", tipo: "objeto", tomo: 1, altura: 24, desc: "Muralha de pedra para fechamento perimetral." },
+
+      // 7. NATUREZA & PROPS
+      pine: { id: "pine", nome: "Pinheiro da Floresta", cat: "natureza", tipo: "objeto", tomo: 1, altura: 44, desc: "Conífera de madeira negra da Floresta Negra." },
+      oak: { id: "oak", nome: "Carvalho Ancestral", cat: "natureza", tipo: "objeto", tomo: 1, altura: 42, desc: "Árvore frondosa que desafia a entropia do Vazio." },
+      fountain: { id: "fountain", nome: "Fonte das Almas", cat: "natureza", tipo: "objeto", tomo: 3, altura: 26, desc: "Monumento imperial com jorro d'água cristalina (+1 Alma).", animado: true, alma: 1 },
+      lantern: { id: "lantern", nome: "Poste com Fogo", cat: "natureza", tipo: "objeto", tomo: 2, altura: 24, desc: "Luminária de ferro fundido com chama crepitante.", animado: true, luz: [0, -21, 34, "rgba(255,179,0,0.7)"] },
+      crates: { id: "crates", nome: "Carga de Provisões", cat: "natureza", tipo: "objeto", tomo: 1, altura: 16, desc: "Barris e caixas com espólios recuperados." },
+      graveyard: { id: "graveyard", nome: "Cripta Ancestral", cat: "natureza", tipo: "objeto", tomo: 2, altura: 18, desc: "Lápides e cruzes cobertas de líquen (+2 Almas).", alma: 2, vazio: 2 },
+      flowers: { id: "flowers", nome: "Flores Silvestres", cat: "natureza", tipo: "objeto", tomo: 1, altura: 8, desc: "Pequenas flores que brotam na beira dos caminhos." },
+      rocks_deco: { id: "rocks_deco", nome: "Penedo Natural", cat: "natureza", tipo: "objeto", tomo: 1, altura: 12, desc: "Agrupamento de pedras e afloramento rochoso." }
+    };
+
+    // ══════════════════════════════════════════════════════════════════════
+    // SUSSURROS EXISTENCIAIS (SERVANTDIALOGUES.JS)
+    // ══════════════════════════════════════════════════════════════════════
+    const SUSSURROS = {
+      servical: [
+        "Meus dedos rangem ao tocar a madeira negra.",
+        "Cada tábua que carrego é um tijolo contra o Vazio.",
+        "O silêncio do Vazio ecoa em meus ossos.",
+        "Marcho porque marchar é existir. Existir é resistir."
+      ],
+      esfolador: [
+        "O golpe é meditação. A repetição é oração.",
+        "A carne se desfaz, mas o propósito é eterno.",
+        "Cada corte é um 'não' dito ao Vazio.",
+        "O cheiro de morte e resina é meu único conforto."
+      ],
+      sacerdote: [
+        "A essência pura purifica a mente do Lorde.",
+        "O Vazio sussurra perguntas que nunca ousei fazer.",
+        "Reciclo as dores do plano mortal em poder imaculado.",
+        "Vigiarei as âncoras até que a realidade se rompa."
+      ],
+      falange: [
+        "Nenhum passo recua diante da escuridão.",
+        "Ossos não sentem frio. Ossos só conhecem a ordem.",
+        "Rasgando o nada com a ponta de lanças ancestrais.",
+        "Somos a muralha viva do Lorde Pálido."
+      ],
+      colono: [
+        "O vilarejo prospera enquanto as tochas estiverem acesas.",
+        "O calor da taverna afasta as sombras da noite.",
+        "A terra ainda nos dá sustento, apesar do abismo.",
+        "A catedral badala para nos lembrar de que ainda somos homens."
+      ],
+      guarda: [
+        "Do alto da torre, vejo o Vazio se contorcer nos confins.",
+        "Olhos abertos. A entropia nunca dorme.",
+        "As ameias seguram a linha contra o nada."
+      ]
+    };
+
+    // ESTADO DO MUNDO
+    let grid = [];
+    let historico = [];
+    const MAX_HISTORICO = 30;
+
+    const camera = {
+      x: 0,
+      y: 0,
+      zoom: isMobile ? 0.85 : 1.0,
+      arrastando: false,
+      inicioMouseX: 0,
+      inicioMouseY: 0,
+      cameraInicioX: 0,
+      cameraInicioY: 0,
+    };
+
+    let ferramentaAtual = "pintar";
+    let tamanhoPincel = 1;
+    let tileSelecionado = "shack";
+    let categoriaAtual = "infra";
+    let animacoesAtivas = true;
+    let modoNoite = false;
+    let tempoGlobal = 0;
+    let fps = 60;
+    let ultimoTempoFps = performance.now();
+    let contagemQuadros = 0;
+    let ultimoTilesVisiveis = 576;
+    
+    // ══════════════════════════════════════════════════════════════════════
+    // BANNER DE SUSSURROS EXISTENCIAIS (SERVANTDIALOGUES LORE)
+    // ══════════════════════════════════════════════════════════════════════
+    const SUSSURROS_CANONICOS = [
+      "Trabalho não é escolha. É a única alternativa ao nada.",
+      "A matéria nunca é perdida, apenas reconfigurada pela lâmina da necessidade.",
+      "No Vazio, cada osso é um alicerce para a imortalidade.",
+      "Não rezamos por misericórdia. O monólito apenas ressoa quando o sangue e a essência se tocam.",
+      "A madeira negra arde fria. A forja da colônia não dorme.",
+      "Os ossos dos esquecidos sustentam os passos da Legião.",
+      "Quem teme o abismo já foi digerido por ele.",
+      "A Vontade é a única geometria estável deste mundo."
+    ];
+
+    let timerEsconderSussurro = null;
+    function dispararSussurro(texto, autor = "💀 Sussurro do Domínio") {
+      const banner = document.getElementById("sussurroBanner");
+      const elAutor = document.getElementById("sussurroAutor");
+      const elTexto = document.getElementById("sussurroTexto");
+      if (!banner || !elTexto) return;
+
+      if (elAutor) elAutor.textContent = autor;
+      elTexto.textContent = `"${texto}"`;
+      banner.style.opacity = "1";
+      banner.style.transform = "translateY(0)";
+
+      if (timerEsconderSussurro) clearTimeout(timerEsconderSussurro);
+      timerEsconderSussurro = setTimeout(() => {
+        banner.style.opacity = "0";
+      }, 5000);
+    }
+
+    function dispararSussurroAleatorio() {
+      const s = SUSSURROS_CANONICOS[Math.floor(Math.random() * SUSSURROS_CANONICOS.length)];
+      dispararSussurro(s);
+    }
+
+    let tempoUltimoSussurro = 0;
+
+    // ══════════════════════════════════════════════════════════════════════
+    // GAMESTATE v3.4: O DESPERTAR DA CRIA & FABRICAÇÃO DE ESSÊNCIA (ÁPICE)
+    // 16 Criaturas Soberanas, Zero Sede do Vazio, FSM de Coleta & Inspeção
+    // ══════════════════════════════════════════════════════════════════════
+    const MAX_CRIATURAS = 16;
+    const criaturas = [];
+    const agentes = criaturas; // Alias de retrocompatibilidade
+    let contadorIdCriatura = 1;
+
+    // A Tríade da Economia Visceral
+    const GameState = {
+      estoque: {
+        madeira: 15,
+        carneOssos: 10,
+        essencia: 0
+      },
+      criaturas: criaturas,
+      tileInspecionado: null
+    };
+
+    // Definições dos Tiers de Evolução
+    const TIERS_EVOLUCAO = {
+      1: {
+        nome: "Cria Cadavérica",
+        papel: "Coleta de Madeira e Matéria Bruta",
+        recursoGerado: "madeira",
+        qtdPorCiclo: 2,
+        cor: "#eab308", // Âmbar / Ocre
+        custoProximo: { carneOssos: 30 },
+        proximoTier: 2,
+        icone: "🌱",
+        lore: "Nascida das cinzas e da terra negra. Seus ossos flexíveis carregam a madeira ancestral para a forja da colônia."
+      },
+      2: {
+        nome: "Esfolador Carniçal",
+        papel: "Refino Visceral de Carne & Ossos",
+        recursoGerado: "carneOssos",
+        qtdPorCiclo: 3,
+        cor: "#dc2626", // Carmesim
+        custoProximo: { carneOssos: 50 },
+        proximoTier: 3,
+        icone: "🩸",
+        lore: "Alimentado pelo banquete visceral. Seus cutelos desossam a matéria dos campos da morte com rapidez estóica."
+      },
+      3: {
+        nome: "Ascenso do Vazio (Ápice)",
+        papel: "Fabricação Contínua de Essência Pura",
+        recursoGerado: "essencia",
+        qtdPorCiclo: 4,
+        cor: "#c084fc", // Púrpura / Éter
+        custoProximo: null, // Ápice alcançado!
+        proximoTier: null,
+        icone: "✨",
+        lore: "O ápice da linhagem. Transcendendo a carne perecível, flutua como um farol etéreo que sintetiza a pura Essência das Fendas."
+      }
+    };
+
+    // Helper: Verifica se existe determinado edifício no reino
+    function gridTemObjeto(idObjeto) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        for (let y = 0; y < GRID_SIZE; y++) {
+          if (grid[x][y].objeto === idObjeto) return true;
+        }
+      }
+      return false;
+    }
+
+    // Persistência Soberana do GameState
+    function salvarEstadoJogo() {
+      try {
+        localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify({
+          tomoAtual: GameState.tomoAtual,
+          estoque: GameState.estoque
+        }));
+      } catch (e) {}
+    }
+
+    function carregarEstadoJogo() {
+      try {
+        const raw = localStorage.getItem(STATE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.tomoAtual) GameState.tomoAtual = parsed.tomoAtual;
+          if (parsed.estoque) Object.assign(GameState.estoque, parsed.estoque);
+        }
+      } catch (e) {}
+    }
+
+    // Helper: Verifica se existe determinado edifício no reino
+    function gridTemObjeto(idObjeto) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        for (let y = 0; y < GRID_SIZE; y++) {
+          if (grid[x][y].objeto === idObjeto) return true;
+        }
+      }
+      return false;
+    }
+
+    // Persistência Soberana do GameState
+    function salvarEstadoJogo() {
+      try {
+        localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify({
+          tomoAtual: GameState.tomoAtual,
+          estoque: GameState.estoque
+        }));
+      } catch (e) {}
+    }
+
+    function carregarEstadoJogo() {
+      try {
+        const raw = localStorage.getItem(STATE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.tomoAtual) GameState.tomoAtual = parsed.tomoAtual;
+          if (parsed.estoque) Object.assign(GameState.estoque, parsed.estoque);
+        }
+      } catch (e) {}
+    }
+
+    // Biblioteca de Lore Cultural para o Modo Cursor
+    const LORE_CULTURAL = {
+      // Edifícios
+      shack: {
+        func: "Acomoda Crias Cadavéricas (Tier 1) e serve de ponto de descarga de Madeira.",
+        lore: "Teto de tábuas envelhecidas contra a garoa fúnebre. Toda grande cidadela do abismo começa com um abrigo de servos."
+      },
+      house: {
+        func: "Habitação expandida que ancora o fôlego vital das criaturas.",
+        lore: "Pedra e madeira entrelaçadas. Uma morada que resiste ao vento cortante que sopra do Vazio."
+      },
+      nexus_fountain: {
+        func: "Ponto focal de ancoragem mística. Concentra a fabricação de Essência Pura pelos Ascensos.",
+        lore: "Águas que não evaporam e não congelam. Diz a crônica que refletem o rosto de quem você era antes de tocar o Vazio."
+      },
+      butcher_sanctum: {
+        func: "Estação de trabalho do Esfolador (Tier 2). Desossa corpos e gera Carne & Ossos.",
+        lore: "Aqui o desperdício é pecado capital. Cada tendão e cartilagem tornam-se argamassa para a eternidade."
+      },
+      void_obelisk: {
+        func: "Monólito rúnico flutuante. Catalisa a Essência Pura dos Ascensos (Tier 3).",
+        lore: "Gravado em obsidiana pura. Quando um Ascenso aproxima-se, o cristal central gira e emite sussurros das eras esquecidas."
+      },
+      temple_devotion: {
+        func: "Santuário de comunhão dos Ascensos. Potencializa a extração de Essência.",
+        lore: "Colunas góticas elevadas em devoção à Vontade que desafia o Nada absoluto."
+      },
+      crypt_bones: {
+        func: "Câmara de ossos ancestrais. Fornece matéria-prima para o despertar das Crias.",
+        lore: "Os mortos não dormem aqui; eles aguardam o chamado para carregar o próximo fardo da colônia."
+      },
+      stockpile: {
+        func: "Entreposto de armazenamento das colheitas de Madeira e Carne.",
+        lore: "Paredes grossas com trancas de ferro vil para proteger o sustento do feudo."
+      },
+      wood_bridge: {
+        func: "Via preferencial de trânsito sobre as águas e abismos.",
+        lore: "Pranchas de carvalho negro unidas por cravos forjados à mão para cruzar os pântanos viscosos."
+      },
+      gate: {
+        func: "Portão fortificado de sentinela e passagem rápida.",
+        lore: "A fronteira entre o reino da Vontade e a vastidão informe do Vazio lá fora."
+      },
+      tree_oak: {
+        func: "Recurso natural: Fornece Madeira e Provisões para as Crias (Tier 1).",
+        lore: "Raízes profundas que drenam o orvalho das fendas. Madeira densa, escura e incombustível."
+      },
+      bone_wall: {
+        func: "Muralha de carapaças de ossos entrelaçados para defesa e extração.",
+        lore: "Costelas e fêmures amalgamados com resina escura. A carne perece, mas o osso é fortaleza."
+      },
+      corrupted_soil: {
+        func: "Solo infundido de matéria abissal onde as Crias colhem essências minerais.",
+        lore: "Terra púrpura que pulsa suavemente com a respiração lenta das profundezas."
+      }
+    };
+
+    function ehCelulaCaminhavel(x, y) {
+      if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) return false;
+      const c = grid[x][y];
+      if (c.objeto === "wood_bridge" || c.objeto === "gate" || c.objeto === "flowers") return true;
+      if (c.terreno.startsWith("water")) return false;
+      if (!c.objeto) return true;
+      return false;
+    }
+
+    function ehViaPreferencial(x, y) {
+      if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) return false;
+      const c = grid[x][y];
+      return c.terreno === "cobblestone" || c.terreno === "dirt" || c.objeto === "wood_bridge" || c.objeto === "gate";
+    }
+
+    // Busca rápida em anel (raio <= 4) para a criatura coletar o recurso do seu Tier
+    function buscarRecursoParaTier(hx, hy, tier) {
+      let tiposValidos = [];
+      if (tier === 1) {
+        // Tier 1 (Cria Cadavérica): Madeira e Matéria Vegetal Bruta
+        tiposValidos = ["oak", "pine", "crates", "tree_oak", "tree_pine", "flowers", "rocks_deco", "granary", "shack"];
+      } else if (tier === 2) {
+        // Tier 2 (Ceifador Carniçal): Refino Visceral de Carne & Ossos
+        tiposValidos = ["butcher_table", "bone_wall", "corrupted_soil", "crypt", "graveyard", "blacksmith", "sawmill", "butcher_sanctum", "crypt_bones"];
+      } else if (tier === 3) {
+        // Tier 3 (Guardião Ascenso): Fabricação Contínua de Essência Pura
+        tiposValidos = ["nexus", "temple", "void_obelisk", "soul_well", "blood_altar", "void_gate", "worship_totem", "fountain", "nexus_fountain", "temple_devotion"];
+      }
+
+      if (tiposValidos.length === 0) return null;
+
+      const RAIO = 4;
+      for (let r = 1; r <= RAIO; r++) {
+        for (let ox = -r; ox <= r; ox++) {
+          for (let oy = -r; oy <= r; oy++) {
+            if (Math.abs(ox) !== r && Math.abs(oy) !== r) continue;
+            const nx = hx + ox;
+            const ny = hy + oy;
+            if (nx >= 0 && nx < GRID_SIZE && ny >= 0 && ny < GRID_SIZE) {
+              const c = grid[nx][ny];
+              const alvoObj = c.objeto;
+              const alvoTerr = c.terreno;
+              if (tiposValidos.includes(alvoObj) || tiposValidos.includes(alvoTerr)) {
+                const vizinhos = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+                for (const [vx, vy] of vizinhos) {
+                  const px = nx + vx;
+                  const py = ny + vy;
+                  if (ehCelulaCaminhavel(px, py)) {
+                    return { rx: nx, ry: ny, px, py, tipo: alvoObj || alvoTerr };
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    // Sincronização do Reino: até 16 Criaturas Soberanas
+    function sincronizarAgentesComReino() {
+      const origens = [];
+      let totalPopSlots = 0;
+
+      for (let x = 0; x < GRID_SIZE; x++) {
+        for (let y = 0; y < GRID_SIZE; y++) {
+          const obj = grid[x][y].objeto;
+          if (obj && CATALOGO[obj]) {
+            const def = CATALOGO[obj];
+            if (def.pop) {
+              const nv = grid[x][y].nivel || 1;
+              totalPopSlots += (def.pop * nv);
+              origens.push({ x, y, tipo: obj, nivel: nv });
+            }
+          }
+        }
+      }
+
+      const metaCriaturas = Math.min(Math.max(totalPopSlots, 1), MAX_CRIATURAS);
+
+      while (criaturas.length > metaCriaturas) {
+        criaturas.pop();
+      }
+
+      while (criaturas.length < metaCriaturas && origens.length > 0) {
+        const base = origens[criaturas.length % origens.length];
+        let sx = base.x;
+        let sy = base.y;
+        const vizinhos = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        for (const [dx, dy] of vizinhos) {
+          if (ehCelulaCaminhavel(base.x + dx, base.y + dy)) {
+            sx = base.x + dx;
+            sy = base.y + dy;
+            break;
+          }
+        }
+
+        const idNum = contadorIdCriatura++;
+        criaturas.push({
+          id: "cria_" + idNum,
+          nome: `Cria #${idNum}`,
+          tier: 1, // Inicia como Cria Cadavérica (Tier 1)
+          xp: 0,
+          proximoXp: 30,
+          x: sx,
+          y: sy,
+          tx: sx,
+          ty: sy,
+          prevX: sx,
+          prevY: sy,
+          homeX: sx,
+          homeY: sy,
+          vel: 1.35 + Math.random() * 0.35,
+          fase: Math.random() * Math.PI * 2,
+          pausa: 0,
+          estado: "procurar",
+          alvoTrabalho: null,
+          carga: 0,
+          timerTrabalho: 0
+        });
+      }
+
+      atualizarHUDTotais();
+      renderizarPainelMutacao();
+    }
+
+    function atualizarHUDTotais() {
+      const t1 = criaturas.filter(c => c.tier === 1).length;
+      const t2 = criaturas.filter(c => c.tier === 2).length;
+      const t3 = criaturas.filter(c => c.tier === 3).length;
+
+      const elTot = document.getElementById("cntCriaturasTotal"); if (elTot) elTot.textContent = `${criaturas.length}/${MAX_CRIATURAS}`;
+      const elT1 = document.getElementById("cntTier1"); if (elT1) elT1.textContent = t1;
+      const elT2 = document.getElementById("cntTier2"); if (elT2) elT2.textContent = t2;
+      const elT3 = document.getElementById("cntTier3"); if (elT3) elT3.textContent = t3;
+
+      const elMada = document.getElementById("cntEstoqueMadeira"); if (elMada) elMada.textContent = GameState.estoque.madeira;
+      const elCarn = document.getElementById("cntEstoqueCarne"); if (elCarn) elCarn.textContent = GameState.estoque.carneOssos;
+      const elEsse = document.getElementById("cntEstoqueEssencia"); if (elEsse) elEsse.textContent = GameState.estoque.essencia;
+
+      const mM = document.getElementById("mCriaturas"); if (mM) mM.textContent = `${criaturas.length}/${MAX_CRIATURAS}`;
+      const mE = document.getElementById("mEssencia"); if (mE) mE.textContent = GameState.estoque.essencia;
+
+      const stS = document.getElementById("statVitalsServicais"); if (stS) stS.textContent = t1;
+      const stE = document.getElementById("statVitalsEsfoladores"); if (stE) stE.textContent = t2;
+      const stM = document.getElementById("statVitalsSacerdotes"); if (stM) stM.textContent = t3;
+      const stL = document.getElementById("statVitalsLegiao"); if (stL) stL.textContent = criaturas.length;
+      const stV = document.getElementById("statVitalsVazio"); if (stV) stV.textContent = "ÁPICE ATIVO";
+    }
+
+    // Painel de Mutação no Drawer (VOID_OS)
+    function renderizarPainelMutacao() {
+      const container = document.getElementById("listaMutacaoCriaturas");
+      if (!container) return;
+      container.innerHTML = "";
+
+      if (criaturas.length === 0) {
+        container.innerHTML = '<div style="color: var(--ash); font-size: 11px; padding: 12px; text-align: center;">Nenhuma criatura viva no reino. Construa celas ou abrigos para despertar sua primeira Cria.</div>';
+        return;
+      }
+
+      criaturas.forEach((cria, idx) => {
+        const tDef = TIERS_EVOLUCAO[cria.tier];
+        const card = document.createElement("div");
+        card.className = "card-mutacao-criatura";
+
+        let botaoHtml = "";
+        if (cria.tier === 1) {
+          const pode = GameState.estoque.carneOssos >= 30;
+          botaoHtml = `<button class="btn-evoluir-cria" ${pode ? "" : "disabled"} onclick="evoluirCriatura('${cria.id}')">Evoluir para Esfolador (30 🦴)</button>`;
+        } else if (cria.tier === 2) {
+          const pode = GameState.estoque.carneOssos >= 50;
+          botaoHtml = `<button class="btn-evoluir-cria" style="border-color: #c084fc; color: #c084fc;" ${pode ? "" : "disabled"} onclick="evoluirCriatura('${cria.id}')">Ascensão: Fabricar Essência (50 🦴)</button>`;
+        } else {
+          botaoHtml = `<span style="font-family: var(--fonte-mono); font-size: 10px; color: #c084fc; font-weight: bold;">✨ ÁPICE ALCANÇADO</span>`;
+        }
+
+        card.innerHTML = `
+          <div class="criatura-info-bloco">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="font-size: 14px;">${tDef.icone}</span>
+              <strong style="font-family: var(--fonte-titulo); font-size: 11px; color: var(--gold);">${cria.nome}</strong>
+              <span class="criatura-tier-badge" style="color: ${tDef.cor};">T${cria.tier}</span>
+            </div>
+            <span style="font-size: 10px; color: var(--ash);">${tDef.papel}</span>
+            <div style="font-family: var(--fonte-mono); font-size: 9px; color: var(--gold-dim);">XP Acumulado: ${cria.xp} pts</div>
+          </div>
+          <div>${botaoHtml}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Função de Evolução / Mutação Visceral
+    function evoluirCriatura(id) {
+      const cria = criaturas.find(c => c.id === id);
+      if (!cria) return;
+
+      if (cria.tier === 1 && GameState.estoque.carneOssos >= 30) {
+        GameState.estoque.carneOssos -= 30;
+        cria.tier = 2;
+        const temTalho = gridTemObjeto("butcher_table");
+        cria.nome = temTalho ? cria.nome.replace("Cria", "Ceifador") : cria.nome.replace("Cria", "Esfolador");
+        dispararSussurro(`${cria.nome} consumiu os ossos ancestrais e despertou como Ceifador Carniçal!`);
+      } else if (cria.tier === 2 && GameState.estoque.carneOssos >= 50) {
+        GameState.estoque.carneOssos -= 50;
+        cria.tier = 3;
+        cria.nome = cria.nome.replace("Esfolador", "Guardião Ascenso").replace("Ceifador", "Guardião Ascenso");
+        dispararSussurro(`✨ O ÁPICE: ${cria.nome} ascendeu como Guardião e iniciou a Fabricação de Essência Pura!`);
+      } else {
+        alert("Estoque insuficiente de Carne & Ossos para realizar esta mutação!");
+        return;
+      }
+      salvarEstadoJogo();
+
+      // Efeito de partículas de transmutação no canvas
+      const px = isoX(cria.x, cria.y);
+      const py = isoY(cria.x, cria.y);
+      for (let i = 0; i < 16; i++) {
+        spawnParticula(px, py, (Math.random() - 0.5) * 30, -25 - Math.random() * 20, 0.9, 4.0, cria.tier === 3 ? "magia" : "ouro");
+      }
+
+      if (window.navigator.vibrate) window.navigator.vibrate([30, 50, 30]);
+      atualizarHUDTotais();
+      renderizarPainelMutacao();
+    }
+
+    // FSM de Atualização das Criaturas
+    function atualizarAgentes(dt) {
+      if (!animacoesAtivas) return;
+
+      tempoUltimoSussurro += dt;
+      if (tempoUltimoSussurro > 10.0) {
+        tempoUltimoSussurro = 0;
+        dispararSussurroAleatorio();
+      }
+
+      for (const cria of criaturas) {
+        if (cria.pausa > 0) {
+          cria.pausa -= dt;
+          continue;
+        }
+
+        // Estado: Coletando no Bloco de Recurso
+        if (cria.estado === "coletando") {
+          cria.timerTrabalho -= dt;
+          if (Math.random() < 0.28) {
+            const rxIso = isoX(cria.x, cria.y);
+            const ryIso = isoY(cria.x, cria.y);
+            if (cria.tier === 1) {
+              spawnParticula(rxIso, ryIso, (Math.random() - 0.5) * 12, -15 - Math.random() * 10, 0.5, 2.5, "madeira");
+            } else if (cria.tier === 2) {
+              spawnParticula(rxIso, ryIso, (Math.random() - 0.5) * 10, -12 - Math.random() * 8, 0.6, 2.5, "sangue");
+            } else if (cria.tier === 3) {
+              spawnParticula(rxIso, ryIso, (Math.random() - 0.5) * 8, -22 - Math.random() * 14, 0.8, 3.5, "magia");
+            }
+          }
+
+          if (cria.timerTrabalho <= 0) {
+            let cargaBase = TIERS_EVOLUCAO[cria.tier].qtdPorCiclo;
+            // Bônus do Ceifador (Tier 2 com Talho construído)
+            if (cria.tier === 2 && gridTemObjeto("butcher_table")) {
+              cargaBase += 1;
+            }
+            // Bônus do Guardião Ascenso (Tier 3 com Nexus ou Templo)
+            if (cria.tier === 3 && (gridTemObjeto("nexus") || gridTemObjeto("temple"))) {
+              cargaBase += 1;
+            }
+            cria.carga = cargaBase;
+            cria.estado = "retornando";
+            cria.tx = cria.homeX;
+            cria.ty = cria.homeY;
+          }
+          continue;
+        }
+
+        const dx = cria.tx - cria.x;
+        const dy = cria.ty - cria.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 0.08) {
+          cria.x = cria.tx;
+          cria.y = cria.ty;
+
+          // Descarregar e alimentar estoque
+          if (cria.estado === "retornando") {
+            const tDef = TIERS_EVOLUCAO[cria.tier];
+            GameState.estoque[tDef.recursoGerado] += cria.carga;
+            cria.carga = 0;
+            cria.xp += 5; // Ganha XP por entrega
+
+            // Efeito de depósito
+            const hxIso = isoX(cria.homeX, cria.homeY);
+            const hyIso = isoY(cria.homeY, cria.homeY);
+            spawnParticula(hxIso, hyIso, 0, -22, 0.8, 3.5, cria.tier === 3 ? "magia" : "ouro");
+
+            atualizarHUDTotais();
+            cria.estado = "procurar";
+            cria.pausa = 0.8 + Math.random() * 0.8;
+            continue;
+          }
+
+          // Chegou ao recurso
+          if (cria.estado === "a_caminho" && cria.alvoTrabalho) {
+            cria.estado = "coletando";
+            // Ceifador é 50% mais veloz se houver Talho
+            const velFator = (cria.tier === 2 && gridTemObjeto("butcher_table")) ? 0.65 : 1.3;
+            cria.timerTrabalho = velFator + Math.random() * 0.6;
+            continue;
+          }
+
+          // Procurar recurso do seu Tier
+          if (cria.estado === "procurar") {
+            const achado = buscarRecursoParaTier(cria.homeX, cria.homeY, cria.tier);
+            if (achado) {
+              cria.alvoTrabalho = achado;
+              cria.estado = "a_caminho";
+              cria.tx = achado.px;
+              cria.ty = achado.py;
+              continue;
+            } else {
+              cria.estado = "vagando";
+            }
+          }
+
+          // Navegação por Vias Preferenciais (Vagando)
+          const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+          const candidatosEstrada = [];
+          const candidatosLivres = [];
+
+          for (const [ox, oy] of dirs) {
+            const nx = Math.round(cria.x) + ox;
+            const ny = Math.round(cria.y) + oy;
+            if (!ehCelulaCaminhavel(nx, ny)) continue;
+            const voltou = (nx === cria.prevX && ny === cria.prevY);
+            if (ehViaPreferencial(nx, ny)) {
+              candidatosEstrada.push({ nx, ny, peso: voltou ? 1 : 5 });
+            } else {
+              candidatosLivres.push({ nx, ny, peso: voltou ? 1 : 2 });
+            }
+          }
+
+          const lista = candidatosEstrada.length > 0 ? candidatosEstrada : candidatosLivres;
+          if (lista.length > 0) {
+            lista.sort((a, b) => (b.peso + Math.random() * 2) - (a.peso + Math.random() * 2));
+            cria.prevX = Math.round(cria.x);
+            cria.prevY = Math.round(cria.y);
+            cria.tx = lista[0].nx;
+            cria.ty = lista[0].ny;
+          } else {
+            cria.pausa = 1.0;
+          }
+
+          if (cria.estado === "vagando" && Math.random() < 0.25) {
+            cria.estado = "procurar";
+          }
+
+          if (Math.random() < 0.10) {
+            cria.pausa = 0.5 + Math.random() * 0.8;
+          }
+        } else {
+          const passo = Math.min(dist, cria.vel * dt);
+          cria.x += (dx / dist) * passo;
+          cria.y += (dy / dist) * passo;
+        }
+      }
+    }
+
+    // Renderização das Criaturas com Diferenciação por Tier (Body Horror)
+    function desenharAgenteColono(context, px, py, cria, tempo) {
+      context.save();
+      const tDef = TIERS_EVOLUCAO[cria.tier];
+      
+      // Tier 3 tem levitação fluida suave (não saltito comum)
+      let saltito = 0;
+      if (cria.tier === 3) {
+        saltito = Math.sin(tempo * 3 + cria.fase) * 4 + 3; // Flutuação contínua
+      } else {
+        saltito = (cria.pausa > 0 || cria.estado === "coletando") ? 0 : Math.abs(Math.sin(tempo * 10 + cria.fase)) * 2.5;
+      }
+
+      context.translate(px, py + TILE_H / 2);
+
+      // Sombra projetada no chão
+      context.fillStyle = cria.tier === 3 ? "rgba(192, 132, 252, 0.25)" : "rgba(0, 0, 0, 0.35)";
+      context.beginPath();
+      context.ellipse(0, 0, cria.tier === 3 ? 7 : 5, cria.tier === 3 ? 3.5 : 2.5, 0, 0, Math.PI * 2);
+      context.fill();
+
+      // Halo Místico para o Tier 3 (Ápice da Fabricação de Essência)
+      if (cria.tier === 3) {
+        context.strokeStyle = "rgba(192, 132, 252, 0.4)";
+        context.lineWidth = 1.5;
+        context.beginPath();
+        context.ellipse(0, -14 - saltito, 7, 3, 0, 0, Math.PI * 2);
+        context.stroke();
+      }
+
+      // Corpo / Túnica por Tier
+      context.fillStyle = tDef.cor;
+      if (cria.tier === 1) {
+        // Cria Cadavérica (pequena)
+        context.fillRect(-3, -8 - saltito, 6, 6);
+      } else if (cria.tier === 2) {
+        // Esfolador Carniçal (manto carmesim largo)
+        context.fillRect(-4, -10 - saltito, 8, 8);
+        context.fillStyle = "#991b1b";
+        context.fillRect(-4, -6 - saltito, 8, 2);
+      } else if (cria.tier === 3) {
+        // Ascenso do Vazio (manto etéreo púrpura)
+        context.fillRect(-4, -12 - saltito, 8, 10);
+        context.fillStyle = "#22d3ee";
+        context.fillRect(-2, -10 - saltito, 4, 3); // Gema de essência
+      }
+
+      // Cabeça / Elmo
+      if (cria.tier === 1) {
+        context.fillStyle = "#f5d0a9";
+        context.fillRect(-2, -12 - saltito, 4, 4);
+      } else if (cria.tier === 2) {
+        context.fillStyle = "#e2e8f0"; // Crânio de marfim
+        context.fillRect(-3, -14 - saltito, 6, 4);
+        context.fillStyle = "#0f172a";
+        context.fillRect(-2, -13 - saltito, 1, 1);
+        context.fillRect(1, -13 - saltito, 1, 1);
+      } else if (cria.tier === 3) {
+        context.fillStyle = "#f8fafc"; // Máscara de Éter
+        context.fillRect(-3, -16 - saltito, 6, 4);
+        context.fillStyle = "#9333ea"; // Olhar púrpura
+        context.fillRect(-2, -15 - saltito, 1, 1);
+        context.fillRect(1, -15 - saltito, 1, 1);
+      }
+
+      // Carga Transportada
+      if (cria.carga > 0) {
+        if (cria.tier === 1) {
+          context.fillStyle = "#b45309"; // Feixe de madeira
+          context.fillRect(-5, -11 - saltito, 3, 5);
+        } else if (cria.tier === 2) {
+          context.fillStyle = "#ef4444"; // Carne & ossos
+          context.fillRect(-5, -13 - saltito, 4, 5);
+        } else if (cria.tier === 3) {
+          context.fillStyle = "#c084fc"; // Orbe de pura Essência
+          context.beginPath();
+          context.arc(-4, -15 - saltito, 3.5, 0, Math.PI * 2);
+          context.fill();
+        }
+      }
+
+      // Tocha noturna
+      if (modoNoite) {
+        context.fillStyle = cria.tier === 3 ? "#c084fc" : "#fbbf24";
+        context.beginPath();
+        context.arc(5, -11 - saltito, 2, 0, Math.PI * 2);
+        context.fill();
+      }
+
+      context.restore();
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // MODO CURSOR & RETÍCULA DE INSPEÇÃO CULTURAL (v3.4)
+    // ══════════════════════════════════════════════════════════════════════
+    let celulaInspecionada = null;
+
+    function abrirInspecaoCultural(gx, gy) {
+      if (gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) return;
+      celulaInspecionada = { x: gx, y: gy };
+
+      const c = grid[gx][gy];
+      const alvoId = c.objeto || c.terreno;
+      const def = CATALOGO[alvoId] || { nome: alvoId, cat: "terrenos" };
+      const loreInfo = LORE_CULTURAL[alvoId] || {
+        func: "Elemento do solo do reino.",
+        lore: "A terra absorve os passos e os séculos sem nunca reclamar cansaço."
+      };
+
+      // Verificar se há criatura no tile
+      const criaturaAli = criaturas.find(cr => Math.hypot(cr.x - gx, cr.y - gy) < 0.7);
+
+      const elCard = document.getElementById("cardInspecaoCultural");
+      const elIcone = document.getElementById("inspIcone");
+      const elNome = document.getElementById("inspNome");
+      const elOrdem = document.getElementById("inspOrdem");
+      const elFunc = document.getElementById("inspFuncionalidade");
+      const elLore = document.getElementById("inspLore");
+      const elAcoes = document.getElementById("inspAcoes");
+
+      if (criaturaAli) {
+        const tDef = TIERS_EVOLUCAO[criaturaAli.tier];
+        elIcone.textContent = tDef.icone;
+        elNome.textContent = `${criaturaAli.nome} (Tier ${criaturaAli.tier})`;
+        elOrdem.textContent = "CRIATURA VIVA";
+        elOrdem.style.color = tDef.cor;
+        elFunc.textContent = `${tDef.papel}. Gera +${tDef.qtdPorCiclo} de ${tDef.recursoGerado} por ciclo. XP: ${criaturaAli.xp} pts.`;
+        elLore.textContent = `"${tDef.lore}"`;
+        
+        if (criaturaAli.tier < 3) {
+          const prox = criaturaAli.tier === 1 ? "30 🦴" : "50 🦴";
+          elAcoes.innerHTML = `<button class="btn-acao-inspecao primario" onclick="evoluirCriatura('${criaturaAli.id}')">Transmutar Criatura (${prox})</button>`;
+        } else {
+          elAcoes.innerHTML = `<span style="font-family: var(--fonte-mono); font-size: 10px; color: #c084fc; font-weight: bold;">ÁPICE DA FABRICAÇÃO DE ESSÊNCIA ATIVO</span>`;
+        }
+      } else {
+        const ordemDef = ORDENS[def.cat];
+        elIcone.textContent = ordemDef ? ordemDef.badge.split(" ")[0] : "🏛️";
+        elNome.textContent = def.nome || alvoId;
+        elOrdem.textContent = ordemDef ? ordemDef.nome.toUpperCase() : "SOLO";
+        elOrdem.style.color = ordemDef ? ordemDef.cor : "#c9a227";
+        elFunc.textContent = loreInfo.func;
+        elLore.textContent = `"${loreInfo.lore}"`;
+
+        if (c.objeto) {
+          const nv = c.nivel || 1;
+          elNome.textContent = `${def.nome || alvoId} [Nv. ${nv}]`;
+          let btnUpgradeHtml = "";
+
+          if (nv === 1) {
+            const pode2 = GameState.estoque.madeira >= 25 && GameState.estoque.carneOssos >= 15;
+            btnUpgradeHtml = `<button class="btn-acao-inspecao primario" onclick="aprimorarEdificio(${gx}, ${gy})" ${pode2 ? "" : "disabled"} style="margin-bottom: 6px;">Aprimorar para Nv. 2 (25 🪵, 15 🦴)</button>`;
+          } else if (nv === 2) {
+            const pode3 = GameState.estoque.madeira >= 50 && GameState.estoque.carneOssos >= 30 && GameState.estoque.essencia >= 10;
+            btnUpgradeHtml = `<button class="btn-acao-inspecao primario" style="border-color: #c084fc; color: #c084fc; margin-bottom: 6px;" onclick="aprimorarEdificio(${gx}, ${gy})" ${pode3 ? "" : "disabled"}>Consagrar ao Nv. 3 (50 🪵, 30 🦴, 10 ✨)</button>`;
+          } else {
+            btnUpgradeHtml = `<div style="font-family: var(--fonte-mono); font-size: 10px; color: #c084fc; font-weight: bold; margin-bottom: 6px;">⭐ EDIFÍCIO CONSAGRADO AO ÁPICE (NV. 3)</div>`;
+          }
+
+          elAcoes.innerHTML = `
+            ${btnUpgradeHtml}
+            <button class="btn-acao-inspecao" onclick="demolirTileInspecionado(${gx}, ${gy})">Remover Estrutura</button>
+          `;
+        } else {
+          elAcoes.innerHTML = "";
+        }
+      }
+
+      if (elCard) elCard.style.display = "block";
+      if (window.navigator.vibrate) window.navigator.vibrate(20);
+    }
+
+    function fecharInspecaoCultural() {
+      celulaInspecionada = null;
+      const elCard = document.getElementById("cardInspecaoCultural");
+      if (elCard) elCard.style.display = "none";
+    }
+
+    // Aprimoramento e Consagração Visual de Edifícios (Níveis 1, 2 e 3)
+    function aprimorarEdificio(gx, gy) {
+      if (gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) return;
+      const c = grid[gx][gy];
+      if (!c || !c.objeto) return;
+
+      const nv = c.nivel || 1;
+      const def = CATALOGO[c.objeto];
+
+      if (nv === 1) {
+        if (GameState.estoque.madeira < 25 || GameState.estoque.carneOssos < 15) {
+          dispararSussurro("Recursos insuficientes para o aprimoramento rúnico!");
+          return;
+        }
+        GameState.estoque.madeira -= 25;
+        GameState.estoque.carneOssos -= 15;
+        c.nivel = 2;
+      } else if (nv === 2) {
+        if (GameState.estoque.madeira < 50 || GameState.estoque.carneOssos < 30 || GameState.estoque.essencia < 10) {
+          dispararSussurro("Recursos insuficientes para a consagração do ápice!");
+          return;
+        }
+        GameState.estoque.madeira -= 50;
+        GameState.estoque.carneOssos -= 30;
+        GameState.estoque.essencia -= 10;
+        c.nivel = 3;
+      } else {
+        return;
+      }
+
+      // Efeito de partículas na coordenada isométrica da estrutura
+      const px = isoX(gx, gy);
+      const py = isoY(gx, gy);
+      for (let i = 0; i < 22; i++) {
+        spawnParticula(px, py, (Math.random() - 0.5) * 35, -20 - Math.random() * 25, 0.85, 3.8, c.nivel === 3 ? "magia" : "fogo");
+      }
+
+      dispararSussurro(`${def ? def.nome : "Estrutura"} aprimorada para Nível ${c.nivel}! Carapaças rúnicas ativadas.`);
+      if (window.navigator.vibrate) window.navigator.vibrate([40, 60, 40]);
+
+      salvarHistorico();
+      salvarEstadoJogo();
+      sincronizarAgentesComReino();
+      atualizarHUDTotais();
+      abrirInspecaoCultural(gx, gy);
+    }
+
+    // Aprimoramento e Consagração Visual de Edifícios (Níveis 1, 2 e 3)
+    function aprimorarEdificio(gx, gy) {
+      if (gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) return;
+      const c = grid[gx][gy];
+      if (!c || !c.objeto) return;
+
+      const nv = c.nivel || 1;
+      const def = CATALOGO[c.objeto];
+
+      if (nv === 1) {
+        if (GameState.estoque.madeira < 25 || GameState.estoque.carneOssos < 15) {
+          dispararSussurro("Recursos insuficientes para o aprimoramento rúnico!");
+          return;
+        }
+        GameState.estoque.madeira -= 25;
+        GameState.estoque.carneOssos -= 15;
+        c.nivel = 2;
+      } else if (nv === 2) {
+        if (GameState.estoque.madeira < 50 || GameState.estoque.carneOssos < 30 || GameState.estoque.essencia < 10) {
+          dispararSussurro("Recursos insuficientes para a consagração do ápice!");
+          return;
+        }
+        GameState.estoque.madeira -= 50;
+        GameState.estoque.carneOssos -= 30;
+        GameState.estoque.essencia -= 10;
+        c.nivel = 3;
+      } else {
+        return;
+      }
+
+      // Efeito de partículas na coordenada isométrica da estrutura
+      const px = isoX(gx, gy);
+      const py = isoY(gx, gy);
+      for (let i = 0; i < 22; i++) {
+        spawnParticula(px, py, (Math.random() - 0.5) * 35, -20 - Math.random() * 25, 0.85, 3.8, c.nivel === 3 ? "magia" : "fogo");
+      }
+
+      dispararSussurro(`${def ? def.nome : "Estrutura"} aprimorada para Nível ${c.nivel}! Carapaças rúnicas ativadas.`);
+      if (window.navigator.vibrate) window.navigator.vibrate([40, 60, 40]);
+
+      salvarHistorico();
+      salvarEstadoJogo();
+      sincronizarAgentesComReino();
+      atualizarHUDTotais();
+      abrirInspecaoCultural(gx, gy);
+    }
+
+    function demolirTileInspecionado(gx, gy) {
+      if (gx >= 0 && gx < GRID_SIZE && gy >= 0 && gy < GRID_SIZE) {
+        grid[gx][gy].objeto = null;
+        salvarHistorico();
+        sincronizarAgentesComReino();
+        fecharInspecaoCultural();
+      }
+    }
+
+    // Desenhar a Retícula Isométrica Rúnica Dourada no Canvas
+    function desenharReticulaCursor(ctx, gx, gy, tempo) {
+      const px = isoX(gx, gy);
+      const py = isoY(gx, gy);
+      const pulse = 1.0 + Math.sin(tempo * 6) * 0.12;
+
+      ctx.save();
+      ctx.translate(px, py + TILE_H / 2);
+      ctx.scale(pulse, pulse);
+
+      ctx.strokeStyle = "rgba(201, 162, 39, 0.9)";
+      ctx.lineWidth = 2.0;
+      ctx.shadowColor = "#c9a227";
+      ctx.shadowBlur = 8;
+
+      ctx.beginPath();
+      ctx.moveTo(0, -TILE_H / 2);
+      ctx.lineTo(TILE_W / 2, 0);
+      ctx.lineTo(0, TILE_H / 2);
+      ctx.lineTo(-TILE_W / 2, 0);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Cantoneiras rúnicas
+      ctx.fillStyle = "#fef08a";
+      const sz = 2.5;
+      ctx.fillRect(-sz, -TILE_H / 2 - sz, sz * 2, sz * 2);
+      ctx.fillRect(TILE_W / 2 - sz, -sz, sz * 2, sz * 2);
+      ctx.fillRect(-sz, TILE_H / 2 - sz, sz * 2, sz * 2);
+      ctx.fillRect(-TILE_W / 2 - sz, -sz, sz * 2, sz * 2);
+
+      ctx.restore();
+    }
+
+    EngineRegistry.register("GameState", GameState);
+    EngineRegistry.register("Agents", { list: criaturas, sync: sincronizarAgentesComReino, update: atualizarAgentes });
+
+    // ══════════════════════════════════════════════════════════════════════
+    // FASE 4: OBJECT POOLING DE PARTÍCULAS
+    // ══════════════════════════════════════════════════════════════════════
+    const particlePool = Array.from({ length: MAX_PARTICULAS }, () => ({
+      ativa: false, x: 0, y: 0, vx: 0, vy: 0, vida: 0, tamanho: 0, tipo: "fumaca"
+    }));
+
+    function spawnParticula(x, y, vx, vy, vida, tamanho, tipo) {
+      for (let i = 0; i < MAX_PARTICULAS; i++) {
+        const p = particlePool[i];
+        if (!p.ativa) {
+          p.ativa = true; p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.vida = vida; p.tamanho = tamanho; p.tipo = tipo;
+          return;
+        }
+      }
+    }
+
+    function contarParticulasAtivas() {
+      let c = 0;
+      for (let i = 0; i < MAX_PARTICULAS; i++) if (particlePool[i].ativa) c++;
+      return c;
+    }
+
+    EngineRegistry.register("ParticlePool", { pool: particlePool, spawn: spawnParticula, count: contarParticulasAtivas });
+
+    const fauna = { x: 0, y: 0, angulo: 0, velocidade: 0.025, raioX: 320, raioY: 180, asaCiclo: 0 };
+
+    const WorldSystem = {
+      gxToIsoX(x, y) { return (x - y) * (TILE_W / 2); },
+      gxToIsoY(x, y) { return (x + y) * (TILE_H / 2); },
+      screenToIso(sx, sy) {
+        const halfW = TILE_W / 2;
+        const halfH = TILE_H / 2;
+        const x = (sx / halfW + sy / halfH) / 2;
+        const y = (sy / halfH - sx / halfW) / 2;
+        return { x: Math.floor(x), y: Math.floor(y) };
+      }
+    };
+    EngineRegistry.register("World", WorldSystem);
+
+    function isoX(x, y) { return WorldSystem.gxToIsoX(x, y); }
+    function isoY(x, y) { return WorldSystem.gxToIsoY(x, y); }
+    function screenToIso(sx, sy) { return WorldSystem.screenToIso(sx, sy); }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // FASE 4: ATLAS CACHING OFFSCREEN
+    // ══════════════════════════════════════════════════════════════════════
+    const AtlasCache = {
+      terrenos: new Map(),
+      objetos: new Map(),
+      init() {
+        const tiposTerreno = ["grass", "dark_grass", "dirt", "sand", "snow", "rock", "cobblestone", "corrupted_soil"];
+        for (const t of tiposTerreno) {
+          const cv = document.createElement("canvas");
+          cv.width = TILE_W + 8;
+          cv.height = TILE_H + 16;
+          const cx = cv.getContext("2d");
+          desenharTileTerrenoVetorial(cx, (TILE_W + 8) / 2, 2, t, 0);
+          this.terrenos.set(t, cv);
+        }
+
+        for (const item of Object.values(CATALOGO)) {
+          if (item.tipo !== "terreno" && !item.animado) {
+            const cv = document.createElement("canvas");
+            cv.width = 80;
+            cv.height = 110;
+            const cx = cv.getContext("2d");
+            desenharObjetoVetorial(cx, 40, 92 - TILE_H / 2, item.id, 0, 0);
+            this.objetos.set(item.id, cv);
+          }
+        }
+      }
+    };
+    EngineRegistry.register("Atlas", AtlasCache);
+
+    // INICIALIZAÇÃO E PERSISTÊNCIA
+    function inicializarGrid() {
+      grid = [];
+      for (let x = 0; x < GRID_SIZE; x++) {
+        grid[x] = [];
+        for (let y = 0; y < GRID_SIZE; y++) {
+          grid[x][y] = { terreno: "dark_grass", objeto: null, elevacao: 0, faseAnim: Math.random() * Math.PI * 2 };
+        }
+      }
+    }
+
+    function salvarNoStorage() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(grid)); } catch (err) {}
+    }
+
+    function carregarDoStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === GRID_SIZE) {
+            grid = parsed;
+            historico = [JSON.stringify(grid)];
+            historicoRefazer = [];
+            atualizarBotoesHistorico();
+            sincronizarAgentesComReino();
+            return true;
+          }
+        }
+      } catch (err) {}
+      return false;
+    }
+
+    function exportarReinoJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
+        versao: "3.2.0",
+        engine: "VOID_OS_NECRO_LORE",
+        exportado_em: new Date().toISOString(),
+        grid
+      }, null, 2));
+      const a = document.createElement("a");
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", "necro-dominio-lore.json");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function importarReinoJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const obj = JSON.parse(e.target.result);
+          const alvo = obj.grid || obj;
+          if (Array.isArray(alvo) && alvo.length === GRID_SIZE) {
+            grid = alvo;
+            salvarHistorico();
+            fecharDrawer();
+          }
+        } catch (err) {
+          alert("Arquivo JSON inválido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    let historicoRefazer = [];
+
+    function atualizarBotoesHistorico() {
+      const podeDesfazer = historico.length > 1;
+      const podeRefazer = historicoRefazer.length > 0;
+      const btnD = document.getElementById("btnDesfazer");
+      if (btnD) { btnD.disabled = !podeDesfazer; btnD.style.opacity = podeDesfazer ? "1" : "0.4"; }
+      const btnDM = document.getElementById("btnDesfazerMobile");
+      if (btnDM) { btnDM.disabled = !podeDesfazer; btnDM.style.opacity = podeDesfazer ? "1" : "0.4"; }
+      const btnR = document.getElementById("btnRefazer");
+      if (btnR) { btnR.disabled = !podeRefazer; btnR.style.opacity = podeRefazer ? "1" : "0.4"; }
+      const btnRM = document.getElementById("btnRefazerMobile");
+      if (btnRM) { btnRM.disabled = !podeRefazer; btnRM.style.opacity = podeRefazer ? "1" : "0.4"; }
+    }
+
+    function salvarHistorico() {
+      if (historico.length >= MAX_HISTORICO) historico.shift();
+      historico.push(JSON.stringify(grid));
+      historicoRefazer = [];
+      salvarNoStorage();
+      sincronizarAgentesComReino();
+      atualizarBotoesHistorico();
+    }
+
+    function desfazer() {
+      if (historico.length > 1) {
+        const atual = historico.pop();
+        historicoRefazer.push(atual);
+        const anterior = historico[historico.length - 1];
+        grid = JSON.parse(anterior);
+        salvarNoStorage();
+        sincronizarAgentesComReino();
+        atualizarBotoesHistorico();
+        dispararSussurro("A realidade recua sob a Vontade do Lorde.");
+        if (window.navigator.vibrate) window.navigator.vibrate(20);
+      }
+    }
+
+    function refazer() {
+      if (historicoRefazer.length > 0) {
+        const proximo = historicoRefazer.pop();
+        historico.push(proximo);
+        grid = JSON.parse(proximo);
+        salvarNoStorage();
+        sincronizarAgentesComReino();
+        atualizarBotoesHistorico();
+        dispararSussurro("A Vontade avança: reconstrução consolidada.");
+        if (window.navigator.vibrate) window.navigator.vibrate(20);
+      }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // PRESETS MAPADOS NOS ATOS DO BIOMEMANIFEST.JS
+    // ══════════════════════════════════════════════════════════════════════
+    function aplicarPreset(nome) {
+      inicializarGrid();
+      if (nome === "clear") {
+        salvarHistorico();
+        return;
+      }
+
+      if (nome === "dark_forest") {
+        // ATO I: FLORESTA NEGRA
+        for (let x = 0; x < GRID_SIZE; x++) {
+          for (let y = 0; y < GRID_SIZE; y++) {
+            grid[x][y].terreno = (x + y) % 4 === 0 ? "dirt" : "dark_grass";
+          }
+        }
+        for (let i = 4; i <= 19; i++) {
+          grid[i][11].terreno = "cobblestone";
+          grid[11][i].terreno = "cobblestone";
+        }
+        grid[11][11].objeto = "nexus";
+        grid[9][9].objeto = "shack";
+        grid[13][9].objeto = "shack";
+        grid[9][13].objeto = "stockpile";
+        grid[13][13].objeto = "worship_totem";
+        grid[11][7].objeto = "lantern";
+        grid[11][15].objeto = "lantern";
+
+        for (let n = 0; n < 30; n++) {
+          const rx = Math.floor(Math.random() * GRID_SIZE);
+          const ry = Math.floor(Math.random() * GRID_SIZE);
+          if (!grid[rx][ry].objeto && grid[rx][ry].terreno !== "cobblestone") {
+            grid[rx][ry].objeto = Math.random() > 0.3 ? "pine" : "oak";
+          }
+        }
+      } else if (nome === "butcher_district") {
+        // DISTRITO DO TALHO (CICLO VISCERAL)
+        for (let x = 0; x < GRID_SIZE; x++) {
+          for (let y = 0; y < GRID_SIZE; y++) {
+            grid[x][y].terreno = "dirt";
+          }
+        }
+        for (let x = 6; x <= 17; x++) {
+          for (let y = 6; y <= 17; y++) {
+            grid[x][y].terreno = "cobblestone";
+          }
+        }
+        grid[10][10].objeto = "butcher_table";
+        grid[13][10].objeto = "sawmill";
+        grid[10][13].objeto = "stockpile";
+        grid[13][13].objeto = "blacksmith";
+        grid[8][10].objeto = "crates";
+        grid[15][10].objeto = "crates";
+        grid[11][8].objeto = "lantern";
+        grid[12][15].objeto = "lantern";
+      } else if (nome === "swamp_pest") {
+        // ATO II: PÂNTANO DA PESTE
+        for (let x = 0; x < GRID_SIZE; x++) {
+          for (let y = 0; y < GRID_SIZE; y++) {
+            const d = Math.abs(x - y);
+            if (d <= 2) grid[x][y].terreno = "water_deep";
+            else if (d <= 4) grid[x][y].terreno = "water_shallow";
+            else grid[x][y].terreno = "dark_grass";
+          }
+        }
+        grid[8][8].terreno = "cobblestone"; grid[8][8].objeto = "wood_bridge";
+        grid[15][15].terreno = "cobblestone"; grid[15][15].objeto = "wood_bridge";
+        grid[6][12].objeto = "temple";
+        grid[12][6].objeto = "soul_well";
+        grid[5][15].objeto = "shack";
+        grid[15][5].objeto = "worship_totem";
+      } else if (nome === "wasteland_dead") {
+        // ATO III: TERRAS MORTAS (CIDADELA DO VAZIO)
+        modoNoite = true;
+        const b1 = document.getElementById("btnNoite"); if (b1) { b1.classList.add("ativo"); b1.textContent = "🌙 Noite: ON"; }
+        const b2 = document.getElementById("btnNoiteMobile"); if (b2) { b2.classList.add("ativo"); b2.textContent = "🌙 Noite: ON"; }
+
+        for (let x = 0; x < GRID_SIZE; x++) {
+          for (let y = 0; y < GRID_SIZE; y++) {
+            grid[x][y].terreno = "corrupted_soil";
+          }
+        }
+        for (let i = 5; i <= 18; i++) {
+          grid[i][5].objeto = "bone_wall";
+          grid[i][18].objeto = "bone_wall";
+          grid[5][i].objeto = "bone_wall";
+          grid[18][i].objeto = "bone_wall";
+          grid[i][11].terreno = "cobblestone";
+          grid[11][i].terreno = "cobblestone";
+        }
+        grid[11][5].objeto = "void_gate";
+        grid[11][18].objeto = "void_gate";
+        grid[5][11].objeto = "gate";
+        grid[18][11].objeto = "gate";
+
+        grid[11][11].objeto = "void_obelisk";
+        grid[8][8].objeto = "crypt";
+        grid[14][8].objeto = "crypt";
+        grid[8][14].objeto = "blood_altar";
+        grid[14][14].objeto = "soul_well";
+        grid[9][11].objeto = "graveyard";
+        grid[13][11].objeto = "graveyard";
+      } else if (nome === "living_village") {
+        // ALDEIA DA FRONTEIRA
+        for (let x = 0; x < GRID_SIZE; x++) {
+          for (let y = 0; y < GRID_SIZE; y++) {
+            grid[x][y].terreno = "grass";
+          }
+        }
+        for (let i = 0; i < GRID_SIZE; i++) {
+          const ry = Math.floor(i * 0.7) + 3;
+          if (ry < GRID_SIZE) {
+            grid[i][ry].terreno = "water_deep";
+            if (ry + 1 < GRID_SIZE) grid[i][ry + 1].terreno = "water_shallow";
+          }
+        }
+        grid[10][10].terreno = "cobblestone"; grid[10][10].objeto = "wood_bridge";
+        grid[8][6].objeto = "cottage";
+        grid[7][8].objeto = "cottage";
+        grid[9][8].objeto = "cottage";
+        grid[6][6].objeto = "blacksmith";
+        grid[11][6].objeto = "granary";
+        grid[12][8].objeto = "windmill";
+        grid[8][8].objeto = "fountain";
+      }
+
+      salvarHistorico();
+      dispararSussurroAleatorio();
+    }
+
+    // SETUP DO CANVAS
+    const canvas = document.getElementById("isometricCanvas");
+    const ctx = canvas.getContext("2d");
+    const embrulho = document.getElementById("canvasEmbrulho");
+
+    function ajustarTamanhoCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+      canvas.width = embrulho.clientWidth * dpr;
+      canvas.height = embrulho.clientHeight * dpr;
+      ctx.imageSmoothingEnabled = false;
+    }
+
+    window.addEventListener("resize", ajustarTamanhoCanvas);
+
+    function centralizarCamera() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+      const centroIsoX = isoX(GRID_SIZE / 2, GRID_SIZE / 2);
+      const centroIsoY = isoY(GRID_SIZE / 2, GRID_SIZE / 2);
+      camera.x = (canvas.width / (2 * dpr)) - centroIsoX;
+      camera.y = (canvas.height / (2 * dpr)) - centroIsoY;
+      camera.zoom = isMobile ? 0.85 : 1.0;
+      atualizarHud();
+      if (window.navigator.vibrate) window.navigator.vibrate(15);
+    }
+
+    function atualizarHud(coordX = "-", coordY = "-") {
+      const zStr = Math.round(camera.zoom * 100) + "%";
+      const cStr = `${coordX}, ${coordY}`;
+      const totalCells = GRID_SIZE * GRID_SIZE;
+      const cullStr = `${ultimoTilesVisiveis}/${totalCells}`;
+
+      const hudZ = document.getElementById("hudZoom"); if (hudZ) hudZ.textContent = zStr;
+      const hudC = document.getElementById("hudCoord"); if (hudC) hudC.textContent = cStr;
+      const hudCl = document.getElementById("hudCull"); if (hudCl) hudCl.textContent = cullStr;
+
+      const mZ = document.getElementById("statVitalsZoom"); if (mZ) mZ.textContent = zStr;
+      const mCl = document.getElementById("statVitalsCull"); if (mCl) mCl.textContent = cullStr;
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // DESENHO VETORIAL DE TILES E OBJETOS (CANÔNICO 2.5D PRISMÁTICO)
+    // ══════════════════════════════════════════════════════════════════════
+    function desenharTileTerrenoVetorial(context, x, y, tipo, tempo) {
+      context.save();
+      context.translate(x, y);
+
+      let corBase = "#27ae60";
+      let corBorda = "#1e8449";
+      let corEsq = "#225e26";
+      let corDir = "#16421a";
+
+      if (tipo === "grass") {
+        corBase = "#2e7d32"; corBorda = "#1b5e20"; corEsq = "#225e26"; corDir = "#16421a";
+      } else if (tipo === "dark_grass") {
+        corBase = "#1b4d3e"; corBorda = "#12352b"; corEsq = "#13382d"; corDir = "#0b211a";
+      } else if (tipo === "corrupted_soil") {
+        corBase = "#261230"; corBorda = "#4a154b"; corEsq = "#1d0e25"; corDir = "#130818";
+      } else if (tipo === "dirt") {
+        corBase = "#795548"; corBorda = "#4e342e"; corEsq = "#5d4037"; corDir = "#3e2723";
+      } else if (tipo === "sand") {
+        corBase = "#d4ac0d"; corBorda = "#b7950b"; corEsq = "#b7950b"; corDir = "#8d7408";
+      } else if (tipo === "snow") {
+        corBase = "#eceff1"; corBorda = "#cfd8dc"; corEsq = "#cfd8dc"; corDir = "#90a4ae";
+      } else if (tipo === "rock") {
+        corBase = "#607d8b"; corBorda = "#455a64"; corEsq = "#455a64"; corDir = "#37474f";
+      } else if (tipo === "cobblestone") {
+        corBase = "#546e7a"; corBorda = "#37474f"; corEsq = "#37474f"; corDir = "#263238";
+      } else if (tipo === "water_deep" || tipo === "water_shallow") {
+        const ondula = Math.sin(tempo * 2 + x * 0.05 + y * 0.05) * 10;
+        corBase = tipo === "water_deep" ? `rgb(20, 50, ${140 + ondula})` : `rgb(41, 128, ${185 + ondula})`;
+        corBorda = "#1a5276";
+        corEsq = tipo === "water_deep" ? "#0d284a" : "#1f618d";
+        corDir = tipo === "water_deep" ? "#061528" : "#154360";
+      }
+
+      const H_PRISMA = 6;
+
+      // 1. Face Lateral Esquerda 2.5D (South-West)
+      context.beginPath();
+      context.moveTo(-TILE_W / 2, TILE_H / 2);
+      context.lineTo(0, TILE_H);
+      context.lineTo(0, TILE_H + H_PRISMA);
+      context.lineTo(-TILE_W / 2, TILE_H / 2 + H_PRISMA);
+      context.closePath();
+      context.fillStyle = corEsq;
+      context.fill();
+      context.strokeStyle = "rgba(0, 0, 0, 0.35)";
+      context.lineWidth = 0.5;
+      context.stroke();
+
+      // 2. Face Lateral Direita 2.5D (South-East - Oclusão Profunda)
+      context.beginPath();
+      context.moveTo(0, TILE_H);
+      context.lineTo(TILE_W / 2, TILE_H / 2);
+      context.lineTo(TILE_W / 2, TILE_H / 2 + H_PRISMA);
+      context.lineTo(0, TILE_H + H_PRISMA);
+      context.closePath();
+      context.fillStyle = corDir;
+      context.fill();
+      context.strokeStyle = "rgba(0, 0, 0, 0.5)";
+      context.lineWidth = 0.5;
+      context.stroke();
+
+      // 3. Face Superior (Top Losango 2:1)
+      context.beginPath();
+      context.moveTo(0, 0);
+      context.lineTo(TILE_W / 2, TILE_H / 2);
+      context.lineTo(0, TILE_H);
+      context.lineTo(-TILE_W / 2, TILE_H / 2);
+      context.closePath();
+      context.fillStyle = corBase;
+      context.fill();
+      context.strokeStyle = corBorda;
+      context.lineWidth = 1;
+      context.stroke();
+
+      // Detalhes Texturais de Cada Solo
+      if (tipo === "cobblestone") {
+        context.strokeStyle = "rgba(20, 25, 35, 0.55)";
+        context.lineWidth = 0.8;
+        // Padrão sutil de calçamento gótico em losango
+        context.beginPath();
+        context.moveTo(-8, TILE_H / 2 - 2); context.lineTo(0, TILE_H / 2 + 2);
+        context.moveTo(0, TILE_H / 2 + 2); context.lineTo(8, TILE_H / 2 - 2);
+        context.moveTo(-2, 5); context.lineTo(-2, TILE_H - 5);
+        context.stroke();
+      } else if (tipo === "corrupted_soil") {
+        context.strokeStyle = "rgba(192, 38, 211, 0.65)";
+        context.lineWidth = 1;
+        context.beginPath();
+        context.moveTo(-10, TILE_H / 2);
+        context.lineTo(0, TILE_H / 2 - 2);
+        context.lineTo(8, TILE_H / 2 + 3);
+        context.stroke();
+      } else if (tipo === "grass" || tipo === "dark_grass") {
+        context.fillStyle = "rgba(255, 255, 255, 0.12)";
+        context.fillRect(-4, TILE_H / 2 - 3, 2, 3);
+        context.fillRect(4, TILE_H / 2 - 1, 2, 2);
+      } else if (tipo === "snow") {
+        context.fillStyle = "rgba(255, 255, 255, 0.4)";
+        context.fillRect(-3, TILE_H / 2 - 2, 2, 2);
+      } else if (tipo === "dirt" || tipo === "sand") {
+        context.fillStyle = "rgba(0, 0, 0, 0.15)";
+        context.fillRect(-6, TILE_H / 2 - 1, 2, 2);
+        context.fillRect(5, TILE_H / 2 + 1, 2, 2);
+      }
+
+      if ((tipo === "water_deep" || tipo === "water_shallow") && animacoesAtivas) {
+        const brilho = Math.sin(tempo * 4 + x + y);
+        if (brilho > 0.4) {
+          context.fillStyle = "rgba(255, 255, 255, 0.45)";
+          context.fillRect(-8, TILE_H / 2 - 2, 16, 2);
+        }
+      }
+
+      context.restore();
+    }
+
+    function desenharTileTerreno(context, x, y, tipo, tempo) {
+      const cached = AtlasCache.terrenos.get(tipo);
+      if (cached) {
+        context.drawImage(cached, x - (TILE_W + 8) / 2, y - 2);
+      } else {
+        desenharTileTerrenoVetorial(context, x, y, tipo, tempo);
+      }
+    }
+
+    function desenharObjetoVetorial(context, x, y, id, tempo, fase) {
+      context.save();
+      context.translate(x, y + TILE_H / 2);
+
+      const d = CATALOGO[id];
+      if (!d) {
+        context.restore();
+        return;
+      }
+
+      context.fillStyle = "rgba(0, 0, 0, 0.25)";
+      context.beginPath();
+      context.ellipse(0, 0, 18, 9, 0, 0, Math.PI * 2);
+      context.fill();
+
+      if (id === "shack") {
+        context.fillStyle = "#5c4033";
+        context.fillRect(-12, -20, 24, 20);
+        context.fillStyle = "#78350f";
+        context.beginPath();
+        context.moveTo(0, -32); context.lineTo(15, -18); context.lineTo(-15, -18);
+        context.closePath(); context.fill();
+      } else if (id === "stockpile") {
+        context.fillStyle = "#451a03";
+        context.fillRect(-14, -18, 28, 18);
+        context.fillStyle = "#92400e";
+        context.fillRect(-10, -14, 20, 4);
+      } else if (id === "granary") {
+        context.fillStyle = "#a1887f";
+        context.fillRect(-14, -20, 28, 20);
+        context.fillStyle = "#fbc02d";
+        context.beginPath();
+        context.moveTo(0, -32); context.lineTo(16, -18); context.lineTo(-16, -18);
+        context.closePath(); context.fill();
+      } else if (id === "cottage") {
+        context.fillStyle = "#8d6e63";
+        context.fillRect(-12, -22, 24, 22);
+        context.fillStyle = "#b71c1c";
+        context.beginPath();
+        context.moveTo(0, -36); context.lineTo(16, -20); context.lineTo(-16, -20);
+        context.closePath(); context.fill();
+        context.fillStyle = "#455a64"; context.fillRect(6, -34, 6, 12);
+      } else if (id === "tower") {
+        context.fillStyle = "#37474f"; context.fillRect(-10, -56, 20, 56);
+        context.fillStyle = "#263238"; context.fillRect(-12, -66, 24, 10);
+        context.clearRect(-4, -66, 8, 4);
+      } else if (id === "butcher_table") {
+        context.fillStyle = "#311018"; context.fillRect(-16, -26, 32, 26);
+        context.fillStyle = "#7f1d1d";
+        context.beginPath();
+        context.moveTo(0, -42); context.lineTo(20, -24); context.lineTo(-20, -24);
+        context.closePath(); context.fill();
+        context.fillStyle = "#ef4444"; context.fillRect(-5, -10, 10, 8);
+      } else if (id === "sawmill") {
+        context.fillStyle = "#27272a"; context.fillRect(-16, -28, 32, 28);
+        context.fillStyle = "#c2410c";
+        context.beginPath();
+        context.moveTo(0, -44); context.lineTo(18, -26); context.lineTo(-18, -26);
+        context.closePath(); context.fill();
+      } else if (id === "blacksmith") {
+        context.fillStyle = "#424242"; context.fillRect(-14, -24, 28, 24);
+        context.fillStyle = "#ff6f00"; context.fillRect(-6, -12, 12, 10);
+        const brasa = Math.sin(tempo * 6) * 4;
+        context.fillStyle = "#ffe082"; context.fillRect(-3, -9, 6 + brasa, 6);
+        context.fillStyle = "#263238";
+        context.beginPath();
+        context.moveTo(0, -38); context.lineTo(18, -22); context.lineTo(-18, -22);
+        context.closePath(); context.fill();
+      } else if (id === "windmill") {
+        context.fillStyle = "#cfd8dc";
+        context.beginPath();
+        context.moveTo(-10, 0); context.lineTo(-6, -40); context.lineTo(6, -40); context.lineTo(10, 0);
+        context.closePath(); context.fill();
+        context.fillStyle = "#37474f";
+        context.beginPath();
+        context.moveTo(0, -52); context.lineTo(9, -40); context.lineTo(-9, -40);
+        context.closePath(); context.fill();
+        context.save();
+        context.translate(0, -38);
+        const anguloMoinho = animacoesAtivas ? (tempo * 2 + fase) : fase;
+        context.rotate(anguloMoinho);
+        context.strokeStyle = "#fff"; context.lineWidth = 2;
+        for (let i = 0; i < 4; i++) {
+          context.rotate(Math.PI / 2);
+          context.beginPath(); context.moveTo(0, 0); context.lineTo(0, 22); context.stroke();
+          context.fillStyle = "rgba(238, 238, 238, 0.85)"; context.fillRect(1, 4, 6, 16);
+        }
+        context.restore();
+      } else if (id === "nexus") {
+        context.fillStyle = "#455a64"; context.fillRect(-20, -48, 40, 48);
+        context.fillStyle = "#263238";
+        context.beginPath();
+        context.moveTo(0, -78); context.lineTo(12, -48); context.lineTo(-12, -48);
+        context.closePath(); context.fill();
+        context.fillStyle = "#ffd54f";
+        context.beginPath(); context.arc(0, -32, 7, 0, Math.PI * 2); context.fill();
+      } else if (id === "temple") {
+        context.fillStyle = "#2e1065"; context.fillRect(-18, -36, 36, 36);
+        context.fillStyle = "#6b21a8";
+        context.beginPath();
+        context.moveTo(0, -58); context.lineTo(20, -34); context.lineTo(-20, -34);
+        context.closePath(); context.fill();
+        context.fillStyle = "#c084fc";
+        context.beginPath(); context.arc(0, -22, 6, 0, Math.PI * 2); context.fill();
+      } else if (id === "worship_totem") {
+        context.fillStyle = "#1e293b"; context.fillRect(-4, -22, 8, 22);
+        const pulso = animacoesAtivas ? Math.sin(tempo * 4) * 2 : 0;
+        context.fillStyle = "#22d3ee";
+        context.beginPath(); context.arc(0, -22 + pulso, 4, 0, Math.PI * 2); context.fill();
+      } else if (id === "blood_altar") {
+        context.fillStyle = "#450a0a";
+        context.beginPath(); context.ellipse(0, 0, 16, 8, 0, 0, Math.PI * 2); context.fill();
+        context.fillStyle = "#dc2626";
+        context.beginPath(); context.ellipse(0, -2, 11, 5, 0, 0, Math.PI * 2); context.fill();
+      } else if (id === "soul_well") {
+        context.fillStyle = "#334155";
+        context.beginPath(); context.ellipse(0, 0, 15, 8, 0, 0, Math.PI * 2); context.fill();
+        const pulso = animacoesAtivas ? Math.sin(tempo * 5 + fase) * 2 : 0;
+        context.fillStyle = "#22d3ee";
+        context.beginPath(); context.ellipse(0, -2, 10 + pulso, 5, 0, 0, Math.PI * 2); context.fill();
+      } else if (id === "crypt") {
+        context.fillStyle = "#1c1917"; context.fillRect(-16, -26, 32, 26);
+        context.fillStyle = "#44403c";
+        context.beginPath(); context.moveTo(0, -40); context.lineTo(18, -24); context.lineTo(-18, -24);
+        context.closePath(); context.fill();
+        context.fillStyle = "#4ade80"; context.fillRect(-3, -12, 6, 12);
+      } else if (id === "void_obelisk") {
+        context.fillStyle = "#1e1b2e"; context.fillRect(-12, -16, 24, 16);
+        context.fillStyle = "#3b0764";
+        context.beginPath();
+        context.moveTo(-8, -16); context.lineTo(-4, -56); context.lineTo(4, -56); context.lineTo(8, -16);
+        context.closePath(); context.fill();
+        const flutua = animacoesAtivas ? Math.sin(tempo * 4 + fase) * 4 : 0;
+        context.fillStyle = "#e879f9";
+        context.beginPath();
+        context.moveTo(0, -72 + flutua); context.lineTo(7, -62 + flutua); context.lineTo(0, -52 + flutua); context.lineTo(-7, -62 + flutua);
+        context.closePath(); context.fill();
+      } else if (id === "void_gate") {
+        context.fillStyle = "#3b0764"; context.fillRect(-14, -34, 28, 34);
+        const halo = animacoesAtivas ? Math.sin(tempo * 6) * 2 : 0;
+        context.fillStyle = "#a855f7";
+        context.beginPath(); context.arc(0, -18, 9 + halo, 0, Math.PI * 2); context.fill();
+      } else if (id === "bone_wall") {
+        context.fillStyle = "#d6d3d1"; context.fillRect(-16, -16, 32, 16);
+        context.fillStyle = "#78716c";
+        for (let b = -12; b <= 12; b += 6) context.fillRect(b, -22, 3, 22);
+      } else if (id === "gate") {
+        context.fillStyle = "#37474f"; context.fillRect(-16, -26, 32, 26);
+        context.fillStyle = "#101010"; context.fillRect(-8, -18, 16, 18);
+        context.fillStyle = "#cfd8dc";
+        for (let g = -6; g <= 6; g += 3) context.fillRect(g, -18, 1, 18);
+      } else if (id === "wood_bridge") {
+        context.fillStyle = "#6d4c41"; context.fillRect(-16, -8, 32, 8);
+        context.fillStyle = "#8d6e63"; context.fillRect(-16, -10, 32, 2);
+      } else if (id === "pine") {
+        context.fillStyle = "#3e2723"; context.fillRect(-2, -10, 4, 10);
+        context.fillStyle = "#1b5e20";
+        for (let i = 0; i < 3; i++) {
+          context.beginPath();
+          context.moveTo(0, -40 + i * 10); context.lineTo(10 - i * 2, -24 + i * 10); context.lineTo(-10 + i * 2, -24 + i * 10);
+          context.closePath(); context.fill();
+        }
+      } else if (id === "oak") {
+        context.fillStyle = "#4e342e"; context.fillRect(-3, -12, 6, 12);
+        context.fillStyle = "#2e7d32";
+        context.beginPath(); context.arc(0, -26, 14, 0, Math.PI * 2); context.fill();
+      } else if (id === "fountain") {
+        context.fillStyle = "#b0bec5";
+        context.beginPath(); context.ellipse(0, 0, 14, 7, 0, 0, Math.PI * 2); context.fill();
+        context.fillStyle = "#78909c"; context.fillRect(-3, -16, 6, 16);
+        context.fillStyle = "#90a4ae";
+        context.beginPath(); context.ellipse(0, -16, 8, 4, 0, 0, Math.PI * 2); context.fill();
+        if (animacoesAtivas) {
+          const gota = Math.sin(tempo * 8) * 3;
+          context.fillStyle = "#29b6f6"; context.fillRect(-1, -22 + gota, 2, 6);
+        }
+      } else if (id === "lantern") {
+        context.fillStyle = "#212121"; context.fillRect(-1, -20, 2, 20);
+        context.fillStyle = "#ffb300";
+        context.beginPath(); context.arc(0, -21, 3, 0, Math.PI * 2); context.fill();
+      } else if (id === "crates") {
+        context.fillStyle = "#8d6e63"; context.fillRect(-8, -10, 8, 10);
+        context.fillStyle = "#6d4c41"; context.fillRect(1, -12, 9, 12);
+      } else if (id === "graveyard") {
+        context.fillStyle = "#78909c";
+        context.fillRect(-8, -12, 4, 12); context.fillRect(-10, -9, 8, 3);
+        context.fillRect(3, -14, 5, 14); context.fillRect(1, -11, 9, 3);
+      } else if (id === "flowers") {
+        context.fillStyle = "#e91e63"; context.fillRect(-6, -4, 3, 3);
+        context.fillStyle = "#ffeb3b"; context.fillRect(2, -6, 3, 3);
+      } else if (id === "rocks_deco") {
+        context.fillStyle = "#546e7a";
+        context.beginPath(); context.arc(-4, -4, 6, 0, Math.PI * 2); context.arc(4, -3, 5, 0, Math.PI * 2); context.fill();
+      }
+
+      context.restore();
+    }
+
+    let modoRaioX = false;
+
+    function alternarModoRaioX() {
+      modoRaioX = !modoRaioX;
+      const b1 = document.getElementById("btnRaioX");
+      const b2 = document.getElementById("btnRaioXMobile");
+      if (b1) { b1.classList.toggle("ativo", modoRaioX); b1.textContent = modoRaioX ? "💀 Raio-X: ON" : "💀 Raio-X: OFF"; }
+      if (b2) { b2.classList.toggle("ativo", modoRaioX); b2.textContent = modoRaioX ? "💀 Raio-X: ON" : "💀 Raio-X: OFF"; }
+      dispararSussurro(modoRaioX ? "Visão espectral ativada: estruturas se tornam etéreas." : "Visão corpórea restaurada.");
+      if (window.navigator.vibrate) window.navigator.vibrate(20);
+    }
+
+    // Renderização das Carapaças de Ossos e Brasas Rúnicas dos Níveis 2 e 3
+    function desenharOverlayUpgrade(context, x, y, nivel, tempo) {
+      if (!nivel || nivel <= 1) return;
+      context.save();
+      context.translate(x, y + TILE_H / 2);
+
+      // Nível 2: Brasas incandescentes na base e cantoneiras carmesim
+      if (nivel >= 2) {
+        const pulse = 0.5 + Math.sin(tempo * 4.5) * 0.35;
+        context.strokeStyle = `rgba(220, 38, 38, ${pulse})`;
+        context.lineWidth = 1.8;
+        context.beginPath();
+        context.moveTo(-14, -8); context.lineTo(0, -1); context.lineTo(14, -8);
+        context.stroke();
+
+        context.fillStyle = `rgba(245, 158, 11, ${pulse})`;
+        context.fillRect(-13, -15, 2.5, 5);
+        context.fillRect(11, -15, 2.5, 5);
+      }
+
+      // Nível 3: Carapaça de ossos pontiagudos e orbe de essência púrpura flutuante
+      if (nivel >= 3) {
+        const floatY = Math.sin(tempo * 3.2) * 2.2;
+        context.fillStyle = "#e2e8f0"; // Ossos ancestrais
+        context.beginPath();
+        context.moveTo(-8, -28); context.lineTo(-13, -42 + floatY); context.lineTo(-4, -30);
+        context.moveTo(8, -28); context.lineTo(13, -42 + floatY); context.lineTo(4, -30);
+        context.fill();
+
+        // Orbe mística de essência pura no zênite da estrutura
+        const glow = 0.65 + Math.sin(tempo * 5.0) * 0.35;
+        context.shadowColor = "#c084fc";
+        context.shadowBlur = 8;
+        context.fillStyle = `rgba(192, 132, 252, ${glow})`;
+        context.beginPath();
+        context.arc(0, -40 + floatY, 3.5, 0, Math.PI * 2);
+        context.fill();
+      }
+
+      context.restore();
+    }
+
+    function desenharObjetoPixelArt(context, x, y, id, tempo, fase, nivel = 1) {
+      if (modoRaioX) {
+        context.save();
+        context.globalAlpha = 0.28;
+      }
+      const cached = AtlasCache.objetos.get(id);
+      if (cached) {
+        context.drawImage(cached, x - 40, y + TILE_H / 2 - 92);
+      } else {
+        desenharObjetoVetorial(context, x, y, id, tempo, fase);
+      }
+      if (nivel > 1) {
+        desenharOverlayUpgrade(context, x, y, nivel, tempo);
+      }
+      if (modoRaioX) {
+        context.restore();
+      }
+    }
+
+    function atualizarParticulas(dt) {
+      if (!animacoesAtivas) return;
+      for (let x = 0; x < GRID_SIZE; x++) {
+        for (let y = 0; y < GRID_SIZE; y++) {
+          const c = grid[x][y];
+          if (c.objeto) {
+            const def = CATALOGO[c.objeto];
+            if (def && def.chamine && Math.random() < 0.12) {
+              spawnParticula(isoX(x, y) + def.chamine[0], isoY(x, y) + def.chamine[1], (Math.random() - 0.2) * 8, -Math.random() * 16 - 10, 1.0, 3 + Math.random() * 3, "fumaca");
+            }
+            if (def && def.faiscas && Math.random() < 0.15) {
+              spawnParticula(isoX(x, y) + (Math.random() - 0.5) * 8, isoY(x, y) - 10, (Math.random() - 0.5) * 12, -Math.random() * 20 - 15, 0.8, 2, "faisca");
+            }
+          }
+        }
+      }
+      for (let i = 0; i < MAX_PARTICULAS; i++) {
+        const p = particlePool[i];
+        if (!p.ativa) continue;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vida -= dt * 0.7; p.tamanho += dt * 3;
+        if (p.vida <= 0) p.ativa = false;
+      }
+    }
+
+    function renderizarParticulas(context) {
+      for (let i = 0; i < MAX_PARTICULAS; i++) {
+        const p = particlePool[i];
+        if (!p.ativa) continue;
+        if (p.tipo === "fumaca") {
+          context.fillStyle = `rgba(220, 220, 230, ${p.vida * 0.45})`;
+          context.beginPath(); context.arc(p.x, p.y, p.tamanho, 0, Math.PI * 2); context.fill();
+        } else if (p.tipo === "faisca") {
+          context.fillStyle = `rgba(255, 170, 0, ${p.vida})`;
+          context.fillRect(p.x, p.y, p.tamanho, p.tamanho);
+        }
+      }
+    }
+
+    function atualizarFauna(dt) {
+      if (!animacoesAtivas) return;
+      fauna.angulo += fauna.velocidade * dt * 25;
+      fauna.asaCiclo += dt * 15;
+      fauna.x = isoX(GRID_SIZE / 2, GRID_SIZE / 2) + Math.cos(fauna.angulo) * fauna.raioX;
+      fauna.y = isoY(GRID_SIZE / 2, GRID_SIZE / 2) + Math.sin(fauna.angulo) * fauna.raioY;
+    }
+
+    function renderizarFauna(context) {
+      context.save();
+      context.translate(fauna.x, fauna.y - 70);
+      context.fillStyle = "rgba(0, 0, 0, 0.2)";
+      context.beginPath(); context.ellipse(0, 70, 10, 5, 0, 0, Math.PI * 2); context.fill();
+      const baterAsa = Math.sin(fauna.asaCiclo) * 6;
+      context.fillStyle = "#3e2723"; context.fillRect(-3, -2, 6, 4);
+      context.fillStyle = "#4e342e";
+      context.beginPath(); context.moveTo(0, 0); context.lineTo(12, baterAsa); context.lineTo(0, -3); context.closePath(); context.fill();
+      context.beginPath(); context.moveTo(0, 0); context.lineTo(-12, baterAsa); context.lineTo(0, -3); context.closePath(); context.fill();
+      context.restore();
+    }
+
+    function renderizarIluminacaoNoite(context, listaObjetos) {
+      if (!modoNoite) return;
+      context.save();
+      context.globalCompositeOperation = "screen";
+      for (const obj of listaObjetos) {
+        if (obj.tipoEntidade === "agente") {
+          const lx = obj.px; const ly = obj.py + TILE_H / 2 - 10;
+          const grad = context.createRadialGradient(lx, ly, 1, lx, ly, 20);
+          grad.addColorStop(0, "rgba(255, 190, 70, 0.5)"); grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          context.fillStyle = grad; context.beginPath(); context.arc(lx, ly, 20, 0, Math.PI * 2); context.fill();
+          continue;
+        }
+        const def = CATALOGO[obj.id];
+        if (def && def.luz) {
+          const lx = isoX(obj.x, obj.y) + def.luz[0];
+          const ly = isoY(obj.x, obj.y) + TILE_H / 2 + def.luz[1];
+          const raio = def.luz[2] + Math.sin(tempoGlobal * 5 + obj.fase) * 3;
+          const cor = def.luz[3] || "rgba(255, 200, 90, 0.65)";
+          const grad = context.createRadialGradient(lx, ly, 2, lx, ly, raio);
+          grad.addColorStop(0, cor); grad.addColorStop(0.5, "rgba(255, 140, 40, 0.18)"); grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          context.fillStyle = grad; context.beginPath(); context.arc(lx, ly, raio, 0, Math.PI * 2); context.fill();
+        }
+      }
+      context.restore();
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // VIRTUAL JOYSTICK & TOUCHHANDLER
+    // ══════════════════════════════════════════════════════════════════════
+    const touchState = {
+      stickActive: false, stickId: null, startX: 0, startY: 0, currentX: 0, currentY: 0, vx: 0, vy: 0,
+      pinchActive: false, initialPinchDist: 0, initialPinchZoom: 1.0,
+      longPressTimer: null, longPressTriggered: false, touches: new Map()
+    };
+    EngineRegistry.register("Touch", touchState);
+
+    const stickContainer = document.getElementById("touchStickContainer");
+    const stickKnob = document.getElementById("touchStickKnob");
+    const STICK_MAX_RADIUS = 45;
+
+    function atualizarVirtualStickMovement(dt) {
+      if (touchState.stickActive && (touchState.vx !== 0 || touchState.vy !== 0)) {
+        const vel = 360 * (1 / camera.zoom);
+        camera.x -= touchState.vx * vel * dt;
+        camera.y -= touchState.vy * vel * dt;
+        atualizarHud(mouseGridX, mouseGridY);
+      }
+    }
+
+    function desenharBordaAbismo(context, x, y, px, py) {
+      const H_BASE = 6;
+      const H_ABISMO = 28;
+
+      if (y === GRID_SIZE - 1) {
+        // Falésia Sul-Oeste (lado esquerdo)
+        context.save();
+        context.translate(px, py);
+        context.beginPath();
+        context.moveTo(-TILE_W / 2, TILE_H / 2 + H_BASE);
+        context.lineTo(0, TILE_H + H_BASE);
+        context.lineTo(0, TILE_H + H_BASE + H_ABISMO);
+        context.lineTo(-TILE_W / 2, TILE_H / 2 + H_BASE + H_ABISMO);
+        context.closePath();
+        const gradEsq = context.createLinearGradient(0, TILE_H, 0, TILE_H + H_ABISMO);
+        gradEsq.addColorStop(0, "#1c202e");
+        gradEsq.addColorStop(0.5, "#0f111a");
+        gradEsq.addColorStop(1, "rgba(5, 5, 8, 0.95)");
+        context.fillStyle = gradEsq;
+        context.fill();
+        context.strokeStyle = "rgba(0, 0, 0, 0.6)";
+        context.lineWidth = 0.5;
+        context.stroke();
+        context.strokeStyle = "rgba(40, 48, 68, 0.35)";
+        context.beginPath();
+        context.moveTo(-TILE_W / 2 + 6, TILE_H / 2 + H_BASE + 8);
+        context.lineTo(-4, TILE_H + H_BASE + 8);
+        context.stroke();
+        context.restore();
+      }
+
+      if (x === GRID_SIZE - 1) {
+        // Falésia Sul-Leste (lado direito)
+        context.save();
+        context.translate(px, py);
+        context.beginPath();
+        context.moveTo(0, TILE_H + H_BASE);
+        context.lineTo(TILE_W / 2, TILE_H / 2 + H_BASE);
+        context.lineTo(TILE_W / 2, TILE_H / 2 + H_BASE + H_ABISMO);
+        context.lineTo(0, TILE_H + H_BASE + H_ABISMO);
+        context.closePath();
+        const gradDir = context.createLinearGradient(0, TILE_H, 0, TILE_H + H_ABISMO);
+        gradDir.addColorStop(0, "#121520");
+        gradDir.addColorStop(0.5, "#0a0c14");
+        gradDir.addColorStop(1, "rgba(5, 5, 8, 0.95)");
+        context.fillStyle = gradDir;
+        context.fill();
+        context.strokeStyle = "rgba(0, 0, 0, 0.7)";
+        context.lineWidth = 0.5;
+        context.stroke();
+        context.strokeStyle = "rgba(30, 36, 52, 0.35)";
+        context.beginPath();
+        context.moveTo(4, TILE_H + H_BASE + 10);
+        context.lineTo(TILE_W / 2 - 6, TILE_H / 2 + H_BASE + 10);
+        context.stroke();
+        context.restore();
+      }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // LOOP PRINCIPAL DE RENDERIZAÇÃO
+    // ══════════════════════════════════════════════════════════════════════
+    let ultimoTempo = performance.now();
+
+    function render(tempoAtual) {
+      const dt = Math.min((tempoAtual - ultimoTempo) / 1000, 0.1);
+      ultimoTempo = tempoAtual;
+      tempoGlobal += dt;
+
+      contagemQuadros++;
+      if (tempoAtual - ultimoTempoFps >= 1000) {
+        fps = contagemQuadros;
+        contagemQuadros = 0;
+        ultimoTempoFps = tempoAtual;
+        const hudFps = document.getElementById("hudFps"); if (hudFps) hudFps.textContent = fps;
+        const mFps = document.getElementById("mFps"); if (mFps) mFps.textContent = fps;
+        const sFps = document.getElementById("statVitalsFps"); if (sFps) sFps.textContent = `${fps} Hz`;
+        atualizarHud(mouseGridX, mouseGridY);
+      }
+
+      atualizarVirtualStickMovement(dt);
+      atualizarAgentes(dt);
+      atualizarParticulas(dt);
+      atualizarFauna(dt);
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const viewW = embrulho.clientWidth;
+      const viewH = embrulho.clientHeight;
+      const frustumMinX = (-camera.x / camera.zoom) - TILE_W;
+      const frustumMaxX = ((viewW - camera.x) / camera.zoom) + TILE_W;
+      const frustumMinY = (-camera.y / camera.zoom) - TILE_H * 2;
+      const frustumMaxY = ((viewH - camera.y) / camera.zoom) + TILE_H * 3.5;
+
+      let visiveisCount = 0;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.translate(camera.x, camera.y);
+      ctx.scale(camera.zoom, camera.zoom);
+
+      const listaObjetos = [];
+      for (let x = 0; x < GRID_SIZE; x++) {
+        for (let y = 0; y < GRID_SIZE; y++) {
+          const px = isoX(x, y);
+          const py = isoY(x, y);
+          if (px >= frustumMinX && px <= frustumMaxX && py >= frustumMinY && py <= frustumMaxY) {
+            visiveisCount++;
+            const c = grid[x][y];
+            desenharTileTerreno(ctx, px, py, c.terreno, tempoGlobal);
+            if (x === GRID_SIZE - 1 || y === GRID_SIZE - 1) {
+              desenharBordaAbismo(ctx, x, y, px, py);
+            }
+            if (c.objeto) {
+              listaObjetos.push({ tipoEntidade: "bloco", x, y, px, py, id: c.objeto, fase: c.faseAnim, z: x + y, nivel: c.nivel || 1 });
+            }
+          }
+        }
+      }
+      ultimoTilesVisiveis = visiveisCount;
+
+      for (const ag of criaturas) {
+        const px = isoX(ag.x, ag.y);
+        const py = isoY(ag.x, ag.y);
+        if (px >= frustumMinX && px <= frustumMaxX && py >= frustumMinY && py <= frustumMaxY) {
+          listaObjetos.push({ tipoEntidade: "agente", ag, px, py, z: ag.x + ag.y + 0.15 });
+        }
+      }
+
+      listaObjetos.sort((a, b) => a.z - b.z);
+
+      for (const item of listaObjetos) {
+        if (item.tipoEntidade === "agente") {
+          desenharAgenteColono(ctx, item.px, item.py, item.ag, tempoGlobal);
+        } else {
+          desenharObjetoPixelArt(ctx, item.px, item.py, item.id, tempoGlobal, item.fase, item.nivel || 1);
+        }
+      }
+
+      renderizarParticulas(ctx);
+      renderizarFauna(ctx);
+
+      if (modoNoite) {
+        ctx.fillStyle = "rgba(4, 6, 18, 0.56)";
+        ctx.fillRect(frustumMinX - 100, frustumMinY - 100, (frustumMaxX - frustumMinX) + 200, (frustumMaxY - frustumMinY) + 200);
+        renderizarIluminacaoNoite(ctx, listaObjetos);
+      }
+
+      // Cursor Isométrico Multi-Escala
+            // RENDERIZAR RETÍCULA DO MODO CURSOR
+      if (celulaInspecionada) {
+        desenharReticulaCursor(ctx, celulaInspecionada.x, celulaInspecionada.y, tempoGlobal);
+      }
+      if (mouseGridX >= 0 && mouseGridX < GRID_SIZE && mouseGridY >= 0 && mouseGridY < GRID_SIZE) {
+        const offset = Math.floor((tamanhoPincel - 1) / 2);
+        for (let dx = 0; dx < tamanhoPincel; dx++) {
+          for (let dy = 0; dy < tamanhoPincel; dy++) {
+            const gx = mouseGridX - offset + dx;
+            const gy = mouseGridY - offset + dy;
+            if (gx >= 0 && gx < GRID_SIZE && gy >= 0 && gy < GRID_SIZE) {
+              const px = isoX(gx, gy);
+              const py = isoY(gx, gy);
+              ctx.save();
+              ctx.translate(px, py);
+              ctx.beginPath();
+              ctx.moveTo(0, 0); ctx.lineTo(TILE_W / 2, TILE_H / 2); ctx.lineTo(0, TILE_H); ctx.lineTo(-TILE_W / 2, TILE_H / 2);
+              ctx.closePath();
+              ctx.strokeStyle = "rgba(201, 162, 39, 0.95)"; ctx.lineWidth = 2; ctx.stroke();
+              ctx.fillStyle = "rgba(201, 162, 39, 0.22)"; ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      ctx.restore();
+      requestAnimationFrame(render);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // INTERAÇÃO E REGRAS DE PINCEL
+    // ══════════════════════════════════════════════════════════════════════
+    let mouseGridX = -1;
+    let mouseGridY = -1;
+    let clicando = false;
+    let filtroCamada = "todas"; // "todas" | "terreno" | "objetos"
+
+    function definirFiltroCamada(camada) {
+      filtroCamada = camada;
+      document.querySelectorAll(".btn-camada-filtro").forEach((btn) => {
+        btn.classList.toggle("ativa", btn.dataset.camada === camada);
+      });
+      const lbl = document.getElementById("filtroCamadaLabel");
+      if (lbl) lbl.textContent = camada.toUpperCase();
+      const titulos = { todas: "Todas as Camadas", terreno: "Apenas Terreno / Solo", objetos: "Apenas Estruturas / Prédios" };
+      dispararSussurro(`Filtro de Edição ativo: ${titulos[camada] || camada}`);
+      if (window.navigator.vibrate) window.navigator.vibrate(15);
+    }
+
+    function obterPosicaoRelativa(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const mundoX = (clientX - rect.left - camera.x) / camera.zoom;
+      const mundoY = (clientY - rect.top - camera.y) / camera.zoom;
+      return screenToIso(mundoX, mundoY);
+    }
+
+    function aplicarPincel(gx, gy) {
+      if (gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) return;
+
+      if (ferramentaAtual === "cursor") {
+        abrirInspecaoCultural(gx, gy);
+        return;
+      }
+      const def = CATALOGO[tileSelecionado];
+
+      if (ferramentaAtual === "gotas") {
+        const celula = grid[gx][gy];
+        selecionarTile(celula.objeto || celula.terreno);
+        ferramentaAtual = "pintar";
+        atualizarBotoesFerramentas();
+        if (window.navigator.vibrate) window.navigator.vibrate(25);
+        return;
+      }
+
+      if (ferramentaAtual === "balde") {
+        if (filtroCamada === "objetos") {
+          dispararSussurro("Balde de tinta afeta apenas terrenos (filtro atual: Só Prédios).");
+          return;
+        }
+        const celula = grid[gx][gy];
+        if (def && def.tipo === "terreno" && celula.terreno !== def.id) {
+          floodFillTerreno(gx, gy, celula.terreno, def.id);
+          salvarHistorico();
+          if (window.navigator.vibrate) window.navigator.vibrate(30);
+        }
+        return;
+      }
+
+      let houveMudanca = false;
+      const offset = Math.floor((tamanhoPincel - 1) / 2);
+
+      for (let dx = 0; dx < tamanhoPincel; dx++) {
+        for (let dy = 0; dy < tamanhoPincel; dy++) {
+          const tx = gx - offset + dx;
+          const ty = gy - offset + dy;
+          if (tx < 0 || tx >= GRID_SIZE || ty < 0 || ty >= GRID_SIZE) continue;
+
+          const celula = grid[tx][ty];
+          if (ferramentaAtual === "apagar") {
+            if (filtroCamada === "objetos") {
+              if (celula.objeto) { celula.objeto = null; houveMudanca = true; }
+            } else if (filtroCamada === "terreno") {
+              if (celula.terreno !== "grass") { celula.terreno = "grass"; houveMudanca = true; }
+            } else {
+              // "todas": apaga objeto primeiro; se já não tiver, limpa terreno para grama base
+              if (celula.objeto) {
+                celula.objeto = null;
+                houveMudanca = true;
+              } else if (celula.terreno !== "grass") {
+                celula.terreno = "grass";
+                houveMudanca = true;
+              }
+            }
+          } else if (ferramentaAtual === "pintar" && def) {
+            if (def.tipo === "terreno") {
+              if (filtroCamada !== "objetos") {
+                if (celula.terreno !== def.id) { celula.terreno = def.id; houveMudanca = true; }
+              }
+            } else {
+              if (filtroCamada !== "terreno") {
+                if (celula.objeto !== def.id) { celula.objeto = def.id; celula.nivel = 1; houveMudanca = true; }
+              }
+            }
+          }
+        }
+      }
+
+      if (houveMudanca) {
+        salvarHistorico();
+        if (window.navigator.vibrate) window.navigator.vibrate(10);
+      }
+    }
+
+    function floodFillTerreno(startX, startY, alvo, novo) {
+      const fila = [[startX, startY]];
+      const visitado = new Set();
+      while (fila.length > 0) {
+        const [x, y] = fila.pop();
+        const chave = `${x},${y}`;
+        if (visitado.has(chave)) continue;
+        visitado.add(chave);
+        if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) continue;
+        if (grid[x][y].terreno !== alvo) continue;
+        grid[x][y].terreno = novo;
+        fila.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+      }
+    }
+
+    embrulho.addEventListener("pointerdown", (e) => {
+      touchState.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (touchState.touches.size === 2) {
+        touchState.pinchActive = true; touchState.stickActive = false;
+        stickContainer.style.display = "none";
+        const pontos = Array.from(touchState.touches.values());
+        touchState.initialPinchDist = Math.hypot(pontos[0].x - pontos[1].x, pontos[0].y - pontos[1].y);
+        touchState.initialPinchZoom = camera.zoom;
+        return;
+      }
+
+      if (e.button === 1 || e.button === 2 || e.shiftKey || espacoPressionado) {
+        e.preventDefault();
+        camera.arrastando = true;
+        camera.inicioMouseX = e.clientX; camera.inicioMouseY = e.clientY;
+        camera.cameraInicioX = camera.x; camera.cameraInicioY = camera.y;
+        embrulho.classList.add("arrastando");
+        return;
+      }
+
+      const rect = embrulho.getBoundingClientRect();
+      const relativeX = e.clientX - rect.left;
+
+      // Se for touch e no quadrante inferior esquerdo dedicado ao analógico
+      if (e.pointerType === "touch" && relativeX < rect.width * 0.38 && (e.clientY - rect.top) > rect.height * 0.45 && !touchState.stickActive) {
+        touchState.stickActive = true; touchState.stickId = e.pointerId;
+        touchState.startX = e.clientX; touchState.startY = e.clientY;
+        touchState.currentX = e.clientX; touchState.currentY = e.clientY;
+        touchState.vx = 0; touchState.vy = 0;
+        stickContainer.style.left = `${relativeX}px`;
+        stickContainer.style.top = `${e.clientY - rect.top}px`;
+        stickContainer.style.display = "block";
+        stickKnob.style.transform = `translate(-50%, -50%)`;
+        return;
+      }
+
+      if (e.button === 0 || e.pointerType === "touch") {
+        clicando = true;
+        const { x, y } = obterPosicaoRelativa(e.clientX, e.clientY);
+        mouseGridX = x; mouseGridY = y;
+        atualizarHud(x, y);
+
+        // Toque rápido aplica o pincel / inspeciona
+        aplicarPincel(x, y);
+      }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (touchState.touches.has(e.pointerId)) touchState.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (touchState.pinchActive && touchState.touches.size >= 2) {
+        const pontos = Array.from(touchState.touches.values());
+        const dist = Math.hypot(pontos[0].x - pontos[1].x, pontos[0].y - pontos[1].y);
+        if (touchState.initialPinchDist > 0) {
+          const escala = dist / touchState.initialPinchDist;
+          const novoZoom = Math.min(Math.max(touchState.initialPinchZoom * escala, 0.25), 3.0);
+          const midX = (pontos[0].x + pontos[1].x) / 2;
+          const midY = (pontos[0].y + pontos[1].y) / 2;
+          camera.x = midX - (midX - camera.x) * (novoZoom / camera.zoom);
+          camera.y = midY - (midY - camera.y) * (novoZoom / camera.zoom);
+          camera.zoom = novoZoom;
+          atualizarHud(mouseGridX, mouseGridY);
+        }
+        return;
+      }
+
+      if (touchState.stickActive && e.pointerId === touchState.stickId) {
+        touchState.currentX = e.clientX; touchState.currentY = e.clientY;
+        const deltaX = touchState.currentX - touchState.startX;
+        const deltaY = touchState.currentY - touchState.startY;
+        const distancia = Math.hypot(deltaX, deltaY);
+        const angulo = Math.atan2(deltaY, deltaX);
+        const limitado = Math.min(distancia, STICK_MAX_RADIUS);
+        const knobX = Math.cos(angulo) * limitado;
+        const knobY = Math.sin(angulo) * limitado;
+        stickKnob.style.transform = `translate(calc(-50% + ${knobX}px), calc(-50% + ${knobY}px))`;
+        if (distancia > 8) {
+          touchState.vx = knobX / STICK_MAX_RADIUS;
+          touchState.vy = knobY / STICK_MAX_RADIUS;
+        } else {
+          touchState.vx = 0; touchState.vy = 0;
+        }
+        return;
+      }
+
+      if (camera.arrastando) {
+        camera.x = camera.cameraInicioX + (e.clientX - camera.inicioMouseX);
+        camera.y = camera.cameraInicioY + (e.clientY - camera.inicioMouseY);
+        return;
+      }
+
+      const { x, y } = obterPosicaoRelativa(e.clientX, e.clientY);
+      mouseGridX = x; mouseGridY = y;
+      atualizarHud(x, y);
+
+      if (clicando && (ferramentaAtual === "pintar" || ferramentaAtual === "apagar")) {
+        clearTimeout(touchState.longPressTimer);
+        aplicarPincel(x, y);
+      }
+    });
+
+    const liberarToque = (e) => {
+      touchState.touches.delete(e.pointerId);
+      clearTimeout(touchState.longPressTimer);
+      if (e.pointerId === touchState.stickId) {
+        touchState.stickActive = false; touchState.stickId = null; touchState.vx = 0; touchState.vy = 0;
+        stickContainer.style.display = "none";
+      }
+      if (touchState.touches.size < 2) touchState.pinchActive = false;
+      clicando = false;
+      if (camera.arrastando) { camera.arrastando = false; embrulho.classList.remove("arrastando"); }
+    };
+
+    window.addEventListener("pointerup", liberarToque);
+    window.addEventListener("pointercancel", liberarToque);
+
+    embrulho.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const zoomAntigo = camera.zoom;
+      const fator = e.deltaY < 0 ? 1.15 : 0.85;
+      const novoZoom = Math.min(Math.max(camera.zoom * fator, 0.25), 3.0);
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left; const mouseY = e.clientY - rect.top;
+      camera.x = mouseX - (mouseX - camera.x) * (novoZoom / zoomAntigo);
+      camera.y = mouseY - (mouseY - camera.y) * (novoZoom / zoomAntigo);
+      camera.zoom = novoZoom;
+      atualizarHud(mouseGridX, mouseGridY);
+    }, { passive: false });
+
+    let espacoPressionado = false;
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !espacoPressionado) { espacoPressionado = true; embrulho.classList.add("arrastando"); }
+      if (e.ctrlKey && !e.shiftKey && (e.key === "z" || e.key === "Z")) { e.preventDefault(); desfazer(); }
+      if (e.ctrlKey && (e.key === "y" || e.key === "Y" || (e.shiftKey && (e.key === "z" || e.key === "Z")))) { e.preventDefault(); refazer(); }
+      if (!e.ctrlKey && !e.altKey && (e.key === "x" || e.key === "X")) { alternarModoRaioX(); }
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "Space") { espacoPressionado = false; if (!camera.arrastando) embrulho.classList.remove("arrastando"); }
+    });
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    // ══════════════════════════════════════════════════════════════════════
+    // MONTAGEM DA INTERFACE DA PALETA (DESKTOP E MOBILE DRAWER)
+    // ══════════════════════════════════════════════════════════════════════
+    function montarCatalogoUI(categoria) {
+      categoriaAtual = categoria;
+
+      const renderizarEmContainer = (containerId) => {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = "";
+
+        const itens = Object.values(CATALOGO).filter((c) => c.cat === categoria);
+        const countLbl = document.getElementById("categoriaCount");
+        if (countLbl) countLbl.textContent = `${itens.length} tiles`;
+
+        for (const item of itens) {
+          const card = document.createElement("div");
+          const ordemDef = ORDENS[item.cat];
+          const tomoReq = item.tomo || 1;
+          const bloqueado = tomoReq > GameState.tomoAtual;
+
+          card.className = `tile-card ${tileSelecionado === item.id ? "ativo" : ""} ${bloqueado ? "bloqueado" : ""}`;
+          const badgeLockHtml = bloqueado ? `<span class="badge-tomo-lock">🔒 Tomo ${tomoReq}</span>` : "";
+
+          card.innerHTML = `
+            <span class="tile-badge-ordem" style="background: ${ordemDef ? ordemDef.cor + '22' : '#333'}; color: ${ordemDef ? ordemDef.cor : '#aaa'};">${ordemDef ? ordemDef.badge : ''}</span>
+            <div class="tile-preview">
+              <canvas width="48" height="48" id="${containerId}_prev_${item.id}"></canvas>
+            </div>
+            <span class="tile-nome">${item.nome}</span>
+            ${badgeLockHtml}
+          `;
+          card.onclick = () => {
+            if (bloqueado) {
+              dispararSussurro(`🔒 Saber selado! Consagre o Tomo ${tomoReq} no Códice de Mutação para erguer este bloco.`);
+              if (window.navigator.vibrate) window.navigator.vibrate([25, 40, 25]);
+              return;
+            }
+            selecionarTile(item.id);
+            if (window.navigator.vibrate) window.navigator.vibrate(15);
+          };
+          container.appendChild(card);
+
+          setTimeout(() => {
+            const cv = document.getElementById(`${containerId}_prev_${item.id}`);
+            if (cv) {
+              const cx = cv.getContext("2d");
+              cx.clearRect(0, 0, 48, 48);
+              if (item.tipo === "terreno") {
+                desenharTileTerrenoVetorial(cx, 24, 8, item.id, 0);
+              } else {
+                desenharTileTerrenoVetorial(cx, 24, 16, item.cat === "legiao" ? "corrupted_soil" : "dark_grass", 0);
+                desenharObjetoVetorial(cx, 24, 0, item.id, 0, 0);
+              }
+            }
+          }, 10);
+        }
+      };
+
+      renderizarEmContainer("tilesContainer");
+      renderizarEmContainer("tilesContainerMobile");
+    }
+
+    function selecionarTile(id) {
+      tileSelecionado = id;
+      const def = CATALOGO[id];
+      if (def) {
+        const dOrdem = document.getElementById("detalheOrdem");
+        const ordemDef = ORDENS[def.cat];
+        if (dOrdem && ordemDef) {
+          dOrdem.textContent = `ORDEM: ${ordemDef.nome.toUpperCase()}`;
+          dOrdem.style.color = ordemDef.cor;
+        }
+        const dNome = document.getElementById("detalheNome"); if (dNome) dNome.textContent = def.nome;
+        const dDesc = document.getElementById("detalheDesc"); if (dDesc) dDesc.textContent = def.desc;
+      }
+      montarCatalogoUI(categoriaAtual);
+    }
+
+    function alternarTamanhoPincel() {
+      tamanhoPincel = tamanhoPincel === 1 ? 2 : (tamanhoPincel === 2 ? 3 : 1);
+      const bD = document.getElementById("btnBrushSizeDesktop");
+      const bM = document.getElementById("btnBrushSizeMobile");
+      if (bD) bD.textContent = `Pincel: ${tamanhoPincel}×${tamanhoPincel}`;
+      if (bM) bM.textContent = `📐 Pincel: ${tamanhoPincel}×${tamanhoPincel}`;
+      if (window.navigator.vibrate) window.navigator.vibrate(15);
+    }
+
+    document.getElementById("btnBrushSizeDesktop").onclick = alternarTamanhoPincel;
+    document.getElementById("btnBrushSizeMobile").onclick = alternarTamanhoPincel;
+
+    function atualizarBotoesFerramentas() {
+      document.querySelectorAll(".btn-ferramenta").forEach((btn) => {
+        btn.classList.toggle("ativo", btn.dataset.ferramenta === ferramentaAtual);
+      });
+    }
+
+    document.querySelectorAll(".btn-ferramenta").forEach((btn) => {
+      btn.onclick = () => {
+        ferramentaAtual = btn.dataset.ferramenta;
+        atualizarBotoesFerramentas();
+        if (window.navigator.vibrate) window.navigator.vibrate(15);
+      };
+    });
+
+    function sincronizarAbasCategoria(cat) {
+      document.querySelectorAll("#catAbasDesktop .aba-cat, #catAbasMobile .aba-cat").forEach((a) => {
+        a.classList.toggle("ativa", a.dataset.cat === cat);
+      });
+      montarCatalogoUI(cat);
+    }
+
+    document.querySelectorAll(".aba-cat").forEach((aba) => {
+      aba.onclick = () => sincronizarAbasCategoria(aba.dataset.cat);
+    });
+
+    document.getElementById("presetSelect").onchange = (e) => {
+      aplicarPreset(e.target.value);
+    };
+
+    document.getElementById("btnDesfazer").onclick = desfazer;
+    const btnDM = document.getElementById("btnDesfazerMobile"); if (btnDM) btnDM.onclick = desfazer;
+
+    const btnR = document.getElementById("btnRefazer"); if (btnR) btnR.onclick = refazer;
+    const btnRM = document.getElementById("btnRefazerMobile"); if (btnRM) btnRM.onclick = refazer;
+
+    const btnRX = document.getElementById("btnRaioX"); if (btnRX) btnRX.onclick = alternarModoRaioX;
+    const btnRXM = document.getElementById("btnRaioXMobile"); if (btnRXM) btnRXM.onclick = alternarModoRaioX;
+
+    document.querySelectorAll(".btn-camada-filtro").forEach((btn) => {
+      btn.onclick = () => definirFiltroCamada(btn.dataset.camada);
+    });
+
+    document.getElementById("btnCentralizar").onclick = centralizarCamera;
+    const btnCM = document.getElementById("btnCentralizarMobile"); if (btnCM) btnCM.onclick = centralizarCamera;
+
+    function alternarNoite() {
+      modoNoite = !modoNoite;
+      const b1 = document.getElementById("btnNoite");
+      const b2 = document.getElementById("btnNoiteMobile");
+      if (b1) { b1.classList.toggle("ativo", modoNoite); b1.textContent = modoNoite ? "🌙 Noite: ON" : "🌙 Noite: OFF"; }
+      if (b2) { b2.classList.toggle("ativo", modoNoite); b2.textContent = modoNoite ? "🌙 Noite: ON" : "🌙 Noite: OFF"; }
+    }
+
+    document.getElementById("btnNoite").onclick = alternarNoite;
+    const btnNM = document.getElementById("btnNoiteMobile"); if (btnNM) btnNM.onclick = alternarNoite;
+
+    document.getElementById("btnAnimar").onclick = () => {
+      animacoesAtivas = !animacoesAtivas;
+      const btn = document.getElementById("btnAnimar");
+      btn.classList.toggle("ativo", animacoesAtivas);
+      btn.textContent = animacoesAtivas ? "▶ Vontade: ON" : "⏸ Vontade: PAUSA";
+    };
+
+    // GAVETA RETRÁTIL MOBILE (VOID_OS DRAWER)
+    const drawer = document.getElementById("mobileDrawer");
+    const btnAbrirDrawer = document.getElementById("btnAbrirDrawer");
+    const btnFecharDrawer = document.getElementById("btnFecharDrawer");
+
+    function abrirDrawer() {
+      drawer.classList.add("aberto"); btnAbrirDrawer.style.display = "none";
+      if (window.navigator.vibrate) window.navigator.vibrate(20);
+    }
+
+    function fecharDrawer() {
+      drawer.classList.remove("aberto"); btnAbrirDrawer.style.display = "block";
+    }
+
+    btnAbrirDrawer.onclick = abrirDrawer;
+    btnFecharDrawer.onclick = fecharDrawer;
+
+    document.querySelectorAll(".drawer-tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".drawer-tab-btn").forEach((b) => b.classList.remove("ativa"));
+        document.querySelectorAll(".drawer-aba-painel").forEach((p) => p.classList.remove("ativa"));
+        btn.classList.add("ativa");
+        const painelAlvo = document.getElementById(btn.dataset.dtab);
+        if (painelAlvo) painelAlvo.classList.add("ativa");
+      };
+    });
+
+    // EXPORTAÇÃO SNAPSHOT PNG 2176 × 1216 (ALTA RESOLUÇÃO 1:1)
+    document.getElementById("btnSnapshot").onclick = () => {
+      const snapCanvas = document.createElement("canvas");
+      snapCanvas.width = 2176; snapCanvas.height = 1216;
+      const sCtx = snapCanvas.getContext("2d");
+      sCtx.imageSmoothingEnabled = false;
+
+      const grad = sCtx.createRadialGradient(1088, 608, 100, 1088, 608, 1200);
+      grad.addColorStop(0, modoNoite ? "#0d1021" : "#191c2b");
+      grad.addColorStop(1, "#050508");
+      sCtx.fillStyle = grad;
+      sCtx.fillRect(0, 0, snapCanvas.width, snapCanvas.height);
+
+      sCtx.save();
+      const centroIsoX = isoX(GRID_SIZE / 2, GRID_SIZE / 2);
+      const centroIsoY = isoY(GRID_SIZE / 2, GRID_SIZE / 2);
+      sCtx.translate(1088 - centroIsoX * 1.6, 608 - centroIsoY * 1.6);
+      sCtx.scale(1.6, 1.6);
+
+      for (let x = 0; x < GRID_SIZE; x++) {
+        for (let y = 0; y < GRID_SIZE; y++) {
+          const c = grid[x][y];
+          desenharTileTerreno(sCtx, isoX(x, y), isoY(x, y), c.terreno, tempoGlobal);
+          if (x === GRID_SIZE - 1 || y === GRID_SIZE - 1) {
+            desenharBordaAbismo(sCtx, x, y, isoX(x, y), isoY(x, y));
+          }
+        }
+      }
+
+      const lista = [];
+      for (let x = 0; x < GRID_SIZE; x++) {
+        for (let y = 0; y < GRID_SIZE; y++) {
+          if (grid[x][y].objeto) {
+            lista.push({ tipoEntidade: "bloco", x, y, px: isoX(x, y), py: isoY(x, y), id: grid[x][y].objeto, fase: grid[x][y].faseAnim, z: x + y });
+          }
+        }
+      }
+      for (const ag of criaturas) {
+        lista.push({ tipoEntidade: "agente", ag, px: isoX(ag.x, ag.y), py: isoY(ag.x, ag.y), z: ag.x + ag.y + 0.15 });
+      }
+      lista.sort((a, b) => a.z - b.z);
+
+      for (const item of lista) {
+        if (item.tipoEntidade === "agente") {
+          desenharAgenteColono(sCtx, item.px, item.py, item.ag, tempoGlobal);
+        } else {
+          desenharObjetoPixelArt(sCtx, item.px, item.py, item.id, tempoGlobal, item.fase);
+        }
+      }
+
+      renderizarParticulas(sCtx);
+      renderizarFauna(sCtx);
+      if (modoNoite) renderizarIluminacaoNoite(sCtx, lista);
+
+      sCtx.restore();
+
+      sCtx.font = "14px 'Cinzel', Georgia, serif";
+      sCtx.fillStyle = "rgba(201, 162, 39, 0.75)";
+      sCtx.fillText("RAVEN · NECRO DOMÍNIO ISOMÉTRICO · VOID_OS", 40, 1176);
+
+      const urlData = snapCanvas.toDataURL("image/png");
+      document.getElementById("snapshotImgPreview").src = urlData;
+      document.getElementById("btnBaixarSnapshot").href = urlData;
+      document.getElementById("modalSnapshot").classList.add("aberto");
+    };
+
+        document.getElementById("btnFecharInspecao").onclick = fecharInspecaoCultural;
+    document.getElementById("btnFecharModal").onclick = () => {
+      document.getElementById("modalSnapshot").classList.remove("aberto");
+    };
+
+    document.getElementById("btnCopiarSnapshot").onclick = async () => {
+      try {
+        const img = document.getElementById("snapshotImgPreview");
+        const res = await fetch(img.src);
+        const blob = await res.blob();
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        alert("Imagem copiada com sucesso para a área de transferência!");
+      } catch (err) {
+        alert("Cópia direta indisponível no dispositivo. Utilize o botão Baixar PNG.");
+      }
+    };
+
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    // INICIALIZAÇÃO GERAL
+    AtlasCache.init();
+    ajustarTamanhoCanvas();
+    if (!carregarDoStorage()) {
+      aplicarPreset("dark_forest");
+    }
+    carregarEstadoJogo();
+    montarCatalogoUI("infra");
+    selecionarTile("shack");
+    centralizarCamera();
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

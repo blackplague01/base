@@ -1,0 +1,16 @@
+{
+  "atualizado_em": "2026-11-03T02:55:00Z",
+  "apps": [
+    {
+      "id": "town-builder",
+      "nome": "Isometric Town Builder",
+      "descricao": "Estúdio interativo de construção de vilas e reinos em pixel art com projeção isométrica 2:1, partículas e exportação PNG 2176x1216.",
+      "icone": "🏰",
+      "versao": "1.0.0",
+      "autor": "Raven e Marcus",
+      "tags": ["isometria", "pixel-art", "2:1", "particulas", "builder"],
+      "rota": "/apps/town-builder/",
+      "url": "/apps/town-builder/"
+    }
+  ]
+}
