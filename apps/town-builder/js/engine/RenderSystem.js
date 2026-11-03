@@ -528,6 +528,68 @@ export function desenharObjetoVetorial(context, x, y, id, tempo, fase, animacoes
     context.beginPath(); context.ellipse(-3, -3, 6, 3, 0, 0, Math.PI * 2); context.fill();
     context.beginPath(); context.ellipse(3, -3, 6, 3, 0, 0, Math.PI * 2); context.fill();
     context.beginPath(); context.ellipse(0, -7, 6, 3, 0, 0, Math.PI * 2); context.fill();
+
+  // --- RENDERIZADOR PARAMÉTRICO DE ALTA FIDELIDADE PARA O ACERVO DE 128 FBX ---
+  } else if (id.startsWith("militar_")) {
+    const isBaluarte = id.includes("baluarte") || id.includes("guarnicao") || id.includes("torreao");
+    const h = isBaluarte ? 42 : 30;
+    context.fillStyle = "#1e293b"; context.fillRect(-14, -h, 28, h);
+    context.fillStyle = "#334155"; context.fillRect(-16, -h - 6, 32, 6);
+    context.fillStyle = "#dc2626"; context.fillRect(-10, -h + 8, 4, 10);
+    context.fillStyle = "#0f172a"; context.fillRect(-5, -14, 10, 14);
+  } else if (id.startsWith("infra_cela_") || id.startsWith("infra_mansao_") || id.startsWith("infra_morada_")) {
+    const isMansao = id.includes("mansao");
+    const h = isMansao ? 40 : 26;
+    context.fillStyle = isMansao ? "#18181b" : "#44403c"; context.fillRect(-13, -h, 26, h);
+    context.fillStyle = isMansao ? "#3b0764" : "#78350f";
+    context.beginPath(); context.moveTo(0, -h - 14); context.lineTo(16, -h); context.lineTo(-16, -h); context.closePath(); context.fill();
+    context.fillStyle = "#f59e0b"; context.fillRect(-8, -h + 6, 4, 5);
+  } else if (id.startsWith("infra_granja_") || id.startsWith("infra_herdade_") || id.startsWith("infra_campo_")) {
+    context.fillStyle = "#3f2008"; context.fillRect(-12, -20, 24, 20);
+    context.fillStyle = "#713f12";
+    context.beginPath(); context.moveTo(0, -32); context.lineTo(14, -18); context.lineTo(-14, -18); context.closePath(); context.fill();
+    context.fillStyle = "#eab308";
+    context.fillRect(-8, -6, 3, 8); context.fillRect(-2, -8, 3, 10); context.fillRect(4, -6, 3, 8);
+  } else if (id.startsWith("comercio_porto_") || id.startsWith("comercio_ancoradouro_")) {
+    context.fillStyle = "#451a03"; context.fillRect(-16, -10, 32, 10);
+    context.fillStyle = "#78350f"; context.fillRect(-14, -18, 28, 8);
+    context.fillStyle = "#0284c7"; context.fillRect(-10, -4, 20, 2);
+  } else if (id.startsWith("comercio_bazar_") || id.startsWith("comercio_entreposto_")) {
+    context.fillStyle = "#5c4033"; context.fillRect(-14, -16, 28, 16);
+    context.fillStyle = "#dc2626"; context.fillRect(-16, -26, 32, 10);
+    context.fillStyle = "#f59e0b"; context.fillRect(-12, -24, 6, 6); context.fillRect(6, -24, 6, 6);
+  } else if (id.startsWith("magia_")) {
+    context.fillStyle = "#1e1b4b"; context.fillRect(-14, -36, 28, 36);
+    context.fillStyle = "#312e81";
+    context.beginPath(); context.moveTo(0, -52); context.lineTo(16, -34); context.lineTo(-16, -34); context.closePath(); context.fill();
+    context.fillStyle = "#c084fc";
+    const pulsM = Math.sin(tempo * 5) * 2;
+    context.beginPath(); context.arc(0, -42 + pulsM, 4, 0, Math.PI * 2); context.fill();
+  } else if (id.startsWith("poi_montanha_") || id.startsWith("poi_cordilheira_")) {
+    context.fillStyle = "#334155";
+    context.beginPath(); context.moveTo(0, -50); context.lineTo(24, 0); context.lineTo(-24, 0); context.closePath(); context.fill();
+    context.fillStyle = "#475569";
+    context.beginPath(); context.moveTo(-6, -50); context.lineTo(0, -50); context.lineTo(10, 0); context.lineTo(-12, 0); context.closePath(); context.fill();
+    context.fillStyle = "#f8fafc";
+    context.beginPath(); context.moveTo(0, -50); context.lineTo(6, -38); context.lineTo(-6, -38); context.closePath(); context.fill();
+  } else if (id.startsWith("poi_nexus_") || id.startsWith("poi_maravilha_") || id.startsWith("poi_circulo_")) {
+    context.fillStyle = "#18181b"; context.fillRect(-18, -12, 36, 12);
+    context.fillStyle = "#27272a"; context.fillRect(-15, -42, 6, 30); context.fillRect(9, -42, 6, 30);
+    context.fillStyle = "#c084fc";
+    const floatOrb = Math.sin(tempo * 4) * 3;
+    context.beginPath(); context.arc(0, -48 + floatOrb, 6, 0, Math.PI * 2); context.fill();
+  } else if (id.startsWith("recurso_")) {
+    context.fillStyle = "#475569";
+    context.beginPath(); context.arc(0, -6, 10, 0, Math.PI * 2); context.fill();
+    context.fillStyle = id.includes("ouro") ? "#facc15" : "#94a3b8";
+    context.fillRect(-4, -10, 4, 4); context.fillRect(2, -6, 5, 5); context.fillRect(-2, -3, 4, 4);
+  } else if (id.startsWith("flora_")) {
+    context.fillStyle = "#27272a"; context.fillRect(-3, -14, 6, 14);
+    context.fillStyle = "#064e3b";
+    context.beginPath(); context.moveTo(0, -36); context.lineTo(12, -12); context.lineTo(-12, -12); context.closePath(); context.fill();
+  } else if (id.startsWith("prop_")) {
+    context.fillStyle = "#78350f"; context.fillRect(-8, -12, 16, 12);
+    context.strokeStyle = "#451a03"; context.lineWidth = 1; context.strokeRect(-8, -12, 16, 12);
   }
 
   context.restore();

@@ -880,5 +880,1207 @@ export const CATALOGO = {
     altura: 18,
     desc: "Carga de carvalho negro pronta para abastecer as câmaras de refino.",
     fbx: "prop_pilha_toras_negras.fbx"
-  }
+  },
+
+  // --- INJEÇÃO COMPLETA DO ACERVO DE 128 MODELOS FBX DO VAZIO ---
+  militar_bastilha_flecheiros_era1_nv3: {
+      "id": "militar_bastilha_flecheiros_era1_nv3",
+      "nome": "Militar Bastilha Flecheiros Era1 Nv3",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Reduto de tiro com ameias defensivas e fendas de flechas envenenadas.",
+      "fbx": "militar_bastilha_flecheiros_era1_nv3.fbx"
+  },
+  militar_baluarte_espectral_era2_nv2: {
+      "id": "militar_baluarte_espectral_era2_nv2",
+      "nome": "Militar Baluarte Espectral Era2 Nv2",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 48,
+      "desc": "Fortaleza balística protegida por runas defensivas de longo alcance.",
+      "fbx": "militar_baluarte_espectral_era2_nv2.fbx",
+      "proximaEvolucao": "militar_baluarte_espectral_era2_nv3",
+      "custoEvolucao": {
+          "madeira": 80,
+          "carneOssos": 50,
+          "essencia": 25
+      }
+  },
+  militar_baluarte_espectral_era2_nv3: {
+      "id": "militar_baluarte_espectral_era2_nv3",
+      "nome": "Militar Baluarte Espectral Era2 Nv3",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 54,
+      "desc": "Cidadela de artilharia espectral suprema da legião abissal.",
+      "fbx": "militar_baluarte_espectral_era2_nv3.fbx"
+  },
+  militar_caserna_legiao_era1_nv3: {
+      "id": "militar_caserna_legiao_era1_nv3",
+      "nome": "Militar Caserna Legiao Era1 Nv3",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Guarnição veterana blindada para soldados da Legião Imortal.",
+      "fbx": "militar_caserna_legiao_era1_nv3.fbx"
+  },
+  militar_guarnicao_abissal_era2_nv2: {
+      "id": "militar_guarnicao_abissal_era2_nv2",
+      "nome": "Militar Guarnicao Abissal Era2 Nv2",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 48,
+      "desc": "Bastião dos Cavaleiros Abissais com pátio de armas pesadas.",
+      "fbx": "militar_guarnicao_abissal_era2_nv2.fbx",
+      "proximaEvolucao": "militar_guarnicao_abissal_era2_nv3",
+      "custoEvolucao": {
+          "madeira": 80,
+          "carneOssos": 50,
+          "essencia": 25
+      }
+  },
+  militar_guarnicao_abissal_era2_nv3: {
+      "id": "militar_guarnicao_abissal_era2_nv3",
+      "nome": "Militar Guarnicao Abissal Era2 Nv3",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 54,
+      "desc": "Fortaleza dos Generais da Noite Eterna com estandartes necromânticos.",
+      "fbx": "militar_guarnicao_abissal_era2_nv3.fbx"
+  },
+  prop_pilha_caixotes_grande: {
+      "id": "prop_pilha_caixotes_grande",
+      "nome": "Prop Pilha Caixotes Grande",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Grande amontoado de caixas de provisões e suprimentos pilhados.",
+      "fbx": "prop_pilha_caixotes_grande.fbx"
+  },
+  prop_pilha_caixotes_1: {
+      "id": "prop_pilha_caixotes_1",
+      "nome": "Prop Pilha Caixotes 1",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Pilha dupla de caixotes de carga para entrepostos.",
+      "fbx": "prop_pilha_caixotes_1.fbx"
+  },
+  prop_pilha_caixotes_2: {
+      "id": "prop_pilha_caixotes_2",
+      "nome": "Prop Pilha Caixotes 2",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Pilha tripla de caixotes com trancas rústicas.",
+      "fbx": "prop_pilha_caixotes_2.fbx"
+  },
+  comercio_ancoradouro_estigio_era1: {
+      "id": "comercio_ancoradouro_estigio_era1",
+      "nome": "Comercio Ancoradouro Estigio Era1",
+      "cat": "aguas",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Trapiche rústico sobre estacas carcomidas nas margens do estige.",
+      "fbx": "comercio_ancoradouro_estigio_era1.fbx"
+  },
+  comercio_porto_pesqueiro_era1_nv1: {
+      "id": "comercio_porto_pesqueiro_era1_nv1",
+      "nome": "Comercio Porto Pesqueiro Era1 Nv1",
+      "cat": "aguas",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Entreposto pesqueiro para barcas de ceifadores de carcaças aquáticas.",
+      "fbx": "comercio_porto_pesqueiro_era1_nv1.fbx",
+      "proximaEvolucao": "comercio_porto_pesqueiro_era1_nv2",
+      "custoEvolucao": {
+          "madeira": 25,
+          "carneOssos": 15,
+          "essencia": 0
+      }
+  },
+  comercio_porto_pesqueiro_era1_nv2: {
+      "id": "comercio_porto_pesqueiro_era1_nv2",
+      "nome": "Comercio Porto Pesqueiro Era1 Nv2",
+      "cat": "aguas",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 48,
+      "desc": "Porto fortificado com guindastes de corda e armazéns náuticos.",
+      "fbx": "comercio_porto_pesqueiro_era1_nv2.fbx",
+      "proximaEvolucao": "comercio_porto_pesqueiro_era1_nv3",
+      "custoEvolucao": {
+          "madeira": 50,
+          "carneOssos": 30,
+          "essencia": 5
+      }
+  },
+  comercio_porto_pesqueiro_era1_nv3: {
+      "id": "comercio_porto_pesqueiro_era1_nv3",
+      "nome": "Comercio Porto Pesqueiro Era1 Nv3",
+      "cat": "aguas",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Complexo portuário fluvial com quebra-mar de pedregulhos e farol de brasa.",
+      "fbx": "comercio_porto_pesqueiro_era1_nv3.fbx"
+  },
+  comercio_porto_abissal_era2_nv1: {
+      "id": "comercio_porto_abissal_era2_nv1",
+      "nome": "Comercio Porto Abissal Era2 Nv1",
+      "cat": "aguas",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 42,
+      "desc": "Doca de pedra polida capaz de ancorar galés espectrais.",
+      "fbx": "comercio_porto_abissal_era2_nv1.fbx",
+      "proximaEvolucao": "comercio_porto_abissal_era2_nv2",
+      "custoEvolucao": {
+          "madeira": 60,
+          "carneOssos": 40,
+          "essencia": 15
+      }
+  },
+  comercio_porto_abissal_era2_nv2: {
+      "id": "comercio_porto_abissal_era2_nv2",
+      "nome": "Comercio Porto Abissal Era2 Nv2",
+      "cat": "aguas",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 48,
+      "desc": "Grande estaleiro naval do Vazio com oficinas de calafetagem mística.",
+      "fbx": "comercio_porto_abissal_era2_nv2.fbx",
+      "proximaEvolucao": "comercio_porto_abissal_era2_nv3",
+      "custoEvolucao": {
+          "madeira": 80,
+          "carneOssos": 50,
+          "essencia": 25
+      }
+  },
+  comercio_porto_abissal_era2_nv3: {
+      "id": "comercio_porto_abissal_era2_nv3",
+      "nome": "Comercio Porto Abissal Era2 Nv3",
+      "cat": "aguas",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 54,
+      "desc": "Empório marítimo das sombras dominando as vias navegáveis do Abismo.",
+      "fbx": "comercio_porto_abissal_era2_nv3.fbx"
+  },
+  infra_campo_cultivo_terroso_nv1: {
+      "id": "infra_campo_cultivo_terroso_nv1",
+      "nome": "Infra Campo Cultivo Terroso Nv1",
+      "cat": "infra",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Sulcos de terra arada e adubada com cinzas cadavéricas.",
+      "fbx": "infra_campo_cultivo_terroso_nv1.fbx",
+      "proximaEvolucao": "infra_campo_cultivo_terroso_nv2",
+      "custoEvolucao": {
+          "madeira": 25,
+          "carneOssos": 15,
+          "essencia": 0
+      }
+  },
+  infra_campo_cultivo_terroso_nv2: {
+      "id": "infra_campo_cultivo_terroso_nv2",
+      "nome": "Infra Campo Cultivo Terroso Nv2",
+      "cat": "infra",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 48,
+      "desc": "Canteiro organizado com canais de irrigação de água estígia.",
+      "fbx": "infra_campo_cultivo_terroso_nv2.fbx",
+      "proximaEvolucao": "infra_campo_cultivo_terroso_nv3",
+      "custoEvolucao": {
+          "madeira": 50,
+          "carneOssos": 30,
+          "essencia": 5
+      }
+  },
+  infra_campo_cultivo_terroso_nv3: {
+      "id": "infra_campo_cultivo_terroso_nv3",
+      "nome": "Infra Campo Cultivo Terroso Nv3",
+      "cat": "infra",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Solo arável denso de alto rendimento com cerca perimetral.",
+      "fbx": "infra_campo_cultivo_terroso_nv3.fbx"
+  },
+  infra_granja_visceral_era1_nv1: {
+      "id": "infra_granja_visceral_era1_nv1",
+      "nome": "Infra Granja Visceral Era1 Nv1",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Celeiro colonial básico para armazenamento inicial de colheitas.",
+      "fbx": "infra_granja_visceral_era1_nv1.fbx",
+      "pop": 1,
+      "proximaEvolucao": "infra_granja_visceral_era1_nv2",
+      "custoEvolucao": {
+          "madeira": 25,
+          "carneOssos": 15,
+          "essencia": 0
+      }
+  },
+  infra_granja_visceral_era1_nv2: {
+      "id": "infra_granja_visceral_era1_nv2",
+      "nome": "Infra Granja Visceral Era1 Nv2",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 48,
+      "desc": "Granja rural com estábulo anexo e secador de fardos.",
+      "fbx": "infra_granja_visceral_era1_nv2.fbx",
+      "pop": 2,
+      "proximaEvolucao": "infra_granja_visceral_era1_nv3",
+      "custoEvolucao": {
+          "madeira": 50,
+          "carneOssos": 30,
+          "essencia": 5
+      }
+  },
+  infra_granja_visceral_era1_nv3: {
+      "id": "infra_granja_visceral_era1_nv3",
+      "nome": "Infra Granja Visceral Era1 Nv3",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Fazenda senhorial completa com silos de madeira escura.",
+      "fbx": "infra_granja_visceral_era1_nv3.fbx",
+      "pop": 3
+  },
+  infra_granja_visceral_era1_nv3_trigo: {
+      "id": "infra_granja_visceral_era1_nv3_trigo",
+      "nome": "Infra Granja Visceral Era1 Nv3 Trigo",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Fazenda senhorial com vasta seara em plena maturação.",
+      "fbx": "infra_granja_visceral_era1_nv3_trigo.fbx",
+      "pop": 3
+  },
+  infra_herdade_abissal_era2_nv1: {
+      "id": "infra_herdade_abissal_era2_nv1",
+      "nome": "Infra Herdade Abissal Era2 Nv1",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 42,
+      "desc": "Herdade de pedra com técnicas avançadas de cultivo nas fendas.",
+      "fbx": "infra_herdade_abissal_era2_nv1.fbx",
+      "pop": 1,
+      "proximaEvolucao": "infra_herdade_abissal_era2_nv2",
+      "custoEvolucao": {
+          "madeira": 60,
+          "carneOssos": 40,
+          "essencia": 15
+      }
+  },
+  infra_herdade_abissal_era2_nv2: {
+      "id": "infra_herdade_abissal_era2_nv2",
+      "nome": "Infra Herdade Abissal Era2 Nv2",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 48,
+      "desc": "Propriedade agrária fortificada com silos de pedra polida.",
+      "fbx": "infra_herdade_abissal_era2_nv2.fbx",
+      "pop": 2,
+      "proximaEvolucao": "infra_herdade_abissal_era2_nv3",
+      "custoEvolucao": {
+          "madeira": 80,
+          "carneOssos": 50,
+          "essencia": 25
+      }
+  },
+  infra_herdade_abissal_era2_nv2_trigo: {
+      "id": "infra_herdade_abissal_era2_nv2_trigo",
+      "nome": "Infra Herdade Abissal Era2 Nv2 Trigo",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 48,
+      "desc": "Seara abissal avançada com canais de energia nutritiva.",
+      "fbx": "infra_herdade_abissal_era2_nv2_trigo.fbx",
+      "pop": 2
+  },
+  infra_herdade_abissal_era2_nv3: {
+      "id": "infra_herdade_abissal_era2_nv3",
+      "nome": "Infra Herdade Abissal Era2 Nv3",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 54,
+      "desc": "Complexo agrário magisterial garantindo a abundância do império.",
+      "fbx": "infra_herdade_abissal_era2_nv3.fbx",
+      "pop": 3
+  },
+  infra_herdade_abissal_era2_nv3_trigo: {
+      "id": "infra_herdade_abissal_era2_nv3_trigo",
+      "nome": "Infra Herdade Abissal Era2 Nv3 Trigo",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 54,
+      "desc": "Campos majestosos com trigo primordial sob proteção arcana.",
+      "fbx": "infra_herdade_abissal_era2_nv3_trigo.fbx",
+      "pop": 3
+  },
+  infra_cela_habitacao_tipo1_era1_nv3: {
+      "id": "infra_cela_habitacao_tipo1_era1_nv3",
+      "nome": "Infra Cela Habitacao Tipo1 Era1 Nv3",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Cottage aconchegante com mansarda e reforços de madeira nobre.",
+      "fbx": "infra_cela_habitacao_tipo1_era1_nv3.fbx",
+      "pop": 3
+  },
+  infra_cela_habitacao_tipo2_era1_nv1: {
+      "id": "infra_cela_habitacao_tipo2_era1_nv1",
+      "nome": "Infra Cela Habitacao Tipo2 Era1 Nv1",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Moradia tipo 2 de planta alongada para artífices do assentamento.",
+      "fbx": "infra_cela_habitacao_tipo2_era1_nv1.fbx",
+      "pop": 1,
+      "proximaEvolucao": "infra_cela_habitacao_tipo2_era1_nv2",
+      "custoEvolucao": {
+          "madeira": 25,
+          "carneOssos": 15,
+          "essencia": 0
+      }
+  },
+  infra_cela_habitacao_tipo2_era1_nv2: {
+      "id": "infra_cela_habitacao_tipo2_era1_nv2",
+      "nome": "Infra Cela Habitacao Tipo2 Era1 Nv2",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 48,
+      "desc": "Moradia de artífice ampliada com sótão para ferramentas.",
+      "fbx": "infra_cela_habitacao_tipo2_era1_nv2.fbx",
+      "pop": 2,
+      "proximaEvolucao": "infra_cela_habitacao_tipo2_era1_nv3",
+      "custoEvolucao": {
+          "madeira": 50,
+          "carneOssos": 30,
+          "essencia": 5
+      }
+  },
+  infra_cela_habitacao_tipo2_era1_nv3: {
+      "id": "infra_cela_habitacao_tipo2_era1_nv3",
+      "nome": "Infra Cela Habitacao Tipo2 Era1 Nv3",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Residência abastada com sacada de vigia e alvenaria pesada.",
+      "fbx": "infra_cela_habitacao_tipo2_era1_nv3.fbx",
+      "pop": 3
+  },
+  infra_cela_habitacao_tipo3_era1_nv1: {
+      "id": "infra_cela_habitacao_tipo3_era1_nv1",
+      "nome": "Infra Cela Habitacao Tipo3 Era1 Nv1",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Chalé rústico compacto para vigias e lenhadores.",
+      "fbx": "infra_cela_habitacao_tipo3_era1_nv1.fbx",
+      "pop": 1,
+      "proximaEvolucao": "infra_cela_habitacao_tipo3_era1_nv2",
+      "custoEvolucao": {
+          "madeira": 25,
+          "carneOssos": 15,
+          "essencia": 0
+      }
+  },
+  infra_cela_habitacao_tipo3_era1_nv2: {
+      "id": "infra_cela_habitacao_tipo3_era1_nv2",
+      "nome": "Infra Cela Habitacao Tipo3 Era1 Nv2",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 48,
+      "desc": "Chalé fortificado com telhas de ardósia negra.",
+      "fbx": "infra_cela_habitacao_tipo3_era1_nv2.fbx",
+      "pop": 2,
+      "proximaEvolucao": "infra_cela_habitacao_tipo3_era1_nv3",
+      "custoEvolucao": {
+          "madeira": 50,
+          "carneOssos": 30,
+          "essencia": 5
+      }
+  },
+  infra_cela_habitacao_tipo3_era1_nv3: {
+      "id": "infra_cela_habitacao_tipo3_era1_nv3",
+      "nome": "Infra Cela Habitacao Tipo3 Era1 Nv3",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Casa nobre colonial com portal de pedra lavrada.",
+      "fbx": "infra_cela_habitacao_tipo3_era1_nv3.fbx",
+      "pop": 3
+  },
+  infra_mansao_abissal_tipo1_era2_nv2: {
+      "id": "infra_mansao_abissal_tipo1_era2_nv2",
+      "nome": "Infra Mansao Abissal Tipo1 Era2 Nv2",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 48,
+      "desc": "Mansão da nobreza necromântica com torres laterais e ameias.",
+      "fbx": "infra_mansao_abissal_tipo1_era2_nv2.fbx",
+      "pop": 2,
+      "proximaEvolucao": "infra_mansao_abissal_tipo1_era2_nv3",
+      "custoEvolucao": {
+          "madeira": 80,
+          "carneOssos": 50,
+          "essencia": 25
+      }
+  },
+  infra_mansao_abissal_tipo1_era2_nv3: {
+      "id": "infra_mansao_abissal_tipo1_era2_nv3",
+      "nome": "Infra Mansao Abissal Tipo1 Era2 Nv3",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 54,
+      "desc": "Palacete abissal suntuoso para arcontes e mestres da linhagem.",
+      "fbx": "infra_mansao_abissal_tipo1_era2_nv3.fbx",
+      "pop": 3
+  },
+  infra_mansao_abissal_tipo2_era2_nv1: {
+      "id": "infra_mansao_abissal_tipo2_era2_nv1",
+      "nome": "Infra Mansao Abissal Tipo2 Era2 Nv1",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 42,
+      "desc": "Morada senhorial de dois pisos talhada em calcário cinzento.",
+      "fbx": "infra_mansao_abissal_tipo2_era2_nv1.fbx",
+      "pop": 1,
+      "proximaEvolucao": "infra_mansao_abissal_tipo2_era2_nv2",
+      "custoEvolucao": {
+          "madeira": 60,
+          "carneOssos": 40,
+          "essencia": 15
+      }
+  },
+  infra_mansao_abissal_tipo2_era2_nv2: {
+      "id": "infra_mansao_abissal_tipo2_era2_nv2",
+      "nome": "Infra Mansao Abissal Tipo2 Era2 Nv2",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 48,
+      "desc": "Solar fortificado com pátio interno e gárgulas de vigia.",
+      "fbx": "infra_mansao_abissal_tipo2_era2_nv2.fbx",
+      "pop": 2,
+      "proximaEvolucao": "infra_mansao_abissal_tipo2_era2_nv3",
+      "custoEvolucao": {
+          "madeira": 80,
+          "carneOssos": 50,
+          "essencia": 25
+      }
+  },
+  infra_mansao_abissal_tipo2_era2_nv3: {
+      "id": "infra_mansao_abissal_tipo2_era2_nv3",
+      "nome": "Infra Mansao Abissal Tipo2 Era2 Nv3",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 54,
+      "desc": "Grande solar ducal com baluartes defensivos e teto de cobre envelhecido.",
+      "fbx": "infra_mansao_abissal_tipo2_era2_nv3.fbx",
+      "pop": 3
+  },
+  infra_mansao_abissal_tipo3_era2_nv1: {
+      "id": "infra_mansao_abissal_tipo3_era2_nv1",
+      "nome": "Infra Mansao Abissal Tipo3 Era2 Nv1",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 42,
+      "desc": "Residência fortificada com pináculos e brasão esculpido.",
+      "fbx": "infra_mansao_abissal_tipo3_era2_nv1.fbx",
+      "pop": 1,
+      "proximaEvolucao": "infra_mansao_abissal_tipo3_era2_nv2",
+      "custoEvolucao": {
+          "madeira": 60,
+          "carneOssos": 40,
+          "essencia": 15
+      }
+  },
+  infra_mansao_abissal_tipo3_era2_nv2: {
+      "id": "infra_mansao_abissal_tipo3_era2_nv2",
+      "nome": "Infra Mansao Abissal Tipo3 Era2 Nv2",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 48,
+      "desc": "Residência magistrada imponente com janelas em ogiva.",
+      "fbx": "infra_mansao_abissal_tipo3_era2_nv2.fbx",
+      "pop": 2,
+      "proximaEvolucao": "infra_mansao_abissal_tipo3_era2_nv3",
+      "custoEvolucao": {
+          "madeira": 80,
+          "carneOssos": 50,
+          "essencia": 25
+      }
+  },
+  infra_mansao_abissal_tipo3_era2_nv3: {
+      "id": "infra_mansao_abissal_tipo3_era2_nv3",
+      "nome": "Infra Mansao Abissal Tipo3 Era2 Nv3",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 54,
+      "desc": "Castelo residencial senhorial com múltiplas torres de observação.",
+      "fbx": "infra_mansao_abissal_tipo3_era2_nv3.fbx",
+      "pop": 3
+  },
+  infra_morada_torre_vigia_era1: {
+      "id": "infra_morada_torre_vigia_era1",
+      "nome": "Infra Morada Torre Vigia Era1",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Torre habitacional de vigia combinando posto militar com cela alta.",
+      "fbx": "infra_morada_torre_vigia_era1.fbx",
+      "pop": 1
+  },
+  infra_morada_torre_vigia_era2: {
+      "id": "infra_morada_torre_vigia_era2",
+      "nome": "Infra Morada Torre Vigia Era2",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 42,
+      "desc": "Torre residencial senhorial com ameias de tiro e câmara de mapa.",
+      "fbx": "infra_morada_torre_vigia_era2.fbx",
+      "pop": 1
+  },
+  comercio_bazar_escombros_era1_nv1: {
+      "id": "comercio_bazar_escombros_era1_nv1",
+      "nome": "Comercio Bazar Escombros Era1 Nv1",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Tendas de pano esfarrapado para troca de ossos e bugigangas raras.",
+      "fbx": "comercio_bazar_escombros_era1_nv1.fbx",
+      "pop": 1,
+      "proximaEvolucao": "comercio_bazar_escombros_era1_nv2",
+      "custoEvolucao": {
+          "madeira": 25,
+          "carneOssos": 15,
+          "essencia": 0
+      }
+  },
+  comercio_bazar_escombros_era1_nv2: {
+      "id": "comercio_bazar_escombros_era1_nv2",
+      "nome": "Comercio Bazar Escombros Era1 Nv2",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 48,
+      "desc": "Bazar estruturado em madeira com bancadas de mercadores forasteiros.",
+      "fbx": "comercio_bazar_escombros_era1_nv2.fbx",
+      "pop": 2,
+      "proximaEvolucao": "comercio_bazar_escombros_era1_nv3",
+      "custoEvolucao": {
+          "madeira": 50,
+          "carneOssos": 30,
+          "essencia": 5
+      }
+  },
+  comercio_bazar_escombros_era1_nv3: {
+      "id": "comercio_bazar_escombros_era1_nv3",
+      "nome": "Comercio Bazar Escombros Era1 Nv3",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Grande praça de mercado coberta com balança de escambo e alfândega.",
+      "fbx": "comercio_bazar_escombros_era1_nv3.fbx",
+      "pop": 3
+  },
+  comercio_entreposto_almas_era2_nv1: {
+      "id": "comercio_entreposto_almas_era2_nv1",
+      "nome": "Comercio Entreposto Almas Era2 Nv1",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 42,
+      "desc": "Feira nobre de pedras preciosas, pergaminhos e essências destiladas.",
+      "fbx": "comercio_entreposto_almas_era2_nv1.fbx",
+      "pop": 1,
+      "proximaEvolucao": "comercio_entreposto_almas_era2_nv2",
+      "custoEvolucao": {
+          "madeira": 60,
+          "carneOssos": 40,
+          "essencia": 15
+      }
+  },
+  comercio_entreposto_almas_era2_nv2: {
+      "id": "comercio_entreposto_almas_era2_nv2",
+      "nome": "Comercio Entreposto Almas Era2 Nv2",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 48,
+      "desc": "Empório de câmbio imperial cercado por colunas de granito.",
+      "fbx": "comercio_entreposto_almas_era2_nv2.fbx",
+      "pop": 2,
+      "proximaEvolucao": "comercio_entreposto_almas_era2_nv3",
+      "custoEvolucao": {
+          "madeira": 80,
+          "carneOssos": 50,
+          "essencia": 25
+      }
+  },
+  comercio_entreposto_almas_era2_nv3: {
+      "id": "comercio_entreposto_almas_era2_nv3",
+      "nome": "Comercio Entreposto Almas Era2 Nv3",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 54,
+      "desc": "Câmara do Tesouro e Mercado Central onde o Lorde taxa todo comércio.",
+      "fbx": "comercio_entreposto_almas_era2_nv3.fbx",
+      "pop": 3
+  },
+  poi_montanha_penedo_monolitico: {
+      "id": "poi_montanha_penedo_monolitico",
+      "nome": "Poi Montanha Penedo Monolitico",
+      "cat": "natureza",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Imensa massa rochosa que fende o céu e barra a passagem dos ventos.",
+      "fbx": "poi_montanha_penedo_monolitico.fbx"
+  },
+  poi_montanha_escarpada_solitaria: {
+      "id": "poi_montanha_escarpada_solitaria",
+      "nome": "Poi Montanha Escarpada Solitaria",
+      "cat": "natureza",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Pico agudo de ardósia negra saliente na vastidão estéril.",
+      "fbx": "poi_montanha_escarpada_solitaria.fbx"
+  },
+  poi_cordilheira_espectros_1: {
+      "id": "poi_cordilheira_espectros_1",
+      "nome": "Poi Cordilheira Espectros 1",
+      "cat": "natureza",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Cadeia de montanhas pontiagudas que delimitam os limites da névoa.",
+      "fbx": "poi_cordilheira_espectros_1.fbx"
+  },
+  poi_cordilheira_espectros_2: {
+      "id": "poi_cordilheira_espectros_2",
+      "nome": "Poi Cordilheira Espectros 2",
+      "cat": "natureza",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Formação maciça de serras negras ricas em minérios ancestrais.",
+      "fbx": "poi_cordilheira_espectros_2.fbx"
+  },
+  recurso_jazida_ouro_almas_2: {
+      "id": "recurso_jazida_ouro_almas_2",
+      "nome": "Recurso Jazida Ouro Almas 2",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 48,
+      "desc": "Afloramento de pepitas de ouro corrompido prontas para lavra.",
+      "fbx": "recurso_jazida_ouro_almas_2.fbx"
+  },
+  recurso_jazida_ouro_almas_3: {
+      "id": "recurso_jazida_ouro_almas_3",
+      "nome": "Recurso Jazida Ouro Almas 3",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Rica mina a céu aberto de veios dourados cintilantes.",
+      "fbx": "recurso_jazida_ouro_almas_3.fbx"
+  },
+  recurso_jazida_pedra_vazio_1: {
+      "id": "recurso_jazida_pedra_vazio_1",
+      "nome": "Recurso Jazida Pedra Vazio 1",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Blocos de pedra bruta fraturados na superfície.",
+      "fbx": "recurso_jazida_pedra_vazio_1.fbx"
+  },
+  recurso_jazida_pedra_vazio_2: {
+      "id": "recurso_jazida_pedra_vazio_2",
+      "nome": "Recurso Jazida Pedra Vazio 2",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 48,
+      "desc": "Pedreira ativa de granito escuro propício para fundações.",
+      "fbx": "recurso_jazida_pedra_vazio_2.fbx"
+  },
+  recurso_jazida_pedra_vazio_3: {
+      "id": "recurso_jazida_pedra_vazio_3",
+      "nome": "Recurso Jazida Pedra Vazio 3",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Maciço rochoso denso rico em blocos de cantaria militar.",
+      "fbx": "recurso_jazida_pedra_vazio_3.fbx"
+  },
+  prop_monolito_rocha_negra: {
+      "id": "prop_monolito_rocha_negra",
+      "nome": "Prop Monolito Rocha Negra",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Penedo isolado esculpido pela abrasão dos séculos.",
+      "fbx": "prop_monolito_rocha_negra.fbx"
+  },
+  prop_agrupamento_rochas_abissais: {
+      "id": "prop_agrupamento_rochas_abissais",
+      "nome": "Prop Agrupamento Rochas Abissais",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Agrupamento natural de rochas e seixos na borda dos caminhos.",
+      "fbx": "prop_agrupamento_rochas_abissais.fbx"
+  },
+  flora_pinheiro_sombrio: {
+      "id": "flora_pinheiro_sombrio",
+      "nome": "Flora Pinheiro Sombrio",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Pinheiro solitário com folhagem espicular escura e seiva densa.",
+      "fbx": "flora_pinheiro_sombrio.fbx"
+  },
+  flora_bosque_pinheiros_sombrios: {
+      "id": "flora_bosque_pinheiros_sombrios",
+      "nome": "Flora Bosque Pinheiros Sombrios",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Bosque cerrado de coníferas abafando os uivos do Vazio.",
+      "fbx": "flora_bosque_pinheiros_sombrios.fbx"
+  },
+  flora_bosque_pinheiros_degradado: {
+      "id": "flora_bosque_pinheiros_degradado",
+      "nome": "Flora Bosque Pinheiros Degradado",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Bosque de pinheiros parcialmente cortado restando cepos e lascas.",
+      "fbx": "flora_bosque_pinheiros_degradado.fbx"
+  },
+  flora_carvalho_ancestral_1: {
+      "id": "flora_carvalho_ancestral_1",
+      "nome": "Flora Carvalho Ancestral 1",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Carvalho centenário de galhos retorcidos e copas densas.",
+      "fbx": "flora_carvalho_ancestral_1.fbx"
+  },
+  flora_carvalho_ancestral_2: {
+      "id": "flora_carvalho_ancestral_2",
+      "nome": "Flora Carvalho Ancestral 2",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Carvalho ancião com raízes expostas e casca lenhosa impenetrável.",
+      "fbx": "flora_carvalho_ancestral_2.fbx"
+  },
+  flora_arvoredo_ancestral: {
+      "id": "flora_arvoredo_ancestral",
+      "nome": "Flora Arvoredo Ancestral",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Arvoredo ancestral sagrado fornecedor da madeira mais nobre do reino.",
+      "fbx": "flora_arvoredo_ancestral.fbx"
+  },
+  flora_arvoredo_ancestral_degradado: {
+      "id": "flora_arvoredo_ancestral_degradado",
+      "nome": "Flora Arvoredo Ancestral Degradado",
+      "cat": "natureza",
+      "tipo": "objeto",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Cepo e troncos caídos de árvores ancestrais após a ceifa dos servos.",
+      "fbx": "flora_arvoredo_ancestral_degradado.fbx"
+  },
+  infra_camara_despojos_era1_nv3: {
+      "id": "infra_camara_despojos_era1_nv3",
+      "nome": "Infra Camara Despojos Era1 Nv3",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Complexo logístico fortificado para estoques de provisões e troféus.",
+      "fbx": "infra_camara_despojos_era1_nv3.fbx",
+      "pop": 3
+  },
+  infra_camara_relicario_era2_nv2: {
+      "id": "infra_camara_relicario_era2_nv2",
+      "nome": "Infra Camara Relicario Era2 Nv2",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 48,
+      "desc": "Grande relicário com arcas reforçadas a ferro negro e trancas rúnicas.",
+      "fbx": "infra_camara_relicario_era2_nv2.fbx",
+      "pop": 2,
+      "proximaEvolucao": "infra_camara_relicario_era2_nv3",
+      "custoEvolucao": {
+          "madeira": 80,
+          "carneOssos": 50,
+          "essencia": 25
+      }
+  },
+  infra_camara_relicario_era2_nv3: {
+      "id": "infra_camara_relicario_era2_nv3",
+      "nome": "Infra Camara Relicario Era2 Nv3",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 54,
+      "desc": "Cofre imperial sagrado abrigando a riqueza e essência de toda a província.",
+      "fbx": "infra_camara_relicario_era2_nv3.fbx",
+      "pop": 3
+  },
+  magia_santuario_devocao_era1_nv3: {
+      "id": "magia_santuario_devocao_era1_nv3",
+      "nome": "Magia Santuario Devocao Era1 Nv3",
+      "cat": "magic",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Mosteiro com claustro e naves góticas entoando cânticos ancestrais.",
+      "fbx": "magia_santuario_devocao_era1_nv3.fbx",
+      "alma": 9
+  },
+  magia_templo_primordial_era2_nv2: {
+      "id": "magia_templo_primordial_era2_nv2",
+      "nome": "Magia Templo Primordial Era2 Nv2",
+      "cat": "magic",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 48,
+      "desc": "Catedral das Sombras com vitrais etéreos canalizando essência pura.",
+      "fbx": "magia_templo_primordial_era2_nv2.fbx",
+      "alma": 6,
+      "proximaEvolucao": "magia_templo_primordial_era2_nv3",
+      "custoEvolucao": {
+          "madeira": 80,
+          "carneOssos": 50,
+          "essencia": 25
+      }
+  },
+  magia_templo_primordial_era2_nv3: {
+      "id": "magia_templo_primordial_era2_nv3",
+      "nome": "Magia Templo Primordial Era2 Nv3",
+      "cat": "magic",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 54,
+      "desc": "Basílica Cósmica do Vazio erguida como âncora suprema da divindade.",
+      "fbx": "magia_templo_primordial_era2_nv3.fbx",
+      "alma": 9
+  },
+  poi_nucleo_senhorial_era1_nv3: {
+      "id": "poi_nucleo_senhorial_era1_nv3",
+      "nome": "Poi Nucleo Senhorial Era1 Nv3",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Castelo senhorial de fortaleza com torreão de sino e arquivo do feudo.",
+      "fbx": "poi_nucleo_senhorial_era1_nv3.fbx"
+  },
+  poi_trono_cidadela_abissal_era2_nv2: {
+      "id": "poi_trono_cidadela_abissal_era2_nv2",
+      "nome": "Poi Trono Cidadela Abissal Era2 Nv2",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 48,
+      "desc": "Cidadela do Vazio com altas torres de estandartes e baluartes de defesa.",
+      "fbx": "poi_trono_cidadela_abissal_era2_nv2.fbx",
+      "proximaEvolucao": "poi_trono_cidadela_abissal_era2_nv3",
+      "custoEvolucao": {
+          "madeira": 80,
+          "carneOssos": 50,
+          "essencia": 25
+      }
+  },
+  poi_trono_cidadela_abissal_era2_nv3: {
+      "id": "poi_trono_cidadela_abissal_era2_nv3",
+      "nome": "Poi Trono Cidadela Abissal Era2 Nv3",
+      "cat": "infra",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 54,
+      "desc": "Palácio do Lorde Supremo onde a Vontade dita as leis do Cosmos.",
+      "fbx": "poi_trono_cidadela_abissal_era2_nv3.fbx"
+  },
+  militar_muralha_pedra_era1: {
+      "id": "militar_muralha_pedra_era1",
+      "nome": "Militar Muralha Pedra Era1",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Muralha de pedra aparelhada contra feras e invasores mundanos.",
+      "fbx": "militar_muralha_pedra_era1.fbx"
+  },
+  militar_muralha_baluarte_era2: {
+      "id": "militar_muralha_baluarte_era2",
+      "nome": "Militar Muralha Baluarte Era2",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 42,
+      "desc": "Muralha colossal de silhares escuros encimada por parapeito de tiro.",
+      "fbx": "militar_muralha_baluarte_era2.fbx"
+  },
+  militar_torreao_muralha_era1: {
+      "id": "militar_torreao_muralha_era1",
+      "nome": "Militar Torreao Muralha Era1",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Torreão de canto em pedra com seteiras para arqueiros de guarda.",
+      "fbx": "militar_torreao_muralha_era1.fbx"
+  },
+  militar_torreao_muralha_era2: {
+      "id": "militar_torreao_muralha_era2",
+      "nome": "Militar Torreao Muralha Era2",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 42,
+      "desc": "Baluarte cilíndrico impenetrável projetado para resistir a catapultas e magias.",
+      "fbx": "militar_torreao_muralha_era2.fbx"
+  },
+  militar_portico_levadico_aberto_era1: {
+      "id": "militar_portico_levadico_aberto_era1",
+      "nome": "Militar Portico Levadico Aberto Era1",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Portão fortificado com passagem aberta e vigas de tranca.",
+      "fbx": "militar_portico_levadico_aberto_era1.fbx"
+  },
+  militar_portico_levadico_aberto_era2: {
+      "id": "militar_portico_levadico_aberto_era2",
+      "nome": "Militar Portico Levadico Aberto Era2",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 42,
+      "desc": "Grande pórtico imperial de arco pleno aberto para passagem das tropas.",
+      "fbx": "militar_portico_levadico_aberto_era2.fbx"
+  },
+  militar_portico_levadico_fechado_era1: {
+      "id": "militar_portico_levadico_fechado_era1",
+      "nome": "Militar Portico Levadico Fechado Era1",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Portão de madeira maciça barrado contra assaltos noturnos.",
+      "fbx": "militar_portico_levadico_fechado_era1.fbx"
+  },
+  militar_portico_levadico_fechado_era2: {
+      "id": "militar_portico_levadico_fechado_era2",
+      "nome": "Militar Portico Levadico Fechado Era2",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 42,
+      "desc": "Grade levadiça blindada em ferro negro hermeticamente selada.",
+      "fbx": "militar_portico_levadico_fechado_era2.fbx"
+  },
+  poi_torre_vigia_obsidiana_era1_nv3: {
+      "id": "poi_torre_vigia_obsidiana_era1_nv3",
+      "nome": "Poi Torre Vigia Obsidiana Era1 Nv3",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Mirante militar elevado com parapeitos dentados e cesto de atirador.",
+      "fbx": "poi_torre_vigia_obsidiana_era1_nv3.fbx"
+  },
+  poi_torre_vigilante_espectro_era2_nv2: {
+      "id": "poi_torre_vigilante_espectro_era2_nv2",
+      "nome": "Poi Torre Vigilante Espectro Era2 Nv2",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 48,
+      "desc": "Torreão reforçado armado com balistas pesadas antimagia.",
+      "fbx": "poi_torre_vigilante_espectro_era2_nv2.fbx",
+      "proximaEvolucao": "poi_torre_vigilante_espectro_era2_nv3",
+      "custoEvolucao": {
+          "madeira": 80,
+          "carneOssos": 50,
+          "essencia": 25
+      }
+  },
+  poi_torre_vigilante_espectro_era2_nv3: {
+      "id": "poi_torre_vigilante_espectro_era2_nv3",
+      "nome": "Poi Torre Vigilante Espectro Era2 Nv3",
+      "cat": "legiao",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 54,
+      "desc": "Agulha de observação astral coroada com chama perpétua de almas.",
+      "fbx": "poi_torre_vigilante_espectro_era2_nv3.fbx"
+  },
+  refino_moinho_vento_era1: {
+      "id": "refino_moinho_vento_era1",
+      "nome": "Refino Moinho Vento Era1",
+      "cat": "refino",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Moinho de pás de lona para moer trigos e ossos calcinados.",
+      "fbx": "refino_moinho_vento_era1.fbx"
+  },
+  refino_moinho_arcano_era2: {
+      "id": "refino_moinho_arcano_era2",
+      "nome": "Refino Moinho Arcano Era2",
+      "cat": "refino",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 42,
+      "desc": "Moinho automatizado impulsionado pelas correntes etéreas do Vazio.",
+      "fbx": "refino_moinho_arcano_era2.fbx"
+  },
+  poi_maravilha_ancestral_era1_nv2: {
+      "id": "poi_maravilha_ancestral_era1_nv2",
+      "nome": "Poi Maravilha Ancestral Era1 Nv2",
+      "cat": "magic",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 48,
+      "desc": "Estrutura colossal em ascensão com colunatas ciclópeas e pirâmide de degraus.",
+      "fbx": "poi_maravilha_ancestral_era1_nv2.fbx",
+      "alma": 6,
+      "proximaEvolucao": "poi_maravilha_ancestral_era1_nv3",
+      "custoEvolucao": {
+          "madeira": 50,
+          "carneOssos": 30,
+          "essencia": 5
+      }
+  },
+  poi_maravilha_ancestral_era1_nv3: {
+      "id": "poi_maravilha_ancestral_era1_nv3",
+      "nome": "Poi Maravilha Ancestral Era1 Nv3",
+      "cat": "magic",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 54,
+      "desc": "Maravilha monumental da Primeira Era que consagra a soberania eterna do reino.",
+      "fbx": "poi_maravilha_ancestral_era1_nv3.fbx",
+      "alma": 9
+  },
+  poi_nexus_primordial_era2_nv2: {
+      "id": "poi_nexus_primordial_era2_nv2",
+      "nome": "Poi Nexus Primordial Era2 Nv2",
+      "cat": "magic",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 48,
+      "desc": "Pináculo do Nexus Primordial convergindo rios de almas e tempestades astrais.",
+      "fbx": "poi_nexus_primordial_era2_nv2.fbx",
+      "alma": 6,
+      "proximaEvolucao": "poi_nexus_primordial_era2_nv3",
+      "custoEvolucao": {
+          "madeira": 80,
+          "carneOssos": 50,
+          "essencia": 25
+      }
+  },
+  poi_nexus_primordial_era2_nv3: {
+      "id": "poi_nexus_primordial_era2_nv3",
+      "nome": "Poi Nexus Primordial Era2 Nv3",
+      "cat": "magic",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 54,
+      "desc": "O Coração do Abismo Completo: a maior façanha arquitetônica do Vazio.",
+      "fbx": "poi_nexus_primordial_era2_nv3.fbx",
+      "alma": 9
+  },
+  poi_circulo_monolitico_maravilha_era1: {
+      "id": "poi_circulo_monolitico_maravilha_era1",
+      "nome": "Poi Circulo Monolitico Maravilha Era1",
+      "cat": "magic",
+      "tipo": "predio",
+      "tomo": 1,
+      "altura": 42,
+      "desc": "Anel protetor de menires megalíticos resguardando o solo sagrado da Maravilha.",
+      "fbx": "poi_circulo_monolitico_maravilha_era1.fbx",
+      "alma": 3
+  },
+  poi_circulo_runico_nexus_era2: {
+      "id": "poi_circulo_runico_nexus_era2",
+      "nome": "Poi Circulo Runico Nexus Era2",
+      "cat": "magic",
+      "tipo": "predio",
+      "tomo": 2,
+      "altura": 42,
+      "desc": "Muralhas rúnicas pulsantes que contêm a radiação cósmica do Nexus.",
+      "fbx": "poi_circulo_runico_nexus_era2.fbx",
+      "alma": 3
+  },
 };

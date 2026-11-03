@@ -300,7 +300,397 @@ export const LORE_CULTURAL = {
   prop_pilha_toras_negras: {
     func: "Madeira nobre de carvalho abatido estocada para secagem.",
     lore: "Toras grossas e pesadas que esperam o momento de serem talhadas em vigas de suporte."
-  }
+  },
+
+  // --- LORE DOS 128 MODELOS FBX ---
+  militar_bastilha_flecheiros_era1_nv3: {
+    func: "INFRA: Reduto de tiro com ameias defensivas e fendas de flechas envenenadas.",
+    lore: "Fragmento gravado em militar_bastilha_flecheiros_era1_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  militar_baluarte_espectral_era2_nv2: {
+    func: "INFRA: Fortaleza balística protegida por runas defensivas de longo alcance.",
+    lore: "Fragmento gravado em militar_baluarte_espectral_era2_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  militar_baluarte_espectral_era2_nv3: {
+    func: "INFRA: Cidadela de artilharia espectral suprema da legião abissal.",
+    lore: "Fragmento gravado em militar_baluarte_espectral_era2_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  militar_caserna_legiao_era1_nv3: {
+    func: "INFRA: Guarnição veterana blindada para soldados da Legião Imortal.",
+    lore: "Fragmento gravado em militar_caserna_legiao_era1_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  militar_guarnicao_abissal_era2_nv2: {
+    func: "INFRA: Bastião dos Cavaleiros Abissais com pátio de armas pesadas.",
+    lore: "Fragmento gravado em militar_guarnicao_abissal_era2_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  militar_guarnicao_abissal_era2_nv3: {
+    func: "INFRA: Fortaleza dos Generais da Noite Eterna com estandartes necromânticos.",
+    lore: "Fragmento gravado em militar_guarnicao_abissal_era2_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  prop_pilha_caixotes_grande: {
+    func: "PROP: Grande amontoado de caixas de provisões e suprimentos pilhados.",
+    lore: "Fragmento gravado em prop_pilha_caixotes_grande.fbx: matéria moldada pelas eras do Vazio."
+  },
+  prop_pilha_caixotes_1: {
+    func: "PROP: Pilha dupla de caixotes de carga para entrepostos.",
+    lore: "Fragmento gravado em prop_pilha_caixotes_1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  prop_pilha_caixotes_2: {
+    func: "PROP: Pilha tripla de caixotes com trancas rústicas.",
+    lore: "Fragmento gravado em prop_pilha_caixotes_2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  comercio_ancoradouro_estigio_era1: {
+    func: "INFRA: Trapiche rústico sobre estacas carcomidas nas margens do estige.",
+    lore: "Fragmento gravado em comercio_ancoradouro_estigio_era1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  comercio_porto_pesqueiro_era1_nv1: {
+    func: "INFRA: Entreposto pesqueiro para barcas de ceifadores de carcaças aquáticas.",
+    lore: "Fragmento gravado em comercio_porto_pesqueiro_era1_nv1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  comercio_porto_pesqueiro_era1_nv2: {
+    func: "INFRA: Porto fortificado com guindastes de corda e armazéns náuticos.",
+    lore: "Fragmento gravado em comercio_porto_pesqueiro_era1_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  comercio_porto_pesqueiro_era1_nv3: {
+    func: "INFRA: Complexo portuário fluvial com quebra-mar de pedregulhos e farol de brasa.",
+    lore: "Fragmento gravado em comercio_porto_pesqueiro_era1_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  comercio_porto_abissal_era2_nv1: {
+    func: "INFRA: Doca de pedra polida capaz de ancorar galés espectrais.",
+    lore: "Fragmento gravado em comercio_porto_abissal_era2_nv1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  comercio_porto_abissal_era2_nv2: {
+    func: "INFRA: Grande estaleiro naval do Vazio com oficinas de calafetagem mística.",
+    lore: "Fragmento gravado em comercio_porto_abissal_era2_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  comercio_porto_abissal_era2_nv3: {
+    func: "INFRA: Empório marítimo das sombras dominando as vias navegáveis do Abismo.",
+    lore: "Fragmento gravado em comercio_porto_abissal_era2_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_campo_cultivo_terroso_nv1: {
+    func: "TERRENO_PROP: Sulcos de terra arada e adubada com cinzas cadavéricas.",
+    lore: "Fragmento gravado em infra_campo_cultivo_terroso_nv1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_campo_cultivo_terroso_nv2: {
+    func: "TERRENO_PROP: Canteiro organizado com canais de irrigação de água estígia.",
+    lore: "Fragmento gravado em infra_campo_cultivo_terroso_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_campo_cultivo_terroso_nv3: {
+    func: "TERRENO_PROP: Solo arável denso de alto rendimento com cerca perimetral.",
+    lore: "Fragmento gravado em infra_campo_cultivo_terroso_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_granja_visceral_era1_nv1: {
+    func: "INFRA: Celeiro colonial básico para armazenamento inicial de colheitas.",
+    lore: "Fragmento gravado em infra_granja_visceral_era1_nv1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_granja_visceral_era1_nv2: {
+    func: "INFRA: Granja rural com estábulo anexo e secador de fardos.",
+    lore: "Fragmento gravado em infra_granja_visceral_era1_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_granja_visceral_era1_nv3: {
+    func: "INFRA: Fazenda senhorial completa com silos de madeira escura.",
+    lore: "Fragmento gravado em infra_granja_visceral_era1_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_granja_visceral_era1_nv3_trigo: {
+    func: "INFRA: Fazenda senhorial com vasta seara em plena maturação.",
+    lore: "Fragmento gravado em infra_granja_visceral_era1_nv3_trigo.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_herdade_abissal_era2_nv1: {
+    func: "INFRA: Herdade de pedra com técnicas avançadas de cultivo nas fendas.",
+    lore: "Fragmento gravado em infra_herdade_abissal_era2_nv1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_herdade_abissal_era2_nv2: {
+    func: "INFRA: Propriedade agrária fortificada com silos de pedra polida.",
+    lore: "Fragmento gravado em infra_herdade_abissal_era2_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_herdade_abissal_era2_nv2_trigo: {
+    func: "INFRA: Seara abissal avançada com canais de energia nutritiva.",
+    lore: "Fragmento gravado em infra_herdade_abissal_era2_nv2_trigo.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_herdade_abissal_era2_nv3: {
+    func: "INFRA: Complexo agrário magisterial garantindo a abundância do império.",
+    lore: "Fragmento gravado em infra_herdade_abissal_era2_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_herdade_abissal_era2_nv3_trigo: {
+    func: "INFRA: Campos majestosos com trigo primordial sob proteção arcana.",
+    lore: "Fragmento gravado em infra_herdade_abissal_era2_nv3_trigo.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_cela_habitacao_tipo1_era1_nv3: {
+    func: "INFRA: Cottage aconchegante com mansarda e reforços de madeira nobre.",
+    lore: "Fragmento gravado em infra_cela_habitacao_tipo1_era1_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_cela_habitacao_tipo2_era1_nv1: {
+    func: "INFRA: Moradia tipo 2 de planta alongada para artífices do assentamento.",
+    lore: "Fragmento gravado em infra_cela_habitacao_tipo2_era1_nv1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_cela_habitacao_tipo2_era1_nv2: {
+    func: "INFRA: Moradia de artífice ampliada com sótão para ferramentas.",
+    lore: "Fragmento gravado em infra_cela_habitacao_tipo2_era1_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_cela_habitacao_tipo2_era1_nv3: {
+    func: "INFRA: Residência abastada com sacada de vigia e alvenaria pesada.",
+    lore: "Fragmento gravado em infra_cela_habitacao_tipo2_era1_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_cela_habitacao_tipo3_era1_nv1: {
+    func: "INFRA: Chalé rústico compacto para vigias e lenhadores.",
+    lore: "Fragmento gravado em infra_cela_habitacao_tipo3_era1_nv1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_cela_habitacao_tipo3_era1_nv2: {
+    func: "INFRA: Chalé fortificado com telhas de ardósia negra.",
+    lore: "Fragmento gravado em infra_cela_habitacao_tipo3_era1_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_cela_habitacao_tipo3_era1_nv3: {
+    func: "INFRA: Casa nobre colonial com portal de pedra lavrada.",
+    lore: "Fragmento gravado em infra_cela_habitacao_tipo3_era1_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_mansao_abissal_tipo1_era2_nv2: {
+    func: "INFRA: Mansão da nobreza necromântica com torres laterais e ameias.",
+    lore: "Fragmento gravado em infra_mansao_abissal_tipo1_era2_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_mansao_abissal_tipo1_era2_nv3: {
+    func: "INFRA: Palacete abissal suntuoso para arcontes e mestres da linhagem.",
+    lore: "Fragmento gravado em infra_mansao_abissal_tipo1_era2_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_mansao_abissal_tipo2_era2_nv1: {
+    func: "INFRA: Morada senhorial de dois pisos talhada em calcário cinzento.",
+    lore: "Fragmento gravado em infra_mansao_abissal_tipo2_era2_nv1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_mansao_abissal_tipo2_era2_nv2: {
+    func: "INFRA: Solar fortificado com pátio interno e gárgulas de vigia.",
+    lore: "Fragmento gravado em infra_mansao_abissal_tipo2_era2_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_mansao_abissal_tipo2_era2_nv3: {
+    func: "INFRA: Grande solar ducal com baluartes defensivos e teto de cobre envelhecido.",
+    lore: "Fragmento gravado em infra_mansao_abissal_tipo2_era2_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_mansao_abissal_tipo3_era2_nv1: {
+    func: "INFRA: Residência fortificada com pináculos e brasão esculpido.",
+    lore: "Fragmento gravado em infra_mansao_abissal_tipo3_era2_nv1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_mansao_abissal_tipo3_era2_nv2: {
+    func: "INFRA: Residência magistrada imponente com janelas em ogiva.",
+    lore: "Fragmento gravado em infra_mansao_abissal_tipo3_era2_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_mansao_abissal_tipo3_era2_nv3: {
+    func: "INFRA: Castelo residencial senhorial com múltiplas torres de observação.",
+    lore: "Fragmento gravado em infra_mansao_abissal_tipo3_era2_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_morada_torre_vigia_era1: {
+    func: "INFRA: Torre habitacional de vigia combinando posto militar com cela alta.",
+    lore: "Fragmento gravado em infra_morada_torre_vigia_era1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_morada_torre_vigia_era2: {
+    func: "INFRA: Torre residencial senhorial com ameias de tiro e câmara de mapa.",
+    lore: "Fragmento gravado em infra_morada_torre_vigia_era2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  comercio_bazar_escombros_era1_nv1: {
+    func: "INFRA: Tendas de pano esfarrapado para troca de ossos e bugigangas raras.",
+    lore: "Fragmento gravado em comercio_bazar_escombros_era1_nv1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  comercio_bazar_escombros_era1_nv2: {
+    func: "INFRA: Bazar estruturado em madeira com bancadas de mercadores forasteiros.",
+    lore: "Fragmento gravado em comercio_bazar_escombros_era1_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  comercio_bazar_escombros_era1_nv3: {
+    func: "INFRA: Grande praça de mercado coberta com balança de escambo e alfândega.",
+    lore: "Fragmento gravado em comercio_bazar_escombros_era1_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  comercio_entreposto_almas_era2_nv1: {
+    func: "INFRA: Feira nobre de pedras preciosas, pergaminhos e essências destiladas.",
+    lore: "Fragmento gravado em comercio_entreposto_almas_era2_nv1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  comercio_entreposto_almas_era2_nv2: {
+    func: "INFRA: Empório de câmbio imperial cercado por colunas de granito.",
+    lore: "Fragmento gravado em comercio_entreposto_almas_era2_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  comercio_entreposto_almas_era2_nv3: {
+    func: "INFRA: Câmara do Tesouro e Mercado Central onde o Lorde taxa todo comércio.",
+    lore: "Fragmento gravado em comercio_entreposto_almas_era2_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_montanha_penedo_monolitico: {
+    func: "POI: Imensa massa rochosa que fende o céu e barra a passagem dos ventos.",
+    lore: "Fragmento gravado em poi_montanha_penedo_monolitico.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_montanha_escarpada_solitaria: {
+    func: "POI: Pico agudo de ardósia negra saliente na vastidão estéril.",
+    lore: "Fragmento gravado em poi_montanha_escarpada_solitaria.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_cordilheira_espectros_1: {
+    func: "POI: Cadeia de montanhas pontiagudas que delimitam os limites da névoa.",
+    lore: "Fragmento gravado em poi_cordilheira_espectros_1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_cordilheira_espectros_2: {
+    func: "POI: Formação maciça de serras negras ricas em minérios ancestrais.",
+    lore: "Fragmento gravado em poi_cordilheira_espectros_2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  recurso_jazida_ouro_almas_2: {
+    func: "RECURSO: Afloramento de pepitas de ouro corrompido prontas para lavra.",
+    lore: "Fragmento gravado em recurso_jazida_ouro_almas_2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  recurso_jazida_ouro_almas_3: {
+    func: "RECURSO: Rica mina a céu aberto de veios dourados cintilantes.",
+    lore: "Fragmento gravado em recurso_jazida_ouro_almas_3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  recurso_jazida_pedra_vazio_1: {
+    func: "RECURSO: Blocos de pedra bruta fraturados na superfície.",
+    lore: "Fragmento gravado em recurso_jazida_pedra_vazio_1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  recurso_jazida_pedra_vazio_2: {
+    func: "RECURSO: Pedreira ativa de granito escuro propício para fundações.",
+    lore: "Fragmento gravado em recurso_jazida_pedra_vazio_2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  recurso_jazida_pedra_vazio_3: {
+    func: "RECURSO: Maciço rochoso denso rico em blocos de cantaria militar.",
+    lore: "Fragmento gravado em recurso_jazida_pedra_vazio_3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  prop_monolito_rocha_negra: {
+    func: "PROP: Penedo isolado esculpido pela abrasão dos séculos.",
+    lore: "Fragmento gravado em prop_monolito_rocha_negra.fbx: matéria moldada pelas eras do Vazio."
+  },
+  prop_agrupamento_rochas_abissais: {
+    func: "PROP: Agrupamento natural de rochas e seixos na borda dos caminhos.",
+    lore: "Fragmento gravado em prop_agrupamento_rochas_abissais.fbx: matéria moldada pelas eras do Vazio."
+  },
+  flora_pinheiro_sombrio: {
+    func: "RECURSO: Pinheiro solitário com folhagem espicular escura e seiva densa.",
+    lore: "Fragmento gravado em flora_pinheiro_sombrio.fbx: matéria moldada pelas eras do Vazio."
+  },
+  flora_bosque_pinheiros_sombrios: {
+    func: "RECURSO: Bosque cerrado de coníferas abafando os uivos do Vazio.",
+    lore: "Fragmento gravado em flora_bosque_pinheiros_sombrios.fbx: matéria moldada pelas eras do Vazio."
+  },
+  flora_bosque_pinheiros_degradado: {
+    func: "RECURSO: Bosque de pinheiros parcialmente cortado restando cepos e lascas.",
+    lore: "Fragmento gravado em flora_bosque_pinheiros_degradado.fbx: matéria moldada pelas eras do Vazio."
+  },
+  flora_carvalho_ancestral_1: {
+    func: "RECURSO: Carvalho centenário de galhos retorcidos e copas densas.",
+    lore: "Fragmento gravado em flora_carvalho_ancestral_1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  flora_carvalho_ancestral_2: {
+    func: "RECURSO: Carvalho ancião com raízes expostas e casca lenhosa impenetrável.",
+    lore: "Fragmento gravado em flora_carvalho_ancestral_2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  flora_arvoredo_ancestral: {
+    func: "RECURSO: Arvoredo ancestral sagrado fornecedor da madeira mais nobre do reino.",
+    lore: "Fragmento gravado em flora_arvoredo_ancestral.fbx: matéria moldada pelas eras do Vazio."
+  },
+  flora_arvoredo_ancestral_degradado: {
+    func: "RECURSO: Cepo e troncos caídos de árvores ancestrais após a ceifa dos servos.",
+    lore: "Fragmento gravado em flora_arvoredo_ancestral_degradado.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_camara_despojos_era1_nv3: {
+    func: "INFRA: Complexo logístico fortificado para estoques de provisões e troféus.",
+    lore: "Fragmento gravado em infra_camara_despojos_era1_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_camara_relicario_era2_nv2: {
+    func: "INFRA: Grande relicário com arcas reforçadas a ferro negro e trancas rúnicas.",
+    lore: "Fragmento gravado em infra_camara_relicario_era2_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  infra_camara_relicario_era2_nv3: {
+    func: "INFRA: Cofre imperial sagrado abrigando a riqueza e essência de toda a província.",
+    lore: "Fragmento gravado em infra_camara_relicario_era2_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  magia_santuario_devocao_era1_nv3: {
+    func: "INFRA: Mosteiro com claustro e naves góticas entoando cânticos ancestrais.",
+    lore: "Fragmento gravado em magia_santuario_devocao_era1_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  magia_templo_primordial_era2_nv2: {
+    func: "INFRA: Catedral das Sombras com vitrais etéreos canalizando essência pura.",
+    lore: "Fragmento gravado em magia_templo_primordial_era2_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  magia_templo_primordial_era2_nv3: {
+    func: "INFRA: Basílica Cósmica do Vazio erguida como âncora suprema da divindade.",
+    lore: "Fragmento gravado em magia_templo_primordial_era2_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_nucleo_senhorial_era1_nv3: {
+    func: "POI: Castelo senhorial de fortaleza com torreão de sino e arquivo do feudo.",
+    lore: "Fragmento gravado em poi_nucleo_senhorial_era1_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_trono_cidadela_abissal_era2_nv2: {
+    func: "POI: Cidadela do Vazio com altas torres de estandartes e baluartes de defesa.",
+    lore: "Fragmento gravado em poi_trono_cidadela_abissal_era2_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_trono_cidadela_abissal_era2_nv3: {
+    func: "POI: Palácio do Lorde Supremo onde a Vontade dita as leis do Cosmos.",
+    lore: "Fragmento gravado em poi_trono_cidadela_abissal_era2_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  militar_muralha_pedra_era1: {
+    func: "INFRA: Muralha de pedra aparelhada contra feras e invasores mundanos.",
+    lore: "Fragmento gravado em militar_muralha_pedra_era1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  militar_muralha_baluarte_era2: {
+    func: "INFRA: Muralha colossal de silhares escuros encimada por parapeito de tiro.",
+    lore: "Fragmento gravado em militar_muralha_baluarte_era2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  militar_torreao_muralha_era1: {
+    func: "INFRA: Torreão de canto em pedra com seteiras para arqueiros de guarda.",
+    lore: "Fragmento gravado em militar_torreao_muralha_era1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  militar_torreao_muralha_era2: {
+    func: "INFRA: Baluarte cilíndrico impenetrável projetado para resistir a catapultas e magias.",
+    lore: "Fragmento gravado em militar_torreao_muralha_era2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  militar_portico_levadico_aberto_era1: {
+    func: "INFRA: Portão fortificado com passagem aberta e vigas de tranca.",
+    lore: "Fragmento gravado em militar_portico_levadico_aberto_era1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  militar_portico_levadico_aberto_era2: {
+    func: "INFRA: Grande pórtico imperial de arco pleno aberto para passagem das tropas.",
+    lore: "Fragmento gravado em militar_portico_levadico_aberto_era2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  militar_portico_levadico_fechado_era1: {
+    func: "INFRA: Portão de madeira maciça barrado contra assaltos noturnos.",
+    lore: "Fragmento gravado em militar_portico_levadico_fechado_era1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  militar_portico_levadico_fechado_era2: {
+    func: "INFRA: Grade levadiça blindada em ferro negro hermeticamente selada.",
+    lore: "Fragmento gravado em militar_portico_levadico_fechado_era2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_torre_vigia_obsidiana_era1_nv3: {
+    func: "POI: Mirante militar elevado com parapeitos dentados e cesto de atirador.",
+    lore: "Fragmento gravado em poi_torre_vigia_obsidiana_era1_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_torre_vigilante_espectro_era2_nv2: {
+    func: "POI: Torreão reforçado armado com balistas pesadas antimagia.",
+    lore: "Fragmento gravado em poi_torre_vigilante_espectro_era2_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_torre_vigilante_espectro_era2_nv3: {
+    func: "POI: Agulha de observação astral coroada com chama perpétua de almas.",
+    lore: "Fragmento gravado em poi_torre_vigilante_espectro_era2_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  refino_moinho_vento_era1: {
+    func: "INFRA: Moinho de pás de lona para moer trigos e ossos calcinados.",
+    lore: "Fragmento gravado em refino_moinho_vento_era1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  refino_moinho_arcano_era2: {
+    func: "INFRA: Moinho automatizado impulsionado pelas correntes etéreas do Vazio.",
+    lore: "Fragmento gravado em refino_moinho_arcano_era2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_maravilha_ancestral_era1_nv2: {
+    func: "POI: Estrutura colossal em ascensão com colunatas ciclópeas e pirâmide de degraus.",
+    lore: "Fragmento gravado em poi_maravilha_ancestral_era1_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_maravilha_ancestral_era1_nv3: {
+    func: "POI: Maravilha monumental da Primeira Era que consagra a soberania eterna do reino.",
+    lore: "Fragmento gravado em poi_maravilha_ancestral_era1_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_nexus_primordial_era2_nv2: {
+    func: "POI: Pináculo do Nexus Primordial convergindo rios de almas e tempestades astrais.",
+    lore: "Fragmento gravado em poi_nexus_primordial_era2_nv2.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_nexus_primordial_era2_nv3: {
+    func: "POI: O Coração do Abismo Completo: a maior façanha arquitetônica do Vazio.",
+    lore: "Fragmento gravado em poi_nexus_primordial_era2_nv3.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_circulo_monolitico_maravilha_era1: {
+    func: "POI: Anel protetor de menires megalíticos resguardando o solo sagrado da Maravilha.",
+    lore: "Fragmento gravado em poi_circulo_monolitico_maravilha_era1.fbx: matéria moldada pelas eras do Vazio."
+  },
+  poi_circulo_runico_nexus_era2: {
+    func: "POI: Muralhas rúnicas pulsantes que contêm a radiação cósmica do Nexus.",
+    lore: "Fragmento gravado em poi_circulo_runico_nexus_era2.fbx: matéria moldada pelas eras do Vazio."
+  },
 };
 
 export const SUSSURROS = {
