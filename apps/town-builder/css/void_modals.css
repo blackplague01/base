@@ -169,25 +169,39 @@
    ══════════════════════════════════════════════════════════════════════ */
 .sussurro-banner {
   position: absolute;
-  bottom: calc(64px + var(--safe-bottom));
+  bottom: calc(72px + var(--safe-bottom));
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(10, 11, 16, 0.94);
-  border: 1px solid var(--borda-gotica);
-  border-radius: 4px;
-  padding: 6px 14px;
-  font-size: 10.5px;
-  color: var(--gold-bright);
-  font-style: italic;
-  z-index: 14;
+  background: var(--dialog-bg);
+  border: 2px solid #ffffff;
+  outline: 3px solid #540808;
+  border-radius: 2px;
+  padding: 8px 14px;
+  z-index: 18;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.3s ease;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
-  white-space: nowrap;
-  max-width: calc(100vw - 32px);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  transition: opacity 0.25s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.95);
+  max-width: min(540px, calc(100vw - 32px));
+  min-width: 260px;
+}
+
+.sussurro-autor {
+  font-family: var(--fonte-pixel);
+  font-size: 7.5px;
+  color: #fca5a5;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sussurro-texto {
+  font-family: var(--fonte-dialogo);
+  font-size: 8.5px;
+  color: #ffffff;
+  line-height: 1.55;
+  text-shadow: 1px 1px 0 #000;
+  font-style: normal;
 }
 
 .sussurro-banner.visivel {

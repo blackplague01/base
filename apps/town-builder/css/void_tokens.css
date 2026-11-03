@@ -3,19 +3,24 @@
  * Edição Canônica do Necro · Cores do Vazio, Tipografia e Áreas Seguras
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Fira+Code:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Fira+Code:wght@400;500;600&display=swap');
 
 :root {
   --bg-void: #050508;
   --bg-deep: #090a0f;
-  --card: #0c0d13;
-  --card-hover: #141620;
+  --card: #1a1d26;
+  --card-hover: #232733;
+  --panel-bg: #141722;
+  --panel-border: #2b3042;
+  --panel-active: #f59e0b;
+  --dialog-bg: #2a0505;
+  --dialog-border: #660e0e;
   
   /* Cores Canônicas da Forja */
-  --gold: #c9a227;
+  --gold: #f59e0b;
   --gold-bright: #fbbf24;
   --gold-dim: #856916;
-  --gold-glow: rgba(201, 162, 39, 0.25);
+  --gold-glow: rgba(245, 158, 11, 0.25);
   
   --blood: #dc2626;
   --blood-bright: #f87171;
@@ -32,12 +37,14 @@
   --ether-dim: #7e22ce;
   
   /* Bordas e Sombras */
-  --borda-gotica: rgba(201, 162, 39, 0.22);
-  --borda-realce: rgba(201, 162, 39, 0.65);
+  --borda-gotica: rgba(245, 158, 11, 0.22);
+  --borda-realce: rgba(245, 158, 11, 0.65);
   --sombra-abissal: 0 8px 32px rgba(0, 0, 0, 0.85);
 
   /* Tipografia */
-  --fonte-titulo: 'Cinzel', serif;
+  --fonte-titulo: 'Silkscreen', 'Cinzel', serif;
+  --fonte-pixel: 'Silkscreen', 'Press Start 2P', monospace;
+  --fonte-dialogo: 'Press Start 2P', monospace;
   --fonte-mono: 'Fira Code', monospace;
   
   /* Áreas Seguras para Dispositivos Móveis (Notch / Home Indicator) */

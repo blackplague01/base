@@ -179,51 +179,76 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--borda-gotica);
-  font-size: 10px;
-  color: var(--gold);
+  border-bottom: 1px solid var(--panel-border);
+  font-family: var(--fonte-pixel);
+  font-size: 8.5px;
+  color: #ffffff;
   letter-spacing: 0.5px;
 }
 
 .btn-brush-size {
-  background: #0c0d13;
-  border: 1px solid var(--borda-gotica);
-  color: var(--gold);
-  padding: 3px 8px;
+  background: #1e2230;
+  border: 1px solid #383e52;
+  color: #94a3b8;
+  padding: 3px 6px;
   border-radius: 3px;
-  font-size: 9.5px;
+  font-size: 7.5px;
   cursor: pointer;
-  font-family: var(--fonte-mono);
+  font-family: var(--fonte-pixel);
 }
 
+.btn-brush-size:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* Moldura de Detalhes Inferior (Fiel à Imagem 1) */
 .detalhe-bloco {
-  padding: 10px 14px;
-  background: rgba(0, 0, 0, 0.45);
-  border-top: 1px solid var(--borda-gotica);
+  padding: 8px 10px;
+  background: var(--panel-bg);
+  border-top: 1.5px solid var(--panel-border);
+  display: flex;
+  flex-direction: column;
+}
+
+.detalhe-topo-amarelo {
+  font-family: var(--fonte-pixel);
   font-size: 11px;
+  color: var(--gold-bright);
+  margin-bottom: 6px;
+  text-transform: capitalize;
+}
+
+.detalhe-caixa-interna {
+  background: #181b26;
+  border: 1.5px solid #282d3d;
+  border-radius: 4px;
+  padding: 8px 10px;
 }
 
 .detalhe-ordem-tag {
-  font-family: var(--fonte-mono);
-  font-size: 9px;
+  font-family: var(--fonte-pixel);
+  font-size: 7.5px;
   text-transform: uppercase;
   font-weight: bold;
   letter-spacing: 0.5px;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 
 .detalhe-titulo {
-  color: var(--gold);
+  color: #ffffff;
   font-weight: bold;
-  margin-bottom: 3px;
-  font-family: var(--fonte-titulo);
+  margin-bottom: 4px;
+  font-family: var(--fonte-pixel);
+  font-size: 10.5px;
   letter-spacing: 0.5px;
 }
 
 .detalhe-sub {
-  color: var(--ash);
-  line-height: 1.35;
-  font-size: 10px;
+  color: #cbd5e1;
+  line-height: 1.45;
+  font-family: var(--fonte-pixel);
+  font-size: 7.5px;
 }
 
 .canvas-embrulho, .palco-canvas {

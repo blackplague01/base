@@ -277,14 +277,21 @@ function handleSelecionarTile(id) {
   tileSelecionado = id;
   const def = CATALOGO[id];
   if (def) {
-    const dOrdem = document.getElementById("detalheOrdem");
     const ordemDef = ORDENS[def.cat];
-    if (dOrdem && ordemDef) {
-      dOrdem.textContent = `ORDEM: ${ordemDef.nome.toUpperCase()}`;
-      dOrdem.style.color = ordemDef.cor;
-    }
-    const dNome = document.getElementById("detalheNome"); if (dNome) dNome.textContent = def.nome;
+    const ordemTexto = ordemDef ? `ORDEM: ${ordemDef.nome.toUpperCase()}` : "ORDEM";
+    const ordemCor = ordemDef ? ordemDef.cor : "#f59e0b";
+
+    // Desktop
+    const dTop = document.getElementById("detalheNomeTopo"); if (dTop) dTop.textContent = def.nome;
+    const dOrdem = document.getElementById("detalheOrdem"); if (dOrdem) { dOrdem.textContent = ordemTexto; dOrdem.style.color = ordemCor; }
+    const dNome = document.getElementById("detalheNome"); if (dNome) dNome.textContent = def.nome.toUpperCase();
     const dDesc = document.getElementById("detalheDesc"); if (dDesc) dDesc.textContent = def.desc;
+
+    // Mobile
+    const mTop = document.getElementById("detalheNomeTopoMobile"); if (mTop) mTop.textContent = def.nome;
+    const mOrdem = document.getElementById("detalheOrdemMobile"); if (mOrdem) { mOrdem.textContent = ordemTexto; mOrdem.style.color = ordemCor; }
+    const mNome = document.getElementById("detalheNomeMobile"); if (mNome) mNome.textContent = def.nome.toUpperCase();
+    const mDesc = document.getElementById("detalheDescMobile"); if (mDesc) mDesc.textContent = def.desc;
   }
   montarCatalogoUI(categoriaAtual, CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);
 }
@@ -467,9 +474,17 @@ function configurarEventosDOM() {
     };
   }
 
-  const btnFOrdens = document.getElementById("btnFitaOrdens");
+  const btnFOrdens = document.getElementById("btnFitaGaveta") || document.getElementById("btnFitaOrdens");
   if (btnFOrdens) {
-    btnFOrdens.onclick = abrirDrawer;
+    btnFOrdens.onclick = () => {
+      abrirDrawer();
+      document.querySelectorAll(".drawer-tab-btn").forEach((b) => b.classList.remove("ativa"));
+      document.querySelectorAll(".drawer-aba-painel").forEach((p) => p.classList.remove("ativa"));
+      const tabBlocosBtn = document.querySelector('.drawer-tab-btn[data-dtab="tab-blocos"]');
+      if (tabBlocosBtn) tabBlocosBtn.classList.add("ativa");
+      const tabBlocosPainel = document.getElementById("tab-blocos");
+      if (tabBlocosPainel) tabBlocosPainel.classList.add("ativa");
+    };
   }
 
   document.querySelectorAll(".btn-ferramenta").forEach((btn) => {

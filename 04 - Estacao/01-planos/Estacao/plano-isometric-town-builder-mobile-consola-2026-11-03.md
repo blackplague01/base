@@ -143,7 +143,8 @@ flowchart LR
 | **v3.5.0** | Build Monolítica Consagrada | `desktop@192.168.15.42:~/raven/apps/town-builder/` | Consagrado (`HTTP 200 OK`) |
 | **v3.6.0** | Evolução Modular em 4 Fases | `apps/town-builder/` + Nó Macbunto | Consagrado (`HTTP 200 OK`, 0 erros) |
 | **v3.7.0** | Áudio WebAudio + Ciclo Cósmico + Integração Consola | `apps/town-builder/` + `CentralForja.tsx` + Staging Macbunto | Consagrado (`HTTP 200 OK`, Build Limpo) |
-| **v3.8.0** | Ciclo Digestivo da Flora + Demografia Canônica | `apps/town-builder/` + Staging Macbunto | **Consagrado (`HTTP 200 OK`, 60 FPS)** |
+| **v3.8.0** | Ciclo Digestivo da Flora + Demografia Canônica | `apps/town-builder/` + Staging Macbunto | Consagrado (`HTTP 200 OK`, 60 FPS) |
+| **v3.9.0** | Estilo Visual Retro 16-bit + Abertura de Ordens | `apps/town-builder/` + Staging Macbunto | **Consagrado (`HTTP 200 OK`, Fiel às Referências)** |
 
 ---
 
@@ -188,4 +189,21 @@ flowchart LR
    - Pré-requisitos Arquiteturais de Mutação:
      - Mutação para **Ceifador (Tier 2)** exige a construção ativa do **Talho dos Exumados (`butcher_table`)**.
      - Mutação para **Guardião Ascenso (Tier 3)** exige a construção ativa do **Templo da Devoção (`temple`)** ou do **Nexus Primordial (`nexus`)**.
+
+---
+
+## 🎮 9. Conquistas Consagradas: Roadmap v3.9 (Estilo Retro 16-bit SNES & Painel de Ordens)
+
+1. **Correção Crítica da Abertura do Painel de Ordens:**
+   - Resolvido o desencontro de identificadores no DOM (`btnFitaGaveta` vs `btnFitaOrdens` no `main.js`), garantindo que o toque no botão da fita de ação inferior abra instantaneamente o drawer focado na aba canônica de Ordens (`tab-blocos`).
+
+2. **Tipografia Pixel Art & Estilização Fiel à Referência (Imagem 1):**
+   - Inclusão das fontes `Silkscreen` e `Press Start 2P`.
+   - Reestruturação completa dos cards de blocos (`.tile-card`): nome superior centralizado, preview/placa de cadeado central e tag da ordem em amarelo ouro (`INFRA`, `REFINO`, etc.) no rodapé.
+   - Botões de ferramentas em caixas quadradas escuras `#232733` com cantos chanfrados de 4px e destaque amarelo ouro para a ferramenta ativa.
+   - Filtro de camadas em formato de pílula retrô.
+   - Caixa de detalhes com moldura dupla cinza ardósia, título amarelo ouro no topo, tag de ordem, título em caixa alta e descrição legível no desktop e no mobile drawer.
+
+3. **Caixa de Diálogos e Sussurros 16-bit SNES (Fiel à Imagem 2 · Shadowrun):**
+   - Transmuta o `#sussurroBanner` para o padrão clássico: fundo bordô/carmesim escuro `#2a0505`, borda interna dupla branca sólida `#ffffff`, contorno externo bordô e texto nítido em pixel art de alto contraste.
 

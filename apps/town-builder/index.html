@@ -11,7 +11,7 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="./css/void_tokens.css">
   <link rel="stylesheet" href="./css/void_layout.css">
@@ -151,10 +151,13 @@
 
       <div class="tiles-grid" id="tilesContainer"></div>
 
-      <div class="detalhe-bloco">
-        <div class="detalhe-ordem-tag" id="detalheOrdem" style="color: #f59e0b;">ORDEM: INFRAESTRUTURA</div>
-        <div class="detalhe-titulo" id="detalheNome">Cela Santuário</div>
-        <div class="detalhe-sub" id="detalheDesc">Abrigo rústico para até 3 servos. Gera Serviçais coletores de madeira e ferro.</div>
+      <div class="detalhe-bloco" id="boxDetalheDesktop">
+        <div class="detalhe-topo-amarelo" id="detalheNomeTopo">Cela Santuário</div>
+        <div class="detalhe-caixa-interna">
+          <div class="detalhe-ordem-tag" id="detalheOrdem" style="color: #f59e0b;">ORDEM: INFRAESTRUTURA</div>
+          <div class="detalhe-titulo" id="detalheNome">CELA SANTUÁRIO</div>
+          <div class="detalhe-sub" id="detalheDesc">Habitação simples. Cada cela abriga exatamente 1 criatura soberana.</div>
+        </div>
       </div>
     </aside>
 
@@ -234,6 +237,14 @@
           <button class="aba-cat" data-cat="natureza">Natureza</button>
         </div>
         <div class="mobile-tiles-scroll" id="tilesContainerMobile"></div>
+        <div class="detalhe-bloco mobile-detalhe" id="boxDetalheMobile" style="margin-top: 10px;">
+          <div class="detalhe-topo-amarelo" id="detalheNomeTopoMobile">Cela Santuário</div>
+          <div class="detalhe-caixa-interna">
+            <div class="detalhe-ordem-tag" id="detalheOrdemMobile" style="color: #f59e0b;">ORDEM: INFRAESTRUTURA</div>
+            <div class="detalhe-titulo" id="detalheNomeMobile">CELA SANTUÁRIO</div>
+            <div class="detalhe-sub" id="detalheDescMobile">Habitação simples. Cada cela abriga exatamente 1 criatura soberana.</div>
+          </div>
+        </div>
       </div>
 
       <!-- ABA 2: MUTAÇÃO & CRIA DO VAZIO (v3.4) -->

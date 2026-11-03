@@ -142,16 +142,29 @@ export function montarCatalogoUI(
       const bloqueado = tomoReq > GameState.tomoAtual;
 
       card.className = `tile-card ${tileSelecionado === item.id ? "ativo" : ""} ${bloqueado ? "bloqueado" : ""}`;
-      const badgeLockHtml = bloqueado ? `<span class="badge-tomo-lock">🔒 Tomo ${tomoReq}</span>` : "";
+      const badgeOrdem = ordemDef ? ordemDef.badge : "ORDEM";
+      const corOrdem = ordemDef ? ordemDef.cor : "#f59e0b";
 
-      card.innerHTML = `
-        <span class="tile-badge-ordem" style="background: ${ordemDef ? ordemDef.cor + '22' : '#333'}; color: ${ordemDef ? ordemDef.cor : '#aaa'};">${ordemDef ? ordemDef.badge : ''}</span>
-        <div class="tile-preview">
-          <canvas width="48" height="48" id="${containerId}_prev_${item.id}"></canvas>
-        </div>
-        <span class="tile-nome">${item.nome}</span>
-        ${badgeLockHtml}
-      `;
+      if (bloqueado) {
+        card.innerHTML = `
+          <span class="tile-card-nome">${item.nome}</span>
+          <div class="tile-preview tile-preview-locked">
+            <div class="tile-lock-box">
+              <span class="tile-lock-icon">🔒</span>
+              <span class="tile-lock-tomo">Tomo ${tomoReq}</span>
+            </div>
+          </div>
+          <span class="tile-card-tag" style="color: #71717a;">${badgeOrdem}</span>
+        `;
+      } else {
+        card.innerHTML = `
+          <span class="tile-card-nome">${item.nome}</span>
+          <div class="tile-preview">
+            <canvas width="48" height="48" id="${containerId}_prev_${item.id}"></canvas>
+          </div>
+          <span class="tile-card-tag" style="color: ${corOrdem};">${badgeOrdem}</span>
+        `;
+      }
 
       card.onclick = () => {
         if (bloqueado) {
