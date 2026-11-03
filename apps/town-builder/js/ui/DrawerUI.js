@@ -47,6 +47,7 @@ export function atualizarHUDTotais(criaturas, maxCriaturas, GameState, TOMOS, on
   const t3 = criaturas.filter(c => c.tier === 3).length;
 
   const elTot = document.getElementById("cntCriaturasTotal"); if (elTot) elTot.textContent = `${criaturas.length}/${maxCriaturas}`;
+  const elAg = document.getElementById("hudAgentes"); if (elAg) elAg.textContent = criaturas.length;
   const elT1 = document.getElementById("cntTier1"); if (elT1) elT1.textContent = t1;
   const elT2 = document.getElementById("cntTier2"); if (elT2) elT2.textContent = t2;
   const elT3 = document.getElementById("cntTier3"); if (elT3) elT3.textContent = t3;

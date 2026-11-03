@@ -25,7 +25,8 @@ import {
   ehViaPreferencial,
   gridTemObjeto,
   salvarNoStorage,
-  carregarDoStorage
+  carregarDoStorage,
+  atualizarRegeneracaoFlora
 } from "./engine/WorldSystem.js";
 import { AtlasCache } from "./engine/AtlasCache.js";
 import {
@@ -823,6 +824,11 @@ function render(tempoAtual) {
     (x, y, g) => ehViaPreferencial(x, y, g),
     () => atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo)
   );
+
+  // Ciclo Digestivo da Flora: germinação contínua de árvores e renovação de madeira
+  if (animacoesAtivas) {
+    atualizarRegeneracaoFlora(grid, dt, spawnParticula, isoX, isoY, GRID_SIZE);
+  }
 
   atualizarParticulas(dt, animacoesAtivas, grid, CATALOGO, isoX, isoY, GRID_SIZE);
   atualizarFauna(dt, animacoesAtivas, isoX, isoY, GRID_SIZE);

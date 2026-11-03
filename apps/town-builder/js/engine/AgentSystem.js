@@ -10,8 +10,8 @@
 export function buscarRecursoParaTier(hx, hy, tier, grid, ehCelulaCaminhavel, gridSize = 24) {
   let tiposValidos = [];
   if (tier === 1) {
-    // Tier 1 (Cria Cadavérica): Madeira e Matéria Vegetal Bruta
-    tiposValidos = ["oak", "pine", "crates", "tree_oak", "tree_pine", "flowers", "rocks_deco", "granary", "shack"];
+    // Tier 1 (Cria Cadavérica): Madeira e Matéria Vegetal Bruta (Carvalho -> Pinheiro -> Cepo/Toco)
+    tiposValidos = ["oak", "pine", "stump", "crates", "tree_oak", "tree_pine", "flowers", "rocks_deco", "granary", "shack"];
   } else if (tier === 2) {
     // Tier 2 (Ceifador Carniçal): Refino Visceral de Carne & Ossos
     tiposValidos = ["butcher_table", "bone_wall", "corrupted_soil", "crypt", "graveyard", "blacksmith", "sawmill", "butcher_sanctum", "crypt_bones"];
@@ -72,7 +72,21 @@ export function sincronizarAgentesComReino(grid, criaturas, CATALOGO, contadorRe
     }
   }
 
-  const metaCriaturas = Math.min(Math.max(totalPopSlots, 1), maxCriaturas);
+  // Base primordial: 2 coletores de árvore iniciais garantidos pela Vontade
+  // Cada casa simples (shack) adiciona +1 habitante, cottage +2, até o teto de 16
+  const metaCriaturas = Math.min(Math.max(totalPopSlots + 2, 2), maxCriaturas);
+
+  // Se não houver habitações construídas ainda, as 2 criaturas operam a partir do Nexus primordial ou centro
+  if (origens.length === 0) {
+    let nx = Math.floor(gridSize / 2);
+    let ny = Math.floor(gridSize / 2);
+    for (let x = 0; x < gridSize; x++) {
+      for (let y = 0; y < gridSize; y++) {
+        if (grid[x][y].objeto === "nexus") { nx = x; ny = y; break; }
+      }
+    }
+    origens.push({ x: nx, y: ny, tipo: "nexus", nivel: 1 });
+  }
 
   while (criaturas.length > metaCriaturas) {
     criaturas.pop();
@@ -124,13 +138,32 @@ export function evoluirCriatura(idCriatura, criaturas, GameState, TIERS_EVOLUCAO
   const cria = criaturas.find(c => c.id === idCriatura);
   if (!cria) return false;
 
-  if (cria.tier === 1 && GameState.estoque.carneOssos >= 30) {
+  if (cria.tier === 1) {
+    // Pré-requisito de Infraestrutura: Requer Talho dos Exumados no reino
+    if (!gridTemObjeto("butcher_table", grid)) {
+      if (dispararSussurro) dispararSussurro("Mutação bloqueada: Erga o Talho dos Exumados para habilitar o refino de ossos!");
+      return false;
+    }
+    if (GameState.estoque.carneOssos < 30) {
+      if (dispararSussurro) dispararSussurro("Matéria insuficiente: São necessários 30 Carne & Ossos.");
+      return false;
+    }
+
     GameState.estoque.carneOssos -= 30;
     cria.tier = 2;
-    const temTalho = gridTemObjeto("butcher_table", grid);
-    cria.nome = temTalho ? cria.nome.replace("Cria", "Ceifador") : cria.nome.replace("Cria", "Esfolador");
-    if (dispararSussurro) dispararSussurro(`${cria.nome} consumiu os ossos ancestrais e despertou como Ceifador Carniçal!`);
-  } else if (cria.tier === 2 && GameState.estoque.carneOssos >= 50) {
+    cria.nome = cria.nome.replace("Cria", "Ceifador");
+    if (dispararSussurro) dispararSussurro(`${cria.nome} consumiu os ossos ancestrais no Talho e despertou como Ceifador Carniçal!`);
+  } else if (cria.tier === 2) {
+    // Pré-requisito de Infraestrutura: Requer Nexus Primordial ou Templo da Devoção
+    if (!gridTemObjeto("temple", grid) && !gridTemObjeto("nexus", grid)) {
+      if (dispararSussurro) dispararSussurro("Ascensão bloqueada: Erga o Templo da Devoção ou Nexus para canalizar a Essência Pura!");
+      return false;
+    }
+    if (GameState.estoque.carneOssos < 50) {
+      if (dispararSussurro) dispararSussurro("Matéria insuficiente: São necessários 50 Carne & Ossos.");
+      return false;
+    }
+
     GameState.estoque.carneOssos -= 50;
     cria.tier = 3;
     cria.nome = cria.nome.replace("Esfolador", "Guardião Ascenso").replace("Ceifador", "Guardião Ascenso");
@@ -206,6 +239,45 @@ export function atualizarAgentes(
           cargaBase += 1;
         }
         cria.carga = cargaBase;
+
+        // Consumo Celular e Decaimento Gradual da Flora (Tier 1: Carvalho -> Pinheiro -> Cepo -> Semente)
+        if (cria.tier === 1 && cria.alvoTrabalho && grid) {
+          const rx = cria.alvoTrabalho.rx;
+          const ry = cria.alvoTrabalho.ry;
+          if (grid[rx] && grid[rx][ry]) {
+            const cell = grid[rx][ry];
+            if (cell.objeto === "oak") {
+              if (cell.cargasFlora === undefined) cell.cargasFlora = 3;
+              cell.cargasFlora--;
+              if (cell.cargasFlora <= 0) {
+                cell.objeto = "pine";
+                cell.cargasFlora = 2;
+                if (spawnParticula && isoX && isoY) {
+                  spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -20, 0.6, 3, "madeira");
+                }
+              }
+            } else if (cell.objeto === "pine") {
+              if (cell.cargasFlora === undefined) cell.cargasFlora = 2;
+              cell.cargasFlora--;
+              if (cell.cargasFlora <= 0) {
+                cell.objeto = "stump";
+                cell.cargasFlora = 1;
+                if (spawnParticula && isoX && isoY) {
+                  spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -16, 0.6, 2.5, "madeira");
+                }
+              }
+            } else if (cell.objeto === "stump") {
+              cell.objeto = null;
+              cell.cargasFlora = 0;
+              cell.sementeTimer = 60 + Math.random() * 30; // 60s a 90s para brotar nova árvore
+              cell.sementeTipo = Math.random() < 0.35 ? "oak" : "pine";
+              if (spawnParticula && isoX && isoY) {
+                spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -12, 0.8, 3.5, "madeira");
+              }
+            }
+          }
+        }
+
         cria.estado = "retornando";
         cria.tx = cria.homeX;
         cria.ty = cria.homeY;

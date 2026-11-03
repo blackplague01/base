@@ -142,7 +142,8 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | **v3.5.0** | Build Monolítica Consagrada | `desktop@192.168.15.42:~/raven/apps/town-builder/` | Consagrado (`HTTP 200 OK`) |
 | **v3.6.0** | Evolução Modular em 4 Fases | `apps/town-builder/` + Nó Macbunto | Consagrado (`HTTP 200 OK`, 0 erros) |
-| **v3.7.0** | Áudio WebAudio + Ciclo Cósmico + Integração Consola | `apps/town-builder/` + `CentralForja.tsx` + Staging Macbunto | **Consagrado (`HTTP 200 OK`, Build Limpo)** |
+| **v3.7.0** | Áudio WebAudio + Ciclo Cósmico + Integração Consola | `apps/town-builder/` + `CentralForja.tsx` + Staging Macbunto | Consagrado (`HTTP 200 OK`, Build Limpo) |
+| **v3.8.0** | Ciclo Digestivo da Flora + Demografia Canônica | `apps/town-builder/` + Staging Macbunto | **Consagrado (`HTTP 200 OK`, 60 FPS)** |
 
 ---
 
@@ -167,4 +168,24 @@ flowchart LR
    - `CentralForja.tsx` aprimorado com badges dinâmicos baseados nas tags canônicas da aplicação (`#TYCOON`).
    - Teste de build da consola validado com sucesso (`npm run build` limpo e sem warnings bloqueantes).
    - Prova de vida no nó Macbunto validada via Puppeteer (`HTTP 200 OK`, 0 erros em console, teste funcional de toggle de áudio aprovado).
+
+---
+
+## 🌿 8. Conquistas Consagradas: Roadmap v3.8 (Ciclo Digestivo da Flora & Demografia Canônica)
+
+1. **Cadeia de Decaimento Celular da Flora:**
+   - Registro do objeto canônico `stump` (Cepo de Madeira) no catálogo, lore e render vetorial 2:1 (`RenderSystem.js`).
+   - Degradação contínua em três estágios: `oak` (3 cargas) $\rightarrow$ `pine` (2 cargas) $\rightarrow$ `stump` (1 carga final) $\rightarrow$ expurgo celular e semente latente no solo.
+   - Durabilidade total de 6 cargas de madeira por carvalho ancestral completo.
+
+2. **Regeneração Ecológica Contínua (`WorldSystem.js`):**
+   - Sistema de incubação de sementes (`sementeTimer = 60s a 90s`) com renascimento automático da flora sem interrupção do loop de combate/simulação.
+   - Partículas visuais e sonoras táteis no esgotamento e no brotar da terra.
+
+3. **Demografia Vinculada à Infraestrutura Residencial (`AgentSystem.js`):**
+   - Base Primordial: O Nexus concede as **2 primeiras Criaturas Soberanas** (dois coletores de árvores iniciais).
+   - Habitação Canônica: Cada Cela Santuário (`shack`) abriga exatamente **1 habitante**; cada `cottage` abriga **2 habitantes**. Teto rígido mantido em **16 Criaturas Soberanas**.
+   - Pré-requisitos Arquiteturais de Mutação:
+     - Mutação para **Ceifador (Tier 2)** exige a construção ativa do **Talho dos Exumados (`butcher_table`)**.
+     - Mutação para **Guardião Ascenso (Tier 3)** exige a construção ativa do **Templo da Devoção (`temple`)** ou do **Nexus Primordial (`nexus`)**.
 

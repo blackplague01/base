@@ -312,6 +312,19 @@ export function desenharObjetoVetorial(context, x, y, id, tempo, fase, animacoes
     context.fillStyle = "#4e342e"; context.fillRect(-3, -12, 6, 12);
     context.fillStyle = "#2e7d32";
     context.beginPath(); context.arc(0, -26, 14, 0, Math.PI * 2); context.fill();
+  } else if (id === "stump") {
+    // Cepo / Toco de árvore cortada (Último estágio da madeira)
+    context.fillStyle = "#3e2723";
+    context.fillRect(-5, -6, 10, 6);
+    context.fillStyle = "#8d6e63";
+    context.beginPath();
+    context.ellipse(0, -6, 5, 2.5, 0, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "#4e342e";
+    context.lineWidth = 1;
+    context.beginPath();
+    context.ellipse(0, -6, 2.5, 1.2, 0, 0, Math.PI * 2);
+    context.stroke();
   } else if (id === "fountain") {
     context.fillStyle = "#b0bec5";
     context.beginPath(); context.ellipse(0, 0, 14, 7, 0, 0, Math.PI * 2); context.fill();

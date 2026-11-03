@@ -124,6 +124,40 @@ export function carregarDoStorage(key = STORAGE_KEY, size = GRID_SIZE) {
   return null;
 }
 
+/**
+ * Ciclo Digestivo da Flora: regenera árvores e flora colhidas a partir de sementes incubadas no solo
+ */
+export function atualizarRegeneracaoFlora(grid, dt, spawnParticula = null, isoX = null, isoY = null, gridSize = GRID_SIZE) {
+  if (!grid) return;
+  for (let x = 0; x < gridSize; x++) {
+    for (let y = 0; y < gridSize; y++) {
+      const c = grid[x][y];
+      if (!c) continue;
+
+      // Se há uma semente em incubação no solo sem objeto obstruindo
+      if (c.sementeTimer > 0) {
+        c.sementeTimer -= dt;
+        if (c.sementeTimer <= 0) {
+          c.sementeTimer = 0;
+          if (!c.objeto) {
+            // Brota a nova árvore vegetal
+            const novoTipo = c.sementeTipo || (Math.random() < 0.4 ? "oak" : "pine");
+            c.objeto = novoTipo;
+            c.cargasFlora = novoTipo === "oak" ? 3 : 2;
+            c.sementeTipo = null;
+
+            if (spawnParticula && isoX && isoY) {
+              const rxIso = isoX(x, y);
+              const ryIso = isoY(x, y);
+              spawnParticula(rxIso, ryIso, 0, -18, 0.6, 2.5, "ouro");
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
 export const WorldSystem = {
   GRID_SIZE,
   TILE_W,
@@ -139,5 +173,6 @@ export const WorldSystem = {
   gridTemObjeto,
   criarGridVazio,
   salvarNoStorage,
-  carregarDoStorage
+  carregarDoStorage,
+  atualizarRegeneracaoFlora
 };

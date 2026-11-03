@@ -170,6 +170,10 @@ export const LORE_CULTURAL = {
   rocks_deco: {
     func: "Penedo natural de ardósia e xisto.",
     lore: "Bloco de rocha bruta deixado intacto como marco de fronteira territorial."
+  },
+  stump: {
+    func: "Cepo residual de árvore: Drena a última gota de seiva (+1 Madeira final).",
+    lore: "Tronco cortado no nível do solo. As raízes profundas retêm a memória do bosque, preparando a terra para brotar novamente."
   }
 };
 

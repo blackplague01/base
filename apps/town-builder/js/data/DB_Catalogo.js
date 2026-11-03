@@ -12,8 +12,8 @@ export const CATALOGO = {
     tipo: "predio",
     tomo: 1,
     altura: 36,
-    desc: "Abrigo para servos primordiais. Ponto de repouso e descarga.",
-    pop: 3,
+    desc: "Habitação simples. Cada cela abriga exatamente 1 criatura soberana.",
+    pop: 1,
     casta: "servical",
     corCasta: "#d97706"
   },
@@ -69,8 +69,7 @@ export const CATALOGO = {
     tipo: "predio",
     tomo: 2,
     altura: 44,
-    desc: "Desperta o Ceifador (Tier 2)! Converte corpos em Carne & Ossos com +50% de eficácia.",
-    pop: 2,
+    desc: "Desperta o Ceifador (Tier 2)! Órgão visceral de dissecção de corpos em Carne & Ossos (+50% de eficácia).",
     casta: "esfolador",
     corCasta: "#dc2626",
     chamine: [14, -30],
@@ -84,8 +83,7 @@ export const CATALOGO = {
     tipo: "predio",
     tomo: 2,
     altura: 46,
-    desc: "Forja rúnica onde o Forjador refina Ferro em Aço Sombrio.",
-    pop: 2,
+    desc: "Forja rúnica onde a matéria-prima é refinada sob calor místico.",
     casta: "forjador",
     corCasta: "#ea580c",
     chamine: [16, -28],
@@ -136,8 +134,7 @@ export const CATALOGO = {
     tipo: "predio",
     tomo: 3,
     altura: 64,
-    desc: "Santuário sagrado onde os Guardiões Ascensos consagram o Éter.",
-    pop: 2,
+    desc: "Desperta o Guardião Ascenso (Tier 3)! Santuário sagrado para fabricação contínua de Essência Pura.",
     casta: "sacerdote",
     corCasta: "#9333ea",
     luz: [0, -26, 45, "rgba(147,51,234,0.75)"],
@@ -432,5 +429,14 @@ export const CATALOGO = {
     tomo: 1,
     altura: 12,
     desc: "Agrupamento de pedras e afloramento rochoso."
+  },
+  stump: {
+    id: "stump",
+    nome: "Cepo de Madeira",
+    cat: "natureza",
+    tipo: "objeto",
+    tomo: 1,
+    altura: 10,
+    desc: "Toco residual de árvore abatida. Drena a última seiva de madeira (+1 🪵) e deixa o solo pronto para germinação."
   }
 };
