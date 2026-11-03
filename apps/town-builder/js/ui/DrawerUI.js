@@ -10,7 +10,24 @@ import { itemDesbloqueadoPorBitOuTomo, registrarGastoRecurso } from "../core/Gam
 let timerEsconderSussurro = null;
 
 /**
- * Dispara um sussurro efêmero no banner superior
+ * Fecha imediatamente qualquer sussurro ativo na tela e impede sobreposições
+ */
+export function fecharSussurro() {
+  if (typeof document === "undefined") return;
+  const banner = document.getElementById("sussurroBanner");
+  if (banner) {
+    banner.style.opacity = "0";
+    banner.style.pointerEvents = "none";
+    banner.classList.remove("visivel");
+  }
+  if (timerEsconderSussurro) {
+    clearTimeout(timerEsconderSussurro);
+    timerEsconderSussurro = null;
+  }
+}
+
+/**
+ * Dispara um sussurro efêmero no banner superior (apenas se nenhum modal estiver ativo)
  */
 export function dispararSussurro(texto, autor = "💀 Sussurro do Domínio") {
   if (typeof document === "undefined") return;
@@ -19,14 +36,23 @@ export function dispararSussurro(texto, autor = "💀 Sussurro do Domínio") {
   const elTexto = document.getElementById("sussurroTexto");
   if (!banner || !elTexto) return;
 
+  // Previne colisão se o card de inspeção do cursor ou o Códice estiverem abertos
+  const cardInspecao = document.getElementById("cardInspecaoCultural");
+  const drawer = document.getElementById("mobileDrawer");
+  if ((cardInspecao && cardInspecao.style.display && cardInspecao.style.display !== "none") ||
+      (drawer && drawer.classList.contains("aberto"))) {
+    return;
+  }
+
   if (elAutor) elAutor.textContent = autor;
   elTexto.textContent = `"${texto}"`;
   banner.style.opacity = "1";
   banner.style.transform = "translateY(0)";
+  banner.classList.add("visivel");
 
   if (timerEsconderSussurro) clearTimeout(timerEsconderSussurro);
   timerEsconderSussurro = setTimeout(() => {
-    banner.style.opacity = "0";
+    fecharSussurro();
   }, 5000);
 }
 
@@ -440,6 +466,7 @@ export function consagrarTomo(numeroTomo, TOMOS, GameState, callbacks = {}) {
  */
 export function abrirDrawer(tabId = null) {
   if (typeof document === "undefined") return;
+  fecharSussurro();
   const drawer = document.getElementById("mobileDrawer");
   const backdrop = document.getElementById("drawerBackdrop");
   if (drawer) drawer.classList.add("aberto");

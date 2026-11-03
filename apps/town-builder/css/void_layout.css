@@ -372,6 +372,31 @@
     display: none;
   }
 
+  /* Oculta HUD de texto no mobile para nunca colidir com os botões circulares */
+  .canvas-hud {
+    display: none !important;
+  }
+
+  /* Compacta os botões flutuantes de câmera no topo-direito */
+  .mapa-hud-flutuante {
+    top: 8px;
+    right: 8px;
+    gap: 4px;
+  }
+
+  .btn-flutuante-mapa {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+
+  /* Oculta atalhos redundantes do mapa flutuante no mobile */
+  #btnMapaCentralizar,
+  #btnMapaDesfazer,
+  #btnMapaAudio {
+    display: none !important;
+  }
+
   .legiao-fita {
     display: none;
   }

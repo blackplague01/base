@@ -42,6 +42,13 @@ export function abrirInspecaoCultural(
   if (gx < 0 || gx >= gridSize || gy < 0 || gy >= gridSize) return;
   celulaInspecionada = { x: gx, y: gy };
 
+  // Suprime imediatamente qualquer sussurro que esteja na tela para evitar sobreposição de caixas
+  const bannerSussurro = document.getElementById("sussurroBanner");
+  if (bannerSussurro) {
+    bannerSussurro.style.opacity = "0";
+    bannerSussurro.style.display = "none";
+  }
+
   const c = grid[gx][gy];
   const alvoId = c.objeto || c.terreno;
   const def = (CATALOGO && CATALOGO[alvoId]) || { nome: alvoId, cat: "terrenos" };
@@ -198,12 +205,16 @@ export function abrirInspecaoCultural(
 }
 
 /**
- * Fecha o modal de inspeção cultural
+ * Fecha o modal de inspeção cultural e restaura permissão de diálogo
  */
 export function fecharInspecaoCultural() {
   celulaInspecionada = null;
   const elCard = document.getElementById("cardInspecaoCultural");
   if (elCard) elCard.style.display = "none";
+  const bannerSussurro = document.getElementById("sussurroBanner");
+  if (bannerSussurro) {
+    bannerSussurro.style.display = "";
+  }
 }
 
 /**
