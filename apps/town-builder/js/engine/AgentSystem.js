@@ -1,61 +1,35 @@
 /**
  * VOID_OS AgentSystem
- * Máquina de Estados Finitos (FSM) de Coleta em Órbita, 16 Criaturas Soberanas,
- * Tiers de Evolução Visceral (Cria -> Ceifador -> Guardião Ascenso) e Renderização Body Horror.
+ * Máquina de Estados Finitos (FSM) de Coleta em Órbita, JobBoard com Reserva Atômica,
+ * Fila de Ordens (orderQueue), Geração de Bits na Entrega, Conflito Interno por Escassez
+ * e Renderização Body Horror das 16 Criaturas Soberanas.
  */
+
+import { JobBoard } from "./JobBoard.js";
+import {
+  registrarEntregaRecurso,
+  registrarGastoRecurso,
+  registrarMorteConflito
+} from "../core/GameState.js";
+
+export const LIMIAR_ESCASSEZ_CONFLITO = 18.0; // segundos/pontos acumulados de fome de matéria antes do conflito letal
 
 /**
- * Busca rápida em anel (raio <= 4) para a criatura coletar o recurso correspondente ao seu Tier
+ * Busca rápida em anel com suporte opcional ao JobBoard (evita disputa pelo mesmo recurso)
  */
-export function buscarRecursoParaTier(hx, hy, tier, grid, ehCelulaCaminhavel, gridSize = 24) {
-  let tiposValidos = [];
-  if (tier === 1) {
-    // Tier 1 (Cria Cadavérica): Madeira e Matéria Vegetal Bruta (Carvalhos e Pinheiros FBX -> Cepos)
-    tiposValidos = [
-      "oak", "pine", "stump",
-      "flora_carvalho_ancestral_1", "flora_carvalho_ancestral_2", "flora_arvoredo_ancestral", "flora_arvoredo_ancestral_degradado",
-      "flora_pinheiro_sombrio", "flora_bosque_pinheiros_sombrios", "flora_bosque_pinheiros_degradado",
-      "crates", "prop_caixote_despojos", "prop_barril_visceral", "prop_pilha_toras_negras", "granary", "shack"
-    ];
-  } else if (tier === 2) {
-    // Tier 2 (Ceifador Carniçal): Refino Visceral de Carne & Ossos
-    tiposValidos = ["butcher_table", "bone_wall", "corrupted_soil", "crypt", "graveyard", "blacksmith", "sawmill", "butcher_sanctum", "crypt_bones"];
-  } else if (tier === 3) {
-    // Tier 3 (Guardião Ascenso): Fabricação Contínua de Essência Pura (Nexus Primordial FBX e Santuários)
-    tiposValidos = [
-      "nexus", "poi_nexus_primordial_era2_nv1", "poi_nexus_primordial_era2_nv2", "poi_nexus_primordial_era2_nv3",
-      "temple", "magia_santuario_devocao_era1_nv1", "magia_santuario_devocao_era1_nv2", "magia_templo_primordial_era2_nv1",
-      "void_obelisk", "soul_well", "blood_altar", "void_gate", "worship_totem", "fountain", "nexus_fountain", "temple_devotion"
-    ];
-  }
-
-  if (tiposValidos.length === 0) return null;
-
-  const RAIO = 4;
-  for (let r = 1; r <= RAIO; r++) {
-    for (let ox = -r; ox <= r; ox++) {
-      for (let oy = -r; oy <= r; oy++) {
-        if (Math.abs(ox) !== r && Math.abs(oy) !== r) continue;
-        const nx = hx + ox;
-        const ny = hy + oy;
-        if (nx >= 0 && nx < gridSize && ny >= 0 && ny < gridSize) {
-          const c = grid[nx][ny];
-          if (!c) continue;
-          const alvoObj = c.objeto;
-          const alvoTerr = c.terreno;
-          if (tiposValidos.includes(alvoObj) || tiposValidos.includes(alvoTerr)) {
-            const vizinhos = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-            for (const [vx, vy] of vizinhos) {
-              const px = nx + vx;
-              const py = ny + vy;
-              if (ehCelulaCaminhavel(px, py, grid)) {
-                return { rx: nx, ry: ny, px, py, tipo: alvoObj || alvoTerr };
-              }
-            }
-          }
-        }
-      }
-    }
+export function buscarRecursoParaTier(
+  hx,
+  hy,
+  tier,
+  grid,
+  ehCelulaCaminhavel,
+  gridSize = 24,
+  criatura = null,
+  jobBoard = JobBoard
+) {
+  const agente = criatura || { id: `anon_${hx}_${hy}`, tier, x: hx, y: hy, homeX: hx, homeY: hy };
+  if (jobBoard && typeof jobBoard.requisitarTrabalho === "function") {
+    return jobBoard.requisitarTrabalho(agente, grid, ehCelulaCaminhavel, gridSize, 6);
   }
   return null;
 }
@@ -63,7 +37,16 @@ export function buscarRecursoParaTier(hx, hy, tier, grid, ehCelulaCaminhavel, gr
 /**
  * Sincroniza a população do reino com os edifícios habitacionais (clamp de 16 criaturas)
  */
-export function sincronizarAgentesComReino(grid, criaturas, CATALOGO, contadorRef, ehCelulaCaminhavel, maxCriaturas = 16, gridSize = 24) {
+export function sincronizarAgentesComReino(
+  grid,
+  criaturas,
+  CATALOGO,
+  contadorRef,
+  ehCelulaCaminhavel,
+  maxCriaturas = 16,
+  gridSize = 24,
+  jobBoard = JobBoard
+) {
   const origens = [];
   let totalPopSlots = 0;
 
@@ -81,18 +64,18 @@ export function sincronizarAgentesComReino(grid, criaturas, CATALOGO, contadorRe
     }
   }
 
-  // Base primordial: 2 coletores de árvore iniciais garantidos pela Vontade
-  // Cada casa simples (shack) adiciona +1 habitante, cottage +2, até o teto de 16
+  // Base primordial: 2 coletores iniciais garantidos pela Vontade
   const metaCriaturas = Math.min(Math.max(totalPopSlots + 2, 2), maxCriaturas);
 
-  // Se não houver habitações construídas ainda, as 2 criaturas operam a partir do Nexus primordial ou centro
   if (origens.length === 0) {
     let nx = Math.floor(gridSize / 2);
     let ny = Math.floor(gridSize / 2);
     for (let x = 0; x < gridSize; x++) {
       for (let y = 0; y < gridSize; y++) {
         if (grid[x][y].objeto === "nexus" || (grid[x][y].objeto && grid[x][y].objeto.startsWith("poi_nexus_"))) {
-          nx = x; ny = y; break;
+          nx = x;
+          ny = y;
+          break;
         }
       }
     }
@@ -100,7 +83,8 @@ export function sincronizarAgentesComReino(grid, criaturas, CATALOGO, contadorRe
   }
 
   while (criaturas.length > metaCriaturas) {
-    criaturas.pop();
+    const removida = criaturas.pop();
+    if (removida && jobBoard) jobBoard.liberarPorCriatura(removida.id);
   }
 
   while (criaturas.length < metaCriaturas && origens.length > 0) {
@@ -120,7 +104,7 @@ export function sincronizarAgentesComReino(grid, criaturas, CATALOGO, contadorRe
     criaturas.push({
       id: "cria_" + idNum,
       nome: `Cria #${idNum}`,
-      tier: 1, // Inicia como Cria Cadavérica (Tier 1)
+      tier: 1,
       xp: 0,
       proximoXp: 30,
       x: sx,
@@ -137,7 +121,9 @@ export function sincronizarAgentesComReino(grid, criaturas, CATALOGO, contadorRe
       estado: "procurar",
       alvoTrabalho: null,
       carga: 0,
-      timerTrabalho: 0
+      timerTrabalho: 0,
+      fomeEscassez: 0,
+      orderQueue: []
     });
   }
 }
@@ -145,12 +131,22 @@ export function sincronizarAgentesComReino(grid, criaturas, CATALOGO, contadorRe
 /**
  * Executa a mutação visceral de uma criatura para o próximo Tier
  */
-export function evoluirCriatura(idCriatura, criaturas, GameState, TIERS_EVOLUCAO, spawnParticula, dispararSussurro, isoX, isoY, gridTemObjeto, grid) {
+export function evoluirCriatura(
+  idCriatura,
+  criaturas,
+  GameState,
+  TIERS_EVOLUCAO,
+  spawnParticula,
+  dispararSussurro,
+  isoX,
+  isoY,
+  gridTemObjeto,
+  grid
+) {
   const cria = criaturas.find(c => c.id === idCriatura);
   if (!cria) return false;
 
   if (cria.tier === 1) {
-    // Pré-requisito de Infraestrutura: Requer Talho dos Exumados no reino
     if (!gridTemObjeto("butcher_table", grid)) {
       if (dispararSussurro) dispararSussurro("Mutação bloqueada: Erga o Talho dos Exumados para habilitar o refino de ossos!");
       return false;
@@ -160,12 +156,12 @@ export function evoluirCriatura(idCriatura, criaturas, GameState, TIERS_EVOLUCAO
       return false;
     }
 
-    GameState.estoque.carneOssos -= 30;
+    registrarGastoRecurso({ carneOssos: 30 }, `Mutação ${cria.nome} -> Tier 2`, GameState);
     cria.tier = 2;
+    cria.fomeEscassez = 0;
     cria.nome = cria.nome.replace("Cria", "Ceifador");
     if (dispararSussurro) dispararSussurro(`${cria.nome} consumiu os ossos ancestrais no Talho e despertou como Ceifador Carniçal!`);
   } else if (cria.tier === 2) {
-    // Pré-requisito de Infraestrutura: Requer Nexus Primordial ou Templo da Devoção (Canônico ou FBX)
     const temNexus = gridTemObjeto("nexus", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv1", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv2", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv3", grid);
     const temTemplo = gridTemObjeto("temple", grid) || gridTemObjeto("magia_santuario_devocao_era1_nv1", grid) || gridTemObjeto("magia_templo_primordial_era2_nv1", grid);
 
@@ -178,15 +174,15 @@ export function evoluirCriatura(idCriatura, criaturas, GameState, TIERS_EVOLUCAO
       return false;
     }
 
-    GameState.estoque.carneOssos -= 50;
+    registrarGastoRecurso({ carneOssos: 50 }, `Ascensão ${cria.nome} -> Tier 3`, GameState);
     cria.tier = 3;
+    cria.fomeEscassez = 0;
     cria.nome = cria.nome.replace("Esfolador", "Guardião Ascenso").replace("Ceifador", "Guardião Ascenso");
     if (dispararSussurro) dispararSussurro(`✨ O ÁPICE: ${cria.nome} ascendeu como Guardião e iniciou a Fabricação de Essência Pura!`);
   } else {
     return false;
   }
 
-  // Efeito de partículas de transmutação no canvas
   if (spawnParticula && isoX && isoY) {
     const px = isoX(cria.x, cria.y);
     const py = isoY(cria.x, cria.y);
@@ -202,7 +198,8 @@ export function evoluirCriatura(idCriatura, criaturas, GameState, TIERS_EVOLUCAO
 }
 
 /**
- * Atualização contínua do comportamento dos agentes
+ * Atualização contínua do comportamento dos agentes, despacho via JobBoard,
+ * geração de Bits na entrega e resolução de conflitos internos por escassez.
  */
 export function atualizarAgentes(
   dt,
@@ -217,18 +214,53 @@ export function atualizarAgentes(
   gridTemObjeto,
   ehCelulaCaminhavel,
   ehViaPreferencial,
-  onResourceDelivered = null
+  onResourceDelivered = null,
+  opcoes = {}
 ) {
   if (!animacoesAtivas) return;
 
+  const jobBoard = opcoes.jobBoard || JobBoard;
+  const dispararSussurro = opcoes.dispararSussurro || null;
+  const onBitUnlocked = opcoes.onBitUnlocked || null;
+  const limiarConflito = opcoes.limiarConflito || LIMIAR_ESCASSEZ_CONFLITO;
+
+  if (jobBoard && typeof jobBoard.tick === "function") {
+    jobBoard.tick(dt);
+  }
+
+  let vitimaParaRemover = null;
+
   for (const cria of criaturas) {
+    if (cria.fomeEscassez === undefined) cria.fomeEscassez = 0;
+    if (!Array.isArray(cria.orderQueue)) cria.orderQueue = [];
+
     if (cria.pausa > 0) {
       cria.pausa -= dt;
       continue;
     }
 
+    // 0. Prioridade Soberana: Consumo da Fila de Ordens (orderQueue)
+    if (cria.orderQueue.length > 0 && cria.estado !== "coletando" && cria.estado !== "retornando") {
+      const ordem = cria.orderQueue[0];
+      if (ordem.tipo === "mover") {
+        cria.tx = ordem.x;
+        cria.ty = ordem.y;
+        cria.estado = "ordem_mover";
+        cria.orderQueue.shift();
+      } else if (ordem.tipo === "coletar") {
+        cria.alvoTrabalho = { rx: ordem.rx, ry: ordem.ry, px: ordem.px ?? ordem.rx, py: ordem.py ?? ordem.ry, tipo: ordem.recurso || "manual" };
+        cria.tx = cria.alvoTrabalho.px;
+        cria.ty = cria.alvoTrabalho.py;
+        cria.estado = "a_caminho";
+        cria.fomeEscassez = 0;
+        if (jobBoard) jobBoard.reservar(ordem.rx, ordem.ry, cria.id);
+        cria.orderQueue.shift();
+      }
+    }
+
     // Estado: Coletando no Bloco de Recurso
     if (cria.estado === "coletando") {
+      cria.fomeEscassez = 0;
       cria.timerTrabalho -= dt;
       if (spawnParticula && isoX && isoY && Math.random() < 0.28) {
         const rxIso = isoX(cria.x, cria.y);
@@ -244,11 +276,9 @@ export function atualizarAgentes(
 
       if (cria.timerTrabalho <= 0) {
         let cargaBase = TIERS_EVOLUCAO[cria.tier].qtdPorCiclo;
-        // Bônus do Ceifador (Tier 2 com Talho construído)
         if (cria.tier === 2 && gridTemObjeto("butcher_table", grid)) {
           cargaBase += 1;
         }
-        // Bônus do Guardião Ascenso (Tier 3 com Nexus ou Templo)
         const temNexusAtivo = gridTemObjeto("nexus", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv1", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv2", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv3", grid);
         const temTemploAtivo = gridTemObjeto("temple", grid) || gridTemObjeto("magia_templo_primordial_era2_nv1", grid);
         if (cria.tier === 3 && (temNexusAtivo || temTemploAtivo)) {
@@ -256,11 +286,13 @@ export function atualizarAgentes(
         }
         cria.carga = cargaBase;
 
-        // Consumo Celular e Decaimento Gradual da Flora (Tier 1: Carvalho -> Pinheiro -> Cepo -> Semente)
-        if (cria.tier === 1 && cria.alvoTrabalho && grid) {
+        // Consumo Celular e Decaimento Gradual da Flora + Liberação da Reserva no JobBoard
+        if (cria.alvoTrabalho) {
           const rx = cria.alvoTrabalho.rx;
           const ry = cria.alvoTrabalho.ry;
-          if (grid[rx] && grid[rx][ry]) {
+          if (jobBoard) jobBoard.liberar(rx, ry, cria.id);
+
+          if (cria.tier === 1 && grid && grid[rx] && grid[rx][ry]) {
             const cell = grid[rx][ry];
             const isCarvalho = cell.objeto === "oak" || (cell.objeto && cell.objeto.startsWith("flora_carvalho_")) || cell.objeto === "flora_arvoredo_ancestral";
             const isPinheiro = cell.objeto === "pine" || (cell.objeto && cell.objeto.startsWith("flora_pinheiro_")) || (cell.objeto && cell.objeto.startsWith("flora_bosque_pinheiros_"));
@@ -289,7 +321,7 @@ export function atualizarAgentes(
             } else if (isCepo) {
               cell.objeto = null;
               cell.cargasFlora = 0;
-              cell.sementeTimer = 60 + Math.random() * 30; // 60s a 90s para brotar nova árvore
+              cell.sementeTimer = 60 + Math.random() * 30;
               cell.sementeTipo = Math.random() < 0.35 ? "flora_carvalho_ancestral_1" : "flora_pinheiro_sombrio";
               if (spawnParticula && isoX && isoY) {
                 spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -12, 0.8, 3.5, "madeira");
@@ -313,21 +345,35 @@ export function atualizarAgentes(
       cria.x = cria.tx;
       cria.y = cria.ty;
 
-      // Descarregar e alimentar estoque
+      if (cria.estado === "ordem_mover") {
+        cria.estado = "procurar";
+        continue;
+      }
+
+      // Descarregar na Home -> gera Saldos e avalia Bits de Evolução
       if (cria.estado === "retornando") {
         const tDef = TIERS_EVOLUCAO[cria.tier];
-        GameState.estoque[tDef.recursoGerado] += cria.carga;
+        const novosBits = registrarEntregaRecurso(tDef.recursoGerado, cria.carga, cria.nome, GameState);
         cria.carga = 0;
         cria.xp += 5;
+        cria.fomeEscassez = 0;
 
-        // Efeito de depósito
         if (spawnParticula && isoX && isoY) {
           const hxIso = isoX(cria.homeX, cria.homeY);
           const hyIso = isoY(cria.homeX, cria.homeY);
           spawnParticula(hxIso, hyIso, 0, -22, 0.8, 3.5, cria.tier === 3 ? "magia" : "ouro");
         }
 
-        if (onResourceDelivered) onResourceDelivered();
+        if (novosBits && novosBits.length > 0) {
+          for (const b of novosBits) {
+            if (dispararSussurro) {
+              dispararSussurro(`🔓 ${b.nome}: ${b.desc}`, "⚡ Bit de Evolução Consagrado");
+            }
+            if (onBitUnlocked) onBitUnlocked(b);
+          }
+        }
+
+        if (onResourceDelivered) onResourceDelivered(novosBits);
         cria.estado = "procurar";
         cria.pausa = 0.8 + Math.random() * 0.8;
         continue;
@@ -336,22 +382,55 @@ export function atualizarAgentes(
       // Chegou ao recurso
       if (cria.estado === "a_caminho" && cria.alvoTrabalho) {
         cria.estado = "coletando";
+        cria.fomeEscassez = 0;
         const velFator = (cria.tier === 2 && gridTemObjeto("butcher_table", grid)) ? 0.65 : 1.3;
         cria.timerTrabalho = velFator + Math.random() * 0.6;
         continue;
       }
 
-      // Procurar recurso do seu Tier
+      // Procurar recurso do seu Tier via JobBoard (com Reserva)
       if (cria.estado === "procurar") {
-        const achado = buscarRecursoParaTier(cria.homeX, cria.homeY, cria.tier, grid, ehCelulaCaminhavel);
+        const achado = buscarRecursoParaTier(
+          cria.homeX,
+          cria.homeY,
+          cria.tier,
+          grid,
+          ehCelulaCaminhavel,
+          grid.length || 24,
+          cria,
+          jobBoard
+        );
         if (achado) {
           cria.alvoTrabalho = achado;
           cria.estado = "a_caminho";
           cria.tx = achado.px;
           cria.ty = achado.py;
+          cria.fomeEscassez = 0;
           continue;
         } else {
           cria.estado = "vagando";
+          cria.fomeEscassez += 3.0; // frustração imediata por ausência de matéria no setor
+        }
+      }
+
+      // Enquanto vaga sem matéria, a tensão de escassez se acumula
+      if (cria.estado === "vagando") {
+        cria.fomeEscassez += dt * 2.5;
+        if (cria.fomeEscassez >= limiarConflito && criaturas.length > 1 && !vitimaParaRemover) {
+          // Eclode Conflito Interno de Escassez: busca o par mais próximo
+          let rival = null;
+          let menorDist = Infinity;
+          for (const outra of criaturas) {
+            if (outra.id === cria.id) continue;
+            const d = Math.hypot(outra.x - cria.x, outra.y - cria.y);
+            if (d < menorDist) {
+              menorDist = d;
+              rival = outra;
+            }
+          }
+          if (rival) {
+            vitimaParaRemover = { vitima: cria, agressor: rival };
+          }
         }
       }
 
@@ -366,15 +445,15 @@ export function atualizarAgentes(
         if (!ehCelulaCaminhavel(nx, ny, grid)) continue;
         const voltou = (nx === cria.prevX && ny === cria.prevY);
         if (ehViaPreferencial(nx, ny, grid)) {
-          candidatosEstrada.push({ nx, ny, peso: voltou ? 1 : 5 });
+          candidatosEstrada.push({ nx, ny, peso: (voltou ? 1 : 5) + Math.random() * 2 });
         } else {
-          candidatosLivres.push({ nx, ny, peso: voltou ? 1 : 2 });
+          candidatosLivres.push({ nx, ny, peso: (voltou ? 1 : 2) + Math.random() * 2 });
         }
       }
 
       const lista = candidatosEstrada.length > 0 ? candidatosEstrada : candidatosLivres;
       if (lista.length > 0) {
-        lista.sort((a, b) => (b.peso + Math.random() * 2) - (a.peso + Math.random() * 2));
+        lista.sort((a, b) => b.peso - a.peso);
         cria.prevX = Math.round(cria.x);
         cria.prevY = Math.round(cria.y);
         cria.tx = lista[0].nx;
@@ -383,7 +462,7 @@ export function atualizarAgentes(
         cria.pausa = 1.0;
       }
 
-      if (cria.estado === "vagando" && Math.random() < 0.25) {
+      if (cria.estado === "vagando" && Math.random() < 0.35) {
         cria.estado = "procurar";
       }
 
@@ -391,9 +470,59 @@ export function atualizarAgentes(
         cria.pausa = 0.5 + Math.random() * 0.8;
       }
     } else {
+      if (cria.estado === "vagando") {
+        cria.fomeEscassez += dt;
+        if (cria.fomeEscassez >= limiarConflito && criaturas.length > 1 && !vitimaParaRemover) {
+          const rival = criaturas.find(o => o.id !== cria.id);
+          if (rival) vitimaParaRemover = { vitima: cria, agressor: rival };
+        }
+      }
       const passo = Math.min(dist, cria.vel * dt);
       cria.x += (dx / dist) * passo;
       cria.y += (dy / dist) * passo;
+    }
+  }
+
+  // Resolução Atômica de Morte por Conflito Interno de Escassez
+  if (vitimaParaRemover) {
+    const { vitima, agressor } = vitimaParaRemover;
+    const idx = criaturas.findIndex(c => c.id === vitima.id);
+    if (idx >= 0) {
+      if (jobBoard) jobBoard.liberarPorCriatura(vitima.id);
+      criaturas.splice(idx, 1);
+      agressor.fomeEscassez = Math.max(0, (agressor.fomeEscassez || 0) * 0.35);
+
+      registrarMorteConflito(vitima.nome, agressor.nome, vitima.tier, GameState);
+
+      if (spawnParticula && isoX && isoY) {
+        const vx = isoX(vitima.x, vitima.y);
+        const vy = isoY(vitima.x, vitima.y);
+        for (let i = 0; i < 14; i++) {
+          spawnParticula(vx, vy, (Math.random() - 0.5) * 26, -18 - Math.random() * 18, 0.85, 3.5, "sangue");
+        }
+      }
+
+      if (dispararSussurro) {
+        dispararSussurro(
+          `⚔️ CONFLITO DE ESCASSEZ: Sem matéria para o Tier ${vitima.tier}, ${vitima.nome} foi dilacerado por ${agressor.nome}!`,
+          "🩸 Crônica da Escassez"
+        );
+      }
+
+      if (onResourceDelivered) onResourceDelivered();
+    }
+  }
+
+  // Atualiza a Tensão Global de Escassez (0 a 100%) na Telemetria
+  if (GameState && GameState.telemetria) {
+    if (criaturas.length === 0) {
+      GameState.telemetria.tensaoEscassez = 0;
+    } else {
+      let maxFome = 0;
+      for (const c of criaturas) {
+        if ((c.fomeEscassez || 0) > maxFome) maxFome = c.fomeEscassez || 0;
+      }
+      GameState.telemetria.tensaoEscassez = Math.min(100, Math.round((maxFome / limiarConflito) * 100));
     }
   }
 }
@@ -414,13 +543,11 @@ export function desenharAgenteColono(context, px, py, cria, tempo, TIERS_EVOLUCA
 
   context.translate(px, py + TILE_H / 2);
 
-  // Sombra projetada no chão
   context.fillStyle = cria.tier === 3 ? "rgba(192, 132, 252, 0.25)" : "rgba(0, 0, 0, 0.35)";
   context.beginPath();
   context.ellipse(0, 0, cria.tier === 3 ? 7 : 5, cria.tier === 3 ? 3.5 : 2.5, 0, 0, Math.PI * 2);
   context.fill();
 
-  // Halo Místico para o Tier 3 (Ápice da Fabricação de Essência)
   if (cria.tier === 3) {
     context.strokeStyle = "rgba(192, 132, 252, 0.4)";
     context.lineWidth = 1.5;
@@ -429,7 +556,6 @@ export function desenharAgenteColono(context, px, py, cria, tempo, TIERS_EVOLUCA
     context.stroke();
   }
 
-  // Corpo / Túnica por Tier
   context.fillStyle = tDef.cor;
   if (cria.tier === 1) {
     context.fillRect(-3, -8 - saltito, 6, 6);
@@ -443,7 +569,6 @@ export function desenharAgenteColono(context, px, py, cria, tempo, TIERS_EVOLUCA
     context.fillRect(-2, -10 - saltito, 4, 3);
   }
 
-  // Cabeça / Elmo
   if (cria.tier === 1) {
     context.fillStyle = "#f5d0a9";
     context.fillRect(-2, -12 - saltito, 4, 4);
@@ -461,7 +586,6 @@ export function desenharAgenteColono(context, px, py, cria, tempo, TIERS_EVOLUCA
     context.fillRect(1, -15 - saltito, 1, 1);
   }
 
-  // Carga Transportada
   if (cria.carga > 0) {
     if (cria.tier === 1) {
       context.fillStyle = "#b45309";
@@ -477,7 +601,6 @@ export function desenharAgenteColono(context, px, py, cria, tempo, TIERS_EVOLUCA
     }
   }
 
-  // Tocha noturna
   if (modoNoite) {
     context.fillStyle = cria.tier === 3 ? "#c084fc" : "#fbbf24";
     context.beginPath();

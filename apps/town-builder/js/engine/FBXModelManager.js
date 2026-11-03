@@ -217,12 +217,12 @@ class FBXModelManagerClass {
       soul_well: "poi_circulo_runico_nexus_era2.fbx",
       crypt: "poi_mina_extracao_carvao_e_ossos.fbx",
       void_obelisk: "prop_monolito_rocha_negra.fbx",
-      void_gate: "militar_guarnicao_abissal_era2_nv1.fbx",
-      bone_wall: "militar_muralha_pedra_era1.fbx",
+      void_gate: "militar_portico_levadico_aberto_era2.fbx",
+      bone_wall: "militar_muralha_baluarte_era2.fbx",
       gate: "militar_portico_levadico_aberto_era1.fbx",
       wood_bridge: "comercio_ancoradouro_estigio_era1.fbx",
       wall_h: "militar_muralha_pedra_era1.fbx",
-      wall_v: "militar_muralha_pedra_era1.fbx",
+      wall_v: "militar_torreao_muralha_era1.fbx",
       fountain: "poi_circulo_runico_nexus_era2.fbx",
       lantern: "prop_monolito_rocha_negra.fbx",
       crates: "prop_pilha_caixotes_grande.fbx",
@@ -283,21 +283,24 @@ class FBXModelManagerClass {
       this.offscreenCamera.position.set(cx, cy, cz);
       this.offscreenCamera.lookAt(0, 0, 0);
 
-      // Iluminação Dark Fantasy de 4 Pontos
-      const ambientLight = new THREE.AmbientLight(0xd4d8e8, 1.1);
+      // Iluminação Diorama Botânico Dark Fantasy (inspirada em Botanics · Sujen Phea)
+      const ambientLight = new THREE.AmbientLight(0xd4d8e8, 0.75);
       this.offscreenScene.add(ambientLight);
 
-      const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.2);
+      const hemiLight = new THREE.HemisphereLight(0xffe8c2, 0x1b3b2b, 0.95);
+      this.offscreenScene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfff1d0, 2.35);
       keyLight.position.set(60, 120, 80);
       keyLight.castShadow = true;
       this.offscreenScene.add(keyLight);
 
-      const fillLight = new THREE.DirectionalLight(0x60a5fa, 0.9);
+      const fillLight = new THREE.DirectionalLight(0x60a5fa, 0.75);
       fillLight.position.set(-80, 50, -60);
       this.offscreenScene.add(fillLight);
 
-      const rimLight = new THREE.DirectionalLight(0xfbbf24, 0.7);
-      rimLight.position.set(0, -40, -100);
+      const rimLight = new THREE.DirectionalLight(0x86efac, 0.65);
+      rimLight.position.set(-40, 60, -100);
       this.offscreenScene.add(rimLight);
 
       this.isInitialized = true;
@@ -631,32 +634,47 @@ class FBXModelManagerClass {
 
       if (matName.includes('wood') || nodeName.includes('wood') || matName.includes('timber') || matName.includes('tronco')) {
         mat.color = new THREE.Color(0x6b4226);
-        mat.roughness = 0.8;
+        mat.roughness = 0.78;
       } else if (matName.includes('leaf') || matName.includes('foliage') || nodeName.includes('leaf') || fileLower.includes('flora')) {
-        mat.color = new THREE.Color(0x1e3a29);
-        mat.roughness = 0.65;
+        // Estética Botanics (Sujen Phea): variação de clorofila por espécie + transluscência suave de copa
+        if (fileLower.includes('carvalho_ancestral_2')) {
+          mat.color = new THREE.Color(0x4d6b2c);
+          mat.emissive = new THREE.Color(0x18260b);
+        } else if (fileLower.includes('pinheiro')) {
+          mat.color = new THREE.Color(0x1c4738);
+          mat.emissive = new THREE.Color(0x091d17);
+        } else if (fileLower.includes('arvoredo')) {
+          mat.color = new THREE.Color(0x346b42);
+          mat.emissive = new THREE.Color(0x0f2918);
+        } else {
+          mat.color = new THREE.Color(0x2a5c38);
+          mat.emissive = new THREE.Color(0x0d2618);
+        }
+        mat.emissiveIntensity = 0.24;
+        mat.roughness = 0.54;
       } else if (matName.includes('stone') || nodeName.includes('stone') || matName.includes('rock') || matName.includes('wall')) {
         mat.color = new THREE.Color(0x575c66);
-        mat.roughness = 0.9;
+        mat.roughness = 0.85;
       } else if (matName.includes('roof') || nodeName.includes('roof') || matName.includes('telhado')) {
         mat.color = new THREE.Color(0x7f1d1d);
-        mat.roughness = 0.75;
-      } else if (matName.includes('gold') || matName.includes('relic') || fileLower.includes('nexus') || matName.includes('main')) {
-        if (fileLower.includes('nexus')) {
+        mat.roughness = 0.7;
+      } else if (matName.includes('gold') || matName.includes('relic') || fileLower.includes('nexus') || fileLower.includes('templo') || fileLower.includes('santuario') || matName.includes('main')) {
+        if (fileLower.includes('nexus') || fileLower.includes('templo') || fileLower.includes('santuario')) {
           mat.color = new THREE.Color(0x8b5cf6);
-          mat.emissive = new THREE.Color(0x2e1065);
-          mat.emissiveIntensity = 0.4;
+          mat.emissive = new THREE.Color(0x3b0764);
+          mat.emissiveIntensity = 0.45;
+          mat.roughness = 0.42;
         } else {
           mat.color = new THREE.Color(0xd97706);
-          mat.roughness = 0.5;
+          mat.roughness = 0.48;
         }
       } else if (matName.includes('bone') || nodeName.includes('bone') || matName.includes('skull')) {
         mat.color = new THREE.Color(0xd6d3d1);
-        mat.roughness = 0.55;
+        mat.roughness = 0.52;
       } else {
         if (mat.color && (mat.color.r < 0.1 && mat.color.g < 0.1 && mat.color.b < 0.1)) {
           mat.color = new THREE.Color(0x64748b);
-          mat.roughness = 0.8;
+          mat.roughness = 0.76;
         }
       }
     });

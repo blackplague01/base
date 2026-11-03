@@ -5,6 +5,7 @@
  */
 
 import { FBXModelManager } from "../engine/FBXModelManager.js";
+import { itemDesbloqueadoPorBitOuTomo, registrarGastoRecurso } from "../core/GameState.js";
 
 export let celulaInspecionada = null;
 
@@ -148,7 +149,7 @@ export function abrirInspecaoCultural(
         const proxDef = CATALOGO[def.proximaEvolucao];
         const custo = def.custoEvolucao || { madeira: 30, carneOssos: 20, essencia: 0 };
         const tomoReq = proxDef.tomo || 1;
-        const tomoLiberado = GameState.tomoAtual >= tomoReq;
+        const tomoLiberado = itemDesbloqueadoPorBitOuTomo(proxDef, GameState);
         const temRecursos = (GameState.estoque.madeira >= (custo.madeira || 0)) &&
                             (GameState.estoque.carneOssos >= (custo.carneOssos || 0)) &&
                             (GameState.estoque.essencia >= (custo.essencia || 0));
@@ -243,8 +244,8 @@ export function aprimorarEdificio(
     const custo = def.custoEvolucao || { madeira: 30, carneOssos: 20, essencia: 0 };
     const tomoReq = proxDef.tomo || 1;
 
-    if (GameState.tomoAtual < tomoReq) {
-      if (dispararSussurro) dispararSussurro(`🔒 Saber selado! Consagre o Tomo ${tomoReq} para erguer ${proxDef.nome}.`);
+    if (!itemDesbloqueadoPorBitOuTomo(proxDef, GameState)) {
+      if (dispararSussurro) dispararSussurro(`🔒 Saber selado! Consagre o Tomo ${tomoReq} ou alcance o Bit de Evolução para erguer ${proxDef.nome}.`);
       return false;
     }
 
@@ -257,9 +258,7 @@ export function aprimorarEdificio(
       return false;
     }
 
-    GameState.estoque.madeira -= (custo.madeira || 0);
-    GameState.estoque.carneOssos -= (custo.carneOssos || 0);
-    GameState.estoque.essencia -= (custo.essencia || 0);
+    registrarGastoRecurso(custo, `Evolução ${def.nome} -> ${proxDef.nome}`, GameState);
 
     const nomeAntigo = def.nome;
     c.objeto = proximoId;
@@ -290,8 +289,7 @@ export function aprimorarEdificio(
       if (dispararSussurro) dispararSussurro("Recursos insuficientes para o aprimoramento rúnico!");
       return false;
     }
-    GameState.estoque.madeira -= 25;
-    GameState.estoque.carneOssos -= 15;
+    registrarGastoRecurso({ madeira: 25, carneOssos: 15 }, `Aprimoramento Nv.2 (${def ? def.nome : "Estrutura"})`, GameState);
     c.nivel = 2;
 
     if (spawnParticula && isoX && isoY) {
@@ -310,9 +308,7 @@ export function aprimorarEdificio(
       if (dispararSussurro) dispararSussurro("Recursos insuficientes para a consagração do ápice!");
       return false;
     }
-    GameState.estoque.madeira -= 50;
-    GameState.estoque.carneOssos -= 30;
-    GameState.estoque.essencia -= 10;
+    registrarGastoRecurso({ madeira: 50, carneOssos: 30, essencia: 10 }, `Consagração Nv.3 (${def ? def.nome : "Estrutura"})`, GameState);
     c.nivel = 3;
 
     if (spawnParticula && isoX && isoY) {

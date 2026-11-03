@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#050508" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Isometric Town Builder · VOID_OS v3.5 · A Metamorfose do Domínio (Tomos & Upgrades)</title>
+  <title>Isometric Town Builder · VOID_OS v3.8 · Bits, Saldos, JobBoard & Instancing 3D</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -175,16 +175,40 @@
         <button class="btn-flutuante-mapa ativo" id="btnMapaAudio" title="Alternar Áudio Procedural (Som ON/OFF)">🔊</button>
       </div>
 
-      <!-- FITA DE AÇÃO INFERIOR ERGONÔMICA (THUMB ZONE & ATALHOS DIRETOS) -->
+      <!-- FITA DE AÇÃO INFERIOR ERGONÔMICA (CENTRALIZADA MOBILE & FULL VIEW DESKTOP) -->
       <div class="fita-acao-inferior" id="fitaAcaoInferior">
-        <button class="btn-fita-acao" id="btnFitaCursor" data-ferramenta="cursor" title="Modo Cursor / Inspeção">🔍 Cursor</button>
-        <button class="btn-fita-acao ativo" id="btnFitaPintar" data-ferramenta="pintar" title="Modo Construção">🖌️ Pintar</button>
-        <button class="btn-fita-acao" id="btnFitaApagar" data-ferramenta="apagar" title="Modo Demolição">🧹 Apagar</button>
-        <button class="btn-fita-acao" id="btnFitaPincel" title="Tamanho do Pincel">📐 1×1</button>
-        <button class="btn-fita-acao primario" id="btnFitaOrdens" title="Abrir Códice de Ordens & Edifícios">🏛️ Ordens</button>
-        <button class="btn-fita-acao" id="btnFitaMutacao" title="Abrir Banquete de Mutação & Servos">🧬 Mutação</button>
-        <button class="btn-fita-acao" id="btnFitaAtos" title="Abrir Presets dos Atos do Reino">🌍 Atos</button>
-        <button class="btn-fita-acao" id="btnFitaDesfazer" title="Desfazer Ação (Ctrl+Z)">↺ Desfazer</button>
+        <button class="btn-fita-acao" id="btnFitaCursor" data-ferramenta="cursor" title="Modo Cursor / Inspeção">
+          <span class="btn-fita-icone">🔍</span>
+          <span class="btn-fita-rotulo">Cursor</span>
+        </button>
+        <button class="btn-fita-acao ativo" id="btnFitaPintar" data-ferramenta="pintar" title="Modo Pintar / Construir">
+          <span class="btn-fita-icone">🖌️</span>
+          <span class="btn-fita-rotulo">Pintar</span>
+        </button>
+        <button class="btn-fita-acao" id="btnFitaApagar" data-ferramenta="apagar" title="Modo Demolição / Apagar">
+          <span class="btn-fita-icone">🧹</span>
+          <span class="btn-fita-rotulo">Apagar</span>
+        </button>
+        <button class="btn-fita-acao" id="btnFitaPincel" title="Tamanho do Pincel (1x1, 2x2, 3x3)">
+          <span class="btn-fita-icone">📐</span>
+          <span class="btn-fita-rotulo" id="fitaPincelRotulo">1×1</span>
+        </button>
+        <button class="btn-fita-acao primario" id="btnFitaOrdens" title="Abrir Códice de Ordens & Edifícios">
+          <span class="btn-fita-icone">🏛️</span>
+          <span class="btn-fita-rotulo">Ordens</span>
+        </button>
+        <button class="btn-fita-acao" id="btnFitaMutacao" title="Abrir Banquete de Mutação & Servos">
+          <span class="btn-fita-icone">🧬</span>
+          <span class="btn-fita-rotulo">Mutação</span>
+        </button>
+        <button class="btn-fita-acao" id="btnFitaAtos" title="Abrir Presets dos Atos do Reino">
+          <span class="btn-fita-icone">🌍</span>
+          <span class="btn-fita-rotulo">Atos</span>
+        </button>
+        <button class="btn-fita-acao" id="btnFitaDesfazer" title="Desfazer Ação (Ctrl+Z)">
+          <span class="btn-fita-icone">↺</span>
+          <span class="btn-fita-rotulo">Desfazer</span>
+        </button>
       </div>
 
       <!-- VIRTUAL JOYSTICK (STICK FLUTUANTE DINÂMICO) -->
@@ -300,24 +324,40 @@
         </div>
       </div>
 
-      <!-- ABA 4: TELEMETRIA / CÓDICE EXISTENCIAL -->
+      <!-- ABA 4: TELEMETRIA / ORGANIZADOR DE SALDOS, BITS & CONFLITOS -->
       <div class="drawer-aba-painel" id="tab-telemetria">
         <div class="void-stats-grid">
           <div class="void-stat-card">
             <div class="val" id="statVitalsServicais">0</div>
-            <div class="lbl">⛏️ Serviçais (Infra)</div>
+            <div class="lbl">⛏️ Serviçais (T1)</div>
           </div>
           <div class="void-stat-card">
             <div class="val" id="statVitalsEsfoladores">0</div>
-            <div class="lbl">🥩 Esfoladores (Refino)</div>
+            <div class="lbl">🥩 Esfoladores (T2)</div>
           </div>
           <div class="void-stat-card">
             <div class="val" id="statVitalsSacerdotes">0</div>
-            <div class="lbl">🔮 Sacerdotes (Magia)</div>
+            <div class="lbl">🔮 Ascensos (T3)</div>
           </div>
           <div class="void-stat-card">
             <div class="val" id="statVitalsLegiao">0</div>
-            <div class="lbl">💀 Falanges (Militar)</div>
+            <div class="lbl">👥 População Ativa</div>
+          </div>
+          <div class="void-stat-card">
+            <div class="val" id="statVitalsEntregas">0</div>
+            <div class="lbl">📦 Entregas Feitas</div>
+          </div>
+          <div class="void-stat-card">
+            <div class="val" id="statVitalsBitsAtivos" style="color: #c084fc;">0/6</div>
+            <div class="lbl">⚡ Bits Acesos</div>
+          </div>
+          <div class="void-stat-card">
+            <div class="val" id="statVitalsMortesConflito" style="color: #f87171;">0</div>
+            <div class="lbl">⚔️ Mortes (Conflito)</div>
+          </div>
+          <div class="void-stat-card">
+            <div class="val" id="statVitalsTensaoEscassez" style="color: #fbbf24;">0%</div>
+            <div class="lbl">🔥 Tensão Escassez</div>
           </div>
           <div class="void-stat-card">
             <div class="val" id="statVitalsFps">60 Hz</div>
@@ -328,10 +368,29 @@
             <div class="lbl">Frustum Visíveis</div>
           </div>
         </div>
+
+        <!-- ORGANIZADOR DE SALDOS (BRUTO / GASTO / LÍQUIDO) -->
+        <div class="telemetria-bloco-secao">
+          <div class="telemetria-secao-titulo">⚖️ ORGANIZADOR DE SALDOS DO DOMÍNIO</div>
+          <div id="telemetriaSaldosContainer" class="telemetria-saldos-tabela"></div>
+        </div>
+
+        <!-- BITS DE EVOLUÇÃO (MARCOS DE COLETA -> DESBLOQUEIO DE ITENS) -->
+        <div class="telemetria-bloco-secao">
+          <div class="telemetria-secao-titulo">⚡ BITS DE EVOLUÇÃO (ENTREGA ➔ DESBLOQUEIO)</div>
+          <div id="telemetriaBitsContainer" class="telemetria-bits-lista"></div>
+        </div>
+
+        <!-- CRÔNICA DE SALDOS & CONFLITOS INTERNOS (LEDGER) -->
+        <div class="telemetria-bloco-secao">
+          <div class="telemetria-secao-titulo">📜 CRÔNICA DE ENTREGAS & CONFLITOS INTERNOS</div>
+          <div id="telemetriaLedgerContainer" class="telemetria-ledger-lista"></div>
+        </div>
+
         <div style="margin-top: 10px; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 4px; border-left: 2px solid var(--gold);">
           <div style="font-family: var(--fonte-mono); font-size: 10px; color: var(--gold); margin-bottom: 4px;">CÓDICE EXISTENCIAL DA LEGIÃO</div>
           <div style="font-family: var(--fonte-mono); font-size: 9px; color: var(--ash); line-height: 1.4;">
-            "Servos não vivem; persistem pela Vontade do Lorde. O trabalho não é um fardo, é a única âncora contra o esquecimento absoluto do Vazio."
+            "Cada entrega grava um Bit na matéria; quando a matéria seca, os servos voltam suas lâminas uns contra os outros."
           </div>
         </div>
       </div>

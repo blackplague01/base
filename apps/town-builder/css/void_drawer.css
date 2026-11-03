@@ -5,16 +5,17 @@
  */
 
 /* ══════════════════════════════════════════════════════════════════════
-   FITA DE AÇÃO INFERIOR ERGONÔMICA (DOCK DE ATALHOS DIRETOS)
+   FITA DE AÇÃO INFERIOR ERGONÔMICA (DOCK CENTRALIZADO MOBILE & DESKTOP)
    ══════════════════════════════════════════════════════════════════════ */
 .fita-acao-inferior {
   position: fixed;
-  bottom: calc(14px + var(--safe-bottom));
+  bottom: calc(12px + var(--safe-bottom));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 5px;
   background: rgba(8, 10, 16, 0.94);
   border: 1.5px solid var(--borda-gotica);
   border-radius: 28px;
@@ -22,8 +23,8 @@
   z-index: 20;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.9), 0 0 16px rgba(201, 162, 39, 0.18);
-  max-width: calc(100vw - 20px);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.9), 0 0 18px rgba(201, 162, 39, 0.2);
+  max-width: calc(100vw - 16px);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -33,17 +34,33 @@
   background: transparent;
   border: 1px solid transparent;
   color: var(--ash);
-  padding: 7px 11px;
+  padding: 6px 11px;
   border-radius: 20px;
   font-family: var(--fonte-mono);
   font-size: 11px;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   transition: all 0.16s ease;
   white-space: nowrap;
   flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.btn-fita-icone {
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-fita-rotulo {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
 }
 
 .btn-fita-acao:hover {
@@ -65,15 +82,58 @@
 }
 
 .btn-fita-acao.primario {
-  background: rgba(201, 162, 39, 0.18);
+  background: rgba(201, 162, 39, 0.2);
   border-color: var(--gold);
   color: var(--gold-bright);
   font-weight: 700;
+  box-shadow: 0 0 12px rgba(201, 162, 39, 0.25);
 }
 
 .btn-fita-acao.primario:hover {
   background: var(--gold);
   color: #050508;
+}
+
+/* Otimização Mobile: Botões Verticais Compactos, Perfeitamente Centrados sem Rolagem Forçada */
+@media (max-width: 768px) {
+  .fita-acao-inferior {
+    bottom: calc(8px + var(--safe-bottom));
+    padding: 3px 5px;
+    gap: 2px;
+    border-radius: 18px;
+    max-width: calc(100vw - 10px);
+  }
+
+  .btn-fita-acao {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1px;
+    padding: 5px 6px;
+    min-width: 38px;
+    border-radius: 10px;
+  }
+
+  .btn-fita-icone {
+    font-size: 15px;
+  }
+
+  .btn-fita-rotulo {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    text-transform: uppercase;
+  }
+
+  .btn-fita-acao.primario {
+    min-width: 44px;
+    background: rgba(201, 162, 39, 0.28);
+    border-color: var(--gold-bright);
+  }
+
+  .btn-fita-acao.primario .btn-fita-icone {
+    font-size: 17px;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -655,4 +715,137 @@
   font-family: var(--fonte-mono);
   font-size: 8.5px;
   color: var(--ash);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   TELEMETRIA SOBERANA · SALDOS, BITS DE EVOLUÇÃO & LEDGER DE CONFLITOS
+   ══════════════════════════════════════════════════════════════════════════ */
+.telemetria-bloco-secao {
+  margin-top: 12px;
+  background: rgba(10, 11, 18, 0.92);
+  border: 1px solid var(--borda-gotica);
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.telemetria-secao-titulo {
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+  border-bottom: 1px dashed rgba(245, 158, 11, 0.25);
+  padding-bottom: 4px;
+}
+
+.telemetria-saldos-tabela {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  gap: 6px;
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  align-items: center;
+}
+
+.saldo-celula-cab {
+  color: var(--ash);
+  font-size: 8.5px;
+  text-transform: uppercase;
+  padding-bottom: 2px;
+}
+
+.saldo-celula-val {
+  background: rgba(20, 23, 34, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-weight: 600;
+}
+
+.telemetria-bits-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.bit-card {
+  background: rgba(18, 21, 32, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 5px;
+  padding: 8px;
+  font-family: var(--fonte-mono);
+  transition: border-color 0.2s ease;
+}
+
+.bit-card.ativo {
+  border-color: var(--gold-bright);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(18, 21, 32, 0.95));
+}
+
+.bit-card-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--bone);
+  margin-bottom: 4px;
+}
+
+.bit-card.ativo .bit-card-topo {
+  color: var(--gold-bright);
+}
+
+.bit-barra-fundo {
+  width: 100%;
+  height: 5px;
+  background: rgba(0, 0, 0, 0.65);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 4px 0 5px;
+}
+
+.bit-barra-preenchimento {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), #c084fc);
+  transition: width 0.25s ease;
+}
+
+.bit-card-desc {
+  font-size: 8.5px;
+  color: var(--ash);
+  line-height: 1.35;
+}
+
+.telemetria-ledger-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 170px;
+  overflow-y: auto;
+  font-family: var(--fonte-mono);
+  font-size: 9.5px;
+}
+
+.ledger-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 7px;
+  background: rgba(15, 18, 28, 0.85);
+  border-left: 2px solid var(--ash-dark);
+  border-radius: 3px;
+  color: var(--bone-dim);
+}
+
+.ledger-item.entrega { border-left-color: #2ecc71; }
+.ledger-item.bit { border-left-color: #c084fc; color: #e9d5ff; }
+.ledger-item.gasto { border-left-color: var(--gold); }
+.ledger-item.conflito { border-left-color: var(--blood-bright); color: #fecaca; background: rgba(127, 29, 29, 0.25); }
+
+.ledger-hora {
+  color: var(--ash);
+  font-size: 8.5px;
+  flex-shrink: 0;
 }

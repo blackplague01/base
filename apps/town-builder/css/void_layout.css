@@ -154,24 +154,20 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════════
-   ESTÚDIO PRINCIPAL & CANVAS ISOMÉTRICO
+   ESTÚDIO PRINCIPAL & CANVAS ISOMÉTRICO (FULL VIEW 100%)
    ══════════════════════════════════════════════════════════════════════ */
 .forja-estudio, .estudio-principal {
   flex: 1;
   display: flex;
   position: relative;
   overflow: hidden;
+  width: 100%;
+  height: 100%;
 }
 
-/* Painel Lateral Desktop */
+/* Painel Lateral Redundante Oculto: Concede o FULL VIEW Soberano do Reino 3D */
 .paleta-painel, .painel-lateral {
-  width: 290px;
-  background: rgba(9, 10, 15, 0.98);
-  border-right: 1px solid var(--borda-gotica);
-  display: flex;
-  flex-direction: column;
-  z-index: 10;
-  backdrop-filter: blur(8px);
+  display: none !important;
 }
 
 .paleta-secao-titulo {

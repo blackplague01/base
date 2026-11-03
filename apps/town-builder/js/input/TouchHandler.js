@@ -179,6 +179,18 @@ export function aplicarPincel(
   }
 
   if (houveMudanca) {
+    if (
+      ferramentaAtual === "pintar" &&
+      def &&
+      def.pop > 0 &&
+      dispararSussurro &&
+      typeof window !== "undefined" &&
+      window.GameState &&
+      Array.isArray(window.GameState.criaturas) &&
+      window.GameState.criaturas.length >= 16
+    ) {
+      dispararSussurro("⚠️ Limite da Legião (16/16 almas): habitação erguida como monumento, sem despertar novos servos.");
+    }
     if (salvarHistorico) salvarHistorico();
     if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(10);
   }

@@ -43,13 +43,16 @@ export class ThreeMapEngineClass {
     this.cursorMesh = null;
     this.pickPlane = null;
 
-    // Paleta de Materiais PBR Dark Fantasy
+    // Paleta de Materiais PBR Dark Fantasy + Iluminação Diorama Botânico (Botanics · Sujen Phea)
     this.materiaisTerreno = new Map();
     this.luzSolar = null;
     this.luzAmbiente = null;
+    this.luzHemisferio = null;
     this.fillLight = null;
+    this.rimLight = null;
     this.pontoLuzMarcante = null;
     this.beaconGroup = null;
+    this.luzesEmanacaoPool = []; // Pool de até 4 PointLights sem sombra para santuários/forjas/lanternas
 
     this.isInitialized = false;
     this.isDragging = false;
@@ -61,6 +64,48 @@ export class ThreeMapEngineClass {
     // Callbacks do Jogo
     this.onTileClick = null;
     this.onTileHover = null;
+
+    // Terreno instanciado: uma InstancedMesh por tipo de solo (poucas draw calls)
+    this.terrenoInst = new Map(); // tipo -> { mesh, tiles: Int32Array, count }
+    this.tileInfo = new Array(GRID_SIZE * GRID_SIZE).fill(null); // idx -> { tipo, slot }
+    this._tmpMatriz = null;
+    this._dummy = null;
+
+    // Cache de diferenças: syncGrid só reprocessa tiles que realmente mudaram
+    const total = GRID_SIZE * GRID_SIZE;
+    this.cacheTerreno = new Array(total).fill(undefined);
+    this.cacheElev = new Array(total).fill(undefined);
+    this.cacheObjeto = new Array(total).fill(undefined);
+    this.cacheNivel = new Array(total).fill(undefined);
+
+    // Recursos compartilhados (evita criar geometria/material por entidade)
+    this._fallbackGeom = null;
+    this._fallbackMat = null;
+    this._xrayMat = null;
+    this.modoRaioX = false;
+    this.floraMeshes = []; // Malhas botânicas que oscilam com o vento (estilo Botanics)
+    this._criaturaCorpoGeom = null;
+    this._criaturaCabecaGeom = null;
+    this._criaturaCorpoMat = null;
+    this._criaturaCabecaMats = new Map(); // tier -> material
+    this._carimboCriaturas = 0;
+
+    // Tempo e render sob demanda
+    this.tempo = 0; // segundos acumulados de render (substitui Date.now)
+    this._acumulado = 0; // dt acumulado entre renders efetivos
+    this._ultimoRender = 0;
+    this.activeUntil = 0; // até quando renderizar a taxa cheia
+    this.IDLE_FRAME_MS = 50; // ~20 fps quando nada interage com a cena
+    this._ultimoModoNoite = null;
+  }
+
+  /**
+   * Marca a cena como "viva": renderiza a taxa cheia pelos próximos `ms` milissegundos.
+   * Sem interação, o render cai para IDLE_FRAME_MS e poupa bateria no mobile.
+   */
+  markDirty(ms = 2000) {
+    const limite = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + ms;
+    if (limite > this.activeUntil) this.activeUntil = limite;
   }
 
   /**
@@ -116,8 +161,11 @@ export class ThreeMapEngineClass {
     this.scene.add(this.cursorGroup);
     this.scene.add(this.luzesGroup);
 
-    // 6. Configurar Materiais, Luzes Calibradas e Plano de Pick
+    // 6. Configurar Materiais, Terreno Instanciado, Luzes Calibradas e Plano de Pick
+    this._tmpMatriz = new THREE.Matrix4();
+    this._dummy = new THREE.Object3D();
     this._initMaterials();
+    this._initTerrainInstances();
     this._initLighting();
     this._initCursor();
     this._initPickPlane();
@@ -131,24 +179,25 @@ export class ThreeMapEngineClass {
     });
 
     this.isInitialized = true;
+    this.markDirty();
     console.log('[ThreeMapEngine] Reino Isométrico 3D ancorado com iluminação focal e fog estígio.');
   }
 
   /**
-   * Prepara os materiais PBR para cada bioma de solo
+   * Prepara os materiais PBR para cada bioma de solo (calibrados com irradiação botânica)
    */
   _initMaterials() {
     const cores = {
-      dark_grass: { cor: 0x183b2b, rugoso: 0.85 },
-      grass: { cor: 0x226738, rugoso: 0.8 },
-      corrupted_soil: { cor: 0x281232, rugoso: 0.9, emissive: 0x14061a },
-      dirt: { cor: 0x5a3d28, rugoso: 0.95 },
-      sand: { cor: 0xa88b32, rugoso: 0.85 },
-      cobblestone: { cor: 0x3e4756, rugoso: 0.75 },
-      snow: { cor: 0xdde5ed, rugoso: 0.6 },
-      rock: { cor: 0x475569, rugoso: 0.85 },
-      water_deep: { cor: 0x0f2b5c, rugoso: 0.1, metal: 0.2 },
-      water_shallow: { cor: 0x196090, rugoso: 0.15, metal: 0.1 }
+      dark_grass: { cor: 0x1d4532, rugoso: 0.78, emissive: 0x07170f },
+      grass: { cor: 0x2b7a44, rugoso: 0.74, emissive: 0x0a2112 },
+      corrupted_soil: { cor: 0x2a1236, rugoso: 0.86, emissive: 0x160720 },
+      dirt: { cor: 0x5c3e28, rugoso: 0.92 },
+      sand: { cor: 0xb09036, rugoso: 0.82 },
+      cobblestone: { cor: 0x434d5e, rugoso: 0.68, metal: 0.08 },
+      snow: { cor: 0xe2eaf2, rugoso: 0.52 },
+      rock: { cor: 0x4b596e, rugoso: 0.82, metal: 0.08 },
+      water_deep: { cor: 0x0f3166, rugoso: 0.08, metal: 0.25, emissive: 0x051829 },
+      water_shallow: { cor: 0x1b6ca0, rugoso: 0.12, metal: 0.18, emissive: 0x072236 }
     };
 
     for (const [key, val] of Object.entries(cores)) {
@@ -165,19 +214,103 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Iluminação Global Calibrada com Ponto de Luz Marcante Central
+   * Cria uma InstancedMesh por tipo de solo, compartilhando uma única geometria de tile.
+   * Cada malha comporta no máximo GRID_SIZE² instâncias; `count` define quantas são desenhadas.
+   */
+  _initTerrainInstances() {
+    const capacidade = GRID_SIZE * GRID_SIZE;
+    const geom = new THREE.BoxGeometry(this.TILE_SIZE * 0.98, 10, this.TILE_SIZE * 0.98);
+
+    for (const [tipo, mat] of this.materiaisTerreno.entries()) {
+      const mesh = new THREE.InstancedMesh(geom, mat, capacidade);
+      mesh.count = 0;
+      mesh.receiveShadow = true;
+      mesh.castShadow = false; // o solo plano não precisa projetar sombra
+      mesh.frustumCulled = false; // instâncias espalhadas: a esfera de contenção base não as cobre
+      this.terrenoGroup.add(mesh);
+      this.terrenoInst.set(tipo, { mesh, tiles: new Int32Array(capacidade), count: 0 });
+    }
+  }
+
+  /**
+   * Posiciona (ou move de tipo) o tile de índice `idx` na InstancedMesh correta.
+   * Remoção por troca com o último slot mantém as instâncias compactas.
+   */
+  _definirTileTerreno(idx, tipo, gx, gy, elev) {
+    if (!this.terrenoInst.has(tipo)) tipo = 'dark_grass';
+    const inst = this.terrenoInst.get(tipo);
+    let info = this.tileInfo[idx];
+
+    if (info && info.tipo !== tipo) {
+      this._removerDoTipo(info.tipo, info.slot);
+      info = null;
+    }
+
+    if (!info) {
+      info = { tipo, slot: inst.count };
+      inst.tiles[inst.count] = idx;
+      inst.count++;
+      inst.mesh.count = inst.count;
+      this.tileInfo[idx] = info;
+    }
+
+    const offset = (GRID_SIZE - 1) / 2;
+    this._dummy.position.set(
+      (gx - offset) * this.TILE_SIZE,
+      elev * 6 - 5,
+      (gy - offset) * this.TILE_SIZE
+    );
+    this._dummy.updateMatrix();
+    inst.mesh.setMatrixAt(info.slot, this._dummy.matrix);
+    inst.mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  /**
+   * Remove a instância do slot informado trocando-a pela última instância ativa do tipo.
+   */
+  _removerDoTipo(tipo, slot) {
+    const inst = this.terrenoInst.get(tipo);
+    if (!inst) return;
+    const ultimo = inst.count - 1;
+    if (slot !== ultimo) {
+      const idxMovido = inst.tiles[ultimo];
+      inst.mesh.getMatrixAt(ultimo, this._tmpMatriz);
+      inst.mesh.setMatrixAt(slot, this._tmpMatriz);
+      inst.tiles[slot] = idxMovido;
+      this.tileInfo[idxMovido].slot = slot;
+    }
+    inst.count = ultimo;
+    inst.mesh.count = inst.count;
+    inst.mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  /**
+   * Iluminação Global Calibrada (Referência: Botanics · Sujen Phea em Three.js)
+   * Combina irradiação hemisférica (céu âmbar / rebote de musgo esmeralda), sol direcional dourado,
+   * contraluz botânica de silhueta (rimLight) e pool de emanações locais sem cubemap shadow.
    */
   _initLighting() {
-    // 1. Luz Ambiente Calibrada para preservar contrastes dramáticos
-    this.luzAmbiente = new THREE.AmbientLight(0xd4d8e8, 0.55);
+    // 1. Luz Ambiente Base para preservar contrastes dramáticos nas fendas
+    this.luzAmbiente = new THREE.AmbientLight(0xd4d8e8, 0.38);
     this.luzesGroup.add(this.luzAmbiente);
 
-    // 2. Sol Direcional (Key Light) em tom âmbar quente suave
-    this.luzSolar = new THREE.DirectionalLight(0xffecd1, 2.0);
+    // 1.b Luz Hemisférica (Sky/Ground Bounce estilo Botanics):
+    // Céu pergaminho dourado (0xffe8c2) + rebote de solo musgo esmeralda (0x1b3b2b)
+    if (typeof THREE.HemisphereLight !== 'undefined') {
+      this.luzHemisferio = new THREE.HemisphereLight(0xffe8c2, 0x1b3b2b, 0.88);
+      this.luzHemisferio.position.set(0, 320, 0);
+      this.luzesGroup.add(this.luzHemisferio);
+    }
+
+    // 2. Sol Direcional (Key Light) em tom dourado botânico quente
+    this.luzSolar = new THREE.DirectionalLight(0xfff1d0, 2.3);
     this.luzSolar.position.set(200, 360, 180);
     this.luzSolar.castShadow = true;
-    this.luzSolar.shadow.mapSize.width = 2048;
-    this.luzSolar.shadow.mapSize.height = 2048;
+    // Mapa de sombra adaptativo: 1024² em telas de toque (mobile), 2048² no desktop
+    const ehToque = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const tamSombra = ehToque ? 1024 : 2048;
+    this.luzSolar.shadow.mapSize.width = tamSombra;
+    this.luzSolar.shadow.mapSize.height = tamSombra;
     this.luzSolar.shadow.camera.near = 50;
     this.luzSolar.shadow.camera.far = 1000;
     const d = 350;
@@ -185,23 +318,39 @@ export class ThreeMapEngineClass {
     this.luzSolar.shadow.camera.right = d;
     this.luzSolar.shadow.camera.top = d;
     this.luzSolar.shadow.camera.bottom = -d;
-    this.luzSolar.shadow.bias = -0.0005;
+    this.luzSolar.shadow.bias = -0.0004;
+    if ('normalBias' in this.luzSolar.shadow) {
+      this.luzSolar.shadow.normalBias = 0.02;
+    }
     this.luzesGroup.add(this.luzSolar);
 
-    // 3. Luz de Preenchimento Espectral (Fill celeste/espectral suave)
+    // 3. Luz de Preenchimento Espectral (Fill celeste suave nas sombras opostas)
     this.fillLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
     this.fillLight.position.set(-250, 120, -150);
     this.luzesGroup.add(this.fillLight);
 
+    // 3.b Contraluz Botânica de Silhueta (Rim Light esmeralda-dourada para copas e telhados)
+    this.rimLight = new THREE.DirectionalLight(0x86efac, 0.55);
+    this.rimLight.position.set(-180, 160, -220);
+    this.luzesGroup.add(this.rimLight);
+
     // 4. PONTO DE LUZ MARCANTE (Baliza Focal do Domínio)
-    // Ponto de luz áureo-ametista vigoroso sobre o centro do reino
+    // PointLight com sombra renderizaria a cena 6x por frame (cubemap): mantida só como luz de cor.
     this.pontoLuzMarcante = new THREE.PointLight(0xfbbf24, 3.8, 320, 1.6);
     this.pontoLuzMarcante.position.set(0, 36, 0);
-    this.pontoLuzMarcante.castShadow = true;
-    this.pontoLuzMarcante.shadow.mapSize.width = 1024;
-    this.pontoLuzMarcante.shadow.mapSize.height = 1024;
-    this.pontoLuzMarcante.shadow.bias = -0.001;
+    this.pontoLuzMarcante.castShadow = false;
     this.luzesGroup.add(this.pontoLuzMarcante);
+
+    // 4.b Pool de 4 Luzes Pontuais de Emanação Local (para forjas, altares, lanternas e talho, sem sombra)
+    this.luzesEmanacaoPool = [];
+    for (let i = 0; i < 4; i++) {
+      const pt = new THREE.PointLight(0xf59e0b, 0, 140, 1.8);
+      pt.castShadow = false;
+      pt.visible = false;
+      pt.userData = { baseIntensity: 0, phase: i * 1.57 };
+      this.luzesGroup.add(pt);
+      this.luzesEmanacaoPool.push(pt);
+    }
 
     // 5. Geometria da Baliza Rúnica Focal (Beacon Físico Visível)
     this.beaconGroup = new THREE.Group();
@@ -293,6 +442,7 @@ export class ThreeMapEngineClass {
     if (this.renderer) {
       this.renderer.setSize(width, height, false);
     }
+    this.markDirty();
   }
 
   /**
@@ -317,40 +467,144 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Sincroniza o terreno 3D completo a partir da matriz do jogo
+   * Sincroniza o 3D com a matriz do jogo reprocessando APENAS os tiles que mudaram
+   * (terreno, elevação, objeto ou nível), comparando com o cache da última sincronização.
    */
   syncGrid(grid) {
     if (!grid || !this.isInitialized) return;
 
+    let mudou = false;
+
     for (let x = 0; x < GRID_SIZE; x++) {
       for (let y = 0; y < GRID_SIZE; y++) {
-        const key = `${x},${y}`;
+        const idx = x * GRID_SIZE + y;
         const c = grid[x][y];
         const elev = c.elevacao || 0;
-        const wpos = this.gridToWorld(x, y, elev);
+        const objeto = c.objeto || null;
+        const nivel = c.nivel || 1;
 
-        // 1. Atualizar ou Criar Tile de Terreno
-        let tileMesh = this.tileMeshes.get(key);
-        const mat = this.materiaisTerreno.get(c.terreno) || this.materiaisTerreno.get('dark_grass');
-
-        if (!tileMesh) {
-          const thickness = 10;
-          const geom = new THREE.BoxGeometry(this.TILE_SIZE * 0.98, thickness, this.TILE_SIZE * 0.98);
-          tileMesh = new THREE.Mesh(geom, mat);
-          tileMesh.receiveShadow = true;
-          tileMesh.castShadow = true;
-          this.terrenoGroup.add(tileMesh);
-          this.tileMeshes.set(key, tileMesh);
-        } else {
-          tileMesh.material = mat;
+        // 1. Terreno: só mexe na instância se o solo ou a elevação mudaram
+        if (this.cacheTerreno[idx] !== c.terreno || this.cacheElev[idx] !== elev) {
+          this.cacheTerreno[idx] = c.terreno;
+          this.cacheElev[idx] = elev;
+          this._definirTileTerreno(idx, c.terreno, x, y, elev);
+          mudou = true;
         }
 
-        tileMesh.position.set(wpos.x, wpos.y - 5, wpos.z);
-
-        // 2. Atualizar ou Instanciar Edifício / Árvore / Prop FBX 3D Real
-        this.updateBuildingTile(x, y, c.objeto, c.nivel || 1);
+        // 2. Edifício / árvore / prop: só reprocessa se o objeto ou o nível mudaram
+        //    (ou se o modelo FBX ainda não chegou e precisa de nova tentativa de carga)
+        const pendente = objeto && !this._edificioCompleto(x, y);
+        const objetoMudou = this.cacheObjeto[idx] !== objeto || this.cacheNivel[idx] !== nivel;
+        if (objetoMudou || pendente) {
+          this.cacheObjeto[idx] = objeto;
+          this.cacheNivel[idx] = nivel;
+          this.updateBuildingTile(x, y, objeto, nivel);
+          if (objetoMudou) mudou = true;
+        }
       }
     }
+
+    if (mudou) {
+      this._sincronizarLuzesEmanacao();
+      this._reconstruirListaFlora();
+      this.markDirty();
+    }
+  }
+
+  /**
+   * Reconstrói a lista compacta de malhas botânicas para oscilação de vento (Botanics wind sway)
+   */
+  _reconstruirListaFlora() {
+    this.floraMeshes.length = 0;
+    for (const [, mesh] of this.edificioMeshes.entries()) {
+      if (mesh.userData && mesh.userData.isFlora) {
+        this.floraMeshes.push(mesh);
+      }
+    }
+  }
+
+  /**
+   * Ativa ou desativa a Visão Espectral (Raio-X) nas estruturas 3D
+   */
+  setXRayMode(ativo) {
+    this.modoRaioX = !!ativo;
+    if (!this._xrayMat && typeof THREE !== 'undefined' && THREE.MeshStandardMaterial) {
+      this._xrayMat = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: new THREE.Color(0x0284c7),
+        emissiveIntensity: 0.55,
+        roughness: 0.2,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.45
+      });
+    }
+    for (const [, obj3D] of this.edificioMeshes.entries()) {
+      this._aplicarMaterialRaioX(obj3D, this.modoRaioX);
+    }
+    this.markDirty();
+  }
+
+  _aplicarMaterialRaioX(obj3D, ativo) {
+    if (!obj3D || !obj3D.traverse) return;
+    obj3D.traverse((child) => {
+      if (child.isMesh) {
+        if (!child.userData) child.userData = {};
+        if (!child.userData.origMaterial) {
+          child.userData.origMaterial = child.material;
+        }
+        child.material = (ativo && this._xrayMat) ? this._xrayMat : child.userData.origMaterial;
+      }
+    });
+  }
+
+  /**
+   * Posiciona até 4 PointLights sem sombra sobre estruturas com emanação luminosa (forjas, altares, lanternas, talho)
+   */
+  _sincronizarLuzesEmanacao() {
+    if (!this.luzesEmanacaoPool || this.luzesEmanacaoPool.length === 0) return;
+    let slot = 0;
+    const maxSlots = this.luzesEmanacaoPool.length;
+
+    for (const [, mesh] of this.edificioMeshes.entries()) {
+      if (slot >= maxSlots) break;
+      const id = mesh.userData.objetoId;
+      const def = CATALOGO[id];
+      if (!def || !def.luz) continue;
+      // Evita duplicar a baliza central no exato centro (12,12)
+      if (mesh.userData.gx === 12 && mesh.userData.gy === 12) continue;
+
+      const pt = this.luzesEmanacaoPool[slot++];
+      const wpos = this.gridToWorld(mesh.userData.gx, mesh.userData.gy, 0);
+      pt.position.set(wpos.x, wpos.y + 18, wpos.z);
+
+      const corStr = String(def.luz[3] || '');
+      let hexCor = 0xf59e0b;
+      if (corStr.includes('220,38,38') || corStr.includes('244,63,94')) hexCor = 0xef4444;
+      else if (corStr.includes('192,132,252') || corStr.includes('168,85,247') || corStr.includes('147,51,234')) hexCor = 0xa855f7;
+      else if (corStr.includes('34,211,238') || corStr.includes('56,189,248')) hexCor = 0x38bdf8;
+      else if (corStr.includes('74,222,128')) hexCor = 0x4ade80;
+
+      pt.color.setHex(hexCor);
+      pt.userData.baseIntensity = 2.2;
+      pt.intensity = 2.2;
+      pt.visible = true;
+    }
+
+    for (let i = slot; i < maxSlots; i++) {
+      const pt = this.luzesEmanacaoPool[i];
+      pt.visible = false;
+      pt.intensity = 0;
+      pt.userData.baseIntensity = 0;
+    }
+  }
+
+  /**
+   * Indica se o tile já tem seu modelo FBX real montado (e não o volume provisório).
+   */
+  _edificioCompleto(gx, gy) {
+    const existing = this.edificioMeshes.get(`${gx},${gy}`);
+    return !!(existing && existing.userData.isFBX);
   }
 
   /**
@@ -373,6 +627,15 @@ export class ThreeMapEngineClass {
       return;
     }
 
+    // Volume provisório do mesmo objeto: só retenta a carga do FBX, sem recriar a malha
+    if (existing && existing.userData.objetoId === objetoId && existing.userData.nivel === nivel && !existing.userData.isFBX) {
+      const dados = FBXModelManager.getModelData(objetoId);
+      if (!dados || !dados.fbxObject) {
+        FBXModelManager.loadModel(objetoId);
+        return;
+      }
+    }
+
     if (existing) {
       this.edificiosGroup.remove(existing);
       this.edificioMeshes.delete(key);
@@ -384,48 +647,73 @@ export class ThreeMapEngineClass {
     const fbxData = FBXModelManager.getModelData(objetoId);
     let obj3D = null;
     let isFBX = false;
+    const idStr = String(objetoId);
+    const isFlora = (
+      idStr === 'tree' ||
+      idStr === 'pine' ||
+      idStr === 'oak' ||
+      idStr === 'flowers' ||
+      idStr === 'stump' ||
+      idStr.startsWith('flora_')
+    );
+    const windPhase = gx * 0.73 + gy * 1.17;
 
     if (fbxData && fbxData.fbxObject) {
       obj3D = fbxData.fbxObject.clone(true);
       isFBX = true;
 
-      // Normaliza escala proporcional à célula 3D
+      // Normaliza escala proporcional à célula 3D + variação orgânica determinística para flora (Botanics)
       const maxDim = Math.max(fbxData.dimensions.x, fbxData.dimensions.z) || 30;
       const targetSize = this.TILE_SIZE * 0.88;
-      const scale = targetSize / maxDim;
+      const fatorOrg = isFlora ? (0.91 + ((gx * 19 + gy * 43) % 18) * 0.01) : 1.0;
+      const scale = (targetSize / maxDim) * fatorOrg;
 
       obj3D.scale.set(scale, scale, scale);
       obj3D.position.set(wpos.x, wpos.y, wpos.z);
+      if (isFlora && obj3D.rotation) {
+        obj3D.rotation.y = ((gx * 73 + gy * 37) % 8) * (Math.PI / 4);
+      }
       obj3D.traverse((child) => {
         if (child.isMesh) {
           child.castShadow = true;
           child.receiveShadow = true;
+          if (!child.userData) child.userData = {};
+          if (!child.userData.origMaterial) {
+            child.userData.origMaterial = child.material;
+          }
         }
       });
     } else {
       // Dispara o carregamento do FBX real se ainda pendente
       FBXModelManager.loadModel(objetoId);
 
-      // Fallback volumétrico temporário enquanto a malha 3D carrega
+      // Fallback volumétrico temporário enquanto a malha 3D carrega (geometria/material compartilhados)
       const h = 14;
-      const geom = new THREE.BoxGeometry(this.TILE_SIZE * 0.65, h, this.TILE_SIZE * 0.65);
-      const mat = new THREE.MeshStandardMaterial({
-        color: 0x475569,
-        roughness: 0.8
-      });
-      obj3D = new THREE.Mesh(geom, mat);
+      if (!this._fallbackGeom) {
+        this._fallbackGeom = new THREE.BoxGeometry(this.TILE_SIZE * 0.65, h, this.TILE_SIZE * 0.65);
+        this._fallbackMat = new THREE.MeshStandardMaterial({
+          color: 0x475569,
+          roughness: 0.8
+        });
+      }
+      obj3D = new THREE.Mesh(this._fallbackGeom, this._fallbackMat);
       obj3D.position.set(wpos.x, wpos.y + h / 2, wpos.z);
     }
 
-    obj3D.userData = { objetoId, nivel, gx, gy, isFBX };
+    obj3D.userData = { objetoId, nivel, gx, gy, isFBX, isFlora, windPhase };
+    if (this.modoRaioX) {
+      this._aplicarMaterialRaioX(obj3D, true);
+    }
     this.edificiosGroup.add(obj3D);
     this.edificioMeshes.set(key, obj3D);
+    this.markDirty();
   }
 
   /**
    * Re-instancia modelos quando o FBXLoader conclui o carregamento assíncrono
    */
   refreshBuildingsForId(objetoId) {
+    this.markDirty();
     for (const [key, mesh] of this.edificioMeshes.entries()) {
       const currentId = mesh.userData.objetoId;
       if (currentId === objetoId || FBXModelManager.getFBXFileName(currentId) === objetoId) {
@@ -433,6 +721,7 @@ export class ThreeMapEngineClass {
         this.updateBuildingTile(gx, gy, currentId, mesh.userData.nivel);
       }
     }
+    this._reconstruirListaFlora();
   }
 
   /**
@@ -441,52 +730,89 @@ export class ThreeMapEngineClass {
   syncCreatures(criaturas) {
     if (!criaturas || !this.isInitialized) return;
 
-    const idsAtivos = new Set();
+    // Geometrias e materiais base são criados uma única vez e compartilhados
+    if (!this._criaturaCorpoGeom) {
+      this._criaturaCorpoGeom = new THREE.CylinderGeometry(1.6, 2.4, 7, 8);
+      this._criaturaCabecaGeom = new THREE.SphereGeometry(1.9, 8, 8);
+      this._criaturaCorpoMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+    }
 
-    for (const cr of criaturas) {
-      idsAtivos.add(cr.id);
+    // Carimbo por frame: evita alocar um Set de ids ativos a cada chamada
+    const carimbo = ++this._carimboCriaturas;
+    const offset = (GRID_SIZE - 1) / 2;
+    const tile = this.TILE_SIZE;
+
+    for (let i = 0; i < criaturas.length; i++) {
+      const cr = criaturas[i];
       let mesh = this.criaturaMeshes.get(cr.id);
-      const wpos = this.gridToWorld(cr.x, cr.y, 0);
-      const tierDef = TIERS_EVOLUCAO[cr.tier] || TIERS_EVOLUCAO[1];
+      const tier = TIERS_EVOLUCAO[cr.tier] ? cr.tier : 1;
 
       if (!mesh) {
         mesh = new THREE.Group();
 
-        // Corpo estilizado do servo
-        const bodyGeom = new THREE.CylinderGeometry(1.6, 2.4, 7, 8);
-        const bodyMat = new THREE.MeshStandardMaterial({
-          color: 0x1e293b,
-          roughness: 0.5
-        });
-        const body = new THREE.Mesh(bodyGeom, bodyMat);
+        const body = new THREE.Mesh(this._criaturaCorpoGeom, this._criaturaCorpoMat);
         body.position.y = 3.5;
         mesh.add(body);
 
-        // Crânio / Aura com emissão rúnica da casta
-        const headGeom = new THREE.SphereGeometry(1.9, 8, 8);
-        const headMat = new THREE.MeshStandardMaterial({
-          color: new THREE.Color(tierDef.cor || 0xfbbf24),
-          emissive: new THREE.Color(tierDef.cor || 0xfbbf24),
-          emissiveIntensity: 0.8
-        });
-        const head = new THREE.Mesh(headGeom, headMat);
+        // Crânio / Aura com emissão rúnica da casta (material compartilhado por tier)
+        const head = new THREE.Mesh(this._criaturaCabecaGeom, this._materialCabecaTier(tier));
         head.position.y = 8;
         mesh.add(head);
 
+        mesh.userData = { tier, cabeca: head, px: NaN, py: NaN, carimbo };
         this.criaturasGroup.add(mesh);
         this.criaturaMeshes.set(cr.id, mesh);
+        this.markDirty(300);
+      } else if (mesh.userData.tier !== tier) {
+        // Evolução de casta: troca o material da cabeça sem recriar a criatura
+        mesh.userData.tier = tier;
+        mesh.userData.cabeca.material = this._materialCabecaTier(tier);
+        this.markDirty(300);
       }
 
-      mesh.position.set(wpos.x, wpos.y, wpos.z);
-    }
+      mesh.userData.carimbo = carimbo;
 
-    // Remove criaturas mortas ou dissolvidas
-    for (const [id, mesh] of this.criaturaMeshes.entries()) {
-      if (!idsAtivos.has(id)) {
-        this.criaturasGroup.remove(mesh);
-        this.criaturaMeshes.delete(id);
+      if (mesh.userData.px !== cr.x || mesh.userData.py !== cr.y) {
+        mesh.userData.px = cr.x;
+        mesh.userData.py = cr.y;
+        mesh.position.set((cr.x - offset) * tile, 0, (cr.y - offset) * tile);
+        this.markDirty(300);
       }
     }
+
+    // Remove criaturas mortas ou dissolvidas (sem criar iteradores/arrays temporários)
+    if (this.criaturaMeshes.size !== criaturas.length) {
+      this.criaturaMeshes.forEach(this._removerCriaturaOrfa, this);
+    }
+  }
+
+  /**
+   * Callback de Map.forEach: remove a criatura cujo carimbo não foi renovado neste frame.
+   */
+  _removerCriaturaOrfa(mesh, id) {
+    if (mesh.userData.carimbo !== this._carimboCriaturas) {
+      this.criaturasGroup.remove(mesh);
+      this.criaturaMeshes.delete(id);
+      this.markDirty(300);
+    }
+  }
+
+  /**
+   * Material emissivo da cabeça por casta, criado uma vez e reutilizado.
+   */
+  _materialCabecaTier(tier) {
+    let mat = this._criaturaCabecaMats.get(tier);
+    if (!mat) {
+      const tierDef = TIERS_EVOLUCAO[tier] || TIERS_EVOLUCAO[1];
+      const cor = new THREE.Color(tierDef.cor || 0xfbbf24);
+      mat = new THREE.MeshStandardMaterial({
+        color: cor,
+        emissive: cor.clone(),
+        emissiveIntensity: 0.8
+      });
+      this._criaturaCabecaMats.set(tier, mat);
+    }
+    return mat;
   }
 
   /**
@@ -494,6 +820,7 @@ export class ThreeMapEngineClass {
    */
   rotateLeft() {
     this.targetYaw -= Math.PI / 4; // 45° de rotação suave
+    this.markDirty();
   }
 
   /**
@@ -501,6 +828,7 @@ export class ThreeMapEngineClass {
    */
   rotateRight() {
     this.targetYaw += Math.PI / 4;
+    this.markDirty();
   }
 
   /**
@@ -513,6 +841,72 @@ export class ThreeMapEngineClass {
     this.targetYaw = 45 * (Math.PI / 180);
     this.zoom = 1.0;
     this.updateCameraProjection();
+    this._updateCameraTransform();
+    this.markDirty();
+  }
+
+  /**
+   * Atualiza a posição cartesiana e a matriz da câmera baseada em targetCenter, pitch e currentYaw
+   */
+  _updateCameraTransform() {
+    if (!this.camera) return;
+    const dist = 600;
+    const cx = this.targetCenter.x + dist * Math.cos(this.pitch) * Math.sin(this.currentYaw);
+    const cy = this.targetCenter.y + dist * Math.sin(this.pitch);
+    const cz = this.targetCenter.z + dist * Math.cos(this.pitch) * Math.cos(this.currentYaw);
+
+    this.camera.position.set(cx, cy, cz);
+    this.camera.lookAt(this.targetCenter.x, this.targetCenter.y, this.targetCenter.z);
+    this.camera.updateMatrixWorld(true);
+  }
+
+  /**
+   * Executa Zoom-to-Cursor centrado no ponto do terreno sob o ponteiro do mouse ou toque.
+   * Preserva a estabilidade visual do ponto do mundo 3D diretamente sob o cursor.
+   */
+  zoomToCursor(screenX, screenY, zoomFactor) {
+    if (!this.canvas || !this.camera || !this.raycaster || !this.pickPlane) {
+      this.zoom = Math.min(Math.max(this.zoom * zoomFactor, 0.25), 4.0);
+      this.updateCameraProjection();
+      return;
+    }
+
+    const rect = this.canvas.getBoundingClientRect();
+    const ndcX = ((screenX - rect.left) / rect.width) * 2 - 1;
+    const ndcY = -((screenY - rect.top) / rect.height) * 2 + 1;
+
+    // 1. Raycast antes do zoom para capturar o ponto exato no plano Y=0
+    this._updateCameraTransform();
+    this.raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), this.camera);
+    const hitsBefore = this.raycaster.intersectObject(this.pickPlane);
+
+    let pBefore = null;
+    if (hitsBefore.length > 0) {
+      pBefore = hitsBefore[0].point.clone();
+    }
+
+    // 2. Aplica o novo zoom com limites estritos
+    const novoZoom = Math.min(Math.max(this.zoom * zoomFactor, 0.25), 4.0);
+    if (Math.abs(novoZoom - this.zoom) < 0.001) return;
+    this.zoom = novoZoom;
+    this.updateCameraProjection();
+
+    // 3. Raycast após o zoom para compensar o deslocamento do targetCenter
+    if (pBefore) {
+      this._updateCameraTransform();
+      this.raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), this.camera);
+      const hitsAfter = this.raycaster.intersectObject(this.pickPlane);
+
+      if (hitsAfter.length > 0) {
+        const pAfter = hitsAfter[0].point;
+        this.targetCenter.x += (pBefore.x - pAfter.x);
+        this.targetCenter.z += (pBefore.z - pAfter.z);
+        this._updateCameraTransform();
+      }
+    }
+
+    this._updateRaycastHover();
+    this.markDirty(500);
   }
 
   /**
@@ -523,6 +917,7 @@ export class ThreeMapEngineClass {
 
     // Movimento do Mouse (Picking & Retícula)
     this.canvas.addEventListener('pointermove', (e) => {
+      this.markDirty(600);
       const rect = this.canvas.getBoundingClientRect();
       this.mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       this.mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -549,6 +944,7 @@ export class ThreeMapEngineClass {
 
     // Pressionar Botão
     this.canvas.addEventListener('pointerdown', (e) => {
+      this.markDirty();
       if (e.button === 1 || (e.button === 0 && e.altKey)) {
         this.isRotating = true;
         this.dragStart.x = e.clientX;
@@ -585,12 +981,11 @@ export class ThreeMapEngineClass {
     window.addEventListener('pointerup', stopDrag);
     window.addEventListener('pointercancel', stopDrag);
 
-    // Zoom Contínuo com a Roda do Mouse
+    // Zoom Contínuo com a Roda do Mouse (Zoom-to-Cursor Soberano)
     this.canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
-      this.zoom = Math.min(Math.max(this.zoom * zoomFactor, 0.35), 3.5);
-      this.updateCameraProjection();
+      const zoomFactor = e.deltaY < 0 ? 1.14 : 0.88;
+      this.zoomToCursor(e.clientX, e.clientY, zoomFactor);
     }, { passive: false });
 
     // Atalhos de Teclado Canônicos (Q = Girar Esquerda, E = Girar Direita)
@@ -643,43 +1038,91 @@ export class ThreeMapEngineClass {
   render(dt = 0.016, modoNoite = false, opacidadeNoite = 0) {
     if (!this.renderer || !this.scene || !this.camera) return;
 
-    // 1. Interpolação Suave do Ângulo de Rotação (Soberania Cinética)
+    // 0. Render sob demanda: sem interação nem mudança, cai para IDLE_FRAME_MS (~20 fps)
+    const agora = performance.now();
+    this._acumulado += dt;
+    if (this._ultimoModoNoite !== modoNoite) {
+      this._ultimoModoNoite = modoNoite;
+      this.markDirty();
+    }
+    if (agora >= this.activeUntil && (agora - this._ultimoRender) < this.IDLE_FRAME_MS) return;
+
+    // Passo efetivo desde o último render real (limitado para evitar saltos após aba oculta)
+    const passo = Math.min(this._acumulado, 0.1);
+    this._acumulado = 0;
+    this._ultimoRender = agora;
+    this.tempo += passo;
+
+    // 1. Interpolação Suave do Ângulo de Rotação (independente do framerate)
     const yawDiff = this.targetYaw - this.currentYaw;
-    this.currentYaw += yawDiff * 0.12;
+    if (Math.abs(yawDiff) > 0.0005) {
+      this.currentYaw += yawDiff * (1 - Math.pow(1 - 0.12, passo * 60));
+      this.markDirty(300);
+    } else {
+      this.currentYaw = this.targetYaw;
+    }
 
     // 2. Posicionamento da Câmera em Órbita Isométrica
-    const dist = 600;
-    const cx = this.targetCenter.x + dist * Math.cos(this.pitch) * Math.sin(this.currentYaw);
-    const cy = this.targetCenter.y + dist * Math.sin(this.pitch);
-    const cz = this.targetCenter.z + dist * Math.cos(this.pitch) * Math.cos(this.currentYaw);
+    this._updateCameraTransform();
 
-    this.camera.position.set(cx, cy, cz);
-    this.camera.lookAt(this.targetCenter.x, this.targetCenter.y, this.targetCenter.z);
-
-    // 3. Ajuste Dinâmico da Iluminação Solar (Ciclo Cósmico Dia / Noite)
+    // 3. Ajuste Dinâmico da Iluminação Solar, Hemisférica e Contraluz Botânica (Ciclo Cósmico Dia / Noite)
     if (this.luzSolar) {
       const sunAngle = this.currentYaw + (modoNoite ? Math.PI : 0.6);
-      this.luzSolar.position.set(
-        Math.sin(sunAngle) * 280,
-        modoNoite ? 70 : 360,
-        Math.cos(sunAngle) * 280
-      );
-      this.luzSolar.intensity = modoNoite ? 0.35 : 2.0;
+      const sx = Math.sin(sunAngle) * 280;
+      const sz = Math.cos(sunAngle) * 280;
+      this.luzSolar.position.set(sx, modoNoite ? 85 : 360, sz);
+      if (this.luzSolar.color && this.luzSolar.color.setHex) {
+        this.luzSolar.color.setHex(modoNoite ? 0x818cf8 : 0xfff1d0);
+      }
+      this.luzSolar.intensity = modoNoite ? 0.55 : 2.3;
+
+      if (this.rimLight) {
+        this.rimLight.position.set(-sx * 0.75, 160, -sz * 0.75);
+        this.rimLight.color.setHex(modoNoite ? 0xa855f7 : 0x86efac);
+        this.rimLight.intensity = modoNoite ? 0.7 : 0.55;
+      }
+    }
+
+    if (this.luzHemisferio) {
+      this.luzHemisferio.color.setHex(modoNoite ? 0x312e81 : 0xffe8c2);
+      if (this.luzHemisferio.groundColor) {
+        this.luzHemisferio.groundColor.setHex(modoNoite ? 0x0f172a : 0x1b3b2b);
+      }
+      this.luzHemisferio.intensity = modoNoite ? 0.42 : 0.88;
     }
 
     if (this.luzAmbiente) {
       this.luzAmbiente.color.setHex(modoNoite ? 0x1e1b4b : 0xd4d8e8);
-      this.luzAmbiente.intensity = modoNoite ? 0.22 : 0.55;
+      this.luzAmbiente.intensity = modoNoite ? 0.22 : 0.38;
     }
 
-    // 4. Pulsação e Rotação do Ponto de Luz Marcante
+    // 4. Pulsação e Rotação do Ponto de Luz Marcante + Luzes de Emanação Local (guiadas pelo tempo acumulado)
     if (this.pontoLuzMarcante) {
-      const pulse = Math.sin(Date.now() * 0.0025);
+      const pulse = Math.sin(this.tempo * 2.5);
       this.pontoLuzMarcante.intensity = (modoNoite ? 4.4 : 3.8) + pulse * 0.5;
 
       if (this.beaconGroup) {
-        this.beaconGroup.rotation.y += 0.015;
+        this.beaconGroup.rotation.y += 0.9 * passo; // 0,9 rad/s (equivale aos 0,015 rad/frame a 60 fps)
         this.beaconGroup.position.y = 36 + pulse * 1.5;
+      }
+    }
+
+    if (this.luzesEmanacaoPool) {
+      for (let i = 0; i < this.luzesEmanacaoPool.length; i++) {
+        const pt = this.luzesEmanacaoPool[i];
+        if (!pt.visible) continue;
+        const osc = Math.sin(this.tempo * 3.2 + pt.userData.phase) * 0.35;
+        pt.intensity = (modoNoite ? pt.userData.baseIntensity * 1.35 : pt.userData.baseIntensity) + osc;
+      }
+    }
+
+    // 4.b Oscilação Orgânica de Vento nas Copas Botânicas (Botanics Wind Sway)
+    if (this.floraMeshes && this.floraMeshes.length > 0) {
+      for (let i = 0; i < this.floraMeshes.length; i++) {
+        const fm = this.floraMeshes[i];
+        if (fm.rotation && fm.userData) {
+          fm.rotation.z = Math.sin(this.tempo * 1.85 + fm.userData.windPhase) * 0.024;
+        }
       }
     }
 

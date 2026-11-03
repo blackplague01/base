@@ -48,6 +48,7 @@ import {
   atualizarAgentes,
   desenharAgenteColono
 } from "./engine/AgentSystem.js";
+import { JobBoard } from "./engine/JobBoard.js";
 import {
   touchState,
   STICK_MAX_RADIUS,
@@ -68,6 +69,7 @@ import {
   alternarTamanhoPincel,
   renderizarPainelMutacao,
   renderizarPainelTomos,
+  renderizarPainelTelemetria,
   consagrarTomo,
   abrirDrawer,
   fecharDrawer
@@ -131,6 +133,7 @@ if (typeof window !== "undefined") {
 }
 EngineRegistry.register("Atlas", AtlasCache);
 EngineRegistry.register("GameState", GameState);
+EngineRegistry.register("JobBoard", JobBoard);
 EngineRegistry.register("ParticlePool", { pool: particlePool, spawn: spawnParticula, count: contarParticulasAtivas });
 EngineRegistry.register("Touch", touchState);
 EngineRegistry.register("Sound", SoundSystem);
@@ -206,6 +209,9 @@ function refazer() {
 
 function alternarModoRaioX() {
   modoRaioX = !modoRaioX;
+  if (ThreeMapEngine.isInitialized) {
+    ThreeMapEngine.setXRayMode(modoRaioX);
+  }
   const b1 = document.getElementById("btnRaioX");
   const b2 = document.getElementById("btnRaioXMobile");
   const b3 = document.getElementById("btnMapaRaioX");
@@ -522,6 +528,14 @@ function configurarEventosDOM() {
     };
   }
 
+  const btnFTelemetria = document.getElementById("btnFitaTelemetria");
+  if (btnFTelemetria) {
+    btnFTelemetria.onclick = () => {
+      renderizarPainelTelemetria(GameState);
+      abrirDrawer("tab-telemetria");
+    };
+  }
+
   const btnFAtos = document.getElementById("btnFitaAtos");
   if (btnFAtos) {
     btnFAtos.onclick = () => {
@@ -707,7 +721,8 @@ function configurarEventosDOM() {
         if (stickContainer) stickContainer.style.display = "none";
         const pontos = Array.from(touchState.touches.values());
         touchState.initialPinchDist = Math.hypot(pontos[0].x - pontos[1].x, pontos[0].y - pontos[1].y);
-        touchState.initialPinchZoom = camera.zoom;
+        touchState.lastPinchDist = touchState.initialPinchDist;
+        touchState.initialPinchZoom = ThreeMapEngine.isInitialized ? ThreeMapEngine.zoom : camera.zoom;
         return;
       }
 
@@ -762,14 +777,21 @@ function configurarEventosDOM() {
       if (touchState.pinchActive && touchState.touches.size >= 2) {
         const pontos = Array.from(touchState.touches.values());
         const dist = Math.hypot(pontos[0].x - pontos[1].x, pontos[0].y - pontos[1].y);
-        if (touchState.initialPinchDist > 0) {
-          const escala = dist / touchState.initialPinchDist;
-          const novoZoom = Math.min(Math.max(touchState.initialPinchZoom * escala, 0.25), 3.0);
-          const midX = (pontos[0].x + pontos[1].x) / 2;
-          const midY = (pontos[0].y + pontos[1].y) / 2;
-          camera.x = midX - (midX - camera.x) * (novoZoom / camera.zoom);
-          camera.y = midY - (midY - camera.y) * (novoZoom / camera.zoom);
-          camera.zoom = novoZoom;
+        const midX = (pontos[0].x + pontos[1].x) / 2;
+        const midY = (pontos[0].y + pontos[1].y) / 2;
+
+        if (touchState.lastPinchDist && touchState.lastPinchDist > 0 && Math.abs(dist - touchState.lastPinchDist) > 1.0) {
+          const ratio = dist / touchState.lastPinchDist;
+          if (ThreeMapEngine.isInitialized) {
+            ThreeMapEngine.zoomToCursor(midX, midY, ratio);
+            camera.zoom = ThreeMapEngine.zoom;
+          } else {
+            const novoZoom = Math.min(Math.max(camera.zoom * ratio, 0.25), 3.0);
+            camera.x = midX - (midX - camera.x) * (novoZoom / camera.zoom);
+            camera.y = midY - (midY - camera.y) * (novoZoom / camera.zoom);
+            camera.zoom = novoZoom;
+          }
+          touchState.lastPinchDist = dist;
           atualizarHud(mouseGridX, mouseGridY, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
         }
         return;
@@ -823,7 +845,10 @@ function configurarEventosDOM() {
         touchState.vy = 0;
         if (stickContainer) stickContainer.style.display = "none";
       }
-      if (touchState.touches.size < 2) touchState.pinchActive = false;
+      if (touchState.touches.size < 2) {
+        touchState.pinchActive = false;
+        touchState.lastPinchDist = 0;
+      }
       clicando = false;
       if (camera.arrastando) {
         camera.arrastando = false;
@@ -836,8 +861,14 @@ function configurarEventosDOM() {
 
     embrulho.addEventListener("wheel", (e) => {
       e.preventDefault();
+      const fator = e.deltaY < 0 ? 1.14 : 0.88;
+      if (ThreeMapEngine.isInitialized) {
+        ThreeMapEngine.zoomToCursor(e.clientX, e.clientY, fator);
+        camera.zoom = ThreeMapEngine.zoom;
+        atualizarHud(mouseGridX, mouseGridY, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
+        return;
+      }
       const zoomAntigo = camera.zoom;
-      const fator = e.deltaY < 0 ? 1.15 : 0.85;
       const novoZoom = Math.min(Math.max(camera.zoom * fator, 0.25), 3.0);
       const rect = canvas.getBoundingClientRect();
       const mouseX = e.clientX - rect.left;
@@ -871,6 +902,10 @@ function render(tempoAtual) {
     const mFps = document.getElementById("mFps"); if (mFps) mFps.textContent = fps;
     const sFps = document.getElementById("statVitalsFps"); if (sFps) sFps.textContent = `${fps} Hz`;
     atualizarHud(mouseGridX, mouseGridY, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
+    renderizarPainelTelemetria(GameState);
+    if (ThreeMapEngine.isInitialized) {
+      ThreeMapEngine.syncGrid(grid);
+    }
   }
 
   // Atualizar simulação
@@ -895,7 +930,29 @@ function render(tempoAtual) {
     (idObj, g) => gridTemObjeto(idObj, g),
     (x, y, g) => ehCelulaCaminhavel(x, y, g),
     (x, y, g) => ehViaPreferencial(x, y, g),
-    () => atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo)
+    () => {
+      salvarEstadoJogo();
+      atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
+      renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura);
+    },
+    {
+      jobBoard: JobBoard,
+      dispararSussurro,
+      onBitUnlocked: () => {
+        SoundSystem.playTomo();
+        montarCatalogoUI(
+          categoriaAtual,
+          CATALOGO,
+          ORDENS,
+          TOMOS,
+          GameState,
+          tileSelecionado,
+          handleSelecionarTile,
+          desenharTileTerrenoVetorial,
+          desenharObjetoVetorial
+        );
+      }
+    }
   );
 
   // Ciclo Digestivo da Flora: germinação contínua de árvores e renovação de madeira

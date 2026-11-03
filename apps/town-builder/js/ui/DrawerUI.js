@@ -4,6 +4,9 @@
  * Catálogo com cadeados rúnicos (🔒), Painel de Mutação das Criaturas e Altar de Tomos.
  */
 
+import { BITS_EVOLUCAO, MAPA_ITEM_BIT } from "../data/DB_Bits.js";
+import { itemDesbloqueadoPorBitOuTomo, registrarGastoRecurso } from "../core/GameState.js";
+
 let timerEsconderSussurro = null;
 
 /**
@@ -73,6 +76,7 @@ export function atualizarHUDTotais(criaturas, maxCriaturas, GameState, TOMOS, on
   const stV = document.getElementById("statVitalsVazio"); if (stV) stV.textContent = `TOMO ${GameState.tomoAtual} ATIVO`;
 
   renderizarPainelTomos(TOMOS, GameState, onConsagrarTomo);
+  renderizarPainelTelemetria(GameState, BITS_EVOLUCAO);
 }
 
 /**
@@ -131,19 +135,26 @@ export function montarCatalogoUI(
     if (!container) return;
     container.innerHTML = "";
 
-    const itens = Object.values(CATALOGO).filter((c) => c.cat === categoria);
+    const itens = Object.values(CATALOGO)
+      .filter((c) => c.cat === categoria && !c.ocultoNoCatalogo)
+      .sort((a, b) => (a.ordemCusto || 0) - (b.ordemCusto || 0));
     const countLbl = document.getElementById("categoriaCount");
-    if (countLbl) countLbl.textContent = `${itens.length} tiles`;
+    if (countLbl) countLbl.textContent = `${itens.length} blocos (do mais barato ao ápice)`;
 
     for (const item of itens) {
       const card = document.createElement("div");
       const ordemDef = ORDENS[item.cat];
       const tomoReq = item.tomo || 1;
-      const bloqueado = tomoReq > GameState.tomoAtual;
+      const bitAssoc = MAPA_ITEM_BIT.get(item.id);
+      const bloqueado = !itemDesbloqueadoPorBitOuTomo(item, GameState);
 
       card.className = `tile-card ${tileSelecionado === item.id ? "ativo" : ""} ${bloqueado ? "bloqueado" : ""}`;
-      const badgeOrdem = ordemDef ? ordemDef.badge : "ORDEM";
+      const sufixoMeta = item.pop ? ` · +${item.pop}👥` : ` · T${tomoReq}`;
+      const badgeOrdem = `${ordemDef ? ordemDef.badge : "ORDEM"}${sufixoMeta}`;
       const corOrdem = ordemDef ? ordemDef.cor : "#f59e0b";
+      const labelCadeado = bitAssoc
+        ? `Tomo ${tomoReq} · ${bitAssoc.meta}${bitAssoc.icone}`
+        : `Tomo ${tomoReq}`;
 
       if (bloqueado) {
         card.innerHTML = `
@@ -151,7 +162,7 @@ export function montarCatalogoUI(
           <div class="tile-preview tile-preview-locked">
             <div class="tile-lock-box">
               <span class="tile-lock-icon">🔒</span>
-              <span class="tile-lock-tomo">Tomo ${tomoReq}</span>
+              <span class="tile-lock-tomo">${labelCadeado}</span>
             </div>
           </div>
           <span class="tile-card-tag" style="color: #71717a;">${badgeOrdem}</span>
@@ -168,7 +179,8 @@ export function montarCatalogoUI(
 
       card.onclick = () => {
         if (bloqueado) {
-          dispararSussurro(`🔒 Saber selado! Consagre o Tomo ${tomoReq} no Códice de Mutação para erguer este bloco.`);
+          const msgBit = bitAssoc ? ` ou acumule ${bitAssoc.meta} ${bitAssoc.icone} (${bitAssoc.nome})` : "";
+          dispararSussurro(`🔒 Saber selado! Consagre o Tomo ${tomoReq}${msgBit} para erguer este bloco.`);
           if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate([25, 40, 25]);
           return;
         }
@@ -237,8 +249,13 @@ export function alternarTamanhoPincel(tamanhoAtual) {
     const bM = document.getElementById("btnBrushSizeMobile");
     if (bD) bD.textContent = `Pincel: ${novoTamanho}×${novoTamanho}`;
     if (bM) bM.textContent = `📐 Pincel: ${novoTamanho}×${novoTamanho}`;
-    const bF = document.getElementById("btnFitaPincel");
-    if (bF) bF.textContent = `📐 ${novoTamanho}×${novoTamanho}`;
+    const rF = document.getElementById("fitaPincelRotulo");
+    if (rF) {
+      rF.textContent = `${novoTamanho}×${novoTamanho}`;
+    } else {
+      const bF = document.getElementById("btnFitaPincel");
+      if (bF) bF.textContent = `📐 ${novoTamanho}×${novoTamanho}`;
+    }
     if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(15);
   }
   return novoTamanho;
@@ -249,7 +266,7 @@ export function alternarTamanhoPincel(tamanhoAtual) {
  */
 export function renderizarPainelMutacao(criaturas, GameState, TIERS_EVOLUCAO, onEvoluirCriatura) {
   if (typeof document === "undefined") return;
-  const container = document.getElementById("listaCriaturasDrawer");
+  const container = document.getElementById("listaMutacaoCriaturas") || document.getElementById("listaCriaturasDrawer");
   if (!container) return;
   container.innerHTML = "";
 
@@ -391,9 +408,7 @@ export function consagrarTomo(numeroTomo, TOMOS, GameState, callbacks = {}) {
   if (c.carneOssos && GameState.estoque.carneOssos < c.carneOssos) return false;
   if (c.essencia && GameState.estoque.essencia < c.essencia) return false;
 
-  if (c.madeira) GameState.estoque.madeira -= c.madeira;
-  if (c.carneOssos) GameState.estoque.carneOssos -= c.carneOssos;
-  if (c.essencia) GameState.estoque.essencia -= c.essencia;
+  registrarGastoRecurso(c, `Consagração ${tomoAlvo.titulo}`, GameState);
 
   GameState.tomoAtual = numeroTomo;
 
@@ -440,6 +455,105 @@ export function abrirDrawer(tabId = null) {
   }
 
   if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(20);
+}
+
+/**
+ * Renderiza o Organizador de Saldos, Bits de Evolução e Ledger de Conflitos na aba Telemetria
+ */
+export function renderizarPainelTelemetria(GameState, listaBits = BITS_EVOLUCAO) {
+  if (typeof document === "undefined" || !GameState) return;
+
+  const tel = GameState.telemetria || { entregas: 0, mortesConflito: 0, conflitosEscassez: 0, tensaoEscassez: 0, ledger: [] };
+  const acum = GameState.acumulado || { madeira: 0, carneOssos: 0, essencia: 0 };
+  const gasto = GameState.gasto || { madeira: 0, carneOssos: 0, essencia: 0 };
+  const est = GameState.estoque || { madeira: 0, carneOssos: 0, essencia: 0 };
+  const bitsAtivos = Array.isArray(GameState.bitsAtivos) ? GameState.bitsAtivos : [];
+
+  const elEnt = document.getElementById("statVitalsEntregas");
+  if (elEnt) elEnt.textContent = tel.entregas || 0;
+
+  const elBits = document.getElementById("statVitalsBitsAtivos");
+  if (elBits) elBits.textContent = `${bitsAtivos.length}/${listaBits.length}`;
+
+  const elMortes = document.getElementById("statVitalsMortesConflito");
+  if (elMortes) elMortes.textContent = tel.mortesConflito || 0;
+
+  const elTensao = document.getElementById("statVitalsTensaoEscassez");
+  if (elTensao) {
+    const t = tel.tensaoEscassez || 0;
+    elTensao.textContent = `${t}%`;
+    elTensao.style.color = t >= 70 ? "#f87171" : t >= 35 ? "#fbbf24" : "#2ecc71";
+  }
+
+  // 1. Organizador de Saldos (Bruto Acumulado / Gasto / Líquido Atual)
+  const saldosEl = document.getElementById("telemetriaSaldosContainer");
+  if (saldosEl) {
+    saldosEl.innerHTML = `
+      <div class="saldo-celula-cab">Matéria</div>
+      <div class="saldo-celula-cab">Bruto (Bits)</div>
+      <div class="saldo-celula-cab">Gasto</div>
+      <div class="saldo-celula-cab">Líquido</div>
+
+      <div class="saldo-celula-val" style="color: #fbbf24;">🪵 Madeira</div>
+      <div class="saldo-celula-val">${acum.madeira || 0}</div>
+      <div class="saldo-celula-val" style="color: #94a3b8;">-${gasto.madeira || 0}</div>
+      <div class="saldo-celula-val" style="color: #fbbf24;">${est.madeira || 0}</div>
+
+      <div class="saldo-celula-val" style="color: #f87171;">🦴 Carne/Osso</div>
+      <div class="saldo-celula-val">${acum.carneOssos || 0}</div>
+      <div class="saldo-celula-val" style="color: #94a3b8;">-${gasto.carneOssos || 0}</div>
+      <div class="saldo-celula-val" style="color: #f87171;">${est.carneOssos || 0}</div>
+
+      <div class="saldo-celula-val" style="color: #c084fc;">✨ Essência</div>
+      <div class="saldo-celula-val">${acum.essencia || 0}</div>
+      <div class="saldo-celula-val" style="color: #94a3b8;">-${gasto.essencia || 0}</div>
+      <div class="saldo-celula-val" style="color: #c084fc;">${est.essencia || 0}</div>
+    `;
+  }
+
+  // 2. Grade de Bits de Evolução
+  const bitsEl = document.getElementById("telemetriaBitsContainer");
+  if (bitsEl) {
+    bitsEl.innerHTML = listaBits
+      .map((b) => {
+        const ativo = bitsAtivos.includes(b.id);
+        const atual = Math.min(b.meta, acum[b.recurso] || 0);
+        const pct = Math.min(100, Math.round((atual / b.meta) * 100));
+        return `
+          <div class="bit-card ${ativo ? "ativo" : ""}">
+            <div class="bit-card-topo">
+              <span>${ativo ? "🔓" : "🔒"} ${b.nome}</span>
+              <span>${atual}/${b.meta} ${b.icone}</span>
+            </div>
+            <div class="bit-barra-fundo">
+              <div class="bit-barra-preenchimento" style="width: ${pct}%;"></div>
+            </div>
+            <div class="bit-card-desc">${b.desc}</div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  // 3. Crônica / Ledger de Saldos & Conflitos Internos
+  const ledgerEl = document.getElementById("telemetriaLedgerContainer");
+  if (ledgerEl) {
+    const lista = Array.isArray(tel.ledger) ? tel.ledger : [];
+    if (lista.length === 0) {
+      ledgerEl.innerHTML = `<div style="color: var(--ash); font-size: 9px; padding: 4px;">Aguardando entregas ou conflitos da legião...</div>`;
+    } else {
+      ledgerEl.innerHTML = lista
+        .map(
+          (ev) => `
+          <div class="ledger-item ${ev.tipo || ""}">
+            <span>${ev.texto}</span>
+            <span class="ledger-hora">${ev.hora || ""}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+  }
 }
 
 /**

@@ -1,0 +1,222 @@
+/**
+ * Suíte de Testes Headless: JobBoard (Reserva + TTL + Ordens),
+ * Bits de Evolução por Entrega, Saldos (Bruto/Gasto/Líquido)
+ * e Morte por Conflito Interno de Escassez.
+ *
+ * Execução: node tests/jobboard_bits_telemetria.test.mjs
+ */
+import assert from "node:assert/strict";
+
+import { JobBoardClass } from "../js/engine/JobBoard.js";
+import { BITS_EVOLUCAO } from "../js/data/DB_Bits.js";
+import {
+  TIERS_EVOLUCAO,
+  registrarEntregaRecurso,
+  registrarGastoRecurso,
+  itemDesbloqueadoPorBitOuTomo
+} from "../js/core/GameState.js";
+import { atualizarAgentes } from "../js/engine/AgentSystem.js";
+
+function criarGridVazio(size = 12, terreno = "dark_grass") {
+  const g = [];
+  for (let x = 0; x < size; x++) {
+    g[x] = [];
+    for (let y = 0; y < size; y++) {
+      g[x][y] = { terreno, objeto: null, elevacao: 0, nivel: 1 };
+    }
+  }
+  return g;
+}
+
+const ehCaminhavelSimples = (x, y, grid) => {
+  if (x < 0 || y < 0 || x >= grid.length || y >= grid.length) return false;
+  return !grid[x][y].objeto;
+};
+
+// 1. JobBoard: Reserva atômica impede que 2 criaturas peguem a mesma árvore e expira por TTL
+{
+  const jb = new JobBoardClass();
+  const grid = criarGridVazio(12);
+  grid[5][5].objeto = "oak"; // única árvore no anel
+
+  const c1 = { id: "cria_1", tier: 1, x: 4, y: 5, homeX: 4, homeY: 5 };
+  const c2 = { id: "cria_2", tier: 1, x: 4, y: 5, homeX: 4, homeY: 5 };
+
+  const j1 = jb.requisitarTrabalho(c1, grid, ehCaminhavelSimples, 12);
+  assert.ok(j1, "primeira criatura deve encontrar e reservar a árvore");
+  assert.equal(j1.rx, 5);
+  assert.equal(j1.ry, 5);
+
+  const j2 = jb.requisitarTrabalho(c2, grid, ehCaminhavelSimples, 12);
+  assert.equal(j2, null, "segunda criatura não pode pegar a mesma árvore reservada");
+
+  // Avança o tempo além do TTL: a reserva deve expirar sozinha
+  jb.tick(jb.TTL_PADRAO + 1);
+  const j2AposTTL = jb.requisitarTrabalho(c2, grid, ehCaminhavelSimples, 12);
+  assert.ok(j2AposTTL, "após expirar o TTL, a segunda criatura consegue reservar a árvore");
+}
+
+// 2. Entrega gera Saldos (Bruto/Líquido), acende Bits e destrava itens do Catálogo antes do Tomo
+{
+  const estado = {
+    tomoAtual: 1,
+    estoque: { madeira: 0, carneOssos: 0, essencia: 0 },
+    acumulado: { madeira: 0, carneOssos: 0, essencia: 0 },
+    gasto: { madeira: 0, carneOssos: 0, essencia: 0 },
+    bitsAtivos: [],
+    telemetria: { entregas: 0, mortesConflito: 0, conflitosEscassez: 0, tensaoEscassez: 0, ledger: [] }
+  };
+
+  const itemStockpile = { id: "stockpile", nome: "Câmara dos Despojos", tomo: 2 };
+  assert.equal(
+    itemDesbloqueadoPorBitOuTomo(itemStockpile, estado),
+    false,
+    "stockpile (Tomo 2) começa bloqueado no Tomo 1 sem Bit"
+  );
+
+  // Entrega 10 madeiras -> ainda não atinge Bit I (meta 15)
+  let novos = registrarEntregaRecurso("madeira", 10, "Cria #1", estado, BITS_EVOLUCAO);
+  assert.equal(novos.length, 0);
+  assert.equal(estado.estoque.madeira, 10);
+  assert.equal(estado.acumulado.madeira, 10);
+
+  // Gasta 6 madeiras -> líquido cai para 4, mas bruto continua 10
+  registrarGastoRecurso({ madeira: 6 }, "Reparo", estado);
+  assert.equal(estado.estoque.madeira, 4);
+  assert.equal(estado.gasto.madeira, 6);
+  assert.equal(estado.acumulado.madeira, 10);
+
+  // Entrega mais 5 madeiras -> bruto chega a 15 -> acende bit_madeira_15!
+  novos = registrarEntregaRecurso("madeira", 5, "Cria #1", estado, BITS_EVOLUCAO);
+  assert.equal(novos.length, 1);
+  assert.equal(novos[0].id, "bit_madeira_15");
+  assert.ok(estado.bitsAtivos.includes("bit_madeira_15"));
+  assert.equal(
+    itemDesbloqueadoPorBitOuTomo(itemStockpile, estado),
+    true,
+    "stockpile agora está desbloqueado pelo Bit I mesmo no Tomo 1"
+  );
+  assert.equal(estado.telemetria.entregas, 2);
+  assert.ok(estado.telemetria.ledger.some((e) => e.tipo === "bit"));
+}
+
+// 3. Ciclo completo no AgentSystem: entrega por coleta + Morte por Conflito Interno de Escassez
+{
+  const jb = new JobBoardClass();
+  const grid = criarGridVazio(10);
+  const estado = {
+    tomoAtual: 1,
+    estoque: { madeira: 0, carneOssos: 0, essencia: 0 },
+    acumulado: { madeira: 14, carneOssos: 0, essencia: 0 },
+    gasto: { madeira: 0, carneOssos: 0, essencia: 0 },
+    bitsAtivos: [],
+    telemetria: { entregas: 0, mortesConflito: 0, conflitosEscassez: 0, tensaoEscassez: 0, ledger: [] }
+  };
+
+  // Criatura 1 já retornando para casa com carga -> deve entregar e destravar bit_madeira_15
+  const criaturas = [
+    {
+      id: "cria_1",
+      nome: "Cria #1",
+      tier: 1,
+      xp: 0,
+      x: 5,
+      y: 5,
+      tx: 5,
+      ty: 5,
+      prevX: 5,
+      prevY: 5,
+      homeX: 5,
+      homeY: 5,
+      vel: 2.0,
+      fase: 0,
+      pausa: 0,
+      estado: "retornando",
+      alvoTrabalho: null,
+      carga: 2,
+      timerTrabalho: 0,
+      fomeEscassez: 0,
+      orderQueue: []
+    },
+    {
+      id: "cria_2",
+      nome: "Cria #2",
+      tier: 1,
+      xp: 0,
+      x: 6,
+      y: 5,
+      tx: 6,
+      ty: 5,
+      prevX: 6,
+      prevY: 5,
+      homeX: 6,
+      homeY: 5,
+      vel: 2.0,
+      fase: 0,
+      pausa: 0,
+      estado: "procurar",
+      alvoTrabalho: null,
+      carga: 0,
+      timerTrabalho: 0,
+      fomeEscassez: 0,
+      orderQueue: []
+    }
+  ];
+
+  let bitNotificado = null;
+  atualizarAgentes(
+    0.1,
+    true,
+    grid,
+    criaturas,
+    estado,
+    TIERS_EVOLUCAO,
+    null,
+    null,
+    null,
+    () => false,
+    ehCaminhavelSimples,
+    () => false,
+    null,
+    {
+      jobBoard: jb,
+      onBitUnlocked: (b) => {
+        bitNotificado = b.id;
+      },
+      limiarConflito: 6.0
+    }
+  );
+
+  assert.equal(bitNotificado, "bit_madeira_15", "entrega no AgentSystem deve notificar Bit desbloqueado");
+  assert.equal(estado.estoque.madeira, 2);
+  assert.equal(estado.acumulado.madeira, 16);
+
+  // Agora o mapa está 100% sem árvores (escassez total): roda ticks até eclodir conflito interno
+  for (let step = 0; step < 40 && criaturas.length > 1; step++) {
+    atualizarAgentes(
+      0.5,
+      true,
+      grid,
+      criaturas,
+      estado,
+      TIERS_EVOLUCAO,
+      null,
+      null,
+      null,
+      () => false,
+      ehCaminhavelSimples,
+      () => false,
+      null,
+      { jobBoard: jb, limiarConflito: 6.0 }
+    );
+  }
+
+  assert.equal(criaturas.length, 1, "uma criatura deve morrer por conflito interno após escassez prolongada");
+  assert.equal(estado.telemetria.mortesConflito, 1, "contador de mortes por conflito deve registrar 1 óbito");
+  assert.ok(
+    estado.telemetria.ledger.some((e) => e.tipo === "conflito"),
+    "ledger deve registrar a crônica do conflito de escassez"
+  );
+}
+
+console.log("OK: JobBoard (reserva/TTL/ordens), Bits de Evolução por Entrega, Saldos e Conflito por Escassez");
