@@ -10,14 +10,23 @@
 export function buscarRecursoParaTier(hx, hy, tier, grid, ehCelulaCaminhavel, gridSize = 24) {
   let tiposValidos = [];
   if (tier === 1) {
-    // Tier 1 (Cria Cadavérica): Madeira e Matéria Vegetal Bruta (Carvalho -> Pinheiro -> Cepo/Toco)
-    tiposValidos = ["oak", "pine", "stump", "crates", "tree_oak", "tree_pine", "flowers", "rocks_deco", "granary", "shack"];
+    // Tier 1 (Cria Cadavérica): Madeira e Matéria Vegetal Bruta (Carvalhos e Pinheiros FBX -> Cepos)
+    tiposValidos = [
+      "oak", "pine", "stump",
+      "flora_carvalho_ancestral_1", "flora_carvalho_ancestral_2", "flora_arvoredo_ancestral", "flora_arvoredo_ancestral_degradado",
+      "flora_pinheiro_sombrio", "flora_bosque_pinheiros_sombrios", "flora_bosque_pinheiros_degradado",
+      "crates", "prop_caixote_despojos", "prop_barril_visceral", "prop_pilha_toras_negras", "granary", "shack"
+    ];
   } else if (tier === 2) {
     // Tier 2 (Ceifador Carniçal): Refino Visceral de Carne & Ossos
     tiposValidos = ["butcher_table", "bone_wall", "corrupted_soil", "crypt", "graveyard", "blacksmith", "sawmill", "butcher_sanctum", "crypt_bones"];
   } else if (tier === 3) {
-    // Tier 3 (Guardião Ascenso): Fabricação Contínua de Essência Pura
-    tiposValidos = ["nexus", "temple", "void_obelisk", "soul_well", "blood_altar", "void_gate", "worship_totem", "fountain", "nexus_fountain", "temple_devotion"];
+    // Tier 3 (Guardião Ascenso): Fabricação Contínua de Essência Pura (Nexus Primordial FBX e Santuários)
+    tiposValidos = [
+      "nexus", "poi_nexus_primordial_era2_nv1", "poi_nexus_primordial_era2_nv2", "poi_nexus_primordial_era2_nv3",
+      "temple", "magia_santuario_devocao_era1_nv1", "magia_santuario_devocao_era1_nv2", "magia_templo_primordial_era2_nv1",
+      "void_obelisk", "soul_well", "blood_altar", "void_gate", "worship_totem", "fountain", "nexus_fountain", "temple_devotion"
+    ];
   }
 
   if (tiposValidos.length === 0) return null;
@@ -82,7 +91,9 @@ export function sincronizarAgentesComReino(grid, criaturas, CATALOGO, contadorRe
     let ny = Math.floor(gridSize / 2);
     for (let x = 0; x < gridSize; x++) {
       for (let y = 0; y < gridSize; y++) {
-        if (grid[x][y].objeto === "nexus") { nx = x; ny = y; break; }
+        if (grid[x][y].objeto === "nexus" || (grid[x][y].objeto && grid[x][y].objeto.startsWith("poi_nexus_"))) {
+          nx = x; ny = y; break;
+        }
       }
     }
     origens.push({ x: nx, y: ny, tipo: "nexus", nivel: 1 });
@@ -154,8 +165,11 @@ export function evoluirCriatura(idCriatura, criaturas, GameState, TIERS_EVOLUCAO
     cria.nome = cria.nome.replace("Cria", "Ceifador");
     if (dispararSussurro) dispararSussurro(`${cria.nome} consumiu os ossos ancestrais no Talho e despertou como Ceifador Carniçal!`);
   } else if (cria.tier === 2) {
-    // Pré-requisito de Infraestrutura: Requer Nexus Primordial ou Templo da Devoção
-    if (!gridTemObjeto("temple", grid) && !gridTemObjeto("nexus", grid)) {
+    // Pré-requisito de Infraestrutura: Requer Nexus Primordial ou Templo da Devoção (Canônico ou FBX)
+    const temNexus = gridTemObjeto("nexus", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv1", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv2", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv3", grid);
+    const temTemplo = gridTemObjeto("temple", grid) || gridTemObjeto("magia_santuario_devocao_era1_nv1", grid) || gridTemObjeto("magia_templo_primordial_era2_nv1", grid);
+
+    if (!temNexus && !temTemplo) {
       if (dispararSussurro) dispararSussurro("Ascensão bloqueada: Erga o Templo da Devoção ou Nexus para canalizar a Essência Pura!");
       return false;
     }
@@ -235,7 +249,9 @@ export function atualizarAgentes(
           cargaBase += 1;
         }
         // Bônus do Guardião Ascenso (Tier 3 com Nexus ou Templo)
-        if (cria.tier === 3 && (gridTemObjeto("nexus", grid) || gridTemObjeto("temple", grid))) {
+        const temNexusAtivo = gridTemObjeto("nexus", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv1", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv2", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv3", grid);
+        const temTemploAtivo = gridTemObjeto("temple", grid) || gridTemObjeto("magia_templo_primordial_era2_nv1", grid);
+        if (cria.tier === 3 && (temNexusAtivo || temTemploAtivo)) {
           cargaBase += 1;
         }
         cria.carga = cargaBase;
@@ -246,31 +262,35 @@ export function atualizarAgentes(
           const ry = cria.alvoTrabalho.ry;
           if (grid[rx] && grid[rx][ry]) {
             const cell = grid[rx][ry];
-            if (cell.objeto === "oak") {
+            const isCarvalho = cell.objeto === "oak" || (cell.objeto && cell.objeto.startsWith("flora_carvalho_")) || cell.objeto === "flora_arvoredo_ancestral";
+            const isPinheiro = cell.objeto === "pine" || (cell.objeto && cell.objeto.startsWith("flora_pinheiro_")) || (cell.objeto && cell.objeto.startsWith("flora_bosque_pinheiros_"));
+            const isCepo = cell.objeto === "stump" || (cell.objeto && cell.objeto.includes("degradado"));
+
+            if (isCarvalho) {
               if (cell.cargasFlora === undefined) cell.cargasFlora = 3;
               cell.cargasFlora--;
               if (cell.cargasFlora <= 0) {
-                cell.objeto = "pine";
+                cell.objeto = cell.objeto === "oak" ? "pine" : "flora_pinheiro_sombrio";
                 cell.cargasFlora = 2;
                 if (spawnParticula && isoX && isoY) {
                   spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -20, 0.6, 3, "madeira");
                 }
               }
-            } else if (cell.objeto === "pine") {
+            } else if (isPinheiro) {
               if (cell.cargasFlora === undefined) cell.cargasFlora = 2;
               cell.cargasFlora--;
               if (cell.cargasFlora <= 0) {
-                cell.objeto = "stump";
+                cell.objeto = cell.objeto === "pine" ? "stump" : "flora_arvoredo_ancestral_degradado";
                 cell.cargasFlora = 1;
                 if (spawnParticula && isoX && isoY) {
                   spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -16, 0.6, 2.5, "madeira");
                 }
               }
-            } else if (cell.objeto === "stump") {
+            } else if (isCepo) {
               cell.objeto = null;
               cell.cargasFlora = 0;
               cell.sementeTimer = 60 + Math.random() * 30; // 60s a 90s para brotar nova árvore
-              cell.sementeTipo = Math.random() < 0.35 ? "oak" : "pine";
+              cell.sementeTipo = Math.random() < 0.35 ? "flora_carvalho_ancestral_1" : "flora_pinheiro_sombrio";
               if (spawnParticula && isoX && isoY) {
                 spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -12, 0.8, 3.5, "madeira");
               }

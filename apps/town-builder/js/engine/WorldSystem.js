@@ -140,10 +140,10 @@ export function atualizarRegeneracaoFlora(grid, dt, spawnParticula = null, isoX 
         if (c.sementeTimer <= 0) {
           c.sementeTimer = 0;
           if (!c.objeto) {
-            // Brota a nova árvore vegetal
-            const novoTipo = c.sementeTipo || (Math.random() < 0.4 ? "oak" : "pine");
+            // Brota a nova árvore vegetal (Canônica ou FBX)
+            const novoTipo = c.sementeTipo || (Math.random() < 0.4 ? "flora_carvalho_ancestral_1" : "flora_pinheiro_sombrio");
             c.objeto = novoTipo;
-            c.cargasFlora = novoTipo === "oak" ? 3 : 2;
+            c.cargasFlora = (novoTipo === "oak" || novoTipo.includes("carvalho") || novoTipo.includes("arvoredo")) ? 3 : 2;
             c.sementeTipo = null;
 
             if (spawnParticula && isoX && isoY) {

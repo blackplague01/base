@@ -126,14 +126,17 @@ export const CATALOGO = {
   // 3. MAGIA & ÂNCORAS
   nexus: {
     id: "nexus",
-    nome: "Fonte Primordial (Nexus)",
+    nome: "Fonte Primordial (Nexus I)",
     cat: "magic",
     tipo: "predio",
     tomo: 3,
     altura: 80,
     desc: "Coração do Domínio. Catalisa a Essência Pura dos Guardiões Ascensos (+1 Essência extra).",
     luz: [0, -32, 60, "rgba(192,132,252,0.85)"],
-    alma: 10
+    alma: 10,
+    fbx: "poi_nexus_primordial_era2_nv1.fbx",
+    proximaEvolucao: "poi_nexus_primordial_era2_nv2",
+    custoEvolucao: { madeira: 100, carneOssos: 60, essencia: 30 }
   },
   temple: {
     id: "temple",
@@ -369,7 +372,8 @@ export const CATALOGO = {
     tipo: "objeto",
     tomo: 1,
     altura: 44,
-    desc: "Conífera de madeira negra da Floresta Negra."
+    desc: "Conífera de madeira negra da Floresta Negra.",
+    fbx: "flora_pinheiro_sombrio.fbx"
   },
   oak: {
     id: "oak",
@@ -378,7 +382,8 @@ export const CATALOGO = {
     tipo: "objeto",
     tomo: 1,
     altura: 42,
-    desc: "Árvore frondosa que desafia a entropia do Vazio."
+    desc: "Árvore frondosa que desafia a entropia do Vazio.",
+    fbx: "flora_carvalho_ancestral_1.fbx"
   },
   fountain: {
     id: "fountain",
@@ -447,7 +452,8 @@ export const CATALOGO = {
     tipo: "objeto",
     tomo: 1,
     altura: 10,
-    desc: "Toco residual de árvore abatida. Drena a última seiva de madeira (+1 🪵) e deixa o solo pronto para germinação."
+    desc: "Toco residual de árvore abatida. Drena a última seiva de madeira (+1 🪵) e deixa o solo pronto para germinação.",
+    fbx: "flora_arvoredo_ancestral_degradado.fbx"
   },
 
   // 8. LINHAGENS EVOLUTIVAS FBX (Substituição Progressiva)
