@@ -5,6 +5,7 @@
  */
 
 import { EngineRegistry } from "./core/EngineRegistry.js";
+import { SoundSystem } from "./core/SoundSystem.js";
 import { GameState, MAX_CRIATURAS, TIERS_EVOLUCAO, salvarEstadoJogo, carregarEstadoJogo } from "./core/GameState.js";
 import { MAX_PARTICULAS, particlePool, spawnParticula, contarParticulasAtivas, atualizarParticulas, renderizarParticulas } from "./core/ParticlePool.js";
 import { ORDENS } from "./data/DB_Ordens.js";
@@ -123,6 +124,7 @@ EngineRegistry.register("Atlas", AtlasCache);
 EngineRegistry.register("GameState", GameState);
 EngineRegistry.register("ParticlePool", { pool: particlePool, spawn: spawnParticula, count: contarParticulasAtivas });
 EngineRegistry.register("Touch", touchState);
+EngineRegistry.register("Sound", SoundSystem);
 
 // SETUP DO CANVAS
 const canvas = typeof document !== "undefined" ? document.getElementById("isometricCanvas") : null;
@@ -220,6 +222,7 @@ function definirFiltroCamada(camada) {
 }
 
 function handleSelecionarTile(id) {
+  SoundSystem.playClick();
   tileSelecionado = id;
   const def = CATALOGO[id];
   if (def) {
@@ -236,7 +239,7 @@ function handleSelecionarTile(id) {
 }
 
 function handleConsagrarTomo(num) {
-  consagrarTomo(num, TOMOS, GameState, {
+  const ok = consagrarTomo(num, TOMOS, GameState, {
     spawnParticula,
     isoX,
     isoY,
@@ -247,6 +250,7 @@ function handleConsagrarTomo(num) {
     categoriaAtual,
     gridSize: GRID_SIZE
   });
+  if (ok) SoundSystem.playTomo();
 }
 
 function handleEvoluirCriatura(id) {
@@ -263,6 +267,7 @@ function handleEvoluirCriatura(id) {
     grid
   );
   if (ok) {
+    SoundSystem.playMutate();
     salvarEstadoJogo();
     atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
     renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura);
@@ -272,7 +277,7 @@ function handleEvoluirCriatura(id) {
 }
 
 function handleAprimorarEdificio(gx, gy) {
-  aprimorarEdificio(gx, gy, grid, CATALOGO, GameState, {
+  const ok = aprimorarEdificio(gx, gy, grid, CATALOGO, GameState, {
     spawnParticula,
     isoX,
     isoY,
@@ -289,9 +294,11 @@ function handleAprimorarEdificio(gx, gy) {
     }),
     gridSize: GRID_SIZE
   });
+  if (ok) SoundSystem.playUpgrade();
 }
 
 function handleDemolirTile(gx, gy) {
+  SoundSystem.playDemolish();
   demolirTileInspecionado(gx, gy, grid, {
     salvarHistorico,
     sincronizarAgentesComReino: () => sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE),
@@ -302,6 +309,15 @@ function handleDemolirTile(gx, gy) {
 }
 
 function handleAplicarPincel(gx, gy) {
+  if (ferramentaAtual === "apagar") {
+    SoundSystem.playDemolish();
+  } else if (ferramentaAtual === "pintar") {
+    const isWood = tileSelecionado.startsWith("shack") || tileSelecionado.startsWith("pine") || tileSelecionado.startsWith("oak") || tileSelecionado.startsWith("granary");
+    SoundSystem.playBuild(isWood);
+  } else {
+    SoundSystem.playClick();
+  }
+
   aplicarPincel(
     gx,
     gy,
@@ -894,6 +910,14 @@ export function inicializar() {
   atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
   renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura);
   centralizarCamera();
+
+  if (typeof document !== "undefined") {
+    const desbloquearAudio = () => {
+      SoundSystem.iniciar();
+      document.removeEventListener("pointerdown", desbloquearAudio);
+    };
+    document.addEventListener("pointerdown", desbloquearAudio);
+  }
 
   if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
