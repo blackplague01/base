@@ -123,6 +123,11 @@ const contadorIdRef = { val: 1 };
 
 // REGISTRO DE SUBSISTEMAS NO ENGINEREGISTRY
 EngineRegistry.register("World", WorldSystem);
+if (typeof window !== "undefined") {
+  window.GameState = GameState;
+  window.CATALOGO = CATALOGO;
+  window.EngineRegistry = EngineRegistry;
+}
 EngineRegistry.register("Atlas", AtlasCache);
 EngineRegistry.register("GameState", GameState);
 EngineRegistry.register("ParticlePool", { pool: particlePool, spawn: spawnParticula, count: contarParticulasAtivas });

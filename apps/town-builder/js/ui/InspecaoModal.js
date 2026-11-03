@@ -94,17 +94,36 @@ export function abrirInspecaoCultural(
 
     if (c.objeto && elAcoes) {
       const nv = c.nivel || 1;
-      if (elNome) elNome.textContent = `${def.nome || alvoId} [Nv. ${nv}]`;
       let btnUpgradeHtml = "";
 
-      if (nv === 1) {
+      if (def && def.proximaEvolucao && CATALOGO && CATALOGO[def.proximaEvolucao]) {
+        const proxDef = CATALOGO[def.proximaEvolucao];
+        const custo = def.custoEvolucao || { madeira: 30, carneOssos: 20, essencia: 0 };
+        const tomoReq = proxDef.tomo || 1;
+        const tomoLiberado = GameState.tomoAtual >= tomoReq;
+        const temRecursos = (GameState.estoque.madeira >= (custo.madeira || 0)) &&
+                            (GameState.estoque.carneOssos >= (custo.carneOssos || 0)) &&
+                            (GameState.estoque.essencia >= (custo.essencia || 0));
+        
+        const partesCusto = [];
+        if (custo.madeira) partesCusto.push(`${custo.madeira} 🪵`);
+        if (custo.carneOssos) partesCusto.push(`${custo.carneOssos} 🦴`);
+        if (custo.essencia) partesCusto.push(`${custo.essencia} ✨`);
+        const custoStr = partesCusto.join(", ") || "Sem custo";
+
+        if (!tomoLiberado) {
+          btnUpgradeHtml = `<button class="btn-acao-inspecao" disabled style="margin-bottom: 6px; opacity: 0.5;">🔒 Requer Tomo ${tomoReq} (${proxDef.nome})</button>`;
+        } else {
+          btnUpgradeHtml = `<button class="btn-acao-inspecao primario" id="btnInspUpgradeEdificio" ${temRecursos ? "" : "disabled"} style="margin-bottom: 6px; border-color: #f59e0b; color: #f59e0b;">Substituir por ${proxDef.nome} (${custoStr})</button>`;
+        }
+      } else if (nv === 1) {
         const pode2 = GameState.estoque.madeira >= 25 && GameState.estoque.carneOssos >= 15;
         btnUpgradeHtml = `<button class="btn-acao-inspecao primario" id="btnInspUpgradeEdificio" ${pode2 ? "" : "disabled"} style="margin-bottom: 6px;">Aprimorar para Nv. 2 (25 🪵, 15 🦴)</button>`;
       } else if (nv === 2) {
         const pode3 = GameState.estoque.madeira >= 50 && GameState.estoque.carneOssos >= 30 && GameState.estoque.essencia >= 10;
         btnUpgradeHtml = `<button class="btn-acao-inspecao primario" id="btnInspUpgradeEdificio" style="border-color: #c084fc; color: #c084fc; margin-bottom: 6px;" ${pode3 ? "" : "disabled"}>Consagrar ao Nv. 3 (50 🪵, 30 🦴, 10 ✨)</button>`;
       } else {
-        btnUpgradeHtml = `<div style="font-family: var(--fonte-mono); font-size: 10px; color: #c084fc; font-weight: bold; margin-bottom: 6px;">⭐ EDIFÍCIO CONSAGRADO AO ÁPICE (NV. 3)</div>`;
+        btnUpgradeHtml = `<div style="font-family: var(--fonte-mono); font-size: 10px; color: #c084fc; font-weight: bold; margin-bottom: 6px;">⭐ EDIFÍCIO CONSAGRADO AO ÁPICE</div>`;
       }
 
       elAcoes.innerHTML = `
@@ -169,7 +188,56 @@ export function aprimorarEdificio(
   const nv = c.nivel || 1;
   const def = CATALOGO ? CATALOGO[c.objeto] : null;
 
-  if (nv === 1) {
+  // Substituição Evolutiva Real (Linhagem Progressiva de Modelos FBX / Canônicos)
+  if (def && def.proximaEvolucao && CATALOGO && CATALOGO[def.proximaEvolucao]) {
+    const proximoId = def.proximaEvolucao;
+    const proxDef = CATALOGO[proximoId];
+    const custo = def.custoEvolucao || { madeira: 30, carneOssos: 20, essencia: 0 };
+    const tomoReq = proxDef.tomo || 1;
+
+    if (GameState.tomoAtual < tomoReq) {
+      if (dispararSussurro) dispararSussurro(`🔒 Saber selado! Consagre o Tomo ${tomoReq} para erguer ${proxDef.nome}.`);
+      return false;
+    }
+
+    if (
+      GameState.estoque.madeira < (custo.madeira || 0) ||
+      GameState.estoque.carneOssos < (custo.carneOssos || 0) ||
+      GameState.estoque.essencia < (custo.essencia || 0)
+    ) {
+      if (dispararSussurro) dispararSussurro("Recursos insuficientes para a substituição evolutiva!");
+      return false;
+    }
+
+    GameState.estoque.madeira -= (custo.madeira || 0);
+    GameState.estoque.carneOssos -= (custo.carneOssos || 0);
+    GameState.estoque.essencia -= (custo.essencia || 0);
+
+    const nomeAntigo = def.nome;
+    c.objeto = proximoId;
+    c.nivel = 1;
+
+    // Efeito de transmutação de matéria
+    if (spawnParticula && isoX && isoY) {
+      const px = isoX(gx, gy);
+      const py = isoY(gx, gy);
+      for (let i = 0; i < 30; i++) {
+        spawnParticula(
+          px,
+          py,
+          (Math.random() - 0.5) * 45,
+          -25 - Math.random() * 30,
+          0.9,
+          4.5,
+          proxDef.tomo >= 3 ? "magia" : "fogo"
+        );
+      }
+    }
+
+    if (dispararSussurro) {
+      dispararSussurro(`✨ Transmutação Concluída! ${nomeAntigo} foi consumido e substituído por ${proxDef.nome}!`);
+    }
+  } else if (nv === 1) {
     if (GameState.estoque.madeira < 25 || GameState.estoque.carneOssos < 15) {
       if (dispararSussurro) dispararSussurro("Recursos insuficientes para o aprimoramento rúnico!");
       return false;
@@ -177,6 +245,18 @@ export function aprimorarEdificio(
     GameState.estoque.madeira -= 25;
     GameState.estoque.carneOssos -= 15;
     c.nivel = 2;
+
+    if (spawnParticula && isoX && isoY) {
+      const px = isoX(gx, gy);
+      const py = isoY(gx, gy);
+      for (let i = 0; i < 22; i++) {
+        spawnParticula(px, py, (Math.random() - 0.5) * 35, -20 - Math.random() * 25, 0.85, 3.8, "fogo");
+      }
+    }
+
+    if (dispararSussurro) {
+      dispararSussurro(`${def ? def.nome : "Estrutura"} aprimorada para Nível 2! Carapaças rúnicas ativadas.`);
+    }
   } else if (nv === 2) {
     if (GameState.estoque.madeira < 50 || GameState.estoque.carneOssos < 30 || GameState.estoque.essencia < 10) {
       if (dispararSussurro) dispararSussurro("Recursos insuficientes para a consagração do ápice!");
@@ -186,21 +266,20 @@ export function aprimorarEdificio(
     GameState.estoque.carneOssos -= 30;
     GameState.estoque.essencia -= 10;
     c.nivel = 3;
+
+    if (spawnParticula && isoX && isoY) {
+      const px = isoX(gx, gy);
+      const py = isoY(gx, gy);
+      for (let i = 0; i < 25; i++) {
+        spawnParticula(px, py, (Math.random() - 0.5) * 35, -20 - Math.random() * 25, 0.85, 3.8, "magia");
+      }
+    }
+
+    if (dispararSussurro) {
+      dispararSussurro(`${def ? def.nome : "Estrutura"} consagrada ao Ápice (Nível 3)!`);
+    }
   } else {
     return false;
-  }
-
-  // Efeito de partículas
-  if (spawnParticula && isoX && isoY) {
-    const px = isoX(gx, gy);
-    const py = isoY(gx, gy);
-    for (let i = 0; i < 22; i++) {
-      spawnParticula(px, py, (Math.random() - 0.5) * 35, -20 - Math.random() * 25, 0.85, 3.8, c.nivel === 3 ? "magia" : "fogo");
-    }
-  }
-
-  if (dispararSussurro) {
-    dispararSussurro(`${def ? def.nome : "Estrutura"} aprimorada para Nível ${c.nivel}! Carapaças rúnicas ativadas.`);
   }
 
   if (typeof navigator !== "undefined" && navigator.vibrate) {

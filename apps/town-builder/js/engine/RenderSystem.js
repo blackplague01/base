@@ -352,6 +352,182 @@ export function desenharObjetoVetorial(context, x, y, id, tempo, fase, animacoes
   } else if (id === "rocks_deco") {
     context.fillStyle = "#546e7a";
     context.beginPath(); context.arc(-4, -4, 6, 0, Math.PI * 2); context.arc(4, -3, 5, 0, Math.PI * 2); context.fill();
+
+  // --- NOVAS LINHAGENS EVOLUTIVAS FBX (Substituição Progressiva) ---
+  } else if (id === "infra_cela_habitacao_tipo1_era1_nv1") {
+    context.fillStyle = "#4e342e"; context.fillRect(-11, -18, 22, 18);
+    context.fillStyle = "#6d4c41";
+    context.beginPath(); context.moveTo(0, -30); context.lineTo(13, -16); context.lineTo(-13, -16); context.closePath(); context.fill();
+    context.fillStyle = "#1c1917"; context.fillRect(-3, -10, 6, 10);
+  } else if (id === "infra_cela_habitacao_tipo1_era1_nv2") {
+    context.fillStyle = "#5d4037"; context.fillRect(-13, -22, 26, 22);
+    context.fillStyle = "#8d6e63";
+    context.beginPath(); context.moveTo(0, -34); context.lineTo(16, -20); context.lineTo(-16, -20); context.closePath(); context.fill();
+    context.fillStyle = "#3e2723"; context.fillRect(7, -32, 4, 12);
+    context.fillStyle = "#1c1917"; context.fillRect(-4, -12, 8, 12);
+    context.fillStyle = "#f59e0b"; context.fillRect(-10, -18, 4, 5);
+  } else if (id === "infra_mansao_abissal_tipo1_era2_nv1") {
+    context.fillStyle = "#1e1e24"; context.fillRect(-16, -28, 32, 28);
+    context.fillStyle = "#3b1e54";
+    context.beginPath(); context.moveTo(0, -44); context.lineTo(18, -26); context.lineTo(-18, -26); context.closePath(); context.fill();
+    context.fillStyle = "#27104e"; context.fillRect(-14, -36, 6, 10); context.fillRect(8, -36, 6, 10);
+    context.fillStyle = "#c084fc"; context.fillRect(-5, -22, 10, 6);
+    context.fillStyle = "#0c0d13"; context.fillRect(-5, -14, 10, 14);
+  } else if (id === "militar_caserna_legiao_era1_nv1") {
+    context.fillStyle = "#374151"; context.fillRect(-14, -20, 28, 20);
+    context.fillStyle = "#4b5563";
+    context.beginPath(); context.moveTo(0, -32); context.lineTo(16, -18); context.lineTo(-16, -18); context.closePath(); context.fill();
+    context.fillStyle = "#dc2626"; context.fillRect(-10, -16, 4, 8);
+    context.fillStyle = "#111827"; context.fillRect(-4, -12, 8, 12);
+  } else if (id === "militar_caserna_legiao_era1_nv2") {
+    context.fillStyle = "#1f2937"; context.fillRect(-16, -24, 32, 24);
+    context.fillStyle = "#374151"; context.fillRect(-18, -30, 36, 8);
+    context.fillStyle = "#dc2626"; context.fillRect(-12, -20, 5, 10); context.fillRect(7, -20, 5, 10);
+    context.fillStyle = "#030712"; context.fillRect(-5, -14, 10, 14);
+  } else if (id === "militar_guarnicao_abissal_era2_nv1") {
+    context.fillStyle = "#111827"; context.fillRect(-18, -30, 36, 30);
+    context.fillStyle = "#1f2937"; context.fillRect(-20, -36, 40, 8);
+    context.fillStyle = "#991b1b";
+    context.beginPath(); context.moveTo(0, -48); context.lineTo(12, -34); context.lineTo(-12, -34); context.closePath(); context.fill();
+    context.fillStyle = "#f43f5e";
+    const pulsoG = Math.sin(tempo * 6) * 2;
+    context.fillRect(-2, -26 + pulsoG, 4, 4);
+    context.fillStyle = "#000000"; context.fillRect(-6, -16, 12, 16);
+  } else if (id === "militar_bastilha_flecheiros_era1_nv1") {
+    context.fillStyle = "#422006"; context.fillRect(-10, -22, 20, 22);
+    context.fillStyle = "#713f12"; context.fillRect(-12, -28, 24, 6);
+    context.fillStyle = "#000"; context.fillRect(-3, -22, 6, 6);
+  } else if (id === "militar_bastilha_flecheiros_era1_nv2") {
+    context.fillStyle = "#292524"; context.fillRect(-12, -26, 24, 26);
+    context.fillStyle = "#44403c"; context.fillRect(-14, -32, 28, 8);
+    context.fillStyle = "#ef4444"; context.fillRect(-4, -20, 8, 4);
+  } else if (id === "militar_baluarte_espectral_era2_nv1") {
+    context.fillStyle = "#0f172a"; context.fillRect(-14, -34, 28, 34);
+    context.fillStyle = "#1e293b"; context.fillRect(-16, -42, 32, 10);
+    context.fillStyle = "#38bdf8";
+    const glowB = Math.sin(tempo * 5) * 1.5;
+    context.beginPath(); context.arc(0, -34 + glowB, 3.5, 0, Math.PI * 2); context.fill();
+  } else if (id === "poi_torre_vigia_obsidiana_era1_nv1") {
+    context.fillStyle = "#5c4033"; context.fillRect(-6, -34, 12, 34);
+    context.fillStyle = "#78350f"; context.fillRect(-10, -42, 20, 8);
+  } else if (id === "poi_torre_vigia_obsidiana_era1_nv2") {
+    context.fillStyle = "#18181b"; context.fillRect(-8, -44, 16, 44);
+    context.fillStyle = "#27272a"; context.fillRect(-12, -54, 24, 10);
+    context.fillStyle = "#f59e0b";
+    context.beginPath(); context.arc(0, -48, 3.5, 0, Math.PI * 2); context.fill();
+  } else if (id === "poi_torre_vigilante_espectro_era2_nv1") {
+    context.fillStyle = "#09090b"; context.fillRect(-9, -56, 18, 56);
+    context.fillStyle = "#18181b"; context.fillRect(-13, -68, 26, 12);
+    context.fillStyle = "#a855f7";
+    const floatEye = Math.sin(tempo * 4) * 2;
+    context.beginPath(); context.arc(0, -60 + floatEye, 4.5, 0, Math.PI * 2); context.fill();
+  } else if (id === "poi_nucleo_senhorial_era1_nv1") {
+    context.fillStyle = "#4a2810"; context.fillRect(-16, -26, 32, 26);
+    context.fillStyle = "#78350f";
+    context.beginPath(); context.moveTo(0, -42); context.lineTo(19, -24); context.lineTo(-19, -24); context.closePath(); context.fill();
+    context.fillStyle = "#ea580c";
+    context.beginPath(); context.arc(0, -10, 4, 0, Math.PI * 2); context.fill();
+  } else if (id === "poi_nucleo_senhorial_era1_nv2") {
+    context.fillStyle = "#262626"; context.fillRect(-18, -34, 36, 34);
+    context.fillStyle = "#404040";
+    context.beginPath(); context.moveTo(0, -50); context.lineTo(21, -32); context.lineTo(-21, -32); context.closePath(); context.fill();
+    context.fillStyle = "#f59e0b"; context.fillRect(-4, -46, 8, 8);
+    context.fillStyle = "#171717"; context.fillRect(-6, -18, 12, 18);
+  } else if (id === "poi_trono_cidadela_abissal_era2_nv1") {
+    context.fillStyle = "#0c0d13"; context.fillRect(-22, -48, 44, 48);
+    context.fillStyle = "#1c1917"; context.fillRect(-24, -58, 48, 12);
+    context.fillStyle = "#7c2d12";
+    context.beginPath(); context.moveTo(0, -74); context.lineTo(16, -56); context.lineTo(-16, -56); context.closePath(); context.fill();
+    context.fillStyle = "#c9a227"; context.fillRect(-18, -52, 4, 18); context.fillRect(14, -52, 4, 18);
+    context.fillStyle = "#f59e0b";
+    const pulsT = Math.sin(tempo * 5) * 3;
+    context.beginPath(); context.arc(0, -66 + pulsT, 4, 0, Math.PI * 2); context.fill();
+  } else if (id === "infra_camara_despojos_era1_nv1") {
+    context.fillStyle = "#3e2723"; context.fillRect(-12, -18, 24, 18);
+    context.fillStyle = "#5d4037"; context.fillRect(-14, -24, 28, 6);
+  } else if (id === "infra_camara_despojos_era1_nv2") {
+    context.fillStyle = "#27272a"; context.fillRect(-15, -24, 30, 24);
+    context.fillStyle = "#3f3f46"; context.fillRect(-17, -30, 34, 8);
+    context.fillStyle = "#d97706"; context.fillRect(-6, -16, 12, 4);
+  } else if (id === "infra_camara_relicario_era2_nv1") {
+    context.fillStyle = "#09090b"; context.fillRect(-18, -32, 36, 32);
+    context.fillStyle = "#1e1b4b"; context.fillRect(-20, -40, 40, 10);
+    context.fillStyle = "#c084fc"; context.fillRect(-5, -24, 10, 6);
+  } else if (id === "magia_santuario_devocao_era1_nv1") {
+    context.fillStyle = "#334155"; context.fillRect(-12, -26, 24, 26);
+    context.fillStyle = "#475569";
+    context.beginPath(); context.moveTo(0, -40); context.lineTo(14, -24); context.lineTo(-14, -24); context.closePath(); context.fill();
+    context.fillStyle = "#9333ea"; context.fillRect(-1, -36, 2, 8); context.fillRect(-4, -33, 8, 2);
+  } else if (id === "magia_santuario_devocao_era1_nv2") {
+    context.fillStyle = "#1e293b"; context.fillRect(-15, -36, 30, 36);
+    context.fillStyle = "#334155";
+    context.beginPath(); context.moveTo(0, -52); context.lineTo(18, -34); context.lineTo(-18, -34); context.closePath(); context.fill();
+    context.fillStyle = "#a855f7";
+    context.beginPath(); context.arc(0, -42, 3.5, 0, Math.PI * 2); context.fill();
+  } else if (id === "magia_templo_primordial_era2_nv1") {
+    context.fillStyle = "#0f172a"; context.fillRect(-18, -46, 36, 46);
+    context.fillStyle = "#1e1b4b";
+    context.beginPath(); context.moveTo(0, -66); context.lineTo(20, -44); context.lineTo(-20, -44); context.closePath(); context.fill();
+    context.fillStyle = "#c084fc";
+    const pulseT = Math.sin(tempo * 6) * 2;
+    context.beginPath(); context.arc(0, -54 + pulseT, 4.5, 0, Math.PI * 2); context.fill();
+  } else if (id === "infra_granja_visceral_era1_nv1_trigo") {
+    context.fillStyle = "#451a03"; context.fillRect(-11, -16, 22, 16);
+    context.fillStyle = "#78350f";
+    context.beginPath(); context.moveTo(0, -26); context.lineTo(13, -14); context.lineTo(-13, -14); context.closePath(); context.fill();
+    context.fillStyle = "#eab308";
+    context.fillRect(-8, -4, 3, 6); context.fillRect(-2, -6, 3, 8); context.fillRect(4, -4, 3, 6);
+  } else if (id === "infra_granja_visceral_era1_nv2_trigo") {
+    context.fillStyle = "#3f2008"; context.fillRect(-14, -22, 28, 22);
+    context.fillStyle = "#713f12";
+    context.beginPath(); context.moveTo(0, -34); context.lineTo(16, -20); context.lineTo(-16, -20); context.closePath(); context.fill();
+    context.fillStyle = "#facc15";
+    context.fillRect(-12, -6, 4, 8); context.fillRect(-5, -8, 4, 10); context.fillRect(2, -6, 4, 8); context.fillRect(9, -7, 4, 9);
+  } else if (id === "infra_herdade_abissal_era2_nv1_trigo") {
+    context.fillStyle = "#1e1e24"; context.fillRect(-18, -28, 36, 28);
+    context.fillStyle = "#36200d";
+    context.beginPath(); context.moveTo(0, -42); context.lineTo(20, -26); context.lineTo(-20, -26); context.closePath(); context.fill();
+    context.fillStyle = "#f59e0b";
+    context.fillRect(-14, -8, 5, 10); context.fillRect(-6, -10, 5, 12); context.fillRect(2, -8, 5, 10); context.fillRect(10, -9, 5, 11);
+  } else if (id === "poi_nexus_primordial_era2_nv1") {
+    context.fillStyle = "#18181b";
+    context.beginPath(); context.moveTo(0, -10); context.lineTo(22, 0); context.lineTo(0, 10); context.lineTo(-22, 0); context.closePath(); context.fill();
+    context.fillStyle = "#27272a";
+    context.fillRect(-18, -36, 6, 36); context.fillRect(12, -36, 6, 36); context.fillRect(-3, -48, 6, 48);
+    context.fillStyle = "#c084fc";
+    const floatN = Math.sin(tempo * 4) * 3;
+    context.beginPath(); context.moveTo(0, -62 + floatN); context.lineTo(7, -48 + floatN); context.lineTo(0, -34 + floatN); context.lineTo(-7, -48 + floatN); context.closePath(); context.fill();
+  } else if (id === "poi_maravilha_ancestral_era1_nv1") {
+    context.fillStyle = "#262626"; context.fillRect(-18, -8, 36, 8);
+    context.fillStyle = "#404040";
+    context.fillRect(-15, -40, 5, 32); context.fillRect(-5, -40, 5, 32); context.fillRect(5, -40, 5, 32); context.fillRect(15, -40, 5, 32);
+    context.fillRect(-18, -46, 41, 6);
+    context.fillStyle = "#f59e0b";
+    context.beginPath(); context.arc(3, -24, 3, 0, Math.PI * 2); context.fill();
+  } else if (id === "poi_mina_extracao_carvao_e_ossos") {
+    context.fillStyle = "#262626";
+    context.beginPath(); context.moveTo(0, -26); context.lineTo(16, 0); context.lineTo(-16, 0); context.closePath(); context.fill();
+    context.fillStyle = "#000000"; context.fillRect(-6, -14, 12, 14);
+    context.fillStyle = "#78350f"; context.fillRect(-8, -16, 16, 3);
+  } else if (id === "recurso_jazida_ouro_almas_1") {
+    context.fillStyle = "#3f3f46";
+    context.beginPath(); context.arc(0, -4, 8, 0, Math.PI * 2); context.fill();
+    context.fillStyle = "#eab308";
+    context.fillRect(-4, -8, 3, 3); context.fillRect(2, -4, 4, 4); context.fillRect(-2, -2, 3, 3);
+  } else if (id === "prop_barril_visceral") {
+    context.fillStyle = "#5c4033";
+    context.beginPath(); context.ellipse(0, -6, 7, 9, 0, 0, Math.PI * 2); context.fill();
+    context.strokeStyle = "#1c1917"; context.lineWidth = 1.2;
+    context.beginPath(); context.moveTo(-6, -8); context.lineTo(6, -8); context.moveTo(-6, -4); context.lineTo(6, -4); context.stroke();
+  } else if (id === "prop_caixote_despojos") {
+    context.fillStyle = "#6d4c41"; context.fillRect(-6, -10, 12, 10);
+    context.strokeStyle = "#3e2723"; context.lineWidth = 1;
+    context.strokeRect(-6, -10, 12, 10);
+  } else if (id === "prop_pilha_toras_negras") {
+    context.fillStyle = "#27272a";
+    context.beginPath(); context.ellipse(-3, -3, 6, 3, 0, 0, Math.PI * 2); context.fill();
+    context.beginPath(); context.ellipse(3, -3, 6, 3, 0, 0, Math.PI * 2); context.fill();
+    context.beginPath(); context.ellipse(0, -7, 6, 3, 0, 0, Math.PI * 2); context.fill();
   }
 
   context.restore();

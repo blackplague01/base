@@ -15,7 +15,9 @@ export const CATALOGO = {
     desc: "Habitação simples. Cada cela abriga exatamente 1 criatura soberana.",
     pop: 1,
     casta: "servical",
-    corCasta: "#d97706"
+    corCasta: "#d97706",
+    proximaEvolucao: "cottage",
+    custoEvolucao: { madeira: 25, carneOssos: 15, essencia: 0 }
   },
   stockpile: {
     id: "stockpile",
@@ -24,7 +26,9 @@ export const CATALOGO = {
     tipo: "predio",
     tomo: 2,
     altura: 34,
-    desc: "Armazenamento logístico (+5 Provisões)."
+    desc: "Armazenamento logístico (+5 Provisões).",
+    proximaEvolucao: "infra_camara_despojos_era1_nv2",
+    custoEvolucao: { madeira: 35, carneOssos: 20, essencia: 0 }
   },
   granary: {
     id: "granary",
@@ -46,7 +50,9 @@ export const CATALOGO = {
     pop: 2,
     casta: "colono",
     corCasta: "#10b981",
-    chamine: [18, -26]
+    chamine: [18, -26],
+    proximaEvolucao: "infra_mansao_abissal_tipo1_era2_nv1",
+    custoEvolucao: { madeira: 50, carneOssos: 30, essencia: 10 }
   },
   tower: {
     id: "tower",
@@ -58,7 +64,9 @@ export const CATALOGO = {
     desc: "Vigia fortificada com ameias (+1 Vigia).",
     pop: 1,
     casta: "guarda",
-    corCasta: "#94a3b8"
+    corCasta: "#94a3b8",
+    proximaEvolucao: "poi_torre_vigia_obsidiana_era1_nv2",
+    custoEvolucao: { madeira: 40, carneOssos: 25, essencia: 5 }
   },
 
   // 2. REFINO VISCERAL
@@ -138,7 +146,9 @@ export const CATALOGO = {
     casta: "sacerdote",
     corCasta: "#9333ea",
     luz: [0, -26, 45, "rgba(147,51,234,0.75)"],
-    alma: 6
+    alma: 6,
+    proximaEvolucao: "magia_templo_primordial_era2_nv1",
+    custoEvolucao: { madeira: 60, carneOssos: 40, essencia: 25 }
   },
   worship_totem: {
     id: "worship_totem",
@@ -438,5 +448,437 @@ export const CATALOGO = {
     tomo: 1,
     altura: 10,
     desc: "Toco residual de árvore abatida. Drena a última seiva de madeira (+1 🪵) e deixa o solo pronto para germinação."
+  },
+
+  // 8. LINHAGENS EVOLUTIVAS FBX (Substituição Progressiva)
+  // Linhagem A: Habitações dos Servos
+  infra_cela_habitacao_tipo1_era1_nv1: {
+    id: "infra_cela_habitacao_tipo1_era1_nv1",
+    nome: "Cela dos Servos I",
+    cat: "infra",
+    tipo: "predio",
+    tomo: 1,
+    altura: 36,
+    desc: "Acomoda 1 servo. Pode ser aprimorada e substituída pela Cela Enxaimel.",
+    pop: 1,
+    casta: "servical",
+    corCasta: "#d97706",
+    fbx: "infra_cela_habitacao_tipo1_era1_nv1.fbx",
+    proximaEvolucao: "infra_cela_habitacao_tipo1_era1_nv2",
+    custoEvolucao: { madeira: 25, carneOssos: 15, essencia: 0 }
+  },
+  infra_cela_habitacao_tipo1_era1_nv2: {
+    id: "infra_cela_habitacao_tipo1_era1_nv2",
+    nome: "Cela Enxaimel II",
+    cat: "infra",
+    tipo: "predio",
+    tomo: 2,
+    altura: 40,
+    desc: "Habitação reforçada (+2 Colonos). Substitui a cela rústica.",
+    pop: 2,
+    casta: "colono",
+    corCasta: "#10b981",
+    chamine: [16, -26],
+    fbx: "infra_cela_habitacao_tipo1_era1_nv2.fbx",
+    proximaEvolucao: "infra_mansao_abissal_tipo1_era2_nv1",
+    custoEvolucao: { madeira: 50, carneOssos: 30, essencia: 10 }
+  },
+  infra_mansao_abissal_tipo1_era2_nv1: {
+    id: "infra_mansao_abissal_tipo1_era2_nv1",
+    nome: "Mansão Abissal III",
+    cat: "infra",
+    tipo: "predio",
+    tomo: 3,
+    altura: 52,
+    desc: "Solar gótico do Vazio (+4 Aristocratas/Guardas). Ápice residencial.",
+    pop: 4,
+    casta: "falange",
+    corCasta: "#c084fc",
+    fbx: "infra_mansao_abissal_tipo1_era2_nv1.fbx"
+  },
+
+  // Linhagem B: Casernas da Legião
+  militar_caserna_legiao_era1_nv1: {
+    id: "militar_caserna_legiao_era1_nv1",
+    nome: "Caserna da Legião I",
+    cat: "legiao",
+    tipo: "predio",
+    tomo: 1,
+    altura: 44,
+    desc: "Guarnição rústica de infantaria (+2 Guardas). Treina recrutas da terra.",
+    pop: 2,
+    casta: "guarda",
+    corCasta: "#94a3b8",
+    fbx: "militar_caserna_legiao_era1_nv1.fbx",
+    proximaEvolucao: "militar_caserna_legiao_era1_nv2",
+    custoEvolucao: { madeira: 35, carneOssos: 25, essencia: 0 }
+  },
+  militar_caserna_legiao_era1_nv2: {
+    id: "militar_caserna_legiao_era1_nv2",
+    nome: "Caserna Blindada II",
+    cat: "legiao",
+    tipo: "predio",
+    tomo: 2,
+    altura: 50,
+    desc: "Posto militar com armaria de ferro (+3 Guardas veteranos).",
+    pop: 3,
+    casta: "guarda",
+    corCasta: "#cbd5e1",
+    fbx: "militar_caserna_legiao_era1_nv2.fbx",
+    proximaEvolucao: "militar_guarnicao_abissal_era2_nv1",
+    custoEvolucao: { madeira: 60, carneOssos: 40, essencia: 15 }
+  },
+  militar_guarnicao_abissal_era2_nv1: {
+    id: "militar_guarnicao_abissal_era2_nv1",
+    nome: "Guarnição Abissal III",
+    cat: "legiao",
+    tipo: "predio",
+    tomo: 3,
+    altura: 64,
+    desc: "Fortaleza da Legião Imortal (+5 Cavaleiros do Vazio). Ápice marcial.",
+    pop: 5,
+    casta: "falange",
+    corCasta: "#f43f5e",
+    luz: [0, -20, 42, "rgba(244,63,94,0.7)"],
+    fbx: "militar_guarnicao_abissal_era2_nv1.fbx"
+  },
+
+  // Linhagem C: Bastilhas de Arqueiros
+  militar_bastilha_flecheiros_era1_nv1: {
+    id: "militar_bastilha_flecheiros_era1_nv1",
+    nome: "Bastilha de Flecheiros I",
+    cat: "legiao",
+    tipo: "predio",
+    tomo: 1,
+    altura: 42,
+    desc: "Reduto de disparo rústico com seteiras de vigia.",
+    pop: 1,
+    casta: "guarda",
+    corCasta: "#94a3b8",
+    fbx: "militar_bastilha_flecheiros_era1_nv1.fbx",
+    proximaEvolucao: "militar_bastilha_flecheiros_era1_nv2",
+    custoEvolucao: { madeira: 30, carneOssos: 20, essencia: 0 }
+  },
+  militar_bastilha_flecheiros_era1_nv2: {
+    id: "militar_bastilha_flecheiros_era1_nv2",
+    nome: "Bastilha Reforçada II",
+    cat: "legiao",
+    tipo: "predio",
+    tomo: 2,
+    altura: 48,
+    desc: "Torreão de balistas com miras ampliadas contra invasores.",
+    pop: 2,
+    casta: "guarda",
+    corCasta: "#cbd5e1",
+    fbx: "militar_bastilha_flecheiros_era1_nv2.fbx",
+    proximaEvolucao: "militar_baluarte_espectral_era2_nv1",
+    custoEvolucao: { madeira: 55, carneOssos: 35, essencia: 10 }
+  },
+  militar_baluarte_espectral_era2_nv1: {
+    id: "militar_baluarte_espectral_era2_nv1",
+    nome: "Baluarte Espectral III",
+    cat: "legiao",
+    tipo: "predio",
+    tomo: 3,
+    altura: 62,
+    desc: "Bateria de artilharia espectral canalizada pelo Vazio.",
+    pop: 3,
+    casta: "falange",
+    corCasta: "#38bdf8",
+    luz: [0, -24, 46, "rgba(56,189,248,0.7)"],
+    fbx: "militar_baluarte_espectral_era2_nv1.fbx"
+  },
+
+  // Linhagem D: Torres de Vigia
+  poi_torre_vigia_obsidiana_era1_nv1: {
+    id: "poi_torre_vigia_obsidiana_era1_nv1",
+    nome: "Atalaia de Madeira I",
+    cat: "infra",
+    tipo: "predio",
+    tomo: 1,
+    altura: 48,
+    desc: "Posto de vigia básico com escada e abrigo para sentinela.",
+    pop: 1,
+    casta: "guarda",
+    corCasta: "#94a3b8",
+    fbx: "poi_torre_vigia_obsidiana_era1_nv1.fbx",
+    proximaEvolucao: "poi_torre_vigia_obsidiana_era1_nv2",
+    custoEvolucao: { madeira: 35, carneOssos: 20, essencia: 0 }
+  },
+  poi_torre_vigia_obsidiana_era1_nv2: {
+    id: "poi_torre_vigia_obsidiana_era1_nv2",
+    nome: "Torre de Obsidiana II",
+    cat: "infra",
+    tipo: "predio",
+    tomo: 2,
+    altura: 60,
+    desc: "Torre de pedra negra com tocha de aviso acesa (+1 Vigia).",
+    pop: 1,
+    casta: "guarda",
+    corCasta: "#94a3b8",
+    animado: true,
+    luz: [0, -42, 38, "rgba(245,158,11,0.7)"],
+    fbx: "poi_torre_vigia_obsidiana_era1_nv2.fbx",
+    proximaEvolucao: "poi_torre_vigilante_espectro_era2_nv1",
+    custoEvolucao: { madeira: 60, carneOssos: 40, essencia: 15 }
+  },
+  poi_torre_vigilante_espectro_era2_nv1: {
+    id: "poi_torre_vigilante_espectro_era2_nv1",
+    nome: "Agulha Astral III",
+    cat: "infra",
+    tipo: "predio",
+    tomo: 3,
+    altura: 78,
+    desc: "Mirante astral coroado pelo olho etéreo do Vazio (+2 Vigias).",
+    pop: 2,
+    casta: "sacerdote",
+    corCasta: "#a855f7",
+    animado: true,
+    luz: [0, -56, 52, "rgba(168,85,247,0.85)"],
+    fbx: "poi_torre_vigilante_espectro_era2_nv1.fbx"
+  },
+
+  // Linhagem E: Centro de Comando (Town Center / Núcleo)
+  poi_nucleo_senhorial_era1_nv1: {
+    id: "poi_nucleo_senhorial_era1_nv1",
+    nome: "Núcleo Pioneiro I",
+    cat: "infra",
+    tipo: "predio",
+    tomo: 1,
+    altura: 52,
+    desc: "Coração do assentamento com fogueira senhorial e cofre inicial.",
+    pop: 2,
+    casta: "colono",
+    corCasta: "#10b981",
+    animado: true,
+    luz: [0, -14, 38, "rgba(245,158,11,0.7)"],
+    fbx: "poi_nucleo_senhorial_era1_nv1.fbx",
+    proximaEvolucao: "poi_nucleo_senhorial_era1_nv2",
+    custoEvolucao: { madeira: 60, carneOssos: 40, essencia: 10 }
+  },
+  poi_nucleo_senhorial_era1_nv2: {
+    id: "poi_nucleo_senhorial_era1_nv2",
+    nome: "Salão Senhorial II",
+    cat: "infra",
+    tipo: "predio",
+    tomo: 2,
+    altura: 68,
+    desc: "Prefeitura feudal em cantaria lavrada com torreão de sino.",
+    pop: 4,
+    casta: "colono",
+    corCasta: "#10b981",
+    fbx: "poi_nucleo_senhorial_era1_nv2.fbx",
+    proximaEvolucao: "poi_trono_cidadela_abissal_era2_nv1",
+    custoEvolucao: { madeira: 100, carneOssos: 70, essencia: 30 }
+  },
+  poi_trono_cidadela_abissal_era2_nv1: {
+    id: "poi_trono_cidadela_abissal_era2_nv1",
+    nome: "Trono da Cidadela III",
+    cat: "infra",
+    tipo: "predio",
+    tomo: 3,
+    altura: 92,
+    desc: "Palácio Imperial do Vazio governando o destino de todas as almas.",
+    pop: 8,
+    casta: "falange",
+    corCasta: "#f59e0b",
+    animado: true,
+    luz: [0, -60, 70, "rgba(245,158,11,0.85)"],
+    fbx: "poi_trono_cidadela_abissal_era2_nv1.fbx"
+  },
+
+  // Linhagem F: Armazéns e Logística
+  infra_camara_despojos_era1_nv1: {
+    id: "infra_camara_despojos_era1_nv1",
+    nome: "Depósito de Despojos I",
+    cat: "infra",
+    tipo: "predio",
+    tomo: 1,
+    altura: 34,
+    desc: "Armazém rústico coberto para estocagem de madeira e ossos (+5 Provisões).",
+    fbx: "infra_camara_despojos_era1_nv1.fbx",
+    proximaEvolucao: "infra_camara_despojos_era1_nv2",
+    custoEvolucao: { madeira: 30, carneOssos: 15, essencia: 0 }
+  },
+  infra_camara_despojos_era1_nv2: {
+    id: "infra_camara_despojos_era1_nv2",
+    nome: "Armazém Murado II",
+    cat: "infra",
+    tipo: "predio",
+    tomo: 2,
+    altura: 42,
+    desc: "Galpão protegido por paredes de pedra (+10 Provisões).",
+    fbx: "infra_camara_despojos_era1_nv2.fbx",
+    proximaEvolucao: "infra_camara_relicario_era2_nv1",
+    custoEvolucao: { madeira: 55, carneOssos: 35, essencia: 10 }
+  },
+  infra_camara_relicario_era2_nv1: {
+    id: "infra_camara_relicario_era2_nv1",
+    nome: "Relicário Abissal III",
+    cat: "infra",
+    tipo: "predio",
+    tomo: 3,
+    altura: 56,
+    desc: "Câmara subterrânea blindada para tesouros e essências (+25 Provisões).",
+    fbx: "infra_camara_relicario_era2_nv1.fbx"
+  },
+
+  // Linhagem G: Templos e Devoção Arcana
+  magia_santuario_devocao_era1_nv1: {
+    id: "magia_santuario_devocao_era1_nv1",
+    nome: "Capela dos Ecos I",
+    cat: "magic",
+    tipo: "predio",
+    tomo: 1,
+    altura: 44,
+    desc: "Pequeno santuário de pedras onde ressoam os ecos dos mortos (+2 Almas).",
+    alma: 2,
+    fbx: "magia_santuario_devocao_era1_nv1.fbx",
+    proximaEvolucao: "magia_santuario_devocao_era1_nv2",
+    custoEvolucao: { madeira: 40, carneOssos: 30, essencia: 5 }
+  },
+  magia_santuario_devocao_era1_nv2: {
+    id: "magia_santuario_devocao_era1_nv2",
+    nome: "Santuário Consagrado II",
+    cat: "magic",
+    tipo: "predio",
+    tomo: 2,
+    altura: 58,
+    desc: "Altar elevado com fogueiras de resina e nave de oração (+4 Almas).",
+    alma: 4,
+    animado: true,
+    luz: [0, -22, 40, "rgba(147,51,234,0.7)"],
+    fbx: "magia_santuario_devocao_era1_nv2.fbx",
+    proximaEvolucao: "magia_templo_primordial_era2_nv1",
+    custoEvolucao: { madeira: 80, carneOssos: 50, essencia: 25 }
+  },
+  magia_templo_primordial_era2_nv1: {
+    id: "magia_templo_primordial_era2_nv1",
+    nome: "Templo Primordial III",
+    cat: "magic",
+    tipo: "predio",
+    tomo: 3,
+    altura: 74,
+    desc: "Catedral cósmica canalizadora de pura Essência do Vazio (+8 Almas).",
+    alma: 8,
+    casta: "sacerdote",
+    corCasta: "#9333ea",
+    animado: true,
+    luz: [0, -36, 56, "rgba(168,85,247,0.85)"],
+    fbx: "magia_templo_primordial_era2_nv1.fbx"
+  },
+
+  // Linhagem H: Cultivo Agrícola
+  infra_granja_visceral_era1_nv1_trigo: {
+    id: "infra_granja_visceral_era1_nv1_trigo",
+    nome: "Granja de Trigo I",
+    cat: "infra",
+    tipo: "predio",
+    tomo: 1,
+    altura: 38,
+    desc: "Canteiro de cereais carmesins com celeiro básico (+3 Provisões).",
+    fbx: "infra_granja_visceral_era1_nv1_trigo.fbx",
+    proximaEvolucao: "infra_granja_visceral_era1_nv2_trigo",
+    custoEvolucao: { madeira: 30, carneOssos: 15, essencia: 0 }
+  },
+  infra_granja_visceral_era1_nv2_trigo: {
+    id: "infra_granja_visceral_era1_nv2_trigo",
+    nome: "Granja Expandida II",
+    cat: "infra",
+    tipo: "predio",
+    tomo: 2,
+    altura: 46,
+    desc: "Silos de madeira escura com vasta seara cultivada (+6 Provisões).",
+    fbx: "infra_granja_visceral_era1_nv2_trigo.fbx",
+    proximaEvolucao: "infra_herdade_abissal_era2_nv1_trigo",
+    custoEvolucao: { madeira: 60, carneOssos: 35, essencia: 10 }
+  },
+  infra_herdade_abissal_era2_nv1_trigo: {
+    id: "infra_herdade_abissal_era2_nv1_trigo",
+    nome: "Herdade Abissal III",
+    cat: "infra",
+    tipo: "predio",
+    tomo: 3,
+    altura: 58,
+    desc: "Herdade senhorial com irrigação mágica de rendimento contínuo (+12 Provisões).",
+    fbx: "infra_herdade_abissal_era2_nv1_trigo.fbx"
+  },
+
+  // POIs & Props de Exploração
+  poi_nexus_primordial_era2_nv1: {
+    id: "poi_nexus_primordial_era2_nv1",
+    nome: "Maravilha: O Nexus Primordial",
+    cat: "magic",
+    tipo: "predio",
+    tomo: 3,
+    altura: 96,
+    desc: "Maravilha Cósmica! Pináculo flutuante que dita as leis do universo e atrai almas soberanas (+15 Almas).",
+    alma: 15,
+    animado: true,
+    luz: [0, -50, 75, "rgba(192,132,252,0.9)"],
+    fbx: "poi_nexus_primordial_era2_nv1.fbx"
+  },
+  poi_maravilha_ancestral_era1_nv1: {
+    id: "poi_maravilha_ancestral_era1_nv1",
+    nome: "Maravilha: Colunata dos Antigos",
+    cat: "magic",
+    tipo: "predio",
+    tomo: 2,
+    altura: 84,
+    desc: "Megalítico monumento consagrado à sobrevivência imortal contra o abismo (+10 Almas).",
+    alma: 10,
+    animado: true,
+    luz: [0, -38, 60, "rgba(245,158,11,0.8)"],
+    fbx: "poi_maravilha_ancestral_era1_nv1.fbx"
+  },
+  poi_mina_extracao_carvao_e_ossos: {
+    id: "poi_mina_extracao_carvao_e_ossos",
+    nome: "Mina dos Fósseis Abissais",
+    cat: "natureza",
+    tipo: "objeto",
+    tomo: 1,
+    altura: 34,
+    desc: "Boca de mina profunda para extração de linhito e ossos fossilizados.",
+    fbx: "poi_mina_extracao_carvao_e_ossos.fbx"
+  },
+  recurso_jazida_ouro_almas_1: {
+    id: "recurso_jazida_ouro_almas_1",
+    nome: "Filão de Pirita das Almas",
+    cat: "natureza",
+    tipo: "objeto",
+    tomo: 1,
+    altura: 22,
+    desc: "Veio mineral cintilante emergindo da rocha negra.",
+    fbx: "recurso_jazida_ouro_almas_1.fbx"
+  },
+  prop_barril_visceral: {
+    id: "prop_barril_visceral",
+    nome: "Barril de Seiva Vital",
+    cat: "natureza",
+    tipo: "objeto",
+    tomo: 1,
+    altura: 16,
+    desc: "Tonel de madeira carcomida vedado com breu negro.",
+    fbx: "prop_barril_visceral.fbx"
+  },
+  prop_caixote_despojos: {
+    id: "prop_caixote_despojos",
+    nome: "Caixote de Espólios",
+    cat: "natureza",
+    tipo: "objeto",
+    tomo: 1,
+    altura: 16,
+    desc: "Caixa reforçada guardando restos de equipamentos da legião.",
+    fbx: "prop_caixote_despojos.fbx"
+  },
+  prop_pilha_toras_negras: {
+    id: "prop_pilha_toras_negras",
+    nome: "Pilha de Toras Negras",
+    cat: "natureza",
+    tipo: "objeto",
+    tomo: 1,
+    altura: 18,
+    desc: "Carga de carvalho negro pronta para abastecer as câmaras de refino.",
+    fbx: "prop_pilha_toras_negras.fbx"
   }
 };

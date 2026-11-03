@@ -174,6 +174,132 @@ export const LORE_CULTURAL = {
   stump: {
     func: "Cepo residual de árvore: Drena a última gota de seiva (+1 Madeira final).",
     lore: "Tronco cortado no nível do solo. As raízes profundas retêm a memória do bosque, preparando a terra para brotar novamente."
+  },
+
+  // --- NOVAS LINHAGENS EVOLUTIVAS FBX (Substituição Progressiva) ---
+  infra_cela_habitacao_tipo1_era1_nv1: {
+    func: "Cela rústica da plebe: Abriga 1 servo da linhagem servil.",
+    lore: "Abrigo básico com vigas de madeira negra e esteiras de palha fúnebre."
+  },
+  infra_cela_habitacao_tipo1_era1_nv2: {
+    func: "Cela com estrutura de enxaimel: Abriga 2 colonos e possui lareira ativa.",
+    lore: "Paredes de adobe e tirantes de madeira. A chaminé espalha fumaça aromática de resina."
+  },
+  infra_mansao_abissal_tipo1_era2_nv1: {
+    func: "Solar residencial abissal: Abriga 4 cidadãos e generais da falange.",
+    lore: "Cantaria escura e arcadas em ogiva. Uma morada onde a nobreza estuda as fendas do Vazio."
+  },
+  militar_caserna_legiao_era1_nv1: {
+    func: "Caserna pioneira: Guarnição para 2 guardas de patrulha.",
+    lore: "Quartel de madeira tosca com estandarte carmesim tremulando na brisa fria."
+  },
+  militar_caserna_legiao_era1_nv2: {
+    func: "Caserna fortificada: Guarnição para 3 guardas veteranos da legião.",
+    lore: "Paredes reforçadas com contrafortes de granito e depósito de alabardas afiadas."
+  },
+  militar_guarnicao_abissal_era2_nv1: {
+    func: "Fortaleza da Legião Imortal: Guarnição para 5 guerreiros abissais.",
+    lore: "Bastião inexpugnável esculpido na rocha matriz com brasas eternas do Vazio."
+  },
+  militar_bastilha_flecheiros_era1_nv1: {
+    func: "Posto de tiro simples para arqueiros de guarda (+1 Guarda).",
+    lore: "Vigas cruzadas e frestas de tiro voltadas para os limites escuros da floresta."
+  },
+  militar_bastilha_flecheiros_era1_nv2: {
+    func: "Bastilha armada com suporte para balistas de longo alcance (+2 Guardas).",
+    lore: "Ameias dentadas protegendo atiradores veteranos armados com virotes envenenados."
+  },
+  militar_baluarte_espectral_era2_nv1: {
+    func: "Bateria de tiro místico: Orbe espectral guiado por energia das fendas (+3 Guardas).",
+    lore: "Monólito balístico onde flechas de pura energia etérea são conjuradas contra invasores."
+  },
+  poi_torre_vigia_obsidiana_era1_nv1: {
+    func: "Atalaia periférica de madeira: Expande a visão da sentinela (+1 Vigia).",
+    lore: "Estrutura alta de vigas de pinheiro que permite avistar bandos antes que alcancem o muro."
+  },
+  poi_torre_vigia_obsidiana_era1_nv2: {
+    func: "Torre de obsidiana com fogueira de alerta acesa (+1 Vigia).",
+    lore: "Pedra vulcânica sólida imune ao fogo e intempéries. O farol guia as rondas noturnas."
+  },
+  poi_torre_vigilante_espectro_era2_nv1: {
+    func: "Agulha astral com olho etéreo: Revela ameaças além do plano material (+2 Vigias).",
+    lore: "O olho místico no topo nunca pisca, sondando correntes cósmicas que fluem do Vazio."
+  },
+  poi_nucleo_senhorial_era1_nv1: {
+    func: "Coração pioneiro do feudo: Âncora central e fogueira colonial (+2 Moradores).",
+    lore: "O primeiro marco cravado na terra virgem. Toda a esperança da província emana daqui."
+  },
+  poi_nucleo_senhorial_era1_nv2: {
+    func: "Prefeitura feudal de cantaria: Centro administrativo com torre de sino (+4 Moradores).",
+    lore: "Sede de julgamento e deliberação. O sino de ferro soa nos momentos de crise e consagração."
+  },
+  poi_trono_cidadela_abissal_era2_nv1: {
+    func: "Palácio Imperial do Vazio: Monumental centro soberano (+8 Nobres e Generais).",
+    lore: "Cidadela suprema onde a Vontade do Lorde dita o destino e o nascimento de novas eras."
+  },
+  infra_camara_despojos_era1_nv1: {
+    func: "Depósito colonial rústico: Capacidade para +5 Provisões e despojos.",
+    lore: "Abrigo protegido com lona impermeável para resguardar madeira e carnes frescas."
+  },
+  infra_camara_despojos_era1_nv2: {
+    func: "Armazém murado em pedra: Capacidade para +10 Provisões e materiais.",
+    lore: "Galpão protegido contra saqueadores com trancas de ferro negro e piso de tábuas grossas."
+  },
+  infra_camara_relicario_era2_nv1: {
+    func: "Relicário subterrâneo blindado: Capacidade para +25 Provisões e Essências puras.",
+    lore: "Cofre magisterial protegido por selos rúnicos onde nada se degrada ou envelhece."
+  },
+  magia_santuario_devocao_era1_nv1: {
+    func: "Capela dos Ecos: Santuário inicial (+2 Almas).",
+    lore: "Pequeno altar de pedras onde os primeiros acólitos entoam salmos contra a entropia."
+  },
+  magia_santuario_devocao_era1_nv2: {
+    func: "Santuário consagrado com altar de fogueiras perpétuas (+4 Almas).",
+    lore: "Nave de pedra com piso polido. As chamas de resina alimentam a comunhão espiritual."
+  },
+  magia_templo_primordial_era2_nv1: {
+    func: "Basílica Cósmica do Vazio: Ápice sagrado de canalização de Essência (+8 Almas).",
+    lore: "Arcadas monumentais que tocam o céu. A energia pura do cosmos flui continuamente por seu núcleo."
+  },
+  infra_granja_visceral_era1_nv1_trigo: {
+    func: "Granja rural com canteiro de cereais carmesins (+3 Provisões).",
+    lore: "Cereais selecionados capazes de absorver nutrientes da terra fria do abismo."
+  },
+  infra_granja_visceral_era1_nv2_trigo: {
+    func: "Granja ampliada com silos duplos de madeira (+6 Provisões).",
+    lore: "Colheita abundante que garante o abastecimento de rações e sementes para novas safras."
+  },
+  infra_herdade_abissal_era2_nv1_trigo: {
+    func: "Herdade senhorial automatizada com irrigação mágica (+12 Provisões).",
+    lore: "Complexo agrário de alta produtividade sustentado por correntes nutritivas das fendas."
+  },
+  poi_nexus_primordial_era2_nv1: {
+    func: "Maravilha Cósmica: O Nexus Primordial (+15 Almas soberanas).",
+    lore: "O ápice da criação material. O monólito central levita desafiando a gravidade e o Nada."
+  },
+  poi_maravilha_ancestral_era1_nv1: {
+    func: "Maravilha Megalítica da Primeira Era (+10 Almas).",
+    lore: "Colunata ciclópica erguida pelos povos antigos que primeiro desafiaram o abismo."
+  },
+  poi_mina_extracao_carvao_e_ossos: {
+    func: "Entrada de mina profunda de linhito e fósseis abissais.",
+    lore: "Galerias que descem quilômetros na crosta da terra resgatando riquezas soterradas."
+  },
+  recurso_jazida_ouro_almas_1: {
+    func: "Veio mineral de ouro corrompido e pirita brilhante.",
+    lore: "Cristais brilhantes que brotam entre as fendas de xisto, emanando luminescência dourada."
+  },
+  prop_barril_visceral: {
+    func: "Barril de madeira com cintas de ferro para seiva vital.",
+    lore: "Armazenamento estanque de fluidos essenciais utilizados na alquimia e na forja."
+  },
+  prop_caixote_despojos: {
+    func: "Caixa de ferramentas e espólios da legião.",
+    lore: "Reforçada com cantoneiras de aço. Guarda ferramentas sobressalentes dos servos."
+  },
+  prop_pilha_toras_negras: {
+    func: "Madeira nobre de carvalho abatido estocada para secagem.",
+    lore: "Toras grossas e pesadas que esperam o momento de serem talhadas em vigas de suporte."
   }
 };
 
