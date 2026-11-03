@@ -105,7 +105,9 @@ let tileSelecionado = "shack";
 let categoriaAtual = "infra";
 let filtroCamada = "todas";
 let animacoesAtivas = true;
+let modoNoiteManual = null; // null = Ciclo Cósmico Auto, true = Noite forçada, false = Dia forçado
 let modoNoite = false;
+let opacidadeNoiteAtual = 0;
 let modoRaioX = false;
 let tempoGlobal = 0;
 let fps = 60;
@@ -202,11 +204,38 @@ function alternarModoRaioX() {
 }
 
 function alternarNoite() {
-  modoNoite = !modoNoite;
+  SoundSystem.playClick();
+  if (modoNoiteManual === null) {
+    modoNoiteManual = true; // Força Noite
+  } else if (modoNoiteManual === true) {
+    modoNoiteManual = false; // Força Dia
+  } else {
+    modoNoiteManual = null; // Retorna para Ciclo Cósmico Auto
+  }
+
   const b1 = document.getElementById("btnNoite");
   const b2 = document.getElementById("btnNoiteMobile");
-  if (b1) { b1.classList.toggle("ativo", modoNoite); b1.textContent = modoNoite ? "🌙 Noite: ON" : "🌙 Noite: OFF"; }
-  if (b2) { b2.classList.toggle("ativo", modoNoite); b2.textContent = modoNoite ? "🌙 Noite: ON" : "🌙 Noite: OFF"; }
+  let label = "⏳ Ciclo: AUTO";
+  let classeAtivo = false;
+
+  if (modoNoiteManual === true) {
+    label = "🌙 Noite: ON";
+    classeAtivo = true;
+    modoNoite = true;
+    dispararSussurro("Ciclo Cósmico: Noite perpétua invocada.");
+  } else if (modoNoiteManual === false) {
+    label = "☀️ Dia: FIXO";
+    classeAtivo = false;
+    modoNoite = false;
+    dispararSussurro("Ciclo Cósmico: Luz permanente fixada.");
+  } else {
+    label = "⏳ Ciclo: AUTO";
+    classeAtivo = false;
+    dispararSussurro("Ciclo Cósmico: Ritmo natural do Vazio restaurado.");
+  }
+
+  if (b1) { b1.classList.toggle("ativo", classeAtivo); b1.textContent = label; }
+  if (b2) { b2.classList.toggle("ativo", classeAtivo); b2.textContent = label; }
 }
 
 function definirFiltroCamada(camada) {
@@ -817,6 +846,26 @@ function render(tempoAtual) {
 
     listaObjetos.sort((a, b) => a.z - b.z);
 
+    // Cálculo Dinâmico do Ciclo Cósmico Dia / Noite (Período: 180s)
+    const periodoCiclo = 180;
+    const faseCiclo = (tempoGlobal % periodoCiclo) / periodoCiclo;
+
+    if (modoNoiteManual !== null) {
+      opacidadeNoiteAtual = modoNoiteManual ? 0.56 : 0;
+      modoNoite = modoNoiteManual;
+    } else {
+      if (faseCiclo >= 0.45 && faseCiclo < 0.55) {
+        opacidadeNoiteAtual = ((faseCiclo - 0.45) / 0.10) * 0.56;
+      } else if (faseCiclo >= 0.55 && faseCiclo < 0.90) {
+        opacidadeNoiteAtual = 0.56;
+      } else if (faseCiclo >= 0.90 && faseCiclo < 1.0) {
+        opacidadeNoiteAtual = (1.0 - ((faseCiclo - 0.90) / 0.10)) * 0.56;
+      } else {
+        opacidadeNoiteAtual = 0;
+      }
+      modoNoite = opacidadeNoiteAtual > 0.1;
+    }
+
     for (const item of listaObjetos) {
       if (item.tipoEntidade === "agente") {
         desenharAgenteColono(ctx, item.px, item.py, item.ag, tempoGlobal, TIERS_EVOLUCAO, TILE_H, modoNoite);
@@ -828,8 +877,8 @@ function render(tempoAtual) {
     renderizarParticulas(ctx);
     renderizarFauna(ctx);
 
-    if (modoNoite) {
-      ctx.fillStyle = "rgba(4, 6, 18, 0.56)";
+    if (opacidadeNoiteAtual > 0.01) {
+      ctx.fillStyle = `rgba(4, 6, 18, ${opacidadeNoiteAtual.toFixed(3)})`;
       ctx.fillRect(frustumMinX - 100, frustumMinY - 100, (frustumMaxX - frustumMinX) + 200, (frustumMaxY - frustumMinY) + 200);
       renderizarIluminacaoNoite(ctx, listaObjetos, CATALOGO, isoX, isoY, tempoGlobal, TILE_H);
     }
