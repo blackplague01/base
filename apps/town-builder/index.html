@@ -167,6 +167,8 @@
 
       <!-- HUD FLUTUANTE DO MAPA (AÇÕES RÁPIDAS TOP-RIGHT) -->
       <div class="mapa-hud-flutuante" id="mapaHudFlutuante">
+        <button class="btn-flutuante-mapa" id="btnGirarEsq" title="Girar Câmera Esquerda (Q)">⟲</button>
+        <button class="btn-flutuante-mapa" id="btnGirarDir" title="Girar Câmera Direita (E)">⟳</button>
         <button class="btn-flutuante-mapa" id="btnMapaCentralizar" title="Centralizar Câmera no Reino">⌖</button>
         <button class="btn-flutuante-mapa" id="btnMapaDesfazer" title="Desfazer Ação (↺)">↺</button>
         <button class="btn-flutuante-mapa" id="btnMapaRaioX" title="Visão Espectral Raio-X">💀</button>
@@ -390,14 +392,40 @@
     </div>
     
     <div class="inspecao-corpo">
+      <!-- MOLDURA VISUAL DA ESTRUTURA (ARTWORK HIGH-RES DO FBX) -->
+      <div class="card-moldura-visual" id="inspMolduraVisual">
+        <img id="inspImgCard" class="card-img-destaque" src="" alt="Ilustração do Edifício" />
+        <div class="card-selo-flutuante" id="inspSeloCard">🏛️ CANÔNICO · FBX</div>
+      </div>
+
+      <!-- GRADE DE ATRIBUTOS E ESTATÍSTICAS MECÂNICAS DIAGRAMADAS -->
+      <div class="card-stats-grid" id="inspStatsGrid">
+        <div class="card-stat-box">
+          <span class="stat-rotulo">👥 Pop</span>
+          <strong class="stat-valor" id="inspStatPop">-</strong>
+        </div>
+        <div class="card-stat-box">
+          <span class="stat-rotulo">⚙️ Função</span>
+          <strong class="stat-valor" id="inspStatCiclo">Produção</strong>
+        </div>
+        <div class="card-stat-box">
+          <span class="stat-rotulo">📜 Tomo</span>
+          <strong class="stat-valor" id="inspStatTomo">Tomo I</strong>
+        </div>
+        <div class="card-stat-box">
+          <span class="stat-rotulo">📐 Malha</span>
+          <strong class="stat-valor" id="inspStatGeo" style="color: var(--gold-bright);">FBX 3D</strong>
+        </div>
+      </div>
+
       <div class="inspecao-secao">
         <span class="inspecao-lbl">⚙️ FUNCIONALIDADE NO CICLO</span>
         <p class="inspecao-txt" id="inspFuncionalidade">Descrição mecânica do ciclo.</p>
       </div>
 
-      <div class="inspecao-secao" style="border-left: 2px solid var(--gold); padding-left: 8px;">
-        <span class="inspecao-lbl" style="color: var(--gold);">📜 CULTURA DO TEMA (LORE NECRO)</span>
-        <p class="inspecao-txt" id="inspLore" style="font-style: italic; color: #e2e8f0;">Fragmento narrativo e sabedoria ancestral.</p>
+      <div class="inspecao-secao lore-caixa-gotica">
+        <span class="inspecao-lbl" style="color: var(--gold);">📜 SABEDORIA ANCESTRAL (LORE)</span>
+        <p class="inspecao-txt lore-italico" id="inspLore">"Fragmento narrativo e sabedoria ancestral."</p>
       </div>
 
       <div class="inspecao-acoes" id="inspAcoes">
@@ -423,6 +451,12 @@
       </div>
     </div>
   </div>
+
+  <!-- VENDOR 3D: THREE.JS & FBXLOADER (PIPELINE SOBERANO DE MODELOS FBX) -->
+  <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/fflate.min.js"></script>
+  <script src="./vendor/FBXLoader.js"></script>
+  <script src="./vendor/OrbitControls.js"></script>
 
   <script type="module" src="./js/main.js"></script>
 </body>

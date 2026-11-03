@@ -4,6 +4,8 @@
  * Upgrades Visuais de Estruturas (Níveis 1 -> 2 -> 3) e Demolição Segura.
  */
 
+import { FBXModelManager } from "../engine/FBXModelManager.js";
+
 export let celulaInspecionada = null;
 
 export function getCelulaInspecionada() {
@@ -58,6 +60,14 @@ export function abrirInspecaoCultural(
   const elLore = document.getElementById("inspLore");
   const elAcoes = document.getElementById("inspAcoes");
 
+  const elImg = document.getElementById("inspImgCard");
+  const elSelo = document.getElementById("inspSeloCard");
+  const elStatPop = document.getElementById("inspStatPop");
+  const elStatCiclo = document.getElementById("inspStatCiclo");
+  const elStatTomo = document.getElementById("inspStatTomo");
+  const elStatGeo = document.getElementById("inspStatGeo");
+  const elMoldura = document.getElementById("inspMolduraVisual");
+
   if (criaturaAli) {
     const tDef = TIERS_EVOLUCAO[criaturaAli.tier];
     if (elIcone) elIcone.textContent = tDef.icone;
@@ -68,6 +78,13 @@ export function abrirInspecaoCultural(
     }
     if (elFunc) elFunc.textContent = `${tDef.papel}. Gera +${tDef.qtdPorCiclo} de ${tDef.recursoGerado} por ciclo. XP: ${criaturaAli.xp} pts.`;
     if (elLore) elLore.textContent = `"${tDef.lore}"`;
+
+    if (elStatPop) elStatPop.textContent = "Ativa";
+    if (elStatCiclo) elStatCiclo.textContent = tDef.recursoGerado.toUpperCase();
+    if (elStatTomo) elStatTomo.textContent = `Tier ${criaturaAli.tier}`;
+    if (elStatGeo) elStatGeo.textContent = "Servo 3D";
+    if (elSelo) elSelo.textContent = `TIER ${criaturaAli.tier} · LEGIÃO`;
+    if (elMoldura) elMoldura.style.display = "none";
 
     if (elAcoes) {
       if (criaturaAli.tier < 3) {
@@ -91,6 +108,37 @@ export function abrirInspecaoCultural(
     }
     if (elFunc) elFunc.textContent = loreInfo.func;
     if (elLore) elLore.textContent = `"${loreInfo.lore}"`;
+
+    // Atualiza Imagem e Card Diagramado
+    const sprite = FBXModelManager.getSprite(alvoId);
+    const m = FBXModelManager.models.get(alvoId);
+
+    if (elMoldura) elMoldura.style.display = "flex";
+    if (elImg) {
+      if (sprite && sprite.spriteCanvas) {
+        elImg.src = sprite.spriteCanvas.toDataURL();
+        elImg.style.display = "block";
+      } else {
+        elImg.style.display = "none";
+      }
+    }
+
+    if (elStatPop) elStatPop.textContent = def.pop ? `+${def.pop} Pop` : "-";
+    if (elStatCiclo) elStatCiclo.textContent = def.cat ? def.cat.toUpperCase() : "TERRENO";
+    if (elStatTomo) elStatTomo.textContent = def.tomo ? `Tomo ${def.tomo}` : "Base";
+    if (elStatGeo) {
+      elStatGeo.textContent = m ? `${m.vertices}v · ${m.triangles}f` : (c.objeto ? "FBX 3D" : "2.5D Solo");
+    }
+
+    if (elSelo) {
+      if (def.proximaEvolucao) {
+        elSelo.textContent = `EVOLUTIVO · TIER ${c.nivel || 1}`;
+      } else if (c.objeto) {
+        elSelo.textContent = `ÁPICE CANÔNICO · FBX`;
+      } else {
+        elSelo.textContent = `BIOMA DO ABISMO`;
+      }
+    }
 
     if (c.objeto && elAcoes) {
       const nv = c.nivel || 1;

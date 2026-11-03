@@ -12,8 +12,7 @@ import { ORDENS } from "./data/DB_Ordens.js";
 import { TOMOS } from "./data/DB_Tomos.js";
 import { CATALOGO } from "./data/DB_Catalogo.js";
 import { LORE_CULTURAL, SUSSURROS_CANONICOS } from "./data/DB_Lore.js";
-import {
-  WorldSystem,
+import { WorldSystem,
   GRID_SIZE,
   TILE_W,
   TILE_H,
@@ -28,6 +27,8 @@ import {
   carregarDoStorage,
   atualizarRegeneracaoFlora
 } from "./engine/WorldSystem.js";
+import { FBXModelManager } from "./engine/FBXModelManager.js";
+import { ThreeMapEngine } from "./engine/ThreeMapEngine.js";
 import { AtlasCache } from "./engine/AtlasCache.js";
 import {
   desenharTileTerrenoVetorial,
@@ -136,26 +137,21 @@ EngineRegistry.register("Sound", SoundSystem);
 
 // SETUP DO CANVAS
 const canvas = typeof document !== "undefined" ? document.getElementById("isometricCanvas") : null;
-const ctx = canvas ? canvas.getContext("2d") : null;
+const ctx = null; // Canvas dedicado ao Trono 3D Isométrico Soberano do ThreeMapEngine
 const embrulho = typeof document !== "undefined" ? document.getElementById("canvasEmbrulho") : null;
 const stickContainer = typeof document !== "undefined" ? document.getElementById("touchStickContainer") : null;
 const stickKnob = typeof document !== "undefined" ? document.getElementById("touchStickKnob") : null;
 
 function ajustarTamanhoCanvas() {
-  if (!canvas || !embrulho || !ctx) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
-  canvas.width = embrulho.clientWidth * dpr;
-  canvas.height = embrulho.clientHeight * dpr;
-  ctx.imageSmoothingEnabled = false;
+  if (ThreeMapEngine.isInitialized) {
+    ThreeMapEngine.updateCameraProjection();
+  }
 }
 
 function centralizarCamera(vibrar = false) {
-  if (!canvas) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
-  const centroIsoX = isoX(GRID_SIZE / 2, GRID_SIZE / 2);
-  const centroIsoY = isoY(GRID_SIZE / 2, GRID_SIZE / 2);
-  camera.x = (canvas.width / (2 * dpr)) - centroIsoX;
-  camera.y = (canvas.height / (2 * dpr)) - centroIsoY;
+  if (ThreeMapEngine.isInitialized) {
+    ThreeMapEngine.centerCamera();
+  }
   camera.zoom = isMobile ? 0.85 : 1.0;
   atualizarHud(mouseGridX, mouseGridY, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
   if (vibrar && typeof navigator !== "undefined" && navigator.vibrate) {
@@ -170,6 +166,9 @@ function salvarHistorico() {
   salvarNoStorage(grid, STORAGE_KEY);
   sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
   atualizarBotoesHistorico(historico, historicoRefazer);
+  if (ThreeMapEngine.isInitialized) {
+    ThreeMapEngine.syncGrid(grid);
+  }
 }
 
 function desfazer() {
@@ -181,6 +180,9 @@ function desfazer() {
     salvarNoStorage(grid, STORAGE_KEY);
     sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
     atualizarBotoesHistorico(historico, historicoRefazer);
+    if (ThreeMapEngine.isInitialized) {
+      ThreeMapEngine.syncGrid(grid);
+    }
     dispararSussurro("A realidade recua sob a Vontade do Lorde.");
     if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(20);
   }
@@ -194,6 +196,9 @@ function refazer() {
     salvarNoStorage(grid, STORAGE_KEY);
     sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
     atualizarBotoesHistorico(historico, historicoRefazer);
+    if (ThreeMapEngine.isInitialized) {
+      ThreeMapEngine.syncGrid(grid);
+    }
     dispararSussurro("A Vontade avança: reconstrução consolidada.");
     if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(20);
   }
@@ -280,6 +285,9 @@ function definirFiltroCamada(camada) {
 function handleSelecionarTile(id) {
   SoundSystem.playClick();
   tileSelecionado = id;
+  if (id) {
+    FBXModelManager.loadModel(id);
+  }
   const def = CATALOGO[id];
   if (def) {
     const ordemDef = ORDENS[def.cat];
@@ -424,6 +432,12 @@ function configurarEventosDOM() {
   const btnRXM = document.getElementById("btnRaioXMobile"); if (btnRXM) btnRXM.onclick = alternarModoRaioX;
   const btnMapaRX = document.getElementById("btnMapaRaioX"); if (btnMapaRX) btnMapaRX.onclick = alternarModoRaioX;
 
+  const btnGE = document.getElementById("btnGirarEsq");
+  if (btnGE) btnGE.onclick = () => ThreeMapEngine.rotateLeft();
+
+  const btnGD = document.getElementById("btnGirarDir");
+  if (btnGD) btnGD.onclick = () => ThreeMapEngine.rotateRight();
+
   document.getElementById("btnCentralizar").onclick = () => centralizarCamera(true);
   const btnCM = document.getElementById("btnCentralizarMobile"); if (btnCM) btnCM.onclick = () => centralizarCamera(true);
   const btnMapaC = document.getElementById("btnMapaCentralizar"); if (btnMapaC) btnMapaC.onclick = () => centralizarCamera(true);
@@ -521,6 +535,9 @@ function configurarEventosDOM() {
           const b2 = document.getElementById("btnNoiteMobile"); if (b2) { b2.classList.toggle("ativo", n); b2.textContent = n ? "🌙 Noite: ON" : "🌙 Noite: OFF"; }
         }
       });
+      if (ThreeMapEngine.isInitialized) {
+        ThreeMapEngine.syncGrid(grid);
+      }
     };
   }
 
@@ -853,7 +870,31 @@ function render(tempoAtual) {
   atualizarParticulas(dt, animacoesAtivas, grid, CATALOGO, isoX, isoY, GRID_SIZE);
   atualizarFauna(dt, animacoesAtivas, isoX, isoY, GRID_SIZE);
 
-  if (ctx && canvas && embrulho) {
+  // Cálculo Dinâmico do Ciclo Cósmico Dia / Noite (Período: 180s)
+  const periodoCiclo = 180;
+  const faseCiclo = (tempoGlobal % periodoCiclo) / periodoCiclo;
+
+  if (modoNoiteManual !== null) {
+    opacidadeNoiteAtual = modoNoiteManual ? 0.56 : 0;
+    modoNoite = modoNoiteManual;
+  } else {
+    if (faseCiclo >= 0.45 && faseCiclo < 0.55) {
+      opacidadeNoiteAtual = ((faseCiclo - 0.45) / 0.10) * 0.56;
+    } else if (faseCiclo >= 0.55 && faseCiclo < 0.90) {
+      opacidadeNoiteAtual = 0.56;
+    } else if (faseCiclo >= 0.90 && faseCiclo < 1.0) {
+      opacidadeNoiteAtual = (1.0 - ((faseCiclo - 0.90) / 0.10)) * 0.56;
+    } else {
+      opacidadeNoiteAtual = 0;
+    }
+    modoNoite = opacidadeNoiteAtual > 0.1;
+  }
+
+  // RENDERIZAÇÃO SOBERANA NO TRONO 3D ISOMÉTRICO (ThreeMapEngine)
+  if (ThreeMapEngine.isInitialized) {
+    ThreeMapEngine.syncCreatures(GameState.criaturas);
+    ThreeMapEngine.render(dt, modoNoite, opacidadeNoiteAtual);
+  } else if (ctx && canvas && embrulho) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -901,26 +942,6 @@ function render(tempoAtual) {
 
     listaObjetos.sort((a, b) => a.z - b.z);
 
-    // Cálculo Dinâmico do Ciclo Cósmico Dia / Noite (Período: 180s)
-    const periodoCiclo = 180;
-    const faseCiclo = (tempoGlobal % periodoCiclo) / periodoCiclo;
-
-    if (modoNoiteManual !== null) {
-      opacidadeNoiteAtual = modoNoiteManual ? 0.56 : 0;
-      modoNoite = modoNoiteManual;
-    } else {
-      if (faseCiclo >= 0.45 && faseCiclo < 0.55) {
-        opacidadeNoiteAtual = ((faseCiclo - 0.45) / 0.10) * 0.56;
-      } else if (faseCiclo >= 0.55 && faseCiclo < 0.90) {
-        opacidadeNoiteAtual = 0.56;
-      } else if (faseCiclo >= 0.90 && faseCiclo < 1.0) {
-        opacidadeNoiteAtual = (1.0 - ((faseCiclo - 0.90) / 0.10)) * 0.56;
-      } else {
-        opacidadeNoiteAtual = 0;
-      }
-      modoNoite = opacidadeNoiteAtual > 0.1;
-    }
-
     for (const item of listaObjetos) {
       if (item.tipoEntidade === "agente") {
         desenharAgenteColono(ctx, item.px, item.py, item.ag, tempoGlobal, TIERS_EVOLUCAO, TILE_H, modoNoite);
@@ -938,39 +959,9 @@ function render(tempoAtual) {
       renderizarIluminacaoNoite(ctx, listaObjetos, CATALOGO, isoX, isoY, tempoGlobal, TILE_H);
     }
 
-    // Retícula rúnica do Modo Cursor
     const celInsp = getCelulaInspecionada();
     if (celInsp) {
       desenharReticulaCursor(ctx, celInsp.x, celInsp.y, tempoGlobal, isoX, isoY, TILE_W, TILE_H);
-    }
-
-    // Cursor de pintura isométrico multi-escala
-    if (mouseGridX >= 0 && mouseGridX < GRID_SIZE && mouseGridY >= 0 && mouseGridY < GRID_SIZE) {
-      const offset = Math.floor((tamanhoPincel - 1) / 2);
-      for (let dx = 0; dx < tamanhoPincel; dx++) {
-        for (let dy = 0; dy < tamanhoPincel; dy++) {
-          const gx = mouseGridX - offset + dx;
-          const gy = mouseGridY - offset + dy;
-          if (gx >= 0 && gx < GRID_SIZE && gy >= 0 && gy < GRID_SIZE) {
-            const px = isoX(gx, gy);
-            const py = isoY(gx, gy);
-            ctx.save();
-            ctx.translate(px, py);
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(TILE_W / 2, TILE_H / 2);
-            ctx.lineTo(0, TILE_H);
-            ctx.lineTo(-TILE_W / 2, TILE_H / 2);
-            ctx.closePath();
-            ctx.strokeStyle = "rgba(201, 162, 39, 0.95)";
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            ctx.fillStyle = "rgba(201, 162, 39, 0.22)";
-            ctx.fill();
-            ctx.restore();
-          }
-        }
-      }
     }
 
     ctx.restore();
@@ -981,6 +972,9 @@ function render(tempoAtual) {
 
 // BOOTSTRAP GERAL
 export function inicializar() {
+  FBXModelManager.init();
+  FBXModelManager.preloadEssentialModels();
+
   AtlasCache.init(CATALOGO, TILE_W, TILE_H, desenharTileTerrenoVetorial, desenharObjetoVetorial);
   ajustarTamanhoCanvas();
 
@@ -1005,8 +999,30 @@ export function inicializar() {
     });
   }
 
+  // Precarrega modelos FBX de todos os objetos presentes no mapa
+  for (let x = 0; x < GRID_SIZE; x++) {
+    for (let y = 0; y < GRID_SIZE; y++) {
+      if (grid[x] && grid[x][y] && grid[x][y].objeto) {
+        FBXModelManager.loadModel(grid[x][y].objeto);
+      }
+    }
+  }
+
   carregarEstadoJogo();
   sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
+
+  // INICIALIZA O MOTOR 3D ISOMÉTRICO (ThreeMapEngine)
+  ThreeMapEngine.init(canvas, embrulho);
+  ThreeMapEngine.onTileClick = (gx, gy, e) => {
+    handleAplicarPincel(gx, gy);
+    ThreeMapEngine.syncGrid(grid);
+  };
+  ThreeMapEngine.onTileHover = (gx, gy) => {
+    mouseGridX = gx;
+    mouseGridY = gy;
+    atualizarHud(gx, gy, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
+  };
+  ThreeMapEngine.syncGrid(grid);
 
   configurarEventosDOM();
   montarCatalogoUI("infra", CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);

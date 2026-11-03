@@ -1,0 +1,16 @@
+{
+  "name": "FBX Forge · Necro Model & Animation Inspector",
+  "short_name": "FBX Forge",
+  "description": "Visualizador 3D, catalogador e organizador visceral de modelos e animações FBX com inspeção de esqueleto, filtragem, reprodução de clips e gestão de arquivos.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#050508",
+  "theme_color": "#050508",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

@@ -4,6 +4,8 @@
  * Iluminação Noturna Dinâmica, Overlays de Upgrade e Retícula do Modo Cursor.
  */
 
+import { FBXModelManager } from "./FBXModelManager.js";
+
 export const fauna = {
   x: 0,
   y: 0,
@@ -640,19 +642,34 @@ export function desenharOverlayUpgrade(context, x, y, nivel, tempo, TILE_H = 32)
 }
 
 /**
- * Desenho de objeto com suporte a Atlas Cache e modo Raio-X
+ * Desenho de objeto com suporte a Modelos FBX 3D Reais, Atlas Cache e modo Raio-X
  */
 export function desenharObjetoPixelArt(context, x, y, id, tempo, fase, nivel = 1, modoRaioX = false, atlasCache = null, animacoesAtivas = true, CATALOGO = null, TILE_H = 32) {
   if (modoRaioX) {
     context.save();
     context.globalAlpha = 0.28;
   }
-  const cached = atlasCache && atlasCache.objetos ? atlasCache.objetos.get(id) : null;
-  if (cached) {
-    context.drawImage(cached, x - 40, y + TILE_H / 2 - 92);
+
+  // 1. Prioridade Soberana: Render 3D Real do Modelo FBX (Three.js WebGL Offscreen)
+  const fbxSprite = FBXModelManager.getSprite(id);
+  if (fbxSprite && fbxSprite.spriteCanvas) {
+    context.drawImage(
+      fbxSprite.spriteCanvas,
+      x - fbxSprite.anchorX,
+      y + TILE_H / 2 - fbxSprite.anchorY,
+      fbxSprite.width,
+      fbxSprite.height
+    );
   } else {
-    desenharObjetoVetorial(context, x, y, id, tempo, fase, animacoesAtivas, CATALOGO, TILE_H);
+    // 2. Fallback Progressivo de Atlas ou Silhueta Vetorial enquanto o FBX é carregado em background
+    const cached = atlasCache && atlasCache.objetos ? atlasCache.objetos.get(id) : null;
+    if (cached) {
+      context.drawImage(cached, x - 40, y + TILE_H / 2 - 92);
+    } else {
+      desenharObjetoVetorial(context, x, y, id, tempo, fase, animacoesAtivas, CATALOGO, TILE_H);
+    }
   }
+
   if (nivel > 1) {
     desenharOverlayUpgrade(context, x, y, nivel, tempo, TILE_H);
   }
