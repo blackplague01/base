@@ -614,6 +614,11 @@ export class ThreeMapEngineClass {
     if (!objetoId) {
       if (existing) {
         this._removerLuzInfraestrutura(key);
+        if (existing.userData && existing.userData.hitCollider) {
+          this.edificiosGroup.remove(existing.userData.hitCollider);
+          if (existing.userData.hitCollider.geometry) existing.userData.hitCollider.geometry.dispose();
+          if (existing.userData.hitCollider.material) existing.userData.hitCollider.material.dispose();
+        }
         this.edificiosGroup.remove(existing);
         this.edificioMeshes.delete(key);
       }
@@ -636,6 +641,11 @@ export class ThreeMapEngineClass {
 
     if (existing) {
       this._removerLuzInfraestrutura(key);
+      if (existing.userData && existing.userData.hitCollider) {
+        this.edificiosGroup.remove(existing.userData.hitCollider);
+        if (existing.userData.hitCollider.geometry) existing.userData.hitCollider.geometry.dispose();
+        if (existing.userData.hitCollider.material) existing.userData.hitCollider.material.dispose();
+      }
       this.edificiosGroup.remove(existing);
       this.edificioMeshes.delete(key);
     }
@@ -656,6 +666,7 @@ export class ThreeMapEngineClass {
       idStr.startsWith('flora_')
     );
     const windPhase = gx * 0.73 + gy * 1.17;
+    let escalaCalculada = 1.0;
 
     if (fbxData && fbxData.fbxObject) {
       obj3D = fbxData.fbxObject.clone(true);
@@ -665,9 +676,9 @@ export class ThreeMapEngineClass {
       const maxDim = Math.max(fbxData.dimensions.x, fbxData.dimensions.z) || 30;
       const targetSize = this.TILE_SIZE * 0.88;
       const fatorOrg = isFlora ? (0.91 + ((gx * 19 + gy * 43) % 18) * 0.01) : 1.0;
-      const scale = (targetSize / maxDim) * fatorOrg;
+      escalaCalculada = (targetSize / maxDim) * fatorOrg;
 
-      obj3D.scale.set(scale, scale, scale);
+      obj3D.scale.set(escalaCalculada, escalaCalculada, escalaCalculada);
       obj3D.position.set(wpos.x, wpos.y, wpos.z);
       if (isFlora && obj3D.rotation) {
         obj3D.rotation.y = ((gx * 73 + gy * 37) % 8) * (Math.PI / 4);
@@ -680,6 +691,9 @@ export class ThreeMapEngineClass {
           if (!child.userData.origMaterial) {
             child.userData.origMaterial = child.material;
           }
+          child.userData.gx = gx;
+          child.userData.gy = gy;
+          child.userData.objetoId = objetoId;
         }
       });
     } else {
@@ -697,13 +711,32 @@ export class ThreeMapEngineClass {
       }
       obj3D = new THREE.Mesh(this._fallbackGeom, this._fallbackMat);
       obj3D.position.set(wpos.x, wpos.y + h / 2, wpos.z);
+      obj3D.userData = { gx, gy, objetoId };
     }
 
-    obj3D.userData = { objetoId, nivel, gx, gy, isFBX, isFlora, windPhase };
+    // Hit-Collider Físico 3D Soberano: volume cúbico que envolve o objeto e intercepta Raycasts com 100% de precisão
+    let colAlt = 20;
+    if (isFBX && fbxData && fbxData.dimensions && fbxData.dimensions.y > 0) {
+      colAlt = Math.max(fbxData.dimensions.y * escalaCalculada, 18);
+    }
+    const colLarg = this.TILE_SIZE * 0.94;
+    const hitGeom = new THREE.BoxGeometry(colLarg, colAlt, colLarg);
+    const hitMat = new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      depthWrite: false
+    });
+    const hitCollider = new THREE.Mesh(hitGeom, hitMat);
+    hitCollider.position.set(wpos.x, colAlt / 2, wpos.z);
+    hitCollider.name = `hit_collider_${gx}_${gy}`;
+    hitCollider.userData = { gx, gy, objetoId, isHitCollider: true };
+
+    obj3D.userData = { objetoId, nivel, gx, gy, isFBX, isFlora, windPhase, hitCollider };
     if (this.modoRaioX) {
       this._aplicarMaterialRaioX(obj3D, true);
     }
     this.edificiosGroup.add(obj3D);
+    this.edificiosGroup.add(hitCollider);
     this.edificioMeshes.set(key, obj3D);
 
     // Anexa emissão de luz e halo de solo se a infraestrutura possuir definição de luz
@@ -877,7 +910,9 @@ export class ThreeMapEngineClass {
         head.position.y = 8;
         mesh.add(head);
 
-        mesh.userData = { tier, cabeca: head, px: NaN, py: NaN, carimbo };
+        mesh.userData = { id: cr.id, tier, cabeca: head, corpo: body, px: NaN, py: NaN, carimbo };
+        body.userData = mesh.userData;
+        head.userData = mesh.userData;
         this.criaturasGroup.add(mesh);
         this.criaturaMeshes.set(cr.id, mesh);
         this.markDirty(300);
@@ -1065,6 +1100,10 @@ export class ThreeMapEngineClass {
     // Pressionar Botão
     this.canvas.addEventListener('pointerdown', (e) => {
       this.markDirty();
+      const rect = this.canvas.getBoundingClientRect();
+      this.mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      this.mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
       if (e.button === 1 || (e.button === 0 && e.altKey)) {
         this.isRotating = true;
         this.dragStart.x = e.clientX;
@@ -1120,31 +1159,87 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Calcula a célula da grade sob o ponteiro via Raycasting no plano 3D
+   * Calcula a célula da grade sob o ponteiro via Raycasting no plano 3D e nos objetos físicos
    */
   _updateRaycastHover() {
     if (!this.raycaster || !this.camera || !this.pickPlane) return;
 
     this.raycaster.setFromCamera(this.mouseNDC, this.camera);
-    const intersects = this.raycaster.intersectObject(this.pickPlane);
 
-    if (intersects.length > 0) {
-      const p = intersects[0].point;
-      const g = this.worldToGrid(p.x, p.z);
+    let targetGridX = -1;
+    let targetGridY = -1;
+    let menorDistancia = Infinity;
 
-      if (g.x >= 0 && g.x < GRID_SIZE && g.y >= 0 && g.y < GRID_SIZE) {
-        this.mouseGrid.x = g.x;
-        this.mouseGrid.y = g.y;
-
-        const wpos = this.gridToWorld(g.x, g.y, 0);
-        this.cursorMesh.position.set(wpos.x, wpos.y + 0.3, wpos.z);
-        this.cursorMesh.visible = true;
-
-        if (this.onTileHover) {
-          this.onTileHover(g.x, g.y);
+    // 1. Prioridade A: Interseção com Edifícios, Modelos FBX, Árvores e Hit-Colliders
+    if (this.edificiosGroup && this.edificiosGroup.children.length > 0) {
+      const hitsEdifs = this.raycaster.intersectObjects(this.edificiosGroup.children, true);
+      if (hitsEdifs.length > 0) {
+        for (let i = 0; i < hitsEdifs.length; i++) {
+          const hit = hitsEdifs[i];
+          let curr = hit.object;
+          let gx = -1, gy = -1;
+          while (curr && curr !== this.edificiosGroup) {
+            if (curr.userData && curr.userData.gx !== undefined && curr.userData.gy !== undefined) {
+              gx = curr.userData.gx;
+              gy = curr.userData.gy;
+              break;
+            }
+            curr = curr.parent;
+          }
+          if (gx >= 0 && gx < GRID_SIZE && gy >= 0 && gy < GRID_SIZE) {
+            targetGridX = gx;
+            targetGridY = gy;
+            menorDistancia = hit.distance;
+            break;
+          }
         }
-        return;
       }
+    }
+
+    // 2. Prioridade B: Interseção com Criaturas / Servos
+    if (this.criaturasGroup && this.criaturasGroup.children.length > 0) {
+      const hitsCriaturas = this.raycaster.intersectObjects(this.criaturasGroup.children, true);
+      if (hitsCriaturas.length > 0 && hitsCriaturas[0].distance < menorDistancia) {
+        let curr = hitsCriaturas[0].object;
+        while (curr && curr !== this.criaturasGroup) {
+          if (curr.userData && !isNaN(curr.userData.px) && !isNaN(curr.userData.py)) {
+            const cgx = Math.round(curr.userData.px);
+            const cgy = Math.round(curr.userData.py);
+            if (cgx >= 0 && cgx < GRID_SIZE && cgy >= 0 && cgy < GRID_SIZE) {
+              targetGridX = cgx;
+              targetGridY = cgy;
+              menorDistancia = hitsCriaturas[0].distance;
+              break;
+            }
+          }
+          curr = curr.parent;
+        }
+      }
+    }
+
+    // 3. Prioridade C: Interseção com o Plano do Solo (quando o raio não colide com objetos superiores)
+    const hitsChao = this.raycaster.intersectObject(this.pickPlane);
+    if (hitsChao.length > 0 && hitsChao[0].distance < menorDistancia) {
+      const p = hitsChao[0].point;
+      const g = this.worldToGrid(p.x, p.z);
+      if (g.x >= 0 && g.x < GRID_SIZE && g.y >= 0 && g.y < GRID_SIZE) {
+        targetGridX = g.x;
+        targetGridY = g.y;
+      }
+    }
+
+    if (targetGridX >= 0 && targetGridX < GRID_SIZE && targetGridY >= 0 && targetGridY < GRID_SIZE) {
+      this.mouseGrid.x = targetGridX;
+      this.mouseGrid.y = targetGridY;
+
+      const wpos = this.gridToWorld(targetGridX, targetGridY, 0);
+      this.cursorMesh.position.set(wpos.x, wpos.y + 0.3, wpos.z);
+      this.cursorMesh.visible = true;
+
+      if (this.onTileHover) {
+        this.onTileHover(targetGridX, targetGridY);
+      }
+      return;
     }
 
     this.mouseGrid.x = -1;

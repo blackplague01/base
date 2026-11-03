@@ -1015,6 +1015,10 @@ function configurarEventosDOM() {
 
       if (e.button === 0 || e.pointerType === "touch") {
         clicando = true;
+        if (ThreeMapEngine.isInitialized) {
+          // No ThreeMapEngine 3D, a detecção de clique físico em objetos, árvores e solo é orquestrada via Raycaster e onTileClick
+          return;
+        }
         const { x, y } = obterPosicaoRelativa(e.clientX, e.clientY, canvas, camera, screenToIso);
         mouseGridX = x;
         mouseGridY = y;
@@ -1077,6 +1081,16 @@ function configurarEventosDOM() {
       if (camera.arrastando) {
         camera.x = camera.cameraInicioX + (e.clientX - camera.inicioMouseX);
         camera.y = camera.cameraInicioY + (e.clientY - camera.inicioMouseY);
+        return;
+      }
+
+      if (ThreeMapEngine.isInitialized) {
+        if (clicando && (ferramentaAtual === "pintar" || ferramentaAtual === "apagar")) {
+          if (ThreeMapEngine.mouseGrid.x >= 0 && ThreeMapEngine.mouseGrid.y >= 0) {
+            handleAplicarPincel(ThreeMapEngine.mouseGrid.x, ThreeMapEngine.mouseGrid.y);
+            ThreeMapEngine.syncGrid(grid);
+          }
+        }
         return;
       }
 
@@ -1396,6 +1410,9 @@ export function inicializar() {
   ThreeMapEngine.init(canvas, embrulho);
   DebugSystem.init(ThreeMapEngine);
   ThreeMapEngine.onTileClick = (gx, gy, e) => {
+    mouseGridX = gx;
+    mouseGridY = gy;
+    atualizarHud(gx, gy, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
     handleAplicarPincel(gx, gy);
     ThreeMapEngine.syncGrid(grid);
   };
