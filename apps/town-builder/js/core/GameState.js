@@ -77,15 +77,15 @@ export const BIOMAS_INICIAIS = [
 
 export const TIERS_EVOLUCAO = {
   1: {
-    nome: "Cria Cadavérica",
-    papel: "Coleta de Madeira e Matéria Bruta",
+    nome: "Serviçal Cadavérico",
+    papel: "Coleta de Madeira e Manutenção da Floresta",
     recursoGerado: "madeira",
     qtdPorCiclo: 2,
     cor: "#eab308", // Âmbar / Ocre
     custoProximo: { madeira: 20, carneOssos: 10 },
     proximoTier: 2,
     icone: "🌱",
-    lore: "Nascida das cinzas e da terra negra. Seus ossos flexíveis carregam a madeira ancestral para a forja da colônia."
+    lore: "Nascido das cinzas e da terra negra. Seus ossos flexíveis carregam a madeira ancestral para o núcleo da colônia."
   },
   2: {
     nome: "Ceifador Carniçal",
@@ -116,16 +116,19 @@ export const GameState = {
   estoque: {
     madeira: 25,
     carneOssos: 15,
+    cadaveres: 0,
     essencia: 0
   },
   acumulado: {
     madeira: 25,
     carneOssos: 15,
+    cadaveres: 0,
     essencia: 0
   },
   gasto: {
     madeira: 0,
     carneOssos: 0,
+    cadaveres: 0,
     essencia: 0
   },
   bitsAtivos: [],

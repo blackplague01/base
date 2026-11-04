@@ -150,10 +150,16 @@ export function sincronizarAgentesComReino(
     }
 
     const idNum = contadorRef.val++;
+    const temArrastador = criaturas.some(c => c.papelEspecial === "arrastador");
+    const ehArrastador = !temArrastador && (criaturas.length >= 2 || idNum === 3);
+    const papel = ehArrastador ? "arrastador" : "servical";
+    const nome = ehArrastador ? `Arrastador #${idNum}` : `Serviçal #${idNum}`;
+
     criaturas.push({
       id: "cria_" + idNum,
-      nome: `Cria #${idNum}`,
+      nome,
       tier: 1,
+      papelEspecial: papel,
       xp: 0,
       proximoXp: 30,
       x: sx,
@@ -164,7 +170,7 @@ export function sincronizarAgentesComReino(
       prevY: sy,
       homeX: sx,
       homeY: sy,
-      vel: 1.35 + Math.random() * 0.35,
+      vel: ehArrastador ? 1.6 : 1.35 + Math.random() * 0.35,
       fase: Math.random() * Math.PI * 2,
       pausa: 0,
       estado: "procurar",
@@ -215,7 +221,8 @@ export function evoluirCriatura(
     registrarGastoRecurso(custo, `Mutação ${cria.nome} -> Tier 2`, GameState);
     cria.tier = 2;
     cria.fomeEscassez = 0;
-    cria.nome = cria.nome.replace("Cria", "Ceifador");
+    cria.nome = cria.nome.replace("Cria", "Ceifador").replace("Serviçal", "Ceifador").replace("Arrastador", "Ceifador");
+    cria.papelEspecial = null;
     if (dispararSussurro) dispararSussurro(`${cria.nome} assumiu as bancadas do Talho e despertou como Ceifador Carniçal!`);
   } else if (cria.tier === 2) {
     const temNexus = gridTemObjeto("nexus", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv1", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv2", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv3", grid);
@@ -290,6 +297,55 @@ export function atualizarAgentes(
   for (const cria of criaturas) {
     if (cria.fomeEscassez === undefined) cria.fomeEscassez = 0;
     if (!Array.isArray(cria.orderQueue)) cria.orderQueue = [];
+
+    // 0. Rotina Sagrada do Arrastador: Busca de cadáveres caídos e transporte para a Câmara dos Despojos
+    if (cria.papelEspecial === "arrastador" && (cria.estado === "procurar" || cria.estado === "vagando")) {
+      const corpoLivre = criaturas.find(c => c.estado === "morte" && !c.emArrasto);
+      if (corpoLivre) {
+        corpoLivre.emArrasto = true;
+        cria.estado = "a_caminho_cadaver";
+        cria.alvoCadaverId = corpoLivre.id;
+        cria.tx = corpoLivre.x;
+        cria.ty = corpoLivre.y;
+      }
+    }
+
+    if (cria.estado === "a_caminho_cadaver") {
+      const corpo = criaturas.find(c => c.id === cria.alvoCadaverId);
+      if (!corpo || corpo.estado !== "morte") {
+        cria.estado = "procurar";
+        cria.alvoCadaverId = null;
+      } else {
+        cria.tx = corpo.x;
+        cria.ty = corpo.y;
+        const dCorpo = Math.hypot(corpo.x - cria.x, corpo.y - cria.y);
+        if (dCorpo < 0.45) {
+          cria.estado = "arrastando_corpo";
+          cria.corpoCarregado = corpo;
+          const deposito = resolverPontoDeposito(grid, grid.length || 24, ehCelulaCaminhavel, cria);
+          if (deposito) {
+            cria.tx = deposito.tx;
+            cria.ty = deposito.ty;
+            cria.pontoEntrega = deposito;
+          } else {
+            cria.tx = cria.homeX;
+            cria.ty = cria.homeY;
+          }
+          if (dispararSussurro) {
+            dispararSussurro(`💀 ${cria.nome} ergueu o cadáver de ${corpo.nome} e o transporta para o depósito!`);
+          }
+        }
+      }
+    }
+
+    if (cria.estado === "arrastando_corpo") {
+      if (cria.corpoCarregado) {
+        cria.corpoCarregado.x = cria.x;
+        cria.corpoCarregado.y = cria.y;
+        cria.corpoCarregado.tx = cria.x;
+        cria.corpoCarregado.ty = cria.y;
+      }
+    }
 
     // 1. Estado: Morte definitiva (Pose de anim_death estendida no solo por alguns segundos)
     if (cria.estado === "morte") {
@@ -505,6 +561,41 @@ export function atualizarAgentes(
       if (cria.estado === "ordem_mover") {
         cria.estado = "procurar";
         continue;
+      }
+
+      // Descarregar Cadáver na Câmara dos Despojos / Núcleo (Rotina do Arrastador)
+      if (cria.estado === "arrastando_corpo") {
+        if (cria.corpoCarregado) {
+          const mortoId = cria.corpoCarregado.id;
+          const mortoNome = cria.corpoCarregado.nome;
+          mortosParaExpurgar.push(mortoId);
+
+          if (GameState && GameState.estoque) {
+            GameState.estoque.cadaveres = (GameState.estoque.cadaveres || 0) + 1;
+            GameState.acumulado.cadaveres = (GameState.acumulado.cadaveres || 0) + 1;
+          }
+
+          if (spawnParticula && isoX && isoY) {
+            const pxAlvo = cria.pontoEntrega ? cria.pontoEntrega.px : cria.x;
+            const pyAlvo = cria.pontoEntrega ? cria.pontoEntrega.py : cria.y;
+            for (let i = 0; i < 8; i++) {
+              spawnParticula(isoX(pxAlvo, pyAlvo), isoY(pxAlvo, pyAlvo), (Math.random() - 0.5) * 16, -16, 0.7, 2.5, "ouro");
+            }
+          }
+
+          if (dispararSussurro) {
+            dispararSussurro(
+              `📦 DESPOJO ARMAZENADO: ${cria.nome} depositou o corpo de ${mortoNome} na Câmara dos Despojos (+1 Cadáver no Estoque).`,
+              "💀 Logística Cadavérica"
+            );
+          }
+
+          cria.corpoCarregado = null;
+          cria.alvoCadaverId = null;
+          cria.estado = "procurar";
+          cria.pausa = 0.8;
+          continue;
+        }
       }
 
       // Descarregar no Depósito/Núcleo -> gera Saldos e avalia Bits de Evolução

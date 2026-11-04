@@ -261,14 +261,23 @@ export class CharacterSystem3DClass {
 
     if (estado === 'morte' || estado === 'morrendo' || estado === 'morto') {
       animAlvo = 'death';
-    } else if (estado === 'ataque' || estado === 'atacando' || estado === 'conflito' || estado === 'lutando') {
+    } else if (
+      estado === 'ataque' ||
+      estado === 'atacando' ||
+      estado === 'conflito' ||
+      estado === 'conflito_lutar' ||
+      estado === 'lutando'
+    ) {
       animAlvo = 'attack';
     } else if (
       item.movingTimer > 0 ||
       estado === 'a_caminho' ||
       estado === 'retornando' ||
       estado === 'vagando' ||
-      estado === 'ordem_mover'
+      estado === 'ordem_mover' ||
+      estado === 'conflito_aproximar' ||
+      estado === 'a_caminho_cadaver' ||
+      estado === 'arrastando_corpo'
     ) {
       animAlvo = 'walk';
     } else if (estado === 'coletando' || estado === 'trabalhando') {

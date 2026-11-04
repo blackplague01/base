@@ -490,4 +490,83 @@ const ehCaminhavelSimples = (x, y, grid) => {
   assert.equal(estado.telemetria.mortesConflito, 1, "Morte foi registrada no Ledger");
 }
 
-console.log("OK: JobBoard, Bits, Saldos, Conflito Dramático (Aproximação->Luta->Morte), Biomas e Regra Soberana");
+// 8. O Arrastador do Ato I: Coleta de Cadáveres e Transporte para a Câmara dos Despojos
+{
+  const grid = criarGridVazio(12);
+  grid[6][6].objeto = "stockpile"; // Câmara dos Despojos erguida
+
+  const estado = {
+    tomoAtual: 1,
+    estoque: { madeira: 15, carneOssos: 15, cadaveres: 0, essencia: 0 },
+    acumulado: { madeira: 15, carneOssos: 15, cadaveres: 0, essencia: 0 },
+    gasto: { madeira: 0, carneOssos: 0, cadaveres: 0, essencia: 0 },
+    bitsAtivos: [],
+    telemetria: { entregas: 0, mortesConflito: 0, conflitosEscassez: 0, tensaoEscassez: 0, ledger: [] }
+  };
+
+  const arrastador = {
+    id: "arrastador_1",
+    nome: "Arrastador #3",
+    tier: 1,
+    papelEspecial: "arrastador",
+    x: 4,
+    y: 4,
+    tx: 4,
+    ty: 4,
+    prevX: 4,
+    prevY: 4,
+    homeX: 6,
+    homeY: 6,
+    vel: 2.0,
+    fase: 0,
+    pausa: 0,
+    estado: "procurar",
+    alvoTrabalho: null,
+    carga: 0,
+    timerTrabalho: 0,
+    fomeEscassez: 0,
+    orderQueue: []
+  };
+
+  const corpoMorto = {
+    id: "vitima_conflito",
+    nome: "Serviçal Caído",
+    tier: 1,
+    x: 4,
+    y: 7,
+    tx: 4,
+    ty: 7,
+    homeX: 6,
+    homeY: 6,
+    vel: 0,
+    fase: 0,
+    pausa: 0,
+    estado: "morte",
+    timerCadaver: 10.0,
+    carga: 0,
+    orderQueue: []
+  };
+
+  const criaturas = [arrastador, corpoMorto];
+
+  // 1. Tick inicial: Arrastador detecta o corpo e muda para a_caminho_cadaver
+  atualizarAgentes(0.1, true, grid, criaturas, estado, TIERS_EVOLUCAO, null, null, null, () => false, ehCaminhavelSimples, () => false, null);
+  assert.equal(arrastador.estado, "a_caminho_cadaver", "Arrastador deve identificar o corpo caído e ir até ele");
+
+  // 2. Caminha até o corpo e inicia arrasto
+  for (let i = 0; i < 20 && arrastador.estado === "a_caminho_cadaver"; i++) {
+    atualizarAgentes(0.2, true, grid, criaturas, estado, TIERS_EVOLUCAO, null, null, null, () => false, ehCaminhavelSimples, () => false, null);
+  }
+  assert.equal(arrastador.estado, "arrastando_corpo", "Arrastador alcança o corpo e entra em arrastando_corpo");
+
+  // 3. Transporta o corpo até a Câmara dos Despojos
+  for (let i = 0; i < 25 && arrastador.estado === "arrastando_corpo"; i++) {
+    atualizarAgentes(0.2, true, grid, criaturas, estado, TIERS_EVOLUCAO, null, null, null, () => false, ehCaminhavelSimples, () => false, null);
+  }
+
+  assert.equal(arrastador.estado, "procurar", "Após entregar, Arrastador volta ao estado de procurar");
+  assert.equal(estado.estoque.cadaveres, 1, "Câmara dos Despojos deve registrar +1 cadáver armazenado");
+  assert.equal(criaturas.length, 1, "O corpo foi removido do mapa ao ser estocado");
+}
+
+console.log("OK: JobBoard, Bits, Saldos, Conflito Dramático, Arrastador de Cadáveres e Regra Soberana");
