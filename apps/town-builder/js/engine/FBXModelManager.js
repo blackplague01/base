@@ -398,10 +398,20 @@ class FBXModelManagerClass {
   }
 
   /**
-   * Obtém o nome do arquivo FBX associado a um ID, garantindo existência física
+   * Obtém o nome do arquivo FBX ou GLB associado a um ID, garantindo existência física
    */
   getFBXFileName(id) {
     if (!id) return "flora_carvalho_ancestral_1.fbx";
+
+    // 0. Se o catálogo declara um glb físico válido (packs de bioma)
+    if (CATALOGO[id] && CATALOGO[id].glb) {
+      return CATALOGO[id].glb;
+    }
+
+    // 0.1 Se já é um path ou arquivo direto de glb/gltf
+    if (typeof id === 'string' && (id.endsWith('.glb') || id.endsWith('.gltf') || id.includes('.glb'))) {
+      return id;
+    }
 
     // 1. Se já é um arquivo .fbx presente na lista física
     if (AVAILABLE_FBX_MODELS.includes(id)) {
@@ -450,7 +460,7 @@ class FBXModelManagerClass {
   }
 
   /**
-   * Carrega e renderiza um modelo FBX real
+   * Carrega e renderiza um modelo 3D real (FBX ou GLB/GLTF)
    */
   async loadModel(id) {
     const existing = this.getModelData(id);
@@ -481,35 +491,50 @@ class FBXModelManagerClass {
       return baked;
     }
 
-    const url = `./assets/models/${fileName}`;
+    const isGLB = typeof fileName === 'string' && (fileName.toLowerCase().endsWith('.glb') || fileName.toLowerCase().endsWith('.gltf'));
+    const url = fileName.startsWith('packs/')
+      ? `./assets/${fileName}`
+      : (fileName.startsWith('assets/') ? `./${fileName}` : `./assets/models/${fileName}`);
 
     const promise = new Promise((resolve) => {
-      const loader = new THREE.FBXLoader();
-
-      loader.load(
-        url,
-        (object) => {
-          try {
-            const renderedItem = this._processAndBakeModel(id, object, fileName);
-            this.models.set(id, renderedItem);
-            this.models.set(fileName, renderedItem);
-            this.loadingPromises.delete(id);
-            this._notifyReady(id, renderedItem);
-            this._notifyReady(fileName, renderedItem);
-            resolve(renderedItem);
-          } catch (err) {
-            console.error(`[FBXModelManager] Erro ao processar malha 3D de '${id}':`, err);
-            this.loadingPromises.delete(id);
-            resolve(null);
-          }
-        },
-        undefined,
-        (err) => {
-          console.warn(`[FBXModelManager] Falha de carga em '${url}':`, err);
+      const onModelLoaded = (object) => {
+        try {
+          const renderedItem = this._processAndBakeModel(id, object, fileName);
+          this.models.set(id, renderedItem);
+          this.models.set(fileName, renderedItem);
+          this.loadingPromises.delete(id);
+          this._notifyReady(id, renderedItem);
+          this._notifyReady(fileName, renderedItem);
+          resolve(renderedItem);
+        } catch (err) {
+          console.error(`[FBXModelManager] Erro ao processar malha 3D de '${id}':`, err);
           this.loadingPromises.delete(id);
           resolve(null);
         }
-      );
+      };
+
+      const onModelError = (err) => {
+        console.warn(`[FBXModelManager] Falha de carga em '${url}':`, err);
+        this.loadingPromises.delete(id);
+        resolve(null);
+      };
+
+      if (isGLB) {
+        if (typeof THREE.GLTFLoader === 'undefined') {
+          console.warn('[FBXModelManager] GLTFLoader ainda não disponível no escopo global para carregar:', url);
+          this.loadingPromises.delete(id);
+          resolve(null);
+          return;
+        }
+        const gltfLoader = new THREE.GLTFLoader();
+        gltfLoader.load(url, (gltf) => {
+          const obj = gltf.scene || (gltf.scenes && gltf.scenes[0]) || gltf;
+          onModelLoaded(obj);
+        }, undefined, onModelError);
+      } else {
+        const fbxLoader = new THREE.FBXLoader();
+        fbxLoader.load(url, onModelLoaded, undefined, onModelError);
+      }
     });
 
     this.loadingPromises.set(id, promise);
@@ -628,6 +653,12 @@ class FBXModelManagerClass {
     materials.forEach((mat) => {
       mat.side = THREE.DoubleSide;
 
+      // Se o modelo já possui textura mapeada (como assets extraídos de GLTF/GLB), respeita o mapa original
+      if (mat.map) {
+        mat.roughness = mat.roughness != null ? mat.roughness : 0.75;
+        return;
+      }
+
       const matName = (mat.name || '').toLowerCase();
       const nodeName = (child.name || '').toLowerCase();
       const fileLower = (fileName || '').toLowerCase();
@@ -700,6 +731,13 @@ class FBXModelManagerClass {
       'prop_monolito_rocha_negra',
       'prop_pilha_caixotes_grande',
       'poi_torre_vigia_obsidiana_era1_nv1',
+      'torre_vigia_floresta',
+      'celeiro_graos_floresta',
+      'casa_enxaimel_floresta',
+      'cabana_pioneira_floresta',
+      'piso_tabuas_floresta',
+      'arvore_floresta_01',
+      'arvore_floresta_02',
       'tree',
       'pine',
       'oak',
@@ -786,8 +824,12 @@ class FBXModelManagerClass {
     } else {
       const fileName = this.getFBXFileName(modelId);
       if (fileName) {
-        const loader = new THREE.FBXLoader();
-        loader.load(`./assets/models/${fileName}`, (obj) => {
+        const isGLB = typeof fileName === 'string' && (fileName.toLowerCase().endsWith('.glb') || fileName.toLowerCase().endsWith('.gltf'));
+        const url = fileName.startsWith('packs/')
+          ? `./assets/${fileName}`
+          : (fileName.startsWith('assets/') ? `./${fileName}` : `./assets/models/${fileName}`);
+
+        const onInteractiveLoaded = (obj) => {
           this._processAndBakeModel(modelId, obj, fileName);
           const c = this.getModelData(modelId);
           if (c && c.fbxObject) {
@@ -800,7 +842,16 @@ class FBXModelManagerClass {
             modelInstance.scale.set(s, s, s);
             modelInstance.position.y = 0;
           }
-        });
+        };
+
+        if (isGLB && typeof THREE.GLTFLoader !== 'undefined') {
+          new THREE.GLTFLoader().load(url, (gltf) => {
+            const obj = gltf.scene || (gltf.scenes && gltf.scenes[0]) || gltf;
+            onInteractiveLoaded(obj);
+          });
+        } else {
+          new THREE.FBXLoader().load(url, onInteractiveLoaded);
+        }
       }
     }
 

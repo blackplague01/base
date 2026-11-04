@@ -43,7 +43,7 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
   }
 
   if (nome === "dark_forest") {
-    // ATO I: FLORESTA NEGRA (Assentamento Pioneiro · Tomo 1)
+    // ATO I: FLORESTA NEGRA (Assentamento Pioneiro · Tomo 1 · Assets Modulares Sobejanos)
     for (let x = 0; x < gridSize; x++) {
       for (let y = 0; y < gridSize; y++) {
         grid[x][y].terreno = (x + y) % 4 === 0 ? "dirt" : "dark_grass";
@@ -54,16 +54,26 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
       grid[11][i].terreno = "cobblestone";
     }
     grid[11][11].objeto = "poi_nucleo_senhorial_era1_nv1"; // +2 Pop
-    grid[9][9].objeto = "shack"; // +1 Pop
-    grid[13][9].objeto = "infra_cela_habitacao_tipo2_era1_nv1"; // +1 Pop
-    grid[9][13].objeto = "granary"; // Celeiro Rústico (sem inflar pop)
+    grid[9][9].objeto = "cabana_pioneira_floresta"; // Nova Cabana Pioneira Modular
+    grid[13][9].objeto = "casa_enxaimel_floresta"; // Nova Moradia Enxaimel Modular
+    grid[9][13].objeto = "celeiro_graos_floresta"; // Novo Celeiro Feudal Modular
+    grid[16][11].objeto = "torre_vigia_floresta"; // Âncora Dimensional: Torre de Vigia Medieval
     grid[13][13].objeto = "infra_campo_cultivo_terroso_nv1";
     grid[8][11].objeto = "prop_pilha_toras_negras";
     grid[14][11].objeto = "recurso_jazida_pedra_vazio_1";
     grid[11][7].objeto = "lantern";
     grid[11][15].objeto = "lantern";
 
-    const especiesFlora = ["pine", "tree", "flora_bosque_pinheiros_sombrios", "flora_arvoredo_ancestral"];
+    const especiesFlora = [
+      "arvore_floresta_01",
+      "arvore_floresta_02",
+      "arvore_floresta_03",
+      "arvore_floresta_04",
+      "arvore_floresta_05",
+      "arvore_floresta_06",
+      "flora_carvalho_ancestral_1",
+      "flora_pinheiro_sombrio"
+    ];
     for (let n = 0; n < 32; n++) {
       const rx = Math.floor(Math.random() * gridSize);
       const ry = Math.floor(Math.random() * gridSize);

@@ -1,8 +1,10 @@
 /**
  * VOID_OS DB_Catalogo
- * Cat?logo Soberano dos 170 elementos f?sicos, linhagens evolutivas FBX e terrenos can?nicos.
- * Ordenado hierarquicamente do mais barato (Ato I ? Floresta Negra / Tomo 1) ao mais caro (Ato III ? P?ntano da Peste / Tomo 3).
+ * Catálogo Soberano dos elementos físicos, linhagens evolutivas FBX e terrenos canônicos.
+ * Ordenado hierarquicamente do mais barato (Ato I · Floresta Negra / Tomo 1) ao mais caro (Ato III · Pântano da Peste / Tomo 3).
  */
+
+import { CATALOGO_ATO1_FLORESTA } from './catalogo_ato1_floresta.js';
 
 export const CATALOGO = {
   "cobblestone": {
@@ -2911,3 +2913,6 @@ export const CATALOGO = {
     "ordemCusto": 555
   }
 };
+
+// Integração Orgânica do Catálogo Modular do Ato I (Floresta Negra)
+Object.assign(CATALOGO, CATALOGO_ATO1_FLORESTA);
