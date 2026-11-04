@@ -82,7 +82,7 @@ export const TIERS_EVOLUCAO = {
     recursoGerado: "madeira",
     qtdPorCiclo: 2,
     cor: "#eab308", // Âmbar / Ocre
-    custoProximo: { carneOssos: 30 },
+    custoProximo: { madeira: 20, carneOssos: 10 },
     proximoTier: 2,
     icone: "🌱",
     lore: "Nascida das cinzas e da terra negra. Seus ossos flexíveis carregam a madeira ancestral para a forja da colônia."

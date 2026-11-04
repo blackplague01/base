@@ -5089,4 +5089,5 @@ function addPrimitiveAttributes( geometry, primitiveDef, parser ) {
  **/
 
 	THREE.GLTFLoader = GLTFLoader;
+	THREE.SkeletonUtils = { clone, parallelTraverse };
 } )();

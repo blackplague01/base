@@ -21,8 +21,8 @@ export const BITS_EVOLUCAO = [
     recurso: "madeira",
     icone: "🪵",
     meta: 40,
-    desbloqueia: ["sawmill", "tower", "windmill", "poi_torre_vigia_obsidiana_era1_nv2"],
-    desc: "Acumular 40 Madeiras destrava Câmara Rúnica, Moinho e Torre de Obsidiana."
+    desbloqueia: ["sawmill", "tower", "windmill", "butcher_table", "poi_torre_vigia_obsidiana_era1_nv2"],
+    desc: "Acumular 40 Madeiras destrava Talho dos Exumados, Câmara Rúnica, Moinho e Torre de Obsidiana."
   },
   {
     id: "bit_carne_20",
@@ -30,8 +30,8 @@ export const BITS_EVOLUCAO = [
     recurso: "carneOssos",
     icone: "🦴",
     meta: 20,
-    desbloqueia: ["butcher_table", "bone_wall", "graveyard"],
-    desc: "Acumular 20 Carne & Ossos destrava Talho dos Exumados, Muralha de Ossos e Cripta."
+    desbloqueia: ["bone_wall", "graveyard", "infra_granja_visceral_era1_nv2"],
+    desc: "Acumular 20 Carne & Ossos destrava Muralha de Ossos, Cemitério e Granja Visceral."
   },
   {
     id: "bit_carne_55",

@@ -18,7 +18,7 @@ import {
   registrarGastoRecurso,
   itemDesbloqueadoPorBitOuTomo
 } from "../js/core/GameState.js";
-import { atualizarAgentes } from "../js/engine/AgentSystem.js";
+import { evoluirCriatura, atualizarAgentes } from "../js/engine/AgentSystem.js";
 
 function criarGridVazio(size = 12, terreno = "dark_grass") {
   const g = [];
@@ -258,6 +258,68 @@ const ehCaminhavelSimples = (x, y, grid) => {
   assert.equal(estado.estoque.madeira, 25);
   assert.equal(estado.criaturas.length, 0);
   assert.equal(estado.bitsAtivos.length, 0);
+}
+
+// 5. Progressão Canônica sem Softlock: Desbloqueio do Talho e Despertar do Ceifador (Tier 2)
+{
+  const estado = {
+    tomoAtual: 1,
+    estoque: { madeira: 25, carneOssos: 15, essencia: 0 },
+    acumulado: { madeira: 25, carneOssos: 15, essencia: 0 },
+    gasto: { madeira: 0, carneOssos: 0, essencia: 0 },
+    bitsAtivos: [],
+    telemetria: { entregas: 0, mortesConflito: 0, conflitosEscassez: 0, tensaoEscassez: 0, ledger: [] }
+  };
+
+  const itemTalho = { id: "butcher_table", nome: "Talho dos Exumados", tomo: 2 };
+
+  // No início, Talho bloqueado
+  assert.equal(itemDesbloqueadoPorBitOuTomo(itemTalho, estado), false, "Talho começa bloqueado antes do Bit II ou Tomo II");
+
+  // Entrega de 15 madeiras coletadas na Floresta pelas Crias -> total acumulado 40 -> acende Bit II
+  const novosBits = registrarEntregaRecurso("madeira", 15, "Cria #1", estado, BITS_EVOLUCAO);
+  assert.ok(novosBits.some(b => b.id === "bit_madeira_40"), "Deve consagrar bit_madeira_40");
+  assert.equal(itemDesbloqueadoPorBitOuTomo(itemTalho, estado), true, "Talho destrava via Bit II com a madeira da floresta!");
+
+  // Simula construção da mesa do Talho no grid
+  const gridComTalho = criarGridVazio(6);
+  gridComTalho[2][2].objeto = "butcher_table";
+  const gridTemObjeto = (tipo, g) => {
+    for (let x = 0; x < g.length; x++) {
+      for (let y = 0; y < g.length; y++) {
+        if (g[x][y].objeto === tipo) return true;
+      }
+    }
+    return false;
+  };
+
+  const criaturas = [
+    { id: "cria_pioneira", nome: "Cria Cadavérica", tier: 1, x: 2, y: 1 }
+  ];
+
+  // Tentativa de mutação: Agora requer madeira da colônia + ossos iniciais (sem softlock!)
+  const mutou = evoluirCriatura(
+    "cria_pioneira",
+    criaturas,
+    estado,
+    TIERS_EVOLUCAO,
+    null,
+    null,
+    null,
+    null,
+    gridTemObjeto,
+    gridComTalho
+  );
+
+  assert.equal(mutou, true, "Cria deve evoluir para Tier 2 Ceifador Carniçal com sucesso");
+  assert.equal(criaturas[0].tier, 2, "Criatura agora é Tier 2");
+  assert.ok(criaturas[0].nome.includes("Ceifador"), "Nome da criatura atualizado para Ceifador");
+  assert.equal(estado.estoque.madeira, 20, "20 madeiras consumidas (40 - 20 = 20)");
+  assert.equal(estado.estoque.carneOssos, 5, "10 ossos iniciais consumidos (15 - 10 = 5)");
+
+  // Agora que o Ceifador existe, ele colhe e entrega Carne & Ossos -> acende Bit III
+  const bitsCarne = registrarEntregaRecurso("carneOssos", 15, "Ceifador #1", estado, BITS_EVOLUCAO);
+  assert.ok(bitsCarne.some(b => b.id === "bit_carne_20"), "Entrega do Ceifador destrava Bit III (Desossa Primordial)");
 }
 
 console.log("OK: JobBoard (reserva/TTL/ordens), Bits de Evolução por Entrega, Saldos, Conflito por Escassez e Biomas Desbloqueáveis");

@@ -151,16 +151,23 @@ export function evoluirCriatura(
       if (dispararSussurro) dispararSussurro("Mutação bloqueada: Erga o Talho dos Exumados para habilitar o refino de ossos!");
       return false;
     }
-    if (GameState.estoque.carneOssos < 30) {
-      if (dispararSussurro) dispararSussurro("Matéria insuficiente: São necessários 30 Carne & Ossos.");
+    const custo = (TIERS_EVOLUCAO && TIERS_EVOLUCAO[1] && TIERS_EVOLUCAO[1].custoProximo) || { madeira: 20, carneOssos: 10 };
+    const reqMadeira = custo.madeira || 0;
+    const reqCarne = custo.carneOssos || 0;
+
+    if (GameState.estoque.madeira < reqMadeira || GameState.estoque.carneOssos < reqCarne) {
+      const partes = [];
+      if (reqMadeira) partes.push(`${reqMadeira} 🪵`);
+      if (reqCarne) partes.push(`${reqCarne} 🦴`);
+      if (dispararSussurro) dispararSussurro(`Matéria insuficiente: São necessários ${partes.join(" e ")}.`);
       return false;
     }
 
-    registrarGastoRecurso({ carneOssos: 30 }, `Mutação ${cria.nome} -> Tier 2`, GameState);
+    registrarGastoRecurso(custo, `Mutação ${cria.nome} -> Tier 2`, GameState);
     cria.tier = 2;
     cria.fomeEscassez = 0;
     cria.nome = cria.nome.replace("Cria", "Ceifador");
-    if (dispararSussurro) dispararSussurro(`${cria.nome} consumiu os ossos ancestrais no Talho e despertou como Ceifador Carniçal!`);
+    if (dispararSussurro) dispararSussurro(`${cria.nome} assumiu as bancadas do Talho e despertou como Ceifador Carniçal!`);
   } else if (cria.tier === 2) {
     const temNexus = gridTemObjeto("nexus", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv1", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv2", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv3", grid);
     const temTemplo = gridTemObjeto("temple", grid) || gridTemObjeto("magia_santuario_devocao_era1_nv1", grid) || gridTemObjeto("magia_templo_primordial_era2_nv1", grid);

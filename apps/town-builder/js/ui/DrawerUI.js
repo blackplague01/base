@@ -308,11 +308,20 @@ export function renderizarPainelMutacao(criaturas, GameState, TIERS_EVOLUCAO, on
 
     let btnHtml = "";
     if (cria.tier === 1) {
-      const pode = GameState.estoque.carneOssos >= 30;
-      btnHtml = `<button class="btn-evoluir-criatura" ${pode ? "" : "disabled"} id="btnEvoluir_${cria.id}">Evoluir (30 🦴)</button>`;
+      const custo = tDef.custoProximo || { madeira: 20, carneOssos: 10 };
+      const reqM = custo.madeira || 0;
+      const reqC = custo.carneOssos || 0;
+      const pode = (GameState.estoque.madeira >= reqM) && (GameState.estoque.carneOssos >= reqC);
+      const partesTxt = [];
+      if (reqM) partesTxt.push(`${reqM} 🪵`);
+      if (reqC) partesTxt.push(`${reqC} 🦴`);
+      const custoTxt = partesTxt.join(" + ") || "Grátis";
+      btnHtml = `<button class="btn-evoluir-criatura" ${pode ? "" : "disabled"} id="btnEvoluir_${cria.id}">Evoluir (${custoTxt})</button>`;
     } else if (cria.tier === 2) {
-      const pode = GameState.estoque.carneOssos >= 50;
-      btnHtml = `<button class="btn-evoluir-criatura" ${pode ? "" : "disabled"} style="border-color: #c084fc; color: #c084fc;" id="btnEvoluir_${cria.id}">Ascender (50 🦴)</button>`;
+      const custo = tDef.custoProximo || { carneOssos: 50 };
+      const reqC = custo.carneOssos || 50;
+      const pode = GameState.estoque.carneOssos >= reqC;
+      btnHtml = `<button class="btn-evoluir-criatura" ${pode ? "" : "disabled"} style="border-color: #c084fc; color: #c084fc;" id="btnEvoluir_${cria.id}">Ascender (${reqC} 🦴)</button>`;
     } else {
       btnHtml = `<span style="font-family: var(--fonte-mono); font-size: 9.5px; color: #c084fc; font-weight: bold;">✨ ÁPICE ALCANÇADO</span>`;
     }

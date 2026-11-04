@@ -18,7 +18,7 @@ export const TOMOS = {
     subtitulo: "Ato II: Refino Visceral & Defesa",
     icone: "🩸",
     desc: "A carne é desossada e a forja ganha vida. Libera o Talho dos Exumados, Ceifadores (Tier 2 acelerado), Forjas e Muros de Ossos.",
-    custoDesbloqueio: { madeira: 30, carneOssos: 20 }
+    custoDesbloqueio: { madeira: 45 }
   },
   3: {
     numero: 3,
