@@ -29,7 +29,9 @@ export class CharacterSystem3DClass {
       animations: {
         idle: './assets/characters/animations/anim_idle.fbx',
         walk: './assets/characters/animations/anim_walk.fbx',
-        work: './assets/characters/animations/anim_work.fbx'
+        work: './assets/characters/animations/anim_work.fbx',
+        attack: './assets/characters/animations/anim_attack.fbx',
+        death: './assets/characters/animations/anim_death.fbx'
       }
     };
   }
@@ -257,7 +259,11 @@ export class CharacterSystem3DClass {
     let animAlvo = 'idle';
     const estado = (cr.estado || '').toLowerCase();
 
-    if (
+    if (estado === 'morte' || estado === 'morrendo' || estado === 'morto') {
+      animAlvo = 'death';
+    } else if (estado === 'ataque' || estado === 'atacando' || estado === 'conflito' || estado === 'lutando') {
+      animAlvo = 'attack';
+    } else if (
       item.movingTimer > 0 ||
       estado === 'a_caminho' ||
       estado === 'retornando' ||
@@ -294,7 +300,12 @@ export class CharacterSystem3DClass {
     let acaoNova = item.actions.get(novaAnim);
     if (!acaoNova) {
       acaoNova = item.mixer.clipAction(clip);
-      acaoNova.setLoop(THREE.LoopRepeat, Infinity);
+      if (novaAnim === 'death') {
+        acaoNova.setLoop(THREE.LoopOnce, 1);
+        acaoNova.clampWhenFinished = true;
+      } else {
+        acaoNova.setLoop(THREE.LoopRepeat, Infinity);
+      }
       item.actions.set(novaAnim, acaoNova);
     }
 
