@@ -11,6 +11,7 @@ import {
   registrarGastoRecurso,
   registrarMorteConflito
 } from "../core/GameState.js";
+import { SoundSystem } from "../core/SoundSystem.js";
 
 export const LIMIAR_ESCASSEZ_CONFLITO = 18.0; // segundos/pontos acumulados de fome de matéria antes do conflito letal
 
@@ -278,16 +279,110 @@ export function atualizarAgentes(
   const dispararSussurro = opcoes.dispararSussurro || null;
   const onBitUnlocked = opcoes.onBitUnlocked || null;
   const limiarConflito = opcoes.limiarConflito || LIMIAR_ESCASSEZ_CONFLITO;
+  const soundSystem = opcoes.soundSystem || SoundSystem;
 
   if (jobBoard && typeof jobBoard.tick === "function") {
     jobBoard.tick(dt);
   }
 
-  let vitimaParaRemover = null;
+  const mortosParaExpurgar = [];
 
   for (const cria of criaturas) {
     if (cria.fomeEscassez === undefined) cria.fomeEscassez = 0;
     if (!Array.isArray(cria.orderQueue)) cria.orderQueue = [];
+
+    // 1. Estado: Morte definitiva (Pose de anim_death estendida no solo por alguns segundos)
+    if (cria.estado === "morte") {
+      cria.timerCadaver = (cria.timerCadaver !== undefined ? cria.timerCadaver : 4.5) - dt;
+      cria.tx = cria.x;
+      cria.ty = cria.y;
+      if (cria.timerCadaver <= 0) {
+        mortosParaExpurgar.push(cria.id);
+      }
+      continue;
+    }
+
+    // 2. Estado: Conflito Físico / Luta Corpo a Corpo (anim_attack, golpes e sangue)
+    if (cria.estado === "conflito_lutar") {
+      cria.timerLuta = (cria.timerLuta !== undefined ? cria.timerLuta : 2.0) - dt;
+      cria.timerGolpe = (cria.timerGolpe !== undefined ? cria.timerGolpe : 0.35) - dt;
+
+      if (cria.timerGolpe <= 0) {
+        cria.timerGolpe = 0.35 + Math.random() * 0.2;
+        if (soundSystem && typeof soundSystem.playAttack === "function") {
+          soundSystem.playAttack();
+        }
+        if (spawnParticula && isoX && isoY) {
+          const vx = isoX(cria.x, cria.y);
+          const vy = isoY(cria.x, cria.y);
+          spawnParticula(vx, vy, (Math.random() - 0.5) * 22, -14 - Math.random() * 10, 0.75, 2.0, "sangue");
+        }
+      }
+
+      if (cria.timerLuta <= 0) {
+        // Quem atinge <= 0 desfere o golpe fatal no rival
+        const rival = criaturas.find(o => o.id === cria.alvoConflitoId && o.estado !== "morte");
+        if (rival) {
+          // Rival tomba com anim_death e permanece inerte no solo
+          rival.estado = "morte";
+          rival.timerCadaver = 4.5;
+          rival.carga = 0;
+          rival.tx = rival.x;
+          rival.ty = rival.y;
+
+          cria.estado = "procurar";
+          cria.fomeEscassez = 0;
+          cria.pausa = 1.2;
+          cria.alvoConflitoId = null;
+
+          if (soundSystem && typeof soundSystem.playDeath === "function") {
+            soundSystem.playDeath();
+          }
+
+          registrarMorteConflito(rival.nome, cria.nome, rival.tier, GameState);
+
+          if (spawnParticula && isoX && isoY) {
+            const vx = isoX(rival.x, rival.y);
+            const vy = isoY(rival.x, rival.y);
+            for (let i = 0; i < 18; i++) {
+              spawnParticula(vx, vy, (Math.random() - 0.5) * 32, -22 - Math.random() * 18, 0.9, 3.5, "sangue");
+            }
+          }
+
+          if (dispararSussurro) {
+            dispararSussurro(
+              `⚔️ CONFLITO FATAL: ${cria.nome} dilacerou ${rival.nome}! O corpo jaz inerte no solo em pose de morte.`,
+              "🩸 Crônica da Escassez"
+            );
+          }
+        } else {
+          cria.estado = "procurar";
+          cria.fomeEscassez = 0;
+        }
+      }
+      continue;
+    }
+
+    // 3. Estado: Conflito Aproximar (Correndo em direção ao rival para o embate)
+    if (cria.estado === "conflito_aproximar") {
+      const rival = criaturas.find(o => o.id === cria.alvoConflitoId);
+      if (!rival || rival.estado === "morte") {
+        cria.estado = "procurar";
+        cria.alvoConflitoId = null;
+      } else {
+        cria.tx = rival.x;
+        cria.ty = rival.y;
+        const dRival = Math.hypot(rival.x - cria.x, rival.y - cria.y);
+        if (dRival < 0.75) {
+          cria.estado = "conflito_lutar";
+          cria.timerLuta = 2.0;
+          cria.timerGolpe = 0.3;
+          rival.estado = "conflito_lutar";
+          rival.timerLuta = 2.0;
+          rival.timerGolpe = 0.3;
+        }
+      }
+    }
 
     if (cria.pausa > 0) {
       cria.pausa -= dt;
@@ -482,12 +577,17 @@ export function atualizarAgentes(
       // Enquanto vaga sem matéria, a tensão de escassez se acumula
       if (cria.estado === "vagando") {
         cria.fomeEscassez += dt * 2.5;
-        if (cria.fomeEscassez >= limiarConflito && criaturas.length > 1 && !vitimaParaRemover) {
-          // Eclode Conflito Interno de Escassez: busca o par mais próximo
+        if (cria.fomeEscassez >= limiarConflito && criaturas.length > 1) {
+          // Eclode Conflito Interno de Escassez: busca o par vivo mais próximo
           let rival = null;
           let menorDist = Infinity;
           for (const outra of criaturas) {
-            if (outra.id === cria.id) continue;
+            if (
+              outra.id === cria.id ||
+              outra.estado === "morte" ||
+              outra.estado === "conflito_lutar" ||
+              outra.estado === "conflito_aproximar"
+            ) continue;
             const d = Math.hypot(outra.x - cria.x, outra.y - cria.y);
             if (d < menorDist) {
               menorDist = d;
@@ -495,7 +595,19 @@ export function atualizarAgentes(
             }
           }
           if (rival) {
-            vitimaParaRemover = { vitima: cria, agressor: rival };
+            cria.estado = "conflito_aproximar";
+            cria.alvoConflitoId = rival.id;
+            cria.tx = rival.x;
+            cria.ty = rival.y;
+
+            rival.estado = "conflito_aproximar";
+            rival.alvoConflitoId = cria.id;
+            rival.tx = cria.x;
+            rival.ty = cria.y;
+
+            if (dispararSussurro) {
+              dispararSussurro(`⚔️ TENSÃO CRÍTICA: Sem matéria, ${cria.nome} e ${rival.nome} avançam em fúria fratricida!`);
+            }
           }
         }
       }
@@ -538,9 +650,24 @@ export function atualizarAgentes(
     } else {
       if (cria.estado === "vagando") {
         cria.fomeEscassez += dt;
-        if (cria.fomeEscassez >= limiarConflito && criaturas.length > 1 && !vitimaParaRemover) {
-          const rival = criaturas.find(o => o.id !== cria.id);
-          if (rival) vitimaParaRemover = { vitima: cria, agressor: rival };
+        if (cria.fomeEscassez >= limiarConflito && criaturas.length > 1) {
+          const rival = criaturas.find(
+            o => o.id !== cria.id &&
+                 o.estado !== "morte" &&
+                 o.estado !== "conflito_lutar" &&
+                 o.estado !== "conflito_aproximar"
+          );
+          if (rival) {
+            cria.estado = "conflito_aproximar";
+            cria.alvoConflitoId = rival.id;
+            cria.tx = rival.x;
+            cria.ty = rival.y;
+
+            rival.estado = "conflito_aproximar";
+            rival.alvoConflitoId = cria.id;
+            rival.tx = cria.x;
+            rival.ty = cria.y;
+          }
         }
       }
       const passo = Math.min(dist, cria.vel * dt);
@@ -549,34 +676,16 @@ export function atualizarAgentes(
     }
   }
 
-  // Resolução Atômica de Morte por Conflito Interno de Escassez
-  if (vitimaParaRemover) {
-    const { vitima, agressor } = vitimaParaRemover;
-    const idx = criaturas.findIndex(c => c.id === vitima.id);
-    if (idx >= 0) {
-      if (jobBoard) jobBoard.liberarPorCriatura(vitima.id);
-      criaturas.splice(idx, 1);
-      agressor.fomeEscassez = Math.max(0, (agressor.fomeEscassez || 0) * 0.35);
-
-      registrarMorteConflito(vitima.nome, agressor.nome, vitima.tier, GameState);
-
-      if (spawnParticula && isoX && isoY) {
-        const vx = isoX(vitima.x, vitima.y);
-        const vy = isoY(vitima.x, vitima.y);
-        for (let i = 0; i < 14; i++) {
-          spawnParticula(vx, vy, (Math.random() - 0.5) * 26, -18 - Math.random() * 18, 0.85, 3.5, "sangue");
-        }
+  // Resolução: expurgar cadáveres que completaram seus segundos em pose de morte no solo
+  if (mortosParaExpurgar.length > 0) {
+    for (const mortoId of mortosParaExpurgar) {
+      const idx = criaturas.findIndex(c => c.id === mortoId);
+      if (idx >= 0) {
+        if (jobBoard) jobBoard.liberarPorCriatura(mortoId);
+        criaturas.splice(idx, 1);
       }
-
-      if (dispararSussurro) {
-        dispararSussurro(
-          `⚔️ CONFLITO DE ESCASSEZ: Sem matéria para o Tier ${vitima.tier}, ${vitima.nome} foi dilacerado por ${agressor.nome}!`,
-          "🩸 Crônica da Escassez"
-        );
-      }
-
-      if (onResourceDelivered) onResourceDelivered();
     }
+    if (onResourceDelivered) onResourceDelivered();
   }
 
   // Atualiza a Tensão Global de Escassez (0 a 100%) na Telemetria
@@ -600,14 +709,28 @@ export function desenharAgenteColono(context, px, py, cria, tempo, TIERS_EVOLUCA
   context.save();
   const tDef = TIERS_EVOLUCAO[cria.tier];
 
+  context.translate(px, py + TILE_H / 2);
+
+  // Renderização 2D de Cadáver Estendido no Solo (Pose de Morte)
+  if (cria.estado === "morte") {
+    context.fillStyle = "rgba(185, 28, 28, 0.75)";
+    context.beginPath();
+    context.ellipse(0, 0, 12, 5, 0, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = tDef ? tDef.cor : "#64748b";
+    context.fillRect(-8, -3, 16, 5);
+    context.fillStyle = "#94a3b8";
+    context.fillRect(-10, -3.5, 4, 4);
+    context.restore();
+    return;
+  }
+
   let saltito = 0;
   if (cria.tier === 3) {
     saltito = Math.sin(tempo * 3 + cria.fase) * 4 + 3;
   } else {
     saltito = (cria.pausa > 0 || cria.estado === "coletando") ? 0 : Math.abs(Math.sin(tempo * 10 + cria.fase)) * 2.5;
   }
-
-  context.translate(px, py + TILE_H / 2);
 
   context.fillStyle = cria.tier === 3 ? "rgba(192, 132, 252, 0.25)" : "rgba(0, 0, 0, 0.35)";
   context.beginPath();

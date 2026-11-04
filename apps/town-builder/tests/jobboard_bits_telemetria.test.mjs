@@ -395,4 +395,99 @@ const ehCaminhavelSimples = (x, y, grid) => {
   assert.equal(depositoComStockpile.py, 11);
 }
 
-console.log("OK: JobBoard (reserva/TTL/ordens), Bits de Evolução por Entrega, Saldos, Conflito por Escassez, Biomas Desbloqueáveis e Regra Soberana do Núcleo Inicial");
+// 7. Ciclo Dramático de Conflito: Aproximação -> Luta (anim_attack) -> Morte (anim_death) -> Pose de Cadáver no Solo
+{
+  const grid = criarGridVazio(10);
+  const estado = {
+    tomoAtual: 1,
+    estoque: { madeira: 0, carneOssos: 0, essencia: 0 },
+    acumulado: { madeira: 0, carneOssos: 0, essencia: 0 },
+    gasto: { madeira: 0, carneOssos: 0, essencia: 0 },
+    bitsAtivos: [],
+    telemetria: { entregas: 0, mortesConflito: 0, conflitosEscassez: 0, tensaoEscassez: 0, ledger: [] }
+  };
+
+  const c1 = {
+    id: "cria_a",
+    nome: "Cria Alfa",
+    tier: 1,
+    x: 4,
+    y: 5,
+    tx: 4,
+    ty: 5,
+    prevX: 4,
+    prevY: 5,
+    homeX: 4,
+    homeY: 5,
+    vel: 2.0,
+    fase: 0,
+    pausa: 0,
+    estado: "vagando",
+    alvoTrabalho: null,
+    carga: 0,
+    timerTrabalho: 0,
+    fomeEscassez: 8.0, // Limiar ultrapassado!
+    orderQueue: []
+  };
+
+  const c2 = {
+    id: "cria_b",
+    nome: "Cria Beta",
+    tier: 1,
+    x: 5,
+    y: 5,
+    tx: 5,
+    ty: 5,
+    prevX: 5,
+    prevY: 5,
+    homeX: 5,
+    homeY: 5,
+    vel: 2.0,
+    fase: 0,
+    pausa: 0,
+    estado: "vagando",
+    alvoTrabalho: null,
+    carga: 0,
+    timerTrabalho: 0,
+    fomeEscassez: 2.0,
+    orderQueue: []
+  };
+
+  const criaturas = [c1, c2];
+
+  // 1. Primeiro tick: Eclode a aproximação
+  atualizarAgentes(0.1, true, grid, criaturas, estado, TIERS_EVOLUCAO, null, null, null, () => false, ehCaminhavelSimples, () => false, null, { limiarConflito: 6.0 });
+  assert.ok(
+    c1.estado === "conflito_aproximar" || c1.estado === "conflito_lutar",
+    "Criatura com fome crítica deve entrar em conflito_aproximar ou conflito_lutar"
+  );
+
+  // 2. Ticks de aproximação até iniciar a luta
+  for (let i = 0; i < 5 && c1.estado !== "conflito_lutar"; i++) {
+    atualizarAgentes(0.2, true, grid, criaturas, estado, TIERS_EVOLUCAO, null, null, null, () => false, ehCaminhavelSimples, () => false, null, { limiarConflito: 6.0 });
+  }
+  assert.equal(c1.estado, "conflito_lutar", "Criatura deve engajar em conflito_lutar (anim_attack)");
+  assert.equal(c2.estado, "conflito_lutar", "Rival deve responder em conflito_lutar");
+
+  // 3. Ticks de luta (duração 2.0s): desfecho fatal
+  for (let i = 0; i < 15 && c1.estado === "conflito_lutar"; i++) {
+    atualizarAgentes(0.2, true, grid, criaturas, estado, TIERS_EVOLUCAO, null, null, null, () => false, ehCaminhavelSimples, () => false, null, { limiarConflito: 6.0 });
+  }
+
+  // Uma das criaturas deve estar em estado de 'morte' (pose de death no chão)
+  const morto = criaturas.find(c => c.estado === "morte");
+  const sobrevivente = criaturas.find(c => c.estado !== "morte");
+  assert.ok(morto, "A vítima deve assumir o estado 'morte' (anim_death no solo)");
+  assert.ok(sobrevivente, "O vencedor deve permanecer de pé");
+  assert.equal(criaturas.length, 2, "Durante a pose de morte (timerCadaver), o corpo ainda é visível no solo");
+
+  // 4. Aguarda expirar os 4.5s do timer do cadáver
+  for (let i = 0; i < 30 && criaturas.length > 1; i++) {
+    atualizarAgentes(0.2, true, grid, criaturas, estado, TIERS_EVOLUCAO, null, null, null, () => false, ehCaminhavelSimples, () => false, null, { limiarConflito: 6.0 });
+  }
+
+  assert.equal(criaturas.length, 1, "Após o tempo de cadáver no solo, o corpo é expurgado");
+  assert.equal(estado.telemetria.mortesConflito, 1, "Morte foi registrada no Ledger");
+}
+
+console.log("OK: JobBoard, Bits, Saldos, Conflito Dramático (Aproximação->Luta->Morte), Biomas e Regra Soberana");
