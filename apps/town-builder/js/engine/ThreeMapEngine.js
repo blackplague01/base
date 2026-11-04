@@ -11,6 +11,7 @@ import { FBXModelManager } from './FBXModelManager.js';
 import { CATALOGO } from '../data/DB_Catalogo.js';
 import { TIERS_EVOLUCAO } from '../core/GameState.js';
 import { TerrainTextureGenerator } from './TerrainTextureGenerator.js';
+import { CharacterSystem3D } from './CharacterSystem3D.js';
 
 export class ThreeMapEngineClass {
   constructor() {
@@ -186,6 +187,9 @@ export class ThreeMapEngineClass {
     FBXModelManager.onModelReady((id) => {
       this.refreshBuildingsForId(id);
     });
+
+    // 9. Inicializa o subsistema de animações esqueléticas de personagens (Mixamo SkinnedMesh)
+    CharacterSystem3D.init();
 
     this.isInitialized = true;
     this.markDirty();
@@ -889,28 +893,48 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Sincroniza as criaturas soberanas em 3D
+   * Sincroniza a posição, tier e animações 3D reais dos servos e colonos (Mixamo SkinnedMesh)
    */
   syncCreatures(criaturas) {
     if (!criaturas || !this.isInitialized) return;
-
-    // Geometrias e materiais base são criados uma única vez e compartilhados
-    if (!this._criaturaCorpoGeom) {
-      this._criaturaCorpoGeom = new THREE.CylinderGeometry(1.6, 2.4, 7, 8);
-      this._criaturaCabecaGeom = new THREE.SphereGeometry(1.9, 8, 8);
-      this._criaturaCorpoMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
-    }
 
     // Carimbo por frame: evita alocar um Set de ids ativos a cada chamada
     const carimbo = ++this._carimboCriaturas;
     const offset = (GRID_SIZE - 1) / 2;
     const tile = this.TILE_SIZE;
+    const idsAtivos = [];
 
     for (let i = 0; i < criaturas.length; i++) {
       const cr = criaturas[i];
-      let mesh = this.criaturaMeshes.get(cr.id);
+      idsAtivos.push(cr.id);
       const tier = TIERS_EVOLUCAO[cr.tier] ? cr.tier : 1;
+      const posX = (cr.x - offset) * tile;
+      const posZ = (cr.y - offset) * tile;
 
+      // 1. Tenta posicionar e animar via SkinnedMesh 3D (Mixamo)
+      const item3D = CharacterSystem3D.obterOuCriarCriatura(cr.id, tier, this.criaturasGroup);
+      if (item3D) {
+        CharacterSystem3D.atualizarServo(cr.id, cr, posX, posZ, 0.016);
+
+        // Se existia um fallback antigo de cápsula, remove para dar lugar ao modelo 3D real
+        if (this.criaturaMeshes.has(cr.id)) {
+          const oldMesh = this.criaturaMeshes.get(cr.id);
+          this.criaturasGroup.remove(oldMesh);
+          this.criaturaMeshes.delete(cr.id);
+        }
+
+        this.markDirty(300);
+        continue;
+      }
+
+      // 2. Fallback de cápsula provisória caso os FBX de personagens ainda estejam carregando
+      if (!this._criaturaCorpoGeom) {
+        this._criaturaCorpoGeom = new THREE.CylinderGeometry(1.6, 2.4, 7, 8);
+        this._criaturaCabecaGeom = new THREE.SphereGeometry(1.9, 8, 8);
+        this._criaturaCorpoMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+      }
+
+      let mesh = this.criaturaMeshes.get(cr.id);
       if (!mesh) {
         mesh = new THREE.Group();
 
@@ -941,12 +965,13 @@ export class ThreeMapEngineClass {
       if (mesh.userData.px !== cr.x || mesh.userData.py !== cr.y) {
         mesh.userData.px = cr.x;
         mesh.userData.py = cr.y;
-        mesh.position.set((cr.x - offset) * tile, 0, (cr.y - offset) * tile);
+        mesh.position.set(posX, 0, posZ);
         this.markDirty(300);
       }
     }
 
-    // Remove criaturas mortas ou dissolvidas (sem criar iteradores/arrays temporários)
+    // Limpa criaturas órfãs (mortas ou dissolvidas) em ambos os subsistemas
+    CharacterSystem3D.limparOrfas(idsAtivos, this.criaturasGroup);
     if (this.criaturaMeshes.size !== criaturas.length) {
       this.criaturaMeshes.forEach(this._removerCriaturaOrfa, this);
     }
@@ -1273,6 +1298,10 @@ export class ThreeMapEngineClass {
       this._ultimoModoNoite = modoNoite;
       this.markDirty();
     }
+    // Mantém o render fluido a 60 fps se houver personagens 3D animando
+    if (CharacterSystem3D && CharacterSystem3D.instances && CharacterSystem3D.instances.size > 0) {
+      this.activeUntil = Math.max(this.activeUntil, agora + 250);
+    }
     if (agora >= this.activeUntil && (agora - this._ultimoRender) < this.IDLE_FRAME_MS) return;
 
     // Passo efetivo desde o último render real (limitado para evitar saltos após aba oculta)
@@ -1364,6 +1393,9 @@ export class ThreeMapEngineClass {
     if (this.scene.fog) {
       this.scene.fog.color.setHex(modoNoite ? 0x030305 : 0x06070a);
     }
+
+    // 5.b Atualização dos AnimationMixers de Personagens (Mixamo SkinnedMesh)
+    CharacterSystem3D.update(passo);
 
     // 6. Renderização WebGL pura
     this.renderer.render(this.scene, this.camera);

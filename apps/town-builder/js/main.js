@@ -6,6 +6,7 @@
 
 import { EngineRegistry } from "./core/EngineRegistry.js";
 import { SoundSystem } from "./core/SoundSystem.js";
+import { CharacterSystem3D } from "./engine/CharacterSystem3D.js";
 import {
   GameState,
   MAX_CRIATURAS,
@@ -1406,6 +1407,7 @@ export function inicializar() {
   // INICIALIZA O MOTOR 3D ISOMÉTRICO (ThreeMapEngine)
   window.ThreeMapEngine = ThreeMapEngine;
   window.FBXModelManager = FBXModelManager;
+  window.CharacterSystem3D = CharacterSystem3D;
   window.DebugSystem = DebugSystem;
   ThreeMapEngine.init(canvas, embrulho);
   DebugSystem.init(ThreeMapEngine);
