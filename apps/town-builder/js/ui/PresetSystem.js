@@ -43,27 +43,26 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
   }
 
   if (nome === "dark_forest") {
-    // ATO I: FLORESTA NEGRA (Assentamento Pioneiro · Tomo 1 · Assets Modulares Sobejanos)
+    // ATO I: FLORESTA NEGRA (Regra Soberana: Núcleo Central + 1 Casa + 3 Servos Mínimo)
+    // Nada mais no início: a colônia desbrava a floresta virgem até conquistar a Câmara dos Despojos.
     for (let x = 0; x < gridSize; x++) {
       for (let y = 0; y < gridSize; y++) {
-        grid[x][y].terreno = (x + y) % 4 === 0 ? "dirt" : "dark_grass";
+        grid[x][y].terreno = (x + y) % 5 === 0 ? "dirt" : "dark_grass";
       }
     }
-    for (let i = 4; i <= 19; i++) {
-      grid[i][11].terreno = "cobblestone";
-      grid[11][i].terreno = "cobblestone";
-    }
-    grid[11][11].objeto = "poi_nucleo_senhorial_era1_nv1"; // +2 Pop
-    grid[9][9].objeto = "cabana_pioneira_floresta"; // Nova Cabana Pioneira Modular
-    grid[13][9].objeto = "casa_enxaimel_floresta"; // Nova Moradia Enxaimel Modular
-    grid[9][13].objeto = "celeiro_graos_floresta"; // Novo Celeiro Feudal Modular
-    grid[16][11].objeto = "torre_vigia_floresta"; // Âncora Dimensional: Torre de Vigia Medieval
-    grid[13][13].objeto = "infra_campo_cultivo_terroso_nv1";
-    grid[8][11].objeto = "prop_pilha_toras_negras";
-    grid[14][11].objeto = "recurso_jazida_pedra_vazio_1";
-    grid[11][7].objeto = "lantern";
-    grid[11][15].objeto = "lantern";
 
+    // Pavimentação rústica curta unindo o Núcleo Central à Cabana
+    grid[11][11].terreno = "cobblestone";
+    grid[10][11].terreno = "cobblestone";
+    grid[9][11].terreno = "cobblestone";
+
+    // 1. Núcleo Central (onde os servos depositam a madeira até erguer a Câmara dos Despojos)
+    grid[11][11].objeto = "poi_nucleo_senhorial_era1_nv1"; // +2 Pop
+
+    // 2. Apenas UMA Casa inicial
+    grid[9][11].objeto = "cabana_pioneira_floresta"; // +1 Pop
+
+    // 3. Floresta virgem densa ao redor para extração de madeira (34 árvores)
     const especiesFlora = [
       "arvore_floresta_01",
       "arvore_floresta_02",
@@ -74,10 +73,11 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
       "flora_carvalho_ancestral_1",
       "flora_pinheiro_sombrio"
     ];
-    for (let n = 0; n < 32; n++) {
+    for (let n = 0; n < 34; n++) {
       const rx = Math.floor(Math.random() * gridSize);
       const ry = Math.floor(Math.random() * gridSize);
-      if (!grid[rx][ry].objeto && grid[rx][ry].terreno !== "cobblestone") {
+      const distCentro = Math.hypot(rx - 10, ry - 11);
+      if (distCentro > 2.2 && !grid[rx][ry].objeto) {
         grid[rx][ry].objeto = especiesFlora[n % especiesFlora.length];
       }
     }

@@ -35,6 +35,54 @@ export function buscarRecursoParaTier(
 }
 
 /**
+ * Determina o ponto de depósito prioritário da colônia:
+ * 1. Câmara de Despojos (stockpile / infra_camara_despojos_era1_nv2 / celeiro_graos_floresta) se já construída
+ * 2. Núcleo Central (poi_nucleo_senhorial_era1_nv1 / nexus) como fogueira/depósito primordial
+ * 3. Fallback: homeX, homeY da própria criatura
+ */
+export function resolverPontoDeposito(grid, gridSize = 24, ehCelulaCaminhavel = null, fallback = null) {
+  let pontoDespojo = null;
+  let pontoNucleo = null;
+
+  for (let x = 0; x < gridSize; x++) {
+    for (let y = 0; y < gridSize; y++) {
+      const cell = grid && grid[x] && grid[x][y];
+      const obj = cell ? cell.objeto : null;
+      if (!obj) continue;
+      if (obj === "stockpile" || obj === "infra_camara_despojos_era1_nv2" || obj === "celeiro_graos_floresta") {
+        pontoDespojo = { x, y, tipo: obj };
+        break;
+      }
+      if (obj.startsWith("poi_nucleo_") || obj === "nexus" || obj.startsWith("poi_nexus_")) {
+        pontoNucleo = { x, y, tipo: obj };
+      }
+    }
+    if (pontoDespojo) break;
+  }
+
+  const alvo = pontoDespojo || pontoNucleo;
+  if (!alvo) {
+    if (fallback) {
+      return { tx: fallback.homeX, ty: fallback.homeY, px: fallback.homeX, py: fallback.homeY, tipo: "home" };
+    }
+    return null;
+  }
+
+  // Tenta encontrar um tile vizinho caminhável adjacente ao edifício de depósito
+  const vizinhos = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (const [dx, dy] of vizinhos) {
+    const vx = alvo.x + dx;
+    const vy = alvo.y + dy;
+    if (vx >= 0 && vy >= 0 && vx < gridSize && vy < gridSize) {
+      if (!ehCelulaCaminhavel || ehCelulaCaminhavel(vx, vy, grid)) {
+        return { tx: vx, ty: vy, px: alvo.x, py: alvo.y, tipo: alvo.tipo };
+      }
+    }
+  }
+  return { tx: alvo.x, ty: alvo.y, px: alvo.x, py: alvo.y, tipo: alvo.tipo };
+}
+
+/**
  * Sincroniza a população do reino com os edifícios habitacionais (clamp de 16 criaturas)
  */
 export function sincronizarAgentesComReino(
@@ -64,8 +112,8 @@ export function sincronizarAgentesComReino(
     }
   }
 
-  // Base primordial: 2 coletores iniciais garantidos pela Vontade
-  const metaCriaturas = Math.min(Math.max(totalPopSlots + 2, 2), maxCriaturas);
+  // Regra Soberana: Mínimo sagrado de 3 servos no início do domínio (Núcleo + 1 Casa)
+  const metaCriaturas = Math.min(Math.max(totalPopSlots, 3), maxCriaturas);
 
   if (origens.length === 0) {
     let nx = Math.floor(gridSize / 2);
@@ -338,8 +386,15 @@ export function atualizarAgentes(
         }
 
         cria.estado = "retornando";
-        cria.tx = cria.homeX;
-        cria.ty = cria.homeY;
+        const deposito = resolverPontoDeposito(grid, grid.length || 24, ehCelulaCaminhavel, cria);
+        if (deposito) {
+          cria.tx = deposito.tx;
+          cria.ty = deposito.ty;
+          cria.pontoEntrega = deposito;
+        } else {
+          cria.tx = cria.homeX;
+          cria.ty = cria.homeY;
+        }
       }
       continue;
     }
@@ -357,7 +412,7 @@ export function atualizarAgentes(
         continue;
       }
 
-      // Descarregar na Home -> gera Saldos e avalia Bits de Evolução
+      // Descarregar no Depósito/Núcleo -> gera Saldos e avalia Bits de Evolução
       if (cria.estado === "retornando") {
         const tDef = TIERS_EVOLUCAO[cria.tier];
         const novosBits = registrarEntregaRecurso(tDef.recursoGerado, cria.carga, cria.nome, GameState);
@@ -366,8 +421,10 @@ export function atualizarAgentes(
         cria.fomeEscassez = 0;
 
         if (spawnParticula && isoX && isoY) {
-          const hxIso = isoX(cria.homeX, cria.homeY);
-          const hyIso = isoY(cria.homeX, cria.homeY);
+          const pxAlvo = cria.pontoEntrega ? cria.pontoEntrega.px : cria.homeX;
+          const pyAlvo = cria.pontoEntrega ? cria.pontoEntrega.py : cria.homeY;
+          const hxIso = isoX(pxAlvo, pyAlvo);
+          const hyIso = isoY(pxAlvo, pyAlvo);
           spawnParticula(hxIso, hyIso, 0, -22, 0.8, 3.5, cria.tier === 3 ? "magia" : "ouro");
         }
 
@@ -397,9 +454,11 @@ export function atualizarAgentes(
 
       // Procurar recurso do seu Tier via JobBoard (com Reserva)
       if (cria.estado === "procurar") {
+        const centroBuscaX = cria.pontoEntrega ? cria.pontoEntrega.px : cria.homeX;
+        const centroBuscaY = cria.pontoEntrega ? cria.pontoEntrega.py : cria.homeY;
         const achado = buscarRecursoParaTier(
-          cria.homeX,
-          cria.homeY,
+          centroBuscaX,
+          centroBuscaY,
           cria.tier,
           grid,
           ehCelulaCaminhavel,

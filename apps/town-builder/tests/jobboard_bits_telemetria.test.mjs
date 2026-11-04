@@ -18,7 +18,13 @@ import {
   registrarGastoRecurso,
   itemDesbloqueadoPorBitOuTomo
 } from "../js/core/GameState.js";
-import { evoluirCriatura, atualizarAgentes } from "../js/engine/AgentSystem.js";
+import {
+  evoluirCriatura,
+  atualizarAgentes,
+  resolverPontoDeposito,
+  sincronizarAgentesComReino
+} from "../js/engine/AgentSystem.js";
+import { aplicarPreset } from "../js/ui/PresetSystem.js";
 
 function criarGridVazio(size = 12, terreno = "dark_grass") {
   const g = [];
@@ -322,4 +328,71 @@ const ehCaminhavelSimples = (x, y, grid) => {
   assert.ok(bitsCarne.some(b => b.id === "bit_carne_20"), "Entrega do Ceifador destrava Bit III (Desossa Primordial)");
 }
 
-console.log("OK: JobBoard (reserva/TTL/ordens), Bits de Evolução por Entrega, Saldos, Conflito por Escassez e Biomas Desbloqueáveis");
+// 6. Regra Soberana: Início com 3 Servos Mínimo, Núcleo Central + 1 Casa, e Depósito no Núcleo até o Despojo
+{
+  const grid = criarGridVazio(24);
+  aplicarPreset("dark_forest", grid, 24);
+
+  // Valida que apenas o Núcleo e uma única Casa foram erguidos
+  let totalNucleos = 0;
+  let totalCasas = 0;
+  let outrosPredios = 0;
+
+  for (let x = 0; x < 24; x++) {
+    for (let y = 0; y < 24; y++) {
+      const obj = grid[x][y].objeto;
+      if (!obj) continue;
+      if (obj === "poi_nucleo_senhorial_era1_nv1") totalNucleos++;
+      else if (obj === "cabana_pioneira_floresta") totalCasas++;
+      else if (
+        obj === "casa_enxaimel_floresta" ||
+        obj === "celeiro_graos_floresta" ||
+        obj === "torre_vigia_floresta" ||
+        obj === "infra_campo_cultivo_terroso_nv1" ||
+        obj === "butcher_table" ||
+        obj === "stockpile"
+      ) {
+        outrosPredios++;
+      }
+    }
+  }
+
+  assert.equal(totalNucleos, 1, "Deve iniciar com exatamente 1 Núcleo Central");
+  assert.equal(totalCasas, 1, "Deve iniciar com exatamente 1 Casa (cabana)");
+  assert.equal(outrosPredios, 0, "Nenhum outro prédio colonial avançado deve existir no início");
+
+  // Sincroniza a população inicial
+  const mockCatalogo = {
+    poi_nucleo_senhorial_era1_nv1: { pop: 2 },
+    cabana_pioneira_floresta: { pop: 1 }
+  };
+  const criaturas = [];
+  const contadorRef = { val: 1 };
+  sincronizarAgentesComReino(
+    grid,
+    criaturas,
+    mockCatalogo,
+    contadorRef,
+    ehCaminhavelSimples,
+    16,
+    24
+  );
+
+  assert.equal(criaturas.length, 3, "Deve iniciar com exatamente 3 NPCs (mínimo garantido)");
+
+  // Validação do Ponto de Depósito: SEM despojo, os NPCs entregam no Núcleo Central
+  const depositoInicial = resolverPontoDeposito(grid, 24, ehCaminhavelSimples, criaturas[0]);
+  assert.ok(depositoInicial, "Ponto de depósito deve ser encontrado");
+  assert.equal(depositoInicial.tipo, "poi_nucleo_senhorial_era1_nv1", "Ponto de entrega inicial DEVE ser o Núcleo Central");
+  assert.equal(depositoInicial.px, 11);
+  assert.equal(depositoInicial.py, 11);
+
+  // Agora simula o jogador construindo a Câmara dos Despojos (stockpile)
+  grid[13][11].objeto = "stockpile";
+  const depositoComStockpile = resolverPontoDeposito(grid, 24, ehCaminhavelSimples, criaturas[0]);
+  assert.equal(depositoComStockpile.tipo, "stockpile", "Após construir o despojo, o ponto de entrega passa a ser a Câmara dos Despojos");
+  assert.equal(depositoComStockpile.px, 13);
+  assert.equal(depositoComStockpile.py, 11);
+}
+
+console.log("OK: JobBoard (reserva/TTL/ordens), Bits de Evolução por Entrega, Saldos, Conflito por Escassez, Biomas Desbloqueáveis e Regra Soberana do Núcleo Inicial");
