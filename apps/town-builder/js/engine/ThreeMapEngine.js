@@ -10,6 +10,7 @@ import { GRID_SIZE } from './WorldSystem.js';
 import { FBXModelManager } from './FBXModelManager.js';
 import { CATALOGO } from '../data/DB_Catalogo.js';
 import { TIERS_EVOLUCAO } from '../core/GameState.js';
+import { TerrainTextureGenerator } from './TerrainTextureGenerator.js';
 
 export class ThreeMapEngineClass {
   constructor() {
@@ -138,7 +139,7 @@ export class ThreeMapEngineClass {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputEncoding = THREE.sRGBEncoding;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05; // Exposição calibrada para evitar estouro de brancos
+    this.renderer.toneMappingExposure = 1.0; // Exposição calibrada preservando contraste tátil sem lavar os tons escuros
 
     // 2. Cena Abissal com Fog Atmosférico Calibrado (Névoa Suave Além das Bordas do Domínio)
     this.scene = new THREE.Scene();
@@ -192,32 +193,44 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Prepara os materiais PBR para cada bioma de solo (calibrados com irradiação botânica)
+   * Prepara os materiais PBR táteis para cada bioma de solo com mapas procedurais e bump maps
    */
   _initMaterials() {
-    const cores = {
-      dark_grass: { cor: 0x1d4532, rugoso: 0.78, emissive: 0x07170f },
-      grass: { cor: 0x2b7a44, rugoso: 0.74, emissive: 0x0a2112 },
-      corrupted_soil: { cor: 0x2a1236, rugoso: 0.86, emissive: 0x160720 },
-      dirt: { cor: 0x5c3e28, rugoso: 0.92 },
-      sand: { cor: 0xb09036, rugoso: 0.82 },
-      cobblestone: { cor: 0x434d5e, rugoso: 0.68, metal: 0.08 },
-      snow: { cor: 0xe2eaf2, rugoso: 0.52 },
-      rock: { cor: 0x4b596e, rugoso: 0.82, metal: 0.08 },
-      water_deep: { cor: 0x0f3166, rugoso: 0.08, metal: 0.25, emissive: 0x051829 },
-      water_shallow: { cor: 0x1b6ca0, rugoso: 0.12, metal: 0.18, emissive: 0x072236 }
-    };
+    const tipos = [
+      'dark_grass',
+      'grass',
+      'corrupted_soil',
+      'dirt',
+      'sand',
+      'cobblestone',
+      'snow',
+      'rock',
+      'water_deep',
+      'water_shallow'
+    ];
 
-    for (const [key, val] of Object.entries(cores)) {
+    for (const tipo of tipos) {
+      const pbr = TerrainTextureGenerator.getMaps(tipo);
       const mat = new THREE.MeshStandardMaterial({
-        color: val.cor,
-        roughness: val.rugoso,
-        metalness: val.metal || 0.05
+        map: pbr.map,
+        bumpMap: pbr.bumpMap,
+        bumpScale: pbr.bumpScale || 0.45,
+        roughness: tipo === 'cobblestone' ? 0.78 : (tipo.startsWith('water') ? 0.12 : 0.88),
+        metalness: tipo.startsWith('water') ? 0.22 : 0.04
       });
-      if (val.emissive) {
-        mat.emissive = new THREE.Color(val.emissive);
+
+      if (tipo === 'dark_grass') {
+        mat.emissive = new THREE.Color(0x05140b);
+        mat.emissiveIntensity = 0.12;
+      } else if (tipo === 'corrupted_soil') {
+        mat.emissive = new THREE.Color(0x2e1065);
+        mat.emissiveIntensity = 0.35;
+      } else if (tipo === 'water_deep') {
+        mat.emissive = new THREE.Color(0x041326);
+        mat.emissiveIntensity = 0.22;
       }
-      this.materiaisTerreno.set(key, mat);
+
+      this.materiaisTerreno.set(tipo, mat);
     }
   }
 
@@ -227,7 +240,7 @@ export class ThreeMapEngineClass {
    */
   _initTerrainInstances() {
     const capacidade = GRID_SIZE * GRID_SIZE;
-    const geom = new THREE.BoxGeometry(this.TILE_SIZE * 0.98, 10, this.TILE_SIZE * 0.98);
+    const geom = new THREE.BoxGeometry(this.TILE_SIZE * 0.99, 10, this.TILE_SIZE * 0.99);
 
     for (const [tipo, mat] of this.materiaisTerreno.entries()) {
       const mesh = new THREE.InstancedMesh(geom, mat, capacidade);
@@ -298,19 +311,19 @@ export class ThreeMapEngineClass {
    * contraluz de silhueta (rimLight) e baliza rúnica contida.
    */
   _initLighting() {
-    // 1. Luz Ambiente Suave para preservar contrastes e relevos sombrios
-    this.luzAmbiente = new THREE.AmbientLight(0x94a3b8, 0.26);
+    // 1. Luz Ambiente Rica e Sombria (Slate Noturno 0x273449 sem lavar os contrastes e texturas)
+    this.luzAmbiente = new THREE.AmbientLight(0x273449, 0.28);
     this.luzesGroup.add(this.luzAmbiente);
 
-    // 1.b Luz Hemisférica Balanceada (Céu Pêssego Dourado 0xffedd5 + Rebote Solo Musgo 0x14532d)
+    // 1.b Luz Hemisférica Calibrada (Céu Dourado Suave 0xfef3c7 + Sombra Pinho Profundo 0x071e13)
     if (typeof THREE.HemisphereLight !== 'undefined') {
-      this.luzHemisferio = new THREE.HemisphereLight(0xffedd5, 0x14532d, 0.42);
+      this.luzHemisferio = new THREE.HemisphereLight(0xfef3c7, 0x071e13, 0.28);
       this.luzHemisferio.position.set(0, 320, 0);
       this.luzesGroup.add(this.luzHemisferio);
     }
 
-    // 2. Sol Direcional (Key Light) em tom dourado botânico moderado (1.35 sem estourar o centro)
-    this.luzSolar = new THREE.DirectionalLight(0xffeedb, 1.35);
+    // 2. Sol Direcional (Key Light) dourado nítido para projetar relevos de cantaria e terra
+    this.luzSolar = new THREE.DirectionalLight(0xffeedb, 1.30);
     this.luzSolar.position.set(200, 360, 180);
     this.luzSolar.castShadow = true;
     // Mapa de sombra adaptativo: 1024² em telas de toque (mobile), 2048² no desktop
