@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BONE · Necro Asset Hub & 3D Studio</title>
   
-  <script type="module" crossorigin src="./assets/index-DuGwgBez.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Dkkbg0Vp.css">
+  <script type="module" crossorigin src="./assets/index-rqGhST_S.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BA0ibSR3.css">
 </head>
 <body class="bone-studio">
 
@@ -54,6 +54,7 @@
       </button>
 
       <!-- AÇÕES SECUNDÁRIAS -->
+      <button class="bone-icon-btn" id="btnPurgeCache" title="Purificar Códice / Resetar Cache Local">🧹</button>
       <button class="bone-icon-btn" id="btnOpenFolder" title="Abrir pasta local no disco">📂</button>
       <button class="bone-icon-btn" id="btnLoadFiles" title="Carregar arquivos 3D avulsos do seu PC">📄</button>
       <button class="bone-icon-btn" id="btnLoadFromServer" title="Abrir Asset 3D direto do Servidor Macbunto por Nome">🌐</button>
@@ -71,29 +72,10 @@
   <!-- ================= 2. WORKSPACE CENTRAL (GRID DE 3 COLUNAS) ================= -->
   <main class="bone-workspace">
 
-    <!-- COLUNA ESQUERDA: OUTLINER & ARQUIVO DE ALMAS -->
+    <!-- COLUNA ESQUERDA: ARQUIVO DE ALMAS (CÓDICE CANÔNICO & ORGANIZAÇÃO) -->
     <aside class="bone-left-column">
 
-      <!-- PAINEL SUPERIOR ESQUERDO: CENA 3D / OUTLINER DE MALHAS (ESTILO BLENDER) -->
-      <div class="bone-outliner-panel">
-        <div class="bone-outliner-header">
-          <div class="bone-outliner-title">
-            <span style="color: var(--bone-cyan);">📦</span>
-            <strong id="outlinerModelTitle" style="color: #f1f5f9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px;">Cena 3D</strong>
-            <span id="sceneNodeCount" class="badge-count" style="font-size: 0.62rem; background: #1a1e2e; color: #38bdf8; padding: 1px 5px; border-radius: 2px;">0 malhas</span>
-          </div>
-          <div class="bone-outliner-tools">
-            <input type="text" id="sceneSearchInput" class="bone-search-input" placeholder="Filtrar..." style="width: 75px; font-size: 0.64rem; padding: 1px 4px; height: 20px;" />
-            <button class="bone-icon-btn" id="btnRestoreAllVis" title="Restaurar Visibilidade Geral" style="padding: 1px 4px; font-size: 0.65rem;">👁️</button>
-          </div>
-        </div>
-        <!-- ÁRVORE REAL DE PEÇAS / SUB-MALHAS DO MODELO ATIVO (SceneTreeUI) -->
-        <div class="bone-outliner-tree" id="sceneTreeContainer">
-          <div style="padding: 16px; text-align: center; color: #64748b; font-size: 0.7rem;">Carregando malhas da cena...</div>
-        </div>
-      </div>
-
-      <!-- PAINEL INFERIOR ESQUERDO: ARQUIVO DE ALMAS (LISTA DE MODELOS) -->
+      <!-- PAINEL COMPLETO ESQUERDO: ARQUIVO DE ALMAS (LISTA DE MODELOS) -->
       <div class="bone-assets-panel">
         <!-- BUSCA & FILTROS HIERÁRQUICOS CANÔNICOS: ESPELHO 1:1 DO CÓDICE DO DOMÍNIO -->
         <div class="bone-search-container">
@@ -103,36 +85,55 @@
             <button id="searchClearBtn" class="search-clear-btn" title="Limpar busca">✕</button>
           </div>
 
-          <!-- NÍVEL 1: ATOS & BIOMAS DO DOMÍNIO -->
-          <div class="bone-atos-nav" id="actsNavBar" title="Nível 1 · Atos do Domínio">
-            <button class="bone-ato-tab active" data-act="all">🏛️ Todos Atos</button>
-            <button class="bone-ato-tab" data-act="ATO_I">🌲 Ato I · Floresta</button>
-            <button class="bone-ato-tab" data-act="ATO_II">🩸 Ato II · Talho</button>
-            <button class="bone-ato-tab" data-act="ATO_III">✨ Ato III · Vazio</button>
-          </div>
+          <!-- MATRIZ 2x2 DE FILTROS POR DROPDOWNS: ATO, ORDEM, SUB-ORDEM & FORMATO -->
+          <div class="bone-dropdowns-matrix">
+            <div class="bone-dropdown-row">
+              <div class="bone-dropdown-group">
+                <label class="bone-dropdown-label" for="filterActSelect">Ato / Bioma</label>
+                <select id="filterActSelect" class="bone-dropdown-select">
+                  <option value="all">🏛️ Todos os Atos</option>
+                  <option value="ATO_I">🌲 Ato I · Floresta</option>
+                  <option value="ATO_II">🩸 Ato II · Talho</option>
+                  <option value="ATO_III">✨ Ato III · Vazio</option>
+                  <option value="SEM_ATO">📦 Sem Ato (Geral)</option>
+                </select>
+              </div>
 
-          <!-- NÍVEL 2: ORDENS CANÔNICAS (ESPELHO 1:1 DO CÓDICE DO DOMÍNIO) -->
-          <div class="bone-ordens-nav" id="ordensNavBar" title="Nível 2 · Ordens do Domínio">
-            <button class="bone-ordem-tab active" data-ordem="all">Todas</button>
-            <button class="bone-ordem-tab" data-ordem="natureza" style="color: #a3e635;">🌿 Natureza</button>
-            <button class="bone-ordem-tab" data-ordem="aderecos" style="color: #e2e8f0;">🪔 Adereços</button>
-            <button class="bone-ordem-tab" data-ordem="infra" style="color: #f59e0b;">⚙️ Infra</button>
-            <button class="bone-ordem-tab" data-ordem="refino" style="color: #f87171;">🩸 Refino</button>
-            <button class="bone-ordem-tab" data-ordem="magic" style="color: #c084fc;">🔮 Magia</button>
-            <button class="bone-ordem-tab" data-ordem="legiao" style="color: #cbd5e1;">💀 Legião</button>
-          </div>
+              <div class="bone-dropdown-group">
+                <label class="bone-dropdown-label" for="filterOrdemSelect">Ordem Canônica</label>
+                <select id="filterOrdemSelect" class="bone-dropdown-select">
+                  <option value="all">Todas as Ordens</option>
+                  <option value="natureza">🌿 Natureza</option>
+                  <option value="aderecos">🪔 Adereços</option>
+                  <option value="infra">⚙️ Infraestrutura</option>
+                  <option value="refino">🩸 Refino Visceral</option>
+                  <option value="magic">🔮 Magia & Alquimia</option>
+                  <option value="legiao">💀 Legião / NPCs</option>
+                  <option value="terrenos">⛰️ Terrenos / Biomas</option>
+                  <option value="outros">📦 Outros / Extras</option>
+                </select>
+              </div>
+            </div>
 
-          <!-- NÍVEL 3: SUB-ORDENS & ESPECIALIDADES DINÂMICAS -->
-          <div class="bone-specialties-strip" id="specialtiesStrip"></div>
+            <div class="bone-dropdown-row">
+              <div class="bone-dropdown-group">
+                <label class="bone-dropdown-label" for="filterSpecialtySelect">Sub-Ordem / Esp.</label>
+                <select id="filterSpecialtySelect" class="bone-dropdown-select">
+                  <option value="all">Todas Sub-Ordens</option>
+                </select>
+              </div>
 
-          <!-- FORMATOS & UTILIDADES TÉCNICAS (LINHA DEDICADA) -->
-          <div class="bone-format-row" id="quickFiltersRow" title="Filtros Técnicos de Formato">
-            <span class="bone-format-label">Formato:</span>
-            <button class="bone-quick-pill active" data-filter="all">Todos</button>
-            <button class="bone-quick-pill" data-filter="glb_only" style="color: #38bdf8; font-weight: bold;">⚡ GLB</button>
-            <button class="bone-quick-pill" data-filter="fbx_only" style="color: #cbd5e1;">📄 FBX</button>
-            <button class="bone-quick-pill" data-filter="animated" style="color: #c084fc;">🎬 Anim</button>
-            <button class="bone-quick-pill" data-filter="favorites" style="color: #fbbf24;">⭐ Fav</button>
+              <div class="bone-dropdown-group">
+                <label class="bone-dropdown-label" for="filterFormatSelect">Formato / Tipo</label>
+                <select id="filterFormatSelect" class="bone-dropdown-select">
+                  <option value="all">Todos os Formatos</option>
+                  <option value="glb_only">⚡ Somente GLB</option>
+                  <option value="fbx_only">📄 Somente FBX</option>
+                  <option value="animated">🎬 Com Animações</option>
+                  <option value="favorites">⭐ Favoritos</option>
+                </select>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -736,6 +737,30 @@
               <button class="bone-icon-btn" id="btnExportPrunedGLB" style="grid-column: span 2;">💾 Salvar Cenário Podado</button>
               <button class="bone-icon-btn" id="btnExportIsolatedGLB" style="grid-column: span 2; color: var(--bone-gold-bright);" disabled>✨ Exportar Peça Isolada</button>
               <button class="bone-icon-btn" id="btnExportMultiLayersGLB" style="grid-column: span 2; color: #38bdf8; font-weight: bold; border-color: rgba(56, 189, 248, 0.4);" disabled>📦 Forjar GLB Multi-Camadas (0)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACORDEÃO 7.5: ÁRVORE DE PEÇAS & CAMADAS DA CENA 3D (DISSECADOR CIRÚRGICO) -->
+        <div class="bone-accordion-section open" id="secSceneTree">
+          <div class="bone-accordion-header">
+            <div class="bone-accordion-header-left">
+              <span class="bone-accordion-arrow">▼</span>
+              <span style="color: var(--bone-cyan);">🌲 ÁRVORE DE CAMADAS DA CENA</span>
+            </div>
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <strong id="outlinerModelTitle" style="color: #94a3b8; font-size: 0.65rem; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Cena 3D</strong>
+              <span id="sceneNodeCount" class="badge-count" style="font-size: 0.62rem; background: #1a1e2e; color: #38bdf8; padding: 1px 5px; border-radius: 2px;">0 malhas</span>
+            </div>
+          </div>
+          <div class="bone-accordion-body" style="padding: 0; display: flex; flex-direction: column;">
+            <div class="bone-outliner-tools-bar" style="display: flex; gap: 4px; padding: 6px; background: rgba(0,0,0,0.3); border-bottom: 1px solid var(--bone-border-dark); align-items: center;">
+              <input type="text" id="sceneSearchInput" class="bone-search-input" placeholder="Filtrar camadas..." style="flex: 1; font-size: 0.68rem; padding: 3px 6px; height: 24px;" />
+              <button class="bone-icon-btn" id="btnRestoreAllVis" title="Restaurar Visibilidade Geral" style="padding: 3px 6px; font-size: 0.68rem;">👁️ Todas</button>
+            </div>
+            <!-- ÁRVORE REAL DE PEÇAS / SUB-MALHAS DO MODELO ATIVO (SceneTreeUI) -->
+            <div class="bone-outliner-tree" id="sceneTreeContainer" style="max-height: 380px; overflow-y: auto;">
+              <div style="padding: 16px; text-align: center; color: #64748b; font-size: 0.7rem;">Carregando malhas da cena...</div>
             </div>
           </div>
         </div>

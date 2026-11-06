@@ -350,6 +350,10 @@ export class AssetCatalog {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
           for (const p of parsed) {
+            // Rejeita resíduos obsoletos que tentem se passar por Natureza do Ato I
+            if (p.act === 'ATO_I' && p.ordem === 'natureza' && !p.name.startsWith('arvore_floresta_')) {
+              continue;
+            }
             if (!this.items.some(i => i.id === p.id || i.name === p.name)) {
               this.items.push(p);
             }
@@ -497,6 +501,19 @@ export class AssetCatalog {
       { path: '../town-builder/assets/packs/ato1_floresta/infra/celeiro_graos_floresta.glb', size: 210000 },
       { path: '../town-builder/assets/packs/ato1_floresta/infra/torre_vigia_floresta.glb', size: 340000 },
       { path: '../town-builder/assets/packs/ato1_floresta/vias/piso_tabuas_floresta.glb', size: 18000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/infra/shrine.glb', size: 42000 },
+      // 10 Árvores Canônicas do Ato I (GLB Oficial)
+      { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_01.glb', size: 85000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_02.glb', size: 85000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_03.glb', size: 85000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_04.glb', size: 45000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_05.glb', size: 45000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_06.glb', size: 45000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_07.glb', size: 45000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_08.glb', size: 25000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_09.glb', size: 25000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_10.glb', size: 25000 },
+      // Legião Canônica
       { path: '../town-builder/assets/characters/models/tier1_arrastador_mordecai.fbx', size: 11671000 },
       { path: '../town-builder/assets/characters/models/tier1_cria_cadaverica.fbx', size: 124000 },
       { path: '../town-builder/assets/characters/models/tier2_ceifador_carnical.fbx', size: 198000 },
@@ -506,6 +523,8 @@ export class AssetCatalog {
     const aliasIgnore = new Set(['servical', 'arrastador', 'esfolador', 'ascenso']);
     for (const key of Object.keys(DICIONARIO_CANONICO)) {
       if (aliasIgnore.has(key)) continue;
+      if (key.startsWith('arvore_floresta_')) continue;
+      if (key === 'shrine') continue;
       if (!presetFiles.some(p => p.path.includes(key))) {
         presetFiles.push({
           path: `../town-builder/assets/packs/kaykit/fbx/${key}.fbx`,
@@ -752,19 +771,31 @@ export class AssetCatalog {
       return 'terrenos';
     }
 
-    // 6. Natureza (Árvores ancestrais, pinheiros, carvalhos, abóboras silvestres)
-    if (cat === 'natureza' || subpack === 'natureza' || spec === 'arvores' || spec === 'recursos' || name.includes('tree') || name.includes('arvore') || name.includes('pumpkin') || name.includes('pine') || name.includes('carvalho')) {
+    // 6. Natureza Canônica (Ato I = Estritamente arvore_floresta_01..10)
+    if (name.startsWith('arvore_floresta_') || spec === 'arvores') {
+      return 'natureza';
+    }
+    if (cat === 'natureza' || subpack === 'natureza') {
+      if ((act === 'ato_i' || act === 'ato1') && (name.includes('tree_') || name.includes('pine')) && !name.startsWith('arvore_floresta_')) {
+        return 'terrenos';
+      }
       return 'natureza';
     }
 
-    // 7. Infraestrutura (Casas, celeiros, armazéns, cercas, torres, arcos, criptas)
-    if (cat === 'infra' || subpack === 'infra' || spec === 'habitacao' || spec === 'estoque' || spec === 'defesa' || spec === 'arquitetura' || name.includes('cabana') || name.includes('casa') || name.includes('granary') || name.includes('celeiro') || name.includes('stockpile') || name.includes('torre') || name.includes('fence') || name.includes('gate') || name.includes('wall') || name.includes('arch') || name.includes('pillar') || name.includes('crypt')) {
-      return 'infra';
+    // 7. Adereços & Props (Postes de lampião, bancos, abóboras decoradas, ossadas, crânios)
+    if (cat === 'aderecos' || subpack === 'aderecos' || spec === 'props' || spec === 'iluminacao' || spec === 'mobiliario' || spec === 'reliquias' || spec === 'lapides' || name.includes('pumpkin') || name.includes('lantern') || name.includes('bench') || name.includes('candle') || name.includes('skull') || name.includes('bone') || name.includes('ribcage') || name.includes('coffin') || name.includes('stump') || name.includes('flowers') || name.includes('rocks_deco')) {
+      return 'aderecos';
     }
 
-    // 8. Adereços & Props (Postes de lampião, bancos, ossadas, crânios, caixões)
-    if (cat === 'aderecos' || subpack === 'aderecos' || spec === 'props' || spec === 'iluminacao' || spec === 'mobiliario' || spec === 'reliquias' || spec === 'lapides' || name.includes('lantern') || name.includes('bench') || name.includes('candle') || name.includes('skull') || name.includes('bone') || name.includes('ribcage') || name.includes('coffin')) {
-      return 'aderecos';
+    // 8. Natureza genérica para outros atos (não polui Ato I)
+    if (name.includes('tree') || name.includes('arvore') || name.includes('pine') || name.includes('carvalho')) {
+      if (act === 'ato_i' || act === 'ato1') return 'terrenos';
+      return 'natureza';
+    }
+
+    // 9. Infraestrutura (Casas, celeiros, armazéns, cercas, torres, arcos, criptas)
+    if (cat === 'infra' || subpack === 'infra' || spec === 'habitacao' || spec === 'moradia' || spec === 'estoque' || spec === 'defesa' || spec === 'artilharia' || spec === 'vias' || spec === 'arquitetura' || name.includes('cabana') || name.includes('casa') || name.includes('granary') || name.includes('celeiro') || name.includes('stockpile') || name.includes('torre') || name.includes('fence') || name.includes('gate') || name.includes('wall') || name.includes('arch') || name.includes('pillar') || name.includes('crypt')) {
+      return 'infra';
     }
 
     return 'infra';

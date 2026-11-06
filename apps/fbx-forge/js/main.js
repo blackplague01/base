@@ -661,6 +661,7 @@ class FBXForgeApp {
       secCustos: ['lore'],
       secLoot: ['lore'],
       secDissector: ['dissector', 'textures'],
+      secSceneTree: ['dissector', 'textures', 'specs'],
       secActions: ['specs', 'lore', 'dissector', 'anims', 'textures']
     };
 
@@ -815,6 +816,30 @@ class FBXForgeApp {
           await this.loadModelIntoViewer(first);
         }
         this.modal.showToast('Domínio Void carregado com sucesso (Prédios, Criaturas & Props)!', 'success');
+      });
+    }
+
+    // Botão Purificar Códice / Resetar Cache Local
+    const btnPurgeCache = document.getElementById('btnPurgeCache');
+    if (btnPurgeCache) {
+      btnPurgeCache.addEventListener('click', async () => {
+        const confirmed = await this.modal.confirm({
+          title: 'Purificar Códice do Vazio',
+          message: 'Deseja purificar o cache local e restaurar fielmente o manifesto canônico dos Atos e Ordens do Domínio Void?',
+          confirmText: 'Purificar Códice',
+          cancelText: 'Cancelar'
+        });
+        if (confirmed) {
+          try {
+            localStorage.removeItem('fbx_forge_custom_assets');
+          } catch (e) {}
+          this.logScanner('Purificando Códice e restaurando manifesto canônico...', 'log-cyan');
+          await this.catalog.loadVoidDomainPreset();
+          this.listUI.render();
+          this._updateTelemetry();
+          this._syncBoneOutliner();
+          this.modal.showToast('Códice purificado. Manifesto canônico restaurado!', 'gold');
+        }
       });
     }
 

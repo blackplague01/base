@@ -150,7 +150,46 @@ export class ModelListUI {
   }
 
   _bindHierarchicalFilters() {
-    // Nível 1: Atos & Biomas (Macro Capítulo)
+    // 1. Matriz Canônica de Dropdowns: Ato, Ordem, Sub-Ordem & Formato
+    const actSelect = document.getElementById('filterActSelect');
+    const ordemSelect = document.getElementById('filterOrdemSelect');
+    const specialtySelect = document.getElementById('filterSpecialtySelect');
+    const formatSelect = document.getElementById('filterFormatSelect');
+
+    if (actSelect) {
+      actSelect.addEventListener('change', (e) => {
+        this.catalog.setActFilter(e.target.value);
+        this._updateSpecialtyDropdown();
+        this.render();
+      });
+    }
+
+    if (ordemSelect) {
+      ordemSelect.addEventListener('change', (e) => {
+        this.catalog.setOrdemFilter(e.target.value);
+        this._updateSpecialtyDropdown();
+        this.render();
+      });
+    }
+
+    if (specialtySelect) {
+      specialtySelect.addEventListener('change', (e) => {
+        this.catalog.setSpecialtyFilter(e.target.value);
+        this.render();
+      });
+    }
+
+    if (formatSelect) {
+      formatSelect.addEventListener('change', (e) => {
+        this.catalog.setActiveFilter(e.target.value);
+        this.render();
+      });
+    }
+
+    // Inicializa opções de especialidades
+    this._updateSpecialtyDropdown();
+
+    // Fallbacks para barras legadas de abas
     const actsNavBar = document.getElementById('actsNavBar');
     if (actsNavBar) {
       actsNavBar.querySelectorAll('.bone-ato-tab, .bone-ato-btn, .bone-act-tab').forEach((tab) => {
@@ -159,13 +198,13 @@ export class ModelListUI {
           tab.classList.add('active');
           const act = tab.dataset.act;
           this.catalog.setActFilter(act);
-          this._renderSpecialtiesStrip();
+          if (actSelect) actSelect.value = act;
+          this._updateSpecialtyDropdown();
           this.render();
         });
       });
     }
 
-    // Nível 2: Ordens do Domínio (Espelho 1:1 do Códice)
     const ordensNavBar = document.getElementById('ordensNavBar');
     if (ordensNavBar) {
       ordensNavBar.querySelectorAll('.bone-ordem-tab').forEach((tab) => {
@@ -174,13 +213,13 @@ export class ModelListUI {
           tab.classList.add('active');
           const ordem = tab.dataset.ordem;
           this.catalog.setOrdemFilter(ordem);
-          this._renderSpecialtiesStrip();
+          if (ordemSelect) ordemSelect.value = ordem;
+          this._updateSpecialtyDropdown();
           this.render();
         });
       });
     }
 
-    // Atalhos Rápidos de Formato (GLB, FBX, Anim, Fav)
     const quickFiltersRow = document.getElementById('quickFiltersRow');
     if (quickFiltersRow) {
       quickFiltersRow.querySelectorAll('.bone-quick-pill, .bone-pill').forEach((pill) => {
@@ -189,36 +228,21 @@ export class ModelListUI {
           pill.classList.add('active');
           const filterType = pill.dataset.filter;
           this.catalog.setActiveFilter(filterType);
+          if (formatSelect) formatSelect.value = filterType;
           this.render();
         });
       });
     }
   }
 
-  _renderSpecialtiesStrip() {
-    const strip = document.getElementById('specialtiesStrip');
-    if (!strip) return;
-    strip.innerHTML = '';
+  _updateSpecialtyDropdown() {
+    const specialtySelect = document.getElementById('filterSpecialtySelect');
+    if (!specialtySelect) return;
 
+    const currentVal = this.catalog.specialtyFilter || 'all';
     const specialties = this.catalog.getSpecialtiesForOrdem(this.catalog.ordemFilter, this.catalog.actFilter);
 
-    if (specialties.length <= 1) {
-      strip.style.display = 'none';
-      return;
-    }
-    strip.style.display = 'flex';
-
-    // Chip "Todas"
-    const allChip = document.createElement('button');
-    allChip.className = `bone-specialty-chip ${this.catalog.specialtyFilter === 'all' ? 'active' : ''}`;
-    allChip.textContent = 'Todas';
-    allChip.addEventListener('click', () => {
-      strip.querySelectorAll('.bone-specialty-chip').forEach(c => c.classList.remove('active'));
-      allChip.classList.add('active');
-      this.catalog.setSpecialtyFilter('all');
-      this.render();
-    });
-    strip.appendChild(allChip);
+    specialtySelect.innerHTML = '<option value="all">Todas Sub-Ordens</option>';
 
     const labels = {
       moradia: '🏠 Moradia',
@@ -228,7 +252,7 @@ export class ModelListUI {
       defesa: '🛡️ Artilharia',
       vias: '🪵 Vias',
       magia: '🔮 Magia',
-      refino: '⚙️ Refino Visceral',
+      refino: '🩸 Refino Visceral',
       arquitetura: '🏛️ Arquitetura',
       arvores: '🌳 Árvores',
       recursos: '🎃 Recursos',
@@ -253,17 +277,22 @@ export class ModelListUI {
     };
 
     specialties.forEach((spec) => {
-      const chip = document.createElement('button');
-      chip.className = `bone-specialty-chip ${this.catalog.specialtyFilter === spec ? 'active' : ''}`;
-      chip.textContent = labels[spec] || spec.toUpperCase();
-      chip.addEventListener('click', () => {
-        strip.querySelectorAll('.bone-specialty-chip').forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
-        this.catalog.setSpecialtyFilter(spec);
-        this.render();
-      });
-      strip.appendChild(chip);
+      const opt = document.createElement('option');
+      opt.value = spec;
+      opt.textContent = labels[spec] || spec.toUpperCase();
+      specialtySelect.appendChild(opt);
     });
+
+    if (specialties.includes(currentVal)) {
+      specialtySelect.value = currentVal;
+    } else {
+      specialtySelect.value = 'all';
+      this.catalog.setSpecialtyFilter('all');
+    }
+  }
+
+  _renderSpecialtiesStrip() {
+    this._updateSpecialtyDropdown();
   }
 
   async handleDuplicateItem(item) {
