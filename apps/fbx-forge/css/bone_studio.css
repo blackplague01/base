@@ -6,7 +6,7 @@
 :root {
   --bone-header-h: 44px;
   --bone-footer-h: 24px;
-  --bone-sidebar-w: 330px;
+  --bone-sidebar-w: 385px;
   --bone-inspector-w: 350px;
   --bone-prop-icons-w: 36px;
   --bone-bg-root: #0e0f14;
@@ -558,169 +558,119 @@ input, textarea {
   margin-top: 6px;
 }
 
-/* NÍVEL 1: NAVEGADOR DE ATOS & BIOMAS */
-.bone-acts-nav {
+/* NÍVEL 1: ORDENS DO DOMÍNIO (ESPELHO 1:1 DO CÓDICE DO DOMÍNIO) */
+.bone-ordens-nav {
   display: flex;
   gap: 3px;
   overflow-x: auto;
   scrollbar-width: none;
-  background: #0d0f16;
-  padding: 3px 4px;
+  background: #0d0f17;
+  padding: 4px;
   border-radius: 4px;
-  border: 1px solid #1c202e;
-  margin-top: 5px;
+  border: 1px solid #1c2130;
+  margin-top: 6px;
 }
-.bone-acts-nav::-webkit-scrollbar {
+.bone-ordens-nav::-webkit-scrollbar {
   display: none;
 }
-.bone-act-tab {
-  background: #141722;
-  border: 1px solid #23283a;
+.bone-ordem-tab {
+  background: #141724;
+  border: 1px solid #23283c;
   color: #94a3b8;
   font-family: 'Cinzel', serif;
   font-size: 0.65rem;
   font-weight: 700;
-  padding: 4px 8px;
+  padding: 4px 7px;
   border-radius: 3px;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
 }
-.bone-act-tab:hover {
-  background: #1e2334;
-  color: #f1f5f9;
+.bone-ordem-tab:hover {
+  background: #1f2438;
+  color: #fff;
 }
-.bone-act-tab.active {
+.bone-ordem-tab.active {
   background: rgba(201, 162, 39, 0.22);
   border-color: var(--bone-gold);
   color: var(--bone-gold-bright);
   box-shadow: 0 0 8px rgba(201, 162, 39, 0.25);
 }
 
-/* NÍVEL 2: SUBPACKS CANÔNICOS */
-.bone-subpacks-nav {
+/* NÍVEL 2: ATOS & FORMATOS */
+.bone-atos-format-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 4px;
+  background: #0a0c12;
+  padding: 3px 5px;
+  border-radius: 3px;
+  border: 1px solid #181b26;
+}
+.bone-atos-group {
   display: flex;
   gap: 3px;
   overflow-x: auto;
   scrollbar-width: none;
-  margin-top: 4px;
+  flex: 1;
 }
-.bone-subpacks-nav::-webkit-scrollbar {
+.bone-atos-group::-webkit-scrollbar {
   display: none;
 }
-.bone-subpack-pill {
+.bone-ato-btn {
   background: #141722;
-  border: 1px solid #282d40;
+  border: 1px solid #222738;
   color: #94a3b8;
-  font-size: 0.63rem;
-  padding: 2px 7px;
-  border-radius: 3px;
+  font-size: 0.62rem;
+  padding: 2px 6px;
+  border-radius: 2px;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition: all 0.12s ease;
+  flex-shrink: 0;
 }
-.bone-subpack-pill:hover {
-  background: #202538;
-  color: #f1f5f9;
+.bone-ato-btn:hover {
+  background: #1c2233;
+  color: #fff;
 }
-.bone-subpack-pill.active {
-  background: rgba(56, 189, 248, 0.18);
+.bone-ato-btn.active {
+  background: rgba(56, 189, 248, 0.2);
   border-color: #38bdf8;
   color: #7dd3fc;
   font-weight: 700;
 }
 
-/* NÍVEL 3: CHIPS DINÂMICOS DE ESPECIALIDADE */
-.bone-specialties-strip {
+.bone-format-group {
   display: flex;
   gap: 3px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  background: rgba(15, 18, 27, 0.6);
-  padding: 4px;
-  border-radius: 3px;
-  border: 1px dashed rgba(201, 162, 39, 0.2);
-  margin-top: 4px;
-  min-height: 24px;
-  align-items: center;
+  flex-shrink: 0;
 }
-.bone-specialties-strip::-webkit-scrollbar {
-  display: none;
-}
-.bone-specialty-chip {
-  background: #181c2b;
-  border: 1px solid #2d344d;
-  color: #cbd5e1;
+.bone-quick-pill {
+  background: #141722;
+  border: 1px solid #222738;
+  color: #94a3b8;
   font-size: 0.60rem;
-  padding: 2px 6px;
-  border-radius: 12px;
+  padding: 2px 5px;
+  border-radius: 2px;
   cursor: pointer;
+  transition: all 0.12s ease;
   white-space: nowrap;
-  transition: all 0.15s ease;
 }
-.bone-specialty-chip:hover {
-  background: #252b42;
+.bone-quick-pill:hover {
+  background: #1f2538;
   color: #fff;
-  border-color: var(--bone-gold);
 }
-.bone-specialty-chip.active {
+.bone-quick-pill.active {
   background: rgba(245, 158, 11, 0.25);
   border-color: #f59e0b;
   color: #fbbf24;
   font-weight: 700;
-}
-
-/* MACBUNTO SERVER PATH & VÍNCULO NO CARD */
-.model-card-macbunto {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  background: rgba(8, 10, 15, 0.85);
-  border: 1px solid #1a1e2d;
-  border-radius: 3px;
-  padding: 2px 6px;
-  margin-top: 4px;
-  font-family: var(--fonte-mono, monospace);
-  font-size: 0.60rem;
-  color: #94a3b8;
-}
-.model-macbunto-path {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 175px;
-}
-.model-macbunto-status {
-  font-size: 0.58rem;
-  padding: 1px 4px;
-  border-radius: 2px;
-  white-space: nowrap;
-  font-weight: 700;
-}
-.status-sync {
-  background: rgba(34, 197, 94, 0.15);
-  border: 1px solid #22c55e;
-  color: #86efac;
-}
-
-.btn-card-replace-glb {
-  background: rgba(201, 162, 39, 0.15);
-  border: 1px solid var(--bone-gold);
-  color: var(--bone-gold-bright);
-  font-size: 0.62rem;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 3px;
-  cursor: pointer;
-  transition: all 0.15s;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-.btn-card-replace-glb:hover {
-  background: rgba(201, 162, 39, 0.35);
-  box-shadow: 0 0 6px rgba(201, 162, 39, 0.4);
 }
 
 .bone-pills-row {
@@ -787,42 +737,61 @@ input, textarea {
   gap: 6px;
 }
 
-/* CARD DE MODELO ESTILO BLENDER STUDIO */
+/* CARD DE MODELO SOBERANO (VERTICAL FLEX, ZERO ESMAGAMENTO) */
 .model-card {
-  background: #12141c;
-  border: 1px solid #1f2331;
-  border-radius: 4px;
-  padding: 6px 8px;
+  background: #11131a;
+  border: 1px solid #1c2130;
+  border-radius: 5px;
+  padding: 8px 10px;
   display: flex;
-  gap: 8px;
+  flex-direction: column;
+  gap: 5px;
   cursor: pointer;
   transition: all 0.15s ease;
   position: relative;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .model-card:hover {
-  background: #161924;
-  border-color: #2e344a;
+  background: #161a25;
+  border-color: #2a3248;
 }
 
 .model-card.active {
-  background: #181b28;
+  background: #171b29;
   border: 1px solid var(--bone-border-active);
-  box-shadow: 0 0 10px rgba(201, 162, 39, 0.15);
+  box-shadow: 0 0 12px rgba(201, 162, 39, 0.18);
+}
+
+.model-card.marked-delete {
+  opacity: 0.45;
+  border-color: #ef4444;
+  text-decoration: line-through;
+}
+
+/* LINHA 1: CABEÇALHO DO CARD (CHECKBOX + NOME + BADGES DO TOPO) */
+.model-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.model-card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
 }
 
 .model-card-check {
-  margin-top: 3px;
+  margin: 0;
   accent-color: var(--bone-gold);
   cursor: pointer;
-}
-
-.model-card-info {
-  flex: 1;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-shrink: 0;
 }
 
 .model-card-name {
@@ -834,26 +803,171 @@ input, textarea {
   white-space: nowrap;
 }
 
+.model-card-top-badges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* BADGES DE ORDEM DO DOMÍNIO (NÍVEL 1) */
+.ordem-badge {
+  font-size: 0.60rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-family: 'Cinzel', serif;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.ordem-badge.ordem-infra {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid #f59e0b;
+  color: #fbbf24;
+}
+.ordem-badge.ordem-refino {
+  background: rgba(248, 113, 113, 0.18);
+  border: 1px solid #f87171;
+  color: #fca5a5;
+}
+.ordem-badge.ordem-magic {
+  background: rgba(192, 132, 252, 0.18);
+  border: 1px solid #c084fc;
+  color: #e9d5ff;
+}
+.ordem-badge.ordem-legiao {
+  background: rgba(203, 213, 225, 0.18);
+  border: 1px solid #cbd5e1;
+  color: #f1f5f9;
+}
+.ordem-badge.ordem-natureza {
+  background: rgba(163, 230, 53, 0.18);
+  border: 1px solid #a3e635;
+  color: #bef264;
+}
+.ordem-badge.ordem-aguas, .ordem-badge.ordem-vias {
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid #38bdf8;
+  color: #7dd3fc;
+}
+.ordem-badge.ordem-terrenos {
+  background: rgba(34, 197, 94, 0.18);
+  border: 1px solid #22c55e;
+  color: #86efac;
+}
+.ordem-badge.ordem-aderecos {
+  background: rgba(226, 232, 240, 0.15);
+  border: 1px solid #94a3b8;
+  color: #cbd5e1;
+}
+
+/* LINHA 2: PAPEL CANÔNICO & TIPO */
 .model-item-papel {
-  font-size: 0.66rem;
+  font-size: 0.67rem;
   color: #94a3b8;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  width: 100%;
 }
 
+/* LINHA 3: METADADOS TÉCNICOS */
 .model-card-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   align-items: center;
-  margin-top: 3px;
+  width: 100%;
 }
 
-.model-card-actions {
+.badge-spec {
+  font-size: 0.58rem;
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-size, .badge-anim {
+  font-size: 0.60rem;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+/* LINHA 4: CAMINHO FÍSICO NO MACBUNTO */
+.model-card-macbunto {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #090b10;
+  border: 1px solid #161924;
+  padding: 3px 6px;
+  border-radius: 3px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.model-macbunto-path {
+  font-family: monospace;
+  font-size: 0.60rem;
+  color: #64748b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.model-macbunto-status {
+  font-size: 0.58rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.status-sync {
+  color: #4ade80;
+}
+
+/* LINHA 5: RODAPÉ DE AÇÕES DO CARD (LARGURA TOTAL) */
+.model-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.btn-card-replace-glb {
+  background: #142838;
+  border: 1px solid #38bdf8;
+  color: #7dd3fc;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
   gap: 3px;
-  align-items: flex-start;
+}
+.btn-card-replace-glb:hover {
+  background: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+}
+
+.model-card-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
 
 .btn-card-action {
@@ -861,14 +975,19 @@ input, textarea {
   border: none;
   color: #64748b;
   font-size: 0.72rem;
-  padding: 2px;
+  padding: 2px 3px;
   cursor: pointer;
   border-radius: 2px;
+  transition: all 0.1s ease;
 }
 
 .btn-card-action:hover {
   color: #fff;
   background: rgba(255, 255, 255, 0.08);
+}
+.btn-card-action.btn-del:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.15);
 }
 
 /* ================= 3. ÁREA CENTRAL: VIEWPORT 3D & FERRAMENTAS BLENDER ================= */

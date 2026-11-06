@@ -191,6 +191,7 @@ export class AssetCatalog {
     this.selectedId = null;
     this.searchQuery = '';
     this.activeFilter = 'all'; // 'all' | 'animated' | 'static' | 'favorites' | 'markedDelete' | 'glb_only' | 'fbx_only'
+    this.ordemFilter = 'all'; // 'all' | 'infra' | 'refino' | 'magic' | 'legiao' | 'natureza' | 'aguas' | 'terrenos' | 'aderecos'
     this.actFilter = 'all'; // 'all' | 'ATO_I' | 'ATO_II' | 'ATO_III' | 'LEGIAO'
     this.subpackFilter = 'all'; // 'all' | 'INFRA' | 'NATUREZA' | 'CONQUISTA' | 'ADERECOS' | 'LEGIAO'
     this.specialtyFilter = 'all'; // 'all' | 'habitacao' | 'estoque' | 'defesa' | etc.
@@ -226,6 +227,7 @@ export class AssetCatalog {
       const act = canon ? canon.ato : this._inferAct(fileName, f.path);
       const subpack = canon ? (canon.subpack || category) : category;
       const especialidade = canon && canon.especialidade ? canon.especialidade : this._inferSpecialty({ name: fileName, subpack, category });
+      const ordem = (canon && canon.ordem) || this._inferOrdem({ name: fileName, category, subpack, especialidade, act });
       const criticidade = canon ? (canon.criticidade || 'cosmetico') : 'cosmetico';
       const itemTipo = canon ? canon.tipo : this._inferTipoGenerico(category, act);
       const itemPapel = canon ? canon.papel : fileName;
@@ -253,6 +255,7 @@ export class AssetCatalog {
         name: fileName,
         format: ext, // 'fbx' | 'glb' | 'gltf'
         size: f.size || 0,
+        ordem, // 'infra' | 'refino' | 'magic' | 'legiao' | 'natureza' | 'aguas' | 'terrenos' | 'aderecos'
         category, // 'INFRA' | 'NATUREZA' | 'TALHO' | 'ADERECOS' | 'CRIATURAS'
         subpack, // 'INFRA' | 'NATUREZA' | 'CONQUISTA' | 'ADERECOS' | 'LEGIAO'
         especialidade, // 'habitacao' | 'estoque' | 'defesa' | 'vias' | 'refino' | 'arvores' | etc.
@@ -398,6 +401,7 @@ export class AssetCatalog {
       const category = def.cat || canon.cat || 'INFRA';
       const subpack = def.subpack || canon.subpack || category;
       const especialidade = def.especialidade || canon.especialidade || this._inferSpecialty({ name: fileName, subpack, category });
+      const ordem = (canon && canon.ordem) || this._inferOrdem({ name: fileName, category, subpack, especialidade, act });
       const criticidade = def.criticidade || canon.criticidade || 'cosmetico';
       // PROTOCOLO DE IMUTABILIDADE DO VAZIO: O Dicionário Canônico tem soberania absoluta sobre o footprint.
       const footprint = ((canon.footprint || def.footprint || '1x1')).replace(/×/g, 'x');
@@ -420,6 +424,7 @@ export class AssetCatalog {
         name: fileName,
         format: ext,
         size: f.size || 0,
+        ordem, // 'infra' | 'refino' | 'magic' | 'legiao' | 'natureza' | 'aguas' | 'terrenos' | 'aderecos'
         category,
         subpack,
         especialidade,
@@ -692,6 +697,57 @@ export class AssetCatalog {
     return 'geral';
   }
 
+  _inferOrdem(item) {
+    if (item && item.ordem) return item.ordem;
+    const name = ((item && item.name) || '').toLowerCase();
+    const cat = ((item && item.category) || '').toLowerCase();
+    const subpack = ((item && item.subpack) || '').toLowerCase();
+    const spec = ((item && item.especialidade) || '').toLowerCase();
+    const act = ((item && item.act) || '').toLowerCase();
+
+    // 1. Legião Imortal (Criaturas, servos, mordecai, ceifador, cria)
+    if (cat === 'criaturas' || subpack === 'legiao' || act === 'legiao' || name.includes('mordecai') || name.includes('cria') || name.includes('ceifador') || name.includes('guardiao') || name.includes('zombie')) {
+      return 'legiao';
+    }
+
+    // 2. Refino Visceral (Mesas de talho, cowking, bancadas de evisceração)
+    if (spec === 'refino' || cat === 'talho' || subpack === 'talho' || name.includes('butcher') || name.includes('cowking') || name.includes('talho') || name.includes('eviscera')) {
+      return 'refino';
+    }
+
+    // 3. Magia & Âncoras (Totens de almas, santuários, shrine, altar)
+    if (spec === 'totens' || name.includes('shrine') || name.includes('worship') || name.includes('totem') || name.includes('altar') || name.includes('santuario') || name.includes('ancora')) {
+      return 'magic';
+    }
+
+    // 4. Vias & Correntes (Pisos de tábuas, caminhos, passadiços, estradas)
+    if (spec === 'vias' || name.includes('path') || name.includes('piso') || name.includes('passadico') || name.includes('bridge') || name.includes('ponte') || name.includes('road')) {
+      return 'aguas';
+    }
+
+    // 5. Solos e Biomas (Terra revolvida, terrenos, covas, fossos)
+    if (spec === 'solos' || spec === 'covas' || name.includes('floor_dirt') || name.includes('floor_grass') || name.includes('terrain') || name.includes('dirt') || name.includes('grave') || name.includes('fosso')) {
+      return 'terrenos';
+    }
+
+    // 6. Natureza (Árvores ancestrais, pinheiros, carvalhos, abóboras silvestres)
+    if (cat === 'natureza' || subpack === 'natureza' || spec === 'arvores' || spec === 'recursos' || name.includes('tree') || name.includes('arvore') || name.includes('pumpkin') || name.includes('pine') || name.includes('carvalho')) {
+      return 'natureza';
+    }
+
+    // 7. Infraestrutura (Casas, celeiros, armazéns, cercas, torres, arcos, criptas)
+    if (cat === 'infra' || subpack === 'infra' || spec === 'habitacao' || spec === 'estoque' || spec === 'defesa' || spec === 'arquitetura' || name.includes('cabana') || name.includes('casa') || name.includes('granary') || name.includes('celeiro') || name.includes('stockpile') || name.includes('torre') || name.includes('fence') || name.includes('gate') || name.includes('wall') || name.includes('arch') || name.includes('pillar') || name.includes('crypt')) {
+      return 'infra';
+    }
+
+    // 8. Adereços & Props (Postes de lampião, bancos, ossadas, crânios, caixões)
+    if (cat === 'aderecos' || subpack === 'aderecos' || spec === 'props' || spec === 'iluminacao' || spec === 'mobiliario' || spec === 'reliquias' || spec === 'lapides' || name.includes('lantern') || name.includes('bench') || name.includes('candle') || name.includes('skull') || name.includes('bone') || name.includes('ribcage') || name.includes('coffin')) {
+      return 'aderecos';
+    }
+
+    return 'infra';
+  }
+
   _inferAct(name, path) {
     const s = `${name} ${path}`.toLowerCase();
     if (s.includes('player') || s.includes('character') || s.includes('monster') || s.includes('ghost') || s.includes('creature') || s.includes('zombie') || s.includes('cria') || s.includes('ceifador') || s.includes('guardiao')) {
@@ -780,9 +836,14 @@ export class AssetCatalog {
     this.notify('filtro_mudou', { query: this.searchQuery, filter: this.activeFilter });
   }
 
+  setOrdemFilter(ordem) {
+    this.ordemFilter = ordem || 'all';
+    this.notify('filtro_mudou', { ordem: this.ordemFilter, act: this.actFilter, filter: this.activeFilter });
+  }
+
   setActFilter(act) {
     this.actFilter = act || 'all';
-    this.notify('filtro_mudou', { act: this.actFilter, subpack: this.subpackFilter, specialty: this.specialtyFilter, filter: this.activeFilter });
+    this.notify('filtro_mudou', { ordem: this.ordemFilter, act: this.actFilter, subpack: this.subpackFilter, specialty: this.specialtyFilter, filter: this.activeFilter });
   }
 
   setSubpackFilter(subpack) {
@@ -888,6 +949,11 @@ export class AssetCatalog {
         if (!matchName && !matchPath && !matchAnim && !matchCat && !matchSub && !matchSpec && !matchGoal && !matchPapel) {
           return false;
         }
+      }
+
+      // 1.5 Filtro de Ordem do Domínio (Nível 1 Soberano: infra, refino, magic, legiao, natureza, aguas, terrenos, aderecos)
+      if (this.ordemFilter !== 'all' && item.ordem !== this.ordemFilter) {
+        return false;
       }
 
       // 2. Filtro de Ato / Bioma

@@ -150,42 +150,40 @@ export class ModelListUI {
   }
 
   _bindHierarchicalFilters() {
-    // Nível 1: Atos & Biomas
+    // Nível 1: Ordens do Domínio (Espelho 1:1 do Códice do Domínio)
+    const ordensNavBar = document.getElementById('ordensNavBar');
+    if (ordensNavBar) {
+      ordensNavBar.querySelectorAll('.bone-ordem-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          ordensNavBar.querySelectorAll('.bone-ordem-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          const ordem = tab.dataset.ordem;
+          this.catalog.setOrdemFilter(ordem);
+          this.render();
+        });
+      });
+    }
+
+    // Nível 2: Atos & Biomas
     const actsNavBar = document.getElementById('actsNavBar');
     if (actsNavBar) {
-      actsNavBar.querySelectorAll('.bone-act-tab').forEach((tab) => {
+      actsNavBar.querySelectorAll('.bone-ato-btn, .bone-act-tab').forEach((tab) => {
         tab.addEventListener('click', () => {
-          actsNavBar.querySelectorAll('.bone-act-tab').forEach(t => t.classList.remove('active'));
+          actsNavBar.querySelectorAll('.bone-ato-btn, .bone-act-tab').forEach(t => t.classList.remove('active'));
           tab.classList.add('active');
           const act = tab.dataset.act;
           this.catalog.setActFilter(act);
-          this._renderSpecialtiesStrip();
           this.render();
         });
       });
     }
 
-    // Nível 2: Sub-Packs Canônicos
-    const subpacksNavBar = document.getElementById('subpacksNavBar');
-    if (subpacksNavBar) {
-      subpacksNavBar.querySelectorAll('.bone-subpack-pill').forEach((pill) => {
-        pill.addEventListener('click', () => {
-          subpacksNavBar.querySelectorAll('.bone-subpack-pill').forEach(p => p.classList.remove('active'));
-          pill.classList.add('active');
-          const subpack = pill.dataset.subpack;
-          this.catalog.setSubpackFilter(subpack);
-          this._renderSpecialtiesStrip();
-          this.render();
-        });
-      });
-    }
-
-    // Nível 4: Atalhos de Formato e Filtro Rápido
+    // Atalhos Rápidos de Formato (GLB, FBX, Anim, Fav)
     const quickFiltersRow = document.getElementById('quickFiltersRow');
     if (quickFiltersRow) {
-      quickFiltersRow.querySelectorAll('.bone-pill').forEach((pill) => {
+      quickFiltersRow.querySelectorAll('.bone-quick-pill, .bone-pill').forEach((pill) => {
         pill.addEventListener('click', () => {
-          quickFiltersRow.querySelectorAll('.bone-pill').forEach(p => p.classList.remove('active'));
+          quickFiltersRow.querySelectorAll('.bone-quick-pill, .bone-pill').forEach(p => p.classList.remove('active'));
           pill.classList.add('active');
           const filterType = pill.dataset.filter;
           this.catalog.setActiveFilter(filterType);
@@ -193,9 +191,6 @@ export class ModelListUI {
         });
       });
     }
-
-    // Inicializa chips de especialidade na primeira execução
-    this._renderSpecialtiesStrip();
   }
 
   _renderSpecialtiesStrip() {
@@ -429,6 +424,13 @@ export class ModelListUI {
       this.draggedItemId = null;
     });
 
+    // ================= LINHA 1: CABEÇALHO DO CARD (CHECK + NOME + BADGES DO TOPO) =================
+    const headerRow = document.createElement('div');
+    headerRow.className = 'model-card-header';
+
+    const titleGroup = document.createElement('div');
+    titleGroup.className = 'model-card-title-group';
+
     // Checkbox de seleção em massa
     const check = document.createElement('input');
     check.type = 'checkbox';
@@ -439,71 +441,62 @@ export class ModelListUI {
       this.catalog.toggleSelected(item.id);
       this._updateBulkBarState();
     });
+    titleGroup.appendChild(check);
 
-    // Informações Centrais
-    const info = document.createElement('div');
-    info.className = 'model-card-info';
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'model-card-name';
+    nameSpan.title = item.name;
+    nameSpan.innerHTML = this._highlightMatch(item.name, this.catalog.searchQuery);
+    titleGroup.appendChild(nameSpan);
 
-    // Nome e Badges
-    const nameRow = document.createElement('div');
-    nameRow.className = 'model-card-name';
-    nameRow.innerHTML = this._highlightMatch(item.name, this.catalog.searchQuery);
+    headerRow.appendChild(titleGroup);
 
+    // Badges do Topo (Ordem Canônica · Ato · Formato)
+    const topBadges = document.createElement('div');
+    topBadges.className = 'model-card-top-badges';
+
+    // 1. Badge de Ordem do Domínio (Nível 1 Canônico)
+    const ordem = item.ordem || 'infra';
+    const ordemLabels = {
+      infra: '⚙️ INFRA',
+      refino: '🩸 REFINO',
+      magic: '🔮 MAGIA',
+      legiao: '💀 LEGIÃO',
+      natureza: '🌿 NATUREZA',
+      aguas: '🌊 VIAS',
+      vias: '🌊 VIAS',
+      terrenos: '⛰️ SOLOS',
+      aderecos: '🪔 PROPS'
+    };
+    const ordemBadge = document.createElement('span');
+    ordemBadge.className = `ordem-badge ordem-${ordem}`;
+    ordemBadge.textContent = ordemLabels[ordem] || ordem.toUpperCase();
+    topBadges.appendChild(ordemBadge);
+
+    // 2. Badge de Ato Canônico (Nível 2)
+    const actBadge = document.createElement('span');
+    actBadge.className = `act-badge act-${(item.act || 'ato_i').toLowerCase()}`;
+    actBadge.textContent = item.act === 'ATO_I' ? '🌲 Ato I' : (item.act === 'ATO_II' ? '🩸 Ato II' : (item.act === 'LEGIAO' ? '👥 Legião' : '✨ Ato III'));
+    topBadges.appendChild(actBadge);
+
+    // 3. Badge de Formato
+    const formatBadge = document.createElement('span');
+    formatBadge.className = `format-badge badge-${item.format}`;
+    formatBadge.textContent = item.format.toUpperCase();
+    topBadges.appendChild(formatBadge);
+
+    headerRow.appendChild(topBadges);
+
+    // ================= LINHA 2: PAPEL CANÔNICO & TIPO =================
     const papelDiv = document.createElement('div');
     papelDiv.className = 'model-item-papel';
     papelDiv.textContent = `${item.papel || item.name} · ${item.tipo || 'Asset'}`;
 
+    // ================= LINHA 3: METADADOS TÉCNICOS & FOOTPRINT =================
     const metaDiv = document.createElement('div');
     metaDiv.className = 'model-card-meta';
 
-    // Badge de Formato
-    const formatBadge = document.createElement('span');
-    formatBadge.className = `format-badge badge-${item.format}`;
-    formatBadge.textContent = item.format.toUpperCase();
-    metaDiv.appendChild(formatBadge);
-
-    // Badge de Ato Canônico
-    const actBadge = document.createElement('span');
-    actBadge.className = `act-badge act-${(item.act || 'ato_i').toLowerCase()}`;
-    actBadge.textContent = item.act === 'ATO_I' ? '🌲 Ato I' : (item.act === 'ATO_II' ? '🩸 Ato II' : (item.act === 'LEGIAO' ? '👥 Legião' : '✨ Ato III'));
-    metaDiv.appendChild(actBadge);
-
-    // Badge de Sub-Pack
-    const subpackName = item.subpack || item.category || 'INFRA';
-    const subBadge = document.createElement('span');
-    subBadge.className = `category-badge cat-${subpackName.toLowerCase()}`;
-    const subIcon = subpackName === 'INFRA' ? '🏛️ ' : (subpackName === 'NATUREZA' ? '🌲 ' : (subpackName === 'CONQUISTA' ? '⚔️ ' : (subpackName === 'ADERECOS' ? '🕯️ ' : '👥 ')));
-    subBadge.textContent = `${subIcon}${subpackName}`;
-    metaDiv.appendChild(subBadge);
-
-    // Badge de Criticidade
-    if (item.criticidade && item.criticidade !== 'cosmetico') {
-      const critBadge = document.createElement('span');
-      critBadge.style.fontSize = '0.62rem';
-      critBadge.style.padding = '1px 5px';
-      critBadge.style.borderRadius = '3px';
-      critBadge.style.fontWeight = '700';
-
-      if (item.criticidade === 'vital') {
-        critBadge.style.background = 'rgba(239, 68, 68, 0.2)';
-        critBadge.style.border = '1px solid #ef4444';
-        critBadge.style.color = '#fca5a5';
-        critBadge.textContent = '🔴 VITAL';
-      } else if (item.criticidade === 'conquista') {
-        critBadge.style.background = 'rgba(201, 162, 39, 0.2)';
-        critBadge.style.border = '1px solid #c9a227';
-        critBadge.style.color = '#fde047';
-        critBadge.textContent = '⚔️ MARCO';
-      } else if (item.criticidade === 'recurso') {
-        critBadge.style.background = 'rgba(34, 197, 94, 0.2)';
-        critBadge.style.border = '1px solid #22c55e';
-        critBadge.style.color = '#86efac';
-        critBadge.textContent = '🌱 RECURSO';
-      }
-      metaDiv.appendChild(critBadge);
-    }
-
-    // Badge de Footprint (Interativo: clique para alternar 1x1 ⇄ 2x2 ⇄ 3x3)
+    // Footprint Interativo (clique para alternar)
     const fpBadge = document.createElement('span');
     fpBadge.className = 'badge-footprint';
     fpBadge.textContent = item.footprint ? `📐 ${item.footprint}` : '📐 1x1';
@@ -537,12 +530,65 @@ export class ModelListUI {
     });
     metaDiv.appendChild(fpBadge);
 
-    // Badge de Cota no Bioma
+    // Tamanho do arquivo
+    const sizeSpan = document.createElement('span');
+    sizeSpan.className = 'badge-size';
+    sizeSpan.innerHTML = `🗂️ ${this.catalog.formatBytes(item.size)}`;
+    metaDiv.appendChild(sizeSpan);
+
+    // Status de Animação
+    const statusBadge = document.createElement('span');
+    statusBadge.className = 'badge-anim';
+    if (item.hasAnimations) {
+      statusBadge.style.color = '#c084fc';
+      statusBadge.textContent = `🎬 animado (${item.animationsCount})`;
+    } else {
+      statusBadge.style.color = '#64748b';
+      statusBadge.textContent = '🧱 estático';
+    }
+    metaDiv.appendChild(statusBadge);
+
+    // Criticidade
+    if (item.criticidade && item.criticidade !== 'cosmetico') {
+      const critBadge = document.createElement('span');
+      critBadge.style.fontSize = '0.60rem';
+      critBadge.style.padding = '1px 4px';
+      critBadge.style.borderRadius = '2px';
+      critBadge.style.fontWeight = '700';
+
+      if (item.criticidade === 'vital') {
+        critBadge.style.background = 'rgba(239, 68, 68, 0.2)';
+        critBadge.style.border = '1px solid #ef4444';
+        critBadge.style.color = '#fca5a5';
+        critBadge.textContent = '🔴 VITAL';
+      } else if (item.criticidade === 'conquista') {
+        critBadge.style.background = 'rgba(201, 162, 39, 0.2)';
+        critBadge.style.border = '1px solid #c9a227';
+        critBadge.style.color = '#fde047';
+        critBadge.textContent = '⚔️ MARCO';
+      } else if (item.criticidade === 'recurso') {
+        critBadge.style.background = 'rgba(34, 197, 94, 0.2)';
+        critBadge.style.border = '1px solid #22c55e';
+        critBadge.style.color = '#86efac';
+        critBadge.textContent = '🌱 RECURSO';
+      }
+      metaDiv.appendChild(critBadge);
+    }
+
+    // Especialidade
+    if (item.especialidade && item.especialidade !== 'geral') {
+      const specBadge = document.createElement('span');
+      specBadge.className = 'badge-spec';
+      specBadge.textContent = item.especialidade.toUpperCase();
+      metaDiv.appendChild(specBadge);
+    }
+
+    // Cota
     if (item.cota) {
       const cotaBadge = document.createElement('span');
-      cotaBadge.style.fontSize = '0.62rem';
+      cotaBadge.style.fontSize = '0.60rem';
       cotaBadge.style.padding = '1px 4px';
-      cotaBadge.style.borderRadius = '3px';
+      cotaBadge.style.borderRadius = '2px';
       cotaBadge.style.background = 'rgba(56, 189, 248, 0.15)';
       cotaBadge.style.border = '1px solid #38bdf8';
       cotaBadge.style.color = '#7dd3fc';
@@ -550,7 +596,7 @@ export class ModelListUI {
       metaDiv.appendChild(cotaBadge);
     }
 
-    // Badge de Loot
+    // Loot
     if (item.lootTipo && item.lootQtd) {
       const lootBadge = document.createElement('span');
       lootBadge.className = 'badge-loot';
@@ -566,43 +612,7 @@ export class ModelListUI {
       metaDiv.appendChild(talhoBadge);
     }
 
-    // Linha Inferior de Tamanho e Status (estático / animado) estilo Blender
-    const footerDiv = document.createElement('div');
-    footerDiv.style.display = 'flex';
-    footerDiv.style.alignItems = 'center';
-    footerDiv.style.gap = '8px';
-    footerDiv.style.fontSize = '0.64rem';
-    footerDiv.style.color = '#94a3b8';
-    footerDiv.style.marginTop = '3px';
-
-    const sizeSpan = document.createElement('span');
-    sizeSpan.innerHTML = `🗂️ ${this.catalog.formatBytes(item.size)}`;
-    footerDiv.appendChild(sizeSpan);
-
-    const statusBadge = document.createElement('span');
-    if (item.hasAnimations) {
-      statusBadge.style.color = '#c084fc';
-      statusBadge.textContent = `🎬 animado (${item.animationsCount})`;
-    } else {
-      statusBadge.style.color = '#64748b';
-      statusBadge.textContent = '🧱 estático';
-    }
-    footerDiv.appendChild(statusBadge);
-
-    // Badge de Especialidade Funcional (Habitação, Estoque, Defesa, Vias, etc.)
-    if (item.especialidade) {
-      const specBadge = document.createElement('span');
-      specBadge.style.fontSize = '0.62rem';
-      specBadge.style.padding = '1px 5px';
-      specBadge.style.borderRadius = '3px';
-      specBadge.style.background = 'rgba(245, 158, 11, 0.15)';
-      specBadge.style.border = '1px solid rgba(245, 158, 11, 0.35)';
-      specBadge.style.color = '#fbbf24';
-      specBadge.textContent = item.especialidade.toUpperCase();
-      metaDiv.appendChild(specBadge);
-    }
-
-    // Caminho Físico no Macbunto & Status de Sincronia
+    // ================= LINHA 4: CAMINHO FÍSICO NO MACBUNTO =================
     const macbuntoRow = document.createElement('div');
     macbuntoRow.className = 'model-card-macbunto';
     const displayPath = item.macbuntoPath || item.path.replace(/^\.\.\/town-builder\//, '');
@@ -611,15 +621,9 @@ export class ModelListUI {
       <span class="model-macbunto-status status-sync">🟢 Macbunto</span>
     `;
 
-    info.appendChild(nameRow);
-    info.appendChild(papelDiv);
-    info.appendChild(metaDiv);
-    info.appendChild(footerDiv);
-    info.appendChild(macbuntoRow);
-
-    // Ações Rápidas no Card
-    const actions = document.createElement('div');
-    actions.className = 'model-card-actions';
+    // ================= LINHA 5: RODAPÉ DE AÇÕES DO CARD (LARGURA TOTAL) =================
+    const footerRow = document.createElement('div');
+    footerRow.className = 'model-card-footer';
 
     // Botão Primário Soberano: Vincular / Substituir GLB Direto
     const btnVincularGLB = document.createElement('button');
@@ -632,7 +636,11 @@ export class ModelListUI {
         this.onReplaceGeometry(item);
       }
     });
-    actions.appendChild(btnVincularGLB);
+    footerRow.appendChild(btnVincularGLB);
+
+    // Ações Rápidas de Ícones à Direita
+    const quickActions = document.createElement('div');
+    quickActions.className = 'model-card-quick-actions';
 
     // Renomear
     const btnRename = document.createElement('button');
@@ -643,6 +651,7 @@ export class ModelListUI {
       e.stopPropagation();
       this.handleRenameItem(item);
     });
+    quickActions.appendChild(btnRename);
 
     // Duplicar Variante
     const btnDup = document.createElement('button');
@@ -653,6 +662,7 @@ export class ModelListUI {
       e.stopPropagation();
       this.handleDuplicateItem(item);
     });
+    quickActions.appendChild(btnDup);
 
     // Substituir Malha 3D Mantendo IDs & Regras
     const btnReplace = document.createElement('button');
@@ -666,6 +676,7 @@ export class ModelListUI {
         this.onReplaceGeometry(item);
       }
     });
+    quickActions.appendChild(btnReplace);
 
     // Mover para Pasta
     const btnMove = document.createElement('button');
@@ -676,6 +687,7 @@ export class ModelListUI {
       e.stopPropagation();
       this.handleMoveItem(item);
     });
+    quickActions.appendChild(btnMove);
 
     // Favorito
     const btnFav = document.createElement('button');
@@ -688,6 +700,7 @@ export class ModelListUI {
       this.catalog.toggleFavorite(item.id);
       this.render();
     });
+    quickActions.appendChild(btnFav);
 
     // Deletar
     const btnDel = document.createElement('button');
@@ -700,17 +713,16 @@ export class ModelListUI {
         this.onDeleteSingle(item);
       }
     });
+    quickActions.appendChild(btnDel);
 
-    actions.appendChild(btnRename);
-    actions.appendChild(btnDup);
-    actions.appendChild(btnReplace);
-    actions.appendChild(btnMove);
-    actions.appendChild(btnFav);
-    actions.appendChild(btnDel);
+    footerRow.appendChild(quickActions);
 
-    card.appendChild(check);
-    card.appendChild(info);
-    card.appendChild(actions);
+    // ================= MONTAGEM VERTICAL DO CARD =================
+    card.appendChild(headerRow);
+    card.appendChild(papelDiv);
+    card.appendChild(metaDiv);
+    card.appendChild(macbuntoRow);
+    card.appendChild(footerRow);
 
     card.addEventListener('click', () => {
       this.catalog.selectItem(item.id);
