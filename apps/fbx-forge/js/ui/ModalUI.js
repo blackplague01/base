@@ -1,6 +1,6 @@
 /**
  * MODAL UI & TOASTS · A VOZ DA SENTENÇA
- * Gerencia modais de confirmação de exclusão física, diálogos de exportação e toasts.
+ * Gerencia modais de confirmação de exclusão física, diálogos de exportação, prompts e toasts.
  */
 
 export class ModalUI {
@@ -22,7 +22,13 @@ export class ModalUI {
     });
 
     this.modalBtnConfirm.addEventListener('click', () => {
-      this.closeModal(true);
+      // Se houver um input ativo de prompt, retorna seu valor
+      const input = this.modalBody.querySelector('input.modal-prompt-input');
+      if (input) {
+        this.closeModal(input.value.trim());
+      } else {
+        this.closeModal(true);
+      }
     });
 
     this.modalBackdrop.addEventListener('click', (e) => {
@@ -34,6 +40,12 @@ export class ModalUI {
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.modalBackdrop.classList.contains('open')) {
         this.closeModal(false);
+      } else if (e.key === 'Enter' && this.modalBackdrop.classList.contains('open')) {
+        const input = this.modalBody.querySelector('input.modal-prompt-input');
+        if (input) {
+          e.preventDefault();
+          this.closeModal(input.value.trim());
+        }
       }
     });
   }
@@ -60,6 +72,33 @@ export class ModalUI {
   }
 
   /**
+   * Abre um modal de inserção de texto (Prompt) estilizado
+   * Retorna Promise<string | null>
+   */
+  prompt({ title, message = '', defaultValue = '', placeholder = '', confirmText = 'Confirmar' }) {
+    return new Promise((resolve) => {
+      this._activeResolver = resolve;
+      this.modalTitle.textContent = title;
+      this.modalBody.innerHTML = `
+        <div style="font-size: 0.76rem; color: var(--ash); margin-bottom: 8px;">${message}</div>
+        <input type="text" class="search-input modal-prompt-input" value="${defaultValue.replace(/"/g, '&quot;')}" placeholder="${placeholder}" style="width: 100%; box-sizing: border-box;" />
+      `;
+      this.modalBtnConfirm.textContent = confirmText;
+      this.modalBtnConfirm.className = 'btn-forge btn-gold';
+      this.modalBtnCancel.style.display = 'inline-flex';
+      this.modalBackdrop.classList.add('open');
+
+      const input = this.modalBody.querySelector('input.modal-prompt-input');
+      if (input) {
+        setTimeout(() => {
+          input.focus();
+          input.select();
+        }, 50);
+      }
+    });
+  }
+
+  /**
    * Abre um modal informativo com apenas botão de fechar
    */
   alert({ title, content }) {
@@ -74,10 +113,10 @@ export class ModalUI {
     });
   }
 
-  closeModal(confirmed) {
+  closeModal(value) {
     this.modalBackdrop.classList.remove('open');
     if (this._activeResolver) {
-      this._activeResolver(confirmed);
+      this._activeResolver(value);
       this._activeResolver = null;
     }
   }

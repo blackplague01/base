@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <title>VOID_OS · ShaderMaterial Particle Benchmark Worker (three-particles)</title>
+  <style>
+    body {
+      margin: 0;
+      background: #06070a;
+      color: #e2e8f0;
+      font-family: "JetBrains Mono", monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      gap: 12px;
+    }
+    canvas {
+      border: 1px solid #c9a227;
+      border-radius: 6px;
+      background: #000;
+      box-shadow: 0 0 24px rgba(201, 162, 39, 0.25);
+    }
+    .hud-bench {
+      width: 320px;
+      background: rgba(12, 13, 19, 0.92);
+      border: 1px solid rgba(201, 162, 39, 0.45);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+    .hud-bench strong {
+      color: #c9a227;
+    }
+  </style>
+  <script src="./vendor/three.min.js"></script>
+</head>
+<body>
+  <canvas id="c" width="320" height="220"></canvas>
+  <div class="hud-bench" id="benchHud">
+    <div><strong>SHADERMATERIAL BENCHMARK WORKER</strong></div>
+    <div id="benchStatus">Inicializando 5000 partículas (Warmup: 60 frames)...</div>
+  </div>
+
+  <script type="module">
+    import {
+      WARMUP_FRAMES,
+      MEASURE_FRAMES,
+      BENCHMARK_CONFIG,
+      resolveBlending,
+      createParticleSystem,
+      updateParticleSystems,
+      calcMetrics
+    } from "./js/engine/ThreeParticleShaderSystem.js";
+
+    async function run() {
+      const params = new URLSearchParams(window.location.search);
+      const version = params.get("v") || "void-shader-v1";
+      const statusEl = document.getElementById("benchStatus");
+
+      const canvas = document.getElementById("c");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+      renderer.setSize(320, 220);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, 320 / 220, 1, 100);
+      camera.position.set(0, 0, 15);
+      camera.lookAt(0, 0, 0);
+
+      const config = JSON.parse(JSON.stringify(BENCHMARK_CONFIG));
+      if (config.renderer?.blending) {
+        config.renderer.blending = resolveBlending(config.renderer.blending);
+      }
+
+      const system = createParticleSystem(config);
+      scene.add(system.instance);
+
+      const clock = new THREE.Clock();
+      let frameCount = 0;
+      const updateTimes = [];
+      const renderTimes = [];
+      const frameTimes = [];
+
+      function renderMetricsHTML(phase, m, completed, total) {
+        if (!statusEl) return;
+        statusEl.innerHTML = `
+          <div>Fase: <strong>${phase}</strong> (${completed}/${total} frames)</div>
+          <div>FPS: <strong>${m.fps.toFixed(1)}</strong> · Ativas: <strong>${system.getActiveCount()}</strong></div>
+          <div>Update (avg / p95): <strong>${m.avgUpdateTime.toFixed(2)}ms</strong> / <strong>${m.p95UpdateTime.toFixed(2)}ms</strong></div>
+          <div>Render (avg): <strong>${m.avgRenderTime.toFixed(2)}ms</strong></div>
+          <div>Frame (avg / p95): <strong>${m.avgFrameTime.toFixed(2)}ms</strong> / <strong>${m.p95FrameTime.toFixed(2)}ms</strong></div>
+        `;
+      }
+
+      function step() {
+        const delta = Math.max(clock.getDelta(), 0.001);
+        const elapsed = clock.getElapsedTime();
+        const cycleData = { now: Date.now(), delta, elapsed };
+
+        const t0 = performance.now();
+        if (system.update) {
+          system.update(cycleData);
+        } else {
+          updateParticleSystems(cycleData);
+        }
+        const t1 = performance.now();
+        renderer.render(scene, camera);
+        const t2 = performance.now();
+
+        frameCount++;
+
+        if (frameCount <= WARMUP_FRAMES) {
+          if (statusEl && frameCount % 15 === 0) {
+            statusEl.textContent = `Aquecendo Shaders... (${frameCount}/${WARMUP_FRAMES} frames)`;
+          }
+          requestAnimationFrame(step);
+          return;
+        }
+
+        updateTimes.push(t1 - t0);
+        renderTimes.push(t2 - t1);
+        frameTimes.push(delta * 1000);
+
+        if (updateTimes.length % 30 === 0) {
+          const metrics = calcMetrics(updateTimes, renderTimes, frameTimes);
+          renderMetricsHTML("Medindo", metrics, updateTimes.length, MEASURE_FRAMES);
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({
+              type: "progress",
+              version,
+              framesCompleted: updateTimes.length,
+              totalFrames: MEASURE_FRAMES,
+              metrics
+            }, "*");
+          }
+        }
+
+        if (updateTimes.length >= MEASURE_FRAMES) {
+          const metrics = calcMetrics(updateTimes, renderTimes, frameTimes);
+          renderMetricsHTML("Concluído", metrics, MEASURE_FRAMES, MEASURE_FRAMES);
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({
+              type: "result",
+              version,
+              metrics
+            }, "*");
+          }
+          system.dispose();
+          renderer.dispose();
+          return;
+        }
+
+        requestAnimationFrame(step);
+      }
+
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "started", version }, "*");
+      }
+      requestAnimationFrame(step);
+    }
+
+    run();
+  </script>
+</body>
+</html>

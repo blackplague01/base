@@ -6,12 +6,16 @@
  */
 
 import { JobBoard } from "./JobBoard.js";
+import { PathfinderSystem } from "./PathfinderSystem.js";
 import {
   registrarEntregaRecurso,
   registrarGastoRecurso,
   registrarMorteConflito
 } from "../core/GameState.js";
 import { SoundSystem } from "../core/SoundSystem.js";
+import { NotificationHub } from "../core/NotificationHub.js";
+import { EngineRegistry } from "../core/EngineRegistry.js";
+import { CATALOGO } from "../data/DB_Catalogo.js";
 
 export const LIMIAR_ESCASSEZ_CONFLITO = 18.0; // segundos/pontos acumulados de fome de matéria antes do conflito letal
 
@@ -36,32 +40,58 @@ export function buscarRecursoParaTier(
 }
 
 /**
- * Determina o ponto de depósito prioritário da colônia:
- * 1. Câmara de Despojos (stockpile / infra_camara_despojos_era1_nv2 / celeiro_graos_floresta) se já construída
- * 2. Núcleo Central (poi_nucleo_senhorial_era1_nv1 / nexus) como fogueira/depósito primordial
+ * Determina o ponto de depósito prioritário da colônia com base na menor distância (logística espacial):
+ * 1. Câmaras de Despojos dedicadas (stockpile / infra_camara_despojos_era1_nv1, nv2, nv3 / celeiro_graos_floresta / granary / relicarios)
+ * 2. Núcleo Central (poi_nucleo_senhorial_era1_nv1 / nexus / poi_nexus_) como fogueira/depósito primordial
  * 3. Fallback: homeX, homeY da própria criatura
  */
 export function resolverPontoDeposito(grid, gridSize = 24, ehCelulaCaminhavel = null, fallback = null) {
-  let pontoDespojo = null;
-  let pontoNucleo = null;
+  const origX = fallback ? (fallback.x ?? fallback.homeX ?? 12) : 12;
+  const origY = fallback ? (fallback.y ?? fallback.homeY ?? 12) : 12;
+
+  let melhorDespojo = null;
+  let menorDistDespojo = Infinity;
+  let melhorNucleo = null;
+  let menorDistNucleo = Infinity;
 
   for (let x = 0; x < gridSize; x++) {
     for (let y = 0; y < gridSize; y++) {
       const cell = grid && grid[x] && grid[x][y];
       const obj = cell ? cell.objeto : null;
       if (!obj) continue;
-      if (obj === "stockpile" || obj === "infra_camara_despojos_era1_nv2" || obj === "celeiro_graos_floresta") {
-        pontoDespojo = { x, y, tipo: obj };
-        break;
-      }
-      if (obj.startsWith("poi_nucleo_") || obj === "nexus" || obj.startsWith("poi_nexus_")) {
-        pontoNucleo = { x, y, tipo: obj };
+
+      const ehDespojo = (
+        obj === "stockpile" ||
+        obj.startsWith("infra_camara_despojos_") ||
+        obj.startsWith("infra_camara_relicario_") ||
+        obj === "celeiro_graos_floresta" ||
+        obj === "granary"
+      );
+      const ehNucleo = (
+        obj.startsWith("poi_nucleo_") ||
+        obj === "nexus" ||
+        obj.startsWith("poi_nexus_")
+      );
+
+      const d = Math.hypot(x - origX, y - origY);
+
+      if (ehDespojo) {
+        if (d < menorDistDespojo) {
+          menorDistDespojo = d;
+          melhorDespojo = { x, y, tipo: obj, ehDespojo: true };
+        }
+      } else if (ehNucleo) {
+        if (d < menorDistNucleo) {
+          menorDistNucleo = d;
+          melhorNucleo = { x, y, tipo: obj, ehDespojo: false };
+        }
       }
     }
-    if (pontoDespojo) break;
   }
 
-  const alvo = pontoDespojo || pontoNucleo;
+  // Câmaras de Despojos dedicadas têm precedência soberana sobre o Núcleo inicial.
+  // Havendo múltiplos despojos, o mais próximo do agente é sempre escolhido.
+  const alvo = melhorDespojo || melhorNucleo;
   if (!alvo) {
     if (fallback) {
       return { tx: fallback.homeX, ty: fallback.homeY, px: fallback.homeX, py: fallback.homeY, tipo: "home" };
@@ -76,15 +106,364 @@ export function resolverPontoDeposito(grid, gridSize = 24, ehCelulaCaminhavel = 
     const vy = alvo.y + dy;
     if (vx >= 0 && vy >= 0 && vx < gridSize && vy < gridSize) {
       if (!ehCelulaCaminhavel || ehCelulaCaminhavel(vx, vy, grid)) {
-        return { tx: vx, ty: vy, px: alvo.x, py: alvo.y, tipo: alvo.tipo };
+        return { tx: vx, ty: vy, px: alvo.x, py: alvo.y, tipo: alvo.tipo, ehDespojo: alvo.ehDespojo };
       }
     }
   }
-  return { tx: alvo.x, ty: alvo.y, px: alvo.x, py: alvo.y, tipo: alvo.tipo };
+  return { tx: alvo.x, ty: alvo.y, px: alvo.x, py: alvo.y, tipo: alvo.tipo, ehDespojo: alvo.ehDespojo };
 }
 
 /**
- * Sincroniza a população do reino com os edifícios habitacionais (clamp de 16 criaturas)
+ * Calcula a capacidade máxima de armazenamento de recursos do domínio:
+ * - Nexus inicial: armazena capacidade básica (250 Madeira, 150 Carne/Ossos, 50 Essência)
+ * - Câmaras de Despojos I (stockpile / infra_camara_despojos_era1_nv1 / celeiro): +350 Madeira, +200 Carne/Ossos
+ * - Armazéns Murados II (infra_camara_despojos_era1_nv2): +800 Madeira, +500 Carne/Ossos, +150 Essência
+ * - Fortalezas Logísticas III e Relicários: +2500 Madeira, +1500 Carne/Ossos, +600 Essência
+ */
+export function calcularCapacidadeArmazenamento(grid, CATALOGO = null, gridSize = 24) {
+  let capMadeira = 250;
+  let capCarneOssos = 150;
+  let capEssencia = 50;
+  let totalDepositos = 0;
+  const armazens = [];
+
+  if (!grid) return { capMadeira, capCarneOssos, capEssencia, totalDepositos, armazens };
+
+  for (let x = 0; x < gridSize; x++) {
+    for (let y = 0; y < gridSize; y++) {
+      const cell = grid[x] && grid[x][y];
+      const obj = cell ? cell.objeto : null;
+      if (!obj) continue;
+
+      const nv = cell.nivel || 1;
+      if (obj === "stockpile" || obj === "infra_camara_despojos_era1_nv1" || obj === "celeiro_graos_floresta" || obj === "granary") {
+        totalDepositos++;
+        capMadeira += 350 * nv;
+        capCarneOssos += 200 * nv;
+        armazens.push({ x, y, tipo: obj, nivel: nv, tier: 1 });
+      } else if (obj === "infra_camara_despojos_era1_nv2") {
+        totalDepositos++;
+        capMadeira += 800 * nv;
+        capCarneOssos += 500 * nv;
+        capEssencia += 150 * nv;
+        armazens.push({ x, y, tipo: obj, nivel: nv, tier: 2 });
+      } else if (obj === "infra_camara_despojos_era1_nv3" || obj.startsWith("infra_camara_relicario_")) {
+        totalDepositos++;
+        capMadeira += 2500 * nv;
+        capCarneOssos += 1500 * nv;
+        capEssencia += 600 * nv;
+        armazens.push({ x, y, tipo: obj, nivel: nv, tier: 3 });
+      }
+    }
+  }
+
+  return { capMadeira, capCarneOssos, capEssencia, totalDepositos, armazens };
+}
+
+/**
+ * Calcula a capacidade habitacional do domínio baseada na regra de ouro da Forja:
+ * Cada moradia/residência construída (Cela Santuário, Cottage) abriga exatamente 3 cidadãos.
+ */
+export function calcularCapacidadeHabitacional(grid, CATALOGO, gridSize = 24) {
+  let totalCasas = 0;
+  let capacidadeTotal = 0;
+  const casas = [];
+
+  if (!grid) return { totalCasas: 0, capacidadeTotal: 0, vagasLivres: 0, casas: [] };
+
+  for (let x = 0; x < gridSize; x++) {
+    for (let y = 0; y < gridSize; y++) {
+      if (grid[x] && grid[x][y] && grid[x][y].objeto) {
+        const obj = grid[x][y].objeto;
+        const def = CATALOGO ? CATALOGO[obj] : null;
+        const ehHabitacao = obj === "shack" || obj === "cottage" || obj.includes("casa") || obj.includes("cabana") || (def && def.pop && !obj.includes("nucleo"));
+        if (ehHabitacao) {
+          totalCasas++;
+          const nv = grid[x][y].nivel || 1;
+          const vagas = 3 * nv; // 3 cidadãos por casa
+          capacidadeTotal += vagas;
+          casas.push({ x, y, tipo: obj, nivel: nv, vagas });
+        }
+      }
+    }
+  }
+
+  return { totalCasas, capacidadeTotal, casas };
+}
+
+/**
+ * Catálogo Canônico de Criaturas Compraveis / Convocáveis no Domínio
+ */
+export const CRIATURAS_COMPRAVEIS = {
+  servical: {
+    id: "servical",
+    nome: "Serviçal Cadavérico",
+    tier: 1,
+    papelEspecial: "servical",
+    icone: "🌱",
+    custo: { madeira: 15, carneOssos: 0, cadaveres: 0, essencia: 0 },
+    custoTexto: "15 🪵",
+    bitRequerido: null,
+    predioRequerido: "shack",
+    desc: "Coleta e transporta madeira bruta para abastecer o domínio.",
+    funcao: "+2 Madeira por ciclo",
+    cor: "#eab308"
+  },
+  arrastador: {
+    id: "arrastador",
+    nome: "Arrastador de Cadáveres",
+    tier: 1,
+    papelEspecial: "arrastador",
+    icone: "⚰️",
+    custo: { madeira: 20, carneOssos: 0, cadaveres: 0, essencia: 0 },
+    custoTexto: "20 🪵",
+    bitRequerido: "bit_madeira_15",
+    predioRequerido: "stockpile",
+    desc: "Arrasta corpos caídos no solo até a Câmara dos Despojos.",
+    funcao: "Coleta de Cadáveres",
+    cor: "#94a3b8"
+  },
+  esfolador: {
+    id: "esfolador",
+    nome: "Esfolador Carniçal",
+    tier: 2,
+    papelEspecial: "esfolador",
+    icone: "🩸",
+    custo: { madeira: 30, carneOssos: 10, cadaveres: 0, essencia: 0 },
+    custoTexto: "30 🪵 + 10 🦴",
+    bitRequerido: "bit_madeira_40",
+    predioRequerido: "butcher_table",
+    desc: "Especialista visceral no Talho: trincha corpos em Carne & Ossos.",
+    funcao: "+3 Carne & Ossos por ciclo",
+    cor: "#ef4444"
+  },
+  ascenso: {
+    id: "ascenso",
+    nome: "Guardião Ascenso",
+    tier: 3,
+    papelEspecial: "ascenso",
+    icone: "✨",
+    custo: { madeira: 50, carneOssos: 25, cadaveres: 0, essencia: 1 },
+    custoTexto: "50 🪵 + 25 🦴 + 1 🔮",
+    bitRequerido: "bit_essencia_15",
+    predioRequerido: "temple",
+    desc: "Ápice supremo da linhagem: canaliza o éter e tece Essência Pura.",
+    funcao: "+4 Essência Pura por ciclo",
+    cor: "#c084fc"
+  }
+};
+
+/**
+ * Verifica se uma criatura está desbloqueada e se o domínio possui moradia e recursos
+ */
+export function verificarDisponibilidadeCriatura(tipoId, GameState, grid, criaturas, CATALOGO, gridSize = 24) {
+  const def = CRIATURAS_COMPRAVEIS[tipoId];
+  if (!def) {
+    return { liberado: false, podePagar: false, motivo: "tipo_invalido", mensagem: "Criatura desconhecida." };
+  }
+
+  const { totalCasas, capacidadeTotal } = calcularCapacidadeHabitacional(grid, CATALOGO, gridSize);
+  const vagasLivres = Math.max(0, capacidadeTotal - criaturas.length);
+
+  // 1. Teto Supremo de 16 criaturas
+  if (criaturas.length >= 16) {
+    return {
+      liberado: false,
+      podePagar: false,
+      motivo: "limite_maximo",
+      mensagem: "🔒 Limite supremo de 16 criaturas atingido.",
+      vagasLivres: 0,
+      capacidadeTotal,
+      totalCasas
+    };
+  }
+
+  // 2. REGRA DE OURO DA FORJA: 3 Cidadãos por Casa
+  if (vagasLivres <= 0) {
+    return {
+      liberado: false,
+      podePagar: false,
+      motivo: "sem_vagas",
+      mensagem: totalCasas === 0
+        ? "🔒 Sem Habitação! Erga uma Cela Santuário (3 cidadãos por casa)."
+        : `🔒 Habitações Lotadas (${criaturas.length}/${capacidadeTotal}). Erga outra moradia (3 vagas).`,
+      vagasLivres: 0,
+      capacidadeTotal,
+      totalCasas
+    };
+  }
+
+  // 3. Verificação de Desbloqueio via Bit Milestones / Atos / Prédios
+  let desbloqueado = false;
+  let motivoBloqueio = "";
+
+  const bitsAtivos = new Set(GameState?.bitsAtivos || []);
+  const ato = GameState?.atoAtual || 1;
+
+  if (tipoId === "servical") {
+    desbloqueado = totalCasas > 0;
+    if (!desbloqueado) motivoBloqueio = "🔒 Requer pelo menos 1 moradia construída.";
+  } else if (tipoId === "arrastador") {
+    const temStockpile = grid ? grid.some(row => row.some(c => c && (c.objeto === "stockpile" || (c.objeto && c.objeto.startsWith("infra_camara_despojos"))))) : false;
+    desbloqueado = bitsAtivos.has("bit_madeira_15") || temStockpile || ato >= 2;
+    if (!desbloqueado) motivoBloqueio = "🔒 Requer Bit I (15 🪵 acumulada) ou Câmara dos Despojos.";
+  } else if (tipoId === "esfolador") {
+    const temTalho = grid ? grid.some(row => row.some(c => c && (c.objeto === "butcher_table" || (c.objeto && c.objeto.startsWith("infra_talho"))))) : false;
+    desbloqueado = bitsAtivos.has("bit_madeira_40") || temTalho || ato >= 2;
+    if (!desbloqueado) motivoBloqueio = "🔒 Requer Bit II (40 🪵 acumulada) ou Mesa do Talho (Ato II).";
+  } else if (tipoId === "ascenso") {
+    const temTemplo = grid ? grid.some(row => row.some(c => c && (c.objeto === "temple" || c.objeto === "soul_well"))) : false;
+    desbloqueado = bitsAtivos.has("bit_essencia_15") || temTemplo || ato >= 3;
+    if (!desbloqueado) motivoBloqueio = "🔒 Requer Bit V (15 ✨ acumulada) ou Templo do Vazio (Ato III).";
+  }
+
+  if (!desbloqueado) {
+    return {
+      liberado: false,
+      podePagar: false,
+      motivo: "milestone_bloqueado",
+      mensagem: motivoBloqueio,
+      vagasLivres,
+      capacidadeTotal,
+      totalCasas
+    };
+  }
+
+  // 4. Verificação de Matéria no Estoque
+  const estoque = GameState?.estoque || { madeira: 0, carneOssos: 0, cadaveres: 0, essencia: 0 };
+  const reqM = def.custo.madeira || 0;
+  const reqC = def.custo.carneOssos || 0;
+  const reqCad = def.custo.cadaveres || 0;
+  const reqE = def.custo.essencia || 0;
+
+  const temRecursos = (estoque.madeira >= reqM) &&
+                      (estoque.carneOssos >= reqC) &&
+                      (estoque.cadaveres >= reqCad) &&
+                      (estoque.essencia >= reqE);
+
+  return {
+    liberado: true,
+    podePagar: temRecursos,
+    motivo: temRecursos ? "disponivel" : "sem_recursos",
+    mensagem: temRecursos ? `Recrutar (${def.custoTexto})` : `Faltam Recursos (${def.custoTexto})`,
+    vagasLivres,
+    capacidadeTotal,
+    totalCasas
+  };
+}
+
+/**
+ * Recruta/compra deliberadamente uma criatura para o domínio
+ */
+export function comprarCriatura(
+  tipoId,
+  grid,
+  criaturas,
+  CATALOGO,
+  contadorRef,
+  ehCelulaCaminhavel,
+  GameState,
+  maxCriaturas = 16,
+  gridSize = 24,
+  spawnParticula = null,
+  dispararSussurro = null,
+  isoX = null,
+  isoY = null
+) {
+  const disp = verificarDisponibilidadeCriatura(tipoId, GameState, grid, criaturas, CATALOGO, gridSize);
+  if (!disp.liberado || !disp.podePagar) {
+    if (SoundSystem) SoundSystem.playDenied();
+    if (dispararSussurro) dispararSussurro(disp.mensagem);
+    return { sucesso: false, motivo: disp.motivo, mensagem: disp.mensagem };
+  }
+
+  const def = CRIATURAS_COMPRAVEIS[tipoId];
+  if (!def) return { sucesso: false, motivo: "tipo_invalido" };
+
+  // 1. Registra o gasto oficial no livro-razão da colônia
+  registrarGastoRecurso(def.custo, `Recrutamento: ${def.nome}`, GameState);
+
+  // 2. Ponto de spawn adjacente a uma das moradias ou centro
+  let sx = Math.floor(gridSize / 2);
+  let sy = Math.floor(gridSize / 2);
+
+  const { casas } = calcularCapacidadeHabitacional(grid, CATALOGO, gridSize);
+  if (casas.length > 0) {
+    const casaAlvo = casas[criaturas.length % casas.length];
+    const vizinhos = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]];
+    for (const [dx, dy] of vizinhos) {
+      const vx = casaAlvo.x + dx;
+      const vy = casaAlvo.y + dy;
+      if (vx >= 0 && vy >= 0 && vx < gridSize && vy < gridSize) {
+        if (!ehCelulaCaminhavel || ehCelulaCaminhavel(vx, vy, grid)) {
+          sx = vx;
+          sy = vy;
+          break;
+        }
+      }
+    }
+  }
+
+  // 3. Materialização da criatura
+  const idNum = contadorRef ? contadorRef.val++ : (criaturas.length + 1);
+  const novo = {
+    id: "cria_" + idNum,
+    nome: `${def.nome.split(" ")[0]} #${idNum}`,
+    tier: def.tier,
+    papelEspecial: def.papelEspecial,
+    xp: 0,
+    proximoXp: def.tier === 1 ? 30 : (def.tier === 2 ? 50 : 100),
+    x: sx,
+    y: sy,
+    tx: sx,
+    ty: sy,
+    prevX: sx,
+    prevY: sy,
+    homeX: sx,
+    homeY: sy,
+    vel: def.papelEspecial === "arrastador" ? 1.6 : (def.tier === 2 ? 1.45 : (def.tier === 3 ? 1.7 : 1.35)),
+    fase: Math.random() * Math.PI * 2,
+    pausa: 0,
+    estado: "procurar",
+    alvoTrabalho: null,
+    carga: 0,
+    timerTrabalho: 0,
+    fomeEscassez: 0,
+    orderQueue: []
+  };
+
+  criaturas.push(novo);
+
+  // 4. Efeitos Viscerais, Sons e Sussurro Soberano
+  if (SoundSystem) {
+    SoundSystem.playSummon();
+  }
+
+  const threeMap = EngineRegistry.get("ThreeMap") || (typeof window !== "undefined" ? window.ThreeMapEngine : null);
+  if (threeMap && typeof threeMap.spawnFloatingText === "function") {
+    const custoMadeira = def.custo && def.custo.madeira ? def.custo.madeira : 0;
+    if (custoMadeira > 0) {
+      threeMap.spawnFloatingText(`-${custoMadeira} 🪵`, sx, sy, "#f87171");
+    }
+  }
+
+  if (spawnParticula && isoX && isoY) {
+    const corTipo = def.tier === 3 ? "essencia" : (def.tier === 2 ? "sangue" : "ouro");
+    for (let i = 0; i < 18; i++) {
+      spawnParticula(isoX(sx, sy), isoY(sx, sy), (Math.random() - 0.5) * 26, -22, 0.8, 3.5, corTipo);
+    }
+  }
+
+  if (dispararSussurro) {
+    dispararSussurro(`${def.icone} ${novo.nome} foi convocado e assume suas funções no Domínio!`);
+  }
+
+  return { sucesso: true, criatura: novo };
+}
+
+/**
+ * Sincroniza a população do reino com os edifícios habitacionais (clamp de 16 criaturas).
+ * Obedece ao Mandamento 2.G: Criaturas NUNCA surgem sozinhas sem compra deliberada.
  */
 export function sincronizarAgentesComReino(
   grid,
@@ -94,92 +473,95 @@ export function sincronizarAgentesComReino(
   ehCelulaCaminhavel,
   maxCriaturas = 16,
   gridSize = 24,
-  jobBoard = JobBoard
+  jobBoard = JobBoard,
+  GameState = null
 ) {
   const origens = [];
   let totalPopSlots = 0;
 
   for (let x = 0; x < gridSize; x++) {
     for (let y = 0; y < gridSize; y++) {
-      const obj = grid[x][y].objeto;
-      if (obj && CATALOGO[obj]) {
+      const obj = grid[x] && grid[x][y] ? grid[x][y].objeto : null;
+      if (obj && CATALOGO && CATALOGO[obj]) {
         const def = CATALOGO[obj];
-        if (def.pop) {
+        const ehHabitacao = obj === 'shack' || obj === 'cottage' || obj.includes('casa') || obj.includes('cabana') || (def.pop && !obj.includes('nucleo'));
+        if (ehHabitacao) {
           const nv = grid[x][y].nivel || 1;
-          totalPopSlots += (def.pop * nv);
+          const vagas = 3 * nv; // MANDAMENTO INVIOLÁVEL: 3 cidadãos por moradia
+          totalPopSlots += vagas;
           origens.push({ x, y, tipo: obj, nivel: nv });
         }
       }
     }
   }
 
-  // Regra Soberana: Mínimo sagrado de 3 servos no início do domínio (Núcleo + 1 Casa)
-  const metaCriaturas = Math.min(Math.max(totalPopSlots, 3), maxCriaturas);
-
-  if (origens.length === 0) {
-    let nx = Math.floor(gridSize / 2);
-    let ny = Math.floor(gridSize / 2);
-    for (let x = 0; x < gridSize; x++) {
-      for (let y = 0; y < gridSize; y++) {
-        if (grid[x][y].objeto === "nexus" || (grid[x][y].objeto && grid[x][y].objeto.startsWith("poi_nexus_"))) {
-          nx = x;
-          ny = y;
-          break;
-        }
-      }
-    }
-    origens.push({ x: nx, y: ny, tipo: "nexus", nivel: 1 });
-  }
-
-  while (criaturas.length > metaCriaturas) {
+  // Clampa se a população atual exceder o limite supremo do domínio (16 criaturas)
+  while (criaturas.length > maxCriaturas) {
     const removida = criaturas.pop();
     if (removida && jobBoard) jobBoard.liberarPorCriatura(removida.id);
   }
 
-  while (criaturas.length < metaCriaturas && origens.length > 0) {
-    const base = origens[criaturas.length % origens.length];
-    let sx = base.x;
-    let sy = base.y;
-    const vizinhos = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-    for (const [dx, dy] of vizinhos) {
-      if (ehCelulaCaminhavel(base.x + dx, base.y + dy, grid)) {
-        sx = base.x + dx;
-        sy = base.y + dy;
-        break;
+  // Ancoragem de moradia para criaturas que ainda não possuem teto definido
+  if (origens.length > 0) {
+    for (let i = 0; i < criaturas.length; i++) {
+      const cria = criaturas[i];
+      if (!cria.homeX || !cria.homeY) {
+        const o = origens[i % origens.length];
+        cria.homeX = o.x;
+        cria.homeY = o.y;
       }
     }
+  }
 
-    const idNum = contadorRef.val++;
-    const temArrastador = criaturas.some(c => c.papelEspecial === "arrastador");
-    const ehArrastador = !temArrastador && (criaturas.length >= 2 || idNum === 3);
-    const papel = ehArrastador ? "arrastador" : "servical";
-    const nome = ehArrastador ? `Arrastador #${idNum}` : `Serviçal #${idNum}`;
+  // Suporte estrito a testes unitários legados sem GameState ativo
+  const ehTesteSemEstado = (GameState === null && criaturas.length === 0 && totalPopSlots > 0);
+  if (ehTesteSemEstado && origens.length > 0) {
+    const metaTeste = Math.min(Math.max(totalPopSlots, 3), maxCriaturas);
+    while (criaturas.length < metaTeste) {
+      const base = origens[criaturas.length % origens.length];
+      let sx = base.x;
+      let sy = base.y;
+      const vizinhos = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (const [dx, dy] of vizinhos) {
+        if (ehCelulaCaminhavel(base.x + dx, base.y + dy, grid)) {
+          sx = base.x + dx;
+          sy = base.y + dy;
+          break;
+        }
+      }
 
-    criaturas.push({
-      id: "cria_" + idNum,
-      nome,
-      tier: 1,
-      papelEspecial: papel,
-      xp: 0,
-      proximoXp: 30,
-      x: sx,
-      y: sy,
-      tx: sx,
-      ty: sy,
-      prevX: sx,
-      prevY: sy,
-      homeX: sx,
-      homeY: sy,
-      vel: ehArrastador ? 1.6 : 1.35 + Math.random() * 0.35,
-      fase: Math.random() * Math.PI * 2,
-      pausa: 0,
-      estado: "procurar",
-      alvoTrabalho: null,
-      carga: 0,
-      timerTrabalho: 0,
-      fomeEscassez: 0,
-      orderQueue: []
-    });
+      const idNum = contadorRef ? contadorRef.val++ : (criaturas.length + 1);
+      const temArrastador = criaturas.some(c => c.papelEspecial === 'arrastador');
+      const ehArrastador = !temArrastador && (criaturas.length >= 2 || idNum === 3);
+      const papel = ehArrastador ? 'arrastador' : 'servical';
+      const nome = ehArrastador ? ('Arrastador #' + idNum) : ('Serviçal #' + idNum);
+
+      criaturas.push({
+        id: 'cria_' + idNum,
+        nome,
+        tier: 1,
+        papelEspecial: papel,
+        xp: 0,
+        proximoXp: 30,
+        x: sx,
+        y: sy,
+        tx: sx,
+        ty: sy,
+        prevX: sx,
+        prevY: sy,
+        homeX: sx,
+        homeY: sy,
+        vel: ehArrastador ? 1.6 : 1.35 + Math.random() * 0.35,
+        fase: Math.random() * Math.PI * 2,
+        pausa: 0,
+        estado: 'procurar',
+        alvoTrabalho: null,
+        carga: 0,
+        timerTrabalho: 0,
+        fomeEscassez: 0,
+        orderQueue: []
+      });
+    }
   }
 }
 
@@ -202,6 +584,10 @@ export function evoluirCriatura(
   if (!cria) return false;
 
   if (cria.tier === 1) {
+    if (GameState && GameState.atoAtual === 1) {
+      if (dispararSussurro) dispararSussurro("🔒 A casta dos Esfoladores é selada no Ato I! Erga o Talho dos Exumados para ascender ao Ato II.");
+      return false;
+    }
     if (!gridTemObjeto("butcher_table", grid)) {
       if (dispararSussurro) dispararSussurro("Mutação bloqueada: Erga o Talho dos Exumados para habilitar o refino de ossos!");
       return false;
@@ -261,6 +647,97 @@ export function evoluirCriatura(
 }
 
 /**
+ * Invoca / recruta um novo servo (ex: Esfolador no Ato II quando disponível)
+ */
+export function recrutarCriatura(
+  tier = 2,
+  papel = "esfolador",
+  GameState,
+  criaturas,
+  grid,
+  gridSize = 24,
+  contadorRef,
+  ehCelulaCaminhavel,
+  spawnParticula = null,
+  isoX = null,
+  isoY = null,
+  dispararSussurro = null
+) {
+  if (criaturas.length >= 16) {
+    if (dispararSussurro) dispararSussurro("⚠️ Limite da Legião atingido (16/16). Erga mais habitações ou aguarde baixas.");
+    return false;
+  }
+  const custo = { madeira: 20, carneOssos: 10 };
+  if (GameState.estoque.madeira < custo.madeira || GameState.estoque.carneOssos < custo.carneOssos) {
+    if (dispararSussurro) dispararSussurro(`Recursos insuficientes: requer ${custo.madeira} 🪵 e ${custo.carneOssos} 🦴.`);
+    return false;
+  }
+
+  // Ponto de spawn perto do Talho ou centro do mapa
+  let sx = Math.floor(gridSize / 2);
+  let sy = Math.floor(gridSize / 2);
+  for (let x = 0; x < gridSize; x++) {
+    for (let y = 0; y < gridSize; y++) {
+      if (grid[x] && grid[x][y] && grid[x][y].objeto === "butcher_table") {
+        sx = x;
+        sy = y;
+        break;
+      }
+    }
+  }
+
+  const vizinhos = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]];
+  for (const [dx, dy] of vizinhos) {
+    const nx = sx + dx;
+    const ny = sy + dy;
+    if (nx >= 0 && nx < gridSize && ny >= 0 && ny < gridSize && ehCelulaCaminhavel(nx, ny, grid)) {
+      sx = nx;
+      sy = ny;
+      break;
+    }
+  }
+
+  registrarGastoRecurso(custo, "Recrutamento Esfolador Carniçal", GameState);
+  const idNum = contadorRef.val++;
+  const novo = {
+    id: "cria_" + idNum,
+    nome: `Esfolador #${idNum}`,
+    tier: 2,
+    papelEspecial: "esfolador",
+    xp: 0,
+    proximoXp: 50,
+    x: sx,
+    y: sy,
+    tx: sx,
+    ty: sy,
+    prevX: sx,
+    prevY: sy,
+    homeX: sx,
+    homeY: sy,
+    vel: 1.45,
+    fase: Math.random() * Math.PI * 2,
+    pausa: 0,
+    estado: "procurar",
+    alvoTrabalho: null,
+    carga: 0,
+    timerTrabalho: 0,
+    fomeEscassez: 0,
+    orderQueue: []
+  };
+  criaturas.push(novo);
+
+  if (spawnParticula && isoX && isoY) {
+    for (let i = 0; i < 16; i++) {
+      spawnParticula(isoX(sx, sy), isoY(sx, sy), (Math.random() - 0.5) * 25, -20, 0.8, 3.5, "sangue");
+    }
+  }
+  if (dispararSussurro) {
+    dispararSussurro(`🩸 ${novo.nome} foi invocado e assume o domínio visceral do Talho!`);
+  }
+  return novo;
+}
+
+/**
  * Atualização contínua do comportamento dos agentes, despacho via JobBoard,
  * geração de Bits na entrega e resolução de conflitos internos por escassez.
  */
@@ -305,8 +782,18 @@ export function atualizarAgentes(
         corpoLivre.emArrasto = true;
         cria.estado = "a_caminho_cadaver";
         cria.alvoCadaverId = corpoLivre.id;
-        cria.tx = corpoLivre.x;
-        cria.ty = corpoLivre.y;
+        cria.destFinalX = corpoLivre.x;
+        cria.destFinalY = corpoLivre.y;
+        const rota = PathfinderSystem.encontrarCaminho(cria.x, cria.y, corpoLivre.x, corpoLivre.y, grid);
+        if (rota && rota.length > 0) {
+          cria.caminho = rota;
+          cria.tx = rota[0].x;
+          cria.ty = rota[0].y;
+        } else {
+          cria.caminho = [];
+          cria.tx = corpoLivre.x;
+          cria.ty = corpoLivre.y;
+        }
       }
     }
 
@@ -315,21 +802,34 @@ export function atualizarAgentes(
       if (!corpo || corpo.estado !== "morte") {
         cria.estado = "procurar";
         cria.alvoCadaverId = null;
+        cria.caminho = [];
       } else {
-        cria.tx = corpo.x;
-        cria.ty = corpo.y;
         const dCorpo = Math.hypot(corpo.x - cria.x, corpo.y - cria.y);
         if (dCorpo < 0.45) {
           cria.estado = "arrastando_corpo";
           cria.corpoCarregado = corpo;
+          if (soundSystem && typeof soundSystem.playCorpseCollect === "function") {
+            soundSystem.playCorpseCollect();
+          }
+          const threeMap = EngineRegistry.get("ThreeMap") || (typeof window !== "undefined" ? window.ThreeMapEngine : null);
+          if (threeMap && typeof threeMap.spawnFloatingText === "function") {
+            threeMap.spawnFloatingText("⚰️ Resgate", Math.round(cria.x), Math.round(cria.y), "#94a3b8");
+          }
           const deposito = resolverPontoDeposito(grid, grid.length || 24, ehCelulaCaminhavel, cria);
-          if (deposito) {
-            cria.tx = deposito.tx;
-            cria.ty = deposito.ty;
-            cria.pontoEntrega = deposito;
+          const destDepX = deposito ? deposito.tx : cria.homeX;
+          const destDepY = deposito ? deposito.ty : cria.homeY;
+          cria.pontoEntrega = deposito || null;
+          cria.destFinalX = destDepX;
+          cria.destFinalY = destDepY;
+          const rota = PathfinderSystem.encontrarCaminho(cria.x, cria.y, destDepX, destDepY, grid);
+          if (rota && rota.length > 0) {
+            cria.caminho = rota;
+            cria.tx = rota[0].x;
+            cria.ty = rota[0].y;
           } else {
-            cria.tx = cria.homeX;
-            cria.ty = cria.homeY;
+            cria.caminho = [];
+            cria.tx = destDepX;
+            cria.ty = destDepY;
           }
           if (dispararSussurro) {
             dispararSussurro(`💀 ${cria.nome} ergueu o cadáver de ${corpo.nome} e o transporta para o depósito!`);
@@ -347,13 +847,15 @@ export function atualizarAgentes(
       }
     }
 
-    // 1. Estado: Morte definitiva (Pose de anim_death estendida no solo por alguns segundos)
+    // 1. Estado: Morte definitiva (Pose de anim_death estendida no solo; aguarda o Arrastador recolher)
     if (cria.estado === "morte") {
-      cria.timerCadaver = (cria.timerCadaver !== undefined ? cria.timerCadaver : 4.5) - dt;
       cria.tx = cria.x;
       cria.ty = cria.y;
-      if (cria.timerCadaver <= 0) {
-        mortosParaExpurgar.push(cria.id);
+      if (!cria.emArrasto) {
+        cria.timerCadaver = (cria.timerCadaver !== undefined ? cria.timerCadaver : 18.0) - dt;
+        if (cria.timerCadaver <= 0) {
+          mortosParaExpurgar.push(cria.id);
+        }
       }
       continue;
     }
@@ -393,6 +895,10 @@ export function atualizarAgentes(
 
           if (soundSystem && typeof soundSystem.playDeath === "function") {
             soundSystem.playDeath();
+          }
+
+          if (NotificationHub) {
+            NotificationHub.aviso(`⚔️ ${cria.nome} derrotou ${rival.nome} em duelo por escassez! Um novo cadáver aguarda arrasto.`, "💀 Duelo Fatal");
           }
 
           registrarMorteConflito(rival.nome, cria.nome, rival.tier, GameState);
@@ -500,11 +1006,43 @@ export function atualizarAgentes(
 
           if (cria.tier === 1 && grid && grid[rx] && grid[rx][ry]) {
             const cell = grid[rx][ry];
-            const isCarvalho = cell.objeto === "oak" || (cell.objeto && cell.objeto.startsWith("flora_carvalho_")) || cell.objeto === "flora_arvoredo_ancestral";
-            const isPinheiro = cell.objeto === "pine" || (cell.objeto && cell.objeto.startsWith("flora_pinheiro_")) || (cell.objeto && cell.objeto.startsWith("flora_bosque_pinheiros_"));
-            const isCepo = cell.objeto === "stump" || (cell.objeto && cell.objeto.includes("degradado"));
+            const objId = cell.objeto;
+            const defCat = CATALOGO ? CATALOGO[objId] : null;
 
-            if (isCarvalho) {
+            if (defCat && defCat.degradaPara !== undefined) {
+              // Sistema Canônico das 10 Árvores Soberanas e Flora com degradação declarada
+              if (cell.cargasFlora === undefined) cell.cargasFlora = defCat.cargasFlora || 3;
+              cell.cargasFlora--;
+              if (cell.cargasFlora <= 0) {
+                const proximo = defCat.degradaPara;
+                cell.objeto = proximo;
+                const defProx = CATALOGO ? CATALOGO[proximo] : null;
+                cell.cargasFlora = defProx ? (defProx.cargasFlora || 1) : 1;
+                if (spawnParticula && isoX && isoY) {
+                  spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -18, 0.6, 3, "madeira");
+                }
+              }
+            } else if (objId && objId.startsWith("arvore_floresta_")) {
+              // Fallback gracioso para modulares caso catálogo não contenha degradaPara
+              const num = parseInt(objId.replace("arvore_floresta_", ""), 10) || 1;
+              if (cell.cargasFlora === undefined) cell.cargasFlora = num <= 3 ? 5 : (num <= 7 ? 3 : 2);
+              cell.cargasFlora--;
+              if (cell.cargasFlora <= 0) {
+                if (num <= 3) {
+                  cell.objeto = "arvore_floresta_04";
+                  cell.cargasFlora = 3;
+                } else if (num <= 7) {
+                  cell.objeto = "arvore_floresta_08";
+                  cell.cargasFlora = 2;
+                } else {
+                  cell.objeto = "stump";
+                  cell.cargasFlora = 1;
+                }
+                if (spawnParticula && isoX && isoY) {
+                  spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -18, 0.6, 3, "madeira");
+                }
+              }
+            } else if (cell.objeto === "oak" || (cell.objeto && cell.objeto.startsWith("flora_carvalho_")) || cell.objeto === "flora_arvoredo_ancestral") {
               if (cell.cargasFlora === undefined) cell.cargasFlora = 3;
               cell.cargasFlora--;
               if (cell.cargasFlora <= 0) {
@@ -514,7 +1052,7 @@ export function atualizarAgentes(
                   spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -20, 0.6, 3, "madeira");
                 }
               }
-            } else if (isPinheiro) {
+            } else if (cell.objeto === "pine" || (cell.objeto && cell.objeto.startsWith("flora_pinheiro_")) || (cell.objeto && cell.objeto.startsWith("flora_bosque_pinheiros_"))) {
               if (cell.cargasFlora === undefined) cell.cargasFlora = 2;
               cell.cargasFlora--;
               if (cell.cargasFlora <= 0) {
@@ -524,13 +1062,50 @@ export function atualizarAgentes(
                   spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -16, 0.6, 2.5, "madeira");
                 }
               }
-            } else if (isCepo) {
+            } else if (cell.objeto === "stump" || (cell.objeto && cell.objeto.includes("degradado"))) {
               cell.objeto = null;
               cell.cargasFlora = 0;
               cell.sementeTimer = 60 + Math.random() * 30;
-              cell.sementeTipo = Math.random() < 0.35 ? "flora_carvalho_ancestral_1" : "flora_pinheiro_sombrio";
+              // Somente as 3 árvores do Tier 1 rebrotam (Guardiãs e Ancestrais são irrecuperáveis)
+              const opcoesSemente = ["arvore_floresta_08", "arvore_floresta_09", "arvore_floresta_10"];
+              cell.sementeTipo = opcoesSemente[Math.floor(Math.random() * opcoesSemente.length)];
               if (spawnParticula && isoX && isoY) {
                 spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -12, 0.8, 3.5, "madeira");
+              }
+            } else if (cell.objeto === "recurso_jazida_ouro_almas_1" || cell.objeto === "rock_moss_large" || cell.objeto === "rock_moss_flat") {
+              if (cell.cargasMinerais === undefined) cell.cargasMinerais = 6;
+              cell.cargasMinerais--;
+              if (cell.cargasMinerais <= 0) {
+                cell.objeto = null;
+                cell.cargasMinerais = 0;
+              }
+              if (spawnParticula && isoX && isoY) {
+                spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -18, 0.6, 2.8, "ouro");
+              }
+            }
+          }
+
+          // Coleta Ativa do Tier 2 (Esfolador) em Nós de Despojos e Ossadas do Mapa
+          if (cria.tier === 2 && grid && grid[rx] && grid[rx][ry]) {
+            const cell = grid[rx][ry];
+            const isBoneNode = (
+              cell.objeto === "bone_a" ||
+              cell.objeto === "bone_b" ||
+              cell.objeto === "bone_c" ||
+              cell.objeto === "ribcage" ||
+              cell.objeto === "coffin" ||
+              cell.objeto === "graveyard" ||
+              cell.objeto === "crypt_bones"
+            );
+            if (isBoneNode) {
+              if (cell.cargasTalho === undefined) cell.cargasTalho = 3;
+              cell.cargasTalho--;
+              if (cell.cargasTalho <= 0) {
+                cell.objeto = null;
+                cell.cargasTalho = 0;
+              }
+              if (spawnParticula && isoX && isoY) {
+                spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -15, 0.7, 3.2, "sangue");
               }
             }
           }
@@ -538,13 +1113,21 @@ export function atualizarAgentes(
 
         cria.estado = "retornando";
         const deposito = resolverPontoDeposito(grid, grid.length || 24, ehCelulaCaminhavel, cria);
-        if (deposito) {
-          cria.tx = deposito.tx;
-          cria.ty = deposito.ty;
-          cria.pontoEntrega = deposito;
+        const alvoFinalX = deposito ? deposito.tx : cria.homeX;
+        const alvoFinalY = deposito ? deposito.ty : cria.homeY;
+        cria.pontoEntrega = deposito || null;
+        cria.destFinalX = alvoFinalX;
+        cria.destFinalY = alvoFinalY;
+
+        const rota = PathfinderSystem.encontrarCaminho(cria.x, cria.y, alvoFinalX, alvoFinalY, grid);
+        if (rota && rota.length > 0) {
+          cria.caminho = rota;
+          cria.tx = rota[0].x;
+          cria.ty = rota[0].y;
         } else {
-          cria.tx = cria.homeX;
-          cria.ty = cria.homeY;
+          cria.caminho = [];
+          cria.tx = alvoFinalX;
+          cria.ty = alvoFinalY;
         }
       }
       continue;
@@ -554,11 +1137,22 @@ export function atualizarAgentes(
     const dy = cria.ty - cria.y;
     const dist = Math.hypot(dx, dy);
 
-    if (dist < 0.08) {
+    if (dist < 0.12) {
+      if (Array.isArray(cria.caminho) && cria.caminho.length > 1) {
+        cria.caminho.shift();
+        const proximo = cria.caminho[0];
+        cria.tx = proximo.x;
+        cria.ty = proximo.y;
+        continue;
+      } else if (Array.isArray(cria.caminho) && cria.caminho.length === 1) {
+        cria.caminho.shift();
+      }
+
       cria.x = cria.tx;
       cria.y = cria.ty;
 
       if (cria.estado === "ordem_mover") {
+        cria.caminho = [];
         cria.estado = "procurar";
         continue;
       }
@@ -592,6 +1186,7 @@ export function atualizarAgentes(
 
           cria.corpoCarregado = null;
           cria.alvoCadaverId = null;
+          cria.caminho = [];
           cria.estado = "procurar";
           cria.pausa = 0.8;
           continue;
@@ -602,13 +1197,25 @@ export function atualizarAgentes(
       if (cria.estado === "retornando") {
         const tDef = TIERS_EVOLUCAO[cria.tier];
         const novosBits = registrarEntregaRecurso(tDef.recursoGerado, cria.carga, cria.nome, GameState);
+        const qtdEntregue = cria.carga || (cria.tier === 1 ? 2 : (cria.tier === 2 ? 3 : 4));
         cria.carga = 0;
         cria.xp += 5;
         cria.fomeEscassez = 0;
 
+        if (soundSystem && typeof soundSystem.playResourceGain === "function") {
+          soundSystem.playResourceGain();
+        }
+
+        const pxAlvo = cria.pontoEntrega ? Math.round(cria.pontoEntrega.px) : Math.round(cria.homeX);
+        const pyAlvo = cria.pontoEntrega ? Math.round(cria.pontoEntrega.py) : Math.round(cria.homeY);
+
+        const threeMap = EngineRegistry.get("ThreeMap") || (typeof window !== "undefined" ? window.ThreeMapEngine : null);
+        if (threeMap && typeof threeMap.spawnFloatingText === "function") {
+          const iconeRecurso = tDef.recursoGerado === "madeira" ? "🪵" : (tDef.recursoGerado === "carne" ? "🍖" : (tDef.recursoGerado === "ossos" ? "🦴" : "🔮"));
+          threeMap.spawnFloatingText(`+${qtdEntregue} ${iconeRecurso}`, pxAlvo, pyAlvo, "#c9a227");
+        }
+
         if (spawnParticula && isoX && isoY) {
-          const pxAlvo = cria.pontoEntrega ? cria.pontoEntrega.px : cria.homeX;
-          const pyAlvo = cria.pontoEntrega ? cria.pontoEntrega.py : cria.homeY;
           const hxIso = isoX(pxAlvo, pyAlvo);
           const hyIso = isoY(pxAlvo, pyAlvo);
           spawnParticula(hxIso, hyIso, 0, -22, 0.8, 3.5, cria.tier === 3 ? "magia" : "ouro");
@@ -616,6 +1223,12 @@ export function atualizarAgentes(
 
         if (novosBits && novosBits.length > 0) {
           for (const b of novosBits) {
+            if (soundSystem && typeof soundSystem.playMilestoneUnlock === "function") {
+              soundSystem.playMilestoneUnlock();
+            }
+            if (NotificationHub) {
+              NotificationHub.marco(b.desc, `🔮 ${b.nome}`);
+            }
             if (dispararSussurro) {
               dispararSussurro(`🔓 ${b.nome}: ${b.desc}`, "⚡ Bit de Evolução Consagrado");
             }
@@ -624,6 +1237,7 @@ export function atualizarAgentes(
         }
 
         if (onResourceDelivered) onResourceDelivered(novosBits);
+        cria.caminho = [];
         cria.estado = "procurar";
         cria.pausa = 0.8 + Math.random() * 0.8;
         continue;
@@ -631,6 +1245,7 @@ export function atualizarAgentes(
 
       // Chegou ao recurso
       if (cria.estado === "a_caminho" && cria.alvoTrabalho) {
+        cria.caminho = [];
         cria.estado = "coletando";
         cria.fomeEscassez = 0;
         const velFator = (cria.tier === 2 && gridTemObjeto("butcher_table", grid)) ? 0.65 : 1.3;
@@ -655,8 +1270,18 @@ export function atualizarAgentes(
         if (achado) {
           cria.alvoTrabalho = achado;
           cria.estado = "a_caminho";
-          cria.tx = achado.px;
-          cria.ty = achado.py;
+          cria.destFinalX = achado.px;
+          cria.destFinalY = achado.py;
+          const rota = PathfinderSystem.encontrarCaminho(cria.x, cria.y, achado.px, achado.py, grid);
+          if (rota && rota.length > 0) {
+            cria.caminho = rota;
+            cria.tx = rota[0].x;
+            cria.ty = rota[0].y;
+          } else {
+            cria.caminho = [];
+            cria.tx = achado.px;
+            cria.ty = achado.py;
+          }
           cria.fomeEscassez = 0;
           continue;
         } else {

@@ -1,54 +1,67 @@
-# FBX Forge · Necro Model & Animation Inspector (v1.0.0)
+# FBX & GLB Forge · Necro Asset Hub & Cápsula do Vazio (v2.1.0)
 
-> **O Santuário de Modelos e Animações FBX da Raven.**  
-> Desenvolvido segundo os princípios do *Arquiteto do Vazio* para permitir catalogação, filtragem, inspeção minuciosa de geometria e esqueletos, reprodução com scrubbing e exclusão física direta no disco.
-
----
-
-## 🏛️ Arquitetura e Engenharia
-
-1. **Pureza do Código (Zero Frameworks):**
-   - Construído em **Vanilla JS (ES6 Modules)** e **Three.js (r128)** com `FBXLoader` e `OrbitControls`.
-   - Separação sagrada entre Canvas (mundo físico 3D) e DOM (interface etérea).
-   - Zero dependências de rede em execução: bibliotecas vendor locais em `vendor/` (`three.min.js`, `fflate.min.js`, `FBXLoader.js`, `OrbitControls.js`, `jszip.min.js`).
-
-2. **Acesso Direto ao Sistema de Arquivos (File System Access API):**
-   - Ao selecionar uma pasta via **📂 Abrir Pasta**, a aplicação obtém acesso de leitura e escrita direto aos arquivos.
-   - Permite **exclusão física permanente no disco** (`handle.remove()`) com diálogo de segurança.
-   - Fallback universal via `<input type="file" webkitdirectory>` e suporte a Drag & Drop direto na viewport.
-
-3. **Inspeção de Animações & Rig:**
-   - Detecção instantânea de clipes de animação em cada modelo FBX.
-   - Player completo com Play/Pause, Stop, Timeline Scrubber, Velocidade de reprodução (0.25x a 2x) e alternador de Loop.
-   - Contagem precisa de ossos (`THREE.Bone`) e visualizador de esqueleto esbranquiçado (`THREE.SkeletonHelper`).
-
-4. **Isometria 2:1 do Necro:**
-   - Botão rápido e preset de câmera configurado exatamente com o ângulo dimétrico / 2:1 isométrica do universo Necro/Tycoon (`Math.atan(0.5)` ~ 26.565° com rotação em 45°), permitindo antecipar com precisão o visual dos modelos no jogo.
-
-5. **Organização & Exportação em Lote:**
-   - Filtragem por texto em tempo real (busca por nome do arquivo ou por nome do clipe de animação).
-   - Pílulas de filtro rápido: *Todos*, *🎬 Animados*, *🧱 Estáticos*, *⭐ Favoritos*, *🗑️ Exclusão*.
-   - Exportação em ZIP com divisão em pastas `/animados/`, `/estaticos/`, `/texturas/` e um manifesto canônico `catalogo_modelos.json`.
+> **O Santuário de Modelos, Cenários, Cápsulas de Biomas e Inventário Canônico da Raven.**  
+> Desenvolvido segundo os princípios do *Arquiteto do Vazio* para permitir catalogação polimórfica (FBX, GLB, GLTF), auditoria de integridade de biomas, controle de cotas de recursos, empacotamento de sub-packs e sincronização atômica direta com o `manifesto_necro_void.json` consumido pelo `town-builder`.
 
 ---
 
-## ⌨️ Atalhos de Teclado
+## 🏛️ Batismo Sagrado dos Painéis (Cyber-Gothic Raven Console)
 
-| Tecla | Função |
+| Painel | Nome Sagrado | Responsabilidade Canônica |
+| :--- | :--- | :--- |
+| **Esquerdo** | **`ARQUIVO DE ALMAS`** *(Hierarquia Canônica)* | Árvore de diretórios ativos, filtros de Biomas (Ato I, Ato II, Legião), Sub-Packs (`INFRA`, `NATUREZA`, `CONQUISTA`, `ADEREÇOS`), cotas de árvores e badges de criticidade. |
+| **Central** | **`SANTUÁRIO DO VAZIO`** *(Viewport 3D & Scanner)* | Canvas Three.js, Gizmo 3D, Câmera Isométrica 2:1 (`WorldSystem.gxToIso`), Bounding Box ciano, ancoragem no solo $Y=0$ e Terminal Pipeline retrátil. |
+| **Direito** | **`CÓDEX DA CRIAÇÃO`** *(Ficha, Dissecação & Cápsulas)* | Três abas principais: **📜 Ficha & Debug 2D**, **🌲 Cenário & Peças** (dissecação, isolamento e exportação de nós), **🏷️ Tema & Bioma** (Footprints, criticidades, cotas e metas de saga). |
+
+---
+
+## ⚡ Novas Capacidades Canônicas (v2.1.0)
+
+1. **Gestão de Cápsulas & Biomas Unificados:**
+   - **Botão `[✨ Consagrar Cápsula]`**: Audita instantaneamente o Bioma em foco, checando se a cota de recursos está atendida (ex: 4 variedades de árvores colhíveis no Ato I), se os edifícios vitais estão presentes e se as metas de saga/conquistas foram contempladas.
+   - **Geração de `manifesto_necro_void.json`**: Compila a taxonomia canônica e salva diretamente o arquivo consumido pelo motor do jogo.
+
+2. **Sub-Packs (Gavetas Funcionais):**
+   - **`🏛️ INFRA`**: Prédios residenciais, estoques, sentinelas, muros e passadiços de madeira.
+   - **`🌲 NATUREZA`**: Flora nativa e recursos de colheita governados por cota de geração procedural.
+   - **`⚔️ CONQUISTA`**: Estruturas de transição e rituais que destravam novos Tomos e Atos (ex: Totem do Vazio, Mesa do Talho).
+   - **`🕯️ ADEREÇOS`**: Elementos cosméticos, luminárias e despojos de evisceração.
+   - **`👥 LEGIÃO`**: Servos e Criaturas Soberanas riggadas (Cria Cadavérica, Mordecai, Ceifador Carniçal, Guardião Ascenso).
+
+3. **Governança de Metadados e Grade (Footprint):**
+   - Atribuição direta de pegadas no grid isométrico (`1x1`, `2x1`, `2x2`, `3x3`).
+   - Atribuição de criticidade: `vital` (obrigatório), `conquista` (marco da saga), `recurso` (colheita com cota), `cosmetico` (opcional).
+
+4. **Sincronia com o Jogo Cliente (`town-builder`):**
+   - O `town-builder` consome `manifesto_necro_void.json` através do `VoidManifestService`, garantindo integridade visual, reserva correta de células na colisão e preloader imune a travamentos.
+
+---
+
+## 🚀 Execução e Comandos da Forja
+
+```bash
+# Entrar na Forja
+cd apps/fbx-forge
+
+# Iniciar servidor de desenvolvimento Vite (acessível na rede local para iPad e Mobile)
+npm run dev
+
+# Gerar bundle estático otimizado para o Macbunto
+npm run build
+```
+
+---
+
+## ⌨️ Atalhos de Teclado no Santuário
+
+| Tecla | Comando |
 | :--- | :--- |
-| **Espaço** | Reproduzir / Pausar Animação Ativa |
-| **Seta Baixo (↓)** | Próximo Modelo na Lista |
-| **Seta Cima (↑)** | Modelo Anterior na Lista |
-| **I** | Alinhar Câmera à Isometria 2:1 do Necro |
-| **W** | Alternar Modo Wireframe (Malha de Arame) |
-| **B** | Alternar Exibição de Ossos / Esqueleto |
+| **Barra de Espaço** | Reproduzir / Pausar Animação |
+| **Clique na Peça 3D** | Selecionar Sub-Malha / Elemento do Cenário |
+| **Delete** | Excluir Peça Selecionada da Cena (ou arquivo se nada selecionado) |
+| **C** | Alternar Modo Escultura Clay (Gesso Neutro) |
+| **I** | Alinhar à Isometria 2:1 do Necro |
+| **W** | Alternar Malha em Arame (Wireframe) |
+| **B** | Exibir / Ocultar Esqueleto (Bones Helper) |
 | **G** | Alternar Grade Rúnica do Solo |
-| **Delete** | Excluir / Remover Modelo Ativo |
-
----
-
-## 📁 Compatibilidade com KayKit Halloween Bits
-
-Testado e pronto para a pasta canônica:
-`C:\Users\marcu\Downloads\KayKit_HalloweenBits_1.0_FREE\KayKit_HalloweenBits_1.0_FREE\Assets\fbx`
-Com suporte à textura associada em `Assets\textures\halloweenbits_texture.png`.
+| **Seta Abaixo / Acima** | Próximo / Anterior Modelo da Lista |

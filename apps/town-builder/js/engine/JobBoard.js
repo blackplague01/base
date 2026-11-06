@@ -9,11 +9,15 @@ export const TIPOS_RECURSO_POR_TIER = {
     "oak", "pine", "stump", "tree",
     "flora_carvalho_ancestral_1", "flora_carvalho_ancestral_2", "flora_arvoredo_ancestral", "flora_arvoredo_ancestral_degradado",
     "flora_pinheiro_sombrio", "flora_bosque_pinheiros_sombrios", "flora_bosque_pinheiros_degradado",
-    "crates", "prop_caixote_despojos", "prop_barril_visceral", "prop_pilha_toras_negras", "granary", "shack"
+    "arvore_floresta_01", "arvore_floresta_02", "arvore_floresta_03", "arvore_floresta_04", "arvore_floresta_05",
+    "arvore_floresta_06", "arvore_floresta_07", "arvore_floresta_08", "arvore_floresta_09", "arvore_floresta_10",
+    "crates", "prop_caixote_despojos", "prop_barril_visceral", "prop_pilha_toras_negras", "granary", "shack",
+    "recurso_jazida_ouro_almas_1", "rock_moss_large", "rock_moss_flat"
   ],
   2: [
     "butcher_table", "bone_wall", "corrupted_soil", "crypt", "graveyard",
-    "blacksmith", "sawmill", "butcher_sanctum", "crypt_bones"
+    "blacksmith", "sawmill", "butcher_sanctum", "crypt_bones",
+    "bone_a", "bone_b", "bone_c", "ribcage", "coffin", "shrine"
   ],
   3: [
     "nexus", "poi_nexus_primordial_era2_nv1", "poi_nexus_primordial_era2_nv2", "poi_nexus_primordial_era2_nv3",

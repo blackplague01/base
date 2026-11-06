@@ -24,7 +24,7 @@ class SoundSystemClass {
     }
 
     try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const AudioCtx = typeof window !== "undefined" ? (window.AudioContext || window.webkitAudioContext) : null;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
         this.iniciado = true;
@@ -171,6 +171,32 @@ class SoundSystemClass {
   }
 
   /**
+   * Hino cerimonial triunfante da vitória de Ato (Limiar Conquistado)
+   */
+  playVictory() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const notas = [146.83, 220.00, 293.66, 349.23, 440.00, 587.33]; // D3, A3, D4, F4, A4, D5
+      notas.forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = idx % 2 === 0 ? "sawtooth" : "sine";
+        osc.frequency.setValueAtTime(freq, t + idx * 0.1);
+
+        gain.gain.setValueAtTime(0.001, t + idx * 0.1);
+        gain.gain.linearRampToValueAtTime(0.2, t + idx * 0.1 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.1 + 0.85);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t + idx * 0.1);
+        osc.stop(t + idx * 0.1 + 0.9);
+      });
+    } catch (e) {}
+  }
+
+  /**
    * Pulso visceral de mutação orgânica
    */
   playMutate() {
@@ -250,6 +276,245 @@ class SoundSystemClass {
       gain.connect(this.ctx.destination);
       osc.start(t);
       osc.stop(t + 0.55);
+    } catch (e) {}
+  }
+
+  /**
+   * Convocação Solene de Criatura (Invocação Rúnica com subgrave e harmônico ascendente)
+   */
+  playSummon() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+
+      // 1. Sub-grave primordial ascendente
+      const oscSub = this.ctx.createOscillator();
+      const gainSub = this.ctx.createGain();
+      oscSub.type = "sine";
+      oscSub.frequency.setValueAtTime(110, t);
+      oscSub.frequency.exponentialRampToValueAtTime(220, t + 0.35);
+
+      gainSub.gain.setValueAtTime(0.25, t);
+      gainSub.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+
+      oscSub.connect(gainSub);
+      gainSub.connect(this.ctx.destination);
+      oscSub.start(t);
+      oscSub.stop(t + 0.45);
+
+      // 2. Harmônico rúnico místico (Lá menor aberto)
+      const oscHarm = this.ctx.createOscillator();
+      const gainHarm = this.ctx.createGain();
+      oscHarm.type = "triangle";
+      oscHarm.frequency.setValueAtTime(440, t + 0.08);
+      oscHarm.frequency.exponentialRampToValueAtTime(659.25, t + 0.4);
+
+      gainHarm.gain.setValueAtTime(0.001, t);
+      gainHarm.gain.setValueAtTime(0.18, t + 0.08);
+      gainHarm.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+
+      oscHarm.connect(gainHarm);
+      gainHarm.connect(this.ctx.destination);
+      oscHarm.start(t + 0.08);
+      oscHarm.stop(t + 0.55);
+    } catch (e) {}
+  }
+
+  /**
+   * Rejeição Rúnica / Bloqueio / Falta de Recursos ou Teto Habitacional
+   * Dissonância dupla áspera com corte baixo para feedback imediato e inequívoco
+   */
+  playDenied() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc1 = this.ctx.createOscillator();
+      const osc2 = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc1.type = "sawtooth";
+      osc2.type = "sawtooth";
+
+      // Intervalo dissonante (segunda menor áspera: 150Hz e 141Hz)
+      osc1.frequency.setValueAtTime(150, t);
+      osc1.frequency.exponentialRampToValueAtTime(60, t + 0.14);
+
+      osc2.frequency.setValueAtTime(141, t);
+      osc2.frequency.exponentialRampToValueAtTime(56, t + 0.14);
+
+      gain.gain.setValueAtTime(0.22, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc1.start(t);
+      osc2.start(t);
+      osc1.stop(t + 0.14);
+      osc2.stop(t + 0.14);
+    } catch (e) {}
+  }
+
+  playError() {
+    this.playDenied();
+  }
+
+  /**
+   * Pingo cristalino de recurso depositado por servos (Madeira, Alimento, Ossos)
+   * Extremamente rápido e musical para não fatigar em coletas sucessivas
+   */
+  playResourceGain() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = "sine";
+      // C6 (1046.5Hz) com micro-queda exponencial
+      osc.frequency.setValueAtTime(1046.5, t);
+      osc.frequency.exponentialRampToValueAtTime(1318.5, t + 0.04);
+
+      gain.gain.setValueAtTime(0.09, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.08);
+    } catch (e) {}
+  }
+
+  /**
+   * Fanfarra mística de marco de progresso (Bit Milestone Conquistado)
+   */
+  playMilestoneUnlock() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const notas = [261.63, 311.13, 392.00, 466.16, 523.25]; // Dó Menor com 7ª e oitava
+
+      notas.forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const start = t + idx * 0.08;
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, start);
+
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.18, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.6);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(start);
+        osc.stop(start + 0.6);
+      });
+    } catch (e) {}
+  }
+
+  /**
+   * Clique seco e tátil de alternância de ferramenta / orbe
+   */
+  playToolSwitch() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(1200, t);
+      osc.frequency.exponentialRampToValueAtTime(500, t + 0.03);
+
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.03);
+    } catch (e) {}
+  }
+
+  /**
+   * Ressonância fúnebre oca ao resgatar/arrastar um cadáver
+   */
+  playCorpseCollect() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(95, t);
+      osc.frequency.exponentialRampToValueAtTime(45, t + 0.28);
+
+      gain.gain.setValueAtTime(0.2, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.28);
+    } catch (e) {}
+  }
+
+  /**
+   * Pulso de foco de inspeção cultural (Modo Lupa)
+   */
+  playInspect() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(660, t);
+      osc.frequency.exponentialRampToValueAtTime(880, t + 0.06);
+
+      gain.gain.setValueAtTime(0.14, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.12);
+    } catch (e) {}
+  }
+
+  /**
+   * Ressonância eólica do ciclo celestial (Dia / Noite)
+   */
+  playCelestial() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(130, t);
+      osc.frequency.exponentialRampToValueAtTime(65, t + 0.8);
+
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.15, t + 0.2);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.8);
     } catch (e) {}
   }
 }

@@ -4,6 +4,9 @@
  * Protocolo do Arquiteto do Vazio.
  */
 
+import { VoidStorage } from "../core/VoidStorage.js";
+import { PathfinderSystem } from "./PathfinderSystem.js";
+
 export const GRID_SIZE = 24;
 export const TILE_W = 64;
 export const TILE_H = 32;
@@ -44,6 +47,7 @@ export function ehCelulaCaminhavel(x, y, grid) {
   if (!grid || x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) return false;
   const c = grid[x][y];
   if (!c) return false;
+  if (c.bloqueado) return false;
   if (c.objeto === "wood_bridge" || c.objeto === "gate" || c.objeto === "flowers") return true;
   if (c.terreno && c.terreno.startsWith("water")) return false;
   if (!c.objeto) return true;
@@ -94,29 +98,35 @@ export function criarGridVazio(size = GRID_SIZE) {
 }
 
 /**
- * Salva a grade no localStorage
+ * Salva a grade no VoidStorage (DexieDB) com espelho síncrono no localStorage
+ * e invalida o cache de rotas do Pathfinder
  */
 export function salvarNoStorage(grid, key = STORAGE_KEY) {
   try {
-    if (typeof localStorage === "undefined") return;
-    localStorage.setItem(key, JSON.stringify(grid));
+    VoidStorage.salvarGrid(grid);
+    PathfinderSystem.invalidarCache();
   } catch (err) {
     console.warn("[WorldSystem] Erro ao salvar grade:", err);
   }
 }
 
 /**
- * Carrega a grade do localStorage
+ * Carrega a grade do VoidStorage / localStorage
  */
 export function carregarDoStorage(key = STORAGE_KEY, size = GRID_SIZE) {
   try {
-    if (typeof localStorage === "undefined") return null;
-    const raw = localStorage.getItem(key);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length === size) {
-        return parsed;
+    if (typeof localStorage !== "undefined") {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length === size) {
+          return parsed;
+        }
       }
+    }
+    const memGrid = VoidStorage._memoryStore?.get("grid_active");
+    if (Array.isArray(memGrid) && memGrid.length === size) {
+      return memGrid;
     }
   } catch (err) {
     console.warn("[WorldSystem] Erro ao carregar grade:", err);
@@ -140,10 +150,11 @@ export function atualizarRegeneracaoFlora(grid, dt, spawnParticula = null, isoX 
         if (c.sementeTimer <= 0) {
           c.sementeTimer = 0;
           if (!c.objeto) {
-            // Brota a nova árvore vegetal (Canônica ou FBX)
-            const novoTipo = c.sementeTipo || (Math.random() < 0.4 ? "flora_carvalho_ancestral_1" : "flora_pinheiro_sombrio");
+            // Brota a nova árvore vegetal (Tier 1 Soberano: renovável na periferia)
+            const opcoesTier1 = ["arvore_floresta_08", "arvore_floresta_09", "arvore_floresta_10"];
+            const novoTipo = c.sementeTipo || opcoesTier1[Math.floor(Math.random() * opcoesTier1.length)];
             c.objeto = novoTipo;
-            c.cargasFlora = (novoTipo === "oak" || novoTipo.includes("carvalho") || novoTipo.includes("arvoredo")) ? 3 : 2;
+            c.cargasFlora = 2;
             c.sementeTipo = null;
 
             if (spawnParticula && isoX && isoY) {

@@ -11,7 +11,7 @@ class Matrix4 {
   copyFrom(o) { this.e = o.e.slice(); }
 }
 class Object3D {
-  constructor() { this.position = new Vec3(); this.rotation = { x: 0, y: 0, z: 0 }; this.matrix = new Matrix4(); this.children = []; this.userData = {}; this.visible = true; }
+  constructor() { this.position = new Vec3(); this.scale = new Vec3(); this.rotation = { x: 0, y: 0, z: 0 }; this.matrix = new Matrix4(); this.children = []; this.userData = {}; this.visible = true; }
   updateMatrix() { this.matrix.e = [this.position.x, this.position.y, this.position.z]; }
   add(c) { this.children.push(c); return this; }
   remove(c) { this.children = this.children.filter((x) => x !== c); }
@@ -246,7 +246,7 @@ function totalInstancias(e) {
 
   // Verificar ordenação (mais baratos -> mais caros) e sanitização de pop no CATALOGO
   const entradas = Object.values(CATALOGO);
-  assert.equal(entradas.length, 170, "todos os 170 IDs preservados para retrocompatibilidade");
+  assert.ok(entradas.length >= 170, "todos os IDs preservados para retrocompatibilidade");
   for (let i = 1; i < entradas.length; i++) {
     assert.ok(
       entradas[i].ordemCusto >= entradas[i - 1].ordemCusto,
@@ -255,13 +255,14 @@ function totalInstancias(e) {
   }
   assert.equal(CATALOGO.granary.pop, undefined, "celeiro não deve inflar população");
   assert.equal(CATALOGO.comercio_bazar_escombros_era1_nv1.pop, undefined, "bazar não deve inflar população");
-  assert.equal(CATALOGO.shack.pop, 1, "Cela Santuário concede +1 Pop");
-  assert.equal(CATALOGO.cottage.pop, 2, "Cottage concede +2 Pop");
+  assert.equal(CATALOGO.shack.pop, 3, "Cela Santuário concede +3 Pop (Regra Canônica: 3 cidadãos por casa)");
+  assert.equal(CATALOGO.cottage.pop, 3, "Cottage concede +3 Pop (Regra Canônica: 3 cidadãos por casa)");
 
   // 8. Flora (wind sway list) + Modo Raio-X espectral + Presets dos 3 Atos
   const g = criarGrid("dark_grass");
   g[2][2].objeto = "pine";
   g[4][4].objeto = "shack";
+  g[5][5].objeto = "lantern";
   e.syncGrid(g);
   assert.equal(e.floraMeshes.length, 1, "apenas o pinheiro entra na lista de wind sway botânico");
   assert.equal(e.floraMeshes[0].userData.isFlora, true);
@@ -288,6 +289,57 @@ function totalInstancias(e) {
     }
     assert.ok(popPreset <= 16, `Preset ${preset} respeita o teto de 16 NPCs (calculado: ${popPreset})`);
   }
+
+  // 9. Height Fog (webgpu_fog_height) e Luzes Físicas Noturnas Diferenciadas (webgl_lights_physical)
+  const matSolo = e.materiaisTerreno.get("dark_grass");
+  assert.equal(matSolo.userData._hasHeightFog, true, "material de solo deve ter Height Fog injetado");
+  assert.equal(typeof matSolo.onBeforeCompile, "function", "onBeforeCompile do Height Fog deve estar registrado");
+
+  // Simula compilação do shader para verificar injeção de uniforms e código GLSL de altitude
+  const mockShader = {
+    uniforms: {},
+    vertexShader: "#include <fog_pars_vertex>\nvoid main() {\n#include <fog_vertex>\n}",
+    fragmentShader: "#include <fog_pars_fragment>\nvoid main() {\n#include <fog_fragment>\n}"
+  };
+  matSolo.onBeforeCompile(mockShader);
+  assert.ok(mockShader.uniforms.uFogTime, "uniform uFogTime injetado no shader");
+  assert.ok(mockShader.uniforms.uFogHeight, "uniform uFogHeight injetado no shader");
+  assert.ok(mockShader.vertexShader.includes("vWorldFogPos"), "vertex shader calcula vWorldFogPos");
+  assert.ok(mockShader.fragmentShader.includes("heightFog"), "fragment shader calcula decaimento por altitude Y");
+
+  // Regra Canônica: shack residencial comum NÃO deve ter luz física noturna espúria
+  assert.equal(e.infraLuzes.has("4,4"), false, "shack residencial comum não deve emitir luz noturna");
+
+  // Luminária (lantern) em (5,5) DEVE ter luz física calibrada
+  const luzLantern = e.infraLuzes.get("5,5");
+  assert.ok(luzLantern, "luminária (lantern) deve registrar fonte de luz física em infraLuzes");
+  assert.equal(luzLantern.tipoLuz, "luminaria", "tipoLuz registrado como luminaria");
+  assert.ok(luzLantern.light, "PointLight física criada para a luminária");
+  assert.ok(luzLantern.ember, "núcleo incandescente físico (ember) criado para a luminária");
+  assert.equal(luzLantern.light.castShadow, false, "luz física local não usa shadow cubemap");
+
+  e.renderer = { toneMappingExposure: 1.0, render() {} };
+  e.scene = { fog: { color: new Color(0x06070a) } };
+  e.camera = { position: new Vec3(), lookAt() {} };
+  e.markDirty(5000);
+  globalThis.performance = { now: () => 99999 };
+
+  // De dia (modoNoite = false, opacidadeNoite = 0): luminária deve estar DESLIGADA
+  e.render(0.016, false, 0);
+  assert.equal(luzLantern.light.intensity, 0, "luminária pública fica apagada durante o dia");
+  assert.equal(luzLantern.ember.visible, false, "ember da luminária invisível durante o dia");
+
+  // À noite (modoNoite = true, opacidadeNoite = 0.56): luminária ACENDE a plena potência
+  e.render(0.016, true, 0.56);
+  assert.ok(e.renderer.toneMappingExposure > 1.15, "exposição ACES Filmic sobe suavemente à noite para destacar luzes físicas");
+  assert.equal(e.fogUniforms.uFogNight.value, 1.0, "uFogNight sincronizado com opacidade noturna");
+  assert.ok(luzLantern.light.intensity > 2.0, "intensidade da PointLight da luminária amplificada no ciclo noturno");
+  assert.equal(luzLantern.ember.visible, true, "ember da luminária aceso e visível à noite");
+
+  // Teste de Notificação Visual Espacial
+  e.dispararNotificacaoVisual(5, 5, "ouro");
+  assert.ok(luzLantern.notificacaoAte > 99999, "notificação efêmera ativada na luminária");
+  assert.equal(luzLantern.notificacaoCor, 0xfbbf24, "cor ouro aplicada na notificação da luminária");
 }
 
-console.log("OK: terreno instanciado, diff do syncGrid, criaturas, render sob demanda, iluminação Botanics, Raio-X 3D e Presets dos Atos");
+console.log("OK: terreno instanciado, diff do syncGrid, criaturas, render sob demanda, iluminação Botanics, Height Fog, Luzes Físicas Noturnas, Raio-X 3D e Presets dos Atos");

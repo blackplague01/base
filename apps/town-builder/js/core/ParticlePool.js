@@ -17,10 +17,22 @@ export const particlePool = Array.from({ length: MAX_PARTICULAS }, () => ({
   tipo: "fumaca"
 }));
 
+let _bridge3DCallback = null;
+
 /**
- * Spawna uma partícula reaproveitando um slot inativo do pool
+ * Registra ponte de sincronização com o motor 3D ShaderMaterial (VoidParticleEngine3D)
+ */
+export function setParticleBridge3D(fn) {
+  _bridge3DCallback = typeof fn === "function" ? fn : null;
+}
+
+/**
+ * Spawna uma partícula reaproveitando um slot inativo do pool e espelha no ShaderMaterial 3D
  */
 export function spawnParticula(x, y, vx, vy, vida, tamanho, tipo = "fumaca") {
+  if (_bridge3DCallback) {
+    _bridge3DCallback(x, y, vx, vy, vida, tamanho, tipo);
+  }
   for (let i = 0; i < MAX_PARTICULAS; i++) {
     const p = particlePool[i];
     if (!p.ativa) {

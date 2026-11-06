@@ -6,6 +6,7 @@
  */
 
 import { BITS_EVOLUCAO, MAPA_ITEM_BIT } from "../data/DB_Bits.js";
+import { VoidStorage } from "./VoidStorage.js";
 
 export const STATE_STORAGE_KEY = "void_os_town_builder_state_v3_5";
 export const META_CONQUISTAS_KEY = "void_os_town_builder_meta_conquistas_v1";
@@ -77,15 +78,16 @@ export const BIOMAS_INICIAIS = [
 
 export const TIERS_EVOLUCAO = {
   1: {
-    nome: "Serviçal Cadavérico",
-    papel: "Coleta de Madeira e Manutenção da Floresta",
+    nome: "Cria Cadavérica",
+    papel: "Serviçais Básicos (Zumbi) & Arrastador Especialista (Mordecai)",
+    avatar: "tier1_cria_cadaverica.fbx",
     recursoGerado: "madeira",
     qtdPorCiclo: 2,
     cor: "#eab308", // Âmbar / Ocre
     custoProximo: { madeira: 20, carneOssos: 10 },
     proximoTier: 2,
     icone: "🌱",
-    lore: "Nascido das cinzas e da terra negra. Seus ossos flexíveis carregam a madeira ancestral para o núcleo da colônia."
+    lore: "As crias primordiais do Abismo: os Serviçais colhem os bosques e o Arrastador Mordecai recolhe os despojos dos caídos."
   },
   2: {
     nome: "Ceifador Carniçal",
@@ -112,6 +114,13 @@ export const TIERS_EVOLUCAO = {
 };
 
 export const GameState = {
+  atoAtual: 1,
+  biomaAtivo: "dark_forest",
+  conquistasAtos: {
+    ato1Concluido: false,
+    ato2Liberado: false,
+    debugLiberado: false
+  },
   tomoAtual: 1,
   estoque: {
     madeira: 25,
@@ -312,14 +321,14 @@ export function lerMetaConquistas() {
  */
 export function sincronizarMetaConquistas(estado = GameState) {
   try {
-    if (typeof localStorage === "undefined") return;
     const atual = lerMetaConquistas();
     const maxTomo = Math.max(atual.maxTomo || 1, estado.tomoAtual || 1);
     const bitsSet = new Set([...(atual.bitsHistoricos || []), ...(estado.bitsAtivos || [])]);
-    localStorage.setItem(META_CONQUISTAS_KEY, JSON.stringify({
+    const payload = {
       maxTomo,
       bitsHistoricos: Array.from(bitsSet)
-    }));
+    };
+    VoidStorage.salvarMetaConquistas(payload);
   } catch (e) {
     console.warn("[GameState] Falha ao sincronizar meta-conquistas:", e);
   }
@@ -331,7 +340,11 @@ export function sincronizarMetaConquistas(estado = GameState) {
 export function biomaInicialDesbloqueado(biomaDef, estado = GameState) {
   if (!biomaDef) return false;
   if (biomaDef.sempreLiberado) return true;
+  if (estado.conquistasAtos?.debugLiberado) return true;
+  if (biomaDef.id === "butcher_district" && estado.conquistasAtos?.ato2Liberado) return true;
   const meta = lerMetaConquistas();
+  if (meta.debugLiberado) return true;
+  if (meta.ato2Liberado && biomaDef.id === "butcher_district") return true;
   const maxTomo = Math.max(estado.tomoAtual || 1, meta.maxTomo || 1);
   if (biomaDef.reqTomo && maxTomo >= biomaDef.reqTomo) return true;
   if (biomaDef.reqBit) {
@@ -345,10 +358,17 @@ export function biomaInicialDesbloqueado(biomaDef, estado = GameState) {
  * Reinicia o estado econômico e de agentes para uma nova partida limpa
  */
 export function resetarEstadoJogo(estado = GameState, apagarMetaConquistas = false) {
+  cancelarDebounceSalvar();
+
+  estado.atoAtual = 1;
+  estado.biomaAtivo = "dark_forest";
+  if (!estado.conquistasAtos) {
+    estado.conquistasAtos = { ato1Concluido: false, ato2Liberado: false, debugLiberado: false };
+  }
   estado.tomoAtual = 1;
-  estado.estoque = { madeira: 25, carneOssos: 15, essencia: 0 };
-  estado.acumulado = { madeira: 25, carneOssos: 15, essencia: 0 };
-  estado.gasto = { madeira: 0, carneOssos: 0, essencia: 0 };
+  estado.estoque = { madeira: 25, carneOssos: 15, cadaveres: 0, essencia: 0 };
+  estado.acumulado = { madeira: 25, carneOssos: 15, cadaveres: 0, essencia: 0 };
+  estado.gasto = { madeira: 0, carneOssos: 0, cadaveres: 0, essencia: 0 };
   estado.bitsAtivos = [];
   estado.telemetria = {
     entregas: 0,
@@ -362,24 +382,45 @@ export function resetarEstadoJogo(estado = GameState, apagarMetaConquistas = fal
   estado.contadorIdCriatura = 1;
 
   try {
+    VoidStorage.apagarSave(apagarMetaConquistas);
     if (typeof localStorage !== "undefined") {
       localStorage.removeItem(STATE_STORAGE_KEY);
       if (apagarMetaConquistas) {
         localStorage.removeItem(META_CONQUISTAS_KEY);
+        estado.conquistasAtos = { ato1Concluido: false, ato2Liberado: false, debugLiberado: false };
       }
     }
   } catch (e) {}
 }
 
-/**
- * Persiste o estado atual da economia, bits, telemetria e criaturas no localStorage
- */
-export function salvarEstadoJogo(estado = GameState) {
+// =========================================================================
+// PROTOCOLO DE DEBOUNCE (EXTINÇÃO DO SAVE STORM)
+// =========================================================================
+let _saveDebounceTimer = null;
+let _savePendente = false;
+
+export function cancelarDebounceSalvar() {
+  if (_saveDebounceTimer) {
+    clearTimeout(_saveDebounceTimer);
+    _saveDebounceTimer = null;
+  }
+  _savePendente = false;
+}
+
+export function forcarSalvarEstadoImediato(estado = GameState) {
+  cancelarDebounceSalvar();
+  _executarSalvarEstado(estado);
+}
+
+function _executarSalvarEstado(estado = GameState) {
   try {
     sincronizarMetaConquistas(estado);
-    if (typeof localStorage === "undefined") return;
-    localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify({
+
+    const snapshot = {
       tomoAtual: estado.tomoAtual,
+      atoAtual: estado.atoAtual || 1,
+      biomaAtivo: estado.biomaAtivo || "dark_forest",
+      conquistasAtos: estado.conquistasAtos || {},
       estoque: estado.estoque,
       acumulado: estado.acumulado,
       gasto: estado.gasto,
@@ -390,50 +431,161 @@ export function salvarEstadoJogo(estado = GameState) {
             id: c.id,
             nome: c.nome,
             tier: c.tier,
+            papelEspecial: c.papelEspecial || (c.tier === 1 ? 'servical' : null),
             xp: c.xp,
             x: c.x,
             y: c.y,
             homeX: c.homeX,
-            homeY: c.homeY
+            homeY: c.homeY,
+            carga: c.carga || 0,
+            recursoCarregado: c.recursoCarregado || null,
+            estado: c.estado || 'procurar'
           }))
         : []
-    }));
+    };
+
+    VoidStorage.salvarMeta(snapshot);
   } catch (e) {
     console.warn("[GameState] Falha ao salvar estado:", e);
   }
 }
 
 /**
- * Carrega e reidrata o estado salvo no localStorage
+ * Persiste o estado com debounce de 800ms para evitar Save Storm na Main Thread
+ */
+export function salvarEstadoJogo(estado = GameState, imediato = false) {
+  if (imediato) {
+    forcarSalvarEstadoImediato(estado);
+    return;
+  }
+
+  _savePendente = true;
+  if (!_saveDebounceTimer) {
+    _saveDebounceTimer = setTimeout(() => {
+      _saveDebounceTimer = null;
+      if (_savePendente) {
+        _savePendente = false;
+        _executarSalvarEstado(estado);
+      }
+    }, 800);
+  }
+}
+
+/**
+ * Rehidrata o objeto de estado em memória a partir de um snapshot salvo
+ */
+function _reidratarEstadoComSnapshot(estado, parsed) {
+  if (!parsed) return;
+  if (parsed.tomoAtual) estado.tomoAtual = parsed.tomoAtual;
+  if (parsed.atoAtual) estado.atoAtual = parsed.atoAtual;
+  if (parsed.biomaAtivo) estado.biomaAtivo = parsed.biomaAtivo;
+  if (parsed.conquistasAtos) {
+    estado.conquistasAtos = { ...estado.conquistasAtos, ...parsed.conquistasAtos };
+  }
+  if (parsed.estoque) Object.assign(estado.estoque, parsed.estoque);
+  if (parsed.acumulado) {
+    Object.assign(estado.acumulado, parsed.acumulado);
+  } else {
+    estado.acumulado.madeira = Math.max(estado.acumulado.madeira || 0, estado.estoque.madeira || 0);
+    estado.acumulado.carneOssos = Math.max(estado.acumulado.carneOssos || 0, estado.estoque.carneOssos || 0);
+    estado.acumulado.essencia = Math.max(estado.acumulado.essencia || 0, estado.estoque.essencia || 0);
+  }
+  if (parsed.gasto) Object.assign(estado.gasto, parsed.gasto);
+  if (Array.isArray(parsed.bitsAtivos)) estado.bitsAtivos = parsed.bitsAtivos;
+
+  if (Array.isArray(parsed.criaturas) && parsed.criaturas.length > 0) {
+    estado.criaturas = parsed.criaturas.map(c => {
+      // Blindagem Anti-Stuck: recupera coordenadas seguras caso estejam em (0,0) ou fora do mapa
+      const safeX = (typeof c.x === 'number' && !isNaN(c.x) && c.x >= 0 && c.x < 24) ? c.x : (c.homeX ?? 12);
+      const safeY = (typeof c.y === 'number' && !isNaN(c.y) && c.y >= 0 && c.y < 24) ? c.y : (c.homeY ?? 12);
+      const safeHomeX = (typeof c.homeX === 'number' && !isNaN(c.homeX)) ? c.homeX : 12;
+      const safeHomeY = (typeof c.homeY === 'number' && !isNaN(c.homeY)) ? c.homeY : 12;
+
+      // Continuidade Biológica: se possuía carga, direciona para entrega em vez de zerar
+      const temCarga = (Number(c.carga) || 0) > 0;
+      const estadoInicial = temCarga ? "retornando" : (c.estado === "conflito_lutar" ? "procurar" : (c.estado || "procurar"));
+
+      return {
+        ...c,
+        papelEspecial: c.papelEspecial || (c.tier === 1 ? (c.nome && c.nome.toLowerCase().includes('arrastador') ? 'arrastador' : 'servical') : null),
+        x: safeX,
+        y: safeY,
+        prevX: safeX,
+        prevY: safeY,
+        homeX: safeHomeX,
+        homeY: safeHomeY,
+        tx: temCarga ? safeHomeX : safeX,
+        ty: temCarga ? safeHomeY : safeY,
+        fase: Math.random() * Math.PI * 2,
+        pausa: 0,
+        estado: estadoInicial,
+        alvoTrabalho: null,
+        carga: Number(c.carga) || 0,
+        recursoCarregado: c.recursoCarregado || null,
+        timerTrabalho: 0,
+        fomeEscassez: 0,
+        orderQueue: [],
+        caminho: []
+      };
+    });
+  }
+
+  if (parsed.telemetria) {
+    estado.telemetria = {
+      entregas: parsed.telemetria.entregas || 0,
+      mortesConflito: parsed.telemetria.mortesConflito || 0,
+      conflitosEscassez: parsed.telemetria.conflitosEscassez || 0,
+      tensaoEscassez: parsed.telemetria.tensaoEscassez || 0,
+      ledger: Array.isArray(parsed.telemetria.ledger) ? parsed.telemetria.ledger.slice(0, MAX_LEDGER_ENTRADAS) : []
+    };
+  }
+  avaliarBitsEvolucao(estado);
+}
+
+/**
+ * Carrega e reidrata o estado salvo de forma assíncrona priorizando o Dexie (IndexedDB)
+ */
+export async function carregarEstadoJogoAsync(estado = GameState) {
+  try {
+    let parsed = await VoidStorage.carregarMeta();
+
+    if (!parsed && typeof localStorage !== "undefined") {
+      const raw = localStorage.getItem(STATE_STORAGE_KEY);
+      if (raw) parsed = JSON.parse(raw);
+    }
+
+    if (!parsed) {
+      const memoryMeta = VoidStorage._memoryStore?.get("slot_0");
+      if (memoryMeta) parsed = memoryMeta;
+    }
+
+    if (parsed) {
+      _reidratarEstadoComSnapshot(estado, parsed);
+    }
+  } catch (e) {
+    console.warn("[GameState] Falha ao carregar estado assíncrono do Dexie:", e);
+    carregarEstadoJogo(estado);
+  }
+}
+
+/**
+ * Carrega e reidrata o estado salvo (versão síncrona de fallback)
  */
 export function carregarEstadoJogo(estado = GameState) {
   try {
-    if (typeof localStorage === "undefined") return;
-    const raw = localStorage.getItem(STATE_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed.tomoAtual) estado.tomoAtual = parsed.tomoAtual;
-      if (parsed.estoque) Object.assign(estado.estoque, parsed.estoque);
-      if (parsed.acumulado) {
-        Object.assign(estado.acumulado, parsed.acumulado);
-      } else {
-        // Migração suave de saves anteriores: acumulado inicia pelo menos com o estoque atual
-        estado.acumulado.madeira = Math.max(estado.acumulado.madeira || 0, estado.estoque.madeira || 0);
-        estado.acumulado.carneOssos = Math.max(estado.acumulado.carneOssos || 0, estado.estoque.carneOssos || 0);
-        estado.acumulado.essencia = Math.max(estado.acumulado.essencia || 0, estado.estoque.essencia || 0);
-      }
-      if (parsed.gasto) Object.assign(estado.gasto, parsed.gasto);
-      if (Array.isArray(parsed.bitsAtivos)) estado.bitsAtivos = parsed.bitsAtivos;
-      if (parsed.telemetria) {
-        estado.telemetria = {
-          entregas: parsed.telemetria.entregas || 0,
-          mortesConflito: parsed.telemetria.mortesConflito || 0,
-          conflitosEscassez: parsed.telemetria.conflitosEscassez || 0,
-          tensaoEscassez: parsed.telemetria.tensaoEscassez || 0,
-          ledger: Array.isArray(parsed.telemetria.ledger) ? parsed.telemetria.ledger.slice(0, MAX_LEDGER_ENTRADAS) : []
-        };
-      }
-      avaliarBitsEvolucao(estado);
+    let parsed = null;
+    if (typeof localStorage !== "undefined") {
+      const raw = localStorage.getItem(STATE_STORAGE_KEY);
+      if (raw) parsed = JSON.parse(raw);
+    }
+
+    if (!parsed) {
+      const memoryMeta = VoidStorage._memoryStore?.get("slot_0");
+      if (memoryMeta) parsed = memoryMeta;
+    }
+
+    if (parsed) {
+      _reidratarEstadoComSnapshot(estado, parsed);
     }
   } catch (e) {
     console.warn("[GameState] Falha ao carregar estado:", e);

@@ -6,6 +6,8 @@
 
 import { EngineRegistry } from "./core/EngineRegistry.js";
 import { SoundSystem } from "./core/SoundSystem.js";
+import { NotificationHub } from "./core/NotificationHub.js";
+import { manifestService } from "./core/VoidManifestService.js";
 import { CharacterSystem3D } from "./engine/CharacterSystem3D.js";
 import {
   GameState,
@@ -17,8 +19,12 @@ import {
   sincronizarMetaConquistas,
   resetarEstadoJogo,
   salvarEstadoJogo,
-  carregarEstadoJogo
+  carregarEstadoJogo,
+  carregarEstadoJogoAsync,
+  forcarSalvarEstadoImediato
 } from "./core/GameState.js";
+import { VoidStorage } from "./core/VoidStorage.js";
+import { PathfinderSystem } from "./engine/PathfinderSystem.js";
 import { MAX_PARTICULAS, particlePool, spawnParticula, contarParticulasAtivas, atualizarParticulas, renderizarParticulas } from "./core/ParticlePool.js";
 import { ORDENS } from "./data/DB_Ordens.js";
 import { TOMOS } from "./data/DB_Tomos.js";
@@ -41,8 +47,16 @@ import { WorldSystem,
 } from "./engine/WorldSystem.js";
 import { FBXModelManager } from "./engine/FBXModelManager.js";
 import { ThreeMapEngine } from "./engine/ThreeMapEngine.js";
+import {
+  VoidParticleEngine3D,
+  createParticleSystem,
+  updateParticleSystems,
+  BENCHMARK_CONFIG,
+  runParticleBenchmark
+} from "./engine/ThreeParticleShaderSystem.js";
 import { DebugSystem } from "./engine/DebugSystem.js";
 import { AtlasCache } from "./engine/AtlasCache.js";
+import { BloodCupLoading } from "./ui/BloodCupLoading.js";
 import {
   desenharTileTerrenoVetorial,
   desenharTileTerreno,
@@ -58,6 +72,9 @@ import {
   buscarRecursoParaTier,
   sincronizarAgentesComReino,
   evoluirCriatura,
+  recrutarCriatura,
+  comprarCriatura,
+  calcularCapacidadeHabitacional,
   atualizarAgentes,
   desenharAgenteColono
 } from "./engine/AgentSystem.js";
@@ -78,11 +95,16 @@ import {
   atualizarBotoesHistorico,
   montarCatalogoUI,
   sincronizarAbasCategoria,
+  sincronizarAbasAtos,
+  getFiltroAtoGlobal,
+  setFiltroAtoGlobal,
+  atualizarPainelDetalhesBloco,
   atualizarBotoesFerramentas,
   alternarTamanhoPincel,
   renderizarPainelMutacao,
   renderizarPainelTomos,
   renderizarPainelTelemetria,
+  renderizarPainelObjetivos,
   consagrarTomo,
   abrirDrawer,
   fecharDrawer
@@ -116,7 +138,7 @@ const camera = {
   cameraInicioY: 0
 };
 
-let ferramentaAtual = "pintar";
+let ferramentaAtual = "cursor";
 let tamanhoPincel = 1;
 let tileSelecionado = "shack";
 let categoriaAtual = "infra";
@@ -148,8 +170,19 @@ EngineRegistry.register("Atlas", AtlasCache);
 EngineRegistry.register("GameState", GameState);
 EngineRegistry.register("JobBoard", JobBoard);
 EngineRegistry.register("ParticlePool", { pool: particlePool, spawn: spawnParticula, count: contarParticulasAtivas });
+EngineRegistry.register("ShaderParticles", {
+  engine: VoidParticleEngine3D,
+  createParticleSystem,
+  updateParticleSystems,
+  BENCHMARK_CONFIG,
+  runParticleBenchmark
+});
+if (typeof window !== "undefined") {
+  window.VoidParticleEngine3D = VoidParticleEngine3D;
+}
 EngineRegistry.register("Touch", touchState);
 EngineRegistry.register("Sound", SoundSystem);
+EngineRegistry.register("NotificationHub", NotificationHub);
 
 // SETUP DO CANVAS
 const canvas = typeof document !== "undefined" ? document.getElementById("isometricCanvas") : null;
@@ -180,6 +213,7 @@ function salvarHistorico() {
   historico.push(JSON.stringify(grid));
   historicoRefazer = [];
   salvarNoStorage(grid, STORAGE_KEY);
+  PathfinderSystem.sincronizarGrade(grid);
   sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
   atualizarBotoesHistorico(historico, historicoRefazer);
   if (ThreeMapEngine.isInitialized) {
@@ -194,6 +228,7 @@ function desfazer() {
     const anterior = historico[historico.length - 1];
     grid = JSON.parse(anterior);
     salvarNoStorage(grid, STORAGE_KEY);
+    PathfinderSystem.sincronizarGrade(grid);
     sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
     atualizarBotoesHistorico(historico, historicoRefazer);
     if (ThreeMapEngine.isInitialized) {
@@ -210,6 +245,7 @@ function refazer() {
     historico.push(proximo);
     grid = JSON.parse(proximo);
     salvarNoStorage(grid, STORAGE_KEY);
+    PathfinderSystem.sincronizarGrade(grid);
     sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
     atualizarBotoesHistorico(historico, historicoRefazer);
     if (ThreeMapEngine.isInitialized) {
@@ -228,9 +264,11 @@ function alternarModoRaioX() {
   const b1 = document.getElementById("btnRaioX");
   const b2 = document.getElementById("btnRaioXMobile");
   const b3 = document.getElementById("btnMapaRaioX");
+  const b4 = document.getElementById("btnFerramentaRaioX");
   if (b1) { b1.classList.toggle("ativo", modoRaioX); b1.textContent = modoRaioX ? "💀 Raio-X: ON" : "💀 Raio-X: OFF"; }
   if (b2) { b2.classList.toggle("ativo", modoRaioX); b2.textContent = modoRaioX ? "💀 Raio-X: ON" : "💀 Raio-X: OFF"; }
   if (b3) { b3.classList.toggle("ativo", modoRaioX); }
+  if (b4) { b4.classList.toggle("ativo", modoRaioX); b4.textContent = modoRaioX ? "💀 Visão Raio-X: ON" : "💀 Visão Raio-X: OFF"; }
   dispararSussurro(modoRaioX ? "Visão espectral ativada: estruturas se tornam etéreas." : "Visão corpórea restaurada.");
   if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(20);
 }
@@ -244,10 +282,12 @@ function alternarAudio() {
   const b1 = document.getElementById("btnAudio");
   const b2 = document.getElementById("btnAudioMobile");
   const b3 = document.getElementById("btnMapaAudio");
+  const bTopo = document.getElementById("btnAudioTopo");
 
   if (b1) { b1.classList.toggle("ativo", !mutado); b1.textContent = rotulo; }
   if (b2) { b2.classList.toggle("ativo", !mutado); b2.textContent = rotulo; }
   if (b3) { b3.classList.toggle("ativo", !mutado); b3.textContent = icone; }
+  if (bTopo) { bTopo.classList.toggle("ativo", !mutado); bTopo.textContent = rotulo; }
 
   dispararSussurro(mutado ? "Silêncio do Vazio: ecos sonoros contidos." : "Sinfonia Arcana: sintetizador ativado.");
   if (!mutado) SoundSystem.playClick();
@@ -301,6 +341,51 @@ function definirFiltroCamada(camada) {
   if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(15);
 }
 
+function atualizarCursorTresD(gx = mouseGridX, gy = mouseGridY) {
+  if (!ThreeMapEngine || !ThreeMapEngine.isInitialized) return;
+
+  if (ferramentaAtual !== "pintar") {
+    ThreeMapEngine.setCursorFootprint(1, 1, 'valid');
+    return;
+  }
+
+  const def = CATALOGO[tileSelecionado];
+  if (!def || def.tipo === "terreno") {
+    ThreeMapEngine.setCursorFootprint(1, 1, 'valid');
+    return;
+  }
+
+  const fp = (window.manifestService && window.manifestService.getFootprint)
+    ? window.manifestService.getFootprint(tileSelecionado)
+    : ((def && def.footprint) || { w: 1, h: 1 });
+  const fpW = fp.w || 1;
+  const fpH = fp.h || 1;
+
+  if (gx < 0 || gy < 0) {
+    ThreeMapEngine.setCursorFootprint(fpW, fpH, 'valid');
+    return;
+  }
+
+  if (gx + fpW > GRID_SIZE || gy + fpH > GRID_SIZE) {
+    ThreeMapEngine.setCursorFootprint(fpW, fpH, 'invalid');
+    return;
+  }
+
+  let obstruido = false;
+  for (let fx = 0; fx < fpW; fx++) {
+    for (let fy = 0; fy < fpH; fy++) {
+      const c = grid[gx + fx] && grid[gx + fx][gy + fy];
+      if (!c || c.terreno === "water" || c.objeto || c.bloqueado) {
+        obstruido = true;
+        break;
+      }
+    }
+    if (obstruido) break;
+  }
+
+  ThreeMapEngine.setCursorFootprint(fpW, fpH, obstruido ? 'invalid' : 'valid');
+}
+
 function handleSelecionarTile(id) {
   SoundSystem.playClick();
   tileSelecionado = id;
@@ -309,22 +394,9 @@ function handleSelecionarTile(id) {
   }
   const def = CATALOGO[id];
   if (def) {
-    const ordemDef = ORDENS[def.cat];
-    const ordemTexto = ordemDef ? `ORDEM: ${ordemDef.nome.toUpperCase()}` : "ORDEM";
-    const ordemCor = ordemDef ? ordemDef.cor : "#f59e0b";
-
-    // Desktop
-    const dTop = document.getElementById("detalheNomeTopo"); if (dTop) dTop.textContent = def.nome;
-    const dOrdem = document.getElementById("detalheOrdem"); if (dOrdem) { dOrdem.textContent = ordemTexto; dOrdem.style.color = ordemCor; }
-    const dNome = document.getElementById("detalheNome"); if (dNome) dNome.textContent = def.nome.toUpperCase();
-    const dDesc = document.getElementById("detalheDesc"); if (dDesc) dDesc.textContent = def.desc;
-
-    // Mobile
-    const mTop = document.getElementById("detalheNomeTopoMobile"); if (mTop) mTop.textContent = def.nome;
-    const mOrdem = document.getElementById("detalheOrdemMobile"); if (mOrdem) { mOrdem.textContent = ordemTexto; mOrdem.style.color = ordemCor; }
-    const mNome = document.getElementById("detalheNomeMobile"); if (mNome) mNome.textContent = def.nome.toUpperCase();
-    const mDesc = document.getElementById("detalheDescMobile"); if (mDesc) mDesc.textContent = def.desc;
+    atualizarPainelDetalhesBloco(def, GameState, ORDENS, TOMOS);
   }
+  atualizarCursorTresD();
   montarCatalogoUI(categoriaAtual, CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);
 }
 
@@ -364,10 +436,91 @@ function handleEvoluirCriatura(id) {
     SoundSystem.playMutate();
     salvarEstadoJogo();
     atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
-    renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura);
+    renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura, handleComprarCriatura, grid, CATALOGO);
   } else {
-    alert("Estoque insuficiente de Carne & Ossos para realizar esta mutação!");
+    SoundSystem.playDenied();
+    NotificationHub.erro("Requisitos de matéria orgânica ou estruturas não atendidos.", "⚠️ Transmutação Recusada");
   }
+}
+
+function handleComprarCriatura(tipoId) {
+  const res = comprarCriatura(
+    tipoId,
+    grid,
+    GameState.criaturas,
+    CATALOGO,
+    contadorIdRef,
+    (x, y) => ehCelulaCaminhavel(x, y, grid),
+    GameState,
+    MAX_CRIATURAS,
+    GRID_SIZE,
+    spawnParticula,
+    dispararSussurro,
+    isoX,
+    isoY
+  );
+
+  if (res && res.sucesso) {
+    SoundSystem.playSummon();
+    salvarEstadoJogo();
+    if (ThreeMapEngine.isInitialized) {
+      ThreeMapEngine.syncCreatures(GameState.criaturas);
+    }
+    atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
+    renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura, handleComprarCriatura, grid, CATALOGO);
+  } else if (res && !res.sucesso) {
+    SoundSystem.playDenied();
+    NotificationHub.erro(res.mensagem || "Recrutamento indisponível.", "⚠️ Vontade Impedida");
+    NotificationHub.tremerElemento(`card-comprar-${tipoId}`);
+  }
+}
+
+function handleRecrutarEsfolador() {
+  handleComprarCriatura("esfolador");
+}
+
+function verificarVitoriaAto1() {
+  if (GameState.atoAtual !== 1) return;
+
+  // Verifica se o Talho dos Exumados foi consagrado na grade
+  let temTalho = false;
+  for (let x = 0; x < GRID_SIZE; x++) {
+    for (let y = 0; y < GRID_SIZE; y++) {
+      if (grid[x] && grid[x][y] && grid[x][y].objeto === "butcher_table") {
+        temTalho = true;
+        break;
+      }
+    }
+    if (temTalho) break;
+  }
+  if (!temTalho) return;
+
+  if (!GameState.conquistasAtos) GameState.conquistasAtos = {};
+  GameState.conquistasAtos.ato1Concluido = true;
+  GameState.conquistasAtos.ato2Liberado = true;
+  sincronizarMetaConquistas();
+  salvarEstadoJogo();
+
+  SoundSystem.playVictory();
+  abrirModalVitoriaAto1();
+}
+
+function abrirModalVitoriaAto1() {
+  const modal = document.getElementById("modalVitoriaAto1");
+  if (!modal) return;
+  const mMad = document.getElementById("vitMetricaMadeira");
+  if (mMad) mMad.textContent = GameState.acumulado.madeira || 0;
+  const mCor = document.getElementById("vitMetricaCorpos");
+  if (mCor) mCor.textContent = GameState.acumulado.cadaveres || 0;
+  const mEnt = document.getElementById("vitMetricaEntregas");
+  if (mEnt) mEnt.textContent = GameState.telemetria.entregas || 0;
+
+  modal.classList.add("aberto");
+}
+
+function fecharModalVitoriaAto1() {
+  const modal = document.getElementById("modalVitoriaAto1");
+  if (modal) modal.classList.remove("aberto");
 }
 
 function handleAprimorarEdificio(gx, gy) {
@@ -378,7 +531,7 @@ function handleAprimorarEdificio(gx, gy) {
     dispararSussurro,
     salvarHistorico,
     salvarEstadoJogo,
-    sincronizarAgentesComReino: () => sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE),
+    sincronizarAgentesComReino: () => sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE, JobBoard, GameState),
     atualizarHUDTotais: () => atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo),
     abrirInspecaoCulturalRef: (x, y) => abrirInspecaoCultural(x, y, grid, CATALOGO, ORDENS, LORE_CULTURAL, TIERS_EVOLUCAO, GameState, GameState.criaturas, {
       onEvoluirCriatura: handleEvoluirCriatura,
@@ -395,7 +548,7 @@ function handleDemolirTile(gx, gy) {
   SoundSystem.playDemolish();
   demolirTileInspecionado(gx, gy, grid, {
     salvarHistorico,
-    sincronizarAgentesComReino: () => sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE),
+    sincronizarAgentesComReino: () => sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE, JobBoard, GameState),
     fecharInspecao: fecharInspecaoCultural,
     dispararSussurro,
     gridSize: GRID_SIZE
@@ -403,11 +556,22 @@ function handleDemolirTile(gx, gy) {
 }
 
 function handleAplicarPincel(gx, gy) {
+  const objAntes = grid[gx] && grid[gx][gy] ? grid[gx][gy].objeto : null;
   if (ferramentaAtual === "apagar") {
     SoundSystem.playDemolish();
+    if (ThreeMapEngine.isInitialized) {
+      ThreeMapEngine.spawnFloatingText("Dissolvido", gx, gy, "#ef4444");
+    }
   } else if (ferramentaAtual === "pintar") {
     const isWood = tileSelecionado.startsWith("shack") || tileSelecionado.startsWith("pine") || tileSelecionado.startsWith("oak") || tileSelecionado.startsWith("granary");
     SoundSystem.playBuild(isWood);
+    if (ThreeMapEngine.isInitialized) {
+      const def = CATALOGO[tileSelecionado];
+      const rotulo = def ? def.nome.split(" ")[0] : "Assentado";
+      ThreeMapEngine.spawnFloatingText(rotulo, gx, gy, isWood ? "#eab308" : "#4ade80");
+    }
+  } else if (ferramentaAtual === "cursor" || ferramentaAtual === "zoom") {
+    SoundSystem.playInspect();
   } else {
     SoundSystem.playClick();
   }
@@ -438,11 +602,41 @@ function handleAplicarPincel(gx, gy) {
       gridSize: GRID_SIZE
     }
   );
+
+  const objDepois = grid[gx] && grid[gx][gy] ? grid[gx][gy].objeto : null;
+  if (objAntes !== "butcher_table" && objDepois === "butcher_table") {
+    verificarVitoriaAto1();
+  }
 }
 
 // ALTAR DE ENTRADA DO DOMÍNIO (BIOMAS DESBLOQUEÁVEIS, CONTINUAR, RESET SAVE & CACHE)
 function renderizarAltarBiomas() {
   if (typeof document === "undefined") return;
+
+  // Analisa casas reais existentes na grade física
+  let totalCasasGrid = 0;
+  if (Array.isArray(grid)) {
+    for (let x = 0; x < grid.length; x++) {
+      if (!grid[x]) continue;
+      for (let y = 0; y < grid[x].length; y++) {
+        const obj = grid[x][y]?.objeto;
+        if (obj === "shack" || obj === "cottage" || (typeof obj === "string" && (obj.includes("casa") || obj.includes("cabana")))) {
+          totalCasasGrid++;
+        }
+      }
+    }
+  }
+
+  // Avalia auto-desbloqueio do Ato II com base em Casas + Madeira acumulada ou Tomo
+  const madeiraTotal = Math.max(GameState.estoque?.madeira || 0, GameState.acumulado?.madeira || 0);
+  if (!GameState.conquistasAtos) {
+    GameState.conquistasAtos = { ato1Concluido: false, ato2Liberado: false, debugLiberado: false };
+  }
+  if ((totalCasasGrid >= 3 && madeiraTotal >= 60) || GameState.tomoAtual >= 2) {
+    GameState.conquistasAtos.ato1Concluido = true;
+    GameState.conquistasAtos.ato2Liberado = true;
+  }
+
   sincronizarMetaConquistas(GameState);
   const meta = lerMetaConquistas();
   const maxTomo = Math.max(GameState.tomoAtual || 1, meta.maxTomo || 1);
@@ -451,11 +645,11 @@ function renderizarAltarBiomas() {
   // Atualiza resumo do save atual no modal
   const boxSave = document.getElementById("altarResumoSaveBox");
   const txtSave = document.getElementById("altarResumoSaveTexto");
-  const temSave = typeof localStorage !== "undefined" && Boolean(localStorage.getItem(STORAGE_KEY));
+  const temSave = (typeof localStorage !== "undefined" && Boolean(localStorage.getItem(STORAGE_KEY))) || (totalCasasGrid > 0);
   if (boxSave && txtSave) {
     const popAtual = Array.isArray(GameState.criaturas) ? GameState.criaturas.length : 0;
     const est = GameState.estoque || { madeira: 0, carneOssos: 0, essencia: 0 };
-    txtSave.textContent = `${temSave ? "Domínio Ativo" : "Novo Domínio"} · Tomo ${GameState.tomoAtual || 1} (Máx Histórico: T${maxTomo}) · Pop ${popAtual}/${MAX_CRIATURAS} · 🪵${est.madeira || 0} 🦴${est.carneOssos || 0} ✨${est.essencia || 0} · ${totalBits}/6 Bits`;
+    txtSave.textContent = `${temSave ? "Domínio Ativo" : "Novo Domínio"} · Ato ${GameState.atoAtual || 1} · Tomo ${GameState.tomoAtual || 1} · 🏚 ${totalCasasGrid} Casas (Cap. ${totalCasasGrid * 3}) · 👥 ${popAtual}/${MAX_CRIATURAS} Almas · 🪵 ${est.madeira || 0} 🦴 ${est.carneOssos || 0} ✨ ${est.essencia || 0} · ${totalBits}/6 Bits`;
   }
 
   // Atualiza select de presets na top-bar para refletir bloqueio de biomas
@@ -535,6 +729,14 @@ function iniciarBiomaSelecionado(biomaId, fecharModais = true) {
   }
 
   SoundSystem.playTomo();
+  GameState.biomaAtivo = biomaId;
+  GameState.atoAtual = biomaId === "butcher_district" ? 2 : (biomaId === "swamp_pest" || biomaId === "wasteland_dead") ? 3 : 1;
+
+  // Regra Soberana: Se entrar no Ato II, começa SEM NPCs! O jogador adquire Esfoladores quando disponível
+  if (GameState.atoAtual === 2) {
+    GameState.criaturas = [];
+  }
+
   aplicarPreset(biomaId, grid, GRID_SIZE, {
     salvarHistorico,
     dispararSussurro,
@@ -555,10 +757,10 @@ function iniciarBiomaSelecionado(biomaId, fecharModais = true) {
     }
   }
 
-  sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
+  sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE, JobBoard, GameState);
   salvarEstadoJogo();
   atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
-  renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura);
+  renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura, handleComprarCriatura, grid, CATALOGO);
   renderizarPainelTelemetria(GameState);
   renderizarAltarBiomas();
 
@@ -603,7 +805,7 @@ function apagarSaveReino(confirmar = true) {
   salvarEstadoJogo();
   montarCatalogoUI(categoriaAtual, CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);
   atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
-  renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura);
+  renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura, handleComprarCriatura, grid, CATALOGO);
   renderizarPainelTelemetria(GameState);
   renderizarAltarBiomas();
 
@@ -669,6 +871,7 @@ function configurarEventosDOM() {
   const btnAud = document.getElementById("btnAudio"); if (btnAud) btnAud.onclick = alternarAudio;
   const btnAudM = document.getElementById("btnAudioMobile"); if (btnAudM) btnAudM.onclick = alternarAudio;
   const btnMapaAud = document.getElementById("btnMapaAudio"); if (btnMapaAud) btnMapaAud.onclick = alternarAudio;
+  const btnAudTopo = document.getElementById("btnAudioTopo"); if (btnAudTopo) btnAudTopo.onclick = alternarAudio;
 
   const btnTopoDebug = document.getElementById("btnTopoDebug");
   if (btnTopoDebug) btnTopoDebug.onclick = () => DebugSystem.toggle();
@@ -702,60 +905,99 @@ function configurarEventosDOM() {
     };
   }
 
-  const btnFPincel = document.getElementById("btnFitaPincel");
-  if (btnFPincel) {
-    btnFPincel.onclick = () => {
-      tamanhoPincel = alternarTamanhoPincel(tamanhoPincel);
+  // ══════════════════════════════════════════════════════════════════════
+  // ORBE MÓRFICO DE FERRAMENTAS & CÓDICES DO HUD
+  // ══════════════════════════════════════════════════════════════════════
+  const btnHudFerramentaToggle = document.getElementById("btnHudFerramentaToggle") || document.getElementById("btnHudFerramentas");
+  if (btnHudFerramentaToggle) {
+    btnHudFerramentaToggle.onclick = () => {
+      SoundSystem.playToolSwitch();
+      abrirDrawer("tab-ferramentas");
     };
   }
 
-  const btnFCursor = document.getElementById("btnFitaCursor");
-  if (btnFCursor) {
-    btnFCursor.onclick = () => {
-      ferramentaAtual = "cursor";
-      atualizarBotoesFerramentas(ferramentaAtual);
-      dispararSussurro("Modo Cursor ativado: toque em qualquer bloco ou criatura para inspecionar.");
-    };
-  }
+  // Seletor de Modo Operacional dentro da gaveta (Mão, Lupa, Pincel, Borracha)
+  const aplicarModoFerramenta = (modo) => {
+    SoundSystem.playToolSwitch();
+    ferramentaAtual = modo;
+    atualizarBotoesFerramentas(ferramentaAtual);
+    atualizarCursorTresD();
 
-  const btnFPintar = document.getElementById("btnFitaPintar");
-  if (btnFPintar) {
-    btnFPintar.onclick = () => {
-      ferramentaAtual = "pintar";
-      atualizarBotoesFerramentas(ferramentaAtual);
-    };
-  }
+    const isLivre = (modo === "cursor" || modo === "zoom");
+    if (ThreeMapEngine.isInitialized) {
+      ThreeMapEngine.setModoCameraLivre(isLivre);
+    }
 
-  const btnFApagar = document.getElementById("btnFitaApagar");
-  if (btnFApagar) {
-    btnFApagar.onclick = () => {
-      ferramentaAtual = "apagar";
-      atualizarBotoesFerramentas(ferramentaAtual);
-      dispararSussurro("Modo Demolição ativado: toque em qualquer elemento para removê-lo.");
-    };
-  }
+    if (modo === "cursor") {
+      dispararSussurro("Mão Soberana ativada: Câmera Livre para navegar, rotacionar e inspecionar.");
+    } else if (modo === "zoom") {
+      dispararSussurro("Lupa de Foco ativada: Toque, pinça ou arraste para examinar o reino.");
+    } else if (modo === "pintar") {
+      dispararSussurro("Pincel de Criação ativado: toque no chão para erguer a estrutura selecionada.");
+    } else if (modo === "apagar") {
+      dispararSussurro("Borracha de Dissolução ativada: toque para dissolver blocos ou estruturas.");
+    }
 
-  const btnFOrdens = document.getElementById("btnFitaOrdens") || document.getElementById("btnFitaGaveta");
-  if (btnFOrdens) {
-    btnFOrdens.onclick = () => {
+    if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(15);
+    if (window.innerWidth <= 1024) {
+      fecharDrawer();
+    }
+  };
+
+  document.querySelectorAll(".btn-ferramenta-modo").forEach((btn) => {
+    btn.onclick = () => {
+      const modo = btn.dataset.ferramenta;
+      if (modo) aplicarModoFerramenta(modo);
+    };
+  });
+
+  const btnHudOrdens = document.getElementById("btnHudOrdens") || document.getElementById("btnFitaOrdens") || document.getElementById("btnFitaGaveta");
+  if (btnHudOrdens) {
+    btnHudOrdens.onclick = () => {
       abrirDrawer("tab-blocos");
     };
   }
 
-  const btnFMutacao = document.getElementById("btnFitaMutacao");
-  if (btnFMutacao) {
-    btnFMutacao.onclick = () => {
-      abrirDrawer("tab-mutacao");
+  const btnHudCriaturas = document.getElementById("btnHudCriaturas") || document.getElementById("btnFitaCriaturas") || document.getElementById("btnFitaMutacao");
+  if (btnHudCriaturas) {
+    btnHudCriaturas.onclick = () => {
+      renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura, handleComprarCriatura, grid, CATALOGO);
+      renderizarPainelTomos(TOMOS, GameState.tomoAtual, handleConsagrarTomo);
+      abrirDrawer("tab-criaturas");
     };
   }
 
-  const btnFTelemetria = document.getElementById("btnFitaTelemetria");
-  if (btnFTelemetria) {
-    btnFTelemetria.onclick = () => {
-      renderizarPainelTelemetria(GameState);
-      abrirDrawer("tab-telemetria");
+  const btnHudObjetivos = document.getElementById("btnHudObjetivos") || document.getElementById("btnFitaObjetivos");
+  if (btnHudObjetivos) {
+    btnHudObjetivos.onclick = () => {
+      renderizarPainelObjetivos(GameState, grid, CATALOGO);
+      abrirDrawer("tab-objetivos");
     };
   }
+
+  // Botões de Histórico dentro da aba de Ferramentas (Lado a Lado)
+  const btnFD = document.getElementById("btnFerramentaDesfazer");
+  if (btnFD) btnFD.onclick = desfazer;
+  const btnFR = document.getElementById("btnFerramentaRefazer");
+  if (btnFR) btnFR.onclick = refazer;
+  const btnFRX = document.getElementById("btnFerramentaRaioX");
+  if (btnFRX) btnFRX.onclick = alternarModoRaioX;
+
+  // Botões de Tamanho do Pincel dentro da aba de Ferramentas (1x1, 2x2, 3x3)
+  document.querySelectorAll(".btn-brush-choice").forEach((btn) => {
+    btn.onclick = () => {
+      const bSize = parseInt(btn.dataset.brush, 10) || 1;
+      tamanhoPincel = bSize;
+      document.querySelectorAll(".btn-brush-choice").forEach((b) => b.classList.toggle("ativa", b === btn));
+      const lbl = document.getElementById("lblBrushSizeDrawer");
+      if (lbl) lbl.textContent = `${bSize}×${bSize}`;
+      const bD = document.getElementById("btnBrushSizeDesktop");
+      if (bD) bD.textContent = `Pincel: ${bSize}×${bSize}`;
+      const bM = document.getElementById("btnBrushSizeMobile");
+      if (bM) bM.textContent = `📐 Pincel: ${bSize}×${bSize}`;
+      if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(15);
+    };
+  });
 
   const btnFAtos = document.getElementById("btnFitaAtos");
   if (btnFAtos) {
@@ -776,6 +1018,7 @@ function configurarEventosDOM() {
     btn.onclick = () => {
       ferramentaAtual = btn.dataset.ferramenta;
       atualizarBotoesFerramentas(ferramentaAtual);
+      atualizarCursorTresD();
       if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(15);
     };
   });
@@ -787,6 +1030,31 @@ function configurarEventosDOM() {
       montarCatalogoUI(categoriaAtual, CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);
     };
   });
+
+  // Eventos das Abas de Filtro de Atos & Desejos (Desktop & Mobile)
+  document.querySelectorAll(".aba-ato").forEach((aba) => {
+    aba.onclick = () => {
+      const atoAlvo = aba.dataset.ato;
+      setFiltroAtoGlobal(atoAlvo);
+      sincronizarAbasAtos(atoAlvo);
+      montarCatalogoUI(categoriaAtual, CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial, atoAlvo);
+      if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(12);
+    };
+  });
+
+  // Botões de Atalho para Objetivos do Domínio a partir do Card Bloqueado
+  const wireBtnIrObjetivos = (btnId) => {
+    const btn = document.getElementById(btnId);
+    if (btn) {
+      btn.onclick = () => {
+        renderizarPainelObjetivos(GameState, grid, CATALOGO);
+        abrirDrawer("tab-objetivos");
+        if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(20);
+      };
+    }
+  };
+  wireBtnIrObjetivos("btnIrObjetivoDesktop");
+  wireBtnIrObjetivos("btnIrObjetivoMobile");
 
   const presetSelect = document.getElementById("presetSelect");
   if (presetSelect) {
@@ -818,6 +1086,37 @@ function configurarEventosDOM() {
 
   const btnAltarLimparCache = document.getElementById("btnAltarLimparCache");
   if (btnAltarLimparCache) btnAltarLimparCache.onclick = () => limparCacheAplicacao(true);
+
+  const btnAltarDestravarDebug = document.getElementById("btnAltarDestravarDebug");
+  if (btnAltarDestravarDebug) {
+    btnAltarDestravarDebug.onclick = () => {
+      if (!GameState.conquistasAtos) GameState.conquistasAtos = {};
+      GameState.conquistasAtos.debugLiberado = !GameState.conquistasAtos.debugLiberado;
+      btnAltarDestravarDebug.textContent = GameState.conquistasAtos.debugLiberado ? "🔒 Travar Atos" : "🔓 Destravar Atos (Debug)";
+      renderizarAltarBiomas();
+      dispararSussurro(
+        GameState.conquistasAtos.debugLiberado
+          ? "🔓 Modo Debug: Todos os Atos liberados para testes e inspeção de NPCs!"
+          : "🔒 Modo Debug Desativado: Regras normais de progressão restauradas."
+      );
+    };
+  }
+
+  const btnVitoriaAvancarAto2 = document.getElementById("btnVitoriaAvancarAto2");
+  if (btnVitoriaAvancarAto2) {
+    btnVitoriaAvancarAto2.onclick = () => {
+      fecharModalVitoriaAto1();
+      iniciarBiomaSelecionado("butcher_district", true);
+    };
+  }
+
+  const btnVitoriaFicarAto1 = document.getElementById("btnVitoriaFicarAto1");
+  if (btnVitoriaFicarAto1) {
+    btnVitoriaFicarAto1.onclick = () => {
+      fecharModalVitoriaAto1();
+      dispararSussurro("Permaneceu no Ato I. A Floresta Negra continua sob o seu domínio!");
+    };
+  }
 
   const btnDrawerAbrirAltar = document.getElementById("btnDrawerAbrirAltar");
   if (btnDrawerAbrirAltar) {
@@ -857,8 +1156,20 @@ function configurarEventosDOM() {
       document.querySelectorAll(".drawer-tab-btn").forEach((b) => b.classList.remove("ativa"));
       document.querySelectorAll(".drawer-aba-painel").forEach((p) => p.classList.remove("ativa"));
       btn.classList.add("ativa");
-      const painelAlvo = document.getElementById(btn.dataset.dtab);
+      const dtab = btn.dataset.dtab;
+      const painelAlvo = document.getElementById(dtab);
       if (painelAlvo) painelAlvo.classList.add("ativa");
+
+      if (dtab === "tab-objetivos") {
+        renderizarPainelObjetivos(GameState, grid, CATALOGO);
+      } else if (dtab === "tab-criaturas" || dtab === "tab-mutacao") {
+        renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura, handleComprarCriatura, grid, CATALOGO);
+        renderizarPainelTomos(TOMOS, GameState.tomoAtual, handleConsagrarTomo);
+      } else if (dtab === "tab-telemetria") {
+        renderizarPainelTelemetria(GameState);
+      } else if (dtab === "tab-reino") {
+        renderizarAltarBiomas();
+      }
     };
   });
 
@@ -995,8 +1306,8 @@ function configurarEventosDOM() {
       const rect = embrulho.getBoundingClientRect();
       const relativeX = e.clientX - rect.left;
 
-      // Se for touch e no quadrante dedicado ao thumbstick
-      if (e.pointerType === "touch" && relativeX < rect.width * 0.38 && (e.clientY - rect.top) > rect.height * 0.45 && !touchState.stickActive) {
+      // Se for touch e no quadrante dedicado ao thumbstick (apenas quando não estiver em Câmera Livre)
+      if (e.pointerType === "touch" && (!ThreeMapEngine.isInitialized || !ThreeMapEngine.modoCameraLivre) && relativeX < rect.width * 0.38 && (e.clientY - rect.top) > rect.height * 0.45 && !touchState.stickActive) {
         touchState.stickActive = true;
         touchState.stickId = e.pointerId;
         touchState.startX = e.clientX;
@@ -1038,6 +1349,7 @@ function configurarEventosDOM() {
         const dist = Math.hypot(pontos[0].x - pontos[1].x, pontos[0].y - pontos[1].y);
         const midX = (pontos[0].x + pontos[1].x) / 2;
         const midY = (pontos[0].y + pontos[1].y) / 2;
+        const anguloAtual = Math.atan2(pontos[1].y - pontos[0].y, pontos[1].x - pontos[0].x);
 
         if (touchState.lastPinchDist && touchState.lastPinchDist > 0 && Math.abs(dist - touchState.lastPinchDist) > 1.0) {
           const ratio = dist / touchState.lastPinchDist;
@@ -1045,7 +1357,7 @@ function configurarEventosDOM() {
             ThreeMapEngine.zoomToCursor(midX, midY, ratio);
             camera.zoom = ThreeMapEngine.zoom;
           } else {
-            const novoZoom = Math.min(Math.max(camera.zoom * ratio, 0.25), 3.0);
+            const novoZoom = Math.min(Math.max(camera.zoom * ratio, 0.3), 4.5);
             camera.x = midX - (midX - camera.x) * (novoZoom / camera.zoom);
             camera.y = midY - (midY - camera.y) * (novoZoom / camera.zoom);
             camera.zoom = novoZoom;
@@ -1053,6 +1365,18 @@ function configurarEventosDOM() {
           touchState.lastPinchDist = dist;
           atualizarHud(mouseGridX, mouseGridY, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
         }
+
+        // Rotação livre contínua em 360° com gesto de pinça/twist (2 dedos mobile)
+        if (touchState.lastPinchAngle !== undefined && touchState.lastPinchAngle !== null) {
+          let deltaAngulo = anguloAtual - touchState.lastPinchAngle;
+          if (deltaAngulo > Math.PI) deltaAngulo -= Math.PI * 2;
+          if (deltaAngulo < -Math.PI) deltaAngulo += Math.PI * 2;
+          if (Math.abs(deltaAngulo) > 0.015 && ThreeMapEngine.isInitialized) {
+            ThreeMapEngine.targetYaw += deltaAngulo * 1.15;
+            ThreeMapEngine.markDirty(300);
+          }
+        }
+        touchState.lastPinchAngle = anguloAtual;
         return;
       }
 
@@ -1117,6 +1441,7 @@ function configurarEventosDOM() {
       if (touchState.touches.size < 2) {
         touchState.pinchActive = false;
         touchState.lastPinchDist = 0;
+        touchState.lastPinchAngle = null;
       }
       clicando = false;
       if (camera.arrastando) {
@@ -1178,6 +1503,7 @@ function render(tempoAtual) {
   }
 
   // Atualizar simulação
+  PathfinderSystem.processarCiclo();
   atualizarVirtualStickMovement(dt, camera, touchState, () => atualizarHud(mouseGridX, mouseGridY, camera, fps, ultimoTilesVisiveis, GRID_SIZE));
 
   tempoUltimoSussurro += dt;
@@ -1203,7 +1529,7 @@ function render(tempoAtual) {
       () => {
         salvarEstadoJogo();
         atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
-        renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura);
+        renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura, handleComprarCriatura, grid, CATALOGO);
       },
       {
         jobBoard: JobBoard,
@@ -1338,103 +1664,310 @@ function render(tempoAtual) {
 }
 
 // BOOTSTRAP GERAL
-export function inicializar() {
-  // Inspeciona parâmetros enviados pela Central da Forja (#/forja) ou URL
-  let abrirAltarAutomaticamente = false;
-  if (typeof window !== "undefined") {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("purgeCache") === "1") {
-        if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
-        }
-        if ("caches" in window) {
-          window.caches.keys().then((keys) => keys.forEach((k) => window.caches.delete(k))).catch(() => {});
-        }
-      }
-      if (params.get("resetSave") === "1") {
-        if (typeof localStorage !== "undefined") {
-          localStorage.removeItem(STORAGE_KEY);
-        }
-        resetarEstadoJogo(GameState, false);
-        abrirAltarAutomaticamente = true;
-      }
-      if (params.get("altar") === "1") {
-        abrirAltarAutomaticamente = true;
-      }
-    } catch (e) {}
-  }
+export async function inicializar() {
+  const elLoading = document.getElementById("telaCarregamentoVazio");
+  const elBarra = document.getElementById("loadingBarraProgresso");
+  const elPasso = document.getElementById("loadingPassoTexto");
+  const elPct = document.getElementById("loadingPctTexto");
+  const elLore = document.getElementById("loadingLoreTexto");
+  const elMenu = document.getElementById("menuPrincipalVazio");
+  const elCamadaTextos = document.getElementById("loadingCamadaTextos");
 
-  FBXModelManager.init();
-  FBXModelManager.preloadEssentialModels();
+  let carregamentoConcluido = false;
+  let despertou = false;
 
-  AtlasCache.init(CATALOGO, TILE_W, TILE_H, desenharTileTerrenoVetorial, desenharObjetoVetorial);
-  ajustarTamanhoCanvas();
-
-  const savedGrid = carregarDoStorage(STORAGE_KEY, GRID_SIZE);
-  if (savedGrid) {
-    grid = savedGrid;
-    historico = [JSON.stringify(grid)];
-    historicoRefazer = [];
-  } else {
-    grid = [];
-    for (let x = 0; x < GRID_SIZE; x++) {
-      grid[x] = [];
-      for (let y = 0; y < GRID_SIZE; y++) {
-        grid[x][y] = { terreno: "dark_grass", objeto: null, elevacao: 0, faseAnim: Math.random() * Math.PI * 2, nivel: 1 };
-      }
-    }
-    aplicarPreset("dark_forest", grid, GRID_SIZE, {
-      salvarHistorico: () => {
-        historico = [JSON.stringify(grid)];
-        salvarNoStorage(grid, STORAGE_KEY);
-      }
+  // INICIALIZA O MOTOR DO CÁLICE DE SANGUE VISCERAL E MENU DO TRONO
+  try {
+    BloodCupLoading.init({
+      canvas: document.getElementById("bloodCupCanvas"),
+      container: elLoading,
+      elMenu: elMenu,
+      elCamadaTextos: elCamadaTextos,
+      elPctTexto: elPct,
+      elPassoTexto: elPasso,
+      elLoreTexto: elLore
     });
+  } catch (errCalice) {
+    console.warn("[VOID_OS] Alerta ao inicializar BloodCupLoading:", errCalice);
   }
 
-  // Precarrega modelos FBX de todos os objetos presentes no mapa
-  for (let x = 0; x < GRID_SIZE; x++) {
-    for (let y = 0; y < GRID_SIZE; y++) {
-      if (grid[x] && grid[x][y] && grid[x][y].objeto) {
-        FBXModelManager.loadModel(grid[x][y].objeto);
+  const atualizarLoading = (pct, texto, lore = null) => {
+    if (elBarra) elBarra.style.width = `${pct}%`;
+    if (elPct) elPct.textContent = `${pct}%`;
+    if (elPasso) elPasso.textContent = texto;
+    if (lore && elLore) elLore.textContent = `"${lore}"`;
+
+    if (BloodCupLoading && typeof BloodCupLoading.setProgress === "function") {
+      BloodCupLoading.setProgress(pct, texto, lore);
+    }
+  };
+
+  const executarDespertarVisceral = (callbackAposDespertar = null) => {
+    if (despertou) {
+      if (typeof callbackAposDespertar === "function") callbackAposDespertar();
+      return;
+    }
+    despertou = true;
+
+    // Dispara eco sonoro e tátil do despertar
+    try {
+      SoundSystem.iniciar();
+      SoundSystem.playTomo();
+    } catch (e) {}
+
+    if (typeof navigator !== "undefined" && navigator.vibrate) {
+      navigator.vibrate([40, 60, 80]);
+    }
+
+    // Drena o sangue visceralmente e cessa o consumo de GPU do Canvas 2D
+    if (BloodCupLoading && typeof BloodCupLoading.drenarESumir === "function") {
+      BloodCupLoading.drenarESumir(() => {
+        if (typeof callbackAposDespertar === "function") {
+          callbackAposDespertar();
+        }
+      });
+    } else if (elLoading) {
+      elLoading.classList.add("despertando");
+      setTimeout(() => {
+        elLoading.classList.add("ocultar");
+        elLoading.classList.remove("despertando");
+        if (typeof callbackAposDespertar === "function") {
+          callbackAposDespertar();
+        }
+      }, 750);
+    }
+
+    // Marca a cena como viva para transição suave a 60 fps
+    if (ThreeMapEngine.isInitialized) {
+      ThreeMapEngine.markDirty(3000);
+    }
+  };
+
+  // Vinculação de atalhos e botões do Menu do Trono
+  const vincularBotoesMenuTrono = () => {
+    const btnRetomar = document.getElementById("btnMenuRetomarDominio");
+    if (btnRetomar) {
+      btnRetomar.onclick = (e) => {
+        e.stopPropagation();
+        executarDespertarVisceral();
+      };
+    }
+
+    const btnNovo = document.getElementById("btnMenuNovoDominio");
+    if (btnNovo) {
+      btnNovo.onclick = (e) => {
+        e.stopPropagation();
+        executarDespertarVisceral(() => {
+          abrirAltarInicio();
+        });
+      };
+    }
+
+    const btnForja = document.getElementById("btnMenuCentralForja");
+    if (btnForja) {
+      btnForja.onclick = (e) => {
+        e.stopPropagation();
+        window.location.hash = "#/forja";
+      };
+    }
+
+    const btnAudio = document.getElementById("btnMenuPreferenciaAudio");
+    const iconeAudio = document.getElementById("menuAudioIcone");
+    if (btnAudio) {
+      btnAudio.onclick = (e) => {
+        e.stopPropagation();
+        SoundSystem.iniciar();
+        const ativo = SoundSystem.toggleMute ? SoundSystem.toggleMute() : true;
+        if (iconeAudio) {
+          iconeAudio.textContent = ativo ? "🔊 SOM: ATIVO" : "🔇 SOM: MUTADO";
+        }
+      };
+    }
+  };
+
+  const onKeyDespertar = (e) => {
+    if (carregamentoConcluido && !despertou) {
+      if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
+        executarDespertarVisceral();
+        window.removeEventListener("keydown", onKeyDespertar);
       }
     }
-  }
+  };
+  window.addEventListener("keydown", onKeyDespertar);
 
-  carregarEstadoJogo();
-  sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE);
+  try {
+    atualizarLoading(10, "Invocando o Vazio e Shaders Isométricos...", SUSSURROS_CANONICOS[0]);
 
-  // INICIALIZA O MOTOR 3D ISOMÉTRICO (ThreeMapEngine)
-  window.ThreeMapEngine = ThreeMapEngine;
-  window.FBXModelManager = FBXModelManager;
-  window.CharacterSystem3D = CharacterSystem3D;
-  window.DebugSystem = DebugSystem;
-  ThreeMapEngine.init(canvas, embrulho);
-  DebugSystem.init(ThreeMapEngine);
-  ThreeMapEngine.onTileClick = (gx, gy, e) => {
-    mouseGridX = gx;
-    mouseGridY = gy;
-    atualizarHud(gx, gy, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
-    handleAplicarPincel(gx, gy);
+    // Inspeciona parâmetros enviados pela Central da Forja (#/forja) ou URL
+    let abrirAltarAutomaticamente = false;
+    if (typeof window !== "undefined") {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("purgeCache") === "1") {
+          if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
+          }
+          if ("caches" in window) {
+            window.caches.keys().then((keys) => keys.forEach((k) => window.caches.delete(k))).catch(() => {});
+          }
+        }
+        if (params.get("resetSave") === "1") {
+          if (typeof localStorage !== "undefined") {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+          resetarEstadoJogo(GameState, false);
+          abrirAltarAutomaticamente = true;
+        }
+        if (params.get("altar") === "1") {
+          abrirAltarAutomaticamente = true;
+        }
+      } catch (e) {}
+    }
+
+    await VoidStorage.init();
+    if (typeof window !== "undefined" && !window._voidBeforeUnloadBound) {
+      window._voidBeforeUnloadBound = true;
+      window.addEventListener("beforeunload", () => {
+        VoidStorage.forcarSalvarGridImediato();
+        forcarSalvarEstadoImediato();
+      });
+    }
+
+    // Carregamento Assíncrono Soberano do Dexie (IndexedDB)
+    await carregarEstadoJogoAsync(GameState);
+
+    FBXModelManager.init();
+    await manifestService.init(true);  // forceReload: sempre buscar manifesto fresco (cache-bust)
+    window.VoidManifestService = manifestService;
+    AtlasCache.init(CATALOGO, TILE_W, TILE_H, desenharTileTerrenoVetorial, desenharObjetoVetorial);
+    ajustarTamanhoCanvas();
+
+    atualizarLoading(25, "Estruturando Grade Cósmica e Substratos...", SUSSURROS_CANONICOS[1]);
+
+    let savedGrid = carregarDoStorage(STORAGE_KEY, GRID_SIZE);
+    if (!savedGrid) {
+      savedGrid = await VoidStorage.carregarGrid(GRID_SIZE);
+    }
+    if (savedGrid) {
+      grid = savedGrid;
+      historico = [JSON.stringify(grid)];
+      historicoRefazer = [];
+    } else {
+      grid = [];
+      for (let x = 0; x < GRID_SIZE; x++) {
+        grid[x] = [];
+        for (let y = 0; y < GRID_SIZE; y++) {
+          grid[x][y] = { terreno: "dark_grass", objeto: null, elevacao: 0, faseAnim: Math.random() * Math.PI * 2, nivel: 1 };
+        }
+      }
+      aplicarPreset("dark_forest", grid, GRID_SIZE, {
+        salvarHistorico: () => {
+          historico = [JSON.stringify(grid)];
+          salvarNoStorage(grid, STORAGE_KEY);
+        }
+      });
+    }
+
+    PathfinderSystem.initEasyStar(grid);
+    carregarEstadoJogo();
+    sincronizarAgentesComReino(grid, GameState.criaturas, CATALOGO, contadorIdRef, (x, y) => ehCelulaCaminhavel(x, y, grid), MAX_CRIATURAS, GRID_SIZE, JobBoard, GameState);
+
+    // INICIALIZA O MOTOR 3D ISOMÉTRICO (ThreeMapEngine)
+    const canvas = document.getElementById("isometricCanvas");
+    const embrulho = document.getElementById("canvasWrap");
+
+    window.ThreeMapEngine = ThreeMapEngine;
+    window.FBXModelManager = FBXModelManager;
+    window.CharacterSystem3D = CharacterSystem3D;
+    window.DebugSystem = DebugSystem;
+    ThreeMapEngine.init(canvas, embrulho);
+    DebugSystem.init(ThreeMapEngine);
+
+    atualizarLoading(45, "Materializando Estruturas e Árvores FBX...", SUSSURROS_CANONICOS[2]);
+
+    // Identifica todos os objetos reais presentes na grade atual
+    const objetosNoGrid = new Set();
+    for (let x = 0; x < GRID_SIZE; x++) {
+      for (let y = 0; y < GRID_SIZE; y++) {
+        if (grid[x] && grid[x][y] && grid[x][y].objeto) {
+          objetosNoGrid.add(grid[x][y].objeto);
+        }
+      }
+    }
+    // Adiciona estruturas iniciais essenciais para evitar qualquer fallback visual
+    ["shack", "cottage", "granary", "stockpile", "poi_nucleo_senhorial_era1_nv1", "flora_carvalho_ancestral_1", "flora_pinheiro_sombrio"].forEach(id => objetosNoGrid.add(id));
+
+    // Carregamento REAL e rastreado dos modelos FBX
+    await FBXModelManager.preloadModelsList(Array.from(objetosNoGrid), (concluidos, total, idAtual) => {
+      const pct = Math.min(75, 45 + Math.round((concluidos / total) * 30));
+      atualizarLoading(pct, `Forjando malha 3D: ${idAtual} (${concluidos}/${total})...`);
+    });
+
+    atualizarLoading(78, "Animando Criaturas da Legião (Mixamo SkinnedMesh)...", SUSSURROS_CANONICOS[5]);
+
+    // Carregamento REAL e rastreado dos Avatares 3D e Animações
+    if (CharacterSystem3D && typeof CharacterSystem3D.preloadCharacters === "function") {
+      await CharacterSystem3D.preloadCharacters((msg) => {
+        atualizarLoading(88, msg, SUSSURROS_CANONICOS[3]);
+      });
+    }
+
+    atualizarLoading(92, "Ancorando a Malha Isométrica e Luzes Físicas...", SUSSURROS_CANONICOS[7]);
+
+    ThreeMapEngine.onTileClick = (gx, gy, e) => {
+      mouseGridX = gx;
+      mouseGridY = gy;
+      atualizarHud(gx, gy, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
+      handleAplicarPincel(gx, gy);
+      ThreeMapEngine.syncGrid(grid);
+      atualizarCursorTresD(gx, gy);
+    };
+    ThreeMapEngine.onTileHover = (gx, gy) => {
+      mouseGridX = gx;
+      mouseGridY = gy;
+      atualizarHud(gx, gy, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
+      atualizarCursorTresD(gx, gy);
+    };
+
+    // Sincroniza grade e criaturas com todos os modelos já em memória
     ThreeMapEngine.syncGrid(grid);
-  };
-  ThreeMapEngine.onTileHover = (gx, gy) => {
-    mouseGridX = gx;
-    mouseGridY = gy;
-    atualizarHud(gx, gy, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
-  };
-  ThreeMapEngine.syncGrid(grid);
+    ThreeMapEngine.syncCreatures(GameState.criaturas);
 
-  configurarEventosDOM();
-  montarCatalogoUI("infra", CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);
-  handleSelecionarTile("shack");
-  atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
-  renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura);
-  renderizarAltarBiomas();
-  if (abrirAltarAutomaticamente) {
-    abrirAltarInicio();
+    configurarEventosDOM();
+    atualizarBotoesFerramentas(ferramentaAtual);
+    montarCatalogoUI("infra", CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);
+    handleSelecionarTile("shack");
+    atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
+    renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura, handleComprarCriatura, grid, CATALOGO);
+    renderizarAltarBiomas();
+    if (abrirAltarAutomaticamente) {
+      abrirAltarInicio();
+    }
+    centralizarCamera();
+
+    // 100%: Realidade Consagrada! Shaders compilados e cena pré-aquecida
+    atualizarLoading(100, "Realidade Consagrada: Cálice Cheio!", SUSSURROS_CANONICOS[7]);
+    carregamentoConcluido = true;
+
+    // Diagnóstico Soberano em Tempo Real do Dexie (IndexedDB)
+    const diagFinal = await VoidStorage.obterDiagnosticoDominioCompleto();
+    const tomoData = (Array.isArray(TOMOS) ? TOMOS.find(t => t.id === GameState.tomoAtual) : null) || (TOMOS && TOMOS[0]) || { nome: "O Despertar da Carne" };
+    const biomaDef = (Array.isArray(BIOMAS_INICIAIS) ? BIOMAS_INICIAIS.find(b => b.id === GameState.biomaAtivo) : null) || { nome: "Floresta Negra", icone: "🌲" };
+
+    diagFinal.tomoNome = tomoData ? tomoData.nome : `Tomo ${GameState.tomoAtual || 1}`;
+    diagFinal.biomaNome = biomaDef.nome || "Floresta Negra";
+    diagFinal.biomaIcone = biomaDef.icone || "🌲";
+
+    vincularBotoesMenuTrono();
+
+    if (BloodCupLoading && typeof BloodCupLoading.transicionarParaMenu === "function") {
+      BloodCupLoading.transicionarParaMenu(diagFinal);
+    }
+
+  } catch (erroInit) {
+    console.error("[VOID_OS] Alerta na inicialização:", erroInit);
+    executarDespertarVisceral();
   }
-  centralizarCamera();
 
   if (typeof document !== "undefined") {
     const desbloquearAudio = () => {
@@ -1454,8 +1987,10 @@ export function inicializar() {
 // Iniciar quando o DOM estiver pronto
 if (typeof document !== "undefined") {
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", inicializar);
+    document.addEventListener("DOMContentLoaded", () => {
+      inicializar().catch((e) => console.error("[VOID_OS] Erro fatal na inicialização:", e));
+    });
   } else {
-    inicializar();
+    inicializar().catch((e) => console.error("[VOID_OS] Erro fatal na inicialização:", e));
   }
 }

@@ -1,0 +1,2091 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "jogo": "necro - void",
+  "titulo": "necro - void · Manifesto Canônico de Atos, Biomas, Sub-Packs & Cápsulas 3D",
+  "versao": "2.0.0-capsulas",
+  "data_homologacao": "2026-11-05",
+  "arquiteto": "O Arquiteto do Vazio",
+  "paradigma": {
+    "genero": "Tycoon Isométrico 2:1 / Gestão de Domínio Descentralizada",
+    "avatar_lord": false,
+    "diretiva_governanca": "Sem a figura física do Lord andando pelo mapa. A regência divina do jogador canaliza ordens cósmicas através das Criaturas Soberanas e das construções especializadas de cada Bioma.",
+    "grade": "Isometria Matemática 2:1 (Células 24x24)",
+    "taxonomia": {
+      "ato": "Capítulo narrativo da linha do tempo da colônia (Ato I, Ato II, Ato III).",
+      "bioma": "Cápsula de Assets Temática e Ecológica (ato1_floresta_negra, ato2_distrito_talho, etc.).",
+      "subpack": "Gaveta funcional de assets dentro do Bioma (INFRA, NATUREZA, CONQUISTA, ADERECOS, LEGIAO).",
+      "cena": "A grade física do mapa atual de 24x24 tiles em execução no motor.",
+      "objeto": "Asset tridimensional com footprint, colisor, custos de matéria e criticidade.",
+      "conquistas": "Marcos sagrados que validam o avanço de Tomos e desbloqueiam novos Biomas."
+    },
+    "ciclo_recursos": "Madeira Rústica (Ato I) ➔ Carne & Ossos (Ato II) ➔ Essência Pura (Ato III)"
+  },
+  "biomas_e_atos": {
+    "ato_1": {
+      "id": "ato1_floresta_negra",
+      "nome": "Ato I · A Floresta Negra",
+      "status": "homologado",
+      "ambiente": "Exterior (Sobrevivência, Clareiras, Madeira & Névoa Noturna)",
+      "descricao": "Vasto ermo exterior coberto por relva sombria, terra revolvida, carvalhos retorcidos e pinheiros antigos. As Crias Cadavéricas (Tier 1) limpam o terreno, colhem madeira rústica e erguem os primeiros bastiões de palissada e pedra para preparar o domínio.",
+      "recurso_principal": {
+        "id": "madeira",
+        "icone": "🪵",
+        "nome": "Madeira Rústica"
+      },
+      "recurso_secundario": {
+        "id": "alimento",
+        "icone": "🎃",
+        "nome": "Colheita Silvestre"
+      },
+      "criatura_regente": {
+        "tier": 1,
+        "id": "tier1_cria_cadaverica",
+        "nome": "Cria Cadavérica",
+        "icone": "🌱",
+        "funcao": "Colheita externa, derrubada de árvores, transporte de toras e abertura de clareiras.",
+        "modelo": "assets/characters/models/tier1_cria_cadaverica.fbx"
+      },
+      "cotas_planejadas": {
+        "arvores_colheita": 4,
+        "construcoes_infra": 4,
+        "estruturas_conquista": 2,
+        "aderecos_decoracao": 4
+      },
+      "subpacks": {
+        "INFRA": [
+          {
+            "id": "cabana_pioneira_floresta",
+            "nome": "Cabana Pioneira dos Servos",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/infra/cabana_pioneira_floresta.glb",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "colisor": [
+              7.02,
+              7.5,
+              8.49
+            ],
+            "custo": {
+              "madeira": 15,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "primeiro_bastião",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "casa_enxaimel_floresta",
+            "nome": "Moradia Enxaimel Feudal",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/infra/casa_enxaimel_floresta.glb",
+            "criticidade": "vital",
+            "footprint": "2x2",
+            "colisor": [
+              7.72,
+              4.84,
+              10.83
+            ],
+            "custo": {
+              "madeira": 35,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "povoamento_sombrio",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "celeiro_graos_floresta",
+            "nome": "Celeiro Feudal de Provisões",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/infra/celeiro_graos_floresta.glb",
+            "criticidade": "vital",
+            "footprint": "2x2",
+            "colisor": [
+              0.17,
+              0.13,
+              0.2
+            ],
+            "custo": {
+              "madeira": 25,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "estocagem_do_abismo",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1,
+            "operacao": "armazenamento",
+            "capacidade_estoque": 200,
+            "recurso_estocado": "provisoes",
+            "vagas_trabalho": 1,
+            "casta_trabalho": "colono",
+            "insumo_producao": "graos_trigo",
+            "produto_gerado": "provisoes_secas",
+            "taxa_producao": "2 Trigo -> 4 Provisões (ciclo: 10s)",
+            "tipo_bonus": "bonus_preservacao",
+            "valor_bonus": "+30% contra podridão"
+          },
+          {
+            "id": "fence_broken",
+            "nome": "Paliçada Fraturada",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/fence_broken.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              400,
+              220,
+              50
+            ],
+            "custo": {
+              "madeira": 1,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "fence_gate",
+            "nome": "Portão Rústico de Entrada",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/fence_gate.fbx",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "colisor": [
+              1,
+              1.4,
+              0.4
+            ],
+            "custo": {
+              "madeira": 5,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "fence",
+            "nome": "Paliçada de Madeira Rústica",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/fence.fbx",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "colisor": [
+              1,
+              1.2,
+              0.3
+            ],
+            "custo": {
+              "madeira": 2,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "piso_tabuas_floresta",
+            "nome": "Passadiço de Tábuas de Madeira",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/vias/piso_tabuas_floresta.glb",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              1,
+              0.1,
+              1
+            ],
+            "custo": {
+              "madeira": 1,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "post_lantern",
+            "nome": "Poste com Lampião de Óleo",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/post_lantern.fbx",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "colisor": [
+              0.4,
+              2,
+              0.4
+            ],
+            "custo": {
+              "madeira": 4,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "post",
+            "nome": "Poste de Madeira de Limite",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/post.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.3,
+              1.8,
+              0.3
+            ],
+            "custo": {
+              "madeira": 2,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "torre_vigia_floresta",
+            "nome": "Torre de Vigia Medieval",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/infra/torre_vigia_floresta.glb",
+            "criticidade": "conquista",
+            "footprint": "2x2",
+            "colisor": [
+              2,
+              5,
+              2
+            ],
+            "custo": {
+              "madeira": 60,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "olhar_do_vazio",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "path_a",
+            "nome": "Caminho de Pedra (A)",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/path_a.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              1,
+              0.1,
+              1
+            ],
+            "custo": {
+              "madeira": 2,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "path_b",
+            "nome": "Caminho de Pedra (B)",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/path_b.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              1,
+              0.1,
+              1
+            ],
+            "custo": {
+              "madeira": 2,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "path_c",
+            "nome": "Caminho de Pedra (C)",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/path_c.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              1,
+              0.1,
+              1
+            ],
+            "custo": {
+              "madeira": 2,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "path_d",
+            "nome": "Caminho de Pedra (D)",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/path_d.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              1,
+              0.1,
+              1
+            ],
+            "custo": {
+              "madeira": 2,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "fence_pillar",
+            "nome": "Pilar de Cerca",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/fence_pillar.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.3,
+              1,
+              0.3
+            ],
+            "custo": {
+              "madeira": 3,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "fence_pillar_broken",
+            "nome": "Pilar de Cerca Destruído",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/fence_pillar_broken.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.3,
+              0.6,
+              0.3
+            ],
+            "custo": {
+              "madeira": 1,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "fence_seperate",
+            "nome": "Secção de Cerca Solta",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/fence_seperate.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              1,
+              0.8,
+              0.2
+            ],
+            "custo": {
+              "madeira": 3,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "fence_seperate_broken",
+            "nome": "Secção de Cerca Destruída",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/fence_seperate_broken.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              1,
+              0.5,
+              0.2
+            ],
+            "custo": {
+              "madeira": 1,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "granary",
+            "nome": "Celeiro de Provisões",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/granary.fbx",
+            "criticidade": "vital",
+            "footprint": "2x2",
+            "colisor": [
+              2,
+              3,
+              2
+            ],
+            "custo": {
+              "madeira": 20,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "primeiro_bastião",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0,
+            "operacao": "armazenamento",
+            "capacidadeEstoque": 200,
+            "recursoEstocado": "provisoes",
+            "vagasTrabalho": 1,
+            "castaTrabalho": "colono",
+            "tipoBonus": "bonus_preservacao",
+            "valorBonus": "+30%"
+          },
+          {
+            "id": "stockpile",
+            "nome": "Estoque Bruto",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/stockpile.fbx",
+            "criticidade": "vital",
+            "footprint": "2x2",
+            "colisor": [
+              2,
+              1.5,
+              2
+            ],
+            "custo": {
+              "madeira": 12,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "primeiro_bastião",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0,
+            "operacao": "armazenamento",
+            "capacidadeEstoque": 350,
+            "recursoEstocado": "todos",
+            "vagasTrabalho": 2,
+            "castaTrabalho": "servo",
+            "tipoBonus": "bonus_capacidade",
+            "valorBonus": "+100"
+          }
+        ],
+        "NATUREZA": [
+          {
+            "id": "pumpkin_orange",
+            "nome": "Abóbora Silvestre Laranja",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/pumpkin_orange.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              0.6,
+              0.6,
+              0.6
+            ],
+            "custo": {
+              "madeira": 10,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "sustento_dos_servos",
+            "recurso_colheita": "alimento",
+            "quantidade_colheita": 2
+          },
+          {
+            "id": "pumpkin_yellow",
+            "nome": "Abóbora Amarela dos Pântanos",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/pumpkin_yellow.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              0.6,
+              0.6,
+              0.6
+            ],
+            "custo": {
+              "madeira": 10,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "sustento_dos_servos",
+            "recurso_colheita": "alimento",
+            "quantidade_colheita": 2
+          },
+          {
+            "id": "tree_dead_large",
+            "nome": "Carvalho Morto Imponente",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/tree_dead_large.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              1.2,
+              4,
+              1.2
+            ],
+            "custo": {
+              "madeira": 10,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "cota": 1,
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 8,
+            "degradacao_sucessor": "tree_dead_medium"
+          },
+          {
+            "id": "tree_dead_medium",
+            "nome": "Carvalho Morto Médio",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/tree_dead_medium.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              1,
+              3,
+              1
+            ],
+            "custo": {
+              "madeira": 10,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "cota": 1,
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 5,
+            "degradacao_sucessor": "tree_dead_small"
+          },
+          {
+            "id": "tree_pine_orange_large",
+            "nome": "Pinheiro Sombrio Laranja Grande",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/tree_pine_orange_large.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              475.94,
+              747.51,
+              415.47
+            ],
+            "custo": {
+              "madeira": 10,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "cota": 1,
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 8
+          },
+          {
+            "id": "tree_pine_yellow_large",
+            "nome": "Pinheiro de Névoa Amarelo Grande",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/tree_pine_yellow_large.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              475.94,
+              747.51,
+              415.47
+            ],
+            "custo": {
+              "madeira": 10,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "cota": 1,
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 8
+          },
+          {
+            "id": "arvore_floresta_01",
+            "nome": "Carvalho Ancestral Primordial",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/natureza/arvore_floresta_01.glb",
+            "criticidade": "recurso",
+            "footprint": "4x4",
+            "colisor": [
+              18,
+              22,
+              18
+            ],
+            "custo": {
+              "madeira": 80,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_ancestral",
+            "cota": 1,
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 25,
+            "cargas_flora": 5,
+            "degradacao_sucessor": "arvore_floresta_04"
+          },
+          {
+            "id": "arvore_floresta_02",
+            "nome": "Freixo Centenário do Vazio",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/natureza/arvore_floresta_02.glb",
+            "criticidade": "recurso",
+            "footprint": "4x4",
+            "colisor": [
+              18,
+              22,
+              18
+            ],
+            "custo": {
+              "madeira": 80,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_ancestral",
+            "cota": 1,
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 25,
+            "cargas_flora": 5,
+            "degradacao_sucessor": "arvore_floresta_05"
+          },
+          {
+            "id": "arvore_floresta_03",
+            "nome": "Olmo Negro Colossal",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/natureza/arvore_floresta_03.glb",
+            "criticidade": "recurso",
+            "footprint": "4x4",
+            "colisor": [
+              18,
+              22,
+              18
+            ],
+            "custo": {
+              "madeira": 80,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_ancestral",
+            "cota": 1,
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 25,
+            "cargas_flora": 5,
+            "degradacao_sucessor": "arvore_floresta_06"
+          },
+          {
+            "id": "arvore_floresta_04",
+            "nome": "Pinheiro Sombrio Robusto",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/natureza/arvore_floresta_04.glb",
+            "criticidade": "recurso",
+            "footprint": "2x2",
+            "colisor": [
+              12,
+              16,
+              12
+            ],
+            "custo": {
+              "madeira": 80,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "cota": 1,
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 12,
+            "cargas_flora": 3,
+            "degradacao_sucessor": "arvore_floresta_08"
+          },
+          {
+            "id": "arvore_floresta_05",
+            "nome": "Bétula Retorcida da Névoa",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/natureza/arvore_floresta_05.glb",
+            "criticidade": "recurso",
+            "footprint": "2x2",
+            "colisor": [
+              12,
+              16,
+              12
+            ],
+            "custo": {
+              "madeira": 80,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "cota": 1,
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 12,
+            "cargas_flora": 3,
+            "degradacao_sucessor": "arvore_floresta_09"
+          },
+          {
+            "id": "arvore_floresta_06",
+            "nome": "Carvalho Marcado pelo Vazio",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/natureza/arvore_floresta_06.glb",
+            "criticidade": "recurso",
+            "footprint": "2x2",
+            "colisor": [
+              12,
+              16,
+              12
+            ],
+            "custo": {
+              "madeira": 80,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "cota": 1,
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 12,
+            "cargas_flora": 3,
+            "degradacao_sucessor": "arvore_floresta_10"
+          },
+          {
+            "id": "arvore_floresta_07",
+            "nome": "Faia Sombria da Fronteira",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/natureza/arvore_floresta_07.glb",
+            "criticidade": "recurso",
+            "footprint": "2x2",
+            "colisor": [
+              12,
+              16,
+              12
+            ],
+            "custo": {
+              "madeira": 80,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "cota": 1,
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 12,
+            "cargas_flora": 3,
+            "degradacao_sucessor": "arvore_floresta_08"
+          },
+          {
+            "id": "arvore_floresta_08",
+            "nome": "Tronco Esguio Ressequido",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/natureza/arvore_floresta_08.glb",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              8.5,
+              11.7,
+              7.8
+            ],
+            "custo": {
+              "madeira": 80,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "cota": 1,
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 6,
+            "cargas_flora": 2,
+            "degradacao_sucessor": "stump"
+          },
+          {
+            "id": "arvore_floresta_09",
+            "nome": "Árvore Seca da Clareira",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/natureza/arvore_floresta_09.glb",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              7.8,
+              11.7,
+              8.5
+            ],
+            "custo": {
+              "madeira": 80,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "cota": 1,
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 6,
+            "cargas_flora": 2,
+            "degradacao_sucessor": "stump"
+          },
+          {
+            "id": "arvore_floresta_10",
+            "nome": "Galho Retorcido do Abismo",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/natureza/arvore_floresta_10.glb",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              8.6,
+              11.7,
+              6.2
+            ],
+            "custo": {
+              "madeira": 80,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "cota": 1,
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 6,
+            "cargas_flora": 2,
+            "degradacao_sucessor": "stump"
+          },
+          {
+            "id": "tree_dead_small",
+            "nome": "Árvore Morta Pequena",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/tree_dead_small.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              0.8,
+              1.5,
+              0.8
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 3
+          },
+          {
+            "id": "tree_dead_large_decorated",
+            "nome": "Carvalho Fúnebre Decorado",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/tree_dead_large_decorated.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              1.2,
+              3,
+              1.2
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 10
+          },
+          {
+            "id": "tree_pine_orange_medium",
+            "nome": "Pinheiro Sombrio Médio",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/tree_pine_orange_medium.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              1,
+              2,
+              1
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 5
+          },
+          {
+            "id": "tree_pine_orange_small",
+            "nome": "Pinheiro Sombrio Pequeno",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/tree_pine_orange_small.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              0.6,
+              1.2,
+              0.6
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 3
+          },
+          {
+            "id": "tree_pine_yellow_medium",
+            "nome": "Pinheiro de Névoa Médio",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/tree_pine_yellow_medium.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              1,
+              2,
+              1
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 5
+          },
+          {
+            "id": "tree_pine_yellow_small",
+            "nome": "Pinheiro de Névoa Pequeno",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/tree_pine_yellow_small.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              0.6,
+              1.2,
+              0.6
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "lenhador_sombrio",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 3
+          },
+          {
+            "id": "floor_dirt",
+            "nome": "Piso de Terra Batida",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/floor_dirt.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              1,
+              0.1,
+              1
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "floor_dirt_small",
+            "nome": "Piso de Terra Batida Pequeno",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/floor_dirt_small.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.5,
+              0.1,
+              0.5
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "pumpkin_orange_small",
+            "nome": "Abóbora Silvestre Laranja Pequena",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/pumpkin_orange_small.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "sustento_dos_servos",
+            "recurso_colheita": "alimento",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "pumpkin_yellow_small",
+            "nome": "Abóbora Silvestre Amarela Pequena",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/pumpkin_yellow_small.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "sustento_dos_servos",
+            "recurso_colheita": "alimento",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "grave_a_destroyed",
+            "nome": "Túmulo Devastado",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/grave_a_destroyed.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.8,
+              0.6,
+              0.8
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          }
+        ],
+        "CONQUISTA": [
+          {
+            "id": "coffin",
+            "nome": "Mesa do Talho dos Exumados",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/coffin.fbx",
+            "criticidade": "conquista",
+            "footprint": "2x2",
+            "colisor": [
+              2,
+              1.5,
+              2
+            ],
+            "custo": {
+              "madeira": 30,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "missa_do_talho",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "shrine",
+            "nome": "Totem de Almas do Despertar",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/shrine.fbx",
+            "criticidade": "conquista",
+            "footprint": "1x1",
+            "colisor": [
+              1,
+              2.5,
+              1
+            ],
+            "custo": {
+              "madeira": 20,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "sede_de_almas",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "worship_totem",
+            "nome": "Totem de Adoração ao Vazio",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/worship_totem.fbx",
+            "criticidade": "conquista",
+            "footprint": "1x1",
+            "colisor": [
+              0.5,
+              2,
+              0.5
+            ],
+            "custo": {
+              "madeira": 15,
+              "carneOssos": 5,
+              "essencia": 0
+            },
+            "saga_goal": "culto_do_vazio",
+            "recurso_colheita": "essencia",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "shrine_candles",
+            "nome": "Santuário de Velas Sagradas",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/shrine_candles.fbx",
+            "criticidade": "conquista",
+            "footprint": "2x2",
+            "colisor": [
+              2,
+              2,
+              2
+            ],
+            "custo": {
+              "madeira": 20,
+              "carneOssos": 0,
+              "essencia": 5
+            },
+            "saga_goal": "culto_do_vazio",
+            "recurso_colheita": "essencia",
+            "quantidade_colheita": 2
+          }
+        ],
+        "ADERECOS": [
+          {
+            "id": "bench_decorated",
+            "nome": "Banco Gravado da Floresta",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/bench_decorated.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              200,
+              167.73,
+              101.69
+            ],
+            "custo": {
+              "madeira": 3,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "bench",
+            "nome": "Banco Rústico dos Colonos",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/bench.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              200,
+              50,
+              75
+            ],
+            "custo": {
+              "madeira": 2,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "pumpkin_orange_jackolantern",
+            "nome": "Abóbora Marcadora Ritual",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/pumpkin_orange_jackolantern.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.6,
+              0.7,
+              0.6
+            ],
+            "custo": {
+              "madeira": 1,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "pumpkin_yellow_jackolantern",
+            "nome": "Abóbora Rúnica Brilhante",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/pumpkin_yellow_jackolantern.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.6,
+              0.7,
+              0.6
+            ],
+            "custo": {
+              "madeira": 1,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "bone_b",
+            "nome": "Osso Fúnebre (B)",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/bone_b.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              0.3,
+              0.2,
+              0.3
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "carneOssos",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "bone_c",
+            "nome": "Osso Fúnebre (C)",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/bone_c.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              0.3,
+              0.2,
+              0.3
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "carneOssos",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "skull_candle",
+            "nome": "Crânio com Vela Acesa",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/skull_candle.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.3,
+              0.4,
+              0.3
+            ],
+            "custo": {
+              "madeira": 1,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "post_skull",
+            "nome": "Poste com Crânio Fincado",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/post_skull.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.3,
+              1.5,
+              0.3
+            ],
+            "custo": {
+              "madeira": 2,
+              "carneOssos": 1,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "candle_thin",
+            "nome": "Vela Fina do Vazio",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/candle_thin.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.1,
+              0.5,
+              0.1
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "candle_melted",
+            "nome": "Vela Derretida",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/candle_melted.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.2,
+              0.3,
+              0.2
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "lantern_hanging",
+            "nome": "Lanterna Suspensa",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/lantern_hanging.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.3,
+              0.6,
+              0.3
+            ],
+            "custo": {
+              "madeira": 3,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "plaque",
+            "nome": "Placa Fúnebre",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/plaque.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.5,
+              0.8,
+              0.1
+            ],
+            "custo": {
+              "madeira": 2,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "plaque_candles",
+            "nome": "Placa Fúnebre com Velas",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/plaque_candles.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.5,
+              0.8,
+              0.1
+            ],
+            "custo": {
+              "madeira": 2,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "gravemarker_a",
+            "nome": "Marcador de Cova (A)",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/gravemarker_a.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.3,
+              0.6,
+              0.1
+            ],
+            "custo": {
+              "madeira": 1,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "gravemarker_b",
+            "nome": "Marcador de Cova (B)",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/gravemarker_b.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.3,
+              0.6,
+              0.1
+            ],
+            "custo": {
+              "madeira": 1,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          },
+          {
+            "id": "gravestone",
+            "nome": "Lápide de Pedra Gravada",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/gravestone.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.5,
+              0.8,
+              0.2
+            ],
+            "custo": {
+              "madeira": 3,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0
+          }
+        ],
+        "LEGIAO": [
+          {
+            "id": "tier1_arrastador_mordecai",
+            "nome": "Mordecai · O Arrastador",
+            "formato": "fbx",
+            "caminho": "assets/characters/models/tier1_arrastador_mordecai.fbx",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "colisor": [
+              0.5,
+              1.8,
+              0.5
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "primeiro_bastião",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0,
+            "tipo_entidade": "criatura",
+            "tier": 1
+          },
+          {
+            "id": "tier1_cria_cadaverica",
+            "nome": "Cria Cadavérica",
+            "formato": "fbx",
+            "caminho": "assets/characters/models/tier1_cria_cadaverica.fbx",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "colisor": [
+              0.4,
+              1.2,
+              0.4
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "saga_goal": "primeiro_bastião",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 0,
+            "tipo_entidade": "criatura",
+            "tier": 1
+          },
+          {
+            "id": "tier2_ceifador_carnical",
+            "nome": "Ceifador Carnical",
+            "formato": "fbx",
+            "caminho": "assets/characters/models/tier2_ceifador_carnical.fbx",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "colisor": [
+              0.6,
+              2,
+              0.6
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 10,
+              "essencia": 0
+            },
+            "saga_goal": "talho_profano",
+            "recurso_colheita": "carneOssos",
+            "quantidade_colheita": 0,
+            "tipo_entidade": "criatura",
+            "tier": 2
+          },
+          {
+            "id": "tier3_guardiao_ascenso",
+            "nome": "Guardião Ascenso das Fendas",
+            "formato": "fbx",
+            "caminho": "assets/characters/models/tier3_guardiao_ascenso.fbx",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "colisor": [
+              0.8,
+              2.5,
+              0.8
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 20
+            },
+            "saga_goal": "ascensao_ao_vazio",
+            "recurso_colheita": "essencia",
+            "quantidade_colheita": 0,
+            "tipo_entidade": "criatura",
+            "tier": 3
+          }
+        ]
+      },
+      "condicao_de_transicao_para_ato_2": {
+        "tomo_requerido": 2,
+        "madeira_necessaria": 30,
+        "edificio_chave": "butcher_table",
+        "conquista_chave": "missa_do_talho",
+        "lore_transicao": "Com a madeira da Floresta Negra consolidada e o celeiro abastecido, os colonos erguem a Mesa do Talho. As portas das criptas interiores se abrem: o Ato II (O Distrito do Talho) é consagrado."
+      }
+    },
+    "ato_2": {
+      "id": "ato2_distrito_do_talho",
+      "nome": "Ato II · O Distrito do Talho",
+      "status": "homologado",
+      "ambiente": "Ambientes Internos (Salas de Dessecação, Câmaras Fúnebres, Criptas & Abatedouros)",
+      "descricao": "Ambientes internos góticos, lajes úmidas de pedra, arcadas claustrofóbicas e mesas de dissecação. As carcaças acumuladas são introduzidas nas câmaras interiores para que os Ceifadores Carniçais (Tier 2) desossem, extraiam carne, gordura fúnebre e moldem os alicerces viscerais da colônia.",
+      "recurso_principal": {
+        "id": "carne_e_ossos",
+        "icone": "🦴",
+        "nome": "Carne & Ossadas"
+      },
+      "recurso_secundario": {
+        "id": "gordura_funebre",
+        "icone": "🕯️",
+        "nome": "Sebo & Velas Rituais"
+      },
+      "criatura_regente": {
+        "tier": 2,
+        "id": "tier2_ceifador_carnical",
+        "nome": "Ceifador Carniçal",
+        "icone": "🩸",
+        "funcao": "Evisceração nas câmaras internas, talho especializado, processamento de ossos e defesa do covil.",
+        "modelo": "assets/characters/models/tier2_ceifador_carnical.fbx"
+      },
+      "subpacks": {
+        "INFRA": [
+          {
+            "id": "arch_gate",
+            "nome": "Portal Gradeado da Câmara Fúnebre",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/arch_gate.fbx",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "colisor": [
+              421.84,
+              441.39,
+              76.99
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 15,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "arch",
+            "nome": "Arco de Sustentação em Pedra Gótica",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/arch.fbx",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "colisor": [
+              1,
+              3,
+              0.4
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 10,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "crypt",
+            "nome": "Câmara Criptográfica de Dessecação",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/crypt.fbx",
+            "criticidade": "vital",
+            "footprint": "2x2",
+            "colisor": [
+              600,
+              800,
+              800
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 40,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "pillar",
+            "nome": "Pilar de Cripta em Pedra Entalhada",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/pillar.fbx",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "colisor": [
+              0.6,
+              3.2,
+              0.6
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 8,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          }
+        ],
+        "NATUREZA": [
+          {
+            "id": "floor_dirt_grave",
+            "nome": "Fosso de Sepultamento Interno",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/floor_dirt_grave.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              400,
+              153,
+              400
+            ],
+            "custo": {
+              "madeira": 10,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "ossos",
+            "quantidade_colheita": 3
+          },
+          {
+            "id": "grave_a",
+            "nome": "Túmulo Interno Eviscerado",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/grave_A.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              200,
+              212.9,
+              100
+            ],
+            "custo": {
+              "madeira": 10,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "ossos",
+            "quantidade_colheita": 4
+          },
+          {
+            "id": "grave_b",
+            "nome": "Cova Rasa de Despojos",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/grave_B.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              200,
+              220,
+              100
+            ],
+            "custo": {
+              "madeira": 10,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "ossos",
+            "quantidade_colheita": 3
+          }
+        ],
+        "CONQUISTA": [
+          {
+            "id": "coffin_decorated",
+            "nome": "Sarcófago Nobre Lacrado",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/coffin_decorated.fbx",
+            "criticidade": "conquista",
+            "footprint": "2x1",
+            "colisor": [
+              200,
+              90.25,
+              300
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 35,
+              "essencia": 2
+            },
+            "saga_goal": "despertar_da_nobreza_putrefata",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "shrine",
+            "nome": "Santuário de Abate dos Carniçais",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/shrine.fbx",
+            "criticidade": "conquista",
+            "footprint": "2x2",
+            "colisor": [
+              2,
+              2.5,
+              2
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 50,
+              "essencia": 5
+            },
+            "saga_goal": "banquete_dos_carniçais",
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "butcher_table",
+            "nome": "Bancada do Talho",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/butcher_table.fbx",
+            "criticidade": "vital",
+            "footprint": "2x2",
+            "colisor": [
+              2,
+              1.5,
+              2
+            ],
+            "custo": {
+              "madeira": 25,
+              "carneOssos": 10,
+              "essencia": 0
+            },
+            "saga_goal": "missa_do_talho",
+            "recurso_colheita": "carneOssos",
+            "quantidade_colheita": 5,
+            "operacao": "bancada_talho",
+            "capacidadeEstoque": 50,
+            "recursoEstocado": "despojos",
+            "vagasTrabalho": 1,
+            "castaTrabalho": "esfolador",
+            "insumoProducao": "corpos_cadaveres",
+            "produtoGerado": "carne_ossos",
+            "taxaProducao": "1 corpo → 4 carne + 2 ossos (60s)",
+            "tipoBonus": "nenhum",
+            "valorBonus": ""
+          },
+          {
+            "id": "cowking",
+            "nome": "Bancada do Cowking · Trono do Talho",
+            "formato": "fbx",
+            "caminho": "assets/packs/ato2_talho/conquista/cowking.fbx",
+            "criticidade": "vital",
+            "footprint": "2x2",
+            "colisor": [
+              2.5,
+              2,
+              2.5
+            ],
+            "custo": {
+              "madeira": 40,
+              "carneOssos": 20,
+              "essencia": 5
+            },
+            "saga_goal": "missa_do_talho",
+            "recurso_colheita": "carneOssos",
+            "quantidade_colheita": 8,
+            "operacao": "bancada_talho",
+            "capacidadeEstoque": 60,
+            "recursoEstocado": "despojos",
+            "vagasTrabalho": 2,
+            "castaTrabalho": "esfolador",
+            "insumoProducao": "corpos_cadaveres",
+            "produtoGerado": "carne_ossos",
+            "taxaProducao": "1 corpo → 7 carne + 3 ossos (45s)",
+            "tipoBonus": "bonus_talho",
+            "valorBonus": "+75%"
+          }
+        ],
+        "ADERECOS": [
+          {
+            "id": "bone_a",
+            "nome": "Fêmur Limpo & Ossada Curta",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/bone_A.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              0.4,
+              0.2,
+              0.4
+            ],
+            "custo": {
+              "madeira": 10,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "ossos",
+            "quantidade_colheita": 2
+          },
+          {
+            "id": "candle_triple",
+            "nome": "Candelabro Triplo de Cera Macabra",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/candle_triple.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.4,
+              0.8,
+              0.4
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 2,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "candle",
+            "nome": "Vela Simples de Gordura Cadavérica",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/candle.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.2,
+              0.4,
+              0.2
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 1,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "lantern_standing",
+            "nome": "Lampião Fúnebre de Chão",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/lantern_standing.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              64,
+              92.52,
+              64
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 3,
+              "essencia": 0
+            },
+            "recurso_colheita": "madeira",
+            "quantidade_colheita": 1
+          },
+          {
+            "id": "ribcage",
+            "nome": "Caixa Torácica de Evisceração",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/ribcage.fbx",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "colisor": [
+              0.8,
+              0.5,
+              0.8
+            ],
+            "custo": {
+              "madeira": 10,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "ossos",
+            "quantidade_colheita": 6
+          },
+          {
+            "id": "skull",
+            "nome": "Crânio Humano Calcinado",
+            "formato": "fbx",
+            "caminho": "assets/packs/kaykit/fbx/skull.fbx",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              0.3,
+              0.3,
+              0.3
+            ],
+            "custo": {
+              "madeira": 10,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "recurso_colheita": "almas",
+            "quantidade_colheita": 1
+          }
+        ]
+      }
+    },
+    "ato_3": {
+      "id": "ato3_terras_mortas",
+      "nome": "Ato III · As Terras Mortas & Fendas Astrais",
+      "status": "planejamento_futuro",
+      "ambiente": "Fendas do Vazio & Criptas Astrais (Arcanismo & Transmutação)",
+      "recurso_principal": {
+        "id": "essencia_pura",
+        "icone": "✨",
+        "nome": "Essência Pura do Vazio"
+      },
+      "criatura_regente": {
+        "tier": 3,
+        "id": "tier3_guardiao_ascenso",
+        "nome": "Guardião Ascenso",
+        "icone": "🔮",
+        "funcao": "Alquimia cósmica, transmutação de almas em essência pura e regência dos portais do vazio.",
+        "modelo": "assets/characters/models/tier3_guardiao_ascenso.fbx"
+      },
+      "subpacks": {
+        "INFRA": [],
+        "NATUREZA": [],
+        "CONQUISTA": [],
+        "ADERECOS": []
+      }
+    }
+  },
+  "triade_criaturas_soberanas": [
+    {
+      "id": "tier1_arrastador_mordecai",
+      "nome": "Mordecai · O Arrastador Cadavérico",
+      "caminho_modelo": "assets/characters/models/tier1_arrastador_mordecai.fbx",
+      "subpack": "LEGIAO",
+      "criticidade": "vital",
+      "footprint": "1x1",
+      "colisor": [
+        0.6,
+        2.55,
+        0.6
+      ],
+      "recurso_foco": "madeira",
+      "saga_goal": "olhar_de_mordecai",
+      "lore": "O primeiro serviçal a recuperar centelhas de consciência sob a cartola rota. Guia os servos menores pelos caminhos tortuosos da mata."
+    },
+    {
+      "id": "tier1_cria_cadaverica",
+      "nome": "Cria Cadavérica (Servo Menor)",
+      "caminho_modelo": "assets/characters/models/tier1_cria_cadaverica.fbx",
+      "subpack": "LEGIAO",
+      "criticidade": "vital",
+      "footprint": "1x1",
+      "colisor": [
+        0.6,
+        2.4,
+        0.6
+      ],
+      "recurso_foco": "madeira",
+      "saga_goal": "despertar_da_legiao",
+      "lore": "Nascidos da terra úmida e das raízes podres da Floresta Negra. Dóceis, incansáveis e programados apenas para desmatar e carregar o sustento primário do reino."
+    },
+    {
+      "id": "tier2_ceifador_carnical",
+      "nome": "Ceifador Carniçal",
+      "caminho_modelo": "assets/characters/models/tier2_ceifador_carnical.fbx",
+      "subpack": "LEGIAO",
+      "criticidade": "vital",
+      "footprint": "1x1",
+      "colisor": [
+        0.7,
+        2.4,
+        0.7
+      ],
+      "recurso_foco": "carne_e_ossos",
+      "saga_goal": "talho_profano",
+      "lore": "Artífices brutais das câmaras frias. Manejam lâminas de corte com extrema destreza visceral, reduzindo carcaças a pilhas de ossos e tendões utilizáveis na construção gótica."
+    },
+    {
+      "id": "tier3_guardiao_ascenso",
+      "nome": "Guardião Ascenso",
+      "caminho_modelo": "assets/characters/models/tier3_guardiao_ascenso.fbx",
+      "subpack": "LEGIAO",
+      "criticidade": "vital",
+      "footprint": "1x1",
+      "colisor": [
+        0.8,
+        2.8,
+        0.8
+      ],
+      "recurso_foco": "essencia_pura",
+      "saga_goal": "ascensao_ao_vazio",
+      "lore": "Entidades que tocaram o coração do Vazio. Não tocam na madeira ou na carne suja; sintetizam partículas astrais e garantem a perpetuidade da consciência do reino."
+    }
+  ]
+}

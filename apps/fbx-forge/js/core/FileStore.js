@@ -1,7 +1,7 @@
 /**
  * FILE STORE · O PORTAL DE ARQUIVOS DO VAZIO
  * Gerencia acesso à pasta local via File System Access API ou Fallback Input.
- * Suporta leitura, exclusão física no disco, e detecção de texturas complementares.
+ * Suporta leitura de FBX, GLB e GLTF, exclusão física no disco, e gravação direta do manifesto JSON.
  */
 
 export class FileStore {
@@ -10,7 +10,6 @@ export class FileStore {
     this.fileHandles = new Map(); // path/name -> FileSystemFileHandle
     this.fileBlobs = new Map();   // path/name -> File/Blob
     this.textureBlobs = new Map(); // filename.png -> Blob
-    this.remoteUrls = new Map();   // path/name -> HTTP URL
     this.activeTextureURL = null;
     this.folderName = '';
   }
@@ -45,26 +44,27 @@ export class FileStore {
     this.fileHandles.clear();
     this.fileBlobs.clear();
     this.textureBlobs.clear();
+    this.activeTextureURL = null;
 
     await this._scanDirectoryRecursive(this.directoryHandle, '');
     return {
       folderName: this.folderName,
-      fbxCount: this.fileHandles.size,
+      modelCount: this.fileHandles.size,
       textureCount: this.textureBlobs.size
     };
   }
 
   /**
-   * Varre o diretório e indexa arquivos FBX e Texturas
+   * Varre o diretório e indexa arquivos 3D (FBX, GLB, GLTF) e Texturas
    */
   async _scanDirectoryRecursive(dirHandle, currentPath) {
     for await (const entry of dirHandle.values()) {
       const relPath = currentPath ? `${currentPath}/${entry.name}` : entry.name;
       if (entry.kind === 'file') {
         const lower = entry.name.toLowerCase();
-        if (lower.endsWith('.fbx')) {
+        if (lower.endsWith('.fbx') || lower.endsWith('.glb') || lower.endsWith('.gltf')) {
           this.fileHandles.set(relPath, entry);
-        } else if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.tga')) {
+        } else if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.tga') || lower.endsWith('.webp')) {
           const file = await entry.getFile();
           this.textureBlobs.set(entry.name.toLowerCase(), file);
           if (!this.activeTextureURL) {
@@ -72,7 +72,7 @@ export class FileStore {
           }
         }
       } else if (entry.kind === 'directory') {
-        // Varre subdiretórios (ex: fbx/, textures/)
+        // Varre subdiretórios hierarquicamente
         await this._scanDirectoryRecursive(entry, relPath);
       }
     }
@@ -87,6 +87,7 @@ export class FileStore {
     this.fileHandles.clear();
     this.fileBlobs.clear();
     this.textureBlobs.clear();
+    this.activeTextureURL = null;
 
     let folderDetected = '';
     for (let i = 0; i < fileList.length; i++) {
@@ -98,9 +99,9 @@ export class FileStore {
         folderDetected = file.webkitRelativePath.split('/')[0];
       }
 
-      if (lower.endsWith('.fbx')) {
+      if (lower.endsWith('.fbx') || lower.endsWith('.glb') || lower.endsWith('.gltf')) {
         this.fileBlobs.set(name, file);
-      } else if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.tga')) {
+      } else if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.tga') || lower.endsWith('.webp')) {
         this.textureBlobs.set(file.name.toLowerCase(), file);
         if (!this.activeTextureURL) {
           this.activeTextureURL = URL.createObjectURL(file);
@@ -111,24 +112,15 @@ export class FileStore {
     this.folderName = folderDetected || 'Arquivos Carregados';
     return {
       folderName: this.folderName,
-      fbxCount: this.fileBlobs.size,
+      modelCount: this.fileBlobs.size,
       textureCount: this.textureBlobs.size
     };
   }
 
   /**
-   * Carrega o ArrayBuffer de um arquivo FBX específico (Local ou Remoto)
+   * Carrega o ArrayBuffer de um arquivo 3D específico
    */
-  async getFBXArrayBuffer(filePath) {
-    if (this.remoteUrls && this.remoteUrls.has(filePath)) {
-      const url = this.remoteUrls.get(filePath);
-      const res = await fetch(url);
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status} ao carregar modelo remoto: ${filePath}`);
-      }
-      return await res.arrayBuffer();
-    }
-
+  async getModelArrayBuffer(filePath) {
     if (this.fileHandles.has(filePath)) {
       const handle = this.fileHandles.get(filePath);
       const file = await handle.getFile();
@@ -140,56 +132,46 @@ export class FileStore {
       return await file.arrayBuffer();
     }
 
-    throw new Error(`Arquivo não encontrado no armazém: ${filePath}`);
-  }
+    // Suporte a carregamento direto de URLs relativas ou remotas do ecossistema Void
+    const isUrl = filePath.startsWith('http://') || filePath.startsWith('https://') || filePath.startsWith('/') || filePath.startsWith('../') || filePath.startsWith('./');
+    const urlToFetch = isUrl ? filePath : `./${filePath}`;
 
-  /**
-   * Carrega manifesto de modelos do servidor remoto
-   */
-  async loadFromManifest(manifestUrl, baseUrl = '') {
-    this.directoryHandle = null;
-    this.fileHandles.clear();
-    this.fileBlobs.clear();
-    this.remoteUrls.clear();
-    this.folderName = 'Biblioteca Necro (128 FBX)';
-
-    const res = await fetch(manifestUrl);
-    if (!res.ok) throw new Error(`Falha ao carregar manifesto: HTTP ${res.status}`);
-    const data = await res.json();
-
-    const fileEntries = [];
-    if (Array.isArray(data)) {
-      for (const item of data) {
-        const nome = item.novo || item.nomeCanonico || item.nome;
-        if (nome) {
-          const url = `${baseUrl}${nome}`;
-          this.remoteUrls.set(nome, url);
-          fileEntries.push({ path: nome, size: item.tamanhoBytes || 25000 });
-        }
+    try {
+      const resp = await fetch(urlToFetch);
+      if (resp.ok) {
+        return await resp.arrayBuffer();
       }
-    } else {
-      for (const [orig, item] of Object.entries(data)) {
-        const nome = (item && item.novo) ? item.novo : orig;
-        const url = `${baseUrl}${nome}`;
-        this.remoteUrls.set(nome, url);
-        fileEntries.push({
-          path: nome,
-          size: (item && item.tamanhoBytes) ? item.tamanhoBytes : 25000
-        });
+    } catch (e) {}
+
+    // Fallback especial para pacote KayKit e pacotes de Bioma do Macbunto caso o path seja relativo simples
+    if (filePath.includes('.fbx') || filePath.includes('.glb') || filePath.includes('.gltf')) {
+      const baseName = filePath.split('/').pop();
+      const possibleFallbackPaths = [
+        `../town-builder/assets/packs/kaykit/fbx/${baseName}`,
+        `../town-builder/assets/packs/ato1_floresta/infra/${baseName}`,
+        `../town-builder/assets/packs/ato1_floresta/natureza/${baseName}`,
+        `../town-builder/assets/packs/ato1_floresta/aderecos/${baseName}`,
+        `../town-builder/assets/characters/models/${baseName}`,
+        `./assets/${baseName}`
+      ];
+
+      for (const cand of possibleFallbackPaths) {
+        try {
+          const fallbackResp = await fetch(cand);
+          if (fallbackResp.ok) return await fallbackResp.arrayBuffer();
+        } catch (e) {}
       }
     }
 
-    return {
-      folderName: this.folderName,
-      fileEntries,
-      fbxCount: fileEntries.length
-    };
+    throw new Error(`Arquivo não encontrado no armazém nem no servidor: ${filePath}`);
   }
 
   /**
    * Retorna o File/Blob real de um caminho
    */
   async getFileObject(filePath) {
+    if (!filePath) return null;
+
     if (this.fileHandles.has(filePath)) {
       const handle = this.fileHandles.get(filePath);
       return await handle.getFile();
@@ -197,6 +179,27 @@ export class FileStore {
     if (this.fileBlobs.has(filePath)) {
       return this.fileBlobs.get(filePath);
     }
+
+    const baseName = filePath.split('/').pop().toLowerCase();
+    for (const [key, blob] of this.fileBlobs.entries()) {
+      if (key.toLowerCase() === baseName || key.toLowerCase().endsWith('/' + baseName)) {
+        return blob;
+      }
+    }
+
+    if (filePath.startsWith('http://') || filePath.startsWith('https://') || filePath.startsWith('/') || filePath.startsWith('../') || filePath.startsWith('./')) {
+      try {
+        const resp = await fetch(filePath);
+        if (resp.ok) return await resp.blob();
+      } catch (e) {}
+    }
+
+    // Tenta fetch relativo direto
+    try {
+      const resp = await fetch(`./${filePath}`);
+      if (resp.ok) return await resp.blob();
+    } catch (e) {}
+
     return null;
   }
 
@@ -209,7 +212,6 @@ export class FileStore {
       if (typeof handle.remove === 'function') {
         await handle.remove();
       } else {
-        // Fallback: removeEntry a partir da pasta raiz ou pai
         const parts = filePath.split('/');
         const fileName = parts.pop();
         let targetDir = this.directoryHandle;
@@ -222,13 +224,119 @@ export class FileStore {
       return { success: true, mode: 'disk' };
     }
 
-    // Se estiver em modo blob de formulário, remove apenas da memória
     if (this.fileBlobs.has(filePath)) {
       this.fileBlobs.delete(filePath);
       return { success: true, mode: 'memory' };
     }
 
     throw new Error(`Não foi possível remover ${filePath}: arquivo não existe`);
+  }
+
+  /**
+   * Envia e persiste um arquivo binário ou texto diretamente no servidor do Bastião (Macbunto)
+   */
+  async saveBufferToServer(bufferOrBlob, targetPath) {
+    if (!targetPath) return false;
+
+    let serverUrl = null;
+    if (targetPath.startsWith('../')) {
+      serverUrl = '/apps/' + targetPath.replace(/^\.\.\//, '');
+    } else if (targetPath.startsWith('assets/')) {
+      serverUrl = '/apps/fbx-forge/' + targetPath;
+    } else if (targetPath.startsWith('./')) {
+      serverUrl = '/apps/fbx-forge/' + targetPath.replace('./', '');
+    } else if (targetPath.startsWith('/apps/')) {
+      serverUrl = targetPath;
+    } else if (!targetPath.startsWith('http')) {
+      serverUrl = `/apps/town-builder/assets/packs/ato1_floresta/infra/${targetPath}`;
+    }
+
+    if (!serverUrl) return false;
+
+    try {
+      const resp = await fetch(serverUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/octet-stream' },
+        body: bufferOrBlob
+      });
+      return resp.ok;
+    } catch (err) {
+      console.warn('Falha na persistência via HTTP PUT:', err);
+      return false;
+    }
+  }
+
+  /**
+   * Salva o manifesto_assets.json diretamente no diretório aberto do disco ou servidor
+   */
+  async saveManifestToDisk(manifestObject, fileName = 'manifesto_necro_void.json') {
+    const jsonStr = JSON.stringify(manifestObject, null, 2);
+
+    // 1. Tenta persistir no servidor Bastião
+    let serverOk = false;
+    try {
+      const r1 = await fetch(`/apps/fbx-forge/data/${fileName}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: jsonStr
+      });
+      await fetch(`/apps/town-builder/js/data/${fileName}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: jsonStr
+      }).catch(() => {});
+      if (r1.ok) serverOk = true;
+    } catch (e) {}
+
+    // 2. Se tiver File System Handle aberto no disco local
+    if (this.directoryHandle) {
+      const fileHandle = await this.directoryHandle.getFileHandle(fileName, { create: true });
+      const writable = await fileHandle.createWritable();
+      await writable.write(jsonStr);
+      await writable.close();
+      return { success: true, mode: 'disk', path: fileName, serverOk };
+    }
+
+    if (serverOk) {
+      return { success: true, mode: 'disk', path: fileName, serverOk };
+    }
+
+    // Fallback: download no navegador
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    this.downloadBlob(blob, fileName);
+    return { success: true, mode: 'download', path: fileName };
+  }
+
+  /**
+   * Salva ou exporta um novo arquivo GLB no disco ou servidor
+   */
+  async saveGLBToDisk(blob, fileName = 'modelo_modificado.glb', targetPath = null) {
+    this.fileBlobs.set(fileName, blob);
+    this.fileBlobs.set(fileName.toLowerCase(), blob);
+
+    // 1. Tenta gravar no servidor Bastião se caminho fornecido
+    const savePath = targetPath || fileName;
+    const serverOk = await this.saveBufferToServer(blob, savePath);
+
+    if (this.directoryHandle) {
+      try {
+        const fileHandle = await this.directoryHandle.getFileHandle(fileName, { create: true });
+        const writable = await fileHandle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        this.fileHandles.set(fileName, fileHandle);
+        return { success: true, mode: 'disk', fileName, serverOk };
+      } catch (err) {
+        console.warn('Fallback para download após erro em gravação de GLB:', err);
+      }
+    }
+
+    if (!serverOk) {
+      this.downloadBlob(blob, fileName);
+      return { success: true, mode: 'download', fileName };
+    }
+
+    return { success: true, mode: 'disk', fileName, serverOk: true };
   }
 
   /**
@@ -240,6 +348,17 @@ export class FileStore {
     }
     this.activeTextureURL = URL.createObjectURL(file);
     return this.activeTextureURL;
+  }
+
+  downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   /**

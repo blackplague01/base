@@ -1,0 +1,16 @@
+{
+  "name": "fbx-forge",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "FBX & GLB Forge · Necro Asset Hub & Scene Dissector (Cyber-Gothic Raven Console)",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5174",
+    "build": "vite build",
+    "test": "node tests/e2e_npc_duplicate_tint_export.test.mjs",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

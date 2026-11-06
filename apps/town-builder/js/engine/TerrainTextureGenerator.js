@@ -22,6 +22,12 @@ class TerrainTextureGeneratorClass {
       return this.cache.get(tipo);
     }
 
+    if (typeof document === 'undefined' || !THREE.CanvasTexture) {
+      const fallback = { map: null, bumpMap: null, roughnessMap: null, bumpScale: 0.45 };
+      this.cache.set(tipo, fallback);
+      return fallback;
+    }
+
     const size = 256;
     const diffuseCanvas = document.createElement('canvas');
     diffuseCanvas.width = size;
@@ -33,39 +39,50 @@ class TerrainTextureGeneratorClass {
     bumpCanvas.height = size;
     const bctx = bumpCanvas.getContext('2d');
 
+    const roughnessCanvas = document.createElement('canvas');
+    roughnessCanvas.width = size;
+    roughnessCanvas.height = size;
+    const rctx = roughnessCanvas.getContext('2d');
+
+    if (!dctx || !bctx || !rctx) {
+      const fallback = { map: null, bumpMap: null, roughnessMap: null, bumpScale: 0.45 };
+      this.cache.set(tipo, fallback);
+      return fallback;
+    }
+
     switch (tipo) {
       case 'cobblestone':
-        this._desenharCobblestone(dctx, bctx, size);
+        this._desenharCobblestone(dctx, bctx, rctx, size);
         break;
       case 'dark_grass':
-        this._desenharDarkGrass(dctx, bctx, size);
+        this._desenharDarkGrass(dctx, bctx, rctx, size);
         break;
       case 'grass':
-        this._desenharGrass(dctx, bctx, size);
+        this._desenharGrass(dctx, bctx, rctx, size);
         break;
       case 'dirt':
-        this._desenharDirt(dctx, bctx, size);
+        this._desenharDirt(dctx, bctx, rctx, size);
         break;
       case 'sand':
-        this._desenharSand(dctx, bctx, size);
+        this._desenharSand(dctx, bctx, rctx, size);
         break;
       case 'rock':
-        this._desenharRock(dctx, bctx, size);
+        this._desenharRock(dctx, bctx, rctx, size);
         break;
       case 'corrupted_soil':
-        this._desenharCorrupted(dctx, bctx, size);
+        this._desenharCorrupted(dctx, bctx, rctx, size);
         break;
       case 'snow':
-        this._desenharSnow(dctx, bctx, size);
+        this._desenharSnow(dctx, bctx, rctx, size);
         break;
       case 'water_deep':
-        this._desenharWater(dctx, bctx, size, true);
+        this._desenharWater(dctx, bctx, rctx, size, true);
         break;
       case 'water_shallow':
-        this._desenharWater(dctx, bctx, size, false);
+        this._desenharWater(dctx, bctx, rctx, size, false);
         break;
       default:
-        this._desenharDarkGrass(dctx, bctx, size);
+        this._desenharDarkGrass(dctx, bctx, rctx, size);
     }
 
     const diffuseTexture = new THREE.CanvasTexture(diffuseCanvas);
@@ -79,9 +96,14 @@ class TerrainTextureGeneratorClass {
     bumpTexture.wrapS = THREE.RepeatWrapping;
     bumpTexture.wrapT = THREE.RepeatWrapping;
 
+    const roughnessTexture = new THREE.CanvasTexture(roughnessCanvas);
+    roughnessTexture.wrapS = THREE.RepeatWrapping;
+    roughnessTexture.wrapT = THREE.RepeatWrapping;
+
     const result = {
       map: diffuseTexture,
       bumpMap: bumpTexture,
+      roughnessMap: roughnessTexture,
       bumpScale: tipo === 'cobblestone' ? 0.75 : (tipo === 'rock' ? 0.85 : 0.45)
     };
 
@@ -94,12 +116,14 @@ class TerrainTextureGeneratorClass {
    * Gera pavimento de cantaria feudal composto por uma grade de 4x4 pedras chanfradas
    * com juntas de argamassa profunda, lascas de basalto e musgo nas reentrâncias.
    */
-  _desenharCobblestone(dctx, bctx, size) {
+  _desenharCobblestone(dctx, bctx, rctx, size) {
     // Fundo de argamassa úmida e cascalho
     dctx.fillStyle = '#111419';
     dctx.fillRect(0, 0, size, size);
     bctx.fillStyle = '#080808';
     bctx.fillRect(0, 0, size, size);
+    rctx.fillStyle = '#404040'; // Juntas úmidas mais reflexivas
+    rctx.fillRect(0, 0, size, size);
 
     // Grade de pedras de cantaria (4x4 = 16 pedras principais por tile)
     const rows = 4;
@@ -163,6 +187,11 @@ class TerrainTextureGeneratorClass {
         this._desenharPoligonoArredondado(bctx, x, y, w, h, 4);
         bctx.fill();
 
+        // Roughness map: topo das pedras moderadamente rugoso, pedras gastas mais polidas
+        rctx.fillStyle = (seed % 3 === 0) ? '#6a6a6a' : '#a8a8a8';
+        this._desenharPoligonoArredondado(rctx, x, y, w, h, 4);
+        rctx.fill();
+
         // Micro-fissuras e lascas de pedra
         if (seed % 3 === 0) {
           dctx.strokeStyle = 'rgba(10, 12, 15, 0.65)';
@@ -180,6 +209,11 @@ class TerrainTextureGeneratorClass {
           dctx.beginPath();
           dctx.arc(x + (seed % 4) * 2, y + h, 2.5, 0, Math.PI * 2);
           dctx.fill();
+
+          rctx.fillStyle = '#3a3a3a';
+          rctx.beginPath();
+          rctx.arc(x + (seed % 4) * 2, y + h, 2.5, 0, Math.PI * 2);
+          rctx.fill();
         }
       }
     }
@@ -187,13 +221,14 @@ class TerrainTextureGeneratorClass {
     // Granulação geral de micro-relevo
     this._aplicarRuido(dctx, size, 0.08, true);
     this._aplicarRuido(bctx, size, 0.12, false);
+    this._aplicarRuido(rctx, size, 0.08, false);
   }
 
   /**
    * 2. RELVA SOMBRIA DA FLORESTA NEGRA (DARK GRASS)
    * Solo denso, úmido e musgoso com clodos de terra e lâminas de capim botânico
    */
-  _desenharDarkGrass(dctx, bctx, size) {
+  _desenharDarkGrass(dctx, bctx, rctx, size) {
     // Base esmeralda escura abissal
     const bgGrad = dctx.createRadialGradient(size / 2, size / 2, 20, size / 2, size / 2, size * 0.75);
     bgGrad.addColorStop(0, '#153323');
@@ -204,6 +239,9 @@ class TerrainTextureGeneratorClass {
 
     bctx.fillStyle = '#404040';
     bctx.fillRect(0, 0, size, size);
+
+    rctx.fillStyle = '#c5c5c5'; // Manto de relva fosco
+    rctx.fillRect(0, 0, size, size);
 
     // Tufos e clodos de terra úmida
     for (let i = 0; i < 45; i++) {
@@ -219,6 +257,12 @@ class TerrainTextureGeneratorClass {
       bctx.beginPath();
       bctx.arc(tx, ty, r, 0, Math.PI * 2);
       bctx.fill();
+
+      // Manchas úmidas com menor rugosidade (orvalho estígio)
+      rctx.fillStyle = i % 2 === 0 ? '#585858' : '#727272';
+      rctx.beginPath();
+      rctx.arc(tx, ty, r, 0, Math.PI * 2);
+      rctx.fill();
     }
 
     // Lâminas de grama em traços finos orgânicos
@@ -246,12 +290,13 @@ class TerrainTextureGeneratorClass {
 
     this._aplicarRuido(dctx, size, 0.09, true);
     this._aplicarRuido(bctx, size, 0.14, false);
+    this._aplicarRuido(rctx, size, 0.10, false);
   }
 
   /**
    * 3. GRAMADO VERDE (GRASS)
    */
-  _desenharGrass(dctx, bctx, size) {
+  _desenharGrass(dctx, bctx, rctx, size) {
     const bgGrad = dctx.createRadialGradient(size / 2, size / 2, 20, size / 2, size / 2, size * 0.75);
     bgGrad.addColorStop(0, '#2b6939');
     bgGrad.addColorStop(0.7, '#20522b');
@@ -261,6 +306,9 @@ class TerrainTextureGeneratorClass {
 
     bctx.fillStyle = '#505050';
     bctx.fillRect(0, 0, size, size);
+
+    rctx.fillStyle = '#b8b8b8';
+    rctx.fillRect(0, 0, size, size);
 
     for (let j = 0; j < 350; j++) {
       const gx = (j * 29) % size;
@@ -276,13 +324,14 @@ class TerrainTextureGeneratorClass {
 
     this._aplicarRuido(dctx, size, 0.08, true);
     this._aplicarRuido(bctx, size, 0.12, false);
+    this._aplicarRuido(rctx, size, 0.08, false);
   }
 
   /**
    * 4. TERRA BATIDA / CAMINHO DE SERVOS (DIRT)
-   * Solo argiloso compacto com sulcos e pedregulhos finos
+   * Solo argiloso compacto com sulcos e poças de água e lama especulares (Stylized Station)
    */
-  _desenharDirt(dctx, bctx, size) {
+  _desenharDirt(dctx, bctx, rctx, size) {
     // Base marrom terra intensa e contrastada
     const bgGrad = dctx.createRadialGradient(size / 2, size / 2, 20, size / 2, size / 2, size * 0.75);
     bgGrad.addColorStop(0, '#4a3320');
@@ -293,6 +342,9 @@ class TerrainTextureGeneratorClass {
 
     bctx.fillStyle = '#484848';
     bctx.fillRect(0, 0, size, size);
+
+    rctx.fillStyle = '#bfbfbf'; // Terra seca moderadamente fosca
+    rctx.fillRect(0, 0, size, size);
 
     // Sulcos orgânicos diagonais (marcas de tração / trilha)
     for (let s = 0; s < 6; s++) {
@@ -310,6 +362,46 @@ class TerrainTextureGeneratorClass {
       bctx.moveTo(0, yBase - 8);
       bctx.quadraticCurveTo(size * 0.5, yBase + 8, size, yBase - 4);
       bctx.stroke();
+
+      rctx.strokeStyle = '#555555';
+      rctx.lineWidth = 4 + (s % 3);
+      rctx.beginPath();
+      rctx.moveTo(0, yBase - 8);
+      rctx.quadraticCurveTo(size * 0.5, yBase + 8, size, yBase - 4);
+      rctx.stroke();
+    }
+
+    // Poças de lama e água especulares (Masterpiece: poças que refletem a luz do sol/lua)
+    const pocoesLama = [
+      { x: size * 0.35, y: size * 0.42, rx: 34, ry: 18, rot: 0.25 },
+      { x: size * 0.70, y: size * 0.65, rx: 26, ry: 15, rot: -0.30 }
+    ];
+    for (const p of pocoesLama) {
+      // Diffuse: tonalidade de lama encharcada e espelho escurecido
+      const pGradD = dctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, p.rx);
+      pGradD.addColorStop(0, '#181109');
+      pGradD.addColorStop(0.7, '#24190f');
+      pGradD.addColorStop(1, '#3d2817');
+      dctx.fillStyle = pGradD;
+      dctx.beginPath();
+      dctx.ellipse(p.x, p.y, p.rx, p.ry, p.rot, 0, Math.PI * 2);
+      dctx.fill();
+
+      // Bump: suave depressão
+      bctx.fillStyle = '#1c1c1c';
+      bctx.beginPath();
+      bctx.ellipse(p.x, p.y, p.rx, p.ry, p.rot, 0, Math.PI * 2);
+      bctx.fill();
+
+      // Roughness escuro (#161616) cria o reflexo especular d'água sob luz
+      const pGradR = rctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, p.rx);
+      pGradR.addColorStop(0, '#161616');
+      pGradR.addColorStop(0.7, '#2c2c2c');
+      pGradR.addColorStop(1, '#959595');
+      rctx.fillStyle = pGradR;
+      rctx.beginPath();
+      rctx.ellipse(p.x, p.y, p.rx, p.ry, p.rot, 0, Math.PI * 2);
+      rctx.fill();
     }
 
     // Cascalhos e seixos incrustados
@@ -331,16 +423,19 @@ class TerrainTextureGeneratorClass {
 
     this._aplicarRuido(dctx, size, 0.12, true);
     this._aplicarRuido(bctx, size, 0.16, false);
+    this._aplicarRuido(rctx, size, 0.10, false);
   }
 
   /**
    * 5. AREIA SEDIMENTAR DOURADA (SAND)
    */
-  _desenharSand(dctx, bctx, size) {
+  _desenharSand(dctx, bctx, rctx, size) {
     dctx.fillStyle = '#a68532';
     dctx.fillRect(0, 0, size, size);
     bctx.fillStyle = '#606060';
     bctx.fillRect(0, 0, size, size);
+    rctx.fillStyle = '#c5c5c5';
+    rctx.fillRect(0, 0, size, size);
 
     // Ondulações de dunas
     for (let w = 0; w < 8; w++) {
@@ -355,16 +450,19 @@ class TerrainTextureGeneratorClass {
 
     this._aplicarRuido(dctx, size, 0.14, true);
     this._aplicarRuido(bctx, size, 0.18, false);
+    this._aplicarRuido(rctx, size, 0.12, false);
   }
 
   /**
    * 6. ENCOSTA ROCHOSA (ROCK)
    */
-  _desenharRock(dctx, bctx, size) {
+  _desenharRock(dctx, bctx, rctx, size) {
     dctx.fillStyle = '#313742';
     dctx.fillRect(0, 0, size, size);
     bctx.fillStyle = '#505050';
     bctx.fillRect(0, 0, size, size);
+    rctx.fillStyle = '#909090';
+    rctx.fillRect(0, 0, size, size);
 
     // Fissuras e placas de ardósia
     for (let f = 0; f < 12; f++) {
@@ -383,16 +481,24 @@ class TerrainTextureGeneratorClass {
       bctx.moveTo(fx, fy);
       bctx.lineTo(fx + 35, fy + 25);
       bctx.stroke();
+
+      rctx.strokeStyle = '#353535';
+      rctx.lineWidth = 2;
+      rctx.beginPath();
+      rctx.moveTo(fx, fy);
+      rctx.lineTo(fx + 35, fy + 25);
+      rctx.stroke();
     }
 
     this._aplicarRuido(dctx, size, 0.15, true);
     this._aplicarRuido(bctx, size, 0.22, false);
+    this._aplicarRuido(rctx, size, 0.14, false);
   }
 
   /**
    * 7. SOLO CORROMPIDO / VAZIO NECRÓTICO (CORRUPTED SOIL)
    */
-  _desenharCorrupted(dctx, bctx, size) {
+  _desenharCorrupted(dctx, bctx, rctx, size) {
     const bgGrad = dctx.createRadialGradient(size / 2, size / 2, 10, size / 2, size / 2, size * 0.75);
     bgGrad.addColorStop(0, '#240d33');
     bgGrad.addColorStop(0.7, '#180724');
@@ -402,6 +508,8 @@ class TerrainTextureGeneratorClass {
 
     bctx.fillStyle = '#303030';
     bctx.fillRect(0, 0, size, size);
+    rctx.fillStyle = '#555555'; // Solo abissal vítreo
+    rctx.fillRect(0, 0, size, size);
 
     // Fissuras de essência pulsante
     for (let v = 0; v < 8; v++) {
@@ -420,20 +528,30 @@ class TerrainTextureGeneratorClass {
       dctx.moveTo(vx, vy);
       dctx.lineTo(vx + 40, vy + 30);
       dctx.stroke();
+
+      rctx.strokeStyle = '#1a1a1a';
+      rctx.lineWidth = 2;
+      rctx.beginPath();
+      rctx.moveTo(vx, vy);
+      rctx.lineTo(vx + 40, vy + 30);
+      rctx.stroke();
     }
 
     this._aplicarRuido(dctx, size, 0.12, true);
     this._aplicarRuido(bctx, size, 0.16, false);
+    this._aplicarRuido(rctx, size, 0.10, false);
   }
 
   /**
    * 8. NEVE NÓRDICA (SNOW)
    */
-  _desenharSnow(dctx, bctx, size) {
+  _desenharSnow(dctx, bctx, rctx, size) {
     dctx.fillStyle = '#d9e3ed';
     dctx.fillRect(0, 0, size, size);
     bctx.fillStyle = '#b0b0b0';
     bctx.fillRect(0, 0, size, size);
+    rctx.fillStyle = '#909090'; // Crosta de gelo e neve semi-reflexiva
+    rctx.fillRect(0, 0, size, size);
 
     for (let s = 0; s < 8; s++) {
       const y = s * 34 + 10;
@@ -445,12 +563,13 @@ class TerrainTextureGeneratorClass {
 
     this._aplicarRuido(dctx, size, 0.06, true);
     this._aplicarRuido(bctx, size, 0.08, false);
+    this._aplicarRuido(rctx, size, 0.08, false);
   }
 
   /**
    * 9. ÁGUAS ABISSAIS (WATER)
    */
-  _desenharWater(dctx, bctx, size, isDeep) {
+  _desenharWater(dctx, bctx, rctx, size, isDeep) {
     const c1 = isDeep ? '#061730' : '#0c3859';
     const c2 = isDeep ? '#0a2347' : '#14517d';
     const grad = dctx.createLinearGradient(0, 0, size, size);
@@ -461,6 +580,8 @@ class TerrainTextureGeneratorClass {
 
     bctx.fillStyle = '#606060';
     bctx.fillRect(0, 0, size, size);
+    rctx.fillStyle = '#101010'; // Superfície d'água espelhada com baixa rugosidade
+    rctx.fillRect(0, 0, size, size);
 
     // Caustics suaves
     dctx.strokeStyle = isDeep ? 'rgba(56, 189, 248, 0.18)' : 'rgba(125, 211, 252, 0.32)';
@@ -474,6 +595,7 @@ class TerrainTextureGeneratorClass {
     }
 
     this._aplicarRuido(dctx, size, 0.05, false);
+    this._aplicarRuido(rctx, size, 0.04, false);
   }
 
   /**

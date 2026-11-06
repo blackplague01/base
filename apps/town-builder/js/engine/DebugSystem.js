@@ -9,6 +9,7 @@
 
 import { GRID_SIZE, ehCelulaCaminhavel, ehViaPreferencial } from "./WorldSystem.js";
 import { ThreeMapEngine } from "./ThreeMapEngine.js";
+import { VoidParticleEngine3D, runParticleBenchmark } from "./ThreeParticleShaderSystem.js";
 
 class DebugSystemClass {
   constructor() {
@@ -198,6 +199,63 @@ class DebugSystemClass {
       chkAlvos.onchange = (e) => {
         this.mostrarMarcadoresAlvo = e.target.checked;
         ThreeMapEngine.markDirty(300);
+      };
+    }
+
+    const chkParticulas = document.getElementById("chkDebugParticulasShader");
+    if (chkParticulas) {
+      chkParticulas.onchange = (e) => {
+        if (VoidParticleEngine3D.group) {
+          VoidParticleEngine3D.group.visible = e.target.checked;
+        }
+        ThreeMapEngine.markDirty(300);
+      };
+    }
+
+    const btnToggleVortex = document.getElementById("btnDebugToggleVortex5000");
+    if (btnToggleVortex) {
+      btnToggleVortex.onclick = () => {
+        const ativo = VoidParticleEngine3D.toggleBenchmarkVortexInScene();
+        btnToggleVortex.classList.toggle("ativo", ativo);
+        btnToggleVortex.textContent = ativo ? "🌀 Remover Vórtice 5000" : "🌀 Vórtice 5000 (Cena)";
+        ThreeMapEngine.markDirty(2000);
+      };
+    }
+
+    const btnRunBench = document.getElementById("btnDebugRunBenchmark");
+    if (btnRunBench) {
+      btnRunBench.onclick = async () => {
+        const box = document.getElementById("dbgBenchmarkResultadoBox");
+        btnRunBench.disabled = true;
+        btnRunBench.textContent = "⏳ Medindo 300f...";
+        if (box) box.textContent = "Iniciando Warmup (60 frames) + Medição (300 frames) com 5000 partículas...";
+        try {
+          await runParticleBenchmark({
+            scene: ThreeMapEngine.scene,
+            renderer: ThreeMapEngine.renderer,
+            camera: ThreeMapEngine.camera,
+            onProgress: (prog) => {
+              if (box && prog.metrics) {
+                const m = prog.metrics;
+                box.innerHTML = `Progresso: <strong>${prog.framesCompleted}/${prog.totalFrames}</strong> · FPS: <strong>${m.fps.toFixed(1)}</strong> · Update avg/p95: <strong>${m.avgUpdateTime.toFixed(2)}ms / ${m.p95UpdateTime.toFixed(2)}ms</strong>`;
+              }
+            },
+            onResult: (res) => {
+              VoidParticleEngine3D.lastBenchmarkMetrics = res.metrics;
+              if (box && res.metrics) {
+                const m = res.metrics;
+                box.innerHTML = `
+                  <div style="color: #4ade80; font-weight: bold;">✓ Benchmark Concluído (5000 Partículas)</div>
+                  <div>FPS: <strong style="color: #c9a227;">${m.fps.toFixed(1)}</strong> · Frame (avg/p95): <strong>${m.avgFrameTime.toFixed(2)}ms / ${m.p95FrameTime.toFixed(2)}ms</strong></div>
+                  <div>Update (avg/p95): <strong>${m.avgUpdateTime.toFixed(2)}ms / ${m.p95UpdateTime.toFixed(2)}ms</strong> · Render: <strong>${m.avgRenderTime.toFixed(2)}ms</strong></div>
+                `;
+              }
+            }
+          });
+        } finally {
+          btnRunBench.disabled = false;
+          btnRunBench.textContent = "⚡ Benchmark (300 Frames)";
+        }
       };
     }
 
@@ -539,6 +597,12 @@ class DebugSystemClass {
           };
         });
       }
+    }
+
+    // 3. Aba de Controles 3D & Partículas ShaderMaterial
+    const elPartCount = document.getElementById("dbgStatParticulasShader");
+    if (elPartCount) {
+      elPartCount.textContent = String(VoidParticleEngine3D.getTotalActiveParticles());
     }
   }
 }

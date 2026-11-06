@@ -6,6 +6,7 @@
 
 import { FBXModelManager } from "../engine/FBXModelManager.js";
 import { itemDesbloqueadoPorBitOuTomo, registrarGastoRecurso } from "../core/GameState.js";
+import { normalizarFootprint } from "../input/TouchHandler.js";
 
 export let celulaInspecionada = null;
 
@@ -351,7 +352,7 @@ export function aprimorarEdificio(
 }
 
 /**
- * Demole a estrutura no tile inspecionado
+ * Demole a estrutura no tile inspecionado e limpa todo o seu footprint multi-tile
  */
 export function demolirTileInspecionado(
   gx,
@@ -364,12 +365,43 @@ export function demolirTileInspecionado(
     sincronizarAgentesComReino,
     fecharInspecao,
     dispararSussurro,
-    gridSize = 24
+    gridSize = 24,
+    CATALOGO = null
   } = callbacks;
 
-  if (gx >= 0 && gx < gridSize && gy >= 0 && gy < gridSize) {
-    grid[gx][gy].objeto = null;
-    grid[gx][gy].nivel = 1;
+  if (gx >= 0 && gx < gridSize && gy >= 0 && gy < gridSize && grid && grid[gx]) {
+    const celula = grid[gx][gy];
+    let ax = gx;
+    let ay = gy;
+    if (celula && celula.ancora && Number.isInteger(celula.ancora.x) && Number.isInteger(celula.ancora.y)) {
+      ax = celula.ancora.x;
+      ay = celula.ancora.y;
+    }
+
+    const celAncora = grid[ax] && grid[ax][ay];
+    const objId = celAncora ? celAncora.objeto : null;
+    const cat = CATALOGO || (typeof window !== "undefined" ? window.CATALOGO : null);
+    const def = (cat && objId) ? cat[objId] : null;
+    const fp = normalizarFootprint(def ? def.footprint : null);
+    const fpW = fp.w;
+    const fpH = fp.h;
+
+    for (let dx = 0; dx < fpW; dx++) {
+      for (let dy = 0; dy < fpH; dy++) {
+        const px = ax + dx;
+        const py = ay + dy;
+        if (px >= 0 && px < gridSize && py >= 0 && py < gridSize) {
+          const c = grid[px][py];
+          if (c) {
+            c.objeto = null;
+            c.bloqueado = false;
+            c.ancora = null;
+            c.nivel = 1;
+          }
+        }
+      }
+    }
+
     if (salvarHistorico) salvarHistorico();
     if (sincronizarAgentesComReino) sincronizarAgentesComReino();
     if (fecharInspecao) fecharInspecao();

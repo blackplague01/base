@@ -228,8 +228,31 @@ class FBXModelManagerClass {
       crates: "prop_pilha_caixotes_grande.fbx",
       graveyard: "poi_cordilheira_espectros_1.fbx",
       flowers: "flora_carvalho_ancestral_2.fbx",
-      rocks_deco: "poi_montanha_penedo_monolitico.fbx"
+      rocks_deco: "poi_montanha_penedo_monolitico.fbx",
+
+      // ── Módulos Canônicos do Ato I (KayKit & Packs de Bioma) ──
+      fence: "packs/kaykit/fbx/fence.fbx",
+      fence_broken: "packs/kaykit/fbx/fence_broken.fbx",
+      fence_gate: "packs/kaykit/fbx/fence_gate.fbx",
+      post: "packs/kaykit/fbx/post.fbx",
+      post_lantern: "packs/kaykit/fbx/post_lantern.fbx",
+      bench: "packs/kaykit/fbx/bench.fbx",
+      bench_decorated: "packs/kaykit/fbx/bench_decorated.fbx",
+      pumpkin_orange: "packs/kaykit/fbx/pumpkin_orange.fbx",
+      pumpkin_yellow: "packs/kaykit/fbx/pumpkin_yellow.fbx",
+      pumpkin_orange_jackolantern: "packs/kaykit/fbx/pumpkin_orange_jackolantern.fbx",
+      pumpkin_yellow_jackolantern: "packs/kaykit/fbx/pumpkin_yellow_jackolantern.fbx",
+      shrine: "packs/kaykit/fbx/shrine.fbx",
+      coffin: "packs/kaykit/fbx/coffin.fbx",
+      tree_dead_large: "packs/kaykit/fbx/tree_dead_large.fbx",
+      tree_dead_medium: "packs/kaykit/fbx/tree_dead_medium.fbx",
+      tree_pine_orange_large: "packs/kaykit/fbx/tree_pine_orange_large.fbx",
+      tree_pine_yellow_large: "packs/kaykit/fbx/tree_pine_yellow_large.fbx"
     };
+
+    this.kaykitAtlasTexture = null;
+    this.characterAtlasTexture = null;
+    this.failedModels = new Set();
   }
 
   /**
@@ -261,6 +284,15 @@ class FBXModelManagerClass {
       this.offscreenRenderer.outputEncoding = THREE.sRGBEncoding;
       this.offscreenRenderer.toneMapping = THREE.ACESFilmicToneMapping;
       this.offscreenRenderer.toneMappingExposure = 1.25;
+
+      // Carrega texturas atlas canônicas com sRGB encoding (Otimizado com WebP)
+      if (typeof THREE.TextureLoader !== 'undefined') {
+        const texLoader = new THREE.TextureLoader();
+        this.kaykitAtlasTexture = texLoader.load('./assets/packs/kaykit/textures/halloweenbits_texture.webp');
+        if (this.kaykitAtlasTexture) this.kaykitAtlasTexture.encoding = THREE.sRGBEncoding;
+        this.characterAtlasTexture = texLoader.load('./assets/characters/textures/WBA_GradientAtlas_Halloween_v1.webp');
+        if (this.characterAtlasTexture) this.characterAtlasTexture.encoding = THREE.sRGBEncoding;
+      }
 
       this.offscreenScene = new THREE.Scene();
 
@@ -418,9 +450,12 @@ class FBXModelManagerClass {
       return id;
     }
 
-    // 2. Se o catálogo declara um fbx físico válido
-    if (CATALOGO[id] && CATALOGO[id].fbx && AVAILABLE_FBX_MODELS.includes(CATALOGO[id].fbx)) {
-      return CATALOGO[id].fbx;
+    // 2. Se o catálogo declara um fbx físico válido (com subdiretório em pack ou na lista base)
+    if (CATALOGO[id] && CATALOGO[id].fbx) {
+      const fbxPath = CATALOGO[id].fbx;
+      if (fbxPath.includes('/') || AVAILABLE_FBX_MODELS.includes(fbxPath)) {
+        return fbxPath;
+      }
     }
 
     // 3. Resolução por proximidade semântica
@@ -463,6 +498,8 @@ class FBXModelManagerClass {
    * Carrega e renderiza um modelo 3D real (FBX ou GLB/GLTF)
    */
   async loadModel(id) {
+    if (this.failedModels.has(id)) return null;
+
     const existing = this.getModelData(id);
     if (existing) {
       if (!this.models.has(id)) {
@@ -481,7 +518,7 @@ class FBXModelManagerClass {
     }
 
     const fileName = this.getFBXFileName(id);
-    if (!fileName) return null;
+    if (!fileName || this.failedModels.has(fileName)) return null;
 
     // Se o arquivo já foi carregado por outro alias/id
     if (this.models.has(fileName)) {
@@ -509,6 +546,8 @@ class FBXModelManagerClass {
         } catch (err) {
           console.error(`[FBXModelManager] Erro ao processar malha 3D de '${id}':`, err);
           this.loadingPromises.delete(id);
+          this.failedModels.add(id);
+          if (fileName) this.failedModels.add(fileName);
           resolve(null);
         }
       };
@@ -516,6 +555,8 @@ class FBXModelManagerClass {
       const onModelError = (err) => {
         console.warn(`[FBXModelManager] Falha de carga em '${url}':`, err);
         this.loadingPromises.delete(id);
+        this.failedModels.add(id);
+        if (fileName) this.failedModels.add(fileName);
         resolve(null);
       };
 
@@ -548,6 +589,21 @@ class FBXModelManagerClass {
     let vertexCount = 0;
     let triangleCount = 0;
 
+    // 0. Remove planos de sombra/chão fakes (meshes planas com altura y < 0.1 e span horizontal > 5)
+    const discardMeshes = [];
+    object.traverse((child) => {
+      if (child.isMesh) {
+        const b = new THREE.Box3().setFromObject(child);
+        const s = b.getSize(new THREE.Vector3());
+        if (s.y < 0.1 && (s.x > 5 || s.z > 5)) {
+          discardMeshes.push(child);
+        }
+      }
+    });
+    for (const dm of discardMeshes) {
+      if (dm.parent) dm.parent.remove(dm);
+    }
+
     object.traverse((child) => {
       if (child.isMesh) {
         child.castShadow = true;
@@ -568,20 +624,29 @@ class FBXModelManagerClass {
       }
     });
 
+    // Otimização Soberana do Arquiteto do Vazio:
+    // Funde centenas de sub-meshes de folhas ou peças modulares em geometrias atômicas contíguas
+    this._fundirSubmeshesPorMaterial(object, id, fileName);
+
     const box = new THREE.Box3().setFromObject(object);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
 
+    // Centraliza internamente para que o pivô do modelo coincida com o centro da base
     object.position.x = -center.x;
     object.position.y = -box.min.y;
     object.position.z = -center.z;
+
+    const centeredGroup = new THREE.Group();
+    centeredGroup.name = 'centered_' + id;
+    centeredGroup.add(object);
 
     const maxDimension = Math.max(size.x, size.z);
     const targetBaseSize = 34;
     const scaleFactor = targetBaseSize / (maxDimension || 1);
 
     const modelGroup = new THREE.Group();
-    modelGroup.add(object);
+    modelGroup.add(centeredGroup.clone(true));
     modelGroup.scale.set(scaleFactor, scaleFactor, scaleFactor);
 
     // Limpa a cena offscreen mantendo apenas as luzes
@@ -627,7 +692,7 @@ class FBXModelManagerClass {
     return {
       id,
       fileName,
-      fbxObject: object.clone(),
+      fbxObject: centeredGroup,
       spriteCanvas,
       width: visualWidth,
       height: Math.max(visualHeight, 48),
@@ -653,20 +718,42 @@ class FBXModelManagerClass {
     materials.forEach((mat) => {
       mat.side = THREE.DoubleSide;
 
-      // Se o modelo já possui textura mapeada (como assets extraídos de GLTF/GLB), respeita o mapa original
+      const matName = (mat.name || '').toLowerCase();
+      const nodeName = (child.name || '').toLowerCase();
+      const fileLower = (fileName || '').toLowerCase();
+      const idLower = (id || '').toLowerCase();
+
+      // 1. Injeção de Atlas de Textura Canônico em modelos FBX sem textura embutida
+      if (!mat.map && this.kaykitAtlasTexture && (fileLower.includes('kaykit') || idLower.includes('crypt') || idLower.includes('tree_dead') || idLower.includes('grave') || idLower.includes('coffin') || idLower.includes('fence') || idLower.includes('arch') || idLower.includes('bench'))) {
+        mat.map = this.kaykitAtlasTexture;
+        if (mat.color) mat.color.setHex(0xffffff);
+        mat.needsUpdate = true;
+      } else if (!mat.map && this.characterAtlasTexture && (fileLower.includes('character') || idLower.includes('tier') || idLower.includes('mordecai'))) {
+        mat.map = this.characterAtlasTexture;
+        if (mat.color) mat.color.setHex(0xffffff);
+        mat.needsUpdate = true;
+      }
+
+      // 2. Se o modelo já possui textura mapeada (como assets de GLTF/GLB), respeita o mapa original e garante cores vivas
       if (mat.map) {
+        if (mat.map.encoding !== THREE.sRGBEncoding) {
+          mat.map.encoding = THREE.sRGBEncoding;
+          mat.map.needsUpdate = true;
+        }
+        if (mat.color) {
+          mat.color.setHex(0xffffff);
+        }
+        if (mat.metalness > 0.2 && !matName.includes('metal')) {
+          mat.metalness = 0.05;
+        }
         mat.roughness = mat.roughness != null ? mat.roughness : 0.75;
         return;
       }
 
-      const matName = (mat.name || '').toLowerCase();
-      const nodeName = (child.name || '').toLowerCase();
-      const fileLower = (fileName || '').toLowerCase();
-
-      if (matName.includes('wood') || nodeName.includes('wood') || matName.includes('timber') || matName.includes('tronco')) {
-        mat.color = new THREE.Color(0x6b4226);
-        mat.roughness = 0.78;
-      } else if (matName.includes('leaf') || matName.includes('foliage') || nodeName.includes('leaf') || fileLower.includes('flora')) {
+      if (matName.includes('wood') || nodeName.includes('wood') || matName.includes('timber') || matName.includes('tronco') || matName.includes('bark') || nodeName.includes('bark')) {
+        mat.color = new THREE.Color(0x5c3a21);
+        mat.roughness = 0.82;
+      } else if (matName.includes('leaf') || matName.includes('foliage') || nodeName.includes('leaf') || fileLower.includes('flora') || fileLower.includes('arvore') || idLower.includes('arvore')) {
         // Estética Botanics (Sujen Phea): variação de clorofila por espécie + transluscência suave de copa
         if (fileLower.includes('carvalho_ancestral_2')) {
           mat.color = new THREE.Color(0x4d6b2c);
@@ -705,10 +792,152 @@ class FBXModelManagerClass {
       } else {
         if (mat.color && (mat.color.r < 0.1 && mat.color.g < 0.1 && mat.color.b < 0.1)) {
           mat.color = new THREE.Color(0x64748b);
+          mat.metalness = 0.05;
           mat.roughness = 0.76;
         }
       }
     });
+  }
+
+  /**
+   * Fusão Atômica de Geometrias:
+   * Une centenas de sub-meshes fragmentadas (ex: folhagens de árvores GLB)
+   * em uma única BufferGeometry contígua por material, reduzindo draw calls de 3.300+ para < 80.
+   */
+  _fundirSubmeshesPorMaterial(rootObject, id, fileName) {
+    if (!rootObject || typeof THREE === 'undefined') return;
+
+    const meshesPorMaterial = new Map();
+    const todasMeshes = [];
+
+    rootObject.updateMatrixWorld(true);
+    const rootInv = new THREE.Matrix4().copy(rootObject.matrixWorld).invert();
+
+    rootObject.traverse((child) => {
+      if (child.isMesh && child.geometry && child.geometry.attributes && child.geometry.attributes.position) {
+        todasMeshes.push(child);
+        const mat = child.material;
+        const matKey = Array.isArray(mat) ? mat.map(m => m.uuid).join('_') : (mat ? mat.uuid : 'padrao');
+        if (!meshesPorMaterial.has(matKey)) {
+          meshesPorMaterial.set(matKey, { material: mat, meshes: [] });
+        }
+        meshesPorMaterial.get(matKey).meshes.push(child);
+      }
+    });
+
+    // Se o modelo tem poucas meshes (ex: 1 ou 2), não necessita de merge
+    if (todasMeshes.length <= 2) return;
+
+    const isFlora = (typeof id === 'string' && (id.startsWith('arvore_') || id.startsWith('flora_'))) ||
+                    (typeof fileName === 'string' && fileName.includes('natureza'));
+
+    todasMeshes.forEach((m) => {
+      if (m.parent) m.parent.remove(m);
+    });
+
+    for (const [matKey, grupo] of meshesPorMaterial.entries()) {
+      const { material, meshes } = grupo;
+      if (!meshes.length) continue;
+
+      let totalPos = 0;
+      let totalIdx = 0;
+      let temNormals = true;
+      let temUvs = true;
+
+      for (const m of meshes) {
+        const geom = m.geometry;
+        totalPos += geom.attributes.position.count;
+        if (geom.index) totalIdx += geom.index.count;
+        else totalIdx += geom.attributes.position.count;
+        if (!geom.attributes.normal) temNormals = false;
+        if (!geom.attributes.uv) temUvs = false;
+      }
+
+      const positions = new Float32Array(totalPos * 3);
+      const normals = temNormals ? new Float32Array(totalPos * 3) : null;
+      const uvs = temUvs ? new Float32Array(totalPos * 2) : null;
+      const indices = new Uint32Array(totalIdx);
+
+      let posOffset = 0;
+      let idxOffset = 0;
+      let vertexOffset = 0;
+
+      const v = new THREE.Vector3();
+      const n = new THREE.Vector3();
+      const localMat = new THREE.Matrix4();
+
+      for (const m of meshes) {
+        localMat.multiplyMatrices(rootInv, m.matrixWorld);
+        const normalMat = new THREE.Matrix3();
+        try {
+          normalMat.getNormalMatrix(localMat);
+        } catch (e) {
+          normalMat.identity();
+        }
+
+        const geom = m.geometry;
+        const pAttr = geom.attributes.position;
+        const nAttr = geom.attributes.normal;
+        const uAttr = geom.attributes.uv;
+
+        for (let i = 0; i < pAttr.count; i++) {
+          v.fromBufferAttribute(pAttr, i).applyMatrix4(localMat);
+          positions[(posOffset + i) * 3] = isFinite(v.x) ? v.x : 0;
+          positions[(posOffset + i) * 3 + 1] = isFinite(v.y) ? v.y : 0;
+          positions[(posOffset + i) * 3 + 2] = isFinite(v.z) ? v.z : 0;
+
+          if (normals && nAttr) {
+            n.fromBufferAttribute(nAttr, i).applyMatrix3(normalMat).normalize();
+            normals[(posOffset + i) * 3] = isFinite(n.x) ? n.x : 0;
+            normals[(posOffset + i) * 3 + 1] = isFinite(n.y) ? n.y : 1;
+            normals[(posOffset + i) * 3 + 2] = isFinite(n.z) ? n.z : 0;
+          }
+
+          if (uvs && uAttr) {
+            const u = uAttr.getX(i);
+            const w = uAttr.getY(i);
+            uvs[(posOffset + i) * 2] = isFinite(u) ? u : 0;
+            uvs[(posOffset + i) * 2 + 1] = isFinite(w) ? w : 0;
+          }
+        }
+
+        if (geom.index) {
+          for (let i = 0; i < geom.index.count; i++) {
+            indices[idxOffset + i] = geom.index.getX(i) + vertexOffset;
+          }
+          idxOffset += geom.index.count;
+        } else {
+          for (let i = 0; i < pAttr.count; i++) {
+            indices[idxOffset + i] = i + vertexOffset;
+          }
+          idxOffset += pAttr.count;
+        }
+
+        vertexOffset += pAttr.count;
+        posOffset += pAttr.count;
+      }
+
+      const mergedGeom = new THREE.BufferGeometry();
+      mergedGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      if (normals) mergedGeom.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+      if (uvs) mergedGeom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+      mergedGeom.setIndex(new THREE.BufferAttribute(indices, 1));
+      try {
+        mergedGeom.computeBoundingBox();
+        mergedGeom.computeBoundingSphere();
+      } catch (e) {}
+
+      const mergedMesh = new THREE.Mesh(mergedGeom, material);
+      const matName = (material && material.name) ? material.name.toLowerCase() : '';
+      const ehFolha = isFlora && (matName.includes('folha') || matName.includes('leaf') || matName.includes('leaves') || matName.includes('ar12folha'));
+
+      // Folhagem opaca/translúcida recebe sombra mas não projeta (evita gargalo severo de penumbra)
+      mergedMesh.castShadow = !ehFolha;
+      mergedMesh.receiveShadow = true;
+      mergedMesh.name = `${id}_merged_${matKey}`;
+
+      rootObject.add(mergedMesh);
+    }
   }
 
   /**
@@ -756,6 +985,33 @@ class FBXModelManagerClass {
     for (const id of essentials) {
       this.loadModel(id);
     }
+  }
+
+  /**
+   * Precarrega lista de modelos retornando promessa aguardável e progresso
+   */
+  async preloadModelsList(idList, onProgress = null) {
+    if (!this.isInitialized) {
+      this.init();
+    }
+    const unicos = [...new Set(idList.filter(Boolean))];
+    let concluidos = 0;
+    const total = unicos.length;
+
+    const promessas = unicos.map(async (id) => {
+      try {
+        await this.loadModel(id);
+      } catch (e) {
+        // Ignora falhas pontuais
+      } finally {
+        concluidos++;
+        if (onProgress) {
+          onProgress(concluidos, total, id);
+        }
+      }
+    });
+
+    await Promise.all(promessas);
   }
 
   /**

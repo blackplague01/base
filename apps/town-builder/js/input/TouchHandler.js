@@ -70,6 +70,63 @@ export function floodFillTerreno(startX, startY, alvo, novo, grid, gridSize = 24
 }
 
 /**
+ * Normaliza pegadas de estruturas e árvores (suporta "4x4", "2x2", "2x1", "1x1" ou { w, h })
+ */
+export function normalizarFootprint(footprint) {
+  if (!footprint) return { w: 1, h: 1 };
+  if (typeof footprint === 'object' && Number.isInteger(footprint.w) && Number.isInteger(footprint.h)) {
+    return { w: Math.max(1, footprint.w), h: Math.max(1, footprint.h) };
+  }
+  if (typeof footprint === 'string') {
+    const partes = footprint.toLowerCase().replace(/×/g, 'x').split('x').map(n => parseInt(n, 10) || 1);
+    return { w: Math.max(1, partes[0] || 1), h: Math.max(1, partes[1] || 1) };
+  }
+  return { w: 1, h: 1 };
+}
+
+/**
+ * Remove atomicamente um objeto e todas as células bloqueadas por sua pegada (footprint)
+ */
+export function desalocarObjetoEFootprint(tx, ty, grid, gridSize = 24, CATALOGO = null) {
+  if (!grid || tx < 0 || tx >= gridSize || ty < 0 || ty >= gridSize) return false;
+  const celula = grid[tx][ty];
+  if (!celula) return false;
+
+  let ax = tx;
+  let ay = ty;
+  if (celula.ancora && Number.isInteger(celula.ancora.x) && Number.isInteger(celula.ancora.y)) {
+    ax = celula.ancora.x;
+    ay = celula.ancora.y;
+  }
+
+  const celAncora = grid[ax] && grid[ax][ay];
+  const objId = celAncora ? celAncora.objeto : null;
+  const def = (CATALOGO && objId) ? CATALOGO[objId] : null;
+  const fp = normalizarFootprint(def ? def.footprint : null);
+  const fpW = fp.w;
+  const fpH = fp.h;
+
+  let limpou = false;
+  for (let dx = 0; dx < fpW; dx++) {
+    for (let dy = 0; dy < fpH; dy++) {
+      const px = ax + dx;
+      const py = ay + dy;
+      if (px >= 0 && px < gridSize && py >= 0 && py < gridSize) {
+        const c = grid[px][py];
+        if (c.objeto || c.bloqueado || c.ancora) {
+          c.objeto = null;
+          c.bloqueado = false;
+          c.ancora = null;
+          c.nivel = 1;
+          limpou = true;
+        }
+      }
+    }
+  }
+  return limpou;
+}
+
+/**
  * Aplicação das ferramentas de pincel, borracha, conta-gotas, balde ou cursor
  */
 export function aplicarPincel(
@@ -130,18 +187,20 @@ export function aplicarPincel(
   let houveMudanca = false;
   const offset = Math.floor((tamanhoPincel - 1) / 2);
 
-  for (let dx = 0; dx < tamanhoPincel; dx++) {
-    for (let dy = 0; dy < tamanhoPincel; dy++) {
-      const tx = gx - offset + dx;
-      const ty = gy - offset + dy;
-      if (tx < 0 || tx >= gridSize || ty < 0 || ty >= gridSize) continue;
+  // 1. Ferramenta Apagar: expurga objetos (e seus footprints atômicos) ou reverte terrenos
+  if (ferramentaAtual === "apagar") {
+    for (let dx = 0; dx < tamanhoPincel; dx++) {
+      for (let dy = 0; dy < tamanhoPincel; dy++) {
+        const tx = gx - offset + dx;
+        const ty = gy - offset + dy;
+        if (tx < 0 || tx >= gridSize || ty < 0 || ty >= gridSize) continue;
 
-      const celula = grid[tx][ty];
-      if (ferramentaAtual === "apagar") {
+        const celula = grid[tx][ty];
         if (filtroCamada === "objetos") {
-          if (celula.objeto) {
-            celula.objeto = null;
-            houveMudanca = true;
+          if (celula.objeto || celula.bloqueado || celula.ancora) {
+            if (desalocarObjetoEFootprint(tx, ty, grid, gridSize, CATALOGO)) {
+              houveMudanca = true;
+            }
           }
         } else if (filtroCamada === "terreno") {
           if (celula.terreno !== "grass") {
@@ -149,28 +208,110 @@ export function aplicarPincel(
             houveMudanca = true;
           }
         } else {
-          if (celula.objeto) {
-            celula.objeto = null;
-            houveMudanca = true;
+          if (celula.objeto || celula.bloqueado || celula.ancora) {
+            if (desalocarObjetoEFootprint(tx, ty, grid, gridSize, CATALOGO)) {
+              houveMudanca = true;
+            }
           } else if (celula.terreno !== "grass") {
             celula.terreno = "grass";
             houveMudanca = true;
           }
         }
-      } else if (ferramentaAtual === "pintar" && def) {
-        if (def.tipo === "terreno") {
-          if (filtroCamada !== "objetos") {
+      }
+    }
+  } else if (ferramentaAtual === "pintar" && def) {
+    // 2. Pintura de Terreno
+    if (def.tipo === "terreno") {
+      if (filtroCamada !== "objetos") {
+        for (let dx = 0; dx < tamanhoPincel; dx++) {
+          for (let dy = 0; dy < tamanhoPincel; dy++) {
+            const tx = gx - offset + dx;
+            const ty = gy - offset + dy;
+            if (tx < 0 || tx >= gridSize || ty < 0 || ty >= gridSize) continue;
+            const celula = grid[tx][ty];
             if (celula.terreno !== def.id) {
               celula.terreno = def.id;
               houveMudanca = true;
             }
           }
+        }
+      }
+    } else {
+      // 3. Pintura de Objetos / Flora / Monumentos
+      if (filtroCamada !== "terreno") {
+        const fp = normalizarFootprint(def.footprint);
+        const fpW = fp.w;
+        const fpH = fp.h;
+
+        if (fpW > 1 || fpH > 1) {
+          // Validação atômica de pegada multi-tile (2x2, 4x4)
+          if (gx + fpW > gridSize || gy + fpH > gridSize) {
+            if (dispararSussurro) dispararSussurro(`Espaço insuficiente nos confins do mapa para erigir ${def.nome || 'estrutura'} (${fpW}x${fpH}).`);
+            return;
+          }
+
+          let impedimento = null;
+          for (let fx = 0; fx < fpW; fx++) {
+            for (let fy = 0; fy < fpH; fy++) {
+              const cx = gx + fx;
+              const cy = gy + fy;
+              const c = grid[cx][cy];
+              if (c.terreno === "water") {
+                impedimento = "Águas profundas impedem a fundação.";
+                break;
+              }
+              if (c.objeto || c.bloqueado) {
+                impedimento = "Área obstruída por outra estrutura.";
+                break;
+              }
+            }
+            if (impedimento) break;
+          }
+
+          if (impedimento) {
+            if (dispararSussurro) dispararSussurro(impedimento);
+            return;
+          }
+
+          // Assenta a estrutura atômica com âncora soberana e periferia bloqueada
+          for (let fx = 0; fx < fpW; fx++) {
+            for (let fy = 0; fy < fpH; fy++) {
+              const cx = gx + fx;
+              const cy = gy + fy;
+              const c = grid[cx][cy];
+              if (fx === 0 && fy === 0) {
+                c.objeto = def.id;
+                c.nivel = 1;
+                c.bloqueado = false;
+                c.ancora = null;
+              } else {
+                c.objeto = null;
+                c.nivel = 1;
+                c.bloqueado = true;
+                c.ancora = { x: gx, y: gy };
+              }
+            }
+          }
+          houveMudanca = true;
         } else {
-          if (filtroCamada !== "terreno") {
-            if (celula.objeto !== def.id) {
-              celula.objeto = def.id;
-              celula.nivel = 1;
-              houveMudanca = true;
+          // Estrutura 1x1 convencional com raio de pincel
+          for (let dx = 0; dx < tamanhoPincel; dx++) {
+            for (let dy = 0; dy < tamanhoPincel; dy++) {
+              const tx = gx - offset + dx;
+              const ty = gy - offset + dy;
+              if (tx < 0 || tx >= gridSize || ty < 0 || ty >= gridSize) continue;
+              const c = grid[tx][ty];
+              if (c.terreno === "water") continue;
+              if (c.bloqueado || c.ancora) {
+                desalocarObjetoEFootprint(tx, ty, grid, gridSize, CATALOGO);
+              }
+              if (c.objeto !== def.id) {
+                c.objeto = def.id;
+                c.nivel = 1;
+                c.bloqueado = false;
+                c.ancora = null;
+                houveMudanca = true;
+              }
             }
           }
         }

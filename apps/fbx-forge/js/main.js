@@ -1,6 +1,6 @@
 /**
- * FBX FORGE · PONTO DE ENTRADA PRINCIPAL
- * O Arquiteto do Vazio · Regência das Almas e Modelos FBX
+ * FBX & GLB FORGE · PONTO DE ENTRADA PRINCIPAL
+ * O Arquiteto do Vazio · Regência dos Assets e Dissecador de Cenários 3D
  */
 
 import { FileStore } from './core/FileStore.js';
@@ -8,6 +8,7 @@ import { AssetCatalog } from './core/AssetCatalog.js';
 import { Viewer3D } from './engine/Viewer3D.js';
 import { ModelListUI } from './ui/ModelListUI.js';
 import { AnimationControls } from './ui/AnimationControls.js';
+import { SceneTreeUI } from './ui/SceneTreeUI.js';
 import { ModalUI } from './ui/ModalUI.js';
 
 class FBXForgeApp {
@@ -17,9 +18,12 @@ class FBXForgeApp {
     this.viewer = null;
     this.listUI = null;
     this.animControls = null;
+    this.sceneTreeUI = null;
     this.modal = null;
 
     this.activeCameraPreset = 'perspective';
+    this.lastForgedName = 'large_oak_tree_002_lod0001.glb';
+    this.forgedHistory = ['large_oak_tree_002_lod0001.glb'];
   }
 
   async init() {
@@ -43,7 +47,7 @@ class FBXForgeApp {
       viewer: this.viewer
     });
 
-    // 4. UI da Lista de Modelos (Barra Esquerda)
+    // 4. UI da Lista de Modelos (Barra Esquerda · ARQUIVO DE ALMAS)
     this.listUI = new ModelListUI({
       container: document.getElementById('modelListContainer'),
       searchInput: document.getElementById('searchInput'),
@@ -51,12 +55,30 @@ class FBXForgeApp {
       filterPills: document.querySelectorAll('.pill-btn'),
       bulkBar: document.getElementById('sidebarBulkBar'),
       catalog: this.catalog,
+      modal: this.modal,
       onSelectModel: (item) => this.loadModelIntoViewer(item),
       onDeleteSingle: (item) => this.handleDeleteModel(item),
-      onBatchDelete: (items) => this.handleBatchDelete(items)
+      onBatchDelete: (items) => this.handleBatchDelete(items),
+      onReplaceGeometry: (item) => this.triggerReplaceGeometry(item),
+      onSaveManifest: () => this.saveManifestJson(true)
     });
 
-    // 5. Ligações dos Metadados do Modelo Carregado
+    // 5. UI da Árvore de Peças do Cenário (CÓDEX DA CRIAÇÃO · Dissecador 3D)
+    this.sceneTreeUI = new SceneTreeUI({
+      container: document.getElementById('sceneTreeContainer'),
+      searchInput: document.getElementById('sceneSearchInput'),
+      selectedNodeInfo: document.getElementById('selectedNodeInfo'),
+      btnDeleteSelected: document.getElementById('btnDeleteSelectedNode'),
+      btnExportPrunedGLB: document.getElementById('btnExportPrunedGLB'),
+      btnIsolateSelected: document.getElementById('btnIsolateSelectedNode'),
+      btnExportIsolatedGLB: document.getElementById('btnExportIsolatedGLB'),
+      viewer: this.viewer,
+      modal: this.modal,
+      fileStore: this.fileStore,
+      onAssetForged: (finalName, blob) => this._onAssetForged(finalName, blob)
+    });
+
+    // 6. Ligações dos Metadados do Modelo Carregado
     this.viewer.onModelLoaded = (metadata, animations) => {
       const activeItem = this.catalog.getSelectedItem();
       if (activeItem) {
@@ -66,63 +88,737 @@ class FBXForgeApp {
         });
         this._updateInspectorUI(activeItem, metadata, animations);
         this.animControls.updateForModel(animations);
+        if (this.sceneTreeUI.clearLayerSelection) {
+          this.sceneTreeUI.clearLayerSelection();
+        }
+        this.sceneTreeUI.render();
         this._updateTelemetry();
         this.listUI.render();
+
+        const lightSelect = document.getElementById('lightSelect');
+        if (lightSelect && this.viewer.activeLightingPreset) {
+          lightSelect.value = this.viewer.activeLightingPreset;
+        }
       }
     };
 
-    // 6. Conecta Eventos do Topo e Viewport
+    // 6.5 Sincronização do Nó Selecionado no Palco 3D
+    const existingOnNodeSelected = this.viewer.onNodeSelected;
+    this.viewer.onNodeSelected = (node) => {
+      if (typeof existingOnNodeSelected === 'function') {
+        existingOnNodeSelected(node);
+      }
+      this._syncTransformInputs(node);
+      if (node) {
+        const nodeName = node.name || 'Malha Sem Nome';
+        const vertCount = (node.geometry && node.geometry.attributes && node.geometry.attributes.position) ? node.geometry.attributes.position.count : 0;
+        this.logScanner(`🎯 Peça 3D selecionada no palco: "${nodeName}" (${vertCount.toLocaleString()} vértices)`, 'log-cyan');
+      }
+    };
+
+    // 7. Conecta Eventos e Abas
     this._bindHeaderActions();
     this._bindViewportHUD();
     this._bindInspectorActions();
+    this._bindAnimationInfusion();
+    this._bindInspectorTabs();
+    this._bindLoreTabActions();
+    this._bindPipelineScanner();
     this._bindDragAndDrop();
     this._bindKeyboardShortcuts();
+    this._bindBoneStudioControls();
 
-    // 7. Render Inicial do Catálogo
+    // 8. Carregamento Inicial do Manifesto Canônico do Void
     this.catalog.subscribe((event, data) => {
       this._updateTelemetry();
+      this._syncBoneOutliner();
     });
+
+    await this.catalog.loadVoidDomainPreset();
+
+    // 9. Processamento de Modelo Solicitado via URL (Dissecador de Ficheiros do Hub)
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetModel = urlParams.get('model') || urlParams.get('asset') || urlParams.get('path');
+    const sourceApp = urlParams.get('app') || 'town-builder';
+
+    let itemToLoad = null;
+
+    if (targetModel) {
+      const targetBase = targetModel.split('/').pop().toLowerCase();
+      const targetNormalizado = targetModel.replace(/^\/+/, '').toLowerCase();
+
+      // Procura primeiro correspondência no catálogo já populado pelo manifesto
+      itemToLoad = this.catalog.items.find(i => {
+        const idLower = (i.id || '').toLowerCase();
+        const nameLower = (i.name || '').toLowerCase();
+        const pathLower = (i.path || '').replace(/^\/+/, '').toLowerCase();
+        return idLower === targetNormalizado ||
+               nameLower === targetBase ||
+               pathLower.endsWith(targetNormalizado) ||
+               targetNormalizado.endsWith(pathLower) ||
+               (i.canonicalPath && i.canonicalPath.toLowerCase().endsWith(targetBase));
+      });
+
+      if (itemToLoad) {
+        itemToLoad.selected = true;
+        this.catalog.selectItem(itemToLoad.id);
+        const biomaInfo = itemToLoad.biome ? ` (${itemToLoad.biome} · ${itemToLoad.act || 'Ato Geral'})` : '';
+        this.modal.showToast(`🛡️ Mapeado no Manifesto Canônico: ${itemToLoad.name}${biomaInfo}`, 'gold');
+      } else {
+        // Asset do pack não mapeado explicitamente: indexa dinamicamente para auditoria
+        const nomeArquivo = targetModel.split('/').pop();
+        const ext = '.' + nomeArquivo.split('.').pop().toLowerCase();
+        const idDinamico = 'audit_' + nomeArquivo.replace(/[^a-zA-Z0-9_-]/g, '_');
+
+        let urlCompleta = targetModel;
+        if (!urlCompleta.startsWith('http://') && !urlCompleta.startsWith('https://') && !urlCompleta.startsWith('/')) {
+          urlCompleta = `/apps/${sourceApp}/${targetModel}`;
+        }
+
+        const ehGLB = ext === '.glb' || ext === '.gltf';
+
+        itemToLoad = {
+          id: idDinamico,
+          name: nomeArquivo,
+          path: urlCompleta,
+          format: ehGLB ? 'glb' : 'fbx',
+          category: targetModel.includes('natureza') ? 'natureza' : (targetModel.includes('vias') ? 'vias' : 'infra'),
+          biome: targetModel.includes('floresta') ? 'Floresta Primordial' : 'Pack de Assets',
+          act: targetModel.includes('ato1') ? 'ato_i' : 'ato_desconhecido',
+          actLabel: targetModel.includes('ato1') ? '🌲 Ato I' : '📦 Pack',
+          papel: nomeArquivo.replace(/\.[^/.]+$/, '').replace(/_/g, ' '),
+          tipo: ehGLB ? 'Malha Estática GLB' : 'Malha / Rig FBX',
+          lore: `Asset auditado via Dissecador de Ficheiros (/apps/${sourceApp}/${targetModel}). Espelhando representação exata da aplicação.`,
+          tags: ['auditoria', 'dissecador', ext.slice(1)],
+          selected: true,
+          canonico: false,
+          size: 0
+        };
+
+        this.catalog.items.unshift(itemToLoad);
+        this.catalog.selectItem(itemToLoad.id);
+        this.modal.showToast(`🔍 Auditoria Direta de Asset: ${nomeArquivo} contra o Manifesto`, 'info');
+      }
+    }
 
     this.listUI.render();
     this._updateTelemetry();
+    this._syncBoneOutliner();
 
-    // 8. Ancoragem Automática da Biblioteca Necro
-    const btnNecroLibrary = document.getElementById('btnNecroLibrary');
-    if (btnNecroLibrary) {
-      setTimeout(() => btnNecroLibrary.click(), 300);
+    if (!itemToLoad) {
+      itemToLoad = this.catalog.getSelectedItem() || this.catalog.items[0];
+    }
+
+    if (itemToLoad) {
+      this.loadModelIntoViewer(itemToLoad);
+      this.listUI.scrollToActive();
+    }
+  }
+
+  // ================= BONE STUDIO WORKSPACE CONTROLS =================
+
+  _bindBoneStudioControls() {
+    // 1. Acordeões Sanfonados estilo Blender Properties
+    document.querySelectorAll('.bone-accordion-header').forEach(header => {
+      header.addEventListener('click', () => {
+        const sec = header.closest('.bone-accordion-section');
+        if (sec) {
+          sec.classList.toggle('open');
+        }
+      });
+    });
+
+    // 2. Abas Superiores do BONE (Assets, Shading, Pipeline, Lore Metadata)
+    const boneNavTabs = document.querySelectorAll('.bone-nav-tab');
+    boneNavTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        boneNavTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        const targetTab = tab.dataset.tab;
+        if (targetTab === 'tabSceneTree') {
+          this._filterInspectorSections('dissector');
+          this.sceneTreeUI.render();
+          this._syncPropIconActive('tabSceneTree');
+        } else if (targetTab === 'tabLore') {
+          this._filterInspectorSections('lore');
+          this._syncPropIconActive('tabLore');
+        } else if (targetTab === 'tabSpecs') {
+          this._filterInspectorSections('specs');
+          this._syncPropIconActive('tabSpecs');
+        }
+      });
+    });
+
+    // 3. Barra Vertical de Ícones estilo Blender Properties (COLUNA DIREITA COM TOGGLE EXCLUSIVO)
+    const propIconBtns = document.querySelectorAll('.bone-prop-icon-btn');
+    propIconBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        propIconBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const tab = btn.dataset.tab;
+        if (tab === 'tabSpecs') {
+          this._filterInspectorSections('specs');
+          this.modal.showToast('📐 Painel de Transform & Dimensões Técnicas', 'gold');
+        } else if (tab === 'tabSceneTree') {
+          this._filterInspectorSections('dissector');
+          if (this.sceneTreeUI) this.sceneTreeUI.render();
+          this.modal.showToast('🌲 Peça Selecionada & Ações 3D', 'gold');
+        } else if (tab === 'tabLore') {
+          this._filterInspectorSections('lore');
+          this.modal.showToast('🏷️ Temas, Biomas, Conquistas, Custos & Loot', 'gold');
+        } else if (btn.id === 'btnPropAnims') {
+          this._filterInspectorSections('anims');
+          const animBar = document.getElementById('animationBar');
+          if (animBar) {
+            const isHidden = animBar.style.display === 'none';
+            animBar.style.display = isHidden ? 'flex' : 'none';
+            this.modal.showToast(isHidden ? '🎬 Timeline de Animação aberta' : 'Timeline recolhida', 'gold');
+          }
+        } else if (btn.id === 'btnPropTextures') {
+          this._filterInspectorSections('textures');
+          this.modal.showToast('🎨 Materiais & Texturas focados', 'gold');
+        } else if (btn.id === 'btnPropLighting') {
+          const presets = ['default', 'warm_sunset', 'high_noon', 'night_moon', 'studio'];
+          const current = this.viewer.activeLightingPreset || 'default';
+          const nextIdx = (presets.indexOf(current) + 1) % presets.length;
+          const next = presets[nextIdx];
+          this.viewer.setLightingPreset(next);
+          this.modal.showToast(`💡 Iluminação alterada: ${next.replace('_', ' ').toUpperCase()}`, 'gold');
+        }
+      });
+    });
+
+    // Filtro inicial do Inspetor: Ficha & Dimensões
+    this._filterInspectorSections('specs');
+
+    // 4. Ferramentas do Header da Viewport (Seleção, Translação X/Y/Z, Rotação, Escala, Duplicação)
+    const toolBtns = document.querySelectorAll('.bone-tool-btn');
+    toolBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const toolMode = btn.dataset.tool;
+
+        if (toolMode === 'duplicate') {
+          this.handleDuplicatePiece();
+          return;
+        }
+
+        toolBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        if (toolMode === 'translate' || toolMode === 'rotate' || toolMode === 'scale') {
+          // Comuta automaticamente para o Modo Edição
+          const modeSel = document.getElementById('selectWorkMode') || document.querySelector('.bone-mode-select');
+          if (modeSel && modeSel.value !== 'edit') {
+            modeSel.value = 'edit';
+            this.viewer.setWorkMode('edit');
+          }
+          this.viewer.setTransformMode(toolMode);
+          const labels = { translate: '✥ Translação nos Eixos X, Y e Z', rotate: '↻ Rotação nos Eixos', scale: '⤢ Escala' };
+          this.modal.showToast(`Gizmo 3D: ${labels[toolMode]} Ativo`, 'gold');
+        } else if (toolMode === 'select') {
+          const modeSel = document.getElementById('selectWorkMode') || document.querySelector('.bone-mode-select');
+          if (modeSel) {
+            modeSel.value = 'object';
+            this.viewer.setWorkMode('object');
+          }
+          this.modal.showToast('Modo de Seleção Pura Ativo', 'gold');
+        }
+      });
+    });
+
+    // 5. Seletor de Modo de Trabalho (Objeto, Edição com Gizmo 3D, Ancoragem com Bones)
+    const modeSelect = document.getElementById('selectWorkMode') || document.querySelector('.bone-mode-select');
+    if (modeSelect) {
+      modeSelect.addEventListener('change', (e) => {
+        const val = e.target.value;
+        this.viewer.setWorkMode(val);
+
+        if (val === 'edit') {
+          this._activateToolButton('btnToolTranslate');
+          this.viewer.setTransformMode('translate');
+          this.modal.showToast('🛠️ Modo Edição Ativo: Gizmo 3D nos eixos X, Y e Z habilitado!', 'gold');
+          this.logScanner('Modo Edição ativado: manipulação de translação/rotação habilitada.', 'log-cyan');
+        } else if (val === 'socket') {
+          this.modal.showToast('🎭 Modo Ancoragem: Esqueleto revelado para acoplar armas/machados a ossos!', 'gold');
+          this.logScanner('Modo Ancoragem ativado: hierarquia de ossos revelada.', 'log-gold');
+        } else {
+          this._activateToolButton('btnToolSelect');
+          this.modal.showToast('📦 Modo Objeto: Inspeção e Ficha Técnica.', 'gold');
+          this.logScanner('Modo Objeto ativado.', 'log-system');
+        }
+      });
+    }
+
+    // 5.5 Sincronização dos Inputs de Coordenadas Numéricas 3D (X, Y, Z)
+    const inputX = document.getElementById('inputCoordX');
+    const inputY = document.getElementById('inputCoordY');
+    const inputZ = document.getElementById('inputCoordZ');
+    const btnResetCoords = document.getElementById('btnResetCoords');
+
+    const onCoordInput = () => {
+      if (this.viewer.selectedNode) {
+        this.viewer.setNodePosition(
+          parseFloat(inputX.value) || 0,
+          parseFloat(inputY.value) || 0,
+          parseFloat(inputZ.value) || 0
+        );
+      }
+    };
+
+    if (inputX) inputX.addEventListener('input', onCoordInput);
+    if (inputY) inputY.addEventListener('input', onCoordInput);
+    if (inputZ) inputZ.addEventListener('input', onCoordInput);
+
+    if (btnResetCoords) {
+      btnResetCoords.addEventListener('click', () => {
+        if (this.viewer.selectedNode) {
+          this.viewer.setNodePosition(0, 0, 0);
+          this._syncTransformInputs(this.viewer.selectedNode);
+          this.modal.showToast('Coordenadas zeradas na origem local.', 'gold');
+        }
+      });
+    }
+
+    // Ouve transformações em tempo real do Gizmo 3D
+    this.viewer.onTransformChange = (node) => {
+      this._syncTransformInputs(node);
+    };
+
+    // 6. Botão Pipeline no Header: Alterna Console
+    const btnHeaderPipeline = document.getElementById('btnHeaderPipeline');
+    if (btnHeaderPipeline) {
+      btnHeaderPipeline.addEventListener('click', () => {
+        const dock = document.getElementById('boneScannerDock');
+        if (dock) dock.classList.toggle('collapsed');
+      });
+    }
+
+    // 7. Viewport Shading estilo Blender
+    const btnShadingMaterial = document.getElementById('btnShadingMaterial');
+    const btnShadingRendered = document.getElementById('btnShadingRendered');
+    const btnClay = document.getElementById('btnClay');
+    const btnWireframe = document.getElementById('btnWireframe');
+    const shadingButtons = [btnShadingMaterial, btnShadingRendered, btnClay, btnWireframe].filter(Boolean);
+
+    const setActiveShading = (activeBtn) => {
+      shadingButtons.forEach(b => b.classList.remove('active'));
+      if (activeBtn) activeBtn.classList.add('active');
+    };
+
+    if (btnShadingMaterial) {
+      btnShadingMaterial.addEventListener('click', () => {
+        if (this.viewer.isClay) this.viewer.toggleClayMode();
+        if (this.viewer.isWireframe) this.viewer.toggleWireframe();
+        setActiveShading(btnShadingMaterial);
+        this.modal.showToast('Shading: Texturas e Materiais Ativos', 'gold');
+      });
+    }
+
+    if (btnShadingRendered) {
+      btnShadingRendered.addEventListener('click', () => {
+        if (this.viewer.isClay) this.viewer.toggleClayMode();
+        this.viewer.setLightingPreset('high_noon');
+        setActiveShading(btnShadingRendered);
+        this.modal.showToast('Shading: Rendered (Iluminação Dramática)', 'gold');
+      });
+    }
+
+    if (btnClay) {
+      btnClay.addEventListener('click', () => {
+        const isClay = this.viewer.toggleClayMode();
+        if (isClay) {
+          setActiveShading(btnClay);
+          this.modal.showToast('Shading: Argila Sólida (Clay)', 'gold');
+        } else {
+          setActiveShading(btnShadingMaterial);
+        }
+      });
+    }
+
+    if (btnWireframe) {
+      btnWireframe.addEventListener('click', () => {
+        const isW = this.viewer.toggleWireframe();
+        if (isW) {
+          setActiveShading(btnWireframe);
+          this.modal.showToast('Shading: Malha em Arame (Wireframe)', 'gold');
+        } else {
+          setActiveShading(btnShadingMaterial);
+        }
+      });
+    }
+
+    // 8. Dock do Pipeline Scanner
+    const btnToggleScanner = document.getElementById('btnTogglePipelineScanner');
+    const btnScanMinimize = document.getElementById('btnScanMinimize');
+    const dock = document.getElementById('boneScannerDock');
+    const toggleDock = () => {
+      if (dock) dock.classList.toggle('collapsed');
+    };
+    if (btnToggleScanner) btnToggleScanner.addEventListener('click', toggleDock);
+    if (btnScanMinimize) btnScanMinimize.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleDock();
+    });
+
+    const btnScanClear = document.getElementById('btnScanClear');
+    if (btnScanClear) {
+      btnScanClear.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const body = document.getElementById('pipelineScannerBody');
+        if (body) body.innerHTML = '';
+      });
+    }
+
+    // 9. Rodapé Status Bar
+    const btnFooterTimeline = document.getElementById('btnFooterTimeline');
+    const animBar = document.getElementById('animationBar');
+    if (btnFooterTimeline && animBar) {
+      btnFooterTimeline.addEventListener('click', () => {
+        const isHidden = animBar.style.display === 'none';
+        animBar.style.display = isHidden ? 'flex' : 'none';
+        btnFooterTimeline.style.color = isHidden ? 'var(--bone-gold-bright)' : '#94a3b8';
+      });
+    }
+
+    const btnFooterConsole = document.getElementById('btnFooterConsole');
+    if (btnFooterConsole && dock) {
+      btnFooterConsole.addEventListener('click', () => {
+        dock.classList.toggle('collapsed');
+        btnFooterConsole.style.color = dock.classList.contains('collapsed') ? '#94a3b8' : 'var(--bone-gold-bright)';
+      });
+    }
+
+    // 10. Botão Restaurar Visibilidade do Outliner
+    const btnRestoreAllVis = document.getElementById('btnRestoreAllVis');
+    if (btnRestoreAllVis) {
+      btnRestoreAllVis.addEventListener('click', () => {
+        if (this.viewer && this.viewer.currentModel) {
+          this.viewer.currentModel.traverse(n => {
+            if (n.isMesh) n.visible = true;
+          });
+          if (this.sceneTreeUI) this.sceneTreeUI.render();
+          this.modal.showToast('Visibilidade de todas as sub-malhas restaurada', 'success');
+        }
+      });
+    }
+
+    // 11. Menus Dropdown da Viewport: View, Select, Object (Estilo Blender)
+    const setupDropdown = (btnId, dropdownId) => {
+      const btn = document.getElementById(btnId);
+      const dropdown = document.getElementById(dropdownId);
+      if (!btn || !dropdown) return;
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = dropdown.classList.contains('open');
+        document.querySelectorAll('.bone-menu-dropdown').forEach(d => d.classList.remove('open'));
+        document.querySelectorAll('.bone-menu-item').forEach(m => m.classList.remove('active'));
+        if (!isOpen) {
+          dropdown.classList.add('open');
+          btn.classList.add('active');
+        }
+      });
+    };
+
+    setupDropdown('menuViewBtn', 'dropdownView');
+    setupDropdown('menuSelectBtn', 'dropdownSelect');
+    setupDropdown('menuObjectBtn', 'dropdownObject');
+
+    window.addEventListener('click', () => {
+      document.querySelectorAll('.bone-menu-dropdown').forEach(d => d.classList.remove('open'));
+      document.querySelectorAll('.bone-menu-item').forEach(m => m.classList.remove('active'));
+    });
+
+    // Ações do Menu View
+    document.getElementById('menuItemCamIso')?.addEventListener('click', () => {
+      this.viewer.setCameraPreset('isometric');
+      this._updateActivePresetButton('btnCamIso');
+      this.modal.showToast('Câmera: Isometria 2:1 Fixada', 'gold');
+    });
+    document.getElementById('menuItemCamPersp')?.addEventListener('click', () => {
+      this.viewer.setCameraPreset('perspective');
+      this._updateActivePresetButton('btnCamPersp');
+      this.modal.showToast('Câmera: Perspectiva Livre 3D', 'gold');
+    });
+    document.getElementById('menuItemCamTop')?.addEventListener('click', () => {
+      this.viewer.setCameraPreset('top');
+      this._updateActivePresetButton('btnCamTop');
+      this.modal.showToast('Câmera: Vista Superior (Top)', 'gold');
+    });
+    document.getElementById('menuItemCamFront')?.addEventListener('click', () => {
+      this.viewer.setCameraPreset('front');
+      this._updateActivePresetButton('btnCamFront');
+      this.modal.showToast('Câmera: Vista Frontal (Frente)', 'gold');
+    });
+    document.getElementById('menuItemCamReset')?.addEventListener('click', () => {
+      this.viewer.setCameraPreset('reset');
+      this.modal.showToast('Enquadramento da Câmera Resetado', 'gold');
+    });
+    document.getElementById('menuItemGrid')?.addEventListener('click', () => {
+      const isG = this.viewer.toggleGrid();
+      document.getElementById('btnGrid')?.classList.toggle('active', isG);
+      this.modal.showToast(`Grade Rúnica: ${isG ? 'Ativa' : 'Oculta'}`, 'gold');
+    });
+    document.getElementById('menuItemBBox')?.addEventListener('click', () => {
+      const isBox = this.viewer.toggleBoundingBox();
+      document.getElementById('btnBBox')?.classList.toggle('active', isBox);
+      this.modal.showToast(`Bounding Box: ${isBox ? 'Ativa' : 'Oculta'}`, 'gold');
+    });
+    document.getElementById('menuItemBones')?.addEventListener('click', () => {
+      const isB = this.viewer.toggleSkeleton();
+      document.getElementById('btnBones')?.classList.toggle('active', isB);
+      this.modal.showToast(`Esqueleto (Bones): ${isB ? 'Ativo' : 'Oculto'}`, 'gold');
+    });
+
+    // Ações do Menu Select
+    document.getElementById('menuItemSelectAllPieces')?.addEventListener('click', () => {
+      if (this.viewer && this.viewer.currentModel) {
+        this.viewer.selectNode(this.viewer.currentModel);
+        this.modal.showToast('Todas as peças do modelo selecionadas', 'gold');
+      }
+    });
+    document.getElementById('menuItemDeselectPiece')?.addEventListener('click', () => {
+      this.viewer.deselectNode();
+      this.modal.showToast('Seleção limpa', 'gold');
+    });
+    document.getElementById('menuItemSelectNext')?.addEventListener('click', () => {
+      if (!this.viewer || !this.viewer.currentModel) return;
+      const meshes = [];
+      this.viewer.currentModel.traverse(n => { if (n.isMesh) meshes.push(n); });
+      if (meshes.length > 0) {
+        const currIdx = meshes.indexOf(this.viewer.selectedNode);
+        const nextNode = meshes[(currIdx + 1) % meshes.length];
+        this.viewer.selectNode(nextNode);
+      }
+    });
+    document.getElementById('menuItemSelectAllFiles')?.addEventListener('click', () => {
+      this.catalog.selectAllVisible(true);
+      this.listUI.render();
+      this.modal.showToast('Todos os arquivos do catálogo selecionados', 'gold');
+    });
+    document.getElementById('menuItemInvertSelectFiles')?.addEventListener('click', () => {
+      this.catalog.invertSelection();
+      this.listUI.render();
+      this.modal.showToast('Seleção de arquivos invertida', 'gold');
+    });
+
+    // Ações do Menu Object
+    document.getElementById('menuItemUndo')?.addEventListener('click', () => {
+      this.handleUndo();
+    });
+    document.getElementById('menuItemRedo')?.addEventListener('click', () => {
+      this.handleRedo();
+    });
+    document.getElementById('menuItemCopyPiece')?.addEventListener('click', () => {
+      this.handleCopyPiece();
+    });
+    document.getElementById('menuItemPastePiece')?.addEventListener('click', () => {
+      this.handlePastePiece();
+    });
+    document.getElementById('menuItemCutPiece')?.addEventListener('click', () => {
+      this.handleCutPiece();
+    });
+    document.getElementById('menuItemDuplicatePiece')?.addEventListener('click', () => {
+      this.handleDuplicatePiece();
+    });
+    document.getElementById('menuItemIsolatePiece')?.addEventListener('click', () => {
+      this.sceneTreeUI.handleToggleIsolate();
+    });
+    document.getElementById('menuItemRestoreAll')?.addEventListener('click', () => {
+      this.viewer.restoreIsolation();
+      if (this.viewer.currentModel) {
+        this.viewer.currentModel.traverse(n => { if (n.isMesh) n.visible = true; });
+      }
+      this.sceneTreeUI.render();
+      this.modal.showToast('Visibilidade da cena restaurada', 'success');
+    });
+    document.getElementById('menuItemDeletePiece')?.addEventListener('click', () => {
+      this.sceneTreeUI.handleDeleteSelectedNode();
+    });
+    document.getElementById('menuItemExportPiece')?.addEventListener('click', () => {
+      if (this.viewer.selectedNode) {
+        this.sceneTreeUI.handleExportIsolatedGLB(this.viewer.selectedNode);
+      } else {
+        this.modal.showToast('Selecione uma peça antes de exportar', 'blood');
+      }
+    });
+    document.getElementById('menuItemExportPruned')?.addEventListener('click', () => {
+      this.sceneTreeUI.handleExportPrunedGLB();
+    });
+    document.getElementById('menuItemQuickConsecrate')?.addEventListener('click', () => {
+      this.handleConsagrarCapsula();
+    });
+  }
+
+  _filterInspectorSections(category) {
+    const allSections = {
+      secTransform: ['specs', 'anims'],
+      secMeshGeometry: ['specs', 'textures'],
+      secCollision: ['specs'],
+      secLore: ['lore'],
+      secCustos: ['lore'],
+      secLoot: ['lore'],
+      secDissector: ['dissector', 'textures'],
+      secActions: ['specs', 'lore', 'dissector', 'anims', 'textures']
+    };
+
+    for (const [secId, allowedCategories] of Object.entries(allSections)) {
+      const sec = document.getElementById(secId);
+      if (sec) {
+        const isMatch = allowedCategories.includes(category);
+        sec.style.display = isMatch ? 'block' : 'none';
+        if (isMatch) {
+          sec.classList.add('open');
+        }
+      }
+    }
+
+    const propContent = document.querySelector('.bone-properties-content');
+    if (propContent) propContent.scrollTop = 0;
+  }
+
+  _syncPropIconActive(targetTab) {
+    document.querySelectorAll('.bone-prop-icon-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === targetTab);
+    });
+  }
+
+  _syncBoneOutliner() {
+    const activeItem = this.catalog.getSelectedItem();
+    const titleEl = document.getElementById('outlinerModelTitle');
+    if (titleEl && activeItem) {
+      titleEl.textContent = activeItem.name;
+    }
+    if (this.sceneTreeUI) {
+      this.sceneTreeUI.render();
+    }
+  }
+
+  // ================= PIPELINE SCANNER =================
+
+  logScanner(msg, type = 'log-system') {
+    const body = document.getElementById('pipelineScannerBody');
+    if (!body) return;
+    const now = new Date();
+    const timeStr = `${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}.${String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0')}`;
+    const line = document.createElement('div');
+    line.className = `scanner-line ${type}`;
+    line.textContent = `[${timeStr}] ${msg}`;
+    body.appendChild(line);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  _bindPipelineScanner() {
+    const panel = document.getElementById('pipelineScannerPanel');
+    const btnToggle = document.getElementById('btnScannerToggle');
+    const btnClear = document.getElementById('btnScannerClear');
+    const promptInput = document.getElementById('pipelinePromptInput');
+    const btnSend = document.getElementById('btnScannerSend');
+
+    if (btnToggle && panel) {
+      btnToggle.addEventListener('click', () => {
+        panel.classList.toggle('minimized');
+      });
+    }
+
+    if (btnClear) {
+      btnClear.addEventListener('click', () => {
+        const body = document.getElementById('pipelineScannerBody');
+        if (body) body.innerHTML = '';
+      });
+    }
+
+    const executeCommand = () => {
+      if (!promptInput) return;
+      const cmd = promptInput.value.trim().toLowerCase();
+      if (!cmd) return;
+      this.logScanner(`> ${cmd}`, 'log-cyan');
+      promptInput.value = '';
+
+      if (cmd === 'load void' || cmd === 'void') {
+        const btn = document.getElementById('btnLoadVoidDomain');
+        if (btn) btn.click();
+      } else if (cmd.startsWith('load ') || cmd.startsWith('open ')) {
+        const targetFile = cmd.replace(/^(load|open)\s+/, '').trim();
+        if (targetFile === 'void') {
+          const btn = document.getElementById('btnLoadVoidDomain');
+          if (btn) btn.click();
+        } else {
+          this.loadModelByNameOrPath(targetFile);
+        }
+      } else if (cmd === 'bbox on') {
+        if (!this.viewer.showBox) this.viewer.toggleBoundingBox();
+        this.logScanner('Bounding Box: ATIVADA', 'log-success');
+      } else if (cmd === 'bbox off') {
+        if (this.viewer.showBox) this.viewer.toggleBoundingBox();
+        this.logScanner('Bounding Box: DESATIVADA', 'log-warn');
+      } else if (cmd === 'bbox') {
+        const isBox = this.viewer.toggleBoundingBox();
+        this.logScanner(`Bounding Box: ${isBox ? 'ON' : 'OFF'}`, 'log-cyan');
+      } else if (cmd === 'wireframe' || cmd === 'wire') {
+        const isWire = this.viewer.toggleWireframe();
+        this.logScanner(`Wireframe: ${isWire ? 'ON' : 'OFF'}`, 'log-cyan');
+      } else if (cmd === 'iso') {
+        this.viewer.setCameraMode('isometric');
+        this.logScanner('Câmera alinhada à Isometria 2:1 do Necro', 'log-success');
+      } else if (cmd === 'top') {
+        this.viewer.setCameraMode('top');
+      } else if (cmd === '3d') {
+        this.viewer.setCameraMode('perspective');
+      } else if (cmd === 'clear') {
+        const body = document.getElementById('pipelineScannerBody');
+        if (body) body.innerHTML = '';
+      } else if (cmd.startsWith('filter ')) {
+        const filterTarget = cmd.replace('filter ', '').trim();
+        if (filterTarget === 'ato1') this.catalog.setActiveFilter('act_ATO_I');
+        else if (filterTarget === 'ato2') this.catalog.setActiveFilter('act_ATO_II');
+        else if (filterTarget === 'all') this.catalog.setActiveFilter('all');
+        this.listUI.render();
+        this.logScanner(`Filtro ativo: ${filterTarget}`, 'log-success');
+      } else if (cmd === 'help') {
+        this.logScanner('Comandos disponíveis: load <arquivo.glb>, load void, bbox on/off, wireframe, iso, top, 3d, filter ato1/ato2/all, clear', 'log-system');
+      } else {
+        this.logScanner(`Comando não reconhecido: '${cmd}'. Digite 'help' para comandos.`, 'log-warn');
+      }
+    };
+
+    if (btnSend) btnSend.addEventListener('click', executeCommand);
+    if (promptInput) {
+      promptInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') executeCommand();
+      });
     }
   }
 
   // ================= AÇÕES DO CABEÇALHO =================
 
   _bindHeaderActions() {
-    // Botão Biblioteca Necro (Carregamento Imediato dos 128 FBX do Servidor)
-    const btnNecroLibrary = document.getElementById('btnNecroLibrary');
-    if (btnNecroLibrary) {
-      btnNecroLibrary.addEventListener('click', async () => {
-        try {
-          this.modal.showToast('A invocar Códice de 128 Modelos FBX...', 'gold');
-          const res = await this.fileStore.loadFromManifest(
-            '/apps/town-builder/assets/models/MANIFESTO_LORE_FBX.json',
-            '/apps/town-builder/assets/models/'
-          );
-          this.catalog.setFiles(res.fileEntries);
-          this.listUI.render();
-          const dropzone = document.getElementById('dropzoneOverlay');
-          if (dropzone) dropzone.style.display = 'none';
-          const firstItem = this.catalog.getSelectedItem();
-          if (firstItem) {
-            this.loadModelIntoViewer(firstItem);
-          }
-          this.modal.showToast(`128 modelos FBX do Domínio Necro ancorados com sucesso!`, 'success');
-        } catch (err) {
-          console.error(err);
-          this.modal.showToast(`Erro ao carregar biblioteca: ${err.message}`, 'blood');
+    // Botão Carregar Domínio Void (necro - void)
+    const btnLoadVoidDomain = document.getElementById('btnLoadVoidDomain');
+    if (btnLoadVoidDomain) {
+      btnLoadVoidDomain.addEventListener('click', async () => {
+        this.logScanner('Invocando o Domínio Canônico de necro - void...', 'log-cyan');
+        this.catalog.loadVoidDomainPreset();
+        this.listUI.render();
+        this._updateTelemetry();
+
+        const dropzone = document.getElementById('dropzoneOverlay');
+        if (dropzone) {
+          dropzone.style.display = 'none';
         }
+
+        const first = this.catalog.getSelectedItem();
+        if (first) {
+          this.logScanner(`Carregando primeiro asset do domínio: ${first.name}`, 'log-success');
+          await this.loadModelIntoViewer(first);
+        }
+        this.modal.showToast('Domínio Void carregado com sucesso (Prédios, Criaturas & Props)!', 'success');
       });
     }
 
-    // Botão Abrir Diretório (File System Access API)
+    // Botão Abrir Diretório
     const btnOpenFolder = document.getElementById('btnOpenFolder');
     btnOpenFolder.addEventListener('click', async () => {
       try {
@@ -132,7 +828,6 @@ class FBXForgeApp {
             this._processLoadedFiles(res);
           }
         } else {
-          // Fallback para input de pasta
           document.getElementById('inputFolderFallback').click();
         }
       } catch (err) {
@@ -150,7 +845,7 @@ class FBXForgeApp {
       }
     });
 
-    // Botão Carregar Arquivos Avulsos
+    // Botão Carregar Arquivos Avulsos (FBX / GLB / GLTF)
     const btnLoadFiles = document.getElementById('btnLoadFiles');
     const inputFilesFallback = document.getElementById('inputFilesFallback');
     btnLoadFiles.addEventListener('click', () => {
@@ -163,20 +858,27 @@ class FBXForgeApp {
       }
     });
 
-    // Botão Associar Textura Complementar
-    const btnAddTexture = document.getElementById('btnAddTexture');
-    const inputTexture = document.getElementById('inputTexture');
-    btnAddTexture.addEventListener('click', () => {
-      inputTexture.click();
+    // Botão Abrir Asset do Servidor Macbunto por Nome
+    const btnLoadFromServer = document.getElementById('btnLoadFromServer');
+    if (btnLoadFromServer) {
+      btnLoadFromServer.addEventListener('click', async () => {
+        await this.handleOpenFromServer();
+      });
+    }
+
+    // Botão Salvar Manifesto JSON diretamente no Disco
+    const btnSaveManifest = document.getElementById('btnSaveManifest');
+    btnSaveManifest.addEventListener('click', async () => {
+      await this.saveManifestJson();
     });
-    inputTexture.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files.length > 0) {
-        const file = e.target.files[0];
-        const texUrl = this.fileStore.setTextureFile(file);
-        this.viewer.applyTexture(texUrl);
-        this.modal.showToast(`Textura '${file.name}' aplicada com sucesso!`, 'success');
-      }
-    });
+
+    // Botão Sagrado: Consagrar Cápsula do Bioma (com Auditoria de Integridade)
+    const btnConsagrarCapsula = document.getElementById('btnConsagrarCapsula');
+    if (btnConsagrarCapsula) {
+      btnConsagrarCapsula.addEventListener('click', async () => {
+        await this.handleConsagrarCapsula();
+      });
+    }
 
     // Botão Exportar Selecionados (ZIP)
     const btnExportZip = document.getElementById('btnExportZip');
@@ -204,37 +906,29 @@ class FBXForgeApp {
     }
 
     if (fileEntries.length === 0) {
-      this.modal.showToast('Nenhum arquivo .fbx encontrado na pasta selecionada.', 'blood');
+      this.modal.showToast('Nenhum arquivo .fbx, .glb ou .gltf encontrado na pasta.', 'blood');
       return;
     }
 
     this.catalog.setFiles(fileEntries);
     this.listUI.render();
 
-    // Esconde o overlay de dropzone
     const dropzone = document.getElementById('dropzoneOverlay');
     if (dropzone) {
       dropzone.style.display = 'none';
     }
 
-    // Se houver textura na pasta, aplica
-    if (this.fileStore.activeTextureURL) {
-      this.viewer.applyTexture(this.fileStore.activeTextureURL);
-    }
-
-    // Carrega o primeiro modelo
     const firstItem = this.catalog.getSelectedItem();
     if (firstItem) {
       this.loadModelIntoViewer(firstItem);
     }
 
-    this.modal.showToast(`${fileEntries.length} modelos FBX catalogados de '${res.folderName}'`, 'success');
+    this.modal.showToast(`${fileEntries.length} modelos catalogados de '${res.folderName}'`, 'success');
   }
 
   // ================= VIEWPORT HUD =================
 
   _bindViewportHUD() {
-    // 1. Presets de Câmera
     const camButtons = {
       btnCamPersp: 'perspective',
       btnCamIso: 'isometric',
@@ -253,7 +947,6 @@ class FBXForgeApp {
       }
     }
 
-    // 2. Modos de Exibição
     const btnClay = document.getElementById('btnClay');
     if (btnClay) {
       btnClay.addEventListener('click', () => {
@@ -295,7 +988,6 @@ class FBXForgeApp {
       });
     }
 
-    // 3. Presets de Iluminação & Intensidade
     const lightSelect = document.getElementById('lightSelect');
     if (lightSelect) {
       lightSelect.addEventListener('change', (e) => {
@@ -308,7 +1000,7 @@ class FBXForgeApp {
     if (lightIntensitySelect) {
       lightIntensitySelect.addEventListener('change', (e) => {
         this.viewer.setLightIntensity(e.target.value);
-        this.modal.showToast(`Intensidade da Luz ajustada para ${e.target.options[e.target.selectedIndex].text}`, 'gold');
+        this.modal.showToast(`Intensidade da Luz: ${e.target.options[e.target.selectedIndex].text}`, 'gold');
       });
     }
   }
@@ -321,9 +1013,303 @@ class FBXForgeApp {
     });
   }
 
-  // ================= INSPECTOR ACTIONS =================
+  _activateToolButton(activeId) {
+    const ids = ['btnToolSelect', 'btnToolTranslate', 'btnToolRotate', 'btnToolScale'];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('active', id === activeId);
+    });
+  }
+
+  _syncTransformInputs(node) {
+    const inputX = document.getElementById('inputCoordX');
+    const inputY = document.getElementById('inputCoordY');
+    const inputZ = document.getElementById('inputCoordZ');
+
+    if (!node) {
+      if (inputX) { inputX.disabled = true; inputX.value = '0.00'; }
+      if (inputY) { inputY.disabled = true; inputY.value = '0.00'; }
+      if (inputZ) { inputZ.disabled = true; inputZ.value = '0.00'; }
+      return;
+    }
+
+    if (inputX) {
+      inputX.disabled = false;
+      inputX.value = node.position.x.toFixed(2);
+    }
+    if (inputY) {
+      inputY.disabled = false;
+      inputY.value = node.position.y.toFixed(2);
+    }
+    if (inputZ) {
+      inputZ.disabled = false;
+      inputZ.value = node.position.z.toFixed(2);
+    }
+  }
+
+  handleDuplicatePiece() {
+    if (!this.viewer.selectedNode) {
+      this.modal.showToast('Selecione uma peça na cena para duplicar.', 'blood');
+      return;
+    }
+
+    const clone = this.viewer.duplicateSelectedNode();
+    if (clone) {
+      // Comuta para o modo de edição com gizmo de translação
+      const modeSel = document.getElementById('selectWorkMode') || document.querySelector('.bone-mode-select');
+      if (modeSel && modeSel.value !== 'edit') {
+        modeSel.value = 'edit';
+        this.viewer.setWorkMode('edit');
+      }
+      this._activateToolButton('btnToolTranslate');
+      this.viewer.setTransformMode('translate');
+
+      this.sceneTreeUI.render();
+      this._syncTransformInputs(clone);
+      this.modal.showToast(`📋 Peça '${clone.name}' duplicada! Arraste pelas setas nos eixos X, Y ou Z.`, 'success');
+      this.logScanner(`Peça duplicada no palco 3D: ${clone.name}`, 'log-cyan');
+    }
+  }
+
+  handleCopyPiece() {
+    if (!this.viewer.selectedNode) {
+      this.modal.showToast('Selecione uma peça na cena para copiar [Ctrl+C].', 'blood');
+      return;
+    }
+
+    const copied = this.viewer.copySelectedNode();
+    if (copied) {
+      const name = copied.name || 'peça';
+      this.modal.showToast(`📋 Peça '${name}' copiada para o Clipboard 3D (pressione Ctrl+V para colar)!`, 'gold');
+      this.logScanner(`Peça copiada para o Clipboard 3D: ${name}`, 'log-cyan');
+    }
+  }
+
+  handlePastePiece() {
+    const clone = this.viewer.pasteNodeFromClipboard();
+    if (clone) {
+      // Comuta para o modo de edição com gizmo de translação
+      const modeSel = document.getElementById('selectWorkMode') || document.querySelector('.bone-mode-select');
+      if (modeSel && modeSel.value !== 'edit') {
+        modeSel.value = 'edit';
+        this.viewer.setWorkMode('edit');
+      }
+      this._activateToolButton('btnToolTranslate');
+      this.viewer.setTransformMode('translate');
+
+      this.sceneTreeUI.render();
+      this._syncTransformInputs(clone);
+      this.modal.showToast(`📌 Peça '${clone.name}' colada na cena! Arraste com as setas (X, Y, Z).`, 'success');
+      this.logScanner(`Peça colada do Clipboard 3D: ${clone.name}`, 'log-cyan');
+    } else {
+      this.modal.showToast('Área de Transferência 3D vazia. Selecione uma peça e pressione Ctrl+C.', 'blood');
+    }
+  }
+
+  handleCutPiece() {
+    if (!this.viewer.selectedNode) {
+      this.modal.showToast('Selecione uma peça na cena para recortar [Ctrl+X].', 'blood');
+      return;
+    }
+
+    const name = this.viewer.selectedNode.name || 'peça';
+    const cut = this.viewer.cutSelectedNode();
+    if (cut) {
+      this.sceneTreeUI.render();
+      this._syncTransformInputs(null);
+      this.modal.showToast(`✂️ Peça '${name}' recortada da cena (pressione Ctrl+V para colar)!`, 'gold');
+      this.logScanner(`Peça recortada da cena: ${name}`, 'log-cyan');
+    }
+  }
+
+  handleUndo() {
+    const res = this.viewer.undo();
+    if (res) {
+      this.modal.showToast(`↶ ${res.desc}`, 'gold');
+      this.sceneTreeUI.render();
+      this._syncTransformInputs(this.viewer.selectedNode);
+      this._updateTelemetry();
+    } else {
+      this.modal.showToast('Nada para desfazer no histórico [Ctrl+Z].', 'default');
+    }
+  }
+
+  handleRedo() {
+    const res = this.viewer.redo();
+    if (res) {
+      this.modal.showToast(`↷ ${res.desc}`, 'gold');
+      this.sceneTreeUI.render();
+      this._syncTransformInputs(this.viewer.selectedNode);
+      this._updateTelemetry();
+    } else {
+      this.modal.showToast('Nada para refazer no histórico [Ctrl+Y].', 'default');
+    }
+  }
+
+  // ================= ABAS DO INSPETOR (FICHA / OUTLINER / LORE) =================
+
+  _bindInspectorTabs() {
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const targetPaneId = btn.dataset.tab;
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        const pane = document.getElementById(targetPaneId);
+        if (pane) pane.classList.add('active');
+
+        if (targetPaneId === 'tabSceneTree') {
+          this.sceneTreeUI.render();
+        }
+      });
+    });
+  }
+
+  _bindLoreTabActions() {
+    const inputPapel = document.getElementById('inputModelPapel');
+    const inputTipo = document.getElementById('inputModelTipo');
+    const selectAct = document.getElementById('selectModelAct');
+    const selectSubpack = document.getElementById('selectModelSubpack');
+    const selectCriticidade = document.getElementById('selectModelCriticidade');
+    const selectFootprint = document.getElementById('selectModelFootprint');
+    const inputSagaGoal = document.getElementById('inputModelSagaGoal');
+    const inputCota = document.getElementById('inputModelCota');
+    const selectCat = document.getElementById('selectModelCategory');
+    const selectLootRes = document.getElementById('selectLootResource');
+    const inputLootQtd = document.getElementById('inputLootAmount');
+    const checkTalho = document.getElementById('checkAptoTalho');
+    const inputDegrad = document.getElementById('inputDegradacao');
+    const costWood = document.getElementById('costWood');
+    const costBone = document.getElementById('costBone');
+    const costEssence = document.getElementById('costEssence');
+
+    // Campos de Operação, Estoque e Mão de Obra (Motor Void)
+    const selectOperacaoTipo = document.getElementById('selectOperacaoTipo');
+    const inputCapacidadeEstoque = document.getElementById('inputCapacidadeEstoque');
+    const selectRecursoEstocado = document.getElementById('selectRecursoEstocado');
+    const inputVagasTrabalho = document.getElementById('inputVagasTrabalho');
+    const selectCastaTrabalho = document.getElementById('selectCastaTrabalho');
+    const selectInsumoProducao = document.getElementById('selectInsumoProducao');
+    const selectProdutoGerado = document.getElementById('selectProdutoGerado');
+    const inputTaxaProducao = document.getElementById('inputTaxaProducao');
+    const selectTipoBonus = document.getElementById('selectTipoBonus');
+    const inputValorBonus = document.getElementById('inputValorBonus');
+
+    const btnSaveLore = document.getElementById('btnSaveLoreToItem');
+
+    if (btnSaveLore) {
+      btnSaveLore.addEventListener('click', () => {
+        const item = this.catalog.getSelectedItem();
+        if (item) {
+          if (inputPapel && inputPapel.value.trim()) item.papel = inputPapel.value.trim();
+          if (inputTipo && inputTipo.value.trim()) item.tipo = inputTipo.value.trim();
+          if (selectAct) {
+            item.act = selectAct.value;
+            item.actLabel = selectAct.options[selectAct.selectedIndex]?.text || item.act;
+          }
+          if (selectSubpack) {
+            item.subpack = selectSubpack.value;
+            item.category = selectSubpack.value === 'INFRA' ? 'INFRA' : (selectSubpack.value === 'NATUREZA' ? 'NATUREZA' : (selectSubpack.value === 'LEGIAO' ? 'CRIATURAS' : 'TALHO'));
+          }
+          if (selectCriticidade) item.criticidade = selectCriticidade.value;
+          if (selectFootprint) item.footprint = selectFootprint.value;
+          if (inputSagaGoal) item.sagaGoal = inputSagaGoal.value.trim();
+          if (inputCota) item.cota = inputCota.value ? parseInt(inputCota.value, 10) : null;
+          if (selectCat && !selectSubpack) item.category = selectCat.value;
+          if (selectLootRes) item.lootTipo = selectLootRes.value;
+          if (inputLootQtd) item.lootQtd = parseInt(inputLootQtd.value, 10) || 1;
+          if (checkTalho) item.aptoTalho = checkTalho.checked;
+          if (inputDegrad) item.degradacaoPara = inputDegrad.value.trim();
+
+          // Sincronização de Operação, Estoque, Mão de Obra e Refino
+          if (selectOperacaoTipo) item.operacao = selectOperacaoTipo.value;
+          if (inputCapacidadeEstoque) item.capacidadeEstoque = parseInt(inputCapacidadeEstoque.value, 10) || 0;
+          if (selectRecursoEstocado) item.recursoEstocado = selectRecursoEstocado.value;
+          if (inputVagasTrabalho) item.vagasTrabalho = parseInt(inputVagasTrabalho.value, 10) || 0;
+          if (selectCastaTrabalho) item.castaTrabalho = selectCastaTrabalho.value;
+          if (selectInsumoProducao) item.insumoProducao = selectInsumoProducao.value;
+          if (selectProdutoGerado) item.produtoGerado = selectProdutoGerado.value;
+          if (inputTaxaProducao) item.taxaProducao = inputTaxaProducao.value.trim();
+          if (selectTipoBonus) item.tipoBonus = selectTipoBonus.value;
+          if (inputValorBonus) item.valorBonus = inputValorBonus.value.trim();
+
+          if (!item.custo) item.custo = { madeira: 0, carneOssos: 0, essencia: 0 };
+          if (costWood) item.custo.madeira = parseInt(costWood.value, 10) || 0;
+          if (costBone) item.custo.carneOssos = parseInt(costBone.value, 10) || 0;
+          if (costEssence) item.custo.essencia = parseInt(costEssence.value, 10) || 0;
+
+          item.tags = [item.category.toLowerCase(), item.act.toLowerCase(), (item.subpack || '').toLowerCase(), item.criticidade, item.format];
+
+          this._updateInspectorUI(item, this.viewer._extractMetadata(this.viewer.currentModel), this.viewer.currentAnimations);
+          this.listUI.render();
+          this.logScanner(`Metadados de '${item.name}' atualizados: ${item.papel} [${item.subpack}] | Footprint: ${item.footprint} | Criticidade: ${item.criticidade}`, 'log-success');
+          this.modal.showToast(`Metadados de '${item.name}' aplicados com sucesso!`, 'success');
+          this.saveManifestJson(true);
+        }
+      });
+    }
+
+    if (selectFootprint) {
+      selectFootprint.addEventListener('change', () => {
+        const item = this.catalog.getSelectedItem();
+        if (item) {
+          item.footprint = selectFootprint.value;
+          const specGrid = document.getElementById('specGridFootprint');
+          if (specGrid) specGrid.textContent = `${selectFootprint.value} tile`;
+          this.listUI.render();
+          this.logScanner(`📐 Footprint de '${item.name}' ajustado para ${selectFootprint.value} e salvo`, 'log-cyan');
+          this.modal.showToast(`📐 Footprint: ${selectFootprint.value} salvo!`, 'info');
+          this.saveManifestJson(true);
+        }
+      });
+    }
+  }
 
   _bindInspectorActions() {
+    const btnCopyCollider = document.getElementById('btnCopyCollider');
+    if (btnCopyCollider) {
+      btnCopyCollider.addEventListener('click', () => {
+        const item = this.catalog.getSelectedItem();
+        if (item && item.collider) {
+          const text = JSON.stringify(item.collider);
+          navigator.clipboard.writeText(text);
+          this.logScanner(`Colisor copiado para clipboard: ${text}`, 'log-cyan');
+          this.modal.showToast(`Colisor ${text} copiado!`, 'success');
+        } else if (item && item.meta?.dimensions) {
+          const dims = [item.meta.dimensions.x, item.meta.dimensions.y, item.meta.dimensions.z];
+          const text = JSON.stringify(dims);
+          navigator.clipboard.writeText(text);
+          this.logScanner(`Colisor copiado para clipboard: ${text}`, 'log-cyan');
+          this.modal.showToast(`Colisor ${text} copiado!`, 'success');
+        }
+      });
+    }
+
+    const btnToggleBBoxInspect = document.getElementById('btnToggleBBoxInspect');
+    if (btnToggleBBoxInspect) {
+      btnToggleBBoxInspect.addEventListener('click', () => {
+        const isBox = this.viewer.toggleBoundingBox();
+        const btnBBox = document.getElementById('btnBBox');
+        if (btnBBox) btnBBox.classList.toggle('active', isBox);
+        this.logScanner(`Bounding Box 3D: ${isBox ? 'ATIVADA' : 'DESATIVADA'}`, 'log-cyan');
+      });
+    }
+
+    const btnCopyDbId = document.getElementById('btnCopyDbId');
+    if (btnCopyDbId) {
+      btnCopyDbId.addEventListener('click', () => {
+        const item = this.catalog.getSelectedItem();
+        if (item) {
+          const rawId = item.name.replace(/\.[^/.]+$/, '').toLowerCase();
+          navigator.clipboard.writeText(rawId);
+          this.logScanner(`ID do DB copiado: "${rawId}"`, 'log-cyan');
+          this.modal.showToast(`ID '${rawId}' copiado para a área de transferência!`, 'success');
+        }
+      });
+    }
+
     const btnInspectDelete = document.getElementById('btnInspectDelete');
     if (btnInspectDelete) {
       btnInspectDelete.addEventListener('click', () => {
@@ -332,15 +1318,167 @@ class FBXForgeApp {
       });
     }
 
+    // Botão Substituir Arquivo 3D Mantendo IDs Canônicos
+    const btnReplace3DModel = document.getElementById('btnReplace3DModel');
+    const inputReplaceModelFallback = document.getElementById('inputReplaceModelFallback');
+    if (btnReplace3DModel && inputReplaceModelFallback) {
+      btnReplace3DModel.addEventListener('click', () => {
+        const item = this.catalog.getSelectedItem();
+        if (!item) {
+          this.modal.showToast('Selecione um asset no Arquivo de Almas para substituir.', 'blood');
+          return;
+        }
+        this.triggerReplaceGeometry(item);
+      });
+
+      inputReplaceModelFallback.addEventListener('change', async (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          const file = e.target.files[0];
+          const item = this.catalog.getSelectedItem();
+          if (item) {
+            await this.executeReplaceGeometry(item, file);
+          }
+          inputReplaceModelFallback.value = '';
+        }
+      });
+    }
+
     const btnInspectDownload = document.getElementById('btnInspectDownload');
     if (btnInspectDownload) {
       btnInspectDownload.addEventListener('click', async () => {
         const item = this.catalog.getSelectedItem();
-        if (item) {
-          const fileObj = await this.fileStore.getFileObject(item.path);
-          if (fileObj) {
-            this._downloadBlob(fileObj, item.name);
+        const currentSceneModel = this.viewer.currentModel;
+
+        if (!item && !currentSceneModel) {
+          this.modal.showToast('Nenhum modelo selecionado ou carregado para baixar.', 'blood');
+          return;
+        }
+
+        const downloadName = (item ? item.name : 'modelo_exportado.glb').trim();
+        this.modal.showToast(`Preparando download de '${downloadName}'...`, 'gold');
+
+        try {
+          let blob = null;
+
+          // 1. Tenta recuperar o arquivo original ou em cache do FileStore
+          if (item && item.path) {
+            blob = await this.fileStore.getFileObject(item.path);
+            if (!blob && item.name) {
+              blob = await this.fileStore.getFileObject(item.name);
+            }
           }
+
+          // 2. Fallback: Se o arquivo bruto não existe no armazém/disco mas há malha ativa na cena 3D, exporta diretamente da viewport como GLB!
+          if (!blob && currentSceneModel) {
+            this.logScanner(`Arquivo original não encontrado no cache local. Exportando malha ativa da viewport como GLB...`, 'log-system');
+            blob = await this.viewer.exportCurrentSceneToGLB(true);
+          }
+
+          if (blob) {
+            const finalFileName = downloadName.endsWith('.glb') || downloadName.endsWith('.fbx') || downloadName.endsWith('.gltf')
+              ? downloadName
+              : `${downloadName}.glb`;
+            this.fileStore.downloadBlob(blob, finalFileName);
+            this.modal.showToast(`Download de '${finalFileName}' iniciado! Verifique sua pasta de Downloads.`, 'success');
+            this.logScanner(`Download de '${finalFileName}' concluído (${(blob.size / 1024).toFixed(1)} KB)`, 'log-success');
+          } else {
+            throw new Error('Não foi possível obter o arquivo ou a malha 3D da cena.');
+          }
+        } catch (err) {
+          console.error('Falha ao baixar modelo:', err);
+          this.modal.showToast(`Erro ao baixar: ${err.message}`, 'blood');
+          this.logScanner(`Falha no download: ${err.message}`, 'log-blood');
+        }
+      });
+    }
+
+    const btnExportWithNewName = document.getElementById('btnExportWithNewName');
+    if (btnExportWithNewName) {
+      btnExportWithNewName.addEventListener('click', async () => {
+        const item = this.catalog.getSelectedItem();
+        if (!this.viewer.currentModel) {
+          this.modal.showToast('Nenhum modelo carregado na viewport para salvar.', 'blood');
+          return;
+        }
+
+        const baseName = item ? item.name.replace(/\.[^/.]+$/, '') : 'modelo_custom';
+        const newName = await this.modal.prompt({
+          title: 'Exportar Modelo Modificado (GLB)',
+          message: 'Digite o nome do novo modelo 3D com as tinturas/modificações aplicadas:',
+          defaultValue: `${baseName}_variante.glb`,
+          placeholder: 'ex: tier1_camisa_carmesim.glb',
+          confirmText: 'Exportar GLB'
+        });
+
+        if (!newName) return;
+
+        let finalName = newName.trim();
+        if (!finalName.endsWith('.glb')) {
+          finalName += '.glb';
+        }
+
+        this.modal.showToast(`A empacotar '${finalName}' com novos materiais...`, 'gold');
+
+        try {
+          const blob = await this.viewer.exportCurrentSceneToGLB(true);
+
+          let targetPath = finalName;
+          if (item && item.path) {
+            const parts = item.path.split('/');
+            parts.pop();
+            targetPath = parts.length > 0 ? `${parts.join('/')}/${finalName}` : finalName;
+          }
+          const res = await this.fileStore.saveGLBToDisk(blob, finalName, targetPath);
+
+          const parentCategory = item ? item.category : 'NATUREZA';
+          const parentSubpack = item ? (item.subpack || item.category) : 'NATUREZA';
+          const parentAct = item ? item.act : 'ATO_I';
+          const parentActLabel = item ? item.actLabel : '🌲 Ato I: Floresta';
+
+          const newItem = {
+            id: targetPath || res.fileName,
+            path: targetPath || res.fileName,
+            name: res.fileName,
+            format: 'glb',
+            size: blob.size,
+            category: parentCategory,
+            subpack: parentSubpack,
+            act: parentAct,
+            actLabel: parentActLabel,
+            tipo: item ? `${item.tipo} (Variante)` : 'Variante Customizada',
+            papel: item ? `${item.papel} (Variante)` : res.fileName,
+            lootTipo: item ? item.lootTipo : 'madeira',
+            lootQtd: item ? item.lootQtd : 1,
+            footprint: item ? item.footprint : '1×1',
+            aptoTalho: item ? item.aptoTalho : false,
+            degradacaoPara: '',
+            canonico: false,
+            collider: item ? item.collider : null,
+            tags: ['custom', 'tintura', 'glb', parentCategory.toLowerCase(), parentAct.toLowerCase()],
+            theme: 'necro - void',
+            hasAnimations: false,
+            animationsCount: 0,
+            animationNames: [],
+            selected: false,
+            favorite: true,
+            markedDelete: false,
+            meta: this.viewer._extractMetadata(this.viewer.currentModel),
+            inspected: true
+          };
+
+          this.catalog.items.push(newItem);
+          this.catalog.saveCustomItemsToStorage();
+          this.catalog.selectItem(newItem.id);
+          this.listUI.render();
+
+          if (res.mode === 'disk') {
+            this.modal.showToast(`Variante '${res.fileName}' salva diretamente no disco!`, 'success');
+          } else {
+            this.modal.showToast(`Download de '${res.fileName}' concluído com sucesso!`, 'success');
+          }
+        } catch (err) {
+          console.error('Falha ao exportar modelo modificado:', err);
+          this.modal.showToast(`Erro na exportação: ${err.message}`, 'blood');
         }
       });
     }
@@ -351,12 +1489,15 @@ class FBXForgeApp {
         const item = this.catalog.getSelectedItem();
         if (item) {
           const jsonReport = JSON.stringify({
-            name: item.name,
-            path: item.path,
-            sizeBytes: item.size,
-            hasAnimations: item.hasAnimations,
-            animationsCount: item.animationsCount,
-            animationNames: item.animationNames,
+            id: item.name.replace(/\.[^/.]+$/, '').toLowerCase(),
+            nome: item.name,
+            caminho: item.path,
+            formato: item.format,
+            categoria: item.category,
+            tamanhoBytes: item.size,
+            possuiAnimacoes: item.hasAnimations,
+            quantidadeAnimacoes: item.animationsCount,
+            nomesAnimacoes: item.animationNames,
             meta: item.meta,
             favorite: item.favorite,
             tags: item.tags
@@ -365,7 +1506,7 @@ class FBXForgeApp {
           this.modal.alert({
             title: `Metadados: ${item.name}`,
             content: `
-              <p style="margin-bottom: 8px; color: var(--ash);">Estrutura de dados canônica para Godot e Engine Registry:</p>
+              <p style="margin-bottom: 8px; color: var(--ash);">Estrutura de dados canônica para o App VOID e Engine Registry:</p>
               <pre style="background: #040508; border: 1px solid var(--borda-gotica); padding: 10px; border-radius: 4px; overflow-x: auto; color: var(--gold-bright); font-size: 0.72rem;">${jsonReport}</pre>
             `
           });
@@ -374,122 +1515,824 @@ class FBXForgeApp {
     }
   }
 
-  // ================= CARREGAMENTO DE MODELO NO VIEWER =================
+  _bindAnimationInfusion() {
+    const buttons = document.querySelectorAll('.btn-infuse-anim');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const animName = btn.dataset.anim;
+        if (!this.viewer.currentModel) {
+          this.modal.showToast('Nenhum modelo carregado para infundir animação.', 'blood');
+          return;
+        }
+
+        try {
+          this.modal.showToast(`A infundir clipe '${animName}.fbx' no esqueleto...`, 'gold');
+          const animUrl = `../town-builder/assets/characters/animations/${animName}.fbx`;
+          const buffer = await this.fileStore.getModelArrayBuffer(animUrl);
+
+          const loader = new THREE.FBXLoader();
+          const animObj = loader.parse(buffer, '');
+          if (animObj.animations && animObj.animations.length > 0) {
+            const clip = animObj.animations[0];
+            clip.name = animName;
+
+            const existingIdx = this.viewer.currentAnimations.findIndex((c) => c.name === animName);
+            let clipIndex = existingIdx;
+            if (existingIdx >= 0) {
+              this.viewer.currentAnimations[existingIdx] = clip;
+            } else {
+              this.viewer.currentAnimations.push(clip);
+              clipIndex = this.viewer.currentAnimations.length - 1;
+            }
+
+            if (!this.viewer.currentMixer) {
+              this.viewer.currentMixer = new THREE.AnimationMixer(this.viewer.currentModel);
+            }
+
+            this.viewer.playAnimationIndex(clipIndex);
+            this.animControls.updateForModel(this.viewer.currentAnimations);
+            if (this.animControls.select) this.animControls.select.value = clipIndex;
+            this.animControls.updatePlayState(true);
+
+            const activeItem = this.catalog.getSelectedItem() || {
+              name: 'Lacaio',
+              format: 'fbx',
+              size: 0,
+              category: 'CRIATURAS'
+            };
+            this._updateInspectorUI(
+              activeItem,
+              this.viewer._extractMetadata(this.viewer.currentModel),
+              this.viewer.currentAnimations
+            );
+
+            this.logScanner(`Animação '${animName}' infundida no esqueleto [${clip.duration.toFixed(2)}s].`, 'log-cyan');
+            this.modal.showToast(`Clipe '${animName}' ativo no lacaio!`, 'success');
+          } else {
+            this.modal.showToast(`Nenhum clipe de esqueleto encontrado em ${animName}.fbx`, 'blood');
+          }
+        } catch (err) {
+          console.error('Falha ao infundir animação:', err);
+          this.modal.showToast(`Erro ao infundir animação: ${err.message}`, 'blood');
+        }
+      });
+    });
+  }
+
+  // ================= SUBSTITUIÇÃO DE GEOMETRIA 3D PRESERVANDO REGRAS =================
+
+  triggerReplaceGeometry(item) {
+    if (!item) return;
+    this.catalog.selectItem(item.id);
+    const input = document.getElementById('inputReplaceModelFallback');
+    if (input) {
+      input.click();
+    }
+  }
+
+  async executeReplaceGeometry(item, newFile) {
+    if (!item || !newFile) return;
+
+    const newExt = newFile.name.split('.').pop().toLowerCase();
+    if (!['glb', 'gltf', 'fbx'].includes(newExt)) {
+      this.modal.showToast(`Formato .${newExt.toUpperCase()} não suportado. Use .glb, .fbx ou .gltf`, 'blood');
+      return;
+    }
+
+    const confirmContent = `
+      <div style="font-size: 0.75rem; color: var(--bone);">
+        <p>Você está prestes a substituir a malha 3D de <strong>${item.name}</strong> pelo novo arquivo <strong>${newFile.name}</strong>.</p>
+        
+        <div style="background: rgba(201, 162, 39, 0.08); border: 1px solid var(--borda-gotica); border-radius: 4px; padding: 8px; margin: 8px 0;">
+          <div style="color: var(--gold-bright); font-weight: 700; margin-bottom: 4px;">GARANTIA DE GOVERNANÇA DO VAZIO (PRESERVAÇÃO ATÔMICA):</div>
+          <ul style="margin: 0 0 0 16px; padding: 0; line-height: 1.5; color: var(--ash);">
+            <li>ID no Banco: <strong style="color: var(--ether);">${item.name.replace(/\.[^/.]+$/, '').toLowerCase()}</strong></li>
+            <li>Espaço na Grade (Footprint): <strong style="color: #4ade80;">${item.footprint || '1x1'}</strong></li>
+            <li>Bioma / Ato: <strong style="color: var(--bone);">${item.act}</strong></li>
+            <li>Sub-Pack: <strong style="color: var(--bone);">${item.subpack}</strong></li>
+            <li>Criticidade: <strong style="color: var(--gold-bright);">${item.criticidade}</strong></li>
+            <li>Vínculo de Conquista: <strong style="color: #22d3ee;">${item.sagaGoal || 'Nenhum'}</strong></li>
+            <li>Custos de Construção: <strong style="color: var(--bone);">${JSON.stringify(item.custo || {})}</strong></li>
+          </ul>
+        </div>
+        <p style="font-size: 0.7rem; color: var(--ash-dark);">
+          Nenhuma regra ou código do jogo será quebrado. Apenas a geometria visual e seus vértices serão atualizados.
+        </p>
+      </div>
+    `;
+
+    const confirmed = await this.modal.confirm({
+      title: '🔄 Substituir Geometria 3D',
+      message: confirmContent,
+      confirmText: 'Substituir e Preservar Regras',
+      isDanger: false
+    });
+
+    if (!confirmed) return;
+
+    try {
+      this.modal.showToast(`A substituir malha 3D de '${item.name}'...`, 'gold');
+      const buffer = await newFile.arrayBuffer();
+
+      // Atualiza formato e tamanho
+      item.size = buffer.byteLength;
+      item.format = newExt;
+
+      // Armazena no cache local do FileStore
+      this.fileStore.fileBlobs.set(item.path, newFile);
+      this.fileStore.fileBlobs.set(item.name, newFile);
+      this.fileStore.fileBlobs.set(item.id, newFile);
+
+      // Persistência direta no servidor do Bastião / Jogo
+      let serverSaved = false;
+      try {
+        serverSaved = await this.fileStore.saveBufferToServer(buffer, item.path);
+        if (serverSaved) {
+          this.logScanner(`✓ Arquivo gravado no disco físico do Bastião: ${item.path}`, 'log-cyan');
+        }
+      } catch (err) {
+        console.warn('Falha na persistência HTTP no servidor:', err);
+      }
+
+      // Se conectado ao disco local com permissão, sobrescreve arquivo real
+      if (this.fileStore.directoryHandle && this.fileStore.fileHandles.has(item.path)) {
+        try {
+          const handle = this.fileStore.fileHandles.get(item.path);
+          const writable = await handle.createWritable();
+          await writable.write(buffer);
+          await writable.close();
+          this.logScanner(`Arquivo sobrescrito no disco físico local: ${item.path}`, 'log-cyan');
+        } catch (e) {
+          console.warn('Gravação direta no disco local falhou:', e);
+        }
+      }
+
+      // Recarrega na viewport 3D com autodetecção de formato
+      await this.viewer.loadModelFromBuffer(buffer, newFile.name);
+
+      const metadata = this.viewer._extractMetadata(this.viewer.currentModel);
+      this.catalog.updateItemInspection(item.id, {
+        animations: this.viewer.currentAnimations,
+        meta: metadata
+      });
+
+      this._updateInspectorUI(item, metadata, this.viewer.currentAnimations);
+      this.sceneTreeUI.render();
+      this.listUI.render();
+      this._updateTelemetry();
+
+      if (serverSaved) {
+        this.modal.showToast(`✓ Geometria de '${item.name}' substituída e gravada no disco do jogo!`, 'success');
+      } else {
+        this.modal.showToast(`✓ Geometria de '${item.name}' substituída! Regras, IDs e colisão preservados.`, 'success');
+      }
+      this.logScanner(`Geometria de '${item.name}' atualizada [${metadata.vertices.toLocaleString()} vert]. IDs e footprint [${item.footprint}] intactos.`, 'log-success');
+    } catch (err) {
+      console.error('Falha ao substituir geometria do modelo:', err);
+      this.modal.showToast(`Erro na substituição: ${err.message}`, 'blood');
+    }
+  }
+
+  // ================= CARREGAMENTO POLIMÓRFICO NO VIEWER =================
 
   async loadModelIntoViewer(item) {
     if (!item) return;
 
     try {
-      this.modal.showToast(`A invocar modelo: ${item.name}...`, 'gold');
-      const buffer = await this.fileStore.getFBXArrayBuffer(item.path);
+      this.modal.showToast(`A carregar ${item.format.toUpperCase()}: ${item.name}...`, 'gold');
+      const buffer = await this.fileStore.getModelArrayBuffer(item.path);
 
-      // Atualiza tamanho real caso não estivesse cacheado
       if (item.size === 0) {
         item.size = buffer.byteLength;
       }
 
-      await this.viewer.loadFBXFromBuffer(buffer, item.name);
+      // Limpa qualquer textura externa de modelos anteriores para não vazar
+      this.viewer.clearExternalTexture();
+
+      // Aplica textura atlas canônica automática caso seja FBX do ecossistema Town-Builder
+      if (item.format === 'fbx' && (item.canonico || item.path.includes('town-builder') || item.path.includes('assets/'))) {
+        if (item.path.includes('characters') || item.name.includes('tier')) {
+          this.viewer.applyTexture('../town-builder/assets/characters/textures/WBA_GradientAtlas_Halloween_v1.png');
+        } else if (item.path.includes('kaykit') || item.name.includes('crypt') || item.name.includes('wall') || item.name.includes('floor') || item.name.includes('coffin')) {
+          this.viewer.applyTexture('../town-builder/assets/packs/kaykit/textures/halloweenbits_texture.png');
+        }
+      } else if (item.format === 'fbx' && this.fileStore.textureBlobs && this.fileStore.textureBlobs.size > 0) {
+        // Para FBX externo com pasta de texturas (ex: mordecai ou pacote importado)
+        const baseName = item.name.replace(/\.[^/.]+$/, '').toLowerCase();
+        let matchedFile = null;
+        for (const [texName, file] of this.fileStore.textureBlobs.entries()) {
+          if (texName.includes(baseName) || baseName.includes(texName.replace(/\.[^/.]+$/, ''))) {
+            matchedFile = file;
+            break;
+          }
+        }
+        if (!matchedFile && this.fileStore.activeTextureURL) {
+          matchedFile = this.fileStore.textureBlobs.values().next().value;
+        }
+        if (matchedFile) {
+          const url = URL.createObjectURL(matchedFile);
+          this.viewer.applyTexture(url);
+        }
+      }
+
+      await this.viewer.loadModelFromBuffer(buffer, item.name);
     } catch (err) {
       console.error('Falha ao renderizar modelo no Viewer3D:', err);
       this.modal.showToast(`Erro ao carregar '${item.name}': ${err.message}`, 'blood');
     }
   }
 
-  _updateInspectorUI(item, meta, animations) {
-    // 1. Título e Caminho
-    document.getElementById('specFileName').textContent = item.name;
-    document.getElementById('specFilePath').textContent = item.path;
-    document.getElementById('specFileSize').textContent = this.catalog.formatBytes(item.size);
+  // ================= ABERTURA DIRETA DO SERVIDOR MACBUNTO =================
 
-    // 2. Geometria e Dimensões
-    if (meta) {
-      document.getElementById('specVertices').textContent = meta.vertices.toLocaleString();
-      document.getElementById('specTriangles').textContent = meta.triangles.toLocaleString();
-      document.getElementById('specMeshes').textContent = meta.meshes;
-      document.getElementById('specBones').textContent = meta.bones;
-      document.getElementById('specDimX').textContent = `${meta.dimensions.x}m`;
-      document.getElementById('specDimY').textContent = `${meta.dimensions.y}m`;
-      document.getElementById('specDimZ').textContent = `${meta.dimensions.z}m`;
+  async handleOpenFromServer() {
+    const defaultVal = this.lastForgedName || 'large_oak_tree_002_lod0001.glb';
+
+    let chipsHtml = '';
+    if (this.forgedHistory && this.forgedHistory.length > 0) {
+      chipsHtml = `
+        <div style="margin-top: 10px; margin-bottom: 6px; font-weight: 600; color: var(--bone-gold); font-size: 0.76rem;">
+          📜 Forjados Recentemente (clique para selecionar):
+        </div>
+        <div id="forgedChipsContainer" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;">
+          ${this.forgedHistory.slice(0, 10).map(name => `
+            <button type="button" class="forged-chip-btn" data-name="${name}" style="background: rgba(201,162,39,0.12); border: 1px solid rgba(201,162,39,0.35); padding: 4px 10px; border-radius: 4px; font-size: 0.72rem; cursor: pointer; color: #fff; font-family: inherit; transition: all 0.2s;">
+              📦 ${name}
+            </button>
+          `).join('')}
+        </div>
+      `;
     }
 
-    // 3. Tabela de Animações
+    const messageHtml = `
+      <span>Digite o nome de <b>qualquer</b> arquivo 3D (.glb ou .fbx) salvo no servidor Macbunto, ou clique em um dos itens forjados:</span>
+      ${chipsHtml}
+    `;
+
+    setTimeout(() => {
+      const container = document.getElementById('forgedChipsContainer');
+      const input = document.querySelector('input.modal-prompt-input');
+      if (container && input) {
+        container.querySelectorAll('.forged-chip-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            input.value = btn.dataset.name;
+            input.focus();
+            input.select();
+            container.querySelectorAll('.forged-chip-btn').forEach(b => b.style.borderColor = 'rgba(201,162,39,0.35)');
+            btn.style.borderColor = 'var(--bone-gold-bright)';
+            btn.style.background = 'rgba(201,162,39,0.25)';
+          });
+        });
+      }
+    }, 60);
+
+    const fileName = await this.modal.prompt({
+      title: '🌐 Abrir Modelo do Servidor Macbunto',
+      message: messageHtml,
+      defaultValue: defaultVal,
+      placeholder: 'ex: large_oak_tree_002_lod0001.glb ou cabana_pioneira_floresta.glb',
+      confirmText: 'Carregar do Servidor'
+    });
+    if (!fileName) return;
+    await this.loadModelByNameOrPath(fileName.trim());
+  }
+
+  async loadModelByNameOrPath(nameOrPath) {
+    if (!nameOrPath) return;
+    const cleanName = nameOrPath.split('/').pop();
+    let fullPath = nameOrPath;
+    if (!fullPath.includes('/') && !fullPath.startsWith('.')) {
+      fullPath = `../town-builder/assets/packs/ato1_floresta/infra/${nameOrPath}`;
+    }
+
+    try {
+      this.modal.showToast(`Buscando '${cleanName}' no servidor Macbunto...`, 'gold');
+      this.logScanner(`Carregando asset do servidor: ${fullPath}`, 'log-cyan');
+
+      const buffer = await this.fileStore.getModelArrayBuffer(fullPath);
+      if (!buffer || buffer.byteLength === 0) {
+        throw new Error(`Arquivo não encontrado no servidor ou vazio: ${fullPath}`);
+      }
+
+      // Procura ou insere no catálogo
+      let item = this.catalog.items.find(i => i.name === cleanName || i.path === fullPath);
+      if (!item) {
+        item = {
+          id: fullPath,
+          path: fullPath,
+          name: cleanName,
+          format: cleanName.split('.').pop().toLowerCase(),
+          size: buffer.byteLength,
+          category: 'NATUREZA',
+          subpack: 'NATUREZA',
+          criticidade: 'recurso',
+          act: 'ATO_I',
+          actLabel: '🌲 Ato I: Floresta',
+          tipo: 'Asset Forjado',
+          papel: cleanName.replace(/\.[^/.]+$/, ''),
+          footprint: '2x2',
+          canonico: false,
+          tags: ['forjado', 'servidor', 'glb']
+        };
+        this.catalog.items.unshift(item);
+        this.listUI.render();
+      }
+
+      this.catalog.selectItem(item.id);
+      await this.viewer.loadModelFromBuffer(buffer, cleanName);
+
+      this.modal.showToast(`✓ '${cleanName}' carregado com sucesso do servidor!`, 'success');
+      this.logScanner(`Asset carregado com sucesso: ${cleanName} (${Math.round(buffer.byteLength / 1024)} KB)`, 'log-success');
+
+      const meta = this.viewer._extractMetadata(this.viewer.currentModel);
+      this._updateInspectorUI(item, meta, this.viewer.currentAnimations);
+      this.sceneTreeUI.render();
+      this._updateTelemetry();
+
+      const dropzone = document.getElementById('dropzoneOverlay');
+      if (dropzone) dropzone.style.display = 'none';
+    } catch (err) {
+      console.error('Falha ao carregar do servidor:', err);
+      this.modal.showToast(`Erro ao carregar '${cleanName}': ${err.message}`, 'blood');
+      this.logScanner(`Erro de carregamento: ${err.message}`, 'log-warn');
+    }
+  }
+
+  _onAssetForged(finalName, blob) {
+    this.lastForgedName = finalName;
+    if (!this.forgedHistory) this.forgedHistory = [];
+    if (!this.forgedHistory.includes(finalName)) {
+      this.forgedHistory.unshift(finalName);
+    }
+    const fullPath = `../town-builder/assets/packs/ato1_floresta/infra/${finalName}`;
+
+    // Adiciona o novo asset forjado ao catálogo imediatamente
+    let item = this.catalog.items.find(i => i.name === finalName || i.path === fullPath);
+    if (!item) {
+      item = {
+        id: fullPath,
+        path: fullPath,
+        name: finalName,
+        format: 'glb',
+        size: blob ? blob.size : 0,
+        category: 'NATUREZA',
+        subpack: 'NATUREZA',
+        criticidade: 'recurso',
+        act: 'ATO_I',
+        actLabel: '🌲 Ato I: Floresta',
+        tipo: 'Asset Forjado (Sub-malha)',
+        papel: finalName.replace(/\.[^/.]+$/, ''),
+        footprint: '2x2',
+        canonico: false,
+        tags: ['forjado', 'servidor', 'glb', 'recente']
+      };
+      this.catalog.items.unshift(item);
+      this.listUI.render();
+    }
+    this.logScanner(`✨ Novo asset forjado e disponível: ${finalName}`, 'log-success');
+  }
+
+  _updateInspectorUI(item, meta, animations) {
+    document.getElementById('specFileName').textContent = item.name;
+    document.getElementById('specFilePath').textContent = item.path;
+    document.getElementById('specFileSize').textContent = `${item.format.toUpperCase()} · ${this.catalog.formatBytes(item.size)}`;
+
+    // Reconhecimento Canônico necro - void
+    const boxPapel = document.getElementById('specItemPapel');
+    const boxTipo = document.getElementById('specItemTipo');
+    const boxActBadge = document.getElementById('specItemActBadge');
+    const boxCatBadge = document.getElementById('specItemCatBadge');
+
+    if (boxPapel) boxPapel.textContent = item.papel || item.name;
+    if (boxTipo) boxTipo.textContent = `Função: ${item.tipo || 'Asset'}`;
+    if (boxActBadge) {
+      boxActBadge.className = `act-badge act-${(item.act || 'ato_i').toLowerCase()}`;
+      boxActBadge.textContent = item.actLabel || '🌲 Ato I';
+    }
+    if (boxCatBadge) {
+      boxCatBadge.className = `category-badge cat-${(item.category || 'infra').toLowerCase()}`;
+      boxCatBadge.textContent = item.category;
+    }
+
+    // Reconhecimento de DB & Texturas / Tiles 2D
+    const dbId = item.name.replace(/\.[^/.]+$/, '').toLowerCase();
+    const dbIdEl = document.getElementById('specDbId');
+    if (dbIdEl) dbIdEl.textContent = dbId;
+
+    const extEl = document.getElementById('specFileExt');
+    if (extEl) extEl.textContent = `.${item.format.toUpperCase()}`;
+
+    const statusEl = document.getElementById('specDbStatus');
+    if (statusEl) {
+      if (item.canonico) {
+        statusEl.innerHTML = '<span style="color: #4ade80;">🔗 Canônico</span>';
+      } else {
+        statusEl.innerHTML = '<span style="color: var(--ash);">📁 Importado</span>';
+      }
+    }
+
+    // Miniatura 2D e Textura
+    const thumbImg = document.getElementById('spec2DThumbnail');
+    const placeholder = document.getElementById('spec2DPlaceholder');
+    const texNameEl = document.getElementById('specTextureName');
+    const gallery = document.getElementById('specTextureGallery');
+
+    let primaryPreview = null;
+    let primaryTexName = '-';
+
+    if (meta && meta.textures && meta.textures.length > 0) {
+      const validTex = meta.textures.find(t => t.preview);
+      if (validTex) {
+        primaryPreview = validTex.preview;
+        primaryTexName = validTex.name;
+      }
+    }
+
+    if (!primaryPreview) {
+      try {
+        primaryPreview = this.viewer.getSnapshotDataURL();
+        if (primaryPreview) primaryTexName = 'Snapshot 2D (Iso)';
+      } catch (e) {}
+    }
+
+    if (thumbImg && placeholder) {
+      if (primaryPreview) {
+        thumbImg.src = primaryPreview;
+        thumbImg.style.display = 'block';
+        placeholder.style.display = 'none';
+      } else {
+        thumbImg.style.display = 'none';
+        placeholder.style.display = 'block';
+      }
+    }
+
+    if (texNameEl) {
+      texNameEl.textContent = primaryTexName;
+      texNameEl.title = primaryTexName;
+    }
+
+    // Galeria de Texturas Extraídas
+    if (gallery) {
+      gallery.innerHTML = '';
+      if (meta && meta.textures && meta.textures.length > 0) {
+        meta.textures.forEach((tex, idx) => {
+          const thumb = document.createElement('div');
+          thumb.style.width = '38px';
+          thumb.style.height = '38px';
+          thumb.style.borderRadius = '3px';
+          thumb.style.border = '1px solid var(--borda-gotica)';
+          thumb.style.background = '#050608';
+          thumb.style.overflow = 'hidden';
+          thumb.style.cursor = 'pointer';
+          thumb.style.flexShrink = '0';
+          thumb.title = `${tex.name} (${tex.width}×${tex.height})`;
+
+          if (tex.preview) {
+            const img = document.createElement('img');
+            img.src = tex.preview;
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.objectFit = 'contain';
+            thumb.appendChild(img);
+          } else {
+            thumb.innerHTML = `<span style="font-size: 0.6rem; color: var(--ash); display: flex; align-items: center; justify-content: center; height: 100%;">T${idx + 1}</span>`;
+          }
+
+          thumb.addEventListener('click', () => {
+            if (thumbImg && tex.preview) {
+              thumbImg.src = tex.preview;
+              thumbImg.style.display = 'block';
+              if (placeholder) placeholder.style.display = 'none';
+              if (texNameEl) {
+                texNameEl.textContent = tex.name;
+                texNameEl.title = tex.name;
+              }
+            }
+          });
+
+          gallery.appendChild(thumb);
+        });
+      } else {
+        gallery.innerHTML = `<span style="font-size: 0.62rem; color: var(--ash); padding: 2px 0;">Sem texturas PNG externas (Vertex Color / Embutidas).</span>`;
+      }
+    }
+
+    if (meta) {
+      const vEl = document.getElementById('specVertices'); if (vEl) vEl.textContent = meta.vertices.toLocaleString();
+      const tEl = document.getElementById('specTriangles'); if (tEl) tEl.textContent = meta.triangles.toLocaleString();
+      const mEl = document.getElementById('specMeshes'); if (mEl) mEl.textContent = meta.meshes;
+      const bEl = document.getElementById('specBones'); if (bEl) bEl.textContent = meta.bones;
+      const dxEl = document.getElementById('specDimX'); if (dxEl) dxEl.textContent = `${meta.dimensions.x}m`;
+      const dyEl = document.getElementById('specDimY'); if (dyEl) dyEl.textContent = `${meta.dimensions.y}m`;
+      const dzEl = document.getElementById('specDimZ'); if (dzEl) dzEl.textContent = `${meta.dimensions.z}m`;
+
+      // Atualiza Colisor & Footprint no Mapa
+      const fpEl = document.getElementById('specGridFootprint');
+      const colEl = document.getElementById('specColliderVal');
+      if (fpEl) {
+        fpEl.textContent = meta.footprint ? `${meta.footprint.tiles} (${meta.footprint.areaM2}m²)` : '1×1 tile (4m²)';
+      }
+      if (colEl) {
+        colEl.textContent = meta.collider ? `[${meta.collider.join(', ')}]` : `[${meta.dimensions.x}, ${meta.dimensions.y}, ${meta.dimensions.z}]`;
+      }
+
+      this.logScanner(`Mesh '${item.name}' carregada: ${meta.vertices.toLocaleString()} vert | Footprint: ${meta.footprint ? meta.footprint.tiles : '1x1'} | Colisor: [${meta.dimensions.x}, ${meta.dimensions.y}, ${meta.dimensions.z}]`, 'log-system');
+    }
+
+    // Sincroniza campos da aba Lore & Loot
+    const inputPapel = document.getElementById('inputModelPapel');
+    if (inputPapel) inputPapel.value = item.papel || item.name;
+
+    const inputTipo = document.getElementById('inputModelTipo');
+    if (inputTipo) inputTipo.value = item.tipo || 'Asset';
+
+    const selectAct = document.getElementById('selectModelAct');
+    if (selectAct && item.act) selectAct.value = item.act;
+
+    const selectSubpack = document.getElementById('selectModelSubpack');
+    if (selectSubpack) selectSubpack.value = item.subpack || item.category || 'INFRA';
+
+    const selectCriticidade = document.getElementById('selectModelCriticidade');
+    if (selectCriticidade) selectCriticidade.value = item.criticidade || 'cosmetico';
+
+    const selectFootprint = document.getElementById('selectModelFootprint');
+    if (selectFootprint) selectFootprint.value = item.footprint || '1x1';
+
+    const inputSagaGoal = document.getElementById('inputModelSagaGoal');
+    if (inputSagaGoal) inputSagaGoal.value = item.sagaGoal || '';
+
+    const inputCota = document.getElementById('inputModelCota');
+    if (inputCota) inputCota.value = item.cota || '';
+
+    const costWood = document.getElementById('costWood');
+    const costBone = document.getElementById('costBone');
+    const costEssence = document.getElementById('costEssence');
+    if (costWood && item.custo) costWood.value = item.custo.madeira ?? 10;
+    if (costBone && item.custo) costBone.value = item.custo.carneOssos ?? 0;
+    if (costEssence && item.custo) costEssence.value = item.custo.essencia ?? 0;
+
+    const selectCat = document.getElementById('selectModelCategory');
+    if (selectCat) selectCat.value = item.category;
+
+    const selectLootRes = document.getElementById('selectLootResource');
+    if (selectLootRes && item.lootTipo) selectLootRes.value = item.lootTipo;
+
+    const inputLootQtd = document.getElementById('inputLootAmount');
+    if (inputLootQtd && item.lootQtd) inputLootQtd.value = item.lootQtd;
+
+    const checkTalho = document.getElementById('checkAptoTalho');
+    if (checkTalho) checkTalho.checked = !!item.aptoTalho;
+
+    const inputDegrad = document.getElementById('inputDegradacao');
+    if (inputDegrad) inputDegrad.value = item.degradacaoPara || '';
+
+    // Sincroniza campos de Operação, Estoque, Mão de Obra e Refino (Motor Void)
+    const selectOperacaoTipo = document.getElementById('selectOperacaoTipo');
+    if (selectOperacaoTipo) selectOperacaoTipo.value = item.operacao || 'passivo';
+
+    const inputCapacidadeEstoque = document.getElementById('inputCapacidadeEstoque');
+    if (inputCapacidadeEstoque) inputCapacidadeEstoque.value = item.capacidadeEstoque ?? '';
+
+    const selectRecursoEstocado = document.getElementById('selectRecursoEstocado');
+    if (selectRecursoEstocado) selectRecursoEstocado.value = item.recursoEstocado || 'todos';
+
+    const inputVagasTrabalho = document.getElementById('inputVagasTrabalho');
+    if (inputVagasTrabalho) inputVagasTrabalho.value = item.vagasTrabalho ?? '';
+
+    const selectCastaTrabalho = document.getElementById('selectCastaTrabalho');
+    if (selectCastaTrabalho) selectCastaTrabalho.value = item.castaTrabalho || 'nenhuma';
+
+    const selectInsumoProducao = document.getElementById('selectInsumoProducao');
+    if (selectInsumoProducao) selectInsumoProducao.value = item.insumoProducao || 'nenhum';
+
+    const selectProdutoGerado = document.getElementById('selectProdutoGerado');
+    if (selectProdutoGerado) selectProdutoGerado.value = item.produtoGerado || 'nenhum';
+
+    const inputTaxaProducao = document.getElementById('inputTaxaProducao');
+    if (inputTaxaProducao) inputTaxaProducao.value = item.taxaProducao || '';
+
+    const selectTipoBonus = document.getElementById('selectTipoBonus');
+    if (selectTipoBonus) selectTipoBonus.value = item.tipoBonus || 'nenhum';
+
+    const inputValorBonus = document.getElementById('inputValorBonus');
+    if (inputValorBonus) inputValorBonus.value = item.valorBonus || '';
+
+    // Tabela de animações
     const animTableBody = document.getElementById('animTableBody');
     const animCountBadge = document.getElementById('specAnimCountBadge');
 
-    if (!animations || animations.length === 0) {
-      animCountBadge.textContent = '0 clipes';
-      animCountBadge.className = 'badge-static';
-      animTableBody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--ash); padding: 12px;">Nenhuma animação encontrada. Modelo estático.</td></tr>`;
-      return;
+    if (animCountBadge) {
+      animCountBadge.textContent = (!animations || animations.length === 0) ? '0 clipes' : `${animations.length} clipes`;
+      animCountBadge.className = (!animations || animations.length === 0) ? 'badge-static' : 'badge-anim';
     }
 
-    animCountBadge.textContent = `${animations.length} clipes`;
-    animCountBadge.className = 'badge-anim';
-    animTableBody.innerHTML = '';
+    if (animTableBody) {
+      if (!animations || animations.length === 0) {
+        animTableBody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--ash); padding: 12px;">Nenhuma animação encontrada. Modelo estático.</td></tr>`;
+      } else {
+        animTableBody.innerHTML = '';
+        animations.forEach((clip, index) => {
+          const tr = document.createElement('tr');
+          tr.style.cursor = 'pointer';
 
-    animations.forEach((clip, index) => {
-      const tr = document.createElement('tr');
-      tr.style.cursor = 'pointer';
+          const tdPlay = document.createElement('td');
+          tdPlay.style.width = '24px';
+          tdPlay.textContent = '▶️';
+          tdPlay.title = 'Tocar este clipe';
 
-      const tdPlay = document.createElement('td');
-      tdPlay.style.width = '24px';
-      tdPlay.textContent = '▶️';
-      tdPlay.title = 'Tocar este clipe';
+          const tdName = document.createElement('td');
+          tdName.textContent = clip.name || `Clip #${index + 1}`;
+          tdName.style.fontWeight = '600';
 
-      const tdName = document.createElement('td');
-      tdName.textContent = clip.name || `Clip #${index + 1}`;
-      tdName.style.fontWeight = '600';
+          const tdDur = document.createElement('td');
+          tdDur.textContent = `${clip.duration.toFixed(2)}s`;
+          tdDur.style.textAlign = 'right';
+          tdDur.style.color = 'var(--gold-bright)';
 
-      const tdDur = document.createElement('td');
-      tdDur.textContent = `${clip.duration.toFixed(2)}s`;
-      tdDur.style.textAlign = 'right';
-      tdDur.style.color = 'var(--gold-bright)';
+          tr.appendChild(tdPlay);
+          tr.appendChild(tdName);
+          tr.appendChild(tdDur);
 
-      tr.appendChild(tdPlay);
-      tr.appendChild(tdName);
-      tr.appendChild(tdDur);
+          tr.addEventListener('click', () => {
+            this.viewer.playAnimationIndex(index);
+            this.animControls.select.value = index;
+            this.animControls.updatePlayState(true);
+          });
 
-      tr.addEventListener('click', () => {
-        this.viewer.playAnimationIndex(index);
-        this.animControls.select.value = index;
-        this.animControls.updatePlayState(true);
-      });
-
-      animTableBody.appendChild(tr);
-    });
+          animTableBody.appendChild(tr);
+        });
+      }
+    }
   }
 
   _updateTelemetry() {
     const stats = this.catalog.getStats();
-    document.getElementById('telemetryTotal').textContent = stats.total;
-    document.getElementById('telemetryAnim').textContent = stats.animatedCount;
-    document.getElementById('telemetryStatic').textContent = stats.staticCount;
-    document.getElementById('telemetrySize').textContent = this.catalog.formatBytes(stats.totalBytes);
+    const telTot = document.getElementById('telemetryTotal'); if (telTot) telTot.textContent = stats.total;
+    const telAni = document.getElementById('telemetryAnim'); if (telAni) telAni.textContent = stats.animatedCount;
+    const telGlb = document.getElementById('telemetryGLB'); if (telGlb) telGlb.textContent = stats.glbCount;
+    const telFbx = document.getElementById('telemetryFBX'); if (telFbx) telFbx.textContent = stats.fbxCount;
+    const telSiz = document.getElementById('telemetrySize'); if (telSiz) telSiz.textContent = this.catalog.formatBytes(stats.totalBytes);
   }
 
-  // ================= GESTÃO DE ARQUIVOS (EXCLUSÃO REAL NO DISCO) =================
+  // ================= CONSAGRAÇÃO DE CÁPSULA & MANIFESTO =================
 
-  async handleDeleteModel(item) {
-    const isNativeDisk = Boolean(this.fileStore.directoryHandle);
-    const dangerPrompt = isNativeDisk
-      ? `<p>Tem a certeza absoluta de que deseja <strong>DELETAR PERMANENTEMENTE</strong> o arquivo do seu disco rígido?</p>
-         <p style="color: var(--blood-bright); margin-top: 8px; font-weight: bold;">⚠️ Caminho: ${item.path}</p>
-         <p style="font-size: 0.75rem; color: var(--ash); margin-top: 6px;">Esta ação é irreversível.</p>`
-      : `<p>Deseja remover <strong>${item.name}</strong> da lista da sessão?</p>`;
+  async handleConsagrarCapsula() {
+    if (this.catalog.items.length === 0) {
+      this.modal.showToast('Nenhum modelo indexado para auditar ou consagrar.', 'blood');
+      return;
+    }
+
+    // Determina o ato em foco (filtro ativo ou item selecionado)
+    let actKey = 'ATO_I';
+    if (this.catalog.activeFilter.startsWith('act_')) {
+      actKey = this.catalog.activeFilter.replace('act_', '');
+    } else {
+      const activeItem = this.catalog.getSelectedItem();
+      if (activeItem && activeItem.act) {
+        actKey = activeItem.act;
+      }
+    }
+
+    const audit = this.catalog.auditBiomeIntegrity(actKey);
+
+    const quotasHtml = audit.quotas.map(q => `
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.72rem;">
+        <span>${q.atingido ? '✅' : '⚠️'} ${q.tipo}</span>
+        <strong style="color: ${q.atingido ? '#4ade80' : '#f87171'};">${q.encontrado} / ${q.desejado}</strong>
+      </div>
+    `).join('');
+
+    const subpackHtml = Object.entries(audit.subpackCounts).map(([sub, count]) => `
+      <div style="background: rgba(0,0,0,0.3); padding: 4px 8px; border-radius: 3px; border: 1px solid var(--borda-gotica); font-size: 0.68rem; text-align: center;">
+        <span style="color: var(--ash); display: block;">${sub}</span>
+        <strong style="color: var(--gold-bright);">${count} itens</strong>
+      </div>
+    `).join('');
+
+    const goalsHtml = audit.sagaGoals.length > 0
+      ? audit.sagaGoals.map(g => `<span style="background: rgba(34, 211, 238, 0.1); border: 1px solid #22d3ee; color: #22d3ee; padding: 2px 6px; border-radius: 3px; font-size: 0.65rem;">🎯 ${g}</span>`).join(' ')
+      : '<span style="color: var(--ash); font-size: 0.7rem;">Nenhum marco explícito.</span>';
+
+    const warningsHtml = audit.vitalMissing.length > 0
+      ? `<div style="margin-top: 8px; padding: 6px 10px; background: rgba(220, 38, 38, 0.15); border: 1px solid #ef4444; border-radius: 4px; color: #fca5a5; font-size: 0.72rem;">
+           <strong>⚠️ Alerta de Integridade Vital:</strong>
+           <ul style="margin: 4px 0 0 16px; padding: 0;">${audit.vitalMissing.map(m => `<li>${m}</li>`).join('')}</ul>
+         </div>`
+      : '';
+
+    const dialogContent = `
+      <div style="font-size: 0.75rem; color: var(--bone);">
+        <p style="margin-bottom: 8px;">
+          Auditoria de integridade e empacotamento da cápsula <strong>${audit.biomeName}</strong> para sincronia direta com o <em>necro - void</em>.
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;">
+          ${subpackHtml}
+        </div>
+
+        <div style="background: #050608; border: 1px solid var(--borda-gotica); border-radius: 4px; padding: 8px; margin-bottom: 10px;">
+          <div style="font-size: 0.7rem; color: var(--gold-bright); font-weight: 700; margin-bottom: 4px;">AUDITORIA DE COTAS DO BIOMA:</div>
+          ${quotasHtml}
+        </div>
+
+        <div style="margin-bottom: 8px;">
+          <span style="font-size: 0.68rem; color: var(--ash); display: block; margin-bottom: 4px;">Marcos de Conquista / Saga Cobertos:</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 4px;">${goalsHtml}</div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--ash); margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--borda-gotica);">
+          <span>Total de Modelos: <strong>${audit.totalItems}</strong></span>
+          <span>Peso Estimado: <strong>${audit.formattedSize}</strong></span>
+        </div>
+
+        ${warningsHtml}
+      </div>
+    `;
 
     const confirmed = await this.modal.confirm({
-      title: isNativeDisk ? 'Excluir Arquivo do Disco' : 'Remover Modelo',
-      message: dangerPrompt,
-      confirmText: isNativeDisk ? 'Excluir do Disco' : 'Remover da Lista',
-      isDanger: true
+      title: `✨ Consagrar Cápsula · ${audit.biomeName}`,
+      message: dialogContent,
+      confirmText: 'Consagrar e Salvar Manifesto',
+      isDanger: false
     });
 
     if (!confirmed) return;
 
     try {
-      await this.fileStore.deleteFilePermanently(item.path);
+      this.modal.showToast('A compilar cápsulas e salvar manifesto_necro_void.json...', 'gold');
+      const canonicalManifest = this.catalog.generateCanonicalBiomeManifest();
+
+      const res = await this.fileStore.saveManifestToDisk(canonicalManifest, 'manifesto_necro_void.json');
+      this.catalog.canonicalManifest = canonicalManifest;
+
+      if (res.mode === 'disk') {
+        this.modal.showToast(`✓ Cápsula consagrada e gravada diretamente em manifesto_necro_void.json!`, 'success');
+      } else {
+        this.modal.showToast(`✓ Cápsula consagrada! Download de manifesto_necro_void.json concluído.`, 'success');
+      }
+
+      this.logScanner(`Cápsula '${audit.biomeName}' consagrada com sucesso: ${audit.totalItems} assets (${audit.formattedSize})`, 'log-success');
+    } catch (err) {
+      console.error('Erro na consagração da cápsula:', err);
+      this.modal.showToast(`Erro na consagração: ${err.message}`, 'blood');
+    }
+  }
+
+  // ================= SALVAMENTO DO MANIFESTO JSON =================
+
+  async saveManifestJson(silent = false) {
+    if (this.catalog.items.length === 0) {
+      if (!silent) this.modal.showToast('Nenhum modelo indexado para salvar no manifesto.', 'blood');
+      return;
+    }
+
+    const manifest = this.catalog.generateCanonicalBiomeManifest();
+    if (!silent) this.modal.showToast('A compilar e salvar manifesto_necro_void.json...', 'gold');
+
+    try {
+      const res = await this.fileStore.saveManifestToDisk(manifest, 'manifesto_necro_void.json');
+      if (res.mode === 'disk') {
+        if (!silent) this.modal.showToast('✓ manifesto_necro_void.json gravado diretamente na pasta raiz!', 'success');
+      } else {
+        if (!silent) this.modal.showToast('✓ Download de manifesto_necro_void.json concluído!', 'success');
+      }
+      this.logScanner(`Manifesto unificado salvo com sucesso (${this.catalog.items.length} assets)`, 'log-success');
+    } catch (err) {
+      console.error('Erro ao gravar manifesto:', err);
+      if (!silent) this.modal.showToast(`Erro ao salvar manifesto: ${err.message}`, 'blood');
+    }
+  }
+
+  // ================= EXCLUSÃO REAL NO DISCO =================
+
+  async handleDeleteModel(item) {
+    const isNativeDisk = Boolean(this.fileStore.directoryHandle && this.fileStore.fileHandles.has(item.path));
+    const dangerPrompt = isNativeDisk
+      ? `<p>Tem a certeza absoluta de que deseja <strong>DELETAR PERMANENTEMENTE</strong> o arquivo do seu disco rígido?</p>
+         <p style="color: var(--blood-bright); margin-top: 8px; font-weight: bold;">⚠️ Caminho: ${item.path}</p>
+         <p style="font-size: 0.75rem; color: var(--ash); margin-top: 6px;">Esta ação é irreversível.</p>`
+      : `<p>Deseja desativar e remover <strong>${item.name}</strong> do catálogo do jogo?</p>
+         <p style="font-size: 0.72rem; color: var(--ash); margin-top: 4px;">O asset será removido da sessão e do manifesto, evitando referências órfãs no Void.</p>`;
+
+    const confirmed = await this.modal.confirm({
+      title: isNativeDisk ? 'Excluir Arquivo do Disco' : 'Remover do Catálogo Void',
+      message: dangerPrompt,
+      confirmText: isNativeDisk ? 'Excluir do Disco' : 'Remover do Catálogo',
+      isDanger: isNativeDisk
+    });
+
+    if (!confirmed) return;
+
+    try {
+      if (isNativeDisk) {
+        await this.fileStore.deleteFilePermanently(item.path);
+      } else if (this.fileStore.fileBlobs.has(item.path)) {
+        this.fileStore.fileBlobs.delete(item.path);
+      }
+
       this.catalog.removeItem(item.id);
       this.listUI.render();
+      this._updateTelemetry();
 
       const nextItem = this.catalog.getSelectedItem();
       if (nextItem) {
@@ -498,7 +2341,8 @@ class FBXForgeApp {
         this.viewer.clearModel();
       }
 
-      this.modal.showToast(`Arquivo '${item.name}' eliminado com sucesso.`, 'blood');
+      this.modal.showToast(isNativeDisk ? `Arquivo '${item.name}' eliminado do disco.` : `'${item.name}' desvinculado do catálogo.`, 'gold');
+      this.logScanner(`Asset '${item.name}' removido do catálogo com sucesso.`, 'log-cyan');
     } catch (err) {
       console.error('Falha ao excluir arquivo:', err);
       this.modal.showToast(`Falha ao excluir arquivo: ${err.message}`, 'blood');
@@ -512,11 +2356,11 @@ class FBXForgeApp {
     const confirmed = await this.modal.confirm({
       title: `Excluir em Massa (${items.length} itens)`,
       message: `
-        <p>Tem a certeza de que deseja excluir <strong>${items.length}</strong> arquivos selecionados?</p>
-        ${isNativeDisk ? '<p style="color: var(--blood-bright); margin-top: 6px;">Os arquivos serão apagados fisicamente do diretório do sistema!</p>' : ''}
+        <p>Tem a certeza de que deseja remover <strong>${items.length}</strong> arquivos selecionados?</p>
+        ${isNativeDisk ? '<p style="color: var(--blood-bright); margin-top: 6px;">Arquivos com permissão local serão apagados fisicamente do diretório!</p>' : '<p style="color: var(--ash); font-size: 0.72rem;">Os assets serão desvinculados do catálogo da sessão.</p>'}
       `,
-      confirmText: 'Excluir Selecionados',
-      isDanger: true
+      confirmText: 'Remover Selecionados',
+      isDanger: isNativeDisk
     });
 
     if (!confirmed) return;
@@ -524,15 +2368,20 @@ class FBXForgeApp {
     let deletedCount = 0;
     for (const item of items) {
       try {
-        await this.fileStore.deleteFilePermanently(item.path);
+        if (isNativeDisk && this.fileStore.fileHandles.has(item.path)) {
+          await this.fileStore.deleteFilePermanently(item.path);
+        } else if (this.fileStore.fileBlobs.has(item.path)) {
+          this.fileStore.fileBlobs.delete(item.path);
+        }
         deletedCount++;
       } catch (err) {
         console.error(`Falha ao excluir ${item.path}:`, err);
       }
     }
 
-    this.catalog.removeMultiple(items.map(i => i.id));
+    this.catalog.removeMultiple(items.map((i) => i.id));
     this.listUI.render();
+    this._updateTelemetry();
 
     const nextItem = this.catalog.getSelectedItem();
     if (nextItem) {
@@ -541,15 +2390,14 @@ class FBXForgeApp {
       this.viewer.clearModel();
     }
 
-    this.modal.showToast(`${deletedCount} arquivos foram expurgados com sucesso.`, 'blood');
+    this.modal.showToast(`${deletedCount} assets removidos com sucesso.`, 'gold');
   }
 
-  // ================= EXPORTAÇÃO EM ZIP (JSZIP) =================
+  // ================= EXPORTAÇÃO EM ZIP =================
 
   async exportSelectedAsZip() {
     let itemsToExport = this.catalog.items.filter(i => i.selected);
     if (itemsToExport.length === 0) {
-      // Se nenhum marcado, exporta todos os filtrados
       itemsToExport = this.catalog.getFilteredItems();
     }
 
@@ -571,27 +2419,14 @@ class FBXForgeApp {
       const folderStatic = zip.folder('estaticos');
 
       for (const item of itemsToExport) {
-        const buffer = await this.fileStore.getFBXArrayBuffer(item.path);
+        const buffer = await this.fileStore.getModelArrayBuffer(item.path);
         const targetFolder = item.hasAnimations ? folderAnim : folderStatic;
         targetFolder.file(item.name, buffer);
       }
 
-      // Adiciona manifesto de catálogo em JSON para fácil integração no Godot
-      const manifest = {
-        gerado_em: new Date().toISOString(),
-        total_modelos: itemsToExport.length,
-        modelos: itemsToExport.map(i => ({
-          nome: i.name,
-          tamanho_bytes: i.size,
-          possui_animacoes: i.hasAnimations,
-          quantidade_animacoes: i.animationsCount,
-          nomes_animacoes: i.animationNames,
-          metadados: i.meta
-        }))
-      };
-      zip.file('catalogo_modelos.json', JSON.stringify(manifest, null, 2));
+      const manifest = this.catalog.generateManifest();
+      zip.file('manifesto_assets.json', JSON.stringify(manifest, null, 2));
 
-      // Se houver textura activa, anexa também
       if (this.fileStore.textureBlobs.size > 0) {
         const texFolder = zip.folder('texturas');
         for (const [texName, texFile] of this.fileStore.textureBlobs.entries()) {
@@ -601,23 +2436,12 @@ class FBXForgeApp {
       }
 
       const zipBlob = await zip.generateAsync({ type: 'blob' });
-      this._downloadBlob(zipBlob, `fbx_organizados_${Date.now()}.zip`);
-      this.modal.showToast('Exportação concluída com sucesso!', 'success');
+      this.fileStore.downloadBlob(zipBlob, `assets_organizados_${Date.now()}.zip`);
+      this.modal.showToast('Exportação ZIP concluída com sucesso!', 'success');
     } catch (err) {
       console.error('Erro na exportação ZIP:', err);
       this.modal.showToast(`Erro ao exportar ZIP: ${err.message}`, 'blood');
     }
-  }
-
-  _downloadBlob(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   // ================= DRAG & DROP =================
@@ -658,8 +2482,56 @@ class FBXForgeApp {
 
   _bindKeyboardShortcuts() {
     window.addEventListener('keydown', (e) => {
-      // Ignora atalhos se o utilizador estiver digitando no campo de busca
-      if (document.activeElement === document.getElementById('searchInput')) {
+      if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT' || document.activeElement.tagName === 'TEXTAREA')) {
+        return;
+      }
+
+      // Atalhos de Histórico e Área de Transferência 3D (Ctrl+Z, Ctrl+Y, Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+D)
+      if (e.ctrlKey || e.metaKey) {
+        if (e.key === 'z' || e.key === 'Z') {
+          e.preventDefault();
+          if (e.shiftKey) {
+            this.handleRedo();
+          } else {
+            this.handleUndo();
+          }
+          return;
+        }
+        if (e.key === 'y' || e.key === 'Y') {
+          e.preventDefault();
+          this.handleRedo();
+          return;
+        }
+        if (e.key === 'c' || e.key === 'C') {
+          e.preventDefault();
+          this.handleCopyPiece();
+          return;
+        }
+        if (e.key === 'v' || e.key === 'V') {
+          e.preventDefault();
+          this.handlePastePiece();
+          return;
+        }
+        if (e.key === 'x' || e.key === 'X') {
+          e.preventDefault();
+          this.handleCutPiece();
+          return;
+        }
+        if (e.key === 'd' || e.key === 'D') {
+          e.preventDefault();
+          this.handleDuplicatePiece();
+          return;
+        }
+      }
+
+      // Tecla X avulsa (Atalho universal estilo Blender para extirpar a peça ativa)
+      if (e.code === 'KeyX' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+        e.preventDefault();
+        if (this.viewer.selectedNode) {
+          this.sceneTreeUI.handleDeleteSelectedNode();
+        } else {
+          this.modal.showToast('Nenhuma peça selecionada para extirpar [X].', 'blood');
+        }
         return;
       }
 
@@ -668,6 +2540,64 @@ class FBXForgeApp {
           e.preventDefault();
           this.viewer.togglePlayPause();
           this.animControls.updatePlayState(this.viewer.isPlaying);
+          break;
+
+        case 'KeyW':
+          if (e.shiftKey) {
+            const isW = this.viewer.toggleWireframe();
+            document.getElementById('btnWireframe')?.classList.toggle('active', isW);
+          } else {
+            // W ativa modo de Translação (Mover X, Y, Z)
+            const modeSel = document.getElementById('selectWorkMode') || document.querySelector('.bone-mode-select');
+            if (modeSel && modeSel.value !== 'edit') {
+              modeSel.value = 'edit';
+              this.viewer.setWorkMode('edit');
+            }
+            this._activateToolButton('btnToolTranslate');
+            this.viewer.setTransformMode('translate');
+            this.modal.showToast('Gizmo 3D: Translação (X, Y, Z) Ativa [W]', 'gold');
+          }
+          break;
+
+        case 'KeyE':
+          {
+            // E ativa modo de Rotação
+            const modeSel = document.getElementById('selectWorkMode') || document.querySelector('.bone-mode-select');
+            if (modeSel && modeSel.value !== 'edit') {
+              modeSel.value = 'edit';
+              this.viewer.setWorkMode('edit');
+            }
+            this._activateToolButton('btnToolRotate');
+            this.viewer.setTransformMode('rotate');
+            this.modal.showToast('Gizmo 3D: Rotação Ativa [E]', 'gold');
+          }
+          break;
+
+        case 'KeyR':
+          {
+            // R ativa modo de Escala
+            const modeSel = document.getElementById('selectWorkMode') || document.querySelector('.bone-mode-select');
+            if (modeSel && modeSel.value !== 'edit') {
+              modeSel.value = 'edit';
+              this.viewer.setWorkMode('edit');
+            }
+            this._activateToolButton('btnToolScale');
+            this.viewer.setTransformMode('scale');
+            this.modal.showToast('Gizmo 3D: Escala Ativa [R]', 'gold');
+          }
+          break;
+
+        case 'KeyQ':
+          {
+            // Q ativa modo de Seleção Pura / Objeto
+            const modeSel = document.getElementById('selectWorkMode') || document.querySelector('.bone-mode-select');
+            if (modeSel) {
+              modeSel.value = 'object';
+              this.viewer.setWorkMode('object');
+            }
+            this._activateToolButton('btnToolSelect');
+            this.modal.showToast('Modo Objeto: Seleção Ativa [Q]', 'gold');
+          }
           break;
 
         case 'ArrowDown':
@@ -711,13 +2641,6 @@ class FBXForgeApp {
           this.modal.showToast('Câmera: Isometria 2:1', 'gold');
           break;
 
-        case 'KeyW':
-          {
-            const isW = this.viewer.toggleWireframe();
-            document.getElementById('btnWireframe').classList.toggle('active', isW);
-          }
-          break;
-
         case 'KeyB':
           {
             const isB = this.viewer.toggleSkeleton();
@@ -733,7 +2656,11 @@ class FBXForgeApp {
           break;
 
         case 'Delete':
-          {
+          if (this.viewer.selectedNode) {
+            // Se houver uma peça específica do cenário selecionada, remove a peça
+            this.sceneTreeUI.handleDeleteSelectedNode();
+          } else {
+            // Caso contrário, solicita exclusão do arquivo inteiro
             const item = this.catalog.getSelectedItem();
             if (item) this.handleDeleteModel(item);
           }
@@ -743,9 +2670,8 @@ class FBXForgeApp {
   }
 }
 
-// INICIALIZAÇÃO IMEDIATA
 window.addEventListener('DOMContentLoaded', () => {
   const app = new FBXForgeApp();
   app.init().catch(err => console.error('Erro na inicialização de FBX Forge:', err));
-  window.FBX_FORGE = app; // Exposição no escopo global para depuração
+  window.FBX_FORGE = app;
 });

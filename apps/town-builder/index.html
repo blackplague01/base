@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#050508" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Isometric Town Builder · VOID_OS v3.8 · Bits, Saldos, JobBoard & Instancing 3D</title>
+  <title>necro - void · Domínios do Vazio · Ato I: Floresta Negra</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,22 +20,128 @@
 </head>
 <body>
 
+  <!-- ══════════════════════════════════════════════════════════════════════
+     CÁLICE DE SANGUE & MENU DO TRONO (PRELOADER REAL & VOID OS)
+     O Canvas simula o preenchimento de sangue de um cálice/copo visceral.
+     Ao atingir 100%, o próprio sangue é o fundo vivo sobre o qual emerge o
+     Menu Principal Gótico em Preto com bordas de Ouro Velho e Parallax.
+     ══════════════════════════════════════════════════════════════════════ -->
+  <div id="telaCarregamentoVazio" class="tela-loading-vazio">
+    <!-- CANVAS DO CÁLICE DE SANGUE (2D FLUIDO & PARALLAX) -->
+    <canvas id="bloodCupCanvas" class="blood-cup-canvas"></canvas>
+
+    <!-- VINHETA E GRADIENTE DE VIDRO ABISSAL -->
+    <div class="blood-cup-vinheta"></div>
+
+    <!-- CAMADA 1: TEXTOS DIAGRAMADOS DE CARREGAMENTO (0% a 99%) -->
+    <div id="loadingCamadaTextos" class="loading-camada-textos">
+      <div class="loading-cabecalho-topo">
+        <div class="loading-emblema-gotico">🌒</div>
+        <h1 class="loading-titulo-necro">NECRO · VOID</h1>
+        <p class="loading-subtitulo-necro">CÁLICE DE ALMAS · DOMÍNIOS DO VAZIO</p>
+      </div>
+
+      <div class="loading-bloco-central">
+        <div class="loading-calice-medidor">
+          <span id="loadingPctTexto" class="loading-pct-grande">0%</span>
+          <span class="loading-pct-rotulo">CONSAGRAÇÃO ARTERIAL</span>
+        </div>
+        <div class="loading-barra-trilho-gotica">
+          <div id="loadingBarraProgresso" class="loading-barra-progresso-gotica"></div>
+        </div>
+        <p id="loadingPassoTexto" class="loading-passo-gotico">Invocando a Matéria Primordial e Shaders...</p>
+        <blockquote id="loadingLoreTexto" class="loading-lore-gotico">
+          "O Vazio digere o universo, mas a Vontade é a Ordem que o reconstrói."
+        </blockquote>
+      </div>
+
+      <div class="loading-rodape-telemetria">
+        <span>VOID_OS v2.4.0 · 60 FPS PBR ENGINE · DEXIE SOVEREIGN SAVE</span>
+      </div>
+    </div>
+
+    <!-- CAMADA 2: MENU PRINCIPAL GÓTICO EM PRETO SOBRE O SANGUE (100%) -->
+    <div id="menuPrincipalVazio" class="menu-principal-vazio" style="display: none;">
+      <div class="menu-card-gotico-preto">
+        <!-- CANTONEIRAS ORNAMENTAIS GÓTICAS -->
+        <div class="cantoneira cantoneira-tl"></div>
+        <div class="cantoneira cantoneira-tr"></div>
+        <div class="cantoneira cantoneira-bl"></div>
+        <div class="cantoneira cantoneira-br"></div>
+
+        <div class="menu-cabecalho">
+          <div class="menu-emblema-pulso">🌒</div>
+          <h1 class="menu-titulo-trono">NECRO · VOID</h1>
+          <div class="menu-divisor-runico"><span>⚔</span> · <span>✦</span> · <span>⚔</span></div>
+          <p class="menu-subtitulo-trono">CRÔNICAS DO REINO ESQUECIDO</p>
+        </div>
+
+        <div class="menu-acoes-container">
+          <!-- BOTÃO 1: RETOMAR DOMÍNIO COM RESUMO DO DEXIE -->
+          <button id="btnMenuRetomarDominio" class="btn-menu-trono btn-menu-destaque" type="button">
+            <div class="btn-menu-trono-topo">
+              <span class="btn-menu-icone">⚡</span>
+              <span class="btn-menu-label">RETOMAR DOMÍNIO</span>
+            </div>
+            <div id="menuSaveResumoBox" class="menu-save-resumo-box">
+              <div class="save-resumo-linha">
+                <span class="save-resumo-tomo">📖 Tomo I: O Despertar da Carne</span>
+                <span class="save-resumo-bioma">🌲 Floresta Negra</span>
+              </div>
+              <div class="save-resumo-status">
+                <span class="save-stat-item">👥 0 Almas</span>
+                <span class="save-stat-item">🪵 25</span>
+                <span class="save-stat-item">🥩 15</span>
+                <span class="save-stat-item">🔮 0</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- BOTÃO 2: NOVO DOMÍNIO / ALTAR DE BIOMAS -->
+          <button id="btnMenuNovoDominio" class="btn-menu-trono" type="button">
+            <div class="btn-menu-trono-topo">
+              <span class="btn-menu-icone">🌱</span>
+              <span class="btn-menu-label">NOVO DOMÍNIO · ALTAR DE BIOMAS</span>
+            </div>
+            <span class="btn-menu-desc">Consagrar uma nova terra virgem e selecionar o bioma primordial</span>
+          </button>
+
+          <!-- BOTÃO 3: PREFERÊNCIAS & FORJA -->
+          <div class="menu-linha-auxiliar">
+            <button id="btnMenuCentralForja" class="btn-menu-trono-aux" type="button">
+              <span>⚒ CENTRAL DA FORJA</span>
+            </button>
+            <button id="btnMenuPreferenciaAudio" class="btn-menu-trono-aux" type="button">
+              <span id="menuAudioIcone">🔊 SOM: ATIVO</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="menu-rodape-info">
+          <p class="menu-rodape-lore">"Tudo que o Vazio reclama, o Lorde forja novamente."</p>
+          <span class="menu-rodape-versao">VOID_OS v2.4.0 · Three.js r128 PBR · Dexie Sovereign Bridge</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- BARRA DE CONTROLE SUPERIOR (SAFE AREA COMPATÍVEL) -->
   <header class="forja-topo">
     <div class="topo-marca">
-      <span class="marca-titulo">TOWN BUILDER</span>
-      <span class="marca-tag">NECRO LORE</span>
+      <span class="marca-titulo">NECRO - VOID</span>
+      <span class="marca-tag">ATO I · FLORESTA NEGRA</span>
     </div>
 
     <!-- TRÍADE DE PRODUÇÃO VISCERAL & CRIATURAS SOBERANAS (v3.5) -->
     <div class="legiao-fita" id="legiaoTopbar">
       <span class="legiao-item" style="border-right: 1px solid var(--borda-gotica); padding-right: 8px;" title="Tomo do Conhecimento Ativo">📜 <strong id="cntTomoAtivo" style="color: var(--gold);">Tomo I</strong></span>
       <span class="legiao-item" title="Criaturas Ativas no Domínio">👥 <strong id="cntCriaturasTotal">0/16</strong></span>
-      <span class="legiao-item" title="Tier 1 · Crias Cadavéricas (Madeira)">🌱 <strong id="cntTier1" style="color: #fbbf24;">0</strong></span>
-      <span class="legiao-item" title="Tier 2 · Esfoladores Carniçais (Carne & Ossos)">🩸 <strong id="cntTier2" style="color: #f87171;">0</strong></span>
+      <span class="legiao-item" title="Tier 1 · Serviçais & Arrastadores (Coleta & Limpeza)">🌱 <strong id="cntTier1" style="color: #fbbf24;">0</strong></span>
+      <span class="legiao-item" title="Tier 2 · Esfoladores Carniçais (Fase do Talho)">🩸 <strong id="cntTier2" style="color: #f87171;">0</strong></span>
       <span class="legiao-item" title="Tier 3 · Ascensos do Vazio (Ápice: Fabricação de Essência)">✨ <strong id="cntTier3" style="color: #c084fc;">0</strong></span>
-      <span class="legiao-item" style="border-left: 1px solid var(--borda-gotica); padding-left: 8px;" title="Estoque de Madeira & Provisões (Tier 1)">🪵 <strong id="cntEstoqueMadeira" style="color: #fbbf24;">0</strong></span>
-      <span class="legiao-item" title="Estoque de Carne & Ossos (Tier 2)">🦴 <strong id="cntEstoqueCarne" style="color: #f87171;">0</strong></span>
+      <span class="legiao-item" style="border-left: 1px solid var(--borda-gotica); padding-left: 8px;" title="Estoque de Madeira (Depósito: Núcleo ou Câmara)">🪵 <strong id="cntEstoqueMadeira" style="color: #fbbf24;">0</strong></span>
+      <span class="legiao-item" title="Cadáveres Recolhidos na Câmara dos Despojos">⚰️ <strong id="cntEstoqueCadaveres" style="color: #cbd5e1;">0</strong></span>
+      <span class="legiao-item" title="Estoque de Carne & Ossos (Fase do Talho)">🦴 <strong id="cntEstoqueCarne" style="color: #f87171;">0</strong></span>
       <span class="legiao-item" title="Essência Pura Fabricada (Ápice Tier 3)">🔮 <strong id="cntEstoqueEssencia" style="color: #a78bfa;">0</strong></span>
     </div>
 
@@ -44,54 +150,22 @@
       <span class="topo-recurso-item" title="Tomo Ativo">📜 <strong id="mCurTomo" style="color: var(--gold);">I</strong></span>
       <span class="topo-recurso-item" title="Criaturas Soberanas">👥 <strong id="mCriaturas">0/16</strong></span>
       <span class="topo-recurso-item" style="border-left: 1px solid var(--borda-gotica); padding-left: 5px;" title="Estoque de Madeira">🪵 <strong id="mEstoqueMadeira" style="color: #fbbf24;">0</strong></span>
+      <span class="topo-recurso-item" title="Cadáveres Estocados">⚰️ <strong id="mEstoqueCadaveres" style="color: #cbd5e1;">0</strong></span>
       <span class="topo-recurso-item" title="Estoque de Carne & Ossos">🦴 <strong id="mEstoqueCarne" style="color: #f87171;">0</strong></span>
       <span class="topo-recurso-item" title="Essência Pura Fabricada">🔮 <strong id="mEstoqueEssencia" style="color: #c084fc;">0</strong></span>
     </div>
 
     <div class="topo-controles">
       <button id="btnAbrirAltarInicio" class="btn-acao destaque" title="Abrir Altar de Início: Selecionar Bioma, Continuar Reino, Apagar Save ou Limpar Cache">
-        🏰 Início / Biomas
+        🏰 Início
       </button>
-
-      <select id="presetSelect" class="select-preset">
-        <option value="dark_forest">🌲 Ato I: Floresta Negra</option>
-        <option value="butcher_district">🩸 Distrito do Talho</option>
-        <option value="swamp_pest">🧪 Ato II: Pântano da Peste</option>
-        <option value="wasteland_dead">🏛️ Ato III: Terras Mortas</option>
-        <option value="living_village">🏰 Aldeia da Fronteira</option>
-        <option value="clear">✨ Dissolver: Campo Aberto</option>
-      </select>
 
       <button id="btnNoite" class="btn-acao" title="Alternar Ciclo Cósmico (Auto / Noite / Dia)">
         🌙 Noite: AUTO
       </button>
 
-      <button id="btnRaioX" class="btn-acao" title="Alternar Visão Raio-X das construções (Tecla X)">
-        💀 Raio-X: OFF
-      </button>
-
-      <button id="btnDesfazer" class="btn-acao" title="Desfazer alteração (Ctrl+Z)">
-        ↺ Desfazer
-      </button>
-
-      <button id="btnRefazer" class="btn-acao" title="Refazer alteração (Ctrl+Y / Ctrl+Shift+Z)" disabled style="opacity: 0.4;">
-        ↻ Refazer
-      </button>
-
-      <button id="btnCentralizar" class="btn-acao" title="Centralizar câmera no reino">
-        ⌖ Centralizar
-      </button>
-
-      <button id="btnAnimar" class="btn-acao ativo" title="Pausar ou retomar animações do mundo">
-        ▶ Vontade: ON
-      </button>
-
-      <button id="btnAudio" class="btn-acao ativo" title="Alternar Áudio Procedural Web Audio">
+      <button id="btnAudioTopo" class="btn-acao ativo" title="Alternar Áudio Procedural (Som ON/OFF)">
         🔊 Som: ON
-      </button>
-
-      <button id="btnTopoDebug" class="btn-acao" title="Alternar Painel de Debug de Colisores e NPCs (F3 / Tecla D)">
-        🐞 Debug
       </button>
 
       <button id="btnSnapshot" class="btn-acao destaque" title="Exportar imagem do reino em alta resolução (2176×1216)">
@@ -157,14 +231,53 @@
         <button class="aba-cat" data-cat="natureza">Natureza</button>
       </div>
 
+      <!-- FILTRO DE ATOS & DESEJOS (DESKTOP) -->
+      <div class="atos-filtro-bar" id="atosFiltroDesktop">
+        <button class="aba-ato ativa" data-ato="todos">🏛️ Todos</button>
+        <button class="aba-ato" data-ato="1">🌲 Ato I</button>
+        <button class="aba-ato" data-ato="2">🩸 Ato II</button>
+        <button class="aba-ato" data-ato="3">✨ Ato III</button>
+        <button class="aba-ato" data-ato="bloqueados">🔒 Desejos</button>
+      </div>
+
       <div class="tiles-grid" id="tilesContainer"></div>
 
       <div class="detalhe-bloco" id="boxDetalheDesktop">
         <div class="detalhe-topo-amarelo" id="detalheNomeTopo">Cela Santuário</div>
         <div class="detalhe-caixa-interna">
-          <div class="detalhe-ordem-tag" id="detalheOrdem" style="color: #f59e0b;">ORDEM: INFRAESTRUTURA</div>
+          <div class="detalhe-meta-row">
+            <span class="detalhe-ordem-tag" id="detalheOrdem" style="color: #f59e0b;">ORDEM: INFRAESTRUTURA</span>
+            <span class="detalhe-ato-tag" id="detalheAtoBadge">ATO I · FLORESTA NEGRA</span>
+            <span class="detalhe-status-pill disponivel" id="detalheStatusPill">DISPONÍVEL</span>
+          </div>
           <div class="detalhe-titulo" id="detalheNome">CELA SANTUÁRIO</div>
           <div class="detalhe-sub" id="detalheDesc">Habitação simples. Cada cela abriga exatamente 1 criatura soberana.</div>
+
+          <div class="detalhe-stats-row" id="detalheStatsRowDesktop">
+            <div class="detalhe-chip" id="detalheChipCustoDesktop">
+              <span class="chip-lbl">Custo:</span>
+              <strong id="detalheCustoTextoDesktop">20 🪵</strong>
+            </div>
+            <div class="detalhe-chip" id="detalheChipFuncaoDesktop">
+              <span class="chip-lbl">Efeito:</span>
+              <strong id="detalheFuncaoTextoDesktop">+3 Servos 👥</strong>
+            </div>
+          </div>
+
+          <div class="detalhe-bloqueio-box" id="detalheBloqueioBoxDesktop" style="display: none;">
+            <div class="bloqueio-aviso-topo">
+              <span class="bloqueio-aviso-icone">🔒</span>
+              <span class="bloqueio-aviso-titulo" id="detalheBloqueioTituloDesktop">REQUISITO DE CONSAGRAÇÃO</span>
+            </div>
+            <p class="bloqueio-aviso-desc" id="detalheBloqueioDescDesktop">Acumule matéria ou alcance o marco de evolução.</p>
+            <div class="bloqueio-progresso-container" id="detalheBloqueioProgressoWrapDesktop">
+              <div class="bloqueio-barra-trilho">
+                <div class="bloqueio-barra-fill" id="detalheBloqueioFillDesktop" style="width: 50%;"></div>
+              </div>
+              <div class="bloqueio-rotulo-progresso" id="detalheBloqueioProgressoRotuloDesktop">25 / 40 🪵 (62%) · Faltam 15 Madeiras</div>
+            </div>
+            <button class="btn-ir-objetivo" id="btnIrObjetivoDesktop">📜 Ver Marco em Objetivos</button>
+          </div>
         </div>
       </div>
     </aside>
@@ -173,50 +286,40 @@
     <div class="canvas-embrulho" id="canvasEmbrulho">
       <canvas id="isometricCanvas"></canvas>
 
-      <!-- HUD FLUTUANTE DO MAPA (AÇÕES RÁPIDAS TOP-RIGHT) -->
-      <div class="mapa-hud-flutuante" id="mapaHudFlutuante">
-        <button class="btn-flutuante-mapa" id="btnGirarEsq" title="Girar Câmera Esquerda (Q)">⟲</button>
-        <button class="btn-flutuante-mapa" id="btnGirarDir" title="Girar Câmera Direita (E)">⟳</button>
-        <button class="btn-flutuante-mapa" id="btnMapaCentralizar" title="Centralizar Câmera no Reino">⌖</button>
-        <button class="btn-flutuante-mapa" id="btnMapaDesfazer" title="Desfazer Ação (↺)">↺</button>
-        <button class="btn-flutuante-mapa" id="btnMapaRaioX" title="Visão Espectral Raio-X">💀</button>
-        <button class="btn-flutuante-mapa" id="btnMapaDebug" title="Alternar Painel de Debug (F3 / D)">🐞</button>
-        <button class="btn-flutuante-mapa ativo" id="btnMapaAudio" title="Alternar Áudio Procedural (Som ON/OFF)">🔊</button>
-      </div>
+      <!-- HUD FLUTUANTE DO MAPA (DOCK RÚNICO OBSIDIANA & SANGUE · HORROR GAME) -->
+      <div class="hud-horror-dock" id="mapaHudFlutuante">
+        <!-- ORBE DE FERRAMENTA ATIVA (TOGGLE DO PAINEL DE FERRAMENTAS) -->
+        <button class="btn-horror-orbe ativo" id="btnHudFerramentaToggle" title="Ferramentas: Alternar Mão, Lupa, Pincel, Borracha e Ajustes (Toque para abrir)">
+          <span class="orbe-icone" id="iconeHudFerramentaAtiva">✋</span>
+        </button>
 
-      <!-- FITA DE AÇÃO INFERIOR ERGONÔMICA (CENTRALIZADA MOBILE & FULL VIEW DESKTOP) -->
-      <div class="fita-acao-inferior" id="fitaAcaoInferior">
-        <button class="btn-fita-acao" id="btnFitaCursor" data-ferramenta="cursor" title="Modo Cursor / Inspeção">
-          <span class="btn-fita-icone">🔍</span>
-          <span class="btn-fita-rotulo">Cursor</span>
+        <div class="hud-horror-divisor"></div>
+
+        <!-- CÓDICES DO DOMÍNIO -->
+        <button class="btn-horror-orbe primario" id="btnHudOrdens" title="Ordens: Códice de Edifícios, Infraestrutura e Terrenos">
+          <span class="orbe-icone">🏛️</span>
         </button>
-        <button class="btn-fita-acao ativo" id="btnFitaPintar" data-ferramenta="pintar" title="Modo Pintar / Construir">
-          <span class="btn-fita-icone">🖌️</span>
-          <span class="btn-fita-rotulo">Pintar</span>
+        <button class="btn-horror-orbe" id="btnHudCriaturas" title="Criaturas: População, Recrutamento de Esfolador & Metamorfose">
+          <span class="orbe-icone">👥</span>
         </button>
-        <button class="btn-fita-acao" id="btnFitaApagar" data-ferramenta="apagar" title="Modo Demolição / Apagar">
-          <span class="btn-fita-icone">🧹</span>
-          <span class="btn-fita-rotulo">Apagar</span>
+        <button class="btn-horror-orbe destaque" id="btnHudObjetivos" title="Objetivos: Metas do Ato & Cadeados Rúnicos">
+          <span class="orbe-icone">📜</span>
         </button>
-        <button class="btn-fita-acao" id="btnFitaPincel" title="Tamanho do Pincel (1x1, 2x2, 3x3)">
-          <span class="btn-fita-icone">📐</span>
-          <span class="btn-fita-rotulo" id="fitaPincelRotulo">1×1</span>
+
+        <div class="hud-horror-divisor"></div>
+
+        <!-- OLHO DO OBSERVADOR (DEBUG JOANINHA, CÂMERA & CENTRALIZAÇÃO) -->
+        <button class="btn-horror-orbe" id="btnMapaDebug" title="Alternar Painel de Debug (F3 / Joaninha 🐞)">
+          <span class="orbe-icone">🐞</span>
         </button>
-        <button class="btn-fita-acao primario" id="btnFitaOrdens" title="Abrir Códice de Ordens & Edifícios">
-          <span class="btn-fita-icone">🏛️</span>
-          <span class="btn-fita-rotulo">Ordens</span>
+        <button class="btn-horror-orbe" id="btnMapaCentralizar" title="Centralizar Câmera no Reino">
+          <span class="orbe-icone">⌖</span>
         </button>
-        <button class="btn-fita-acao" id="btnFitaMutacao" title="Abrir Banquete de Mutação & Servos">
-          <span class="btn-fita-icone">🧬</span>
-          <span class="btn-fita-rotulo">Mutação</span>
+        <button class="btn-horror-orbe" id="btnGirarEsq" title="Girar Câmera Esquerda (Q)">
+          <span class="orbe-icone">⟲</span>
         </button>
-        <button class="btn-fita-acao" id="btnFitaAtos" title="Abrir Presets dos Atos do Reino">
-          <span class="btn-fita-icone">🌍</span>
-          <span class="btn-fita-rotulo">Atos</span>
-        </button>
-        <button class="btn-fita-acao" id="btnFitaDesfazer" title="Desfazer Ação (Ctrl+Z)">
-          <span class="btn-fita-icone">↺</span>
-          <span class="btn-fita-rotulo">Desfazer</span>
+        <button class="btn-horror-orbe" id="btnGirarDir" title="Girar Câmera Direita (E)">
+          <span class="orbe-icone">⟳</span>
         </button>
       </div>
 
@@ -270,9 +373,11 @@
     <div class="drawer-handle" id="btnFecharDrawer"></div>
 
     <div class="drawer-nav-tabs">
-      <button class="drawer-tab-btn ativa" data-dtab="tab-blocos">🏛️ Ordens & Edifícios</button>
-      <button class="drawer-tab-btn" data-dtab="tab-mutacao">🧬 Mutação & Tomos</button>
-      <button class="drawer-tab-btn" data-dtab="tab-reino">🌍 Atos & Presets</button>
+      <button class="drawer-tab-btn ativa" data-dtab="tab-blocos">🏛️ Ordens</button>
+      <button class="drawer-tab-btn" data-dtab="tab-ferramentas">🛠️ Ferramentas</button>
+      <button class="drawer-tab-btn" data-dtab="tab-criaturas">👥 Criaturas</button>
+      <button class="drawer-tab-btn" data-dtab="tab-objetivos">📜 Objetivos</button>
+      <button class="drawer-tab-btn" data-dtab="tab-reino">🌍 Reino</button>
       <button class="drawer-tab-btn" data-dtab="tab-telemetria">📊 Telemetria</button>
     </div>
 
@@ -288,31 +393,190 @@
           <button class="aba-cat" data-cat="aguas" style="color: #38bdf8;">🌊 Vias/Águas</button>
           <button class="aba-cat" data-cat="terrenos" style="color: #94a3b8;">⛰️ Terrenos</button>
         </div>
+
+        <!-- FILTRO DE ATOS & DESEJOS (MOBILE) -->
+        <div class="atos-filtro-bar" id="atosFiltroMobile">
+          <button class="aba-ato ativa" data-ato="todos">🏛️ Todos</button>
+          <button class="aba-ato" data-ato="1">🌲 Ato I</button>
+          <button class="aba-ato" data-ato="2">🩸 Ato II</button>
+          <button class="aba-ato" data-ato="3">✨ Ato III</button>
+          <button class="aba-ato" data-ato="bloqueados">🔒 Desejos</button>
+        </div>
+
         <div class="mobile-tiles-scroll" id="tilesContainerMobile"></div>
+
         <div class="detalhe-bloco mobile-detalhe" id="boxDetalheMobile">
           <div class="detalhe-topo-amarelo" id="detalheNomeTopoMobile">Cela Santuário</div>
           <div class="detalhe-caixa-interna">
-            <div class="detalhe-ordem-tag" id="detalheOrdemMobile" style="color: #f59e0b;">ORDEM: INFRAESTRUTURA</div>
+            <div class="detalhe-meta-row">
+              <span class="detalhe-ordem-tag" id="detalheOrdemMobile" style="color: #f59e0b;">ORDEM: INFRAESTRUTURA</span>
+              <span class="detalhe-ato-tag" id="detalheAtoBadgeMobile">ATO I · FLORESTA NEGRA</span>
+              <span class="detalhe-status-pill disponivel" id="detalheStatusPillMobile">DISPONÍVEL</span>
+            </div>
             <div class="detalhe-titulo" id="detalheNomeMobile">CELA SANTUÁRIO</div>
             <div class="detalhe-sub" id="detalheDescMobile">Habitação simples. Cada cela abriga exatamente 1 criatura soberana.</div>
+
+            <div class="detalhe-stats-row" id="detalheStatsRowMobile">
+              <div class="detalhe-chip" id="detalheChipCustoMobile">
+                <span class="chip-lbl">Custo:</span>
+                <strong id="detalheCustoTextoMobile">20 🪵</strong>
+              </div>
+              <div class="detalhe-chip" id="detalheChipFuncaoMobile">
+                <span class="chip-lbl">Efeito:</span>
+                <strong id="detalheFuncaoTextoMobile">+3 Servos 👥</strong>
+              </div>
+            </div>
+
+            <div class="detalhe-bloqueio-box" id="detalheBloqueioBoxMobile" style="display: none;">
+              <div class="bloqueio-aviso-topo">
+                <span class="bloqueio-aviso-icone">🔒</span>
+                <span class="bloqueio-aviso-titulo" id="detalheBloqueioTituloMobile">REQUISITO DE CONSAGRAÇÃO</span>
+              </div>
+              <p class="bloqueio-aviso-desc" id="detalheBloqueioDescMobile">Acumule matéria ou alcance o marco de evolução.</p>
+              <div class="bloqueio-progresso-container" id="detalheBloqueioProgressoWrapMobile">
+                <div class="bloqueio-barra-trilho">
+                  <div class="bloqueio-barra-fill" id="detalheBloqueioFillMobile" style="width: 50%;"></div>
+                </div>
+                <div class="bloqueio-rotulo-progresso" id="detalheBloqueioProgressoRotuloMobile">25 / 40 🪵 (62%) · Faltam 15 Madeiras</div>
+              </div>
+              <button class="btn-ir-objetivo" id="btnIrObjetivoMobile">📜 Ver Marco em Objetivos</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- ABA 2: MUTAÇÃO & CRIA DO VAZIO (v3.4) -->
-      <div class="drawer-aba-painel" id="tab-mutacao">
-        <!-- METAMORFOSE DO DOMÍNIO: OS TOMOS CANÔNICOS (v3.5) -->
+      <!-- ABA 2: FERRAMENTAS & MODOS OPERACIONAIS (MÃO, LUPA, PINCEL, BORRACHA, PINCÉIS, DESFAZER/REFAZER LADO A LADO, RAIO-X) -->
+      <div class="drawer-aba-painel" id="tab-ferramentas">
+        <div class="ferramentas-painel-interno">
+          <div class="ferramentas-secao-cabecalho">
+            <span>⚔️ MODOS DE OPERAÇÃO & NAVEGAÇÃO</span>
+          </div>
+          <div class="ferramentas-modos-grid">
+            <button class="btn-acao btn-ferramenta-modo" data-ferramenta="cursor" id="btnModalFerramentaMao" title="Mão Soberana: Câmera Livre (Pan/Rotação/Zoom) & Toque para Inspecionar">
+              <span class="modo-icone">✋</span>
+              <div class="modo-textos">
+                <strong>Mão Soberana</strong>
+                <small>Câmera Livre & Pan</small>
+              </div>
+            </button>
+            <button class="btn-acao btn-ferramenta-modo" data-ferramenta="zoom" id="btnModalFerramentaZoom" title="Lupa de Foco: Zoom Contínuo & Inspeção Visual">
+              <span class="modo-icone">🔍</span>
+              <div class="modo-textos">
+                <strong>Lupa de Foco</strong>
+                <small>Zoom & Inspeção</small>
+              </div>
+            </button>
+            <button class="btn-acao btn-ferramenta-modo ativo" data-ferramenta="pintar" id="btnModalFerramentaPintar" title="Pincel: Erguer Estrutura ou Solo Selecionado">
+              <span class="modo-icone">🖌️</span>
+              <div class="modo-textos">
+                <strong>Erguer / Pintar</strong>
+                <small>Construir no Domínio</small>
+              </div>
+            </button>
+            <button class="btn-acao btn-ferramenta-modo" data-ferramenta="apagar" id="btnModalFerramentaApagar" title="Borracha: Dissolver e Demolir Estruturas">
+              <span class="modo-icone">🧹</span>
+              <div class="modo-textos">
+                <strong>Demolir / Apagar</strong>
+                <small>Dissolver Matéria</small>
+              </div>
+            </button>
+          </div>
+
+          <div class="ferramentas-secao-cabecalho" style="margin-top: 10px;">
+            <span>📐 ESCALA DO PINCEL</span>
+            <span style="color: var(--gold); font-size: 10px; font-family: var(--fonte-mono);" id="lblBrushSizeDrawer">1×1</span>
+          </div>
+          <div class="ferramentas-tamanhos-grid">
+            <button class="btn-acao btn-brush-choice ativa" data-brush="1" id="btnBrush1x1">1×1 (Padrão)</button>
+            <button class="btn-acao btn-brush-choice" data-brush="2" id="btnBrush2x2">2×2 (Área)</button>
+            <button class="btn-acao btn-brush-choice" data-brush="3" id="btnBrush3x3">3×3 (Vasto)</button>
+          </div>
+
+          <div class="ferramentas-secao-cabecalho" style="margin-top: 14px;">
+            <span>↺ MEMÓRIA DA MATÉRIA (HISTÓRICO)</span>
+          </div>
+          <div class="ferramentas-hist-row">
+            <button class="btn-acao" id="btnFerramentaDesfazer" title="Desfazer alteração no reino (Ctrl+Z)" style="flex: 1; justify-content: center; padding: 9px 12px; font-size: 11px;">
+              ↺ Desfazer
+            </button>
+            <button class="btn-acao" id="btnFerramentaRefazer" title="Refazer alteração no reino (Ctrl+Y)" disabled style="flex: 1; justify-content: center; padding: 9px 12px; font-size: 11px; opacity: 0.4;">
+              ↻ Refazer
+            </button>
+          </div>
+
+          <div class="ferramentas-secao-cabecalho" style="margin-top: 14px;">
+            <span>💀 VISÃO ESPECTRAL</span>
+          </div>
+          <button class="btn-acao" id="btnFerramentaRaioX" title="Alternar visão translúcida para enxergar através de muros e telhados" style="width: 100%; justify-content: center; padding: 9px 12px; font-size: 11px;">
+            💀 Visão Raio-X: OFF
+          </button>
+
+          <div class="ferramentas-secao-cabecalho" style="margin-top: 14px;">
+            <span>🧪 MODOS ESPECIAIS DE DESENHO</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button class="btn-acao btn-ferramenta" data-ferramenta="gotas" id="btnFerramentaGotas" style="justify-content: center; padding: 8px;">
+              🧪 Pipeta (Copiar)
+            </button>
+            <button class="btn-acao btn-ferramenta" data-ferramenta="balde" id="btnFerramentaBalde" style="justify-content: center; padding: 8px;">
+              🪣 Balde (Preencher)
+            </button>
+          </div>
+
+          <div class="ferramentas-secao-cabecalho" style="margin-top: 14px;">
+            <span>FILTRO DE CAMADA ATIVA</span>
+          </div>
+          <div class="filtro-camadas-fita" id="filtroCamadasDrawer" style="display: flex; gap: 6px;">
+            <button class="btn-camada-filtro ativa" data-camada="todas" style="flex: 1; justify-content: center;">Todas</button>
+            <button class="btn-camada-filtro" data-camada="terreno" style="flex: 1; justify-content: center;">Só Solo</button>
+            <button class="btn-camada-filtro" data-camada="objetos" style="flex: 1; justify-content: center;">Só Prédios</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 3: CRIATURAS, RECRUTAMENTO & TRANSMUTAÇÃO -->
+      <div class="drawer-aba-painel" id="tab-criaturas">
+        <!-- Vitals Rápidos das Criaturas -->
+        <div class="criaturas-vitals-box" id="criaturasVitalsBox">
+          <div class="criaturas-vitals-item">
+            <span class="lbl">População</span>
+            <strong class="val" id="cntCriaturasDrawerPop">0/16</strong>
+          </div>
+          <div class="criaturas-vitals-item">
+            <span class="lbl">Celas Livres</span>
+            <strong class="val" id="cntCriaturasDrawerCelas">0</strong>
+          </div>
+          <div class="criaturas-vitals-item">
+            <span class="lbl">Ato Atual</span>
+            <strong class="val" id="cntCriaturasDrawerAto" style="color: var(--gold);">Ato I</strong>
+          </div>
+        </div>
+
+        <!-- METAMORFOSE DO DOMÍNIO: OS TOMOS CANÔNICOS -->
         <div class="painel-tomos-container" id="painelTomosMetamorfose"></div>
 
         <div style="font-family: var(--fonte-titulo); color: var(--gold); font-size: 13px; margin: 12px 0 6px; letter-spacing: 1px; display: flex; justify-content: space-between; align-items: center;">
           <span>BANQUETE DA TRANSMUTAÇÃO</span>
-          <span style="font-family: var(--fonte-mono); font-size: 10px; color: var(--ash);">16 CRIATURAS MÁX</span>
+          <span style="font-family: var(--fonte-mono); font-size: 10px; color: var(--ash);">LINHAGEM DO VAZIO</span>
         </div>
         <div style="font-size: 11px; color: var(--ash); margin-bottom: 12px; line-height: 1.4;">
-          Evolua suas criaturas consumindo a matéria acumulada no domínio. O ápice da linhagem culmina na <strong>Fabricação de Essência Pura</strong>.
+          Evolua seus servos consumindo a matéria visceral do reino. No Ato I, as mutações avançadas permanecem bloqueadas até a conquista do Talho.
         </div>
         <div id="listaMutacaoCriaturas" style="display: flex; flex-direction: column; gap: 8px; max-height: 48vh; overflow-y: auto;">
           <!-- Injetado dinamicamente via JS -->
+        </div>
+      </div>
+
+      <!-- ABA 4: OBJETIVOS DO ATO & CADEADOS DE PROGRESSÃO -->
+      <div class="drawer-aba-painel" id="tab-objetivos">
+        <div class="painel-objetivos-header">
+          <div class="objetivos-titulo-ato" id="objTituloAto">ATO I: FLORESTA NEGRA</div>
+          <div class="objetivos-subtitulo-ato" id="objSubtituloAto">
+            Colete matéria bruta (Madeira) e erga a infraestrutura inicial para consagrar a Mesa do Talho.
+          </div>
+        </div>
+        <div class="objetivos-lista" id="listaObjetivosAto">
+          <!-- Injetado dinamicamente via JS com cadeados e barras -->
         </div>
       </div>
 
@@ -482,11 +746,51 @@
       </div>
       <div class="modal-rodape">
         <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between; flex-wrap: wrap;">
-          <div style="display: flex; gap: 8px;">
-            <button class="btn-acao" id="btnAltarApagarSave" style="border-color: var(--blood); color: #fca5a5;">🗑️ Apagar Save Atual</button>
-            <button class="btn-acao" id="btnAltarLimparCache" style="border-color: #38bdf8; color: #7dd3fc;">🧹 Limpar Cache PWA (Hard Reload)</button>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn-acao" id="btnAltarApagarSave" style="border-color: var(--blood); color: #fca5a5;">🗑️ Apagar Save</button>
+            <button class="btn-acao" id="btnAltarLimparCache" style="border-color: #38bdf8; color: #7dd3fc;">🧹 Limpar Cache</button>
+            <button class="btn-acao" id="btnAltarDestravarDebug" style="border-color: #a855f7; color: #d8b4fe;" title="Desbloquear todos os Atos imediatamente para testes de comportamento de NPCs">🔓 Destravar Atos (Debug)</button>
           </div>
           <button class="btn-acao destaque" id="btnAltarContinuarRodape">▶ Continuar Domínio Atual</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+     MODAL DE VITÓRIA: O LIMIAR DO TALHO CONQUISTADO (TRANSIÇÃO ATO I -> ATO II)
+     ══════════════════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modalVitoriaAto1">
+    <div class="modal-janela modal-vitoria-janela">
+      <div class="vitoria-hero">
+        <div class="vitoria-icone">🩸</div>
+        <div class="vitoria-titulo">O LIMIAR DO TALHO FOI CONQUISTADO!</div>
+        <div class="vitoria-subtitulo">Ato I Concluído · A Era da Dissecação Desperta</div>
+      </div>
+
+      <div class="vitoria-lore-box">
+        O Talho dos Exumados foi erguido em solo consagrado. As árvores da Floresta Negra cederam a madeira necessária e as carcaças estocadas na Câmara dos Despojos clamam pela lâmina dos Esfoladores. O Ato II (Distrito do Talho) agora está soberanamente desbloqueado!
+      </div>
+
+      <div class="vitoria-metricas-grid">
+        <div class="vitoria-metrica-card">
+          <span class="vitoria-metrica-val" id="vitMetricaMadeira" style="color: #fbbf24;">0</span>
+          <span class="vitoria-metrica-rotulo">🪵 Madeira Ceifada</span>
+        </div>
+        <div class="vitoria-metrica-card">
+          <span class="vitoria-metrica-val" id="vitMetricaCorpos" style="color: #cbd5e1;">0</span>
+          <span class="vitoria-metrica-rotulo">⚰️ Cadáveres Estocados</span>
+        </div>
+        <div class="vitoria-metrica-card">
+          <span class="vitoria-metrica-val" id="vitMetricaEntregas" style="color: #38bdf8;">0</span>
+          <span class="vitoria-metrica-rotulo">📦 Entregas Realizadas</span>
+        </div>
+      </div>
+
+      <div class="modal-rodape">
+        <div style="display: flex; gap: 10px; width: 100%; justify-content: space-between; flex-wrap: wrap;">
+          <button class="btn-acao" id="btnVitoriaFicarAto1" style="border-color: #10b981; color: #a7f3d0;">🌲 Permanecer na Floresta</button>
+          <button class="btn-acao destaque" id="btnVitoriaAvancarAto2" style="background: #dc2626; border-color: #ef4444; color: #fff;">🩸 Ascender ao Ato II (Distrito do Talho) →</button>
         </div>
       </div>
     </div>
@@ -616,6 +920,29 @@
             <input type="checkbox" id="chkDebugAlvos" checked />
             <span>Exibir Anéis de Marcação de Destino no Solo</span>
           </label>
+          <label class="dbg-chk-label">
+            <input type="checkbox" id="chkDebugParticulasShader" checked />
+            <span>Exibir Partículas GLSL 3D (THREE.ShaderMaterial · three-particles)</span>
+          </label>
+        </div>
+
+        <div class="debug-secao-titulo" style="margin-top: 10px;">🔥 SHADERMATERIAL BENCHMARK (three-particles)</div>
+        <div class="debug-inspetor-box" style="margin-bottom: 8px;">
+          <div class="dbg-linha-insp">
+            <span class="dbg-chave">Partículas Shader Ativas:</span>
+            <strong class="dbg-valor" id="dbgStatParticulasShader" style="color: #c9a227;">0</strong>
+          </div>
+          <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+            <button class="btn-acao" id="btnDebugToggleVortex5000" style="flex: 1; font-size: 9.5px; justify-content: center; border-color: #a855f7; color: #d8b4fe;">
+              🌀 Vórtice 5000 (Cena)
+            </button>
+            <button class="btn-acao destaque" id="btnDebugRunBenchmark" style="flex: 1; font-size: 9.5px; justify-content: center;">
+              ⚡ Benchmark (300 Frames)
+            </button>
+          </div>
+          <div id="dbgBenchmarkResultadoBox" style="margin-top: 6px; font-family: var(--fonte-mono); font-size: 9px; color: #94a3b8; line-height: 1.45;">
+            Pronto: Config 5000 partículas · rateOverTime 2000 · Orbital + Bézier + FBM Noise.
+          </div>
         </div>
         <div class="debug-info-atalhos">
           <span>💡 <strong>F3</strong> ou <strong>Tecla D:</strong> Alterna este painel de debug.</span>
@@ -628,9 +955,12 @@
   <!-- VENDOR 3D: THREE.JS, FBXLOADER & GLTFLOADER (PIPELINE SOBERANO DE MODELOS FBX E GLB) -->
   <script src="./vendor/three.min.js"></script>
   <script src="./vendor/fflate.min.js"></script>
+  <script src="./vendor/SkeletonUtils.js"></script>
   <script src="./vendor/FBXLoader.js"></script>
   <script src="./vendor/GLTFLoader.js"></script>
   <script src="./vendor/OrbitControls.js"></script>
+  <script src="./vendor/dexie.min.js"></script>
+  <script src="./vendor/easystar.min.js"></script>
 
   <script type="module" src="./js/main.js"></script>
 </body>

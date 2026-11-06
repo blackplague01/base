@@ -930,3 +930,812 @@
   padding: 6px 8px;
   border-radius: 0 4px 4px 0;
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   CÁLICE DE SANGUE & MENU DO TRONO · VOID_OS (O ARQUITETO DO VAZIO)
+   ══════════════════════════════════════════════════════════════════════ */
+.tela-loading-vazio {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #050508;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.8s;
+}
+
+.tela-loading-vazio.ocultar {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* O CANVAS DO CÁLICE DE SANGUE (FLUIDO 2D & PARALLAX) */
+.blood-cup-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* VINHETA DE VIDRO E PROFUNDIDADE ABISSAL */
+.blood-cup-vinheta {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(4, 5, 8, 0.75) 100%);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.95);
+}
+
+/* CAMADA 1: TEXTOS DIAGRAMADOS DE CARREGAMENTO (0% a 99%) */
+.loading-camada-textos {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: max(28px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom)) 24px;
+  pointer-events: none;
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.loading-camada-textos.desvanecer {
+  opacity: 0;
+  transform: scale(0.96) translateY(-12px);
+  pointer-events: none;
+}
+
+.loading-cabecalho-topo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.loading-emblema-gotico {
+  font-size: 38px;
+  filter: drop-shadow(0 0 16px rgba(245, 158, 11, 0.6));
+  animation: pulsoEmblemaVazio 2.4s infinite ease-in-out;
+}
+
+@keyframes pulsoEmblemaVazio {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.5)); }
+  50% { transform: scale(1.08); filter: drop-shadow(0 0 26px rgba(220, 38, 38, 0.8)); }
+}
+
+.loading-titulo-necro {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(22px, 5vw, 32px);
+  font-weight: 900;
+  color: var(--gold-bright);
+  letter-spacing: 0.25em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 20px rgba(245, 158, 11, 0.4);
+}
+
+.loading-subtitulo-necro {
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  color: var(--bone-dim);
+  letter-spacing: 0.18em;
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+
+.loading-bloco-central {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(420px, 90vw);
+  text-align: center;
+}
+
+.loading-calice-medidor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.loading-pct-grande {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(42px, 9vw, 64px);
+  font-weight: 900;
+  color: #fff;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95), 0 0 24px rgba(248, 113, 113, 0.6);
+}
+
+.loading-pct-rotulo {
+  font-family: var(--fonte-mono);
+  font-size: 9px;
+  color: var(--gold);
+  letter-spacing: 0.2em;
+  opacity: 0.9;
+}
+
+.loading-barra-trilho-gotica {
+  width: 100%;
+  height: 6px;
+  background: rgba(10, 11, 16, 0.8);
+  border: 1px solid var(--borda-gotica);
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9);
+}
+
+.loading-barra-progresso-gotica {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #7f1d1d, #dc2626, #f59e0b);
+  border-radius: 2px;
+  transition: width 0.2s ease-out;
+  box-shadow: 0 0 14px rgba(220, 38, 38, 0.8);
+}
+
+.loading-passo-gotico {
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  color: var(--bone);
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  min-height: 18px;
+}
+
+.loading-lore-gotico {
+  font-family: 'Cinzel', serif;
+  font-size: 11.5px;
+  font-style: italic;
+  color: var(--gold-bright);
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  max-width: 380px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+  border-left: 2px solid var(--gold);
+  padding: 4px 12px;
+  background: rgba(10, 11, 16, 0.4);
+  border-radius: 0 4px 4px 0;
+}
+
+.loading-rodape-telemetria {
+  font-family: var(--fonte-mono);
+  font-size: 8.5px;
+  color: var(--ash);
+  letter-spacing: 0.15em;
+  opacity: 0.65;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   CAMADA 2: MENU PRINCIPAL GÓTICO EM PRETO SOBRE O SANGUE (100%)
+   ══════════════════════════════════════════════════════════════════════ */
+.menu-principal-vazio {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)) 20px;
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.menu-principal-vazio.ativo {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.menu-principal-vazio.drenando-saida {
+  opacity: 0;
+  transform: scale(1.05) translateY(-20px);
+  transition: opacity 0.5s ease-in, transform 0.5s ease-in;
+  pointer-events: none;
+}
+
+/* O CARD PRETO GÓTICO (O TRONO) */
+.menu-card-gotico-preto {
+  position: relative;
+  width: min(460px, 92vw);
+  background: rgba(10, 12, 18, 0.94);
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  padding: clamp(20px, 5vw, 32px) clamp(18px, 4vw, 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(0, 0, 0, 0.9), inset 0 0 25px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* CANTONEIRAS GÓTICAS EM OURO */
+.cantoneira {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--gold-bright);
+  pointer-events: none;
+}
+.cantoneira-tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+.cantoneira-tr { top: -2px; right: -2px; border-left: none; border-bottom: none; }
+.cantoneira-bl { bottom: -2px; left: -2px; border-right: none; border-top: none; }
+.cantoneira-br { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+/* CABEÇALHO DO MENU */
+.menu-cabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.menu-emblema-pulso {
+  font-size: 34px;
+  filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.7));
+  animation: pulsoEmblemaVazio 2.4s infinite ease-in-out;
+}
+
+.menu-titulo-trono {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(24px, 5.5vw, 34px);
+  font-weight: 900;
+  color: var(--gold-bright);
+  letter-spacing: 0.28em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 20px rgba(245, 158, 11, 0.5);
+  margin: 0;
+}
+
+.menu-divisor-runico {
+  font-size: 10px;
+  color: var(--gold);
+  letter-spacing: 0.3em;
+  opacity: 0.75;
+}
+
+.menu-subtitulo-trono {
+  font-family: var(--fonte-mono);
+  font-size: 9.5px;
+  color: var(--bone-dim);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* CONTAINER DE AÇÕES */
+.menu-acoes-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* BOTÕES DO TRONO */
+.btn-menu-trono {
+  width: 100%;
+  background: rgba(15, 18, 26, 0.9);
+  border: 1px solid var(--borda-gotica);
+  border-radius: 4px;
+  padding: 12px 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: left;
+}
+
+.btn-menu-trono:hover {
+  background: rgba(26, 31, 46, 0.95);
+  border-color: var(--gold);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8), 0 0 15px rgba(245, 158, 11, 0.35);
+}
+
+.btn-menu-trono:active {
+  transform: translateY(1px);
+}
+
+.btn-menu-trono.btn-menu-destaque {
+  background: linear-gradient(135deg, rgba(30, 20, 10, 0.95), rgba(18, 12, 8, 0.95));
+  border: 1.5px solid var(--gold-bright);
+  box-shadow: 0 4px 22px rgba(245, 158, 11, 0.25);
+}
+
+.btn-menu-trono.btn-menu-destaque:hover {
+  background: linear-gradient(135deg, rgba(50, 32, 14, 0.98), rgba(28, 18, 10, 0.98));
+  border-color: #fde047;
+  box-shadow: 0 8px 30px rgba(245, 158, 11, 0.5), inset 0 0 12px rgba(245, 158, 11, 0.2);
+}
+
+.btn-menu-trono-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.btn-menu-icone {
+  font-size: 16px;
+}
+
+.btn-menu-label {
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  letter-spacing: 0.12em;
+}
+
+.btn-menu-desc {
+  font-family: var(--fonte-mono);
+  font-size: 9.5px;
+  color: var(--ash);
+  line-height: 1.4;
+  padding-left: 26px;
+}
+
+/* RESUMO DO SAVE DO DEXIE DENTRO DO BOTÃO RETOMAR */
+.menu-save-resumo-box {
+  width: 100%;
+  padding-left: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.save-resumo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  color: var(--bone);
+}
+
+.save-resumo-tomo {
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.save-resumo-bioma {
+  font-size: 10px;
+  color: var(--ash);
+  font-weight: 600;
+}
+
+.save-resumo-fisico {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.save-stat-tag {
+  background: rgba(18, 22, 32, 0.85);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-family: var(--fonte-mono);
+  font-size: 9px;
+  font-weight: 600;
+  color: #fef08a;
+}
+
+.save-resumo-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--fonte-mono);
+  font-size: 9px;
+  color: var(--bone-dim);
+}
+
+.save-stat-item {
+  background: rgba(0, 0, 0, 0.55);
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* BARRA DE PROGRESSO DO ATO / METAS */
+.save-resumo-progresso-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 2px;
+  width: 100%;
+}
+
+.save-resumo-progresso-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--fonte-mono);
+  font-size: 8px;
+  letter-spacing: 0.05em;
+}
+
+.save-objetivo-txt {
+  color: var(--gold);
+}
+
+.save-objetivo-pct {
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+
+.save-progresso-trilho {
+  width: 100%;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.save-progresso-preenchimento {
+  height: 100%;
+  background: linear-gradient(90deg, #b91c1c, #f59e0b);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.save-resumo-virgem {
+  font-family: var(--fonte-mono);
+  font-size: 9.5px;
+  color: var(--gold);
+  font-style: italic;
+  padding: 4px 0;
+}
+
+/* LINHA DE BOTÕES AUXILIARES */
+.menu-linha-auxiliar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.btn-menu-trono-aux {
+  background: rgba(14, 16, 24, 0.85);
+  border: 1px solid var(--borda-gotica);
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ash);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.btn-menu-trono-aux:hover {
+  background: rgba(24, 28, 40, 0.95);
+  color: var(--gold-bright);
+  border-color: var(--gold);
+}
+
+/* RODAPÉ DO MENU */
+.menu-rodape-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  margin-top: 4px;
+}
+
+.menu-rodape-lore {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  font-style: italic;
+  color: var(--gold);
+  opacity: 0.85;
+}
+
+.menu-rodape-versao {
+  font-family: var(--fonte-mono);
+  font-size: 8px;
+  color: var(--ash);
+  letter-spacing: 0.12em;
+  opacity: 0.6;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   MODAL DE VITÓRIA / TRANSIÇÃO DE ATO (O LIMIAR DO TALHO)
+   ══════════════════════════════════════════════════════════════════════ */
+.modal-vitoria-janela {
+  border-color: #ef4444 !important;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.95), 0 0 35px rgba(220, 38, 38, 0.4) !important;
+  max-width: 540px !important;
+}
+
+.vitoria-hero {
+  text-align: center;
+  padding: 16px 8px;
+  background: radial-gradient(circle at center, rgba(153, 27, 27, 0.22) 0%, transparent 70%);
+}
+
+.vitoria-icone {
+  font-size: 44px;
+  margin-bottom: 8px;
+  animation: pulsoLoadingVazio 2s infinite ease-in-out;
+}
+
+.vitoria-titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 18px;
+  font-weight: 900;
+  color: #fca5a5;
+  letter-spacing: 1.5px;
+  margin-bottom: 4px;
+}
+
+.vitoria-subtitulo {
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  color: var(--gold-bright);
+  letter-spacing: 0.5px;
+}
+
+.vitoria-metricas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--borda-gotica);
+}
+
+.vitoria-metrica-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.vitoria-metrica-val {
+  font-family: var(--fonte-mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.vitoria-metrica-rotulo {
+  font-family: var(--fonte-mono);
+  font-size: 8.5px;
+  color: var(--ash);
+}
+
+.vitoria-lore-box {
+  background: rgba(20, 10, 15, 0.6);
+  border-left: 3px solid #dc2626;
+  padding: 10px 12px;
+  font-family: var(--fonte-mono);
+  font-size: 9.5px;
+  line-height: 1.45;
+  color: #e2e8f0;
+  margin-bottom: 12px;
+  border-radius: 0 6px 6px 0;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   FILA SOBERANA DE TOASTS GÓTICOS (Z-INDEX 10000 - SEMPRE VISÍVEL)
+   Protocolo do Arquiteto do Vazio: Feedback Audiovisual Inviolável
+   ══════════════════════════════════════════════════════════════════════════ */
+.gothic-toast-container {
+  position: fixed;
+  top: calc(52px + var(--safe-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92%;
+  max-width: 440px;
+  pointer-events: none;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.gothic-toast {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: rgba(12, 13, 19, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 10px 14px 12px 14px;
+  border-radius: 6px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.95), 0 0 16px rgba(0, 0, 0, 0.8);
+  pointer-events: auto;
+  overflow: hidden;
+  animation: surgirGothicToast 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  box-sizing: border-box;
+}
+
+.gothic-toast.saindo {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.96);
+}
+
+@keyframes surgirGothicToast {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-glifo {
+  font-size: 20px;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 2px;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.3));
+}
+
+.toast-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+
+.toast-titulo {
+  font-family: var(--fonte-titulo, "Cinzel", serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.toast-mensagem {
+  font-family: var(--fonte-mono, "Fira Code", monospace);
+  font-size: 9.5px;
+  line-height: 1.4;
+  color: #e2e8f0;
+  text-shadow: 1px 1px 2px #000;
+}
+
+.toast-barra-tempo {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  animation: esgotarTempo linear forwards;
+}
+
+@keyframes esgotarTempo {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+/* Variações Rúnicas e Canônicas */
+.gothic-toast.toast-sucesso {
+  border: 1px solid rgba(34, 197, 94, 0.65);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.9), 0 0 14px rgba(34, 197, 94, 0.25);
+}
+.gothic-toast.toast-sucesso .toast-titulo {
+  color: #4ade80;
+}
+.gothic-toast.toast-sucesso .toast-barra-tempo {
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+}
+
+.gothic-toast.toast-erro {
+  border: 1.5px solid #dc2626;
+  outline: 1px solid #7f1d1d;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.95), 0 0 18px rgba(220, 38, 38, 0.35);
+}
+.gothic-toast.toast-erro .toast-titulo {
+  color: #f87171;
+}
+.gothic-toast.toast-erro .toast-barra-tempo {
+  background: linear-gradient(90deg, #dc2626, #f87171);
+}
+
+.gothic-toast.toast-aviso {
+  border: 1px solid #f59e0b;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.9), 0 0 14px rgba(245, 158, 11, 0.3);
+}
+.gothic-toast.toast-aviso .toast-titulo {
+  color: #fbbf24;
+}
+.gothic-toast.toast-aviso .toast-barra-tempo {
+  background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+
+.gothic-toast.toast-marco {
+  border: 1.5px solid #c084fc;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.95), 0 0 20px rgba(192, 132, 252, 0.4);
+}
+.gothic-toast.toast-marco .toast-titulo {
+  color: #e9d5ff;
+}
+.gothic-toast.toast-marco .toast-barra-tempo {
+  background: linear-gradient(90deg, #9333ea, #c084fc);
+}
+
+.gothic-toast.toast-info {
+  border: 1px solid var(--borda-gotica, #3b281c);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 10px rgba(201, 162, 39, 0.15);
+}
+.gothic-toast.toast-info .toast-titulo {
+  color: var(--gold-bright, #ffd700);
+}
+.gothic-toast.toast-info .toast-barra-tempo {
+  background: var(--gold-dark, #8a6d1c);
+}
+
+/* Tremor Gótico para Elementos Bloqueados (Gothic Shake) */
+.gothic-shake {
+  animation: gothicShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes gothicShake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
+  40%, 60% { transform: translate3d(3px, 0, 0); }
+}
+
+/* Indicadores de Texto Flutuante Espacial (World 3D Overlay) */
+.world-floating-text {
+  position: absolute;
+  pointer-events: none;
+  font-family: var(--fonte-mono, "Fira Code", monospace);
+  font-weight: 700;
+  font-size: 13px;
+  text-shadow: 0 0 4px #000, 1px 1px 2px #000, -1px -1px 2px #000;
+  z-index: 40;
+  white-space: nowrap;
+  user-select: none;
+  animation: subirDesvanecer 1.25s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes subirDesvanecer {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.85);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -10px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -46px) scale(0.95);
+  }
+}
+

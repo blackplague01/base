@@ -12,6 +12,9 @@ import { CATALOGO } from '../data/DB_Catalogo.js';
 import { TIERS_EVOLUCAO } from '../core/GameState.js';
 import { TerrainTextureGenerator } from './TerrainTextureGenerator.js';
 import { CharacterSystem3D } from './CharacterSystem3D.js';
+import { VoidParticleEngine3D } from './ThreeParticleShaderSystem.js';
+import { setParticleBridge3D } from '../core/ParticlePool.js';
+import { manifestService } from '../core/VoidManifestService.js';
 
 export class ThreeMapEngineClass {
   constructor() {
@@ -34,6 +37,7 @@ export class ThreeMapEngineClass {
     // Grupos da Cena
     this.terrenoGroup = null;
     this.edificiosGroup = null;
+    this.collidersGroup = null;
     this.criaturasGroup = null;
     this.cursorGroup = null;
     this.luzesGroup = null;
@@ -44,12 +48,29 @@ export class ThreeMapEngineClass {
     this.edificioMeshes = new Map(); // "x,y" -> Object3D
     this.criaturaMeshes = new Map(); // id -> Object3D
     this.cursorMesh = null;
+    this.cursorFootprint = { w: 1, h: 1 };
+    this.cursorStatus = 'valid';
     this.pickPlane = null;
 
-    // Sistema Soberano de Luz por Infraestrutura (Local PointLights & Halos 3D)
-    this.infraLuzes = new Map(); // "x,y" -> { light, halo, corHex, baseIntensity, baseOpacity, phase }
+    // Sistema Soberano de Luz Física por Infraestrutura (webgl_lights_physical)
+    this.infraLuzes = new Map(); // "x,y" -> { light, halo, ember, bulbHalo, corHex, baseIntensity, baseOpacity, phase }
     this._haloTextureCache = new Map(); // corHex -> THREE.CanvasTexture
     this._haloGeom = null;
+    this._emberGeom = null;
+
+    // Height Fog Volumétrico por Altitude (webgpu_fog_height)
+    this.fogUniforms = {
+      uFogTime: { value: 0.0 },
+      uFogHeight: { value: 11.5 },
+      uFogFalloff: { value: 0.21 },
+      uFogDensity: { value: 0.56 },
+      uFogNight: { value: 0.0 },
+      uFogMistColor: { value: new THREE.Color(0x1b332b) },
+      uFogAbyssColor: { value: new THREE.Color(0x06070a) }
+    };
+    this.groundMistGroup = null;
+    this.groundMistLayers = [];
+    this._mistTexture = null;
 
     // Paleta de Materiais PBR Dark Fantasy + Iluminação Diorama Botânico (Botanics · Sujen Phea)
     this.materiaisTerreno = new Map();
@@ -63,9 +84,12 @@ export class ThreeMapEngineClass {
     this.luzesEmanacaoPool = []; // Pool de até 4 PointLights sem sombra para santuários/forjas/lanternas
 
     this.isInitialized = false;
+    this.modoCameraLivre = true; // Inicia com câmera livre ativa (Modo Mão / Navegação Soberana)
     this.isDragging = false;
     this.isRotating = false;
     this.dragStart = { x: 0, y: 0 };
+    this.pointerDownPos = null;
+    this.hasMovedDrag = false;
     this.cameraStartTarget = { x: 0, y: 0, z: 0 };
     this.mouseGrid = { x: -1, y: -1 };
 
@@ -159,6 +183,8 @@ export class ThreeMapEngineClass {
     // 5. Hierarquia de Grupos
     this.terrenoGroup = new THREE.Group();
     this.edificiosGroup = new THREE.Group();
+    this.collidersGroup = new THREE.Group();
+    this.collidersGroup.name = "CollidersGroup";
     this.criaturasGroup = new THREE.Group();
     this.cursorGroup = new THREE.Group();
     this.luzesGroup = new THREE.Group();
@@ -166,16 +192,18 @@ export class ThreeMapEngineClass {
 
     this.scene.add(this.terrenoGroup);
     this.scene.add(this.edificiosGroup);
+    this.scene.add(this.collidersGroup);
     this.scene.add(this.criaturasGroup);
     this.scene.add(this.cursorGroup);
     this.scene.add(this.luzesGroup);
     this.scene.add(this.debugGroup);
 
-    // 6. Configurar Materiais, Terreno Instanciado, Luzes Calibradas e Plano de Pick
+    // 6. Configurar Materiais, Terreno Instanciado, Height Fog, Luzes Físicas e Plano de Pick
     this._tmpMatriz = new THREE.Matrix4();
     this._dummy = new THREE.Object3D();
     this._initMaterials();
     this._initTerrainInstances();
+    this._initHeightFog();
     this._initLighting();
     this._initCursor();
     this._initPickPlane();
@@ -191,9 +219,175 @@ export class ThreeMapEngineClass {
     // 9. Inicializa o subsistema de animações esqueléticas de personagens (Mixamo SkinnedMesh)
     CharacterSystem3D.init();
 
+    // 10. Inicializa o Motor de Partículas GLSL (THREE.ShaderMaterial · three-particles)
+    VoidParticleEngine3D.init(this.scene, this.TILE_SIZE);
+    setParticleBridge3D((px, py, vx, vy, vida, tamanho, tipo) => {
+      VoidParticleEngine3D.emitFromIso2D(px, py, vx, vy, vida, tamanho, tipo);
+      this.markDirty(400);
+    });
+
     this.isInitialized = true;
     this.markDirty();
-    console.log('[ThreeMapEngine] Reino Isométrico 3D ancorado com iluminação focal e fog estígio.');
+    console.log('[ThreeMapEngine] Reino Isométrico 3D ancorado com Height Fog, Luzes Físicas e ShaderMaterial Particles.');
+  }
+
+  /**
+   * Injeta o shader de Height Fog (webgpu_fog_height) em qualquer MeshStandardMaterial:
+   * - Calcula posição global (X, Y, Z) mesmo em InstancedMesh
+   * - Aplica neblina densa ao nível do solo/água (Y <= 4.0) com ondulação de vento
+   * - Permite que luzes físicas noturnas (webgl_lights_physical) perfurem a bruma
+   * - Dissolve suavemente o perímetro externo da grade 24x24 para o Vazio
+   */
+  _aplicarShaderHeightFog(mat) {
+    if (!mat || mat.userData?._hasHeightFog) return;
+    if (!mat.userData) mat.userData = {};
+    mat.userData._hasHeightFog = true;
+
+    const fogUniforms = this.fogUniforms;
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uFogTime = fogUniforms.uFogTime;
+      shader.uniforms.uFogHeight = fogUniforms.uFogHeight;
+      shader.uniforms.uFogFalloff = fogUniforms.uFogFalloff;
+      shader.uniforms.uFogDensity = fogUniforms.uFogDensity;
+      shader.uniforms.uFogNight = fogUniforms.uFogNight;
+      shader.uniforms.uFogMistColor = fogUniforms.uFogMistColor;
+      shader.uniforms.uFogAbyssColor = fogUniforms.uFogAbyssColor;
+
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <fog_pars_vertex>',
+          `#include <fog_pars_vertex>
+          varying vec3 vWorldFogPos;`
+        )
+        .replace(
+          '#include <fog_vertex>',
+          `#include <fog_vertex>
+          vec4 worldPosFog = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            worldPosFog = instanceMatrix * worldPosFog;
+          #endif
+          worldPosFog = modelMatrix * worldPosFog;
+          vWorldFogPos = worldPosFog.xyz;`
+        );
+
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <fog_pars_fragment>',
+          `#include <fog_pars_fragment>
+          varying vec3 vWorldFogPos;
+          uniform float uFogTime;
+          uniform float uFogHeight;
+          uniform float uFogFalloff;
+          uniform float uFogDensity;
+          uniform float uFogNight;
+          uniform vec3 uFogMistColor;
+          uniform vec3 uFogAbyssColor;`
+        )
+        .replace(
+          '#include <fog_fragment>',
+          `#ifdef USE_FOG
+            // 1. Ondulação orgânica de bancos de bruma rasteira (estilo webgpu_fog_height)
+            float waveA = sin(vWorldFogPos.x * 0.045 + uFogTime * 0.38) * cos(vWorldFogPos.z * 0.045 - uFogTime * 0.29);
+            float waveB = sin((vWorldFogPos.x + vWorldFogPos.z) * 0.028 - uFogTime * 0.22);
+            float mistNoise = 0.72 + 0.28 * (waveA * 0.6 + waveB * 0.4);
+            float localRoof = uFogHeight + waveA * 2.2;
+
+            // 2. Decaimento exponencial por altitude Y: denso nos vales/pântanos, limpo nas copas e telhados
+            float hNorm = max(0.0, vWorldFogPos.y + 1.8);
+            float heightFog = exp(-hNorm * uFogFalloff) * smoothstep(localRoof + 6.0, -2.0, vWorldFogPos.y) * uFogDensity * mistNoise;
+
+            // 3. Interação com Luz Física (webgl_lights_physical): pontos iluminados por tochas/lanternas perfuram e aquecem a névoa
+            float fragLuma = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
+            float lightPierce = clamp(1.0 - fragLuma * (0.42 + uFogNight * 0.35), 0.18, 1.0);
+            heightFog *= lightPierce;
+
+            vec3 warmMistTint = mix(uFogMistColor, gl_FragColor.rgb * 1.15 + uFogMistColor * 0.35, clamp(fragLuma * 0.65, 0.0, 0.75));
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, warmMistTint, clamp(heightFog, 0.0, 0.35));
+
+            // 4. Dissolução abissal radial suave nas bordas externas do domínio 24x24
+            float radialDist = length(vWorldFogPos.xz) / 215.0;
+            float edgeFog = smoothstep(0.84, 1.26, radialDist);
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, uFogAbyssColor, clamp(edgeFog, 0.0, 0.95));
+          #endif`
+        );
+    };
+  }
+
+  /**
+   * Gera textura procedural suave de bancos de névoa para as camadas volumétricas rasteiras
+   */
+  _criarTexturaBruma() {
+    if (this._mistTexture) return this._mistTexture;
+    if (typeof document === 'undefined') return null;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 128;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.clearRect(0, 0, 128, 128);
+    // Bancos suaves de neblina orgânica com bordas radiais esfumadas
+    const blobs = [
+      [36, 40, 34, 0.28],
+      [92, 34, 38, 0.24],
+      [64, 72, 44, 0.32],
+      [28, 96, 30, 0.22],
+      [98, 94, 36, 0.26]
+    ];
+    for (const [bx, by, br, alpha] of blobs) {
+      const g = ctx.createRadialGradient(bx, by, 2, bx, by, br);
+      g.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+      g.addColorStop(0.55, `rgba(215, 235, 228, ${alpha * 0.48})`);
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 3);
+    this._mistTexture = tex;
+    return tex;
+  }
+
+  /**
+   * Cria os planos volumétricos de bruma rasteira (Y = 0.95 e Y = 2.65) estilo webgpu_fog_height
+   */
+  _initHeightFog() {
+    this.groundMistGroup = new THREE.Group();
+    this.groundMistLayers = [];
+    const tex = this._criarTexturaBruma();
+    if (!tex) {
+      this.scene.add(this.groundMistGroup);
+      return;
+    }
+
+    const span = this.GRID_SIZE * this.TILE_SIZE * 1.08;
+    const alturas = [
+      { y: 0.95, opacity: 0.22, vx: 0.018, vz: 0.012, scale: 1.0 },
+      { y: 2.65, opacity: 0.14, vx: -0.014, vz: 0.016, scale: 0.94 }
+    ];
+
+    for (const cfg of alturas) {
+      const geom = new THREE.PlaneGeometry(span * cfg.scale, span * cfg.scale);
+      geom.rotateX(-Math.PI / 2);
+      const mat = new THREE.MeshBasicMaterial({
+        map: tex,
+        color: 0x26463b,
+        transparent: true,
+        opacity: cfg.opacity,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.position.set(0, cfg.y, 0);
+      mesh.renderOrder = 2;
+      this.groundMistGroup.add(mesh);
+      this.groundMistLayers.push({ mesh, mat, cfg });
+    }
+
+    this.scene.add(this.groundMistGroup);
   }
 
   /**
@@ -219,8 +413,9 @@ export class ThreeMapEngineClass {
         map: pbr.map,
         bumpMap: pbr.bumpMap,
         bumpScale: pbr.bumpScale || 0.45,
-        roughness: tipo === 'cobblestone' ? 0.78 : (tipo.startsWith('water') ? 0.12 : 0.88),
-        metalness: tipo.startsWith('water') ? 0.22 : 0.04
+        roughnessMap: pbr.roughnessMap || null,
+        roughness: tipo === 'cobblestone' ? 0.68 : (tipo.startsWith('water') ? 0.10 : 0.84),
+        metalness: tipo.startsWith('water') ? 0.25 : 0.06
       });
 
       if (tipo === 'dark_grass') {
@@ -234,6 +429,7 @@ export class ThreeMapEngineClass {
         mat.emissiveIntensity = 0.22;
       }
 
+      this._aplicarShaderHeightFog(mat);
       this.materiaisTerreno.set(tipo, mat);
     }
   }
@@ -385,30 +581,85 @@ export class ThreeMapEngineClass {
     this.beaconGroup.add(haloMesh);
 
     this.luzesGroup.add(this.beaconGroup);
+
+    // 6. Pool de 4 PointLights sem sombra para emanações focais (Zero Shadow Cubemap)
+    this.luzesEmanacaoPool = [];
+    for (let i = 0; i < 4; i++) {
+      const pt = new THREE.PointLight(0xfbbf24, 0, 88, 2.0);
+      pt.castShadow = false;
+      this.luzesGroup.add(pt);
+      this.luzesEmanacaoPool.push(pt);
+    }
   }
 
   /**
-   * Cursor 3D em formato de losango rúnico
+   * Cursor 3D Dinâmico Rúnico do Vazio com suporte a pegada W x H
    */
   _initCursor() {
-    const s = this.TILE_SIZE;
-    const geom = new THREE.PlaneGeometry(s * 0.96, s * 0.96);
+    this.cursorMesh = new THREE.Group();
+    this.cursorMesh.position.y = 0.5;
+    this.cursorMesh.visible = false;
+    this.cursorGroup.add(this.cursorMesh);
+    this.setCursorFootprint(1, 1, 'valid');
+  }
+
+  /**
+   * Redefine a pegada tridimensional do cursor (W x H tiles) e a tonalidade
+   * Suporta estruturas 1x1, 2x2, 4x4 do Vazio com indicação cromática de validade
+   * @param {number} w Largura em células
+   * @param {number} h Profundidade em células
+   * @param {'valid'|'invalid'} status Estado de viabilidade de construção
+   */
+  setCursorFootprint(w = 1, h = 1, status = 'valid') {
+    w = Math.max(1, Math.round(w));
+    h = Math.max(1, Math.round(h));
+
+    if (
+      this.cursorFootprint &&
+      this.cursorFootprint.w === w &&
+      this.cursorFootprint.h === h &&
+      this.cursorStatus === status &&
+      this.cursorMesh &&
+      this.cursorMesh.children.length > 0
+    ) {
+      return;
+    }
+
+    this.cursorFootprint = { w, h };
+    this.cursorStatus = status;
+
+    if (!this.cursorMesh) return;
+
+    // Destrói malhas antigas do cursor para purgar memória sem podridão
+    while (this.cursorMesh.children.length > 0) {
+      const child = this.cursorMesh.children[0];
+      this.cursorMesh.remove(child);
+      if (child.geometry) child.geometry.dispose();
+      if (child.material) child.material.dispose();
+    }
+
+    const corHex = status === 'invalid' ? 0xef4444 : 0xc9a227;
+    const opacityFill = status === 'invalid' ? 0.38 : 0.22;
+
+    const larg = w * this.TILE_SIZE * 0.96;
+    const prof = h * this.TILE_SIZE * 0.96;
+    const geom = new THREE.PlaneGeometry(larg, prof);
     const edges = new THREE.EdgesGeometry(geom);
+
     const lineMat = new THREE.LineBasicMaterial({
-      color: 0xc9a227,
+      color: corHex,
       linewidth: 2,
       depthTest: false,
       transparent: true,
       opacity: 0.95
     });
     const fillMat = new THREE.MeshBasicMaterial({
-      color: 0xc9a227,
+      color: corHex,
       transparent: true,
-      opacity: 0.22,
+      opacity: opacityFill,
       depthWrite: false
     });
 
-    this.cursorMesh = new THREE.Group();
     const fill = new THREE.Mesh(geom, fillMat);
     fill.rotation.x = -Math.PI / 2;
     const lines = new THREE.LineSegments(edges, lineMat);
@@ -416,9 +667,7 @@ export class ThreeMapEngineClass {
 
     this.cursorMesh.add(fill);
     this.cursorMesh.add(lines);
-    this.cursorMesh.position.y = 0.5;
-    this.cursorMesh.visible = false;
-    this.cursorGroup.add(this.cursorMesh);
+    this.markDirty();
   }
 
   /**
@@ -481,6 +730,81 @@ export class ThreeMapEngineClass {
   }
 
   /**
+   * Spawna um texto ou número flutuante tridimensional sobre uma célula da grade
+   * Projetado na matriz de câmera ortográfica com elevação e desvanecimento
+   * Protocolo de Feedback Visual Espacial do Arquiteto do Vazio
+   */
+  spawnFloatingText(texto, gx, gy, cor = "#c9a227") {
+    if (!this.isInitialized || !this.container || !this.camera) return;
+    if (gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) return;
+
+    try {
+      const wpos = this.gridToWorld(gx, gy, 0);
+      const v = new THREE.Vector3(wpos.x, wpos.y + 14, wpos.z);
+      v.project(this.camera);
+
+      const w = this.container.clientWidth || 800;
+      const h = this.container.clientHeight || 600;
+
+      const screenX = (v.x * 0.5 + 0.5) * w;
+      const screenY = (-(v.y * 0.5) + 0.5) * h;
+
+      const el = document.createElement("div");
+      el.className = "world-floating-text";
+      el.textContent = texto;
+      el.style.left = `${screenX}px`;
+      el.style.top = `${screenY}px`;
+      el.style.color = cor;
+
+      this.container.appendChild(el);
+
+      setTimeout(() => {
+        if (el && el.parentNode) {
+          el.parentNode.removeChild(el);
+        }
+      }, 1250);
+    } catch (e) {
+      console.warn("[ThreeMapEngine] Falha ao projetar texto flutuante espacial:", e);
+    }
+  }
+
+  /**
+   * Dispara um efeito visual e espacial de notificação no mapa 3D (auras místicas, pulsação de luz e partículas)
+   * Protocolo de Feedback Mágico do Arquiteto do Vazio
+   */
+  dispararNotificacaoVisual(gx, gy, tipo = "recurso") {
+    if (!this.isInitialized || gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) return;
+
+    this.markDirty(2500);
+
+    const corHex = (tipo === "alerta" || tipo === "perigo" || tipo === "conflito")
+      ? 0xef4444 // Rubro visceral
+      : (tipo === "magia" || tipo === "evolucao" || tipo === "tomo"
+        ? 0xa855f7 // Púrpura cósmica
+        : 0xfbbf24); // Ouro / Âmbar
+
+    // 1. Se a célula tiver luz física ancorada, energiza o feitiço de luz
+    const key = `${gx},${gy}`;
+    const itemLuz = this.infraLuzes ? this.infraLuzes.get(key) : null;
+    if (itemLuz) {
+      itemLuz.notificacaoAte = (typeof performance !== "undefined" ? performance.now() : Date.now()) + 2400;
+      itemLuz.notificacaoCor = corHex;
+    }
+
+    // 2. Dispara dispersão de partículas GLSL (ThreeParticleShaderSystem)
+    if (VoidParticleEngine3D && VoidParticleEngine3D.isInitialized) {
+      const wpos = this.gridToWorld(gx, gy, 0);
+      const tipoParticula = (tipo === "alerta" || tipo === "perigo" || tipo === "conflito")
+        ? "sangue"
+        : (tipo === "magia" || tipo === "evolucao" ? "magia" : "faisca");
+      VoidParticleEngine3D.emitBurst3D(wpos.x, wpos.y + 12, wpos.z, tipoParticula, 14, {
+        lifetime: 1.5,
+        size: 5.0
+      });
+    }
+  }
+
+  /**
    * Sincroniza o 3D com a matriz do jogo reprocessando APENAS os tiles que mudaram
    * (terreno, elevação, objeto ou nível), comparando com o cache da última sincronização.
    */
@@ -521,6 +845,9 @@ export class ThreeMapEngineClass {
     if (mudou) {
       this._sincronizarLuzesEmanacao();
       this._reconstruirListaFlora();
+      if (VoidParticleEngine3D.isInitialized) {
+        VoidParticleEngine3D.syncGridEmitters(grid);
+      }
       this.markDirty();
     }
   }
@@ -632,6 +959,7 @@ export class ThreeMapEngineClass {
       if (existing) {
         this._removerLuzInfraestrutura(key);
         if (existing.userData && existing.userData.hitCollider) {
+          if (this.collidersGroup) this.collidersGroup.remove(existing.userData.hitCollider);
           this.edificiosGroup.remove(existing.userData.hitCollider);
           if (existing.userData.hitCollider.geometry) existing.userData.hitCollider.geometry.dispose();
           if (existing.userData.hitCollider.material) existing.userData.hitCollider.material.dispose();
@@ -659,6 +987,7 @@ export class ThreeMapEngineClass {
     if (existing) {
       this._removerLuzInfraestrutura(key);
       if (existing.userData && existing.userData.hitCollider) {
+        if (this.collidersGroup) this.collidersGroup.remove(existing.userData.hitCollider);
         this.edificiosGroup.remove(existing.userData.hitCollider);
         if (existing.userData.hitCollider.geometry) existing.userData.hitCollider.geometry.dispose();
         if (existing.userData.hitCollider.material) existing.userData.hitCollider.material.dispose();
@@ -680,30 +1009,50 @@ export class ThreeMapEngineClass {
       idStr === 'oak' ||
       idStr === 'flowers' ||
       idStr === 'stump' ||
-      idStr.startsWith('flora_')
+      idStr.startsWith('flora_') ||
+      idStr.startsWith('arvore_floresta_')
     );
     const windPhase = gx * 0.73 + gy * 1.17;
     let escalaCalculada = 1.0;
+
+    const fp = (typeof manifestService !== 'undefined' && manifestService.getFootprint)
+      ? manifestService.getFootprint(objetoId)
+      : { w: 1, h: 1 };
+    const fpW = fp.w || 1;
+    const fpH = fp.h || 1;
+    const offsetX = (fpW - 1) * (this.TILE_SIZE / 2);
+    const offsetZ = (fpH - 1) * (this.TILE_SIZE / 2);
 
     if (fbxData && fbxData.fbxObject) {
       obj3D = fbxData.fbxObject.clone(true);
       isFBX = true;
 
-      // Normaliza escala proporcional à célula 3D + variação orgânica determinística para flora (Botanics)
+      // Normaliza escala proporcional à célula 3D + pegada (footprint) canônica
+      const tileSpan = Math.max(fpW, fpH);
       const maxDim = Math.max(fbxData.dimensions.x, fbxData.dimensions.z) || 30;
-      const targetSize = this.TILE_SIZE * 0.88;
+      const targetSize = this.TILE_SIZE * (tileSpan > 1 ? (tileSpan * 0.90) : 0.88);
       const fatorOrg = isFlora ? (0.91 + ((gx * 19 + gy * 43) % 18) * 0.01) : 1.0;
       escalaCalculada = (targetSize / maxDim) * fatorOrg;
 
       obj3D.scale.set(escalaCalculada, escalaCalculada, escalaCalculada);
-      obj3D.position.set(wpos.x, wpos.y, wpos.z);
+      obj3D.position.set(wpos.x + offsetX, wpos.y, wpos.z + offsetZ);
       if (isFlora && obj3D.rotation) {
         obj3D.rotation.y = ((gx * 73 + gy * 37) % 8) * (Math.PI / 4);
       }
       obj3D.traverse((child) => {
         if (child.isMesh) {
-          child.castShadow = true;
+          const matName = (child.material && child.material.name) ? child.material.name.toLowerCase() : '';
+          const childName = (child.name || '').toLowerCase();
+          const ehFolha = isFlora && (matName.includes('folha') || matName.includes('leaf') || matName.includes('leaves') || childName.includes('folha') || childName.includes('plane'));
+          child.castShadow = !ehFolha;
           child.receiveShadow = true;
+          if (child.material) {
+            if (Array.isArray(child.material)) {
+              child.material.forEach((m) => this._aplicarShaderHeightFog(m));
+            } else {
+              this._aplicarShaderHeightFog(child.material);
+            }
+          }
           if (!child.userData) child.userData = {};
           if (!child.userData.origMaterial) {
             child.userData.origMaterial = child.material;
@@ -725,9 +1074,10 @@ export class ThreeMapEngineClass {
           color: 0x475569,
           roughness: 0.8
         });
+        this._aplicarShaderHeightFog(this._fallbackMat);
       }
       obj3D = new THREE.Mesh(this._fallbackGeom, this._fallbackMat);
-      obj3D.position.set(wpos.x, wpos.y + h / 2, wpos.z);
+      obj3D.position.set(wpos.x + offsetX, wpos.y + h / 2, wpos.z + offsetZ);
       obj3D.userData = { gx, gy, objetoId };
     }
 
@@ -736,15 +1086,17 @@ export class ThreeMapEngineClass {
     if (isFBX && fbxData && fbxData.dimensions && fbxData.dimensions.y > 0) {
       colAlt = Math.max(fbxData.dimensions.y * escalaCalculada, 18);
     }
-    const colLarg = this.TILE_SIZE * 0.94;
-    const hitGeom = new THREE.BoxGeometry(colLarg, colAlt, colLarg);
+    const colLargX = this.TILE_SIZE * fpW * 0.94;
+    const colLargZ = this.TILE_SIZE * fpH * 0.94;
+    const hitGeom = new THREE.BoxGeometry(colLargX, colAlt, colLargZ);
     const hitMat = new THREE.MeshBasicMaterial({
       transparent: true,
       opacity: 0,
-      depthWrite: false
+      depthWrite: false,
+      colorWrite: false
     });
     const hitCollider = new THREE.Mesh(hitGeom, hitMat);
-    hitCollider.position.set(wpos.x, colAlt / 2, wpos.z);
+    hitCollider.position.set(wpos.x + offsetX, colAlt / 2, wpos.z + offsetZ);
     hitCollider.name = `hit_collider_${gx}_${gy}`;
     hitCollider.userData = { gx, gy, objetoId, isHitCollider: true };
 
@@ -753,7 +1105,11 @@ export class ThreeMapEngineClass {
       this._aplicarMaterialRaioX(obj3D, true);
     }
     this.edificiosGroup.add(obj3D);
-    this.edificiosGroup.add(hitCollider);
+    if (this.collidersGroup) {
+      this.collidersGroup.add(hitCollider);
+    } else {
+      this.edificiosGroup.add(hitCollider);
+    }
     this.edificioMeshes.set(key, obj3D);
 
     // Anexa emissão de luz e halo de solo se a infraestrutura possuir definição de luz
@@ -789,11 +1145,12 @@ export class ThreeMapEngineClass {
     if (this._haloTextureCache.has(corHex)) {
       return this._haloTextureCache.get(corHex);
     }
-    if (typeof document === 'undefined') return null;
+    if (typeof document === 'undefined' || !THREE.CanvasTexture) return null;
     const canvas = document.createElement('canvas');
     canvas.width = 64;
     canvas.height = 64;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
     const c = new THREE.Color(corHex);
     const r = Math.round(c.r * 255);
     const g = Math.round(c.g * 255);
@@ -813,7 +1170,10 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Anexa a fonte de luz pontual e o halo emissivo de chão para uma infraestrutura
+   * Anexa a fonte de luz pontual física (webgl_lights_physical), núcleo incandescente (ember)
+   * e halo de rebatimento no solo para uma infraestrutura canônica
+   * Protocolo do Arquiteto do Vazio: Nem toda estrutura emite luz à noite.
+   * Apenas Luminárias, Efeitos Mágicos, Balizas de Vigília e o Trono do Domínio acendem.
    */
   _anexarLuzInfraestrutura(key, obj3D, objetoId, gx, gy) {
     const def = CATALOGO ? CATALOGO[objetoId] : null;
@@ -822,11 +1182,16 @@ export class ThreeMapEngineClass {
     // Remove eventual luz anterior desta célula
     this._removerLuzInfraestrutura(key);
 
-    const [offsetX, offsetY, raioOriginal, corStr] = def.luz;
-    const corHex = this._parseColorHex(corStr);
-    const raioMundo = Math.min(Math.max(raioOriginal * 0.72, 22), 48);
+    const tipoLuz = def.tipoLuz || (def.cat === "magic" ? "magico" : (objetoId === "lantern" ? "luminaria" : "magico"));
+    const luzDef = def.luz;
 
-    // 1. Halo de Chão Emissivo (Ground Light Disc com Additive Blending fiel ao backup 2D)
+    const [offsetX, offsetY, raioOriginal, corStr] = luzDef;
+    const corHex = this._parseColorHex(corStr);
+    const raioMundo = Math.min(Math.max(raioOriginal * 0.82, 26), 56);
+    const lx = offsetX * 0.35;
+    const alturaLuz = Math.min(Math.max(-offsetY * 0.45, 9), 24);
+
+    // 1. Halo de Rebatimento Físico no Solo (Ground Bounce Disc com Additive Blending)
     let haloMesh = null;
     const tex = this._obterTexturaHalo(corHex);
     if (tex) {
@@ -839,18 +1204,48 @@ export class ThreeMapEngineClass {
         transparent: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
-        opacity: 0.55
+        opacity: tipoLuz === "luminaria" ? 0.72 : 0.62
       });
       haloMesh = new THREE.Mesh(this._haloGeom, haloMat);
-      haloMesh.position.set(0, 0.25, 0);
-      haloMesh.scale.set(raioMundo, 1, raioMundo);
+      haloMesh.position.set(0, 0.28, 0);
+      haloMesh.scale.set(raioMundo * 1.28, 1, raioMundo * 1.28);
       obj3D.add(haloMesh);
     }
 
-    // 2. PointLight Local Dinâmica Suave (sem sombras para alta taxa de quadros e sem estourar o cenário)
-    const alturaLuz = Math.min(Math.max(-offsetY * 0.45, 8), 24);
-    const pointLight = new THREE.PointLight(corHex, 0.85, raioMundo * 1.5, 2.0);
-    pointLight.position.set(offsetX * 0.35, alturaLuz, 0);
+    // 2. Núcleo Físico Incandescente (Bulb/Ember Core + Volumetric Glow estilo webgl_lights_physical)
+    if (!this._emberGeom) {
+      this._emberGeom = new THREE.OctahedronGeometry(0.95, 1);
+    }
+    const emberMat = new THREE.MeshBasicMaterial({
+      color: 0xfff7ed,
+      transparent: true,
+      opacity: 0.92
+    });
+    const emberMesh = new THREE.Mesh(this._emberGeom, emberMat);
+    emberMesh.position.set(lx, alturaLuz, 0);
+    obj3D.add(emberMesh);
+
+    let bulbHaloMesh = null;
+    if (tex && this._haloGeom) {
+      const bulbHaloMat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        opacity: 0.72,
+        side: THREE.DoubleSide
+      });
+      bulbHaloMesh = new THREE.Mesh(this._haloGeom, bulbHaloMat);
+      bulbHaloMesh.position.set(lx, alturaLuz, 0);
+      bulbHaloMesh.scale.set(7.5, 1, 7.5);
+      obj3D.add(bulbHaloMesh);
+    }
+
+    // 3. PointLight Física Calibrada (Inverse-Square decay = 2.0 e alcance generoso para banhar telhados e árvores)
+    const alcanceFisico = Math.max(raioMundo * 3.1, 82);
+    const baseInt = tipoLuz === "luminaria" ? 1.6 : (tipoLuz === "vigilia" ? 1.5 : 1.35);
+    const pointLight = new THREE.PointLight(corHex, baseInt, alcanceFisico, 2.0);
+    pointLight.position.set(lx, alturaLuz, 0);
     pointLight.castShadow = false;
     obj3D.add(pointLight);
 
@@ -858,21 +1253,31 @@ export class ThreeMapEngineClass {
     this.infraLuzes.set(key, {
       light: pointLight,
       halo: haloMesh,
+      ember: emberMesh,
+      bulbHalo: bulbHaloMesh,
       corHex,
-      baseIntensity: 0.85,
-      baseOpacity: 0.55,
-      phase
+      baseIntensity: baseInt,
+      baseOpacity: tipoLuz === "luminaria" ? 0.72 : 0.62,
+      phase,
+      tipoLuz,
+      objetoId,
+      gx,
+      gy,
+      notificacaoAte: 0,
+      notificacaoCor: 0
     });
   }
 
   /**
-   * Remove luz e halo de infraestrutura quando a célula é limpa ou demolida
+   * Remove luz, núcleo incandescente e halo de infraestrutura quando a célula é limpa ou demolida
    */
   _removerLuzInfraestrutura(key) {
     const item = this.infraLuzes.get(key);
     if (item) {
       if (item.light && item.light.parent) item.light.parent.remove(item.light);
       if (item.halo && item.halo.parent) item.halo.parent.remove(item.halo);
+      if (item.ember && item.ember.parent) item.ember.parent.remove(item.ember);
+      if (item.bulbHalo && item.bulbHalo.parent) item.bulbHalo.parent.remove(item.bulbHalo);
       this.infraLuzes.delete(key);
     }
   }
@@ -912,7 +1317,7 @@ export class ThreeMapEngineClass {
       const posZ = (cr.y - offset) * tile;
 
       // 1. Tenta posicionar e animar via SkinnedMesh 3D (Mixamo)
-      const item3D = CharacterSystem3D.obterOuCriarCriatura(cr.id, tier, this.criaturasGroup);
+      const item3D = CharacterSystem3D.obterOuCriarCriatura(cr.id, tier, cr.papelEspecial, this.criaturasGroup);
       if (item3D) {
         CharacterSystem3D.atualizarServo(cr.id, cr, posX, posZ, 0.016);
 
@@ -1078,8 +1483,8 @@ export class ThreeMapEngineClass {
       pBefore = hitsBefore[0].point.clone();
     }
 
-    // 2. Aplica o novo zoom com limites estritos (evita encolhimento excessivo além da escala tática)
-    const novoZoom = Math.min(Math.max(this.zoom * zoomFactor, 0.65), 3.2);
+    // 2. Aplica o novo zoom com limites estendidos (0.3x visão ampla até 4.5x macro)
+    const novoZoom = Math.min(Math.max(this.zoom * zoomFactor, 0.3), 4.5);
     if (Math.abs(novoZoom - this.zoom) < 0.001) return;
     this.zoom = novoZoom;
     this.updateCameraProjection();
@@ -1103,17 +1508,32 @@ export class ThreeMapEngineClass {
   }
 
   /**
+   * Alterna ou define explicitamente o modo de Câmera Livre (Ferramenta Mão)
+   */
+  setModoCameraLivre(ativo) {
+    this.modoCameraLivre = !!ativo;
+    if (this.canvas) {
+      this.canvas.style.cursor = this.modoCameraLivre ? "grab" : "crosshair";
+    }
+  }
+
+  /**
    * Ligações de Eventos de Interação (Pan, Rotação Livre, Zoom, Raycasting)
    */
   _bindEvents() {
     if (!this.canvas) return;
 
-    // Movimento do Mouse (Picking & Retícula)
-    this.canvas.addEventListener('pointermove', (e) => {
+    // Movimento do Mouse e Toque (Pan Suave 1:1, Rotação e Picking)
+    const onPointerMove = (e) => {
       this.markDirty(600);
       const rect = this.canvas.getBoundingClientRect();
       this.mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       this.mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      if (this.pointerDownPos) {
+        const d = Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y);
+        if (d > 5) this.hasMovedDrag = true;
+      }
 
       if (this.isRotating) {
         const dx = e.clientX - this.dragStart.x;
@@ -1121,27 +1541,49 @@ export class ThreeMapEngineClass {
         this.dragStart.x = e.clientX;
         this.dragStart.y = e.clientY;
       } else if (this.isDragging) {
+        // CÁLCULO ISOMÉTRICO 1:1 ANCORADO NO PONTO DO MUNDO
+        // Garante que o ponto do terreno onde o cursor/mão segurou permaneça travado sob a mão
+        const height = rect.height || 600;
+        const baseSpan = 260;
+        const currentSpan = baseSpan / Math.max(0.65, this.zoom);
+        const pixelSize = currentSpan / height;
+
         const dx = e.clientX - this.dragStart.x;
         const dy = e.clientY - this.dragStart.y;
-        const speed = 0.85 / this.zoom;
 
         const sinY = Math.sin(this.currentYaw);
         const cosY = Math.cos(this.currentYaw);
+        const sinPitch = Math.sin(this.pitch);
 
-        this.targetCenter.x = this.cameraStartTarget.x - (dx * cosY - dy * sinY) * speed;
-        this.targetCenter.z = this.cameraStartTarget.z - (dx * sinY + dy * cosY) * speed;
+        const deltaX = pixelSize * (dx * cosY + (dy * sinY) / sinPitch);
+        const deltaZ = pixelSize * (-dx * sinY + (dy * cosY) / sinPitch);
+
+        this.targetCenter.x = this.cameraStartTarget.x - deltaX;
+        this.targetCenter.z = this.cameraStartTarget.z - deltaZ;
+        this._updateCameraTransform();
       } else {
         this._updateRaycastHover();
       }
+    };
+
+    this.canvas.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointermove', (e) => {
+      if (this.isDragging || this.isRotating) {
+        onPointerMove(e);
+      }
     });
 
-    // Pressionar Botão
+    // Pressionar Botão ou Toque
     this.canvas.addEventListener('pointerdown', (e) => {
       this.markDirty();
       const rect = this.canvas.getBoundingClientRect();
       this.mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       this.mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
+      this.pointerDownPos = { x: e.clientX, y: e.clientY };
+      this.hasMovedDrag = false;
+
+      // 1. Rotação livre (Botão do meio / scroll, ou Alt + Clique)
       if (e.button === 1 || (e.button === 0 && e.altKey)) {
         this.isRotating = true;
         this.dragStart.x = e.clientX;
@@ -1150,15 +1592,39 @@ export class ThreeMapEngineClass {
         return;
       }
 
+      // 2. Pan com botão direito ou Shift
       if (e.button === 2 || (e.button === 0 && e.shiftKey)) {
         this.isDragging = true;
         this.dragStart.x = e.clientX;
         this.dragStart.y = e.clientY;
         this.cameraStartTarget = { ...this.targetCenter };
+        try {
+          if (typeof this.canvas.setPointerCapture === 'function' && e.pointerId !== undefined) {
+            this.canvas.setPointerCapture(e.pointerId);
+            this._capturedPointerId = e.pointerId;
+          }
+        } catch (_) {}
         e.preventDefault();
         return;
       }
 
+      // 3. MODO MÃO / CÂMERA LIVRE: botão esquerdo ou toque inicia Pan suave 1:1 pelo reino!
+      if (this.modoCameraLivre && e.button === 0) {
+        this.isDragging = true;
+        this.dragStart.x = e.clientX;
+        this.dragStart.y = e.clientY;
+        this.cameraStartTarget = { ...this.targetCenter };
+        if (this.canvas) this.canvas.style.cursor = "grabbing";
+        try {
+          if (typeof this.canvas.setPointerCapture === 'function' && e.pointerId !== undefined) {
+            this.canvas.setPointerCapture(e.pointerId);
+            this._capturedPointerId = e.pointerId;
+          }
+        } catch (_) {}
+        return;
+      }
+
+      // 4. Modos de Ação (Pintar / Apagar)
       if (e.button === 0) {
         this._updateRaycastHover();
         if (this.mouseGrid.x >= 0 && this.mouseGrid.x < GRID_SIZE &&
@@ -1170,9 +1636,30 @@ export class ThreeMapEngineClass {
       }
     });
 
-    const stopDrag = () => {
+    const stopDrag = (e) => {
+      try {
+        if (this.canvas && typeof this.canvas.releasePointerCapture === 'function' && this._capturedPointerId !== undefined && this._capturedPointerId !== null) {
+          this.canvas.releasePointerCapture(this._capturedPointerId);
+          this._capturedPointerId = null;
+        }
+      } catch (_) {}
+
+      if (this.modoCameraLivre && !this.hasMovedDrag && e && e.button === 0) {
+        // Foi um toque/clique estático pontual na ferramenta Mão -> Executa inspeção cultural!
+        this._updateRaycastHover();
+        if (this.mouseGrid.x >= 0 && this.mouseGrid.x < GRID_SIZE &&
+            this.mouseGrid.y >= 0 && this.mouseGrid.y < GRID_SIZE) {
+          if (this.onTileClick) {
+            this.onTileClick(this.mouseGrid.x, this.mouseGrid.y, e);
+          }
+        }
+      }
       this.isDragging = false;
       this.isRotating = false;
+      this.pointerDownPos = null;
+      if (this.canvas && this.modoCameraLivre) {
+        this.canvas.style.cursor = "grab";
+      }
     };
 
     window.addEventListener('pointerup', stopDrag);
@@ -1208,27 +1695,22 @@ export class ThreeMapEngineClass {
     let targetGridY = -1;
     let menorDistancia = Infinity;
 
-    // 1. Prioridade A: Interseção com Edifícios, Modelos FBX, Árvores e Hit-Colliders
-    if (this.edificiosGroup && this.edificiosGroup.children.length > 0) {
-      const hitsEdifs = this.raycaster.intersectObjects(this.edificiosGroup.children, true);
-      if (hitsEdifs.length > 0) {
-        for (let i = 0; i < hitsEdifs.length; i++) {
-          const hit = hitsEdifs[i];
-          let curr = hit.object;
-          let gx = -1, gy = -1;
-          while (curr && curr !== this.edificiosGroup) {
-            if (curr.userData && curr.userData.gx !== undefined && curr.userData.gy !== undefined) {
-              gx = curr.userData.gx;
-              gy = curr.userData.gy;
+    // 1. Prioridade A: Interseção Soberana ultra-otimizada contra Hit-Colliders (não-recursivo, zero lag com GLB pesados)
+    if (this.collidersGroup && this.collidersGroup.children.length > 0) {
+      const hitsColliders = this.raycaster.intersectObjects(this.collidersGroup.children, false);
+      if (hitsColliders.length > 0) {
+        for (let i = 0; i < hitsColliders.length; i++) {
+          const hit = hitsColliders[i];
+          const col = hit.object;
+          if (col && col.userData && col.userData.gx !== undefined && col.userData.gy !== undefined) {
+            const gx = col.userData.gx;
+            const gy = col.userData.gy;
+            if (gx >= 0 && gx < GRID_SIZE && gy >= 0 && gy < GRID_SIZE) {
+              targetGridX = gx;
+              targetGridY = gy;
+              menorDistancia = hit.distance;
               break;
             }
-            curr = curr.parent;
-          }
-          if (gx >= 0 && gx < GRID_SIZE && gy >= 0 && gy < GRID_SIZE) {
-            targetGridX = gx;
-            targetGridY = gy;
-            menorDistancia = hit.distance;
-            break;
           }
         }
       }
@@ -1270,8 +1752,13 @@ export class ThreeMapEngineClass {
       this.mouseGrid.x = targetGridX;
       this.mouseGrid.y = targetGridY;
 
+      const fpW = (this.cursorFootprint && this.cursorFootprint.w) || 1;
+      const fpH = (this.cursorFootprint && this.cursorFootprint.h) || 1;
+      const offsetX = (fpW - 1) * (this.TILE_SIZE / 2);
+      const offsetZ = (fpH - 1) * (this.TILE_SIZE / 2);
+
       const wpos = this.gridToWorld(targetGridX, targetGridY, 0);
-      this.cursorMesh.position.set(wpos.x, wpos.y + 0.3, wpos.z);
+      this.cursorMesh.position.set(wpos.x + offsetX, wpos.y + 0.3, wpos.z + offsetZ);
       this.cursorMesh.visible = true;
 
       if (this.onTileHover) {
@@ -1322,64 +1809,149 @@ export class ThreeMapEngineClass {
     // 2. Posicionamento da Câmera em Órbita Isométrica
     this._updateCameraTransform();
 
-    // 3. Ajuste Dinâmico da Iluminação Solar, Hemisférica e Contraluz Botânica (Sem Estouro)
+    // 3. Calibração Física Dia / Noite (webgl_lights_physical + Botanics)
+    const nightFactor = opacidadeNoite > 0 ? Math.min(1.0, opacidadeNoite / 0.56) : (modoNoite ? 1.0 : 0.0);
+    if ('toneMappingExposure' in this.renderer) {
+      this.renderer.toneMappingExposure = 1.0 + nightFactor * 0.22;
+    }
+
     if (this.luzSolar) {
       const sunAngle = this.currentYaw + (modoNoite ? Math.PI : 0.6);
       const sx = Math.sin(sunAngle) * 280;
       const sz = Math.cos(sunAngle) * 280;
-      this.luzSolar.position.set(sx, modoNoite ? 85 : 360, sz);
+      this.luzSolar.position.set(sx, modoNoite ? 95 : 360, sz);
       if (this.luzSolar.color && this.luzSolar.color.setHex) {
-        this.luzSolar.color.setHex(modoNoite ? 0x6366f1 : 0xffeedb);
+        this.luzSolar.color.setHex(modoNoite ? 0x5b7cfa : 0xffeedb);
       }
-      this.luzSolar.intensity = modoNoite ? 0.28 : 1.35; // Contido para preservar contrastes sem queimar o solo
+      // Luar argênteo contido à noite (0.22) para destacar as PointLights físicas quentes (2200K)
+      this.luzSolar.intensity = modoNoite ? 0.22 : 1.35;
 
       if (this.rimLight) {
         this.rimLight.position.set(-sx * 0.75, 160, -sz * 0.75);
-        this.rimLight.color.setHex(modoNoite ? 0xa855f7 : 0x86efac);
-        this.rimLight.intensity = modoNoite ? 0.25 : 0.35;
+        this.rimLight.color.setHex(modoNoite ? 0x818cf8 : 0x86efac);
+        this.rimLight.intensity = modoNoite ? 0.22 : 0.35;
       }
     }
 
     if (this.luzHemisferio) {
-      this.luzHemisferio.color.setHex(modoNoite ? 0x312e81 : 0xffedd5);
+      this.luzHemisferio.color.setHex(modoNoite ? 0x172554 : 0xffedd5);
       if (this.luzHemisferio.groundColor) {
-        this.luzHemisferio.groundColor.setHex(modoNoite ? 0x0f172a : 0x14532d);
+        this.luzHemisferio.groundColor.setHex(modoNoite ? 0x050b14 : 0x14532d);
       }
-      this.luzHemisferio.intensity = modoNoite ? 0.16 : 0.42;
+      this.luzHemisferio.intensity = modoNoite ? 0.14 : 0.42;
     }
 
     if (this.luzAmbiente) {
-      this.luzAmbiente.color.setHex(modoNoite ? 0x1e1b4b : 0x94a3b8);
-      this.luzAmbiente.intensity = modoNoite ? 0.12 : 0.26;
+      this.luzAmbiente.color.setHex(modoNoite ? 0x0b1120 : 0x94a3b8);
+      this.luzAmbiente.intensity = modoNoite ? 0.09 : 0.26;
     }
 
-    // 4. Pulsação e Rotação da Baliza Rúnica Focal (Contida e Suave)
+    // 4. Pulsação e Rotação da Baliza Rúnica Focal
     if (this.pontoLuzMarcante) {
       const pulse = Math.sin(this.tempo * 2.5);
-      this.pontoLuzMarcante.intensity = (modoNoite ? 1.6 : 1.2) + pulse * 0.22;
+      this.pontoLuzMarcante.intensity = (modoNoite ? 2.25 : 1.2) + pulse * 0.28;
 
       if (this.beaconGroup) {
-        this.beaconGroup.rotation.y += 0.9 * passo; // 0,9 rad/s (equivale aos 0,015 rad/frame a 60 fps)
+        this.beaconGroup.rotation.y += 0.9 * passo;
         this.beaconGroup.position.y = 32 + pulse * 1.2;
       }
     }
 
-    // 4.b Animação Orgânica de Tremulação (Flicker) das Luzes de Cada Infraestrutura do Domínio
+    // 4.b Animação Física de Incandescência e Tremulação Diferenciada (webgl_lights_physical)
+    // Protocolo do Arquiteto do Vazio: Luminárias acendem estritamente à noite;
+    // itens mágicos e vigília respondem com modulação arcana; notificações pulsam sob demanda.
     if (this.infraLuzes && this.infraLuzes.size > 0) {
+      const agoraMs = (typeof performance !== "undefined" ? performance.now() : Date.now());
       this.infraLuzes.forEach((item) => {
-        const osc = Math.sin(this.tempo * 4.6 + item.phase) * 0.12 + Math.cos(this.tempo * 2.1 + item.phase) * 0.06;
-        if (item.light) {
-          const mult = modoNoite ? 1.35 : 0.82;
-          item.light.intensity = mult * (item.baseIntensity + osc);
+        const osc = Math.sin(this.tempo * 5.2 + item.phase) * 0.14 + Math.cos(this.tempo * 2.3 + item.phase) * 0.07;
+        const tipo = item.tipoLuz || "magico";
+
+        // Notificação efêmera ativa no tile (disparada por ganho de recurso, tomo ou alerta)
+        const temNotificacao = item.notificacaoAte > agoraMs;
+        const fatorNotificacao = temNotificacao ? Math.min(1.0, (item.notificacaoAte - agoraMs) / 1000) : 0;
+        const pulsoNotificacao = temNotificacao ? Math.sin(this.tempo * 14.0) * 0.35 + 0.65 : 0;
+
+        let multIntensidade = 0;
+        let multOpacidade = 0;
+        let emberVisivel = true;
+
+        if (tipo === "luminaria") {
+          // LUMINÁRIA (Postes e tochas públicas): Apagada durante o dia pleno (nightFactor <= 0.05).
+          // Acende no crepúsculo e brilha majestosa na escuridão da noite.
+          if (nightFactor <= 0.05 && !temNotificacao) {
+            multIntensidade = 0;
+            multOpacidade = 0;
+            emberVisivel = false;
+          } else {
+            multIntensidade = (nightFactor * 2.2) + (fatorNotificacao * pulsoNotificacao * 1.8);
+            multOpacidade = (nightFactor * 1.55) + (fatorNotificacao * 0.45);
+            emberVisivel = true;
+          }
+        } else if (tipo === "magico") {
+          // EFEITOS MÁGICOS / RITUAIS (Forjas, Portais, Poços de Alma, Altares, Monólitos):
+          // Brilho arcano contido de dia (0.45), exuberante e saturado à noite (2.1).
+          const baseDia = 0.45;
+          const boostNoite = nightFactor * 1.65;
+          multIntensidade = (baseDia + boostNoite) + (fatorNotificacao * pulsoNotificacao * 2.2);
+          multOpacidade = (0.5 + nightFactor * 0.95) + (fatorNotificacao * 0.5);
+          emberVisivel = true;
+        } else if (tipo === "vigilia") {
+          // VIGÍLIA / SENTINELAS (Torres e Guarnições):
+          // Tocha de prontidão contida de dia (0.25), pira de alerta alto à noite (2.2).
+          const baseDia = 0.25;
+          const boostNoite = nightFactor * 1.95;
+          multIntensidade = (baseDia + boostNoite) + (fatorNotificacao * pulsoNotificacao * 1.8);
+          multOpacidade = (0.35 + nightFactor * 1.1) + (fatorNotificacao * 0.4);
+          emberVisivel = true;
+        } else if (tipo === "trono") {
+          // TRONO DO DOMÍNIO (Núcleo Senhorial / Cidadela):
+          // Chama senhorial imponente perene.
+          const baseDia = 0.6;
+          const boostNoite = nightFactor * 1.65;
+          multIntensidade = (baseDia + boostNoite) + (fatorNotificacao * pulsoNotificacao * 1.6);
+          multOpacidade = (0.65 + nightFactor * 0.8) + (fatorNotificacao * 0.35);
+          emberVisivel = true;
         }
+
+        // Aplicação na PointLight
+        if (item.light) {
+          const finalIntensity = multIntensidade * (item.baseIntensity + osc);
+          item.light.intensity = finalIntensity;
+          item.light.visible = finalIntensity > 0.02;
+
+          if (temNotificacao && item.notificacaoCor) {
+            item.light.color.setHex(item.notificacaoCor);
+          } else if (item.corHex) {
+            item.light.color.setHex(item.corHex);
+          }
+        }
+
+        // Aplicação no Halo de Rebatimento no Solo
         if (item.halo && item.halo.material) {
-          const multOp = modoNoite ? 1.3 : 0.75;
-          item.halo.material.opacity = multOp * (item.baseOpacity + osc * 0.15);
+          const finalOp = Math.min(0.95, multOpacidade * (item.baseOpacity + osc * 0.16));
+          item.halo.material.opacity = finalOp;
+          item.halo.visible = finalOp > 0.02;
+        }
+
+        // Aplicação no Núcleo Incandescente (Ember)
+        if (item.ember) {
+          item.ember.visible = emberVisivel && (multIntensidade > 0.04);
+          if (item.ember.visible) {
+            const sEmber = (0.85 + (modoNoite ? 0.35 : 0) + (temNotificacao ? pulsoNotificacao * 0.4 : 0)) + osc * 0.22;
+            item.ember.scale.set(sEmber, sEmber, sEmber);
+          }
+        }
+
+        // Aplicação no Halo Volumétrico do Bulbo
+        if (item.bulbHalo && item.bulbHalo.material) {
+          const finalBulbOp = Math.min(0.95, multOpacidade * (0.68 + osc * 0.18));
+          item.bulbHalo.material.opacity = finalBulbOp;
+          item.bulbHalo.visible = finalBulbOp > 0.02;
         }
       });
     }
 
-    // 4.b Oscilação Orgânica de Vento nas Copas Botânicas (Botanics Wind Sway)
+    // 4.c Oscilação Orgânica de Vento nas Copas Botânicas (Botanics Wind Sway)
     if (this.floraMeshes && this.floraMeshes.length > 0) {
       for (let i = 0; i < this.floraMeshes.length; i++) {
         const fm = this.floraMeshes[i];
@@ -1389,13 +1961,37 @@ export class ThreeMapEngineClass {
       }
     }
 
-    // 5. Sincronização do Fog com Ciclo Noturno
+    // 5. Sincronização do Height Fog (webgpu_fog_height) e Bruma Volumétrica Rasteira
+    if (this.fogUniforms) {
+      this.fogUniforms.uFogTime.value = this.tempo;
+      this.fogUniforms.uFogNight.value = nightFactor;
+      this.fogUniforms.uFogDensity.value = modoNoite ? 0.64 : 0.52;
+      this.fogUniforms.uFogMistColor.value.setHex(modoNoite ? 0x0c1428 : 0x1b332b);
+      this.fogUniforms.uFogAbyssColor.value.setHex(modoNoite ? 0x030305 : 0x06070a);
+    }
+    if (this.groundMistLayers && this.groundMistLayers.length > 0) {
+      if (this._mistTexture && this._mistTexture.offset) {
+        this._mistTexture.offset.x = (this.tempo * 0.014) % 1.0;
+        this._mistTexture.offset.y = (this.tempo * 0.009) % 1.0;
+      }
+      for (let i = 0; i < this.groundMistLayers.length; i++) {
+        const layer = this.groundMistLayers[i];
+        if (layer.mat && layer.mat.color) {
+          layer.mat.color.setHex(modoNoite ? 0x162447 : 0x26463b);
+          const pulseMist = Math.sin(this.tempo * 0.8 + i * 1.7) * 0.03;
+          layer.mat.opacity = (modoNoite ? layer.cfg.opacity * 1.25 : layer.cfg.opacity) + pulseMist;
+        }
+      }
+    }
     if (this.scene.fog) {
       this.scene.fog.color.setHex(modoNoite ? 0x030305 : 0x06070a);
     }
 
-    // 5.b Atualização dos AnimationMixers de Personagens (Mixamo SkinnedMesh)
+    // 5.b Atualização dos AnimationMixers de Personagens (Mixamo SkinnedMesh) e Partículas ShaderMaterial
     CharacterSystem3D.update(passo);
+    if (VoidParticleEngine3D.isInitialized) {
+      VoidParticleEngine3D.update(passo, this.zoom);
+    }
 
     // 6. Renderização WebGL pura
     this.renderer.render(this.scene, this.camera);

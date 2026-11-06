@@ -268,49 +268,95 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════════
-   HUD FLUTUANTE DO MAPA (AÇÕES RÁPIDAS TOP-RIGHT)
+   HUD FLUTUANTE DO MAPA (DOCK RÚNICO OBSIDIANA & SANGUE · HORROR GAME)
    ══════════════════════════════════════════════════════════════════════ */
-.mapa-hud-flutuante {
+.hud-horror-dock, .mapa-hud-flutuante {
   position: absolute;
   top: 10px;
   right: max(10px, var(--safe-right));
   display: flex;
+  align-items: center;
   gap: 6px;
+  background: linear-gradient(145deg, rgba(16, 19, 30, 0.94) 0%, rgba(6, 7, 12, 0.98) 100%);
+  border: 1.5px solid rgba(201, 162, 39, 0.4);
+  border-radius: 28px;
+  padding: 4px 7px;
   z-index: 15;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.9), 0 0 14px rgba(201, 162, 39, 0.15);
+  pointer-events: auto;
+  max-width: calc(100vw - 20px);
 }
 
-.btn-flutuante-mapa {
-  width: 34px;
-  height: 34px;
+.hud-horror-clan {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hud-horror-divisor {
+  width: 1px;
+  height: 22px;
+  background: linear-gradient(to bottom, transparent, rgba(201, 162, 39, 0.55), transparent);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.btn-horror-orbe, .btn-flutuante-mapa {
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: rgba(10, 11, 16, 0.88);
-  border: 1px solid var(--borda-gotica);
+  background: radial-gradient(circle at 35% 35%, #1c2030 0%, #0d0f18 75%, #05060a 100%);
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
   color: var(--bone);
-  font-size: 14px;
+  font-size: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-  transition: all 0.15s ease;
+  position: relative;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.08);
+  user-select: none;
+  -webkit-user-select: none;
+  flex-shrink: 0;
 }
 
-.btn-flutuante-mapa:hover {
+.btn-horror-orbe .orbe-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.btn-horror-orbe:hover, .btn-flutuante-mapa:hover {
   border-color: var(--gold);
-  color: var(--gold);
-  transform: translateY(-1px);
+  color: var(--gold-bright);
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.8), 0 0 12px rgba(201, 162, 39, 0.4);
 }
 
-.btn-flutuante-mapa:active {
+.btn-horror-orbe:active, .btn-flutuante-mapa:active {
   transform: scale(0.92);
 }
 
-.btn-flutuante-mapa.ativo {
+.btn-horror-orbe.ativo, .btn-flutuante-mapa.ativo {
   border-color: var(--gold);
-  background: rgba(201, 162, 39, 0.25);
-  color: var(--gold);
+  background: radial-gradient(circle at 35% 35%, #856314 0%, #3e2e07 70%, #150f02 100%);
+  color: #fffbeb;
+  box-shadow: 0 0 14px rgba(201, 162, 39, 0.7), inset 0 0 8px rgba(254, 240, 138, 0.4);
+}
+
+.btn-horror-orbe.destaque, .btn-flutuante-mapa.destaque {
+  border-color: var(--gold);
+  box-shadow: 0 0 10px rgba(201, 162, 39, 0.35);
+}
+
+.btn-horror-orbe.primario, .btn-flutuante-mapa.primario {
+  border-color: #f59e0b;
+  background: radial-gradient(circle at 35% 35%, #2d2214 0%, #17120a 75%, #0a0804 100%);
+  color: var(--gold-bright);
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -377,24 +423,18 @@
     display: none !important;
   }
 
-  /* Compacta os botões flutuantes de câmera no topo-direito */
+  /* Compacta os botões circulares flutuantes no topo-direito */
   .mapa-hud-flutuante {
     top: 8px;
     right: 8px;
     gap: 4px;
+    max-width: calc(100vw - 16px);
   }
 
   .btn-flutuante-mapa {
-    width: 30px;
-    height: 30px;
-    font-size: 12px;
-  }
-
-  /* Oculta atalhos redundantes do mapa flutuante no mobile */
-  #btnMapaCentralizar,
-  #btnMapaDesfazer,
-  #btnMapaAudio {
-    display: none !important;
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
   }
 
   .legiao-fita {

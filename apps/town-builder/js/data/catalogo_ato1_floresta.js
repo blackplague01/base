@@ -1,10 +1,13 @@
 /**
  * VOID_OS · CATÁLOGO INDEPENDENTE: ATO I (FLORESTA NEGRA)
- * Gerado automaticamente pela Forja de Assets (tools/fatiador_biomas.mjs).
- * Padrão Âncora: Torre Medieval calibrada para o grid de 20x20.
+ * Sincronizado integralmente com o FBX Forge e o Manifesto Canônico do Vazio.
+ * Todos os 32 itens catalogados para o Ato I constam física, visual e logicamente no jogo.
  */
 
 export const CATALOGO_ATO1_FLORESTA = {
+  // ═══════════════════════════════════════════════════════════════════════
+  // 1. INFRAESTRUTURA & HABITAÇÃO (EDIFÍCIOS & VIAS)
+  // ═══════════════════════════════════════════════════════════════════════
   "torre_vigia_floresta": {
     "id": "torre_vigia_floresta",
     "nome": "Torre de Vigia Medieval",
@@ -12,24 +15,17 @@ export const CATALOGO_ATO1_FLORESTA = {
     "tipo": "predio",
     "tomo": 3,
     "altura": 22,
-    "desc": "Bastião fortificado de 3 andares em madeira e pedra. Visão de sentinela da Floresta Negra.",
+    "desc": "Bastião fortificado de 3 andares em madeira e pedra. Sentinela vigilante da Floresta Negra.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
-    "colisor": [
-      11.3,
-      21.9,
-      17
-    ],
+    "colisor": [11.3, 21.9, 17],
+    "footprint": "2x2",
     "ordemCusto": 450,
     "pop": 4,
     "casta": "guardiao",
     "corCasta": "#38bdf8",
-    "luz": [
-      0,
-      -18,
-      48,
-      "#38bdf8"
-    ]
+    "tipoLuz": "vigilia",
+    "luz": [0, -18, 48, "#38bdf8"]
   },
   "celeiro_graos_floresta": {
     "id": "celeiro_graos_floresta",
@@ -41,21 +37,22 @@ export const CATALOGO_ATO1_FLORESTA = {
     "desc": "Armazém rústico de estocagem de madeira e provisões colhidas pelos servos.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/infra/celeiro_graos_floresta.glb",
-    "colisor": [
-      12.1,
-      14.2,
-      17.5
-    ],
+    "colisor": [12.1, 14.2, 17.5],
+    "footprint": "2x2",
     "ordemCusto": 150,
     "pop": 2,
     "casta": "colono",
     "corCasta": "#fbbf24",
-    "luz": [
-      0,
-      -14,
-      32,
-      "#fbbf24"
-    ]
+    "operacao": "armazenamento",
+    "capacidadeEstoque": 200,
+    "recursoEstocado": "provisoes",
+    "vagasTrabalho": 1,
+    "castaTrabalho": "colono",
+    "insumoProducao": "graos_trigo",
+    "produtoGerado": "provisoes_secas",
+    "taxaProducao": "2 Trigo -> 4 Provisões (ciclo: 10s)",
+    "tipoBonus": "bonus_preservacao",
+    "valorBonus": "+30% contra podridão"
   },
   "casa_enxaimel_floresta": {
     "id": "casa_enxaimel_floresta",
@@ -67,21 +64,12 @@ export const CATALOGO_ATO1_FLORESTA = {
     "desc": "Habitação de dois pavimentos com telhado de telhas vermelhas e alpendre de carvalho.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/infra/casa_enxaimel_floresta.glb",
-    "colisor": [
-      12.1,
-      14.2,
-      17
-    ],
+    "colisor": [12.1, 14.2, 17],
+    "footprint": "2x2",
     "ordemCusto": 300,
     "pop": 3,
     "casta": "colono",
-    "corCasta": "#10b981",
-    "luz": [
-      0,
-      -12,
-      28,
-      "#f59e0b"
-    ]
+    "corCasta": "#10b981"
   },
   "cabana_pioneira_floresta": {
     "id": "cabana_pioneira_floresta",
@@ -93,21 +81,12 @@ export const CATALOGO_ATO1_FLORESTA = {
     "desc": "Cabana simples de madeira serrada com estacas de sustentação na borda da floresta.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/infra/cabana_pioneira_floresta.glb",
-    "colisor": [
-      12.1,
-      14,
-      11.8
-    ],
+    "colisor": [12.1, 14, 11.8],
+    "footprint": "1x1",
     "ordemCusto": 150,
     "pop": 1,
     "casta": "colono",
-    "corCasta": "#10b981",
-    "luz": [
-      0,
-      -10,
-      22,
-      "#f59e0b"
-    ]
+    "corCasta": "#10b981"
   },
   "piso_tabuas_floresta": {
     "id": "piso_tabuas_floresta",
@@ -119,201 +98,474 @@ export const CATALOGO_ATO1_FLORESTA = {
     "desc": "Pavimento modular de madeira tratada. Acelera os passos dos servos sobre o lodo.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/vias/piso_tabuas_floresta.glb",
-    "colisor": [
-      5.7,
-      0.3,
-      5.7
-    ],
+    "colisor": [5.7, 0.3, 5.7],
+    "footprint": "1x1",
     "ordemCusto": 150
   },
-  "arvore_floresta_01": {
-    "id": "arvore_floresta_01",
-    "nome": "Carvalho da Floresta #1",
+  "fence": {
+    "id": "fence",
+    "nome": "Paliçada de Madeira Rústica",
+    "cat": "infra",
+    "tipo": "predio",
+    "tomo": 1,
+    "altura": 8,
+    "desc": "Cerca tosca de estacas pontiagudas para demarcação da colônia contra as feras da mata.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/fence.fbx",
+    "colisor": [2, 8, 2],
+    "footprint": "1x1",
+    "ordemCusto": 30
+  },
+  "fence_broken": {
+    "id": "fence_broken",
+    "nome": "Paliçada de Madeira Fraturada",
+    "cat": "infra",
+    "tipo": "predio",
+    "tomo": 1,
+    "altura": 7,
+    "desc": "Seção fraturada de paliçada quebrada pelo avanço das criaturas do abismo.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/fence_broken.fbx",
+    "colisor": [2, 7, 2],
+    "footprint": "1x1",
+    "ordemCusto": 20
+  },
+  "fence_gate": {
+    "id": "fence_gate",
+    "nome": "Portão Rústico de Entrada",
+    "cat": "infra",
+    "tipo": "predio",
+    "tomo": 1,
+    "altura": 8,
+    "desc": "Portão de madeira batida com tranca de ferro forjado para acesso à colônia.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/fence_gate.fbx",
+    "colisor": [2, 8, 2],
+    "footprint": "1x1",
+    "ordemCusto": 50
+  },
+  "post": {
+    "id": "post",
+    "nome": "Poste de Madeira de Limite",
+    "cat": "infra",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 10,
+    "desc": "Poste rústico entalhado fincado no solo para delimitar caminhos e clareiras.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/post.fbx",
+    "colisor": [2, 10, 2],
+    "footprint": "1x1",
+    "ordemCusto": 25
+  },
+  "post_lantern": {
+    "id": "post_lantern",
+    "nome": "Poste com Lampião de Óleo",
+    "cat": "infra",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 12,
+    "desc": "Lampião suspenso em haste de madeira. Ilumina os caminhos noturnos e afasta o terror das sombras.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/post_lantern.fbx",
+    "colisor": [3, 12, 3],
+    "footprint": "1x1",
+    "ordemCusto": 70,
+    "tipoLuz": "vigilia",
+    "luz": [0, -10, 24, "#fbbf24"]
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // 2. MOBILIÁRIO & ADEREÇOS DO BIOMA (ADEREÇOS)
+  // ═══════════════════════════════════════════════════════════════════════
+  "bench": {
+    "id": "bench",
+    "nome": "Banco Rústico dos Colonos",
+    "cat": "natureza",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 5,
+    "desc": "Banco simples de carvalho onde os servos descansam entre as jornadas de colheita.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/bench.fbx",
+    "colisor": [4, 5, 2],
+    "footprint": "1x1",
+    "ordemCusto": 40
+  },
+  "bench_decorated": {
+    "id": "bench_decorated",
+    "nome": "Banco Gravado da Floresta",
+    "cat": "natureza",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 6,
+    "desc": "Banco entalhado com motivos ancestrais da Floresta Negra e runas protetoras.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/bench_decorated.fbx",
+    "colisor": [4, 6, 2],
+    "footprint": "1x1",
+    "ordemCusto": 60
+  },
+  "pumpkin_orange_jackolantern": {
+    "id": "pumpkin_orange_jackolantern",
+    "nome": "Abóbora Marcadora Ritual",
+    "cat": "natureza",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 4,
+    "desc": "Abóbora esculpida com feições rúnicas e brasa interna para marcar fronteiras espirituais.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/pumpkin_orange_jackolantern.fbx",
+    "colisor": [2, 4, 2],
+    "footprint": "1x1",
+    "ordemCusto": 50,
+    "tipoLuz": "vigilia",
+    "luz": [0, -4, 15, "#f97316"]
+  },
+  "pumpkin_yellow_jackolantern": {
+    "id": "pumpkin_yellow_jackolantern",
+    "nome": "Abóbora Rúnica Brilhante",
+    "cat": "natureza",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 4,
+    "desc": "Abóbora amarela iluminada com óleo etéreo. Marca trilhas e altares menores.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/pumpkin_yellow_jackolantern.fbx",
+    "colisor": [2, 4, 2],
+    "footprint": "1x1",
+    "ordemCusto": 55,
+    "tipoLuz": "vigilia",
+    "luz": [0, -4, 15, "#eab308"]
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // 3. RECURSOS SILVESTRES COLHÍVEIS & FLORA COMPLEMENTAR
+  // ═══════════════════════════════════════════════════════════════════════
+  "pumpkin_orange": {
+    "id": "pumpkin_orange",
+    "nome": "Abóbora Silvestre Laranja",
+    "cat": "natureza",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 4,
+    "desc": "Fruto denso e resistente nativo das clareiras úmidas. Fornece sustento aos colonos.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/pumpkin_orange.fbx",
+    "colisor": [2, 4, 2],
+    "footprint": "1x1",
+    "recurso": "madeira",
+    "cargasFlora": 1,
+    "ordemCusto": 40
+  },
+  "pumpkin_yellow": {
+    "id": "pumpkin_yellow",
+    "nome": "Abóbora Amarela dos Pântanos",
+    "cat": "natureza",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 4,
+    "desc": "Abóbora dourada que cresce próxima aos cursos de água e terras ricas em minerais.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/pumpkin_yellow.fbx",
+    "colisor": [2, 4, 2],
+    "footprint": "1x1",
+    "recurso": "madeira",
+    "cargasFlora": 1,
+    "ordemCusto": 40
+  },
+  "tree_dead_large": {
+    "id": "tree_dead_large",
+    "nome": "Carvalho Morto Imponente",
+    "cat": "natureza",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 20,
+    "desc": "Carvalho desfolhado cujos galhos cinzentos cortam a névoa. Tronco rijo de alta densidade.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/tree_dead_large.fbx",
+    "colisor": [6, 20, 6],
+    "footprint": "1x1",
+    "recurso": "madeira",
+    "cargasFlora": 3,
+    "degradaPara": "tree_dead_medium",
+    "ordemCusto": 75
+  },
+  "tree_dead_medium": {
+    "id": "tree_dead_medium",
+    "nome": "Carvalho Morto Médio",
+    "cat": "natureza",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 14,
+    "desc": "Árvore seca residual da fronteira florestal. Fácil corte para suprir lenha de emergência.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/tree_dead_medium.fbx",
+    "colisor": [4, 14, 4],
+    "footprint": "1x1",
+    "recurso": "madeira",
+    "cargasFlora": 2,
+    "degradaPara": "stump",
+    "ordemCusto": 60
+  },
+  "tree_pine_orange_large": {
+    "id": "tree_pine_orange_large",
+    "nome": "Pinheiro Sombrio Laranja",
+    "cat": "natureza",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 22,
+    "desc": "Pinheiro centenário de acículas avermelhadas. Abundante em seiva e casca impermeável.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/tree_pine_orange_large.fbx",
+    "colisor": [6, 22, 6],
+    "footprint": "1x1",
+    "recurso": "madeira",
+    "cargasFlora": 3,
+    "degradaPara": "stump",
+    "ordemCusto": 75
+  },
+  "tree_pine_yellow_large": {
+    "id": "tree_pine_yellow_large",
+    "nome": "Pinheiro de Névoa Amarelo",
+    "cat": "natureza",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 22,
+    "desc": "Conífera perene que filtra os vapores pantanosos da floresta. Fornece madeira flexível.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/tree_pine_yellow_large.fbx",
+    "colisor": [6, 22, 6],
+    "footprint": "1x1",
+    "recurso": "madeira",
+    "cargasFlora": 3,
+    "degradaPara": "stump",
+    "ordemCusto": 75
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // 4. CONQUISTAS & TRANSIÇÃO DE ATOS
+  // ═══════════════════════════════════════════════════════════════════════
+  "shrine": {
+    "id": "shrine",
+    "nome": "Totem de Almas do Despertar",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 12,
-    "desc": "Árvore de madeira densa nativa do Ato I. Fonte contínua de provisões e lenha.",
+    "desc": "Altar primordial onde as almas dos servos prestam reverência e despertam forças esquecidas.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/shrine.fbx",
+    "colisor": [4, 12, 4],
+    "footprint": "1x1",
+    "ordemCusto": 200,
+    "tipoLuz": "vigilia",
+    "luz": [0, -10, 30, "#38bdf8"]
+  },
+  "coffin": {
+    "id": "coffin",
+    "nome": "Esquife Ancestral dos Exumados",
+    "cat": "natureza",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 6,
+    "desc": "Sarcófago de pedra bruta que sela a passagem para as câmaras do Talho (Ato II).",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/coffin.fbx",
+    "colisor": [6, 6, 4],
+    "footprint": "2x1",
+    "ordemCusto": 250
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // 5. AS 10 ÁRVORES CANÔNICAS SOBERANAS DO ATO I (TIER 3, 2 E 1)
+  // ═══════════════════════════════════════════════════════════════════════
+  // TIER 3 · MONUMENTOS ANCESTRAIS (4×4 · 5 Cargas · 25 Madeiras)
+  "arvore_floresta_01": {
+    "id": "arvore_floresta_01",
+    "nome": "Carvalho Ancestral Primordial",
+    "cat": "natureza",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 22,
+    "footprint": "4x4",
+    "desc": "Monumento vivo de raízes abissais. Sua casca exala o éter negro da floresta primordial. Recurso finito e irrecuperável.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/natureza/arvore_floresta_01.glb",
-    "colisor": [
-      6.2,
-      11.7,
-      8.6
-    ],
+    "colisor": [18, 22, 18],
     "recurso": "madeira",
-    "cargasFlora": 3,
+    "cargasFlora": 5,
+    "lootPorCarga": 5,
+    "degradaPara": "arvore_floresta_04",
     "ordemCusto": 80
   },
   "arvore_floresta_02": {
     "id": "arvore_floresta_02",
-    "nome": "Carvalho da Floresta #2",
+    "nome": "Freixo Centenário do Vazio",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 1,
-    "altura": 12,
-    "desc": "Árvore de madeira densa nativa do Ato I. Fonte contínua de provisões e lenha.",
+    "altura": 22,
+    "footprint": "4x4",
+    "desc": "Freixo titânico cujas folhas sussurram os nomes dos mortos. Sua madeira arde com chamas etéreas.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/natureza/arvore_floresta_02.glb",
-    "colisor": [
-      6.2,
-      11.7,
-      8.6
-    ],
+    "colisor": [18, 22, 18],
     "recurso": "madeira",
-    "cargasFlora": 3,
+    "cargasFlora": 5,
+    "lootPorCarga": 5,
+    "degradaPara": "arvore_floresta_05",
     "ordemCusto": 80
   },
   "arvore_floresta_03": {
     "id": "arvore_floresta_03",
-    "nome": "Carvalho da Floresta #3",
+    "nome": "Olmo Negro Colossal",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 1,
-    "altura": 12,
-    "desc": "Árvore de madeira densa nativa do Ato I. Fonte contínua de provisões e lenha.",
+    "altura": 22,
+    "footprint": "4x4",
+    "desc": "Olmo colossal de seiva escura e copa que devora a luz. Seu cerne é o osso do mundo.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/natureza/arvore_floresta_03.glb",
-    "colisor": [
-      8.3,
-      11.7,
-      7
-    ],
+    "colisor": [18, 22, 18],
     "recurso": "madeira",
-    "cargasFlora": 3,
+    "cargasFlora": 5,
+    "lootPorCarga": 5,
+    "degradaPara": "arvore_floresta_06",
     "ordemCusto": 80
   },
+
+  // TIER 2 · GUARDIÃS DO BOSQUE (2×2 · 3 Cargas · 12 Madeiras)
   "arvore_floresta_04": {
     "id": "arvore_floresta_04",
-    "nome": "Carvalho da Floresta #4",
+    "nome": "Pinheiro Sombrio Robusto",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 1,
-    "altura": 12,
-    "desc": "Árvore de madeira densa nativa do Ato I. Fonte contínua de provisões e lenha.",
+    "altura": 16,
+    "footprint": "2x2",
+    "desc": "Pinheiro de tronco massivo que exala resina negra. Guardiã silenciosa dos monumentos ancestrais.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/natureza/arvore_floresta_04.glb",
-    "colisor": [
-      8,
-      11.7,
-      7.8
-    ],
+    "colisor": [12, 16, 12],
     "recurso": "madeira",
     "cargasFlora": 3,
+    "lootPorCarga": 4,
+    "degradaPara": "arvore_floresta_08",
     "ordemCusto": 80
   },
   "arvore_floresta_05": {
     "id": "arvore_floresta_05",
-    "nome": "Carvalho da Floresta #5",
+    "nome": "Bétula Retorcida da Névoa",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 1,
-    "altura": 12,
-    "desc": "Árvore de madeira densa nativa do Ato I. Fonte contínua de provisões e lenha.",
+    "altura": 16,
+    "footprint": "2x2",
+    "desc": "Bétula de casca prateada e tronco sinuoso. Suas raízes entrelaçam-se com as dos ancestrais.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/natureza/arvore_floresta_05.glb",
-    "colisor": [
-      8.3,
-      11.7,
-      7
-    ],
+    "colisor": [12, 16, 12],
     "recurso": "madeira",
     "cargasFlora": 3,
+    "lootPorCarga": 4,
+    "degradaPara": "arvore_floresta_09",
     "ordemCusto": 80
   },
   "arvore_floresta_06": {
     "id": "arvore_floresta_06",
-    "nome": "Carvalho da Floresta #6",
+    "nome": "Carvalho Marcado pelo Vazio",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 1,
-    "altura": 12,
-    "desc": "Árvore de madeira densa nativa do Ato I. Fonte contínua de provisões e lenha.",
+    "altura": 16,
+    "footprint": "2x2",
+    "desc": "Carvalho de porte médio com marcas rúnicas gravadas pela entropia. Protege a clareira interna.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/natureza/arvore_floresta_06.glb",
-    "colisor": [
-      7,
-      11.7,
-      8.3
-    ],
+    "colisor": [12, 16, 12],
     "recurso": "madeira",
     "cargasFlora": 3,
+    "lootPorCarga": 4,
+    "degradaPara": "arvore_floresta_10",
     "ordemCusto": 80
   },
   "arvore_floresta_07": {
     "id": "arvore_floresta_07",
-    "nome": "Carvalho da Floresta #7",
+    "nome": "Faia Sombria da Fronteira",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 1,
-    "altura": 12,
-    "desc": "Árvore de madeira densa nativa do Ato I. Fonte contínua de provisões e lenha.",
+    "altura": 16,
+    "footprint": "2x2",
+    "desc": "Faia escura que marca a fronteira entre a clareira e o bosque denso. Última sentinela antes do Vazio.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/natureza/arvore_floresta_07.glb",
-    "colisor": [
-      7,
-      11.7,
-      8.3
-    ],
+    "colisor": [12, 16, 12],
     "recurso": "madeira",
     "cargasFlora": 3,
+    "lootPorCarga": 4,
+    "degradaPara": "arvore_floresta_08",
     "ordemCusto": 80
   },
+
+  // TIER 1 · ÁRVORES DE BORDA (1×1 · 2 Cargas · 6 Madeiras)
   "arvore_floresta_08": {
     "id": "arvore_floresta_08",
-    "nome": "Carvalho da Floresta #8",
+    "nome": "Tronco Esguio Ressequido",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 12,
-    "desc": "Árvore de madeira densa nativa do Ato I. Fonte contínua de provisões e lenha.",
+    "footprint": "1x1",
+    "desc": "Árvore magra de galhos secos na periferia do bosque. Fonte renovável de lenha rústica.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/natureza/arvore_floresta_08.glb",
-    "colisor": [
-      8.5,
-      11.7,
-      7.8
-    ],
+    "colisor": [8.5, 11.7, 7.8],
+    "footprint": "1x1",
     "recurso": "madeira",
-    "cargasFlora": 3,
+    "cargasFlora": 2,
+    "lootPorCarga": 3,
+    "degradaPara": "stump",
     "ordemCusto": 80
   },
   "arvore_floresta_09": {
     "id": "arvore_floresta_09",
-    "nome": "Carvalho da Floresta #9",
+    "nome": "Árvore Seca da Clareira",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 12,
-    "desc": "Árvore de madeira densa nativa do Ato I. Fonte contínua de provisões e lenha.",
+    "footprint": "1x1",
+    "desc": "Árvore ressequida que bordeja as clareiras abertas. Suas raízes ainda guardam sementes adormecidas.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/natureza/arvore_floresta_09.glb",
-    "colisor": [
-      7.8,
-      11.7,
-      8.5
-    ],
+    "colisor": [7.8, 11.7, 8.5],
+    "footprint": "1x1",
     "recurso": "madeira",
-    "cargasFlora": 3,
+    "cargasFlora": 2,
+    "lootPorCarga": 3,
+    "degradaPara": "stump",
     "ordemCusto": 80
   },
   "arvore_floresta_10": {
     "id": "arvore_floresta_10",
-    "nome": "Carvalho da Floresta #10",
+    "nome": "Galho Retorcido do Abismo",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 12,
-    "desc": "Árvore de madeira densa nativa do Ato I. Fonte contínua de provisões e lenha.",
+    "footprint": "1x1",
+    "desc": "Árvore retorcida pela entropia do Vazio. Última defesa vegetal antes do solo estéril.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/natureza/arvore_floresta_10.glb",
-    "colisor": [
-      8.6,
-      11.7,
-      6.2
-    ],
+    "colisor": [8.6, 11.7, 6.2],
+    "footprint": "1x1",
     "recurso": "madeira",
-    "cargasFlora": 3,
+    "cargasFlora": 2,
+    "lootPorCarga": 3,
+    "degradaPara": "stump",
     "ordemCusto": 80
   }
 };

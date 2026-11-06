@@ -14,7 +14,7 @@ export const CATALOGO = {
     "tipo": "terreno",
     "tomo": 1,
     "desc": "Pavimento polido. Via prioritária para os passos dos servos.",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 100
   },
   "dark_grass": {
@@ -24,7 +24,7 @@ export const CATALOGO = {
     "tipo": "terreno",
     "tomo": 1,
     "desc": "Vegetação densa e úmida típica da Floresta Negra.",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 100
   },
   "dirt": {
@@ -34,7 +34,7 @@ export const CATALOGO = {
     "tipo": "terreno",
     "tomo": 1,
     "desc": "Solo rústico preparado para cultivo ou caminhos de servos.",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 100
   },
   "grass": {
@@ -44,7 +44,7 @@ export const CATALOGO = {
     "tipo": "terreno",
     "tomo": 1,
     "desc": "Vegetação viva dos limites do império.",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 100
   },
   "rock": {
@@ -54,7 +54,7 @@ export const CATALOGO = {
     "tipo": "terreno",
     "tomo": 1,
     "desc": "Platô de pedregulho e minério vil.",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 100
   },
   "sand": {
@@ -64,7 +64,7 @@ export const CATALOGO = {
     "tipo": "terreno",
     "tomo": 1,
     "desc": "Faixa litorânea ou terreno sedimentar.",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 100
   },
   "snow": {
@@ -74,7 +74,7 @@ export const CATALOGO = {
     "tipo": "terreno",
     "tomo": 1,
     "desc": "Manto gélido das montanhas esquecidas.",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 100
   },
   "water_deep": {
@@ -85,7 +85,7 @@ export const CATALOGO = {
     "tomo": 1,
     "desc": "Abismo aquático com reflexos e correnteza.",
     "animado": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 100
   },
   "water_shallow": {
@@ -96,7 +96,7 @@ export const CATALOGO = {
     "tomo": 1,
     "desc": "Água rasa com ondulações suaves.",
     "animado": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 100
   },
   "crates": {
@@ -108,7 +108,7 @@ export const CATALOGO = {
     "altura": 16,
     "fbx": "prop_pilha_caixotes_grande.fbx",
     "desc": "Barris e caixas com espólios recuperados.",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "flora_arvoredo_ancestral": {
@@ -120,7 +120,7 @@ export const CATALOGO = {
     "altura": 42,
     "desc": "Arvoredo ancestral sagrado fornecedor da madeira mais nobre do reino.",
     "fbx": "flora_arvoredo_ancestral.fbx",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "flora_arvoredo_ancestral_degradado": {
@@ -133,7 +133,7 @@ export const CATALOGO = {
     "desc": "Cepo e troncos caídos de árvores ancestrais após a ceifa dos servos.",
     "fbx": "flora_arvoredo_ancestral_degradado.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "flora_bosque_pinheiros_degradado": {
@@ -145,7 +145,7 @@ export const CATALOGO = {
     "altura": 42,
     "desc": "Bosque de pinheiros parcialmente cortado restando cepos e lascas.",
     "fbx": "flora_bosque_pinheiros_degradado.fbx",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "flora_bosque_pinheiros_sombrios": {
@@ -157,12 +157,12 @@ export const CATALOGO = {
     "altura": 42,
     "desc": "Bosque cerrado de coníferas abafando os uivos do Vazio.",
     "fbx": "flora_bosque_pinheiros_sombrios.fbx",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "flora_carvalho_ancestral_1": {
     "id": "flora_carvalho_ancestral_1",
-    "nome": "Carvalho Centen?rio I",
+    "nome": "Carvalho Centenário I",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 1,
@@ -170,12 +170,12 @@ export const CATALOGO = {
     "desc": "Carvalho centenário de galhos retorcidos e copas densas.",
     "fbx": "flora_carvalho_ancestral_1.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "flora_carvalho_ancestral_2": {
     "id": "flora_carvalho_ancestral_2",
-    "nome": "Carvalho Anci?o Ra?zes Negras",
+    "nome": "Carvalho Ancião Raízes Negras",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 1,
@@ -183,12 +183,12 @@ export const CATALOGO = {
     "desc": "Carvalho ancião com raízes expostas e casca lenhosa impenetrável.",
     "fbx": "flora_carvalho_ancestral_2.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "flora_pinheiro_sombrio": {
     "id": "flora_pinheiro_sombrio",
-    "nome": "Pinheiro Sombrio Solit?rio",
+    "nome": "Pinheiro Sombrio Solitário",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 1,
@@ -196,7 +196,7 @@ export const CATALOGO = {
     "desc": "Pinheiro solitário com folhagem espicular escura e seiva densa.",
     "fbx": "flora_pinheiro_sombrio.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "flowers": {
@@ -208,7 +208,7 @@ export const CATALOGO = {
     "altura": 8,
     "fbx": "flora_carvalho_ancestral_2.fbx",
     "desc": "Pequenas flores que brotam na beira dos caminhos.",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "oak": {
@@ -221,7 +221,7 @@ export const CATALOGO = {
     "desc": "Árvore frondosa que desafia a entropia do Vazio.",
     "fbx": "flora_carvalho_ancestral_1.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "pine": {
@@ -233,7 +233,7 @@ export const CATALOGO = {
     "altura": 44,
     "desc": "Conífera de madeira negra da Floresta Negra.",
     "fbx": "flora_pinheiro_sombrio.fbx",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "poi_mina_extracao_carvao_e_ossos": {
@@ -246,7 +246,7 @@ export const CATALOGO = {
     "desc": "Boca de mina profunda para extração de linhito e ossos fossilizados.",
     "fbx": "poi_mina_extracao_carvao_e_ossos.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "prop_agrupamento_rochas_abissais": {
@@ -258,7 +258,7 @@ export const CATALOGO = {
     "altura": 42,
     "desc": "Agrupamento natural de rochas e seixos na borda dos caminhos.",
     "fbx": "prop_agrupamento_rochas_abissais.fbx",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "prop_barril_visceral": {
@@ -270,7 +270,7 @@ export const CATALOGO = {
     "altura": 16,
     "desc": "Tonel de madeira carcomida vedado com breu negro.",
     "fbx": "prop_barril_visceral.fbx",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "prop_caixote_despojos": {
@@ -282,12 +282,12 @@ export const CATALOGO = {
     "altura": 16,
     "desc": "Caixa reforçada guardando restos de equipamentos da legião.",
     "fbx": "prop_caixote_despojos.fbx",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "prop_monolito_rocha_negra": {
     "id": "prop_monolito_rocha_negra",
-    "nome": "Mon?lito de Rocha Negra",
+    "nome": "Monólito de Rocha Negra",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 1,
@@ -295,12 +295,12 @@ export const CATALOGO = {
     "desc": "Penedo isolado esculpido pela abrasão dos séculos.",
     "fbx": "prop_monolito_rocha_negra.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "prop_pilha_caixotes_grande": {
     "id": "prop_pilha_caixotes_grande",
-    "nome": "Pilha Grande de Provis?es",
+    "nome": "Pilha Grande de Provisões",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 1,
@@ -308,7 +308,7 @@ export const CATALOGO = {
     "desc": "Grande amontoado de caixas de provisões e suprimentos pilhados.",
     "fbx": "prop_pilha_caixotes_grande.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "prop_pilha_toras_negras": {
@@ -320,7 +320,7 @@ export const CATALOGO = {
     "altura": 18,
     "desc": "Carga de carvalho negro pronta para abastecer as câmaras de refino.",
     "fbx": "prop_pilha_toras_negras.fbx",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "rocks_deco": {
@@ -332,7 +332,7 @@ export const CATALOGO = {
     "altura": 12,
     "fbx": "poi_montanha_penedo_monolitico.fbx",
     "desc": "Agrupamento de pedras e afloramento rochoso.",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "stump": {
@@ -344,7 +344,7 @@ export const CATALOGO = {
     "altura": 10,
     "desc": "Toco residual de árvore abatida. Drena a última seiva de madeira (+1 🪵) e deixa o solo pronto para germinação.",
     "fbx": "flora_arvoredo_ancestral_degradado.fbx",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "tree": {
@@ -356,7 +356,7 @@ export const CATALOGO = {
     "altura": 42,
     "desc": "Árvore vegetal frondosa da floresta ancestral.",
     "fbx": "flora_carvalho_ancestral_1.fbx",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "prop_pilha_caixotes_1": {
@@ -374,12 +374,12 @@ export const CATALOGO = {
       "carneOssos": 5,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 121
   },
   "comercio_ancoradouro_estigio_era1": {
     "id": "comercio_ancoradouro_estigio_era1",
-    "nome": "Ancoradouro Est?gio",
+    "nome": "Ancoradouro Estígio",
     "cat": "aguas",
     "tipo": "predio",
     "tomo": 1,
@@ -387,7 +387,7 @@ export const CATALOGO = {
     "desc": "Trapiche rústico sobre estacas carcomidas nas margens do estige.",
     "fbx": "comercio_ancoradouro_estigio_era1.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 125
   },
   "infra_morada_torre_vigia_era1": {
@@ -400,12 +400,12 @@ export const CATALOGO = {
     "desc": "Torre habitacional de vigia combinando posto militar com cela alta.",
     "fbx": "infra_morada_torre_vigia_era1.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 125
   },
   "poi_cordilheira_espectros_2": {
     "id": "poi_cordilheira_espectros_2",
-    "nome": "Serra de Min?rio Negro II",
+    "nome": "Serra de Minério Negro II",
     "cat": "natureza",
     "tipo": "predio",
     "tomo": 1,
@@ -413,24 +413,24 @@ export const CATALOGO = {
     "desc": "Formação maciça de serras negras ricas em minérios ancestrais.",
     "fbx": "poi_cordilheira_espectros_2.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 125
   },
   "poi_montanha_escarpada_solitaria": {
     "id": "poi_montanha_escarpada_solitaria",
-    "nome": "Pico de Ard?sia Solit?rio",
+    "nome": "Pico de Ardósia Solitário",
     "cat": "natureza",
     "tipo": "predio",
     "tomo": 1,
     "altura": 42,
     "desc": "Pico agudo de ardósia negra saliente na vastidão estéril.",
     "fbx": "poi_montanha_escarpada_solitaria.fbx",
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 125
   },
   "poi_montanha_penedo_monolitico": {
     "id": "poi_montanha_penedo_monolitico",
-    "nome": "Penedo Monol?tico",
+    "nome": "Penedo Monolítico",
     "cat": "natureza",
     "tipo": "predio",
     "tomo": 1,
@@ -438,12 +438,12 @@ export const CATALOGO = {
     "desc": "Imensa massa rochosa que fende o céu e barra a passagem dos ventos.",
     "fbx": "poi_montanha_penedo_monolitico.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 125
   },
   "refino_moinho_vento_era1": {
     "id": "refino_moinho_vento_era1",
-    "nome": "Moinho de Vento R?stico",
+    "nome": "Moinho de Vento Rústico",
     "cat": "refino",
     "tipo": "predio",
     "tomo": 1,
@@ -451,7 +451,7 @@ export const CATALOGO = {
     "desc": "Moinho de pás de lona para moer trigos e ossos calcinados.",
     "fbx": "refino_moinho_vento_era1.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 125
   },
   "recurso_jazida_pedra_vazio_1": {
@@ -469,7 +469,7 @@ export const CATALOGO = {
       "carneOssos": 10,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 128
   },
   "wood_bridge": {
@@ -487,7 +487,7 @@ export const CATALOGO = {
       "carneOssos": 10,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 128
   },
   "prop_pilha_caixotes_2": {
@@ -506,7 +506,7 @@ export const CATALOGO = {
       "essencia": 0
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 130
   },
   "recurso_jazida_ouro_almas_1": {
@@ -524,7 +524,7 @@ export const CATALOGO = {
       "carneOssos": 15,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 131
   },
   "infra_campo_cultivo_terroso_nv1": {
@@ -542,12 +542,12 @@ export const CATALOGO = {
       "carneOssos": 15,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 134
   },
   "poi_circulo_monolitico_maravilha_era1": {
     "id": "poi_circulo_monolitico_maravilha_era1",
-    "nome": "Anel Megal?tico dos Antigos",
+    "nome": "Anel Megalítico dos Antigos",
     "cat": "magic",
     "tipo": "predio",
     "tomo": 1,
@@ -556,7 +556,7 @@ export const CATALOGO = {
     "fbx": "poi_circulo_monolitico_maravilha_era1.fbx",
     "alma": 3,
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 143
   },
   "wall_h": {
@@ -574,7 +574,7 @@ export const CATALOGO = {
       "carneOssos": 20,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 143
   },
   "wall_v": {
@@ -592,7 +592,7 @@ export const CATALOGO = {
       "carneOssos": 20,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 143
   },
   "comercio_bazar_escombros_era1_nv1": {
@@ -610,7 +610,7 @@ export const CATALOGO = {
       "carneOssos": 15,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 149
   },
   "comercio_porto_pesqueiro_era1_nv1": {
@@ -628,7 +628,7 @@ export const CATALOGO = {
       "carneOssos": 15,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 149
   },
   "granary": {
@@ -646,7 +646,7 @@ export const CATALOGO = {
       "carneOssos": 15,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 149
   },
   "infra_granja_visceral_era1_nv1": {
@@ -665,7 +665,7 @@ export const CATALOGO = {
       "essencia": 0
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 149
   },
   "infra_camara_despojos_era1_nv1": {
@@ -684,7 +684,7 @@ export const CATALOGO = {
       "essencia": 0
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 151
   },
   "infra_granja_visceral_era1_nv1_trigo": {
@@ -702,7 +702,7 @@ export const CATALOGO = {
       "carneOssos": 15,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 151
   },
   "infra_cela_habitacao_tipo1_era1_nv1": {
@@ -724,12 +724,12 @@ export const CATALOGO = {
       "essencia": 0
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 157
   },
   "infra_cela_habitacao_tipo2_era1_nv1": {
     "id": "infra_cela_habitacao_tipo2_era1_nv1",
-    "nome": "Morada dos Art?fices I",
+    "nome": "Morada dos Artífices I",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 1,
@@ -743,12 +743,12 @@ export const CATALOGO = {
       "carneOssos": 15,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 157
   },
   "infra_cela_habitacao_tipo3_era1_nv1": {
     "id": "infra_cela_habitacao_tipo3_era1_nv1",
-    "nome": "Chal? dos Lenhadores I",
+    "nome": "Chalé dos Lenhadores I",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 1,
@@ -762,7 +762,7 @@ export const CATALOGO = {
       "carneOssos": 15,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 157
   },
   "shack": {
@@ -772,8 +772,8 @@ export const CATALOGO = {
     "tipo": "predio",
     "tomo": 1,
     "altura": 36,
-    "desc": "Habitação simples. Cada cela abriga exatamente 1 criatura soberana.",
-    "pop": 1,
+    "desc": "Habitação do domínio. Cada casa abriga exatamente 3 cidadãos soberanos.",
+    "pop": 3,
     "casta": "servical",
     "corCasta": "#d97706",
     "fbx": "infra_cela_habitacao_tipo1_era1_nv1.fbx",
@@ -783,7 +783,7 @@ export const CATALOGO = {
       "carneOssos": 15,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 157
   },
   "militar_muralha_pedra_era1": {
@@ -802,12 +802,12 @@ export const CATALOGO = {
       "essencia": 0
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 158
   },
   "militar_torreao_muralha_era1": {
     "id": "militar_torreao_muralha_era1",
-    "nome": "Torre?o de Canto (Era I)",
+    "nome": "Torreão de Canto (Era I)",
     "cat": "legiao",
     "tipo": "predio",
     "tomo": 1,
@@ -821,7 +821,7 @@ export const CATALOGO = {
       "essencia": 0
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 158
   },
   "militar_bastilha_flecheiros_era1_nv1": {
@@ -842,7 +842,7 @@ export const CATALOGO = {
       "carneOssos": 20,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 163
   },
   "poi_cordilheira_espectros_1": {
@@ -861,7 +861,7 @@ export const CATALOGO = {
       "essencia": 5
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 163
   },
   "poi_torre_vigia_obsidiana_era1_nv1": {
@@ -883,12 +883,12 @@ export const CATALOGO = {
       "essencia": 0
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 166
   },
   "militar_portico_levadico_aberto_era1": {
     "id": "militar_portico_levadico_aberto_era1",
-    "nome": "P?rtico Levadi?o Aberto (Era I)",
+    "nome": "Pórtico Levadiço Aberto (Era I)",
     "cat": "legiao",
     "tipo": "predio",
     "tomo": 1,
@@ -902,12 +902,12 @@ export const CATALOGO = {
       "essencia": 5
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 174
   },
   "militar_portico_levadico_fechado_era1": {
     "id": "militar_portico_levadico_fechado_era1",
-    "nome": "Port?o Selado de Madeira (Era I)",
+    "nome": "Portão Selado de Madeira (Era I)",
     "cat": "legiao",
     "tipo": "predio",
     "tomo": 1,
@@ -920,7 +920,7 @@ export const CATALOGO = {
       "carneOssos": 25,
       "essencia": 5
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 174
   },
   "militar_caserna_legiao_era1_nv1": {
@@ -941,7 +941,7 @@ export const CATALOGO = {
       "carneOssos": 25,
       "essencia": 0
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 177
   },
   "magia_santuario_devocao_era1_nv1": {
@@ -961,7 +961,7 @@ export const CATALOGO = {
       "essencia": 5
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 187
   },
   "cottage": {
@@ -971,8 +971,8 @@ export const CATALOGO = {
     "tipo": "predio",
     "tomo": 1,
     "altura": 38,
-    "desc": "Residência rural com chaminé ativa (+2 Colonos).",
-    "pop": 2,
+    "desc": "Residência rural aprimorada. Abriga exatamente 3 cidadãos soberanos.",
+    "pop": 3,
     "casta": "colono",
     "corCasta": "#10b981",
     "chamine": [
@@ -986,7 +986,7 @@ export const CATALOGO = {
       "carneOssos": 30,
       "essencia": 10
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 204
   },
   "bone_wall": {
@@ -999,7 +999,7 @@ export const CATALOGO = {
     "desc": "Paredão maciço de costelas e crânios. Fonte e defesa.",
     "fbx": "militar_muralha_baluarte_era2.fbx",
     "vazio": 2,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 210
   },
   "lantern": {
@@ -1012,13 +1012,14 @@ export const CATALOGO = {
     "desc": "Luminária de ferro fundido com chama crepitante.",
     "animado": true,
     "fbx": "prop_monolito_rocha_negra.fbx",
+    "tipoLuz": "luminaria",
     "luz": [
       0,
       -21,
       34,
-      "rgba(255,179,0,0.7)"
+      "rgba(255,179,0,0.85)"
     ],
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 210
   },
   "poi_nucleo_senhorial_era1_nv1": {
@@ -1046,7 +1047,7 @@ export const CATALOGO = {
       "carneOssos": 40,
       "essencia": 10
     },
-    "ato": "Ato I ? Floresta Negra",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 216
   },
   "graveyard": {
@@ -1060,7 +1061,7 @@ export const CATALOGO = {
     "alma": 2,
     "vazio": 2,
     "fbx": "poi_cordilheira_espectros_1.fbx",
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 222
   },
   "blacksmith": {
@@ -1084,7 +1085,7 @@ export const CATALOGO = {
       38,
       "rgba(255,140,40,0.65)"
     ],
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 225
   },
   "infra_morada_torre_vigia_era2": {
@@ -1097,7 +1098,7 @@ export const CATALOGO = {
     "desc": "Torre residencial senhorial com ameias de tiro e câmara de mapa.",
     "fbx": "infra_morada_torre_vigia_era2.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 225
   },
   "militar_muralha_baluarte_era2": {
@@ -1109,45 +1110,45 @@ export const CATALOGO = {
     "altura": 42,
     "desc": "Muralha colossal de silhares escuros encimada por parapeito de tiro.",
     "fbx": "militar_muralha_baluarte_era2.fbx",
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 225,
     "ocultoNoCatalogo": true
   },
   "militar_portico_levadico_aberto_era2": {
     "id": "militar_portico_levadico_aberto_era2",
-    "nome": "P?rtico Imperial Aberto (Era II)",
+    "nome": "Pórtico Imperial Aberto (Era II)",
     "cat": "legiao",
     "tipo": "predio",
     "tomo": 2,
     "altura": 42,
     "desc": "Grande pórtico imperial de arco pleno aberto para passagem das tropas.",
     "fbx": "militar_portico_levadico_aberto_era2.fbx",
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 225,
     "ocultoNoCatalogo": true
   },
   "militar_portico_levadico_fechado_era2": {
     "id": "militar_portico_levadico_fechado_era2",
-    "nome": "Port?o Blindado de Ferro (Era II)",
+    "nome": "Portão Blindado de Ferro (Era II)",
     "cat": "legiao",
     "tipo": "predio",
     "tomo": 2,
     "altura": 42,
     "desc": "Grade levadiça blindada em ferro negro hermeticamente selada.",
     "fbx": "militar_portico_levadico_fechado_era2.fbx",
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 225
   },
   "militar_torreao_muralha_era2": {
     "id": "militar_torreao_muralha_era2",
-    "nome": "Baluarte Cil?ndrico (Era II)",
+    "nome": "Baluarte Cilíndrico (Era II)",
     "cat": "legiao",
     "tipo": "predio",
     "tomo": 2,
     "altura": 42,
     "desc": "Baluarte cilíndrico impenetrável projetado para resistir a catapultas e magias.",
     "fbx": "militar_torreao_muralha_era2.fbx",
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 225,
     "ocultoNoCatalogo": true
   },
@@ -1160,12 +1161,12 @@ export const CATALOGO = {
     "altura": 42,
     "desc": "Moinho automatizado impulsionado pelas correntes etéreas do Vazio.",
     "fbx": "refino_moinho_arcano_era2.fbx",
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 225
   },
   "poi_circulo_runico_nexus_era2": {
     "id": "poi_circulo_runico_nexus_era2",
-    "nome": "C?rculo R?nico do Nexus",
+    "nome": "Círculo Rúnico do Nexus",
     "cat": "magic",
     "tipo": "predio",
     "tomo": 2,
@@ -1174,7 +1175,7 @@ export const CATALOGO = {
     "fbx": "poi_circulo_runico_nexus_era2.fbx",
     "alma": 3,
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 243
   },
   "recurso_jazida_pedra_vazio_2": {
@@ -1193,7 +1194,7 @@ export const CATALOGO = {
       "essencia": 5
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 253
   },
   "recurso_jazida_ouro_almas_2": {
@@ -1212,7 +1213,7 @@ export const CATALOGO = {
       "essencia": 5
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 256
   },
   "stockpile": {
@@ -1230,12 +1231,12 @@ export const CATALOGO = {
       "carneOssos": 20,
       "essencia": 0
     },
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 258
   },
   "infra_campo_cultivo_terroso_nv2": {
     "id": "infra_campo_cultivo_terroso_nv2",
-    "nome": "Canteiro Est?gio II",
+    "nome": "Canteiro Estígio II",
     "cat": "infra",
     "tipo": "objeto",
     "tomo": 2,
@@ -1249,7 +1250,7 @@ export const CATALOGO = {
       "essencia": 5
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 265
   },
   "sawmill": {
@@ -1281,7 +1282,7 @@ export const CATALOGO = {
       "carneOssos": 25,
       "essencia": 5
     },
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 274
   },
   "tower": {
@@ -1302,7 +1303,7 @@ export const CATALOGO = {
       "carneOssos": 25,
       "essencia": 5
     },
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 279
   },
   "butcher_table": {
@@ -1333,7 +1334,7 @@ export const CATALOGO = {
       "carneOssos": 30,
       "essencia": 5
     },
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 280
   },
   "comercio_bazar_escombros_era1_nv2": {
@@ -1352,7 +1353,7 @@ export const CATALOGO = {
       "essencia": 5
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 280
   },
   "comercio_porto_pesqueiro_era1_nv2": {
@@ -1371,7 +1372,7 @@ export const CATALOGO = {
       "essencia": 5
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 280
   },
   "infra_granja_visceral_era1_nv2": {
@@ -1390,7 +1391,7 @@ export const CATALOGO = {
       "essencia": 5
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 280
   },
   "windmill": {
@@ -1409,7 +1410,7 @@ export const CATALOGO = {
       "carneOssos": 30,
       "essencia": 10
     },
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 290
   },
   "infra_camara_despojos_era1_nv2": {
@@ -1428,12 +1429,12 @@ export const CATALOGO = {
       "essencia": 10
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 294
   },
   "infra_cela_habitacao_tipo2_era1_nv2": {
     "id": "infra_cela_habitacao_tipo2_era1_nv2",
-    "nome": "Morada dos Art?fices II",
+    "nome": "Morada dos Artífices II",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 2,
@@ -1448,12 +1449,12 @@ export const CATALOGO = {
       "essencia": 5
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 296
   },
   "infra_cela_habitacao_tipo3_era1_nv2": {
     "id": "infra_cela_habitacao_tipo3_era1_nv2",
-    "nome": "Chal? de Ard?sia II",
+    "nome": "Chalé de Ardósia II",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 2,
@@ -1468,7 +1469,7 @@ export const CATALOGO = {
       "essencia": 5
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 296
   },
   "infra_granja_visceral_era1_nv2_trigo": {
@@ -1487,7 +1488,7 @@ export const CATALOGO = {
       "essencia": 10
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 296
   },
   "corrupted_soil": {
@@ -1498,7 +1499,7 @@ export const CATALOGO = {
     "tomo": 3,
     "desc": "Terra escura com fissuras de energia carmesim e matéria do Vazio.",
     "vazio": 2,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 300
   },
   "infra_cela_habitacao_tipo1_era1_nv2": {
@@ -1524,7 +1525,7 @@ export const CATALOGO = {
       "essencia": 10
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 304
   },
   "comercio_entreposto_almas_era2_nv1": {
@@ -1542,12 +1543,12 @@ export const CATALOGO = {
       "carneOssos": 40,
       "essencia": 15
     },
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 308
   },
   "comercio_porto_abissal_era2_nv1": {
     "id": "comercio_porto_abissal_era2_nv1",
-    "nome": "Doca das Gal?s Espectrais I",
+    "nome": "Doca das Galés Espectrais I",
     "cat": "aguas",
     "tipo": "predio",
     "tomo": 2,
@@ -1560,7 +1561,7 @@ export const CATALOGO = {
       "carneOssos": 40,
       "essencia": 15
     },
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 308
   },
   "infra_herdade_abissal_era2_nv1": {
@@ -1578,7 +1579,7 @@ export const CATALOGO = {
       "carneOssos": 40,
       "essencia": 15
     },
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 308
   },
   "infra_campo_cultivo_terroso_nv3": {
@@ -1591,7 +1592,7 @@ export const CATALOGO = {
     "desc": "Solo arável denso de alto rendimento com cerca perimetral.",
     "fbx": "infra_campo_cultivo_terroso_nv3.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 310
   },
   "militar_bastilha_flecheiros_era1_nv2": {
@@ -1613,7 +1614,7 @@ export const CATALOGO = {
       "essencia": 10
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 310
   },
   "recurso_jazida_ouro_almas_3": {
@@ -1626,12 +1627,12 @@ export const CATALOGO = {
     "desc": "Rica mina a céu aberto de veios dourados cintilantes.",
     "fbx": "recurso_jazida_ouro_almas_3.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 310
   },
   "recurso_jazida_pedra_vazio_3": {
     "id": "recurso_jazida_pedra_vazio_3",
-    "nome": "Maci?o de Cantaria Abissal III",
+    "nome": "Maciço de Cantaria Abissal III",
     "cat": "natureza",
     "tipo": "objeto",
     "tomo": 3,
@@ -1639,7 +1640,7 @@ export const CATALOGO = {
     "desc": "Maciço rochoso denso rico em blocos de cantaria militar.",
     "fbx": "recurso_jazida_pedra_vazio_3.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 310
   },
   "void_gate": {
@@ -1659,7 +1660,7 @@ export const CATALOGO = {
       "rgba(168,85,247,0.7)"
     ],
     "vazio": 10,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 310
   },
   "fountain": {
@@ -1673,12 +1674,12 @@ export const CATALOGO = {
     "animado": true,
     "alma": 1,
     "fbx": "poi_circulo_runico_nexus_era2.fbx",
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 316
   },
   "poi_maravilha_ancestral_era1_nv2": {
     "id": "poi_maravilha_ancestral_era1_nv2",
-    "nome": "Colunata Cicl?pea dos Antigos II",
+    "nome": "Colunata Ciclópea dos Antigos II",
     "cat": "magic",
     "tipo": "predio",
     "tomo": 2,
@@ -1693,7 +1694,7 @@ export const CATALOGO = {
       "essencia": 5
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 316
   },
   "poi_torre_vigia_obsidiana_era1_nv2": {
@@ -1722,7 +1723,7 @@ export const CATALOGO = {
       "essencia": 15
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 316
   },
   "worship_totem": {
@@ -1742,12 +1743,12 @@ export const CATALOGO = {
       "rgba(34,211,238,0.7)"
     ],
     "alma": 2,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 322
   },
   "comercio_bazar_escombros_era1_nv3": {
     "id": "comercio_bazar_escombros_era1_nv3",
-    "nome": "Mercado da Alf?ndega III",
+    "nome": "Mercado da Alfândega III",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 3,
@@ -1755,12 +1756,12 @@ export const CATALOGO = {
     "desc": "Grande praça de mercado coberta com balança de escambo e alfândega.",
     "fbx": "comercio_bazar_escombros_era1_nv3.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 325
   },
   "comercio_entreposto_almas_era2_nv3": {
     "id": "comercio_entreposto_almas_era2_nv3",
-    "nome": "C?mara do Tributo Abissal III",
+    "nome": "Câmara do Tributo Abissal III",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 3,
@@ -1768,12 +1769,12 @@ export const CATALOGO = {
     "desc": "Câmara do Tesouro e Mercado Central onde o Lorde taxa todo comércio.",
     "fbx": "comercio_entreposto_almas_era2_nv3.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 325
   },
   "comercio_porto_abissal_era2_nv3": {
     "id": "comercio_porto_abissal_era2_nv3",
-    "nome": "Emp?rio Mar?timo das Sombras III",
+    "nome": "Empório Marítimo das Sombras III",
     "cat": "aguas",
     "tipo": "predio",
     "tomo": 3,
@@ -1781,7 +1782,7 @@ export const CATALOGO = {
     "desc": "Empório marítimo das sombras dominando as vias navegáveis do Abismo.",
     "fbx": "comercio_porto_abissal_era2_nv3.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 325
   },
   "comercio_porto_pesqueiro_era1_nv3": {
@@ -1794,12 +1795,12 @@ export const CATALOGO = {
     "desc": "Complexo portuário fluvial com quebra-mar de pedregulhos e farol de brasa.",
     "fbx": "comercio_porto_pesqueiro_era1_nv3.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 325
   },
   "infra_camara_despojos_era1_nv3": {
     "id": "infra_camara_despojos_era1_nv3",
-    "nome": "Fortaleza Log?stica de Despojos III",
+    "nome": "Fortaleza Logística de Despojos III",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 3,
@@ -1807,7 +1808,7 @@ export const CATALOGO = {
     "desc": "Complexo logístico fortificado para estoques de provisões e troféus.",
     "fbx": "infra_camara_despojos_era1_nv3.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 325
   },
   "infra_camara_relicario_era2_nv3": {
@@ -1820,7 +1821,7 @@ export const CATALOGO = {
     "desc": "Cofre imperial sagrado abrigando a riqueza e essência de toda a província.",
     "fbx": "infra_camara_relicario_era2_nv3.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 325
   },
   "infra_granja_visceral_era1_nv3": {
@@ -1833,7 +1834,7 @@ export const CATALOGO = {
     "desc": "Fazenda senhorial completa com silos de madeira escura.",
     "fbx": "infra_granja_visceral_era1_nv3.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 325
   },
   "infra_granja_visceral_era1_nv3_trigo": {
@@ -1846,12 +1847,12 @@ export const CATALOGO = {
     "desc": "Fazenda senhorial com vasta seara em plena maturação.",
     "fbx": "infra_granja_visceral_era1_nv3_trigo.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 325
   },
   "infra_herdade_abissal_era2_nv3": {
     "id": "infra_herdade_abissal_era2_nv3",
-    "nome": "Complexo Agr?rio Abissal III",
+    "nome": "Complexo Agrário Abissal III",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 3,
@@ -1859,7 +1860,7 @@ export const CATALOGO = {
     "desc": "Complexo agrário magisterial garantindo a abundância do império.",
     "fbx": "infra_herdade_abissal_era2_nv3.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 325
   },
   "infra_herdade_abissal_era2_nv3_trigo": {
@@ -1872,12 +1873,12 @@ export const CATALOGO = {
     "desc": "Campos majestosos com trigo primordial sob proteção arcana.",
     "fbx": "infra_herdade_abissal_era2_nv3_trigo.fbx",
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 325
   },
   "infra_mansao_abissal_tipo2_era2_nv1": {
     "id": "infra_mansao_abissal_tipo2_era2_nv1",
-    "nome": "Solar de Calc?rio I",
+    "nome": "Solar de Calcário I",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 2,
@@ -1891,12 +1892,12 @@ export const CATALOGO = {
       "carneOssos": 40,
       "essencia": 15
     },
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 332
   },
   "infra_mansao_abissal_tipo3_era2_nv1": {
     "id": "infra_mansao_abissal_tipo3_era2_nv1",
-    "nome": "Resid?ncia dos Pin?culos I",
+    "nome": "Residência dos Pináculos I",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 2,
@@ -1910,7 +1911,7 @@ export const CATALOGO = {
       "carneOssos": 40,
       "essencia": 15
     },
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 332
   },
   "militar_caserna_legiao_era1_nv2": {
@@ -1932,7 +1933,7 @@ export const CATALOGO = {
       "essencia": 15
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 332
   },
   "soul_well": {
@@ -1952,7 +1953,7 @@ export const CATALOGO = {
       "rgba(34,211,238,0.65)"
     ],
     "alma": 4,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 334
   },
   "blood_altar": {
@@ -1973,7 +1974,7 @@ export const CATALOGO = {
     ],
     "alma": 5,
     "vazio": 8,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 340
   },
   "militar_bastilha_flecheiros_era1_nv3": {
@@ -1987,7 +1988,7 @@ export const CATALOGO = {
     "fbx": "militar_bastilha_flecheiros_era1_nv3.fbx",
     "pop": 2,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 341
   },
   "poi_torre_vigia_obsidiana_era1_nv3": {
@@ -2001,7 +2002,7 @@ export const CATALOGO = {
     "fbx": "poi_torre_vigia_obsidiana_era1_nv3.fbx",
     "pop": 2,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 341
   },
   "poi_maravilha_ancestral_era1_nv1": {
@@ -2027,12 +2028,12 @@ export const CATALOGO = {
       "carneOssos": 30,
       "essencia": 10
     },
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 348
   },
   "infra_cela_habitacao_tipo1_era1_nv3": {
     "id": "infra_cela_habitacao_tipo1_era1_nv3",
-    "nome": "Chal? Nobre Enxaimel III",
+    "nome": "Chalé Nobre Enxaimel III",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 3,
@@ -2041,12 +2042,12 @@ export const CATALOGO = {
     "fbx": "infra_cela_habitacao_tipo1_era1_nv3.fbx",
     "pop": 3,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 349
   },
   "infra_cela_habitacao_tipo2_era1_nv3": {
     "id": "infra_cela_habitacao_tipo2_era1_nv3",
-    "nome": "Solar dos Art?fices III",
+    "nome": "Solar dos Artífices III",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 3,
@@ -2055,7 +2056,7 @@ export const CATALOGO = {
     "fbx": "infra_cela_habitacao_tipo2_era1_nv3.fbx",
     "pop": 3,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 349
   },
   "infra_cela_habitacao_tipo3_era1_nv3": {
@@ -2069,7 +2070,7 @@ export const CATALOGO = {
     "fbx": "infra_cela_habitacao_tipo3_era1_nv3.fbx",
     "pop": 3,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 349
   },
   "militar_caserna_legiao_era1_nv3": {
@@ -2083,12 +2084,12 @@ export const CATALOGO = {
     "fbx": "militar_caserna_legiao_era1_nv3.fbx",
     "pop": 3,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 349
   },
   "poi_torre_vigilante_espectro_era2_nv3": {
     "id": "poi_torre_vigilante_espectro_era2_nv3",
-    "nome": "Agulha da Chama Perp?tua III",
+    "nome": "Agulha da Chama Perpétua III",
     "cat": "legiao",
     "tipo": "predio",
     "tomo": 3,
@@ -2097,7 +2098,7 @@ export const CATALOGO = {
     "fbx": "poi_torre_vigilante_espectro_era2_nv3.fbx",
     "pop": 3,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 349
   },
   "crypt": {
@@ -2118,7 +2119,7 @@ export const CATALOGO = {
       38,
       "rgba(74,222,128,0.65)"
     ],
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 357
   },
   "militar_baluarte_espectral_era2_nv3": {
@@ -2132,7 +2133,7 @@ export const CATALOGO = {
     "fbx": "militar_baluarte_espectral_era2_nv3.fbx",
     "pop": 4,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 357
   },
   "gate": {
@@ -2150,7 +2151,7 @@ export const CATALOGO = {
       "carneOssos": 25,
       "essencia": 5
     },
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 359
   },
   "magia_santuario_devocao_era1_nv2": {
@@ -2177,7 +2178,7 @@ export const CATALOGO = {
       "essencia": 25
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 364
   },
   "infra_mansao_abissal_tipo1_era2_nv3": {
@@ -2191,7 +2192,7 @@ export const CATALOGO = {
     "fbx": "infra_mansao_abissal_tipo1_era2_nv3.fbx",
     "pop": 5,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 365
   },
   "infra_mansao_abissal_tipo2_era2_nv3": {
@@ -2205,7 +2206,7 @@ export const CATALOGO = {
     "fbx": "infra_mansao_abissal_tipo2_era2_nv3.fbx",
     "pop": 5,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 365
   },
   "infra_mansao_abissal_tipo3_era2_nv3": {
@@ -2219,12 +2220,12 @@ export const CATALOGO = {
     "fbx": "infra_mansao_abissal_tipo3_era2_nv3.fbx",
     "pop": 5,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 365
   },
   "militar_guarnicao_abissal_era2_nv3": {
     "id": "militar_guarnicao_abissal_era2_nv3",
-    "nome": "Cidadela da Legi?o III",
+    "nome": "Cidadela da Legião III",
     "cat": "legiao",
     "tipo": "predio",
     "tomo": 3,
@@ -2233,7 +2234,7 @@ export const CATALOGO = {
     "fbx": "militar_guarnicao_abissal_era2_nv3.fbx",
     "pop": 5,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 365
   },
   "poi_nucleo_senhorial_era1_nv3": {
@@ -2247,7 +2248,7 @@ export const CATALOGO = {
     "fbx": "poi_nucleo_senhorial_era1_nv3.fbx",
     "pop": 5,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 365
   },
   "void_obelisk": {
@@ -2268,12 +2269,12 @@ export const CATALOGO = {
     ],
     "alma": 8,
     "vazio": 12,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 373
   },
   "magia_santuario_devocao_era1_nv3": {
     "id": "magia_santuario_devocao_era1_nv3",
-    "nome": "Mosteiro dos C?nticos III",
+    "nome": "Mosteiro dos Cânticos III",
     "cat": "magic",
     "tipo": "predio",
     "tomo": 3,
@@ -2282,12 +2283,12 @@ export const CATALOGO = {
     "fbx": "magia_santuario_devocao_era1_nv3.fbx",
     "alma": 9,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 379
   },
   "magia_templo_primordial_era2_nv3": {
     "id": "magia_templo_primordial_era2_nv3",
-    "nome": "Bas?lica C?smica do Vazio III",
+    "nome": "Basílica Cósmica do Vazio III",
     "cat": "magic",
     "tipo": "predio",
     "tomo": 3,
@@ -2296,12 +2297,12 @@ export const CATALOGO = {
     "fbx": "magia_templo_primordial_era2_nv3.fbx",
     "alma": 9,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 379
   },
   "poi_maravilha_ancestral_era1_nv3": {
     "id": "poi_maravilha_ancestral_era1_nv3",
-    "nome": "Pante?o Monumental dos Antigos III",
+    "nome": "Panteão Monumental dos Antigos III",
     "cat": "magic",
     "tipo": "predio",
     "tomo": 3,
@@ -2310,12 +2311,12 @@ export const CATALOGO = {
     "fbx": "poi_maravilha_ancestral_era1_nv3.fbx",
     "alma": 9,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 379
   },
   "poi_nexus_primordial_era2_nv3": {
     "id": "poi_nexus_primordial_era2_nv3",
-    "nome": "Cora??o Absoluto do Abismo III",
+    "nome": "Coração Absoluto do Abismo III",
     "cat": "magic",
     "tipo": "predio",
     "tomo": 3,
@@ -2324,7 +2325,7 @@ export const CATALOGO = {
     "fbx": "poi_nexus_primordial_era2_nv3.fbx",
     "alma": 9,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 379
   },
   "poi_trono_cidadela_abissal_era2_nv3": {
@@ -2338,7 +2339,7 @@ export const CATALOGO = {
     "fbx": "poi_trono_cidadela_abissal_era2_nv3.fbx",
     "pop": 8,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 389
   },
   "poi_nucleo_senhorial_era1_nv2": {
@@ -2360,7 +2361,7 @@ export const CATALOGO = {
       "essencia": 30
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato II ? O Talho",
+    "ato": "Ato II · O Talho",
     "ordemCusto": 405
   },
   "infra_herdade_abissal_era2_nv1_trigo": {
@@ -2378,7 +2379,7 @@ export const CATALOGO = {
       "carneOssos": 40,
       "essencia": 15
     },
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 410
   },
   "infra_camara_relicario_era2_nv1": {
@@ -2396,12 +2397,12 @@ export const CATALOGO = {
       "carneOssos": 45,
       "essencia": 20
     },
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 424
   },
   "comercio_entreposto_almas_era2_nv2": {
     "id": "comercio_entreposto_almas_era2_nv2",
-    "nome": "Emp?rio Imperial II",
+    "nome": "Empório Imperial II",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 3,
@@ -2415,7 +2416,7 @@ export const CATALOGO = {
       "essencia": 25
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 440
   },
   "comercio_porto_abissal_era2_nv2": {
@@ -2434,12 +2435,12 @@ export const CATALOGO = {
       "essencia": 25
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 440
   },
   "infra_camara_relicario_era2_nv2": {
     "id": "infra_camara_relicario_era2_nv2",
-    "nome": "Grande Relic?rio R?nico II",
+    "nome": "Grande Relicário Rúnico II",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 3,
@@ -2453,7 +2454,7 @@ export const CATALOGO = {
       "essencia": 25
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 440
   },
   "infra_herdade_abissal_era2_nv2": {
@@ -2472,7 +2473,7 @@ export const CATALOGO = {
       "essencia": 25
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 440
   },
   "poi_torre_vigilante_espectro_era2_nv1": {
@@ -2500,7 +2501,7 @@ export const CATALOGO = {
       "carneOssos": 45,
       "essencia": 20
     },
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 440
   },
   "infra_herdade_abissal_era2_nv2_trigo": {
@@ -2519,7 +2520,7 @@ export const CATALOGO = {
       "essencia": 25
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 446
   },
   "infra_mansao_abissal_tipo1_era2_nv1": {
@@ -2540,7 +2541,7 @@ export const CATALOGO = {
       "carneOssos": 45,
       "essencia": 20
     },
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 448
   },
   "militar_baluarte_espectral_era2_nv1": {
@@ -2567,7 +2568,7 @@ export const CATALOGO = {
       "carneOssos": 45,
       "essencia": 20
     },
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 448
   },
   "militar_guarnicao_abissal_era2_nv1": {
@@ -2594,12 +2595,12 @@ export const CATALOGO = {
       "carneOssos": 45,
       "essencia": 20
     },
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 456
   },
   "poi_torre_vigilante_espectro_era2_nv2": {
     "id": "poi_torre_vigilante_espectro_era2_nv2",
-    "nome": "Torre?o Antimagia Espectral II",
+    "nome": "Torreão Antimagia Espectral II",
     "cat": "legiao",
     "tipo": "predio",
     "tomo": 3,
@@ -2614,7 +2615,7 @@ export const CATALOGO = {
     },
     "pop": 2,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 456
   },
   "temple": {
@@ -2641,7 +2642,7 @@ export const CATALOGO = {
       "carneOssos": 40,
       "essencia": 25
     },
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 459
   },
   "militar_baluarte_espectral_era2_nv2": {
@@ -2661,12 +2662,12 @@ export const CATALOGO = {
     },
     "pop": 3,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 464
   },
   "infra_mansao_abissal_tipo1_era2_nv2": {
     "id": "infra_mansao_abissal_tipo1_era2_nv2",
-    "nome": "Mans?o Abissal II",
+    "nome": "Mansão Abissal II",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 3,
@@ -2681,12 +2682,12 @@ export const CATALOGO = {
       "essencia": 25
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 472
   },
   "infra_mansao_abissal_tipo2_era2_nv2": {
     "id": "infra_mansao_abissal_tipo2_era2_nv2",
-    "nome": "Solar das G?rgulas II",
+    "nome": "Solar das Gárgulas II",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 3,
@@ -2701,12 +2702,12 @@ export const CATALOGO = {
       "essencia": 25
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 472
   },
   "infra_mansao_abissal_tipo3_era2_nv2": {
     "id": "infra_mansao_abissal_tipo3_era2_nv2",
-    "nome": "Mans?o Ogival II",
+    "nome": "Mansão Ogival II",
     "cat": "infra",
     "tipo": "predio",
     "tomo": 3,
@@ -2721,7 +2722,7 @@ export const CATALOGO = {
       "essencia": 25
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 472
   },
   "magia_templo_primordial_era2_nv2": {
@@ -2741,12 +2742,12 @@ export const CATALOGO = {
       "essencia": 25
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 476
   },
   "poi_nexus_primordial_era2_nv2": {
     "id": "poi_nexus_primordial_era2_nv2",
-    "nome": "Pin?culo do Nexus Primordial II",
+    "nome": "Pináculo do Nexus Primordial II",
     "cat": "magic",
     "tipo": "predio",
     "tomo": 3,
@@ -2761,12 +2762,12 @@ export const CATALOGO = {
       "essencia": 25
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 476
   },
   "militar_guarnicao_abissal_era2_nv2": {
     "id": "militar_guarnicao_abissal_era2_nv2",
-    "nome": "Guarni??o Abissal II",
+    "nome": "Guarnição Abissal II",
     "cat": "legiao",
     "tipo": "predio",
     "tomo": 3,
@@ -2781,7 +2782,7 @@ export const CATALOGO = {
     },
     "pop": 5,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 480
   },
   "magia_templo_primordial_era2_nv1": {
@@ -2809,7 +2810,7 @@ export const CATALOGO = {
       "carneOssos": 50,
       "essencia": 25
     },
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 488
   },
   "poi_trono_cidadela_abissal_era2_nv2": {
@@ -2829,7 +2830,7 @@ export const CATALOGO = {
     },
     "pop": 7,
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 496
   },
   "nexus": {
@@ -2854,7 +2855,7 @@ export const CATALOGO = {
       "carneOssos": 60,
       "essencia": 30
     },
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 525
   },
   "poi_trono_cidadela_abissal_era2_nv1": {
@@ -2882,7 +2883,7 @@ export const CATALOGO = {
       "carneOssos": 75,
       "essencia": 35
     },
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 537
   },
   "poi_nexus_primordial_era2_nv1": {
@@ -2909,10 +2910,85 @@ export const CATALOGO = {
       "essencia": 30
     },
     "ocultoNoCatalogo": true,
-    "ato": "Ato III ? P?ntano da Peste",
+    "ato": "Ato III · Pântano da Peste",
     "ordemCusto": 555
   }
 };
 
-// Integração Orgânica do Catálogo Modular do Ato I (Floresta Negra)
-Object.assign(CATALOGO, CATALOGO_ATO1_FLORESTA);
+// Integração Orgânica do Catálogo Modular do Ato I (Floresta Negra) mantendo ordenação por ordemCusto (mais barato -> mais caro)
+const _mergedEntries = Object.entries({ ...CATALOGO, ...CATALOGO_ATO1_FLORESTA }).sort(
+  (a, b) => (a[1].ordemCusto || 0) - (b[1].ordemCusto || 0)
+);
+for (const k of Object.keys(CATALOGO)) {
+  delete CATALOGO[k];
+}
+for (const [k, v] of _mergedEntries) {
+  CATALOGO[k] = v;
+}
+
+// ============================================================================
+// PROTOCOLO DO ARQUITETO DO VAZIO: CANONIZAÇÃO DE LUZES E VIGÍLIA NOTURNA
+// Nem toda estrutura arde na escuridão: apenas Luminárias públicas,
+// Efeitos Mágicos/Rituais, Balizas de Vigília Militar e o Trono do Soberano.
+// Casas, cabanas, celeiros, armazéns e celas permanecem imersos nas sombras.
+// ============================================================================
+const CANON_LUMINARIAS = new Set(["lantern"]);
+const CANON_VIGILIA = new Set([
+  "tower",
+  "torre_vigia_floresta",
+  "poi_torre_vigia_obsidiana_era1_nv1",
+  "poi_torre_vigia_obsidiana_era1_nv2",
+  "poi_torre_vigia_obsidiana_era1_nv3",
+  "poi_torre_vigilante_espectro_era2_nv1",
+  "poi_torre_vigilante_espectro_era2_nv2",
+  "poi_torre_vigilante_espectro_era2_nv3",
+  "militar_guarnicao_abissal_era2_nv1",
+  "militar_guarnicao_abissal_era2_nv2",
+  "militar_guarnicao_abissal_era2_nv3"
+]);
+const CANON_TRONO = new Set([
+  "poi_nucleo_senhorial_era1_nv1",
+  "poi_nucleo_senhorial_era1_nv2",
+  "poi_nucleo_senhorial_era1_nv3",
+  "poi_trono_cidadela_abissal_era2_nv1",
+  "poi_trono_cidadela_abissal_era2_nv2",
+  "poi_trono_cidadela_abissal_era2_nv3"
+]);
+const CANON_MAGICOS = new Set([
+  "blacksmith",
+  "sawmill",
+  "butcher_table",
+  "void_gate",
+  "worship_totem",
+  "soul_well",
+  "blood_altar",
+  "crypt",
+  "void_obelisk",
+  "temple",
+  "nexus",
+  "militar_baluarte_espectral_era2_nv1",
+  "magia_santuario_devocao_era1_nv2",
+  "magia_templo_primordial_era2_nv1",
+  "poi_maravilha_ancestral_era1_nv1",
+  "poi_nexus_primordial_era2_nv1"
+]);
+
+for (const [id, item] of Object.entries(CATALOGO)) {
+  if (CANON_LUMINARIAS.has(id)) {
+    item.tipoLuz = "luminaria";
+    if (!item.luz) item.luz = [0, -21, 34, "rgba(255,179,0,0.85)"];
+  } else if (CANON_VIGILIA.has(id)) {
+    item.tipoLuz = "vigilia";
+    if (!item.luz) item.luz = [0, -38, 42, "rgba(245,158,11,0.75)"];
+  } else if (CANON_TRONO.has(id)) {
+    item.tipoLuz = "trono";
+    if (!item.luz) item.luz = [0, -14, 38, "rgba(245,158,11,0.7)"];
+  } else if (CANON_MAGICOS.has(id) || id.startsWith("magia_") || id.startsWith("poi_circulo_")) {
+    item.tipoLuz = "magico";
+    if (!item.luz) item.luz = [0, -18, 38, "rgba(168,85,247,0.75)"];
+  } else {
+    // Expurgar qualquer luz espúria de habitações, celas ou armazéns
+    delete item.tipoLuz;
+    delete item.luz;
+  }
+}

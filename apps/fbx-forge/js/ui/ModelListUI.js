@@ -1,6 +1,7 @@
 /**
- * MODEL LIST UI · A LISTA DAS ALMAS
- * Gerencia a renderização e interação da barra lateral esquerda de modelos.
+ * MODEL LIST UI · O ARQUIVO DE ALMAS & ÁRVORE DE DIRETÓRIOS
+ * Gerencia a hierarquia canônica de assets, categorização por biomas/atos,
+ * criação de pastas, renomeação de itens, drag & drop e reclassificação.
  */
 
 export class ModelListUI {
@@ -11,9 +12,12 @@ export class ModelListUI {
     filterPills,
     bulkBar,
     catalog,
+    modal,
     onSelectModel,
     onDeleteSingle,
-    onBatchDelete
+    onBatchDelete,
+    onReplaceGeometry,
+    onSaveManifest
   }) {
     this.container = container;
     this.searchInput = searchInput;
@@ -21,34 +25,43 @@ export class ModelListUI {
     this.filterPills = filterPills;
     this.bulkBar = bulkBar;
     this.catalog = catalog;
+    this.modal = modal;
     this.onSelectModel = onSelectModel;
     this.onDeleteSingle = onDeleteSingle;
     this.onBatchDelete = onBatchDelete;
+    this.onReplaceGeometry = onReplaceGeometry;
+    this.onSaveManifest = onSaveManifest;
 
+    this.viewMode = 'list'; // 'list' | 'tree'
+    this.draggedItemId = null;
     this._bindEvents();
   }
 
   _bindEvents() {
-    // Busca por texto com debounce suave
-    this.searchInput.addEventListener('input', (e) => {
-      const val = e.target.value;
-      if (val) {
-        this.searchClearBtn.classList.add('visible');
-      } else {
+    // 1. Busca textual
+    if (this.searchInput) {
+      this.searchInput.addEventListener('input', (e) => {
+        const val = e.target.value;
+        if (val) {
+          if (this.searchClearBtn) this.searchClearBtn.classList.add('visible');
+        } else {
+          if (this.searchClearBtn) this.searchClearBtn.classList.remove('visible');
+        }
+        this.catalog.setSearchQuery(val);
+        this.render();
+      });
+    }
+
+    if (this.searchClearBtn) {
+      this.searchClearBtn.addEventListener('click', () => {
+        if (this.searchInput) this.searchInput.value = '';
         this.searchClearBtn.classList.remove('visible');
-      }
-      this.catalog.setSearchQuery(val);
-      this.render();
-    });
+        this.catalog.setSearchQuery('');
+        this.render();
+      });
+    }
 
-    this.searchClearBtn.addEventListener('click', () => {
-      this.searchInput.value = '';
-      this.searchClearBtn.classList.remove('visible');
-      this.catalog.setSearchQuery('');
-      this.render();
-    });
-
-    // Pílulas de filtro
+    // 2. Pílulas de filtro canônicas (DNA do Necro)
     this.filterPills.forEach((pill) => {
       pill.addEventListener('click', () => {
         this.filterPills.forEach(p => p.classList.remove('active'));
@@ -59,7 +72,7 @@ export class ModelListUI {
       });
     });
 
-    // Ações em Massa
+    // 3. Ações em Massa
     const btnSelectAll = document.getElementById('btnSelectAll');
     if (btnSelectAll) {
       btnSelectAll.addEventListener('click', () => {
@@ -85,11 +98,161 @@ export class ModelListUI {
         }
       });
     }
+
+    // 4. Alternador de Visualização Lista / Árvore
+    const btnToggleViewMode = document.getElementById('btnToggleViewMode');
+    if (btnToggleViewMode) {
+      btnToggleViewMode.addEventListener('click', () => {
+        this.viewMode = this.viewMode === 'list' ? 'tree' : 'list';
+        btnToggleViewMode.textContent = this.viewMode === 'list' ? '📁 Árvore' : '📜 Lista';
+        this.render();
+      });
+    }
+
+    // 5. Botão [+ Pasta]
+    const btnCreateFolder = document.getElementById('btnCreateFolder');
+    if (btnCreateFolder) {
+      btnCreateFolder.addEventListener('click', () => {
+        this.handleCreateFolder();
+      });
+    }
+
+    // 6. Botão [✏️ Renomear]
+    const btnRenameModel = document.getElementById('btnRenameModel');
+    if (btnRenameModel) {
+      btnRenameModel.addEventListener('click', () => {
+        const active = this.catalog.getSelectedItem();
+        if (!active) {
+          if (this.modal) this.modal.showToast('Selecione um asset no Arquivo de Almas para renomear.', 'blood');
+          return;
+        }
+        this.handleRenameItem(active);
+      });
+    }
+
+    // 7. Botão [📋 Duplicar]
+    const btnDuplicateModel = document.getElementById('btnDuplicateModel');
+    if (btnDuplicateModel) {
+      btnDuplicateModel.addEventListener('click', () => {
+        const active = this.catalog.getSelectedItem();
+        if (!active) {
+          if (this.modal) this.modal.showToast('Selecione um asset no Arquivo de Almas para duplicar.', 'blood');
+          return;
+        }
+        this.handleDuplicateItem(active);
+      });
+    }
+  }
+
+  async handleDuplicateItem(item) {
+    if (!this.modal) return;
+    const baseName = item.name.replace(/\.[^/.]+$/, '');
+    const newName = await this.modal.prompt({
+      title: 'Duplicar Asset (Criar Variante)',
+      message: `Criar variante/clone de <strong>${item.name}</strong>:`,
+      defaultValue: `${baseName}_variante`,
+      placeholder: 'ex: tier1_camisa_carmesim',
+      confirmText: 'Duplicar'
+    });
+
+    if (!newName) return;
+
+    const newItem = this.catalog.duplicateItem(item.id, newName.trim());
+    this.render();
+    if (this.onSelectModel && newItem) {
+      this.onSelectModel(newItem);
+    }
+    this.modal.showToast(`Variante '${newItem.name}' forjada no catálogo.`, 'gold');
+  }
+
+  async handleCreateFolder(parentPath = '') {
+    if (!this.modal) return;
+    const placeholder = parentPath ? `${parentPath}/nova_pasta` : 'ex: ato1_floresta/props';
+    const folderName = await this.modal.prompt({
+      title: 'Criar Pasta no Arquivo de Almas',
+      message: parentPath ? `Criar subpasta dentro de <strong>${parentPath}</strong>:` : 'Digite o caminho relativo da nova pasta:',
+      defaultValue: '',
+      placeholder,
+      confirmText: 'Criar Pasta'
+    });
+
+    if (!folderName) return;
+
+    const fullPath = parentPath ? `${parentPath}/${folderName.trim()}` : folderName.trim();
+    this.catalog.createFolder(fullPath);
+
+    // Muda automaticamente para visualização de árvore se estiver em lista
+    if (this.viewMode !== 'tree') {
+      this.viewMode = 'tree';
+      const btnToggle = document.getElementById('btnToggleViewMode');
+      if (btnToggle) btnToggle.textContent = '📜 Lista';
+    }
+
+    this.render();
+    this.modal.showToast(`Pasta '${fullPath}' forjada no Arquivo de Almas.`, 'gold');
+  }
+
+  async handleRenameFolder(folderPath) {
+    if (!this.modal) return;
+    const oldName = folderPath.split('/').pop();
+    const newName = await this.modal.prompt({
+      title: 'Renomear Pasta de Assets',
+      message: `Renomear pasta <strong>${folderPath}</strong>:`,
+      defaultValue: oldName,
+      confirmText: 'Renomear'
+    });
+
+    if (!newName || newName.trim() === oldName) return;
+
+    const parts = folderPath.split('/');
+    parts.pop();
+    parts.push(newName.trim());
+    const newPath = parts.join('/');
+
+    this.catalog.renameFolder(folderPath, newPath);
+    this.render();
+    this.modal.showToast(`Pasta renomeada para '${newPath}'.`, 'gold');
+  }
+
+  async handleRenameItem(item) {
+    if (!this.modal) return;
+    const currentName = item.name.replace(/\.[^/.]+$/, '');
+    const newName = await this.modal.prompt({
+      title: 'Renomear Asset Canônico',
+      message: `Digite o novo nome para <code>${item.name}</code>:`,
+      defaultValue: currentName,
+      confirmText: 'Salvar Nome'
+    });
+
+    if (!newName || newName.trim() === currentName) return;
+
+    this.catalog.renameItem(item.id, newName.trim());
+    this.render();
+    this.modal.showToast(`Asset rebatizado como '${item.name}'.`, 'gold');
+  }
+
+  async handleMoveItem(item) {
+    if (!this.modal) return;
+    const currentFolder = item.path.includes('/') ? item.path.substring(0, item.path.lastIndexOf('/')) : '';
+    const targetFolder = await this.modal.prompt({
+      title: 'Mover Asset para Pasta',
+      message: `Mover <strong>${item.name}</strong> para nova pasta (vazio para Raiz):`,
+      defaultValue: currentFolder,
+      placeholder: 'ex: ato2_talho/criptas ou ato1_floresta/natureza',
+      confirmText: 'Mover'
+    });
+
+    if (targetFolder === null) return;
+
+    this.catalog.moveItemToFolder(item.id, targetFolder.trim());
+    this.render();
+    this.modal.showToast(`'${item.name}' realocado para '${targetFolder || 'Raiz'}'.`, 'gold');
   }
 
   render() {
-    const items = this.catalog.getFilteredItems();
+    if (!this.container) return;
     this.container.innerHTML = '';
+    const items = this.catalog.getFilteredItems();
 
     if (items.length === 0) {
       const emptyDiv = document.createElement('div');
@@ -99,114 +262,415 @@ export class ModelListUI {
       emptyDiv.style.fontSize = '0.75rem';
       emptyDiv.innerHTML = `
         <div style="font-size: 1.8rem; margin-bottom: 8px;">📭</div>
-        Nenhum modelo FBX encontrado neste filtro.
+        Nenhum modelo 3D encontrado neste filtro.
       `;
       this.container.appendChild(emptyDiv);
       this._updateBulkBarState();
       return;
     }
 
-    const query = this.catalog.searchQuery;
-
-    items.forEach((item) => {
-      const card = document.createElement('div');
-      card.className = `model-card ${item.id === this.catalog.selectedId ? 'active' : ''} ${item.markedDelete ? 'marked-delete' : ''}`;
-      card.dataset.id = item.id;
-
-      // Checkbox
-      const check = document.createElement('input');
-      check.type = 'checkbox';
-      check.className = 'model-card-check';
-      check.checked = item.selected;
-      check.title = 'Selecionar para exportação ou ação em lote';
-      check.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.catalog.toggleSelected(item.id);
-        this._updateBulkBarState();
-      });
-
-      // Informações
-      const info = document.createElement('div');
-      info.className = 'model-card-info';
-
-      const nameDiv = document.createElement('div');
-      nameDiv.className = 'model-card-name';
-      nameDiv.title = item.path;
-      nameDiv.innerHTML = this._highlightMatch(item.name, query);
-
-      const metaDiv = document.createElement('div');
-      metaDiv.className = 'model-card-meta';
-
-      const sizeSpan = document.createElement('span');
-      sizeSpan.textContent = this.catalog.formatBytes(item.size);
-
-      metaDiv.appendChild(sizeSpan);
-
-      if (item.inspected) {
-        if (item.hasAnimations) {
-          const animBadge = document.createElement('span');
-          animBadge.className = 'badge-anim';
-          animBadge.textContent = `🎬 ${item.animationsCount} anim`;
-          metaDiv.appendChild(animBadge);
-        } else {
-          const staticBadge = document.createElement('span');
-          staticBadge.className = 'badge-static';
-          staticBadge.textContent = '🧱 estático';
-          metaDiv.appendChild(staticBadge);
-        }
-      }
-
-      info.appendChild(nameDiv);
-      info.appendChild(metaDiv);
-
-      // Ações Rápidas (Favoritar, Deletar)
-      const actions = document.createElement('div');
-      actions.className = 'model-card-actions';
-
-      // Botão Favorito
-      const btnFav = document.createElement('button');
-      btnFav.className = 'btn-card-action';
-      btnFav.title = item.favorite ? 'Remover dos Favoritos' : 'Marcar como Favorito';
-      btnFav.textContent = item.favorite ? '⭐' : '☆';
-      if (item.favorite) btnFav.style.color = 'var(--gold-bright)';
-      btnFav.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.catalog.toggleFavorite(item.id);
-        this.render();
-      });
-
-      // Botão Excluir/Remover
-      const btnDel = document.createElement('button');
-      btnDel.className = 'btn-card-action btn-del';
-      btnDel.title = 'Remover ou Excluir do Disco';
-      btnDel.textContent = '🗑️';
-      btnDel.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (this.onDeleteSingle) {
-          this.onDeleteSingle(item);
-        }
-      });
-
-      actions.appendChild(btnFav);
-      actions.appendChild(btnDel);
-
-      card.appendChild(check);
-      card.appendChild(info);
-      card.appendChild(actions);
-
-      // Clique no card seleciona e exibe no visualizador
-      card.addEventListener('click', () => {
-        this.catalog.selectItem(item.id);
-        this._updateActiveCardClass(card);
-        if (this.onSelectModel) {
-          this.onSelectModel(item);
-        }
-      });
-
-      this.container.appendChild(card);
-    });
+    if (this.viewMode === 'tree') {
+      this._renderTreeView();
+    } else {
+      this._renderListView(items);
+    }
 
     this._updateBulkBarState();
+  }
+
+  _renderListView(items) {
+    items.forEach((item) => {
+      const card = this._createCardElement(item);
+      this.container.appendChild(card);
+    });
+  }
+
+  _createCardElement(item) {
+    const card = document.createElement('div');
+    card.className = `model-card ${item.id === this.catalog.selectedId ? 'active' : ''} ${item.markedDelete ? 'marked-delete' : ''}`;
+    card.dataset.id = item.id;
+    card.draggable = true;
+
+    // Drag & Drop
+    card.addEventListener('dragstart', (e) => {
+      this.draggedItemId = item.id;
+      e.dataTransfer.setData('text/plain', item.id);
+      card.classList.add('dragging');
+    });
+
+    card.addEventListener('dragend', () => {
+      card.classList.remove('dragging');
+      this.draggedItemId = null;
+    });
+
+    // Checkbox de seleção em massa
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.className = 'model-card-check';
+    check.checked = item.selected;
+    check.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.catalog.toggleSelected(item.id);
+      this._updateBulkBarState();
+    });
+
+    // Informações Centrais
+    const info = document.createElement('div');
+    info.className = 'model-card-info';
+
+    // Nome e Badges
+    const nameRow = document.createElement('div');
+    nameRow.className = 'model-card-name';
+    nameRow.innerHTML = this._highlightMatch(item.name, this.catalog.searchQuery);
+
+    const papelDiv = document.createElement('div');
+    papelDiv.className = 'model-item-papel';
+    papelDiv.textContent = `${item.papel || item.name} · ${item.tipo || 'Asset'}`;
+
+    const metaDiv = document.createElement('div');
+    metaDiv.className = 'model-card-meta';
+
+    // Badge de Formato
+    const formatBadge = document.createElement('span');
+    formatBadge.className = `format-badge badge-${item.format}`;
+    formatBadge.textContent = item.format.toUpperCase();
+    metaDiv.appendChild(formatBadge);
+
+    // Badge de Ato Canônico
+    const actBadge = document.createElement('span');
+    actBadge.className = `act-badge act-${(item.act || 'ato_i').toLowerCase()}`;
+    actBadge.textContent = item.act === 'ATO_I' ? '🌲 Ato I' : (item.act === 'ATO_II' ? '🩸 Ato II' : (item.act === 'LEGIAO' ? '👥 Legião' : '✨ Ato III'));
+    metaDiv.appendChild(actBadge);
+
+    // Badge de Sub-Pack
+    const subpackName = item.subpack || item.category || 'INFRA';
+    const subBadge = document.createElement('span');
+    subBadge.className = `category-badge cat-${subpackName.toLowerCase()}`;
+    const subIcon = subpackName === 'INFRA' ? '🏛️ ' : (subpackName === 'NATUREZA' ? '🌲 ' : (subpackName === 'CONQUISTA' ? '⚔️ ' : (subpackName === 'ADERECOS' ? '🕯️ ' : '👥 ')));
+    subBadge.textContent = `${subIcon}${subpackName}`;
+    metaDiv.appendChild(subBadge);
+
+    // Badge de Criticidade
+    if (item.criticidade && item.criticidade !== 'cosmetico') {
+      const critBadge = document.createElement('span');
+      critBadge.style.fontSize = '0.62rem';
+      critBadge.style.padding = '1px 5px';
+      critBadge.style.borderRadius = '3px';
+      critBadge.style.fontWeight = '700';
+
+      if (item.criticidade === 'vital') {
+        critBadge.style.background = 'rgba(239, 68, 68, 0.2)';
+        critBadge.style.border = '1px solid #ef4444';
+        critBadge.style.color = '#fca5a5';
+        critBadge.textContent = '🔴 VITAL';
+      } else if (item.criticidade === 'conquista') {
+        critBadge.style.background = 'rgba(201, 162, 39, 0.2)';
+        critBadge.style.border = '1px solid #c9a227';
+        critBadge.style.color = '#fde047';
+        critBadge.textContent = '⚔️ MARCO';
+      } else if (item.criticidade === 'recurso') {
+        critBadge.style.background = 'rgba(34, 197, 94, 0.2)';
+        critBadge.style.border = '1px solid #22c55e';
+        critBadge.style.color = '#86efac';
+        critBadge.textContent = '🌱 RECURSO';
+      }
+      metaDiv.appendChild(critBadge);
+    }
+
+    // Badge de Footprint (Interativo: clique para alternar 1x1 ⇄ 2x2 ⇄ 3x3)
+    const fpBadge = document.createElement('span');
+    fpBadge.className = 'badge-footprint';
+    fpBadge.textContent = item.footprint ? `📐 ${item.footprint}` : '📐 1x1';
+    fpBadge.title = 'Clique para alternar a pegada no grid (1x1 ⇄ 2x2 ⇄ 3x3)';
+    fpBadge.style.cursor = 'pointer';
+    fpBadge.style.userSelect = 'none';
+    fpBadge.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const current = item.footprint || '1x1';
+      const seq = ['1x1', '2x1', '2x2', '3x3', '4x4', '5x5'];
+      const next = seq[(seq.indexOf(current) + 1) % seq.length] || '1x1';
+      item.footprint = next;
+      fpBadge.textContent = `📐 ${next}`;
+
+      const sel = document.getElementById('selectModelFootprint');
+      if (sel && this.catalog.getSelectedItem()?.name === item.name) {
+        sel.value = next;
+      }
+      const specGrid = document.getElementById('specGridFootprint');
+      if (specGrid && this.catalog.getSelectedItem()?.name === item.name) {
+        specGrid.textContent = `${next} tile`;
+      }
+
+      if (this.modal) {
+        this.modal.showToast(`📐 Pegada de '${item.name}' alterada para ${next} e salva no manifesto!`, 'info');
+      }
+
+      if (this.onSaveManifest) {
+        this.onSaveManifest();
+      }
+    });
+    metaDiv.appendChild(fpBadge);
+
+    // Badge de Cota no Bioma
+    if (item.cota) {
+      const cotaBadge = document.createElement('span');
+      cotaBadge.style.fontSize = '0.62rem';
+      cotaBadge.style.padding = '1px 4px';
+      cotaBadge.style.borderRadius = '3px';
+      cotaBadge.style.background = 'rgba(56, 189, 248, 0.15)';
+      cotaBadge.style.border = '1px solid #38bdf8';
+      cotaBadge.style.color = '#7dd3fc';
+      cotaBadge.textContent = `🎯 Cota: ${item.cota}`;
+      metaDiv.appendChild(cotaBadge);
+    }
+
+    // Badge de Loot
+    if (item.lootTipo && item.lootQtd) {
+      const lootBadge = document.createElement('span');
+      lootBadge.className = 'badge-loot';
+      const icon = item.lootTipo === 'madeira' ? '🪵' : (item.lootTipo === 'ossos' ? '🦴' : (item.lootTipo === 'almas' ? '🕯️' : '🥩'));
+      lootBadge.textContent = `${icon} ${item.lootQtd}`;
+      metaDiv.appendChild(lootBadge);
+    }
+
+    if (item.aptoTalho) {
+      const talhoBadge = document.createElement('span');
+      talhoBadge.className = 'badge-talho';
+      talhoBadge.textContent = '🩸 Talho';
+      metaDiv.appendChild(talhoBadge);
+    }
+
+    // Linha Inferior de Tamanho e Status (estático / animado) estilo Blender
+    const footerDiv = document.createElement('div');
+    footerDiv.style.display = 'flex';
+    footerDiv.style.alignItems = 'center';
+    footerDiv.style.gap = '8px';
+    footerDiv.style.fontSize = '0.64rem';
+    footerDiv.style.color = '#94a3b8';
+    footerDiv.style.marginTop = '3px';
+
+    const sizeSpan = document.createElement('span');
+    sizeSpan.innerHTML = `🗂️ ${this.catalog.formatBytes(item.size)}`;
+    footerDiv.appendChild(sizeSpan);
+
+    const statusBadge = document.createElement('span');
+    if (item.hasAnimations) {
+      statusBadge.style.color = '#c084fc';
+      statusBadge.textContent = `🎬 animado (${item.animationsCount})`;
+    } else {
+      statusBadge.style.color = '#64748b';
+      statusBadge.textContent = '🧱 estático';
+    }
+    footerDiv.appendChild(statusBadge);
+
+    info.appendChild(nameRow);
+    info.appendChild(papelDiv);
+    info.appendChild(metaDiv);
+    info.appendChild(footerDiv);
+
+    // Ações Rápidas no Card
+    const actions = document.createElement('div');
+    actions.className = 'model-card-actions';
+
+    // Renomear
+    const btnRename = document.createElement('button');
+    btnRename.className = 'btn-card-action';
+    btnRename.title = 'Renomear este asset';
+    btnRename.textContent = '✏️';
+    btnRename.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.handleRenameItem(item);
+    });
+
+    // Duplicar Variante
+    const btnDup = document.createElement('button');
+    btnDup.className = 'btn-card-action';
+    btnDup.title = 'Duplicar asset (criar variante)';
+    btnDup.textContent = '📋';
+    btnDup.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.handleDuplicateItem(item);
+    });
+
+    // Substituir Malha 3D Mantendo IDs & Regras
+    const btnReplace = document.createElement('button');
+    btnReplace.className = 'btn-card-action';
+    btnReplace.title = 'Substituir geometria 3D (mantém IDs e regras)';
+    btnReplace.textContent = '🔄';
+    btnReplace.style.color = 'var(--gold-bright)';
+    btnReplace.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.onReplaceGeometry) {
+        this.onReplaceGeometry(item);
+      }
+    });
+
+    // Mover para Pasta
+    const btnMove = document.createElement('button');
+    btnMove.className = 'btn-card-action';
+    btnMove.title = 'Mover asset para outra pasta';
+    btnMove.textContent = '📂';
+    btnMove.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.handleMoveItem(item);
+    });
+
+    // Favorito
+    const btnFav = document.createElement('button');
+    btnFav.className = 'btn-card-action';
+    btnFav.title = item.favorite ? 'Remover dos Favoritos' : 'Marcar como Favorito';
+    btnFav.textContent = item.favorite ? '⭐' : '☆';
+    if (item.favorite) btnFav.style.color = 'var(--gold-bright)';
+    btnFav.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.catalog.toggleFavorite(item.id);
+      this.render();
+    });
+
+    // Deletar
+    const btnDel = document.createElement('button');
+    btnDel.className = 'btn-card-action btn-del';
+    btnDel.title = 'Remover ou Excluir do Disco';
+    btnDel.textContent = '🗑️';
+    btnDel.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.onDeleteSingle) {
+        this.onDeleteSingle(item);
+      }
+    });
+
+    actions.appendChild(btnRename);
+    actions.appendChild(btnDup);
+    actions.appendChild(btnReplace);
+    actions.appendChild(btnMove);
+    actions.appendChild(btnFav);
+    actions.appendChild(btnDel);
+
+    card.appendChild(check);
+    card.appendChild(info);
+    card.appendChild(actions);
+
+    card.addEventListener('click', () => {
+      this.catalog.selectItem(item.id);
+      this._updateActiveCardClass(card);
+      if (this.onSelectModel) {
+        this.onSelectModel(item);
+      }
+    });
+
+    return card;
+  }
+
+  _renderTreeView() {
+    const tree = this.catalog.getFolderTree();
+    const fragment = document.createDocumentFragment();
+
+    const renderFolder = (folderNode, parentEl, depth) => {
+      if (folderNode.name !== 'Raiz') {
+        const folderRow = document.createElement('div');
+        folderRow.className = 'folder-tree-row';
+        folderRow.style.paddingLeft = `${depth * 14 + 6}px`;
+
+        // Zona de Drop
+        folderRow.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          folderRow.classList.add('drag-over');
+        });
+
+        folderRow.addEventListener('dragleave', () => {
+          folderRow.classList.remove('drag-over');
+        });
+
+        folderRow.addEventListener('drop', (e) => {
+          e.preventDefault();
+          folderRow.classList.remove('drag-over');
+          const itemId = e.dataTransfer.getData('text/plain') || this.draggedItemId;
+          if (itemId) {
+            this.catalog.moveItemToFolder(itemId, folderNode.path);
+            this.render();
+            if (this.modal) this.modal.showToast(`Asset movido para '${folderNode.path}'.`, 'gold');
+          }
+        });
+
+        const iconSpan = document.createElement('span');
+        iconSpan.style.marginRight = '6px';
+        iconSpan.textContent = '📂';
+
+        const nameStrong = document.createElement('strong');
+        nameStrong.style.color = 'var(--gold)';
+        nameStrong.style.fontSize = '0.75rem';
+        nameStrong.textContent = folderNode.name;
+        nameStrong.title = folderNode.path;
+
+        const countSpan = document.createElement('span');
+        countSpan.style.color = 'var(--ash)';
+        countSpan.style.fontSize = '0.65rem';
+        countSpan.style.marginLeft = 'auto';
+        countSpan.textContent = `${folderNode.items.length} itens`;
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'folder-actions';
+        actionsDiv.style.display = 'flex';
+        actionsDiv.style.gap = '4px';
+        actionsDiv.style.marginLeft = '8px';
+
+        // Botão + Subpasta
+        const btnAddSub = document.createElement('button');
+        btnAddSub.className = 'btn-card-action';
+        btnAddSub.title = `Criar subpasta em ${folderNode.name}`;
+        btnAddSub.textContent = '+';
+        btnAddSub.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.handleCreateFolder(folderNode.path);
+        });
+
+        // Botão Renomear Pasta
+        const btnRenFolder = document.createElement('button');
+        btnRenFolder.className = 'btn-card-action';
+        btnRenFolder.title = `Renomear pasta ${folderNode.name}`;
+        btnRenFolder.textContent = '✏️';
+        btnRenFolder.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.handleRenameFolder(folderNode.path);
+        });
+
+        actionsDiv.appendChild(btnAddSub);
+        actionsDiv.appendChild(btnRenFolder);
+
+        folderRow.appendChild(iconSpan);
+        folderRow.appendChild(nameStrong);
+        folderRow.appendChild(countSpan);
+        folderRow.appendChild(actionsDiv);
+
+        parentEl.appendChild(folderRow);
+      }
+
+      // Renderiza subpastas
+      for (const sub of folderNode.children.values()) {
+        renderFolder(sub, parentEl, depth + 1);
+      }
+
+      // Renderiza arquivos desta pasta
+      for (const item of folderNode.items) {
+        const fileCard = this._createCardElement(item);
+        fileCard.style.marginLeft = `${(depth + 1) * 12}px`;
+        parentEl.appendChild(fileCard);
+      }
+    };
+
+    renderFolder(tree, fragment, 0);
+    this.container.appendChild(fragment);
+  }
+
+  _getCategoryLabel(cat) {
+    switch (cat) {
+      case 'INFRA': return '🏛️ Infra';
+      case 'NATUREZA': return '🌲 Natureza';
+      case 'TALHO': return '🩸 Talho';
+      case 'ADERECOS': return '✨ Adereço';
+      case 'CRIATURAS': return '👥 Criatura';
+      default: return cat;
+    }
   }
 
   _updateActiveCardClass(activeCard) {

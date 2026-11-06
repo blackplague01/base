@@ -1,7 +1,7 @@
 {
-  "name": "Isometric Town Builder · VOID_OS",
-  "short_name": "Town Builder",
-  "description": "Estúdio Isométrico 2:1 de Construção de Reinos · Arquitetura VOID_OS Mobile",
+  "name": "necro - void · Domínios do Vazio",
+  "short_name": "necro - void",
+  "description": "Tycoon e Colônia Isométrica 2:1 no Vazio Abissal · Sem Lord, regido pelas Criaturas Soberanas e pela Tríade de Atos e Biomas.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",

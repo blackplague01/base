@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050508" />
+  <title>FBX & GLB Forge · Necro Asset Hub & Scene Dissector</title>
+
+  <!-- TIPOGRAFIA DO VAZIO -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- ESTILOS CANÔNICOS -->
+  <script type="module" crossorigin src="./assets/index-DrOGgLEG.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-blp97GbE.css">
+</head>
+<body>
+
+  <!-- 1. CABEÇALHO SUPERIOR (HEADER TELEMETRIA & AÇÕES) -->
+  <header class="forge-header">
+    <div class="brand-section">
+      <span class="brand-icon">🦴</span>
+      <span class="brand-title">FBX & GLB FORGE</span>
+      <span class="brand-tag">NECRO ASSET HUB</span>
+    </div>
+
+    <!-- TELEMETRIA EM TEMPO REAL -->
+    <div class="telemetry-strip">
+      <div class="telemetry-item" title="Total de modelos indexados (FBX e GLB/GLTF)">
+        <span>Modelos:</span>
+        <strong id="telemetryTotal">0</strong>
+      </div>
+      <div class="telemetry-item" title="Modelos com animações">
+        <span>Animados:</span>
+        <strong id="telemetryAnim" style="color: var(--ether);">0</strong>
+      </div>
+      <div class="telemetry-item" title="Modelos no formato GLB/GLTF">
+        <span>GLB:</span>
+        <strong id="telemetryGLB" style="color: #22d3ee;">0</strong>
+      </div>
+      <div class="telemetry-item" title="Modelos no formato FBX">
+        <span>FBX:</span>
+        <strong id="telemetryFBX" style="color: var(--gold-bright);">0</strong>
+      </div>
+      <div class="telemetry-item" title="Tamanho total em disco / memória">
+        <span>Tamanho:</span>
+        <strong id="telemetrySize" style="color: var(--bone);">0 B</strong>
+      </div>
+      <div class="telemetry-item" title="Servidor de Assets do Ecossistema Void">
+        <span>Server:</span>
+        <strong id="telemetryServer" style="color: #4ade80;">ONLINE</strong>
+      </div>
+    </div>
+
+    <!-- AÇÕES RÁPIDAS -->
+    <div class="header-actions">
+      <button class="btn-forge btn-gold" id="btnLoadVoidDomain" title="Carregar instantaneamente todos os assets mapeados de necro - void (Prédios, Criaturas e Props)" style="box-shadow: 0 0 10px rgba(201, 162, 39, 0.35);">
+        🌒 Domínio Void
+      </button>
+      <button class="btn-forge" id="btnOpenFolder" title="Abrir pasta local com acesso a exclusão direta do disco">
+        📂 Abrir Pasta
+      </button>
+      <button class="btn-forge" id="btnLoadFiles" title="Selecionar arquivos .fbx, .glb ou .gltf">
+        📄 Carregar 3D
+      </button>
+      <button class="btn-forge btn-cyan" id="btnSaveManifest" title="Gravar diretamente o manifesto_assets.json na pasta do projeto">
+        💾 Salvar Manifesto JSON
+      </button>
+      <button class="btn-forge" id="btnExportZip" title="Exportar modelos selecionados em ZIP organizado">
+        📦 Exportar ZIP
+      </button>
+      <button class="btn-forge" id="btnQuickIso" title="Alinhar câmera instantaneamente à Isometria 2:1 do Necro">
+        👁️ Isometria 2:1
+      </button>
+
+      <!-- INPUTS OCULTOS DE FALLBACK -->
+      <input type="file" id="inputFolderFallback" webkitdirectory directory multiple style="display:none" />
+      <input type="file" id="inputFilesFallback" multiple accept=".fbx,.glb,.gltf" style="display:none" />
+      <input type="file" id="inputTexture" accept=".png,.jpg,.jpeg,.tga,.webp" style="display:none" />
+    </div>
+  </header>
+
+  <!-- 2. WORKSPACE PRINCIPAL -->
+  <main class="forge-workspace">
+
+    <!-- BARRA LATERAL ESQUERDA: ARQUIVO DE ALMAS -->
+    <aside class="sidebar-left">
+      <div class="panel-consecrated-header">
+        <span class="panel-sacred-icon">🗄️</span>
+        <div class="panel-sacred-text">
+          <strong class="panel-sacred-title">ARQUIVO DE ALMAS</strong>
+          <span class="panel-sacred-sub">Hierarquia Canônica</span>
+        </div>
+      </div>
+
+      <!-- BUSCA -->
+      <div class="sidebar-search-box">
+        <div class="search-input-wrap">
+          <input type="text" id="searchInput" class="search-input" placeholder="Filtrar por nome, categoria ou animação..." />
+          <button id="searchClearBtn" class="search-clear-btn" title="Limpar busca">✕</button>
+        </div>
+
+        <!-- PÍLULAS DE FILTRAGEM CANÔNICAS (DNA DO NECRO) -->
+        <div class="filter-pills">
+          <button class="pill-btn active" data-filter="all">Todos</button>
+          <button class="pill-btn" data-filter="act_ATO_I" style="color: #4ade80;">🌲 Ato I (Floresta)</button>
+          <button class="pill-btn" data-filter="act_ATO_II" style="color: #f87171;">🩸 Ato II (Talho Interno)</button>
+          <button class="pill-btn" data-filter="act_LEGIAO" style="color: #c084fc;">👥 Criaturas</button>
+          <button class="pill-btn" data-filter="cat_INFRA">🏛️ Infra</button>
+          <button class="pill-btn" data-filter="cat_NATUREZA">🌲 Natureza</button>
+          <button class="pill-btn" data-filter="cat_TALHO">🩸 Talho</button>
+          <button class="pill-btn" data-filter="cat_ADERECOS">✨ Adereço</button>
+          <button class="pill-btn" data-filter="cat_CRIATURAS">👥 Criatura</button>
+          <button class="pill-btn" data-filter="animated">🎬 Animados</button>
+          <button class="pill-btn" data-filter="glb_only">GLB</button>
+          <button class="pill-btn" data-filter="fbx_only">FBX</button>
+          <button class="pill-btn" data-filter="favorites">⭐ Favoritos</button>
+        </div>
+      </div>
+
+      <!-- BARRA DE SELEÇÃO EM MASSA & OPERAÇÕES DA ÁRVORE -->
+      <div class="sidebar-bulk-bar" id="sidebarBulkBar">
+        <div class="bulk-actions-group">
+          <button class="hud-btn" id="btnToggleViewMode" title="Alternar entre Lista Plana e Árvore de Pastas">📁 Árvore</button>
+          <button class="hud-btn" id="btnCreateFolder" title="Criar nova pasta de assets" style="color: var(--gold);">+ Pasta</button>
+          <button class="hud-btn" id="btnRenameModel" title="Renomear asset selecionado">✏️ Renomear</button>
+          <button class="hud-btn" id="btnDuplicateModel" title="Duplicar asset selecionado (criar variante)" style="color: var(--cyan);">📋 Duplicar</button>
+        </div>
+        <div class="bulk-actions-group">
+          <span id="selectedCountLabel" style="font-size: 0.65rem; color: var(--ash); margin-right: 4px;">0 sel</span>
+          <button class="hud-btn" id="btnSelectAll" title="Selecionar todos os visíveis">Todos</button>
+          <button class="hud-btn" id="btnInvertSelect" title="Inverter seleções">Inverter</button>
+          <button class="hud-btn btn-blood" id="btnBatchDelete" title="Excluir itens selecionados">Excluir</button>
+        </div>
+      </div>
+
+      <!-- LISTA SCROLLÁVEL DE CARDS -->
+      <div class="model-list-container" id="modelListContainer">
+        <!-- Preenchido via ModelListUI.js -->
+      </div>
+    </aside>
+
+    <!-- ÁREA CENTRAL: SANTUÁRIO DO VAZIO -->
+    <section class="viewport-area">
+      <!-- HUD FLUTUANTE SUPERIOR -->
+      <div class="viewport-hud-top">
+        <div class="viewport-toolbar sacred-viewport-badge">
+          <span style="color: var(--ether); font-weight: 700; font-family: var(--fonte-titulos); font-size: 0.72rem; letter-spacing: 0.05em; display: flex; align-items: center; gap: 4px;">
+            <span>🔮</span>
+            <span>SANTUÁRIO DO VAZIO</span>
+          </span>
+        </div>
+        <!-- CONTROLES DE CÂMERA -->
+        <div class="viewport-toolbar">
+          <span class="hud-group-label">Câmera:</span>
+          <button class="hud-btn active" id="btnCamPersp" title="Perspectiva Livre 3/4">3D</button>
+          <button class="hud-btn" id="btnCamIso" title="Isometria Canônica 2:1 (Necro)">2:1 Iso</button>
+          <button class="hud-btn" id="btnCamTop" title="Vista Superior (Top)">Top</button>
+          <button class="hud-btn" id="btnCamFront" title="Vista Frontal">Frente</button>
+          <button class="hud-btn" id="btnCamReset" title="Recentralizar no Modelo">⟲ Foco</button>
+        </div>
+
+        <!-- MODOS DE EXIBIÇÃO & SISTEMA DE ILUMINAÇÃO -->
+        <div class="viewport-toolbar">
+          <button class="hud-btn" id="btnClay" title="Alternar Modo Escultura / Gesso Neutro [C]">🎨 Clay</button>
+          <button class="hud-btn" id="btnWireframe" title="Alternar Malha em Arame [W]">Wireframe</button>
+          <button class="hud-btn" id="btnBones" title="Exibir Esqueleto / Ossos [B]">Ossos</button>
+          <button class="hud-btn" id="btnBBox" title="Exibir Caixa Delimitadora (Bounding Box)">BBox</button>
+          <button class="hud-btn active" id="btnGrid" title="Exibir Grade do Solo [G]">Grade</button>
+
+          <span class="hud-group-label" style="margin-left: 6px;">Luz:</span>
+          <select id="lightSelect" class="speed-select" title="Preset de Iluminação">
+            <option value="natural" selected>🌿 Natural / Fiel</option>
+            <option value="night">🌙 Noite de Luar</option>
+            <option value="studio">💡 Estúdio Claro</option>
+            <option value="gold">✨ Forja Dourada</option>
+            <option value="void">🔮 Éter do Vazio</option>
+          </select>
+          <select id="lightIntensitySelect" class="speed-select" title="Intensidade da Iluminação">
+            <option value="0.5">50% Suave</option>
+            <option value="0.75">75%</option>
+            <option value="1.0" selected>100% Padrão</option>
+            <option value="1.5">150% Claro</option>
+            <option value="2.0">200% Forte</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- CANVAS THREE.JS -->
+      <canvas id="canvas3d"></canvas>
+
+      <!-- DOCK INFERIOR: PIPELINE SCANNER (CONFORME REFERÊNCIA) -->
+      <div class="pipeline-scanner-panel" id="pipelineScannerPanel">
+        <div class="pipeline-scanner-header">
+          <div class="scanner-title">
+            <span>📟</span>
+            <span>Pipeline Scanner</span>
+          </div>
+          <div class="scanner-controls">
+            <button class="scanner-btn" id="btnScannerClear" title="Limpar console">🧹 Limpar</button>
+            <button class="scanner-btn" id="btnScannerToggle" title="Minimizar / Expandir Terminal">🗗</button>
+          </div>
+        </div>
+        <div class="pipeline-scanner-body" id="pipelineScannerBody">
+          <div class="scanner-line log-system">[00:00.00] Invocando subsistema de telemetria da Forja 3D...</div>
+          <div class="scanner-line log-success">[00:00.01] Pipeline pronto. Conectado ao ecossistema necro - void.</div>
+        </div>
+        <div class="pipeline-scanner-prompt">
+          <span class="prompt-arrow">&gt;</span>
+          <input type="text" id="pipelinePromptInput" class="scanner-prompt-input" placeholder="Comandos rápidos: load void | filter ato1 | bbox on | wireframe | iso | help" />
+          <button id="btnScannerSend" class="scanner-send-btn" title="Executar comando">✈</button>
+        </div>
+      </div>
+
+      <!-- OVERLAY DE INICIALIZAÇÃO / DROPZONE -->
+      <div class="dropzone-overlay" id="dropzoneOverlay">
+        <div class="dropzone-box">
+          <div class="dropzone-icon">💀</div>
+          <h2 class="dropzone-title">O SANTUÁRIO DE ASSETS DO VAZIO</h2>
+          <p class="dropzone-desc">
+            Abra pastas com arquivos <code>.fbx</code>, <code>.glb</code> ou <code>.gltf</code> para catalogar, dissecar partes de cenários, filtrar animações e gerar manifestos canônicos.
+          </p>
+          <p style="font-size: 0.72rem; color: var(--gold-bright); margin-bottom: 16px; background: rgba(201,162,39,0.08); padding: 8px; border-radius: 4px; border: 1px dashed var(--borda-gotica);">
+            Suporta cenários completos (ex: <code>a_forest_3_with_a_road_at_night_for_game.glb</code>), adereços do Talho e personagens.
+          </p>
+          <div class="dropzone-actions">
+            <button class="btn-forge btn-gold" onclick="document.getElementById('btnOpenFolder').click()">
+              📂 Selecionar Pasta
+            </button>
+            <button class="btn-forge" onclick="document.getElementById('btnLoadFiles').click()">
+              📄 Carregar Arquivos
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARRA DE REPRODUÇÃO DE ANIMAÇÕES (BOTTOM) -->
+      <div class="animation-bar" id="animationBar">
+        <div class="anim-left">
+          <span style="font-size: 0.75rem; color: var(--gold);">🎬 Clipe:</span>
+          <select id="animSelect" class="anim-select"></select>
+        </div>
+
+        <div class="anim-center">
+          <div class="anim-transport-btns">
+            <button class="btn-anim-play" id="btnAnimPlay" title="Reproduzir / Pausar [Barra de Espaço]">▶️</button>
+            <button class="btn-forge" id="btnAnimStop" title="Parar e Retornar ao Início">⏹️</button>
+          </div>
+
+          <div class="anim-scrubber-wrap">
+            <input type="range" id="animScrubber" class="anim-scrubber" min="0" max="1" step="0.01" value="0" />
+            <div class="anim-time-label" id="animTimeLabel">
+              <span>00.00s / 00.00s</span>
+              <span>[0f]</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="anim-right">
+          <select id="speedSelect" class="speed-select" title="Velocidade de Reprodução">
+            <option value="0.25">0.25x</option>
+            <option value="0.5">0.5x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2.0">2.0x</option>
+          </select>
+
+          <button class="btn-forge active" id="btnLoop" title="Repetir em Loop">🔁</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARRA LATERAL DIREITA: CÓDEX DA CRIAÇÃO -->
+    <aside class="sidebar-right">
+      <div class="panel-consecrated-header">
+        <span class="panel-sacred-icon">📜</span>
+        <div class="panel-sacred-text">
+          <strong class="panel-sacred-title">CÓDEX DA CRIAÇÃO</strong>
+          <span class="panel-sacred-sub">Ficha, Dissecação & Talho</span>
+        </div>
+      </div>
+
+      <!-- ABAS SUPERIORES DO INSPETOR -->
+      <div class="sidebar-tabs">
+        <button class="tab-btn active" data-tab="tabSpecs">📜 Ficha & 2D</button>
+        <button class="tab-btn" data-tab="tabSceneTree">🌲 Cenário & Peças</button>
+        <button class="tab-btn" data-tab="tabLore">🏷️ Tema & Lore</button>
+      </div>
+
+      <!-- ABA 1: FICHA DO MODELO & ANIMAÇÕES -->
+      <div class="tab-pane active" id="tabSpecs">
+        <div class="inspector-section">
+          <div class="inspector-title">
+            <span>📜</span>
+            <span>FICHA DO MODELO</span>
+          </div>
+
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--gold-bright); word-break: break-all;" id="specFileName">
+            Nenhum modelo ativo
+          </div>
+          <div style="font-size: 0.68rem; color: var(--ash); word-break: break-all;" id="specFilePath">
+            -
+          </div>
+
+          <!-- RECONHECIMENTO CANÔNICO NECRO - VOID -->
+          <div id="specItemCanonicoBox" style="margin-top: 8px; padding: 6px 8px; background: rgba(201, 162, 39, 0.08); border: 1px solid var(--borda-gotica); border-radius: 4px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span id="specItemActBadge" class="act-badge act-ato_i">🌲 Ato I: Floresta</span>
+              <span id="specItemCatBadge" class="category-badge cat-natureza">NATUREZA</span>
+            </div>
+            <div id="specItemPapel" style="font-size: 0.76rem; font-weight: 700; color: #fff; margin-top: 4px;">-</div>
+            <div id="specItemTipo" style="font-size: 0.65rem; color: var(--ash);">-</div>
+          </div>
+
+          <!-- DEBUG DE ID, EXTENSÃO & TILES / TEXTURAS 2D -->
+          <div class="inspector-section" style="margin-top: 8px; padding: 8px; background: rgba(15, 23, 42, 0.65); border: 1px solid var(--borda-gotica); border-radius: 4px;">
+            <div class="inspector-title" style="color: var(--gold-bright); font-size: 0.72rem; margin-bottom: 6px;">
+              <span>🖼️</span>
+              <span>DEBUG DE DB & TEXTURAS 2D</span>
+            </div>
+
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <!-- MINIATURA DO TILE 2D / RENDER -->
+              <div id="spec2DPreviewContainer" style="width: 58px; height: 58px; background: #050608; border: 1px solid var(--borda-gotica); border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; position: relative;">
+                <img id="spec2DThumbnail" src="" style="width: 100%; height: 100%; object-fit: contain; display: none;" alt="Tile 2D" />
+                <span id="spec2DPlaceholder" style="font-size: 1.4rem; opacity: 0.5;">🎨</span>
+              </div>
+
+              <!-- DADOS DO BANCO & EXTENSÃO -->
+              <div style="flex: 1; font-size: 0.68rem; display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="color: var(--ash);">ID no DB:</span>
+                  <div style="display: flex; align-items: center; gap: 4px;">
+                    <code id="specDbId" style="color: #22d3ee; font-weight: 700; font-family: var(--font-mono);">-</code>
+                    <button class="btn-card-action" id="btnCopyDbId" title="Copiar ID para usar no DB" style="padding: 1px 4px; font-size: 0.6rem; cursor: pointer;">📋</button>
+                  </div>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                  <span style="color: var(--ash);">Extensão:</span>
+                  <strong id="specFileExt" style="color: #fbbf24;">-</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                  <span style="color: var(--ash);">Status DB:</span>
+                  <span id="specDbStatus" style="color: #4ade80;">🔗 Canônico</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                  <span style="color: var(--ash);">Textura PNG:</span>
+                  <span id="specTextureName" style="color: var(--bone); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px;" title="-">-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- GALERIA DE TEXTURAS 2D EXTRAÍDAS -->
+            <div id="specTextureGallery" style="display: flex; gap: 5px; margin-top: 6px; overflow-x: auto; padding-top: 5px; border-top: 1px dashed rgba(255,255,255,0.08);">
+              <!-- Preenchido dinamicamente com miniaturas das texturas PNG -->
+            </div>
+          </div>
+
+          <div class="inspector-grid" style="margin-top: 6px;">
+            <div class="spec-card">
+              <span class="spec-name">Formato & Tamanho</span>
+              <span class="spec-val" id="specFileSize">0 B</span>
+            </div>
+            <div class="spec-card">
+              <span class="spec-name">Vértices</span>
+              <span class="spec-val" id="specVertices">0</span>
+            </div>
+            <div class="spec-card">
+              <span class="spec-name">Triângulos</span>
+              <span class="spec-val" id="specTriangles">0</span>
+            </div>
+            <div class="spec-card">
+              <span class="spec-name">Malhas (Meshes)</span>
+              <span class="spec-val" id="specMeshes">0</span>
+            </div>
+            <div class="spec-card">
+              <span class="spec-name">Ossos do Rig</span>
+              <span class="spec-val" id="specBones" style="color: var(--ether);">0</span>
+            </div>
+            <div class="spec-card">
+              <span class="spec-name">Largura (X)</span>
+              <span class="spec-val" id="specDimX">0m</span>
+            </div>
+            <div class="spec-card">
+              <span class="spec-name">Altura (Y)</span>
+              <span class="spec-val" id="specDimY">0m</span>
+            </div>
+            <div class="spec-card">
+              <span class="spec-name">Profundidade (Z)</span>
+              <span class="spec-val" id="specDimZ">0m</span>
+            </div>
+          </div>
+
+          <!-- SEÇÃO DE COLISOR 3D & FOOTPRINT NO GRID -->
+          <div class="inspector-section" style="margin-top: 10px; padding: 10px; background: rgba(34, 211, 238, 0.04); border: 1px solid rgba(34, 211, 238, 0.25); border-radius: 4px;">
+            <div class="inspector-title" style="color: #22d3ee; margin-bottom: 8px;">
+              <span>📦</span>
+              <span>COLISOR & ESPAÇO NO MAPA</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.72rem;">
+              <div class="spec-card">
+                <span class="spec-name">Espaço no Grid</span>
+                <strong class="spec-val" id="specGridFootprint" style="color: #4ade80;">1×1 tile (4m²)</strong>
+              </div>
+              <div class="spec-card">
+                <span class="spec-name">Bloco de Colisor</span>
+                <strong class="spec-val" id="specColliderVal" style="color: #22d3ee; font-size: 0.7rem;">[1.0, 1.0, 1.0]</strong>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 6px; margin-top: 8px;">
+              <button class="btn-forge" id="btnCopyCollider" style="flex: 1; justify-content: center; font-size: 0.68rem;" title="Copiar vetor de colisor [X, Y, Z] para a engine">
+                📋 Copiar Colisor
+              </button>
+              <button class="btn-forge btn-cyan" id="btnToggleBBoxInspect" style="font-size: 0.68rem;" title="Alternar caixa do colisor na viewport">
+                📦 Ver BBox
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEÇÃO DE ANIMAÇÕES -->
+        <div class="inspector-section" style="flex: 1;">
+          <div class="inspector-title" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span>🎬</span>
+              <span>ANIMAÇÕES DETECTADAS</span>
+            </div>
+            <span id="specAnimCountBadge" class="badge-static">0 clipes</span>
+          </div>
+
+          <table class="anim-list-table">
+            <thead>
+              <tr>
+                <th style="width: 20px;"></th>
+                <th>Nome do Clipe</th>
+                <th style="text-align: right;">Duração</th>
+              </tr>
+            </thead>
+            <tbody id="animTableBody">
+              <tr>
+                <td colspan="3" style="text-align: center; color: var(--ash); padding: 12px;">
+                  Nenhum modelo carregado.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- INFUNDIR ANIMAÇÕES DA LEGIÃO (MIXAMO / RIGS) -->
+          <div style="margin-top: 10px; padding: 8px; background: rgba(192, 132, 252, 0.05); border: 1px solid rgba(192, 132, 252, 0.25); border-radius: 4px;">
+            <div class="inspector-title" style="color: #c084fc; font-size: 0.72rem; margin-bottom: 6px;">
+              <span>🩸</span>
+              <span>INFUNDIR ANIMAÇÕES DA LEGIÃO</span>
+            </div>
+            <div style="font-size: 0.65rem; color: var(--ash); margin-bottom: 6px;">
+              Injete clipes canônicos de esqueleto em qualquer NPC ou servo ativo:
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
+              <button class="btn-forge btn-infuse-anim" data-anim="anim_idle" style="font-size: 0.65rem; padding: 4px 6px;" title="Infundir Repouso / Idle">🧘 Repouso (Idle)</button>
+              <button class="btn-forge btn-infuse-anim" data-anim="anim_walk" style="font-size: 0.65rem; padding: 4px 6px;" title="Infundir Marcha / Walk">🏃 Marcha (Walk)</button>
+              <button class="btn-forge btn-infuse-anim" data-anim="anim_work" style="font-size: 0.65rem; padding: 4px 6px;" title="Infundir Talho / Trabalho">🪓 Talho (Work)</button>
+              <button class="btn-forge btn-infuse-anim" data-anim="anim_attack" style="font-size: 0.65rem; padding: 4px 6px;" title="Infundir Golpe / Ataque">⚔️ Ataque (Attack)</button>
+              <button class="btn-forge btn-infuse-anim" data-anim="anim_death" style="font-size: 0.65rem; padding: 4px 6px; grid-column: span 2;" title="Infundir Colapso / Morte">💀 Morte (Death)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AÇÕES DO ARQUIVO -->
+        <div class="inspector-section" style="border-bottom: none;">
+          <div class="inspector-title">
+            <span>⚙️</span>
+            <span>AÇÕES DO ARQUIVO</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <button class="btn-forge btn-blood" id="btnInspectDelete" style="justify-content: center;">
+              🗑️ Deletar Arquivo do Disco
+            </button>
+            <button class="btn-forge" id="btnInspectDownload" style="justify-content: center;">
+              ⬇️ Baixar Este Modelo
+            </button>
+            <button class="btn-forge btn-gold" id="btnExportWithNewName" style="justify-content: center;" title="Exporta o modelo atual com materiais modificados/coloridos sob novo nome">
+              💾 Salvar com Novo Nome (GLB)
+            </button>
+            <button class="btn-forge btn-cyan" id="btnInspectJSON" style="justify-content: center;">
+              📋 Copiar Metadados JSON
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 2: DISSECADOR DE CENÁRIO (OUTLINER & PODA 3D) -->
+      <div class="tab-pane" id="tabSceneTree">
+        <!-- PEÇA SELECIONADA ATUALMENTE -->
+        <div class="inspector-section" style="background: rgba(34, 211, 238, 0.04);">
+          <div class="inspector-title" style="color: #22d3ee;">
+            <span>🎯</span>
+            <span>PEÇA SELECIONADA (3D)</span>
+          </div>
+          <div id="selectedNodeInfo">
+            <div style="color: var(--ash); font-size: 0.72rem;">Nenhuma peça selecionada na cena.</div>
+            <div style="color: var(--ash-dark); font-size: 0.65rem;">Clique em qualquer objeto no visor 3D para inspecioná-lo ou deletá-lo.</div>
+          </div>
+
+          <!-- TINTURA DE PEÇA (COR DO MATERIAL / CAMISETA / MALHA) -->
+          <div style="margin-top: 8px; padding: 6px 8px; background: rgba(201, 162, 39, 0.05); border: 1px dashed var(--borda-gotica); border-radius: 4px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <span style="font-size: 0.68rem; color: var(--gold-bright); font-weight: 700; display: flex; align-items: center; gap: 4px;">
+                <span>🎨</span>
+                <span>TINTURA DE PEÇA / MATERIAL</span>
+              </span>
+              <span style="font-size: 0.62rem; color: var(--ash);">Troca de Cor em Tempo Real</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <input type="color" id="nodeColorPicker" value="#ffffff" title="Escolher cor personalizada para a peça selecionada" style="width: 32px; height: 28px; padding: 0; border: 1px solid var(--borda-gotica); background: transparent; cursor: pointer; border-radius: 3px;" disabled />
+              <div class="color-palette-presets" style="display: flex; gap: 4px; flex-wrap: wrap; flex: 1;">
+                <button class="color-preset-btn" data-color="#dc2626" style="background: #dc2626;" title="Carmesim / Sangue"></button>
+                <button class="color-preset-btn" data-color="#2563eb" style="background: #2563eb;" title="Azul Real"></button>
+                <button class="color-preset-btn" data-color="#16a34a" style="background: #16a34a;" title="Verde Musgo"></button>
+                <button class="color-preset-btn" data-color="#c9a227" style="background: #c9a227;" title="Ouro do Vazio"></button>
+                <button class="color-preset-btn" data-color="#9333ea" style="background: #9333ea;" title="Púrpura Abissal"></button>
+                <button class="color-preset-btn" data-color="#22d3ee" style="background: #22d3ee;" title="Ciano Etéreo"></button>
+                <button class="color-preset-btn" data-color="#f8fafc" style="background: #f8fafc;" title="Alvo Puro"></button>
+                <button class="color-preset-btn" data-color="#1e293b" style="background: #1e293b;" title="Grafite Sombrio"></button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap;">
+            <button class="btn-forge btn-blood" id="btnDeleteSelectedNode" style="flex: 1; min-width: 120px; justify-content: center;" disabled>
+              🗑️ Deletar Peça
+            </button>
+            <button class="btn-forge btn-cyan" id="btnIsolateSelectedNode" style="flex: 1; min-width: 120px; justify-content: center;" disabled title="Isola exclusivamente esta peça na viewport 3D">
+              👁️ Isolar Peça
+            </button>
+            <button class="btn-forge btn-cyan" id="btnExportPrunedGLB" style="flex: 1; min-width: 130px; justify-content: center;" title="Salva o modelo/cenário atual sem as partes deletadas">
+              💾 Exportar Cenário Podado
+            </button>
+            <button class="btn-forge btn-gold" id="btnExportIsolatedGLB" style="flex: 1; min-width: 130px; justify-content: center;" disabled title="Exporta a peça selecionada normalizada ao solo como novo asset GLB independente">
+              ✨ Exportar Peça Isolada
+            </button>
+          </div>
+        </div>
+
+        <!-- DISSECADOR DE CAMADAS & OUTLINER (MODULAR _ALL_MI) -->
+        <div class="inspector-section" style="flex: 1; display: flex; flex-direction: column;">
+          <div class="inspector-title" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span id="dissectorModeIcon">👕</span>
+              <span id="dissectorModeTitle">CAMADAS & MALHAS MODULARES</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <button class="hud-btn" id="btnToggleDissectorMode" title="Alternar entre Lista Direta de Malhas/Camadas (Godot _all_mi) e Árvore Completa (Outliner)" style="padding: 2px 6px; font-size: 0.65rem;">
+                🌲 Outliner
+              </button>
+              <span style="font-size: 0.65rem; color: var(--ash);" id="sceneNodeCount">0 malhas</span>
+            </div>
+          </div>
+
+          <input type="text" id="sceneSearchInput" class="search-input" placeholder="Buscar camada ou peça (ex: camiseta, part_0, torso)..." style="margin-bottom: 6px;" />
+
+          <div id="sceneTreeContainer" style="flex: 1; overflow-y: auto; background: #050608; border: 1px solid #161a26; border-radius: 4px; padding: 4px;">
+            <!-- Preenchido via SceneTreeUI.js -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 3: TEMA & LORE (DNA DO NECRO / CUSTOS) -->
+      <div class="tab-pane" id="tabLore">
+        <div class="inspector-section">
+          <div class="inspector-title">
+            <span>🏷️</span>
+            <span>CATEGORIA & PAPEL NO VOID</span>
+          </div>
+
+          <label style="font-size: 0.68rem; color: var(--ash);">Papel no Jogo (Nome Canônico):</label>
+          <input type="text" id="inputModelPapel" placeholder="Ex: Arrastador Cadavérico" style="width: 100%; background: #050608; border: 1px solid var(--borda-gotica); color: #fff; padding: 4px 8px; border-radius: 3px; font-size: 0.75rem; margin-top: 2px;" />
+
+          <label style="font-size: 0.68rem; color: var(--ash); margin-top: 6px;">Função Mecânica:</label>
+          <input type="text" id="inputModelTipo" placeholder="Ex: Transporte de Carcaças e Abate" style="width: 100%; background: #050608; border: 1px solid var(--borda-gotica); color: var(--bone); padding: 4px 8px; border-radius: 3px; font-size: 0.72rem; margin-top: 2px;" />
+
+          <label style="font-size: 0.68rem; color: var(--ash); margin-top: 6px;">Ato / Bioma:</label>
+          <select id="selectModelAct" class="speed-select" style="width: 100%; margin-top: 2px;">
+            <option value="ATO_I">🌲 Ato I: Floresta Negra (Exterior)</option>
+            <option value="ATO_II">🩸 Ato II: Distrito do Talho (Interiores/Criptas)</option>
+            <option value="LEGIAO">👥 Legião de Lacaios & Servos</option>
+          </select>
+
+          <label style="font-size: 0.68rem; color: var(--ash); margin-top: 6px;">Categoria:</label>
+          <select id="selectModelCategory" class="speed-select" style="width: 100%; margin-top: 2px;">
+            <option value="INFRA">🏛️ INFRA (Muros, Portais, Casas, Ruas)</option>
+            <option value="NATUREZA">🌲 NATUREZA (Árvores, Pedras, Terrenos, Folhagens)</option>
+            <option value="TALHO">🩸 TALHO (Cadáveres, Ossos, Carne, Cepos)</option>
+            <option value="ADERECOS">✨ ADEREÇOS (Velas, Caixões, Criptas, Tochas)</option>
+            <option value="CRIATURAS">👥 CRIATURAS (Personagens, Inimigos, Rigs Animados)</option>
+          </select>
+        </div>
+
+        <div class="inspector-section">
+          <div class="inspector-title">
+            <span>🪵</span>
+            <span>TRÍADE DE CUSTO / MATÉRIA</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.72rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span>🪵 Madeira / Matéria (Tier 1):</span>
+              <input type="number" id="costWood" value="10" min="0" style="width: 70px; background: #050608; border: 1px solid var(--borda-gotica); color: #fbbf24; padding: 3px 6px; border-radius: 3px;" />
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span>🦴 Carne & Ossos (Tier 2):</span>
+              <input type="number" id="costBone" value="25" min="0" style="width: 70px; background: #050608; border: 1px solid var(--borda-gotica); color: #f87171; padding: 3px 6px; border-radius: 3px;" />
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span>✨ Essência Pura (Tier 3):</span>
+              <input type="number" id="costEssence" value="5" min="0" style="width: 70px; background: #050608; border: 1px solid var(--borda-gotica); color: #c084fc; padding: 3px 6px; border-radius: 3px;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- REGRAS DE LOOT, TALHO & DEGRADAÇÃO (VOID) -->
+        <div class="inspector-section">
+          <div class="inspector-title">
+            <span>🎁</span>
+            <span>LOOT & OPÇÕES ESPECIAIS (VOID)</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.72rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span>Recurso Primário:</span>
+              <select id="selectLootResource" class="speed-select" style="width: 125px;">
+                <option value="madeira">🪵 Madeira</option>
+                <option value="alimento">🎃 Alimento</option>
+                <option value="ossos">🦴 Ossos</option>
+                <option value="carne">🥩 Carne</option>
+                <option value="almas">🕯️ Almas / Sebo</option>
+                <option value="essencia">✨ Essência</option>
+                <option value="pedra">🪨 Pedra Vil</option>
+              </select>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span>Quantidade Entregue:</span>
+              <input type="number" id="inputLootAmount" value="5" min="0" style="width: 70px; background: #050608; border: 1px solid var(--borda-gotica); color: #fbbf24; padding: 3px 6px; border-radius: 3px;" />
+            </div>
+
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 4px; padding: 5px 8px; background: rgba(220, 38, 38, 0.08); border: 1px solid rgba(220, 38, 38, 0.25); border-radius: 3px;">
+              <input type="checkbox" id="checkAptoTalho" />
+              <span style="color: #f87171; font-weight: 600;">🩸 Apto para Evisceração / Talho</span>
+            </label>
+
+            <div style="display: flex; flex-direction: column; gap: 2px;">
+              <span style="color: var(--ash); font-size: 0.65rem;">Sucessor de Degradação (Cascade):</span>
+              <input type="text" id="inputDegradacao" placeholder="Ex: tree_dead_medium ou nulo" style="background: #050608; border: 1px solid var(--borda-gotica); color: var(--bone); padding: 3px 6px; border-radius: 3px; font-size: 0.7rem;" />
+            </div>
+          </div>
+        </div>
+
+        <div class="inspector-section" style="border-bottom: none;">
+          <button class="btn-forge btn-gold" id="btnSaveLoreToItem" style="width: 100%; justify-content: center;">
+            💾 Aplicar Metadados ao Asset
+          </button>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- 3. MODAL DE CONFIRMAÇÃO & DIÁLOGO -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Confirmação</h3>
+      </div>
+      <div class="modal-body" id="modalBody">
+        Corpo da mensagem...
+      </div>
+      <div class="modal-footer">
+        <button class="btn-forge" id="modalBtnCancel">Cancelar</button>
+        <button class="btn-forge btn-gold" id="modalBtnConfirm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. CONTAINER DE TOASTS -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- 5. SCRIPTS LOCAIS VENDOR (OFFLINE / SOVEREIGN) -->
+  <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/fflate.min.js"></script>
+  <script src="./vendor/SkeletonUtils.js"></script>
+  <script src="./vendor/FBXLoader.js"></script>
+  <script src="./vendor/GLTFLoader.js"></script>
+  <script src="./vendor/GLTFExporter.js"></script>
+  <script src="./vendor/DRACOLoader.js"></script>
+  <script src="./vendor/OrbitControls.js"></script>
+  <script src="./vendor/jszip.min.js"></script>
+
+  <!-- 6. ENGINE MODULAR ES6 -->
+</body>
+</html>

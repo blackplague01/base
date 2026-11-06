@@ -20,6 +20,10 @@ import {
 } from "../js/core/GameState.js";
 import {
   evoluirCriatura,
+  recrutarCriatura,
+  comprarCriatura,
+  calcularCapacidadeHabitacional,
+  verificarDisponibilidadeCriatura,
   atualizarAgentes,
   resolverPontoDeposito,
   sincronizarAgentesComReino
@@ -569,4 +573,196 @@ const ehCaminhavelSimples = (x, y, grid) => {
   assert.equal(criaturas.length, 1, "O corpo foi removido do mapa ao ser estocado");
 }
 
-console.log("OK: JobBoard, Bits, Saldos, Conflito Dramático, Arrastador de Cadáveres e Regra Soberana");
+// 9. Regras de Atos: Bloqueio de Esfolador no Ato I, Ato II iniciando com 0 NPCs e Recrutamento Visceral
+{
+  const grid = criarGridVazio(12);
+  grid[5][5].objeto = "butcher_table";
+
+  const estadoAto1 = {
+    atoAtual: 1,
+    biomaAtivo: "dark_forest",
+    conquistasAtos: { ato1Concluido: false, ato2Liberado: false, debugLiberado: false },
+    tomoAtual: 1,
+    estoque: { madeira: 100, carneOssos: 50, cadaveres: 5, essencia: 0 },
+    acumulado: { madeira: 100, carneOssos: 50, cadaveres: 5, essencia: 0 },
+    gasto: { madeira: 0, carneOssos: 0, cadaveres: 0, essencia: 0 },
+    bitsAtivos: [],
+    telemetria: { entregas: 0, mortesConflito: 0, conflitosEscassez: 0, tensaoEscassez: 0, ledger: [] }
+  };
+
+  const servical = {
+    id: "serv_1",
+    nome: "Serviçal Primordial",
+    tier: 1,
+    x: 4,
+    y: 4
+  };
+
+  // 1. No Ato I NÃO se pode criar Esfolador (mesmo tendo Talho e recursos)
+  const mutacaoAto1 = evoluirCriatura(
+    servical.id,
+    [servical],
+    estadoAto1,
+    TIERS_EVOLUCAO,
+    null,
+    null,
+    null,
+    null,
+    (id, g) => id === "butcher_table",
+    grid
+  );
+  assert.equal(mutacaoAto1, false, "No Ato I a mutação para Esfolador DEVE ser estritamente bloqueada");
+  assert.equal(servical.tier, 1, "O servo deve permanecer como Tier 1");
+
+  // 2. No Ato II, o mapa começa com 0 NPCs (sincronizarAgentesComReino respeita a ausência inicial)
+  const estadoAto2 = {
+    atoAtual: 2,
+    biomaAtivo: "butcher_district",
+    conquistasAtos: { ato1Concluido: true, ato2Liberado: true, debugLiberado: false },
+    tomoAtual: 2,
+    estoque: { madeira: 50, carneOssos: 30, cadaveres: 10, essencia: 0 },
+    acumulado: { madeira: 50, carneOssos: 30, cadaveres: 10, essencia: 0 },
+    gasto: { madeira: 0, carneOssos: 0, cadaveres: 0, essencia: 0 },
+    bitsAtivos: [],
+    telemetria: { entregas: 0, mortesConflito: 0, conflitosEscassez: 0, tensaoEscassez: 0, ledger: [] }
+  };
+
+  const criaturasAto2 = [];
+  const catalogoMock = {
+    cottage: { pop: 2 },
+    butcher_table: { pop: 0 }
+  };
+  grid[4][4].objeto = "cottage";
+
+  sincronizarAgentesComReino(
+    grid,
+    criaturasAto2,
+    catalogoMock,
+    { val: 1 },
+    ehCaminhavelSimples,
+    16,
+    12,
+    null,
+    estadoAto2
+  );
+  assert.equal(criaturasAto2.length, 0, "No Ato II o domínio deve iniciar com 0 NPCs!");
+
+  // 3. No Ato II é possível recrutar diretamente um Esfolador quando há recursos
+  const esfoladorInvocado = recrutarCriatura(
+    2,
+    "esfolador",
+    estadoAto2,
+    criaturasAto2,
+    grid,
+    12,
+    { val: 1 },
+    ehCaminhavelSimples
+  );
+  assert.ok(esfoladorInvocado, "Deve invocar o Esfolador com sucesso no Ato II");
+  assert.equal(esfoladorInvocado.tier, 2, "A criatura recrutada deve ser Tier 2");
+  assert.equal(esfoladorInvocado.papelEspecial, "esfolador");
+  assert.equal(criaturasAto2.length, 1, "A lista de criaturas deve conter 1 criatura após recrutamento");
+  assert.equal(estadoAto2.estoque.madeira, 30, "Estoque de madeira deve descontar 20");
+  assert.equal(estadoAto2.estoque.carneOssos, 20, "Estoque de carne/ossos deve descontar 10");
+
+  // 4. No Ato II a mutação de Serviçal para Tier 2 (Esfolador) é permitida!
+  const servicalAto2 = {
+    id: "serv_2",
+    nome: "Serviçal Resgatado",
+    tier: 1,
+    x: 4,
+    y: 5
+  };
+  criaturasAto2.push(servicalAto2);
+
+  const mutacaoAto2 = evoluirCriatura(
+    servicalAto2.id,
+    criaturasAto2,
+    estadoAto2,
+    TIERS_EVOLUCAO,
+    null,
+    null,
+    null,
+    null,
+    (id, g) => id === "butcher_table",
+    grid
+  );
+  assert.equal(mutacaoAto2, true, "No Ato II a mutação para Esfolador com Talho deve ter sucesso");
+  assert.equal(servicalAto2.tier, 2, "O servo deve ter mutado para Tier 2");
+}
+
+// 10. A Lei da Demografia e Compra Consciente: 3 Cidadãos por Casa e Desbloqueio por Bit Milestones
+{
+  const grid = criarGridVazio(12);
+  const catalogo = {
+    shack: { pop: 3, cat: "infra" },
+    stockpile: { cat: "infra" }
+  };
+
+  const estado = {
+    atoAtual: 1,
+    estoque: { madeira: 100, carneOssos: 50, cadaveres: 5, essencia: 0 },
+    bitsAtivos: [],
+    gasto: { madeira: 0, carneOssos: 0, cadaveres: 0, essencia: 0 }
+  };
+
+  const criaturas = [];
+  const contadorRef = { val: 1 };
+
+  // 1. Sem moradia -> 0 vagas
+  let demo = calcularCapacidadeHabitacional(grid, catalogo, 12);
+  assert.equal(demo.totalCasas, 0, "Sem moradias no início");
+  assert.equal(demo.capacidadeTotal, 0, "Capacidade habitacional deve ser 0 sem casas");
+
+  // Tentativa de compra sem moradia deve ser bloqueada
+  let compraSemCasa = comprarCriatura("servical", grid, criaturas, catalogo, contadorRef, ehCaminhavelSimples, estado, 16, 12);
+  assert.equal(compraSemCasa.sucesso, false, "Compra sem casa deve falhar");
+  assert.equal(compraSemCasa.motivo, "sem_vagas", "Motivo deve ser sem_vagas");
+
+  // 2. Ergue 1 Cela Santuário (shack) -> Regra de Ouro: Exatamente 3 cidadãos por casa!
+  grid[3][3].objeto = "shack";
+  demo = calcularCapacidadeHabitacional(grid, catalogo, 12);
+  assert.equal(demo.totalCasas, 1, "1 casa construída");
+  assert.equal(demo.capacidadeTotal, 3, "1 casa DEVE abrigar exatamente 3 cidadãos");
+
+  // 3. Compra o 1º Serviçal (custo 15 madeira)
+  const c1 = comprarCriatura("servical", grid, criaturas, catalogo, contadorRef, ehCaminhavelSimples, estado, 16, 12);
+  assert.equal(c1.sucesso, true, "1º Serviçal comprado com sucesso");
+  assert.equal(criaturas.length, 1, "População deve ser 1");
+  assert.equal(estado.estoque.madeira, 85, "Madeira descontada de 100 para 85");
+
+  // 4. Compra o 2º Serviçal
+  const c2 = comprarCriatura("servical", grid, criaturas, catalogo, contadorRef, ehCaminhavelSimples, estado, 16, 12);
+  assert.equal(c2.sucesso, true, "2º Serviçal comprado com sucesso");
+  assert.equal(criaturas.length, 2, "População deve ser 2");
+
+  // 5. Tentativa de comprar Arrastador sem Bit I e sem Câmara de Despojos deve ser bloqueada
+  const arrastadorBloqueado = comprarCriatura("arrastador", grid, criaturas, catalogo, contadorRef, ehCaminhavelSimples, estado, 16, 12);
+  assert.equal(arrastadorBloqueado.sucesso, false, "Arrastador sem Bit I nem Despojo deve ser bloqueado");
+  assert.equal(arrastadorBloqueado.motivo, "milestone_bloqueado", "Deve acusar milestone bloqueado");
+
+  // 6. Conquista Bit I (15 Madeira acumulada)
+  estado.bitsAtivos.push("bit_madeira_15");
+  const c3 = comprarCriatura("arrastador", grid, criaturas, catalogo, contadorRef, ehCaminhavelSimples, estado, 16, 12);
+  assert.equal(c3.sucesso, true, "Arrastador comprado com sucesso após Bit I");
+  assert.equal(criaturas.length, 3, "População deve ser 3 (teto da 1ª casa atingido!)");
+
+  // 7. Tentativa de comprar o 4º cidadão com a moradia lotada (3/3) DEVE SER BLOQUEADA!
+  const c4Bloqueado = comprarCriatura("servical", grid, criaturas, catalogo, contadorRef, ehCaminhavelSimples, estado, 16, 12);
+  assert.equal(c4Bloqueado.sucesso, false, "Compra do 4º cidadão com moradia lotada deve falhar");
+  assert.equal(c4Bloqueado.motivo, "sem_vagas", "Deve acusar sem vagas");
+  assert.equal(criaturas.length, 3, "População permanece travada em 3");
+
+  // 8. Ergue a 2ª moradia (outra Cela Santuário) -> Capacidade sobe para 6!
+  grid[5][5].objeto = "shack";
+  demo = calcularCapacidadeHabitacional(grid, catalogo, 12);
+  assert.equal(demo.totalCasas, 2, "2 casas construídas");
+  assert.equal(demo.capacidadeTotal, 6, "2 casas DEVEM abrigar exatamente 6 cidadãos");
+
+  // Agora a compra do 4º cidadão é autorizada!
+  const c4 = comprarCriatura("servical", grid, criaturas, catalogo, contadorRef, ehCaminhavelSimples, estado, 16, 12);
+  assert.equal(c4.sucesso, true, "4º cidadão autorizado após construção da 2ª moradia");
+  assert.equal(criaturas.length, 4, "População agora é 4/6");
+}
+
+console.log("OK: JobBoard, Bits, Saldos, Conflito Dramático, Arrastador, Regras de Atos e Recrutamento do Talho");

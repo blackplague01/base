@@ -1,10 +1,36 @@
-# Isometric Town Builder · VOID_OS v3.5 (Edição Canônica do Necro)
+# necro - void · Domínios do Vazio (Edição Canônica Tycoon 2:1)
 
-> **Aplicação Soberana:** Construção e simulação isométrica 2:1 em Vanilla JS puro (ES6 Modules), otimizada para dispositivos móveis com integração canônica ao lore, economia visceral, FSM de coleta, Sistema de Tomos Rúnicos e Upgrades Visuais de Infraestrutura do `necro_game`.
+> **Aplicação Soberana:** Construção, expansão e simulação de domínio em grade isométrica 2:1, executada em Vanilla JS puro (ES6 Modules) com Three.js PBR. O jogo opera no paradigma **Tycoon / Colônia Isométrica Descentralizada**: **não existe a figura física de um Lord caminhante** no mapa. A consciência do soberano comanda a colônia do alto através da Legião de Criaturas Soberanas, das construções especializadas e da progressão sagrada de **Atos como Biomas Diferenciados**.
+>
+> 📜 **Manifesto Canônico Homologado:** [`js/data/manifesto_necro_void.json`](./js/data/manifesto_necro_void.json)
 
 ---
 
-## 🏛️ 1. Arquitetura do Sistema (O Véu entre Mundos)
+## 🌒 1. A Nova Lei de necro - void: Atos são Biomas
+
+A expansão do domínio não é linear e genérica, mas dividida em **Biomas com atmosferas, ambientes e economias distintas**:
+
+1. **🌲 Ato I · A Floresta Negra (Bioma Exterior · FECHADO & HOMOLOGADO):**
+   - **Ambiente:** Clareiras abertas sob céu noturno, terra revolvida, carvalhos retorcidos e pinheiros sombrios.
+   - **Economia Primária:** Madeira Rústica (`🪵`) e Alimento Silvestre (`🎃`).
+   - **Infraestrutura:** Cabanas Pioneiras, Celeiro Feudal, Torres de Vigia, Paliçadas de Estacas (`fence`), Postes com Lampião de Óleo e Trilhas de Chão Batido (`path_A` a `path_D`).
+   - **Regência:** **Tier 1 · Cria Cadavérica** (`🌱`). Trabalham incansavelmente na derrubada de árvores e desbravamento do perímetro.
+   - **Objetivo de Transição:** Estocar 30 Madeiras e consagrar o *Talho dos Exumados* para abrir o acesso às câmaras subterrâneas.
+
+2. **🩸 Ato II · O Distrito do Talho (Bioma de Ambientes Internos · EM ESTRUTURAÇÃO):**
+   - **Ambiente:** Câmaras frias de pedra, lajes fúnebres, arcos góticos, criptas seladas e salas de evisceração.
+   - **Economia Primária:** Carne & Ossadas (`🦴`), Sebo/Gordura Cadavérica (`🕯️`) e Sangue (`🩸`).
+   - **Infraestrutura:** Arcos de pedra, pilares fúnebres, mesas de dissecação, ataúdes, santuários iluminados por velas e covas rituais.
+   - **Regência:** **Tier 2 · Ceifador Carniçal** (`🩸`). Mestres do corte e evisceração de carcaças transportadas do exterior.
+
+3. **✨ Ato III · As Terras Mortas & Fendas Astrais (Planejamento):**
+   - **Ambiente:** Abismo puro, monólitos e portais dimensionais.
+   - **Economia Primária:** Essência Pura do Vazio (`✨`).
+   - **Regência:** **Tier 3 · Guardião Ascenso** (`🔮`). Transmutação alquímica e domínio das fendas cósmicas.
+
+---
+
+## 🏛️ 2. Arquitetura do Sistema (O Véu entre Mundos)
 
 O projeto segue a separação estrita ditada pelo Arquiteto do Vazio:
 - **Camada Física (Canvas 2D Isométrico):** Renderização matemática pura com clamp de DPI ($\le 2.0$), Frustum Culling em grade $24 \times 24$, Atlas Cache offscreen $O(1)$ e `particlePool` com zero alocação de memória no loop principal.
@@ -76,7 +102,32 @@ Em vez de overlays genéricos, qualquer edifício com evolução definida é **c
 
 ---
 
-## 📱 6. Controles Móveis & Performance (TouchHandler)
+## 💾 6. Persistência Soberana & Motor Assíncrono (VoidStorage v5.0)
+
+- **Dexie.js (IndexedDB v3.2.4):** Persistência assíncrona desacoplada da Main Thread sob o banco `void_os_town_builder_db`.
+  - `meta`: Registro atômico de economia, Tomos, ledger e criaturas vivas.
+  - `grid`: Fragmentos e matriz do mapa.
+  - `conquistas`: Altar imortal de meta-conquistas históricas que sobrevive a wipes de partidas.
+  - `settings`: Preferências de som e renderização.
+- **Debounce de I/O (800ms):** Extinção do *Save Storm*. As entregas acumulam em memória e salvam em calmaria, reduzindo serializações síncronas em > 95%.
+- **Resiliência Tripla:** IndexedDB $\rightarrow$ Espelho síncrono no `localStorage` $\rightarrow$ `In-Memory Store` (opera normalmente mesmo em modo anônimo restrito ou em testes Node.js).
+- **Continuidade de Almas & Anti-Stuck:** Se a criatura é reidratada carregando matéria (`carga > 0`), retoma imediatamente no estado de `"retornando"` para descarregar. Coordenadas nulas `(0, 0)` ou fora do mapa são resgatadas para o perímetro seguro do Santuário.
+
+---
+
+## 🧭 7. Navegação Inteligente A* & Soberania das Estradas (PathfinderSystem)
+
+- **A* Nativo com Road Bias:** Algoritmo heurístico integrado à grade isométrica 2:1.
+  - Estradas de Pedra/Terra batida/Pontes: Custo **1.0** (Caminho Sagrado).
+  - Terreno Selvagem: Custo **4.0** (Caminhável, mas evitado se houver estrada).
+  - Obstáculos Sólidos: Custo **Infinito** (Contorno dinâmico de paliçadas, edifícios e rochas).
+- **Aproximação de Perímetro:** Ao almejar árvores ou edifícios sólidos de trabalho, o algoritmo encontra automaticamente o nó vizinho caminhável livre adjacente.
+- **Cache de Rotas com Limpeza LRU:** Cache com TTL de 4 segundos e teto máximo de 150 rotas, com purga periódica para prevenção de vazamento de memória.
+- **Invalidação Instantânea:** Toda colocação ou demolição de estrutura invalida o cache, forçando o recálculo imediato das rotas da legião.
+
+---
+
+## 📱 8. Controles Móveis & Performance (TouchHandler)
 
 - **Thumbstick Virtual Flutuante:** Surge no quadrante tátil e desloca a câmara isometricamente.
 - **Pinch-to-Zoom:** Distâncias euclidianas suaves ($0.6\times$ a $2.5\times$).
@@ -85,8 +136,21 @@ Em vez de overlays genéricos, qualquer edifício com evolução definida é **c
 
 ---
 
-## 🚀 7. Deploy e Prova no Nó Macbunto
+## 🚀 9. Deploy e Prova no Nó Macbunto
 
 - **URL Direta (Build Live):** `http://192.168.15.42:8080/apps/town-builder/`
 - **Catálogo Gaveta Hub:** `http://192.168.15.42:8080/gaveta`
 - **Script de Publicação:** `C:\Users\marcu\Raven\04 - Estacao\ferramentas\publicar_estagio.ps1`
+
+---
+
+## 🎨 10. Diretrizes de Modelagem 3D & Pipeline de Assets
+
+- **Guia Completo de Escala, Rig e Exportação:** [`docs/PADRAO_MODELOS_E_PIPELINE.md`](./docs/PADRAO_MODELOS_E_PIPELINE.md)
+  - Padrão Métrico da Grade (Tile 20u, NPC Humanoide 2.40u, Casas 12-14u, Árvores 18-22u).
+  - Rigging Mixamo Standard com teto rígido de 4 pesos por vértice.
+  - Exportação recomendada em `.glb` binário (até 85% mais leve que FBX).
+  - Guia passo a passo de registro em `CharacterSystem3D.js` e `AgentSystem.js`.
+- **O Sistema do Arquiteto (Evolução, Conquistas & Cápsulas):** [`docs/SISTEMA_ARQUITETO_EVOLUCAO_E_CONQUISTAS.md`](./docs/SISTEMA_ARQUITETO_EVOLUCAO_E_CONQUISTAS.md)
+  - A matriz canônica de 4 Verticais: Arquiteto da Matéria, Missa do Talho, Soberania da Legião e Infrações do Vazio.
+  - Como as conquistas amarram os marcos dos Atos e delimitam a cota de assets no FBX Forge.
