@@ -475,8 +475,12 @@ class VoidStorageClass {
       objetivoTextoAto = "Domínio Abissal Consagrado";
     }
 
+    // Nome Mestre da Legião do Soberano
+    const nomeLegiaoSalvo = meta?.nomeLegiao || (await this.obterNomeLegiao());
+
     return {
       temSaveValido,
+      nomeLegiao: nomeLegiaoSalvo,
       atoAtual,
       biomaAtivo,
       tomoAtual,
@@ -512,6 +516,137 @@ class VoidStorageClass {
         objetivoTexto: objetivoTextoAto
       }
     };
+  }
+
+  /**
+   * Resgata o Nome da Legião (DB Master do Soberano) persistido no Dexie ou fallback
+   */
+  async obterNomeLegiao() {
+    if (this._isReady && this._db) {
+      try {
+        const reg = await this._db.settings.get("nome_legiao");
+        if (reg && reg.valor) return String(reg.valor).trim();
+      } catch (e) {}
+    }
+
+    try {
+      if (typeof localStorage !== "undefined") {
+        const salvo = localStorage.getItem("void_os_nome_legiao");
+        if (salvo) return String(salvo).trim();
+      }
+    } catch (e) {}
+
+    return "Legião dos Sem Nome";
+  }
+
+  /**
+   * Grava o Nome da Legião no Dexie (IndexedDB), localStorage e atualiza o estado meta
+   */
+  async salvarNomeLegiao(nome) {
+    const nomeLimpo = (nome || "").trim() || "Legião dos Sem Nome";
+
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem("void_os_nome_legiao", nomeLimpo);
+      }
+    } catch (e) {}
+
+    if (this._isReady && this._db) {
+      try {
+        await this._db.settings.put({ key: "nome_legiao", valor: nomeLimpo, atualizadoEm: Date.now() });
+      } catch (err) {
+        console.warn("[VoidStorage] Falha ao persistir nome_legiao no Dexie:", err);
+      }
+    }
+
+    // Sincroniza atômico dentro do registro meta
+    const metaAtual = await this.carregarMeta();
+    if (metaAtual) {
+      metaAtual.nomeLegiao = nomeLimpo;
+      await this.salvarMeta(metaAtual);
+    }
+
+    return nomeLimpo;
+  }
+
+  /**
+   * ZERA COMPLETAMENTE O DOMÍNIO (NOVO JOGO):
+   * Expura o save anterior do Dexie (IndexedDB), grade e localStorage,
+   * preservando ou reconsagrando o Nome da Legião e gerando o estado inicial virgem.
+   */
+  async zerarDominio(novoNomeLegiao = null) {
+    const nomeFinal = (novoNomeLegiao || (await this.obterNomeLegiao())).trim() || "Legião dos Sem Nome";
+
+    // 1. Limpa memória interna e timers de debounce
+    if (this._gridDebounceTimer) {
+      clearTimeout(this._gridDebounceTimer);
+      this._gridDebounceTimer = null;
+    }
+    this._memoryStore.clear();
+    this._pendenteGrid = null;
+
+    // 2. Limpa localStorage
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.removeItem(LEGACY_KEYS.STATE);
+        localStorage.removeItem(LEGACY_KEYS.GRID);
+        localStorage.setItem("void_os_nome_legiao", nomeFinal);
+      }
+    } catch (e) {}
+
+    // 3. Purga tabelas do Dexie
+    if (this._isReady && this._db) {
+      try {
+        await this._db.meta.clear();
+        await this._db.grid.clear();
+        await this._db.settings.put({ key: "nome_legiao", valor: nomeFinal, atualizadoEm: Date.now() });
+      } catch (err) {
+        console.warn("[VoidStorage] Alerta ao expurgar tabelas do Dexie:", err);
+      }
+    }
+
+    // 4. Cria o snapshot virgem do Ato I
+    const estadoVirgem = {
+      atoAtual: 1,
+      biomaAtivo: "dark_forest",
+      nomeLegiao: nomeFinal,
+      tomoAtual: 1,
+      estoque: {
+        madeira: 25,
+        carneOssos: 15,
+        cadaveres: 0,
+        essencia: 0
+      },
+      acumulado: {
+        madeira: 25,
+        carneOssos: 15,
+        cadaveres: 0,
+        essencia: 0
+      },
+      gasto: {
+        madeira: 0,
+        carneOssos: 0,
+        cadaveres: 0,
+        essencia: 0
+      },
+      bitsAtivos: [],
+      conquistasAtos: {
+        ato1Concluido: false,
+        ato2Liberado: false,
+        debugLiberado: false
+      },
+      telemetria: {
+        entregas: 0,
+        mortesConflito: 0,
+        conflitosEscassez: 0,
+        tensaoEscassez: 0,
+        ledger: []
+      },
+      criaturas: []
+    };
+
+    await this.salvarMeta(estadoVirgem);
+    return estadoVirgem;
   }
 }
 

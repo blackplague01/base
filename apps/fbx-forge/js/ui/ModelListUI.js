@@ -150,7 +150,22 @@ export class ModelListUI {
   }
 
   _bindHierarchicalFilters() {
-    // Nível 1: Ordens do Domínio (Espelho 1:1 do Códice do Domínio)
+    // Nível 1: Atos & Biomas (Macro Capítulo)
+    const actsNavBar = document.getElementById('actsNavBar');
+    if (actsNavBar) {
+      actsNavBar.querySelectorAll('.bone-ato-tab, .bone-ato-btn, .bone-act-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          actsNavBar.querySelectorAll('.bone-ato-tab, .bone-ato-btn, .bone-act-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          const act = tab.dataset.act;
+          this.catalog.setActFilter(act);
+          this._renderSpecialtiesStrip();
+          this.render();
+        });
+      });
+    }
+
+    // Nível 2: Ordens do Domínio (Espelho 1:1 do Códice)
     const ordensNavBar = document.getElementById('ordensNavBar');
     if (ordensNavBar) {
       ordensNavBar.querySelectorAll('.bone-ordem-tab').forEach((tab) => {
@@ -159,20 +174,7 @@ export class ModelListUI {
           tab.classList.add('active');
           const ordem = tab.dataset.ordem;
           this.catalog.setOrdemFilter(ordem);
-          this.render();
-        });
-      });
-    }
-
-    // Nível 2: Atos & Biomas
-    const actsNavBar = document.getElementById('actsNavBar');
-    if (actsNavBar) {
-      actsNavBar.querySelectorAll('.bone-ato-btn, .bone-act-tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
-          actsNavBar.querySelectorAll('.bone-ato-btn, .bone-act-tab').forEach(t => t.classList.remove('active'));
-          tab.classList.add('active');
-          const act = tab.dataset.act;
-          this.catalog.setActFilter(act);
+          this._renderSpecialtiesStrip();
           this.render();
         });
       });
@@ -198,12 +200,13 @@ export class ModelListUI {
     if (!strip) return;
     strip.innerHTML = '';
 
-    const specialties = this.catalog.getSpecialtiesForSubpack(this.catalog.subpackFilter, this.catalog.actFilter);
+    const specialties = this.catalog.getSpecialtiesForOrdem(this.catalog.ordemFilter, this.catalog.actFilter);
 
-    if (specialties.length === 0) {
-      strip.innerHTML = '<span style="font-size: 0.60rem; color: #64748b; padding: 2px 6px;">Todas as especialidades ativas</span>';
+    if (specialties.length <= 1) {
+      strip.style.display = 'none';
       return;
     }
+    strip.style.display = 'flex';
 
     // Chip "Todas"
     const allChip = document.createElement('button');
@@ -218,11 +221,14 @@ export class ModelListUI {
     strip.appendChild(allChip);
 
     const labels = {
-      habitacao: '🏠 Habitação',
+      moradia: '🏠 Moradia',
+      habitacao: '🏠 Moradia',
       estoque: '🌾 Estoque',
-      defesa: '🛡️ Defesa',
+      artilharia: '🛡️ Artilharia',
+      defesa: '🛡️ Artilharia',
       vias: '🪵 Vias',
-      refino: '⚙️ Refino',
+      magia: '🔮 Magia',
+      refino: '⚙️ Refino Visceral',
       arquitetura: '🏛️ Arquitetura',
       arvores: '🌳 Árvores',
       recursos: '🎃 Recursos',
@@ -237,17 +243,19 @@ export class ModelListUI {
       reliquias: '💀 Relíquias',
       lapides: '🪦 Lápides',
       props: '🪔 Props',
-      soberano: '👑 Soberano',
-      menor: '🧟 Menor',
-      visceral: '🩸 Ceifador',
+      servical: '🧟 Serviçal',
+      arrastador: '👑 Arrastador',
+      esfolador: '🩸 Esfolador',
+      ascenso: '✨ Guardião',
       guardiao: '🛡️ Guardião',
-      servos: '👥 Servos'
+      menor: '🧟 Menor',
+      soberano: '👑 Soberano'
     };
 
     specialties.forEach((spec) => {
       const chip = document.createElement('button');
       chip.className = `bone-specialty-chip ${this.catalog.specialtyFilter === spec ? 'active' : ''}`;
-      chip.textContent = labels[spec] || spec;
+      chip.textContent = labels[spec] || spec.toUpperCase();
       chip.addEventListener('click', () => {
         strip.querySelectorAll('.bone-specialty-chip').forEach(c => c.classList.remove('active'));
         chip.classList.add('active');
@@ -367,11 +375,8 @@ export class ModelListUI {
     if (!this.container) return;
     this.container.innerHTML = '';
 
-    // Atualiza faixa de especialidades se os botões ainda não foram renderizados
-    const strip = document.getElementById('specialtiesStrip');
-    if (strip && strip.children.length === 0) {
-      this._renderSpecialtiesStrip();
-    }
+    // Atualiza faixa de especialidades dinamicamente
+    this._renderSpecialtiesStrip();
 
     const items = this.catalog.getFilteredItems();
 

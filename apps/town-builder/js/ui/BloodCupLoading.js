@@ -23,11 +23,11 @@ export const BloodCupLoading = {
   container: null,
   elMenu: null,
   elCamadaTextos: null,
-  elPctTexto: null,
-  elPassoTexto: null,
-  elLoreTexto: null,
   elTelaCampanha: null,
   elModalAudio: null,
+  elModalLore: null,
+  elInputNomeLegiao: null,
+  elBtnGravarNomeLegiao: null,
   elItemAtualNome: null,
   elItemAtualCategoria: null,
 
@@ -75,11 +75,11 @@ export const BloodCupLoading = {
     this.container = config.container || document.getElementById("telaCarregamentoVazio");
     this.elMenu = config.elMenu || document.getElementById("menuPrincipalVazio");
     this.elCamadaTextos = config.elCamadaTextos || document.getElementById("loadingCamadaTextos");
-    this.elPctTexto = config.elPctTexto || document.getElementById("loadingPctTexto");
-    this.elPassoTexto = config.elPassoTexto || document.getElementById("loadingPassoTexto");
-    this.elLoreTexto = config.elLoreTexto || document.getElementById("loadingLoreTexto");
     this.elTelaCampanha = document.getElementById("telaDetalhesCampanha");
     this.elModalAudio = document.getElementById("modalPreferenciasAudio");
+    this.elModalLore = document.getElementById("modalLoreNovoJogo");
+    this.elInputNomeLegiao = document.getElementById("inputNomeLegiao");
+    this.elBtnGravarNomeLegiao = document.getElementById("btnGravarNomeLegiao");
     this.elItemAtualNome = document.getElementById("loadingItemAtualNome");
     this.elItemAtualCategoria = document.getElementById("loadingItemAtualCategoria");
 
@@ -215,19 +215,11 @@ export const BloodCupLoading = {
 
   /**
    * Atualiza a porcentagem de carregamento em tempo real (0 a 100)
+   * Telemetria limpa: apenas o ticker cinza no rodapé com o item atual forjado
    */
   setProgress(pct, textoPasso = null, textoLore = null, itemNome = null, itemCategoria = null) {
     this.progressoAlvo = Math.max(0, Math.min(100, pct));
 
-    if (this.elPctTexto) {
-      this.elPctTexto.textContent = `${Math.round(this.progressoAlvo)}%`;
-    }
-    if (textoPasso && this.elPassoTexto) {
-      this.elPassoTexto.textContent = textoPasso;
-    }
-    if (textoLore && this.elLoreTexto) {
-      this.elLoreTexto.textContent = `"${textoLore}"`;
-    }
     if (itemNome && this.elItemAtualNome) {
       this.elItemAtualNome.textContent = itemNome;
     }
@@ -267,6 +259,68 @@ export const BloodCupLoading = {
     if (saveInfo) {
       this.diagnosticoAtual = saveInfo;
       this.atualizarResumoSave(saveInfo);
+
+      if (this.elInputNomeLegiao && saveInfo.nomeLegiao) {
+        this.elInputNomeLegiao.value = saveInfo.nomeLegiao;
+      }
+    }
+  },
+
+  /**
+   * Abre o Diálogo de Lore para Novo Jogo com fade out solene e drenagem visceral
+   */
+  abrirDialogoLoreNovoJogo(nomeLegiao, onConfirmarCallback) {
+    this.modo = "LORE";
+
+    const elSub = document.getElementById("loreLegiaoNomeTexto");
+    if (elSub) {
+      const nomeFinal = (nomeLegiao || "Legião dos Sem Nome").trim().toUpperCase();
+      elSub.textContent = `CONSAGRAÇÃO DA ${nomeFinal}`;
+    }
+
+    if (this.elModalLore) {
+      this.elModalLore.style.display = "flex";
+      this.elModalLore.classList.remove("desvanecer");
+      setTimeout(() => {
+        if (this.elModalLore) this.elModalLore.classList.add("ativo");
+      }, 10);
+    }
+
+    const btnCanc = document.getElementById("btnCancelarLoreNovoJogo");
+    if (btnCanc) {
+      btnCanc.onclick = () => {
+        this.fecharDialogoLoreNovoJogo();
+      };
+    }
+
+    const btnConf = document.getElementById("btnConfirmarLoreNovoJogo");
+    if (btnConf) {
+      btnConf.onclick = () => {
+        if (this.elModalLore) {
+          this.elModalLore.classList.add("desvanecer");
+        }
+        setTimeout(() => {
+          if (this.elModalLore) this.elModalLore.style.display = "none";
+          this.drenarESumir(() => {
+            if (typeof onConfirmarCallback === "function") {
+              onConfirmarCallback();
+            }
+          });
+        }, 400);
+      };
+    }
+  },
+
+  /**
+   * Fecha o diálogo de Lore e retorna ao Menu do Trono
+   */
+  fecharDialogoLoreNovoJogo() {
+    this.modo = "MENU";
+    if (this.elModalLore) {
+      this.elModalLore.classList.remove("ativo");
+      setTimeout(() => {
+        if (this.elModalLore) this.elModalLore.style.display = "none";
+      }, 350);
     }
   },
 
@@ -336,6 +390,12 @@ export const BloodCupLoading = {
    */
   popularTelaCampanha(diag) {
     if (!diag) return;
+
+    // 0. Nome da Legião (DB Master)
+    const elLegiao = document.getElementById("campanhaNomeLegiao");
+    if (elLegiao) {
+      elLegiao.textContent = diag.nomeLegiao || (this.elInputNomeLegiao ? this.elInputNomeLegiao.value : "Legião dos Sem Nome");
+    }
 
     // 1. Info básica
     const elTomo = document.getElementById("campanhaTomoNome");

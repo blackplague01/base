@@ -6,12 +6,13 @@
 
 export const CATALOGO_ATO1_FLORESTA = {
   // ═══════════════════════════════════════════════════════════════════════
-  // 1. INFRAESTRUTURA & HABITAÇÃO (EDIFÍCIOS & VIAS)
+  // 1. INFRAESTRUTURA & HABITAÇÃO (SUB-ORDENS FUNCIONAIS DO ATO I)
   // ═══════════════════════════════════════════════════════════════════════
   "torre_vigia_floresta": {
     "id": "torre_vigia_floresta",
     "nome": "Torre de Vigia Medieval",
     "cat": "infra",
+    "especialidade": "artilharia",
     "tipo": "predio",
     "tomo": 3,
     "altura": 22,
@@ -31,6 +32,7 @@ export const CATALOGO_ATO1_FLORESTA = {
     "id": "celeiro_graos_floresta",
     "nome": "Celeiro Feudal de Provisões",
     "cat": "infra",
+    "especialidade": "estoque",
     "tipo": "predio",
     "tomo": 1,
     "altura": 14,
@@ -58,6 +60,7 @@ export const CATALOGO_ATO1_FLORESTA = {
     "id": "casa_enxaimel_floresta",
     "nome": "Moradia Enxaimel da Floresta",
     "cat": "infra",
+    "especialidade": "moradia",
     "tipo": "predio",
     "tomo": 2,
     "altura": 14,
@@ -75,6 +78,7 @@ export const CATALOGO_ATO1_FLORESTA = {
     "id": "cabana_pioneira_floresta",
     "nome": "Cabana Pioneira da Fronteira",
     "cat": "infra",
+    "especialidade": "moradia",
     "tipo": "predio",
     "tomo": 1,
     "altura": 14,
@@ -92,6 +96,7 @@ export const CATALOGO_ATO1_FLORESTA = {
     "id": "piso_tabuas_floresta",
     "nome": "Estrado de Tábuas de Madeira",
     "cat": "aguas",
+    "especialidade": "vias",
     "tipo": "terreno",
     "tomo": 1,
     "altura": 0,
@@ -106,6 +111,7 @@ export const CATALOGO_ATO1_FLORESTA = {
     "id": "fence",
     "nome": "Paliçada de Madeira Rústica",
     "cat": "infra",
+    "especialidade": "artilharia",
     "tipo": "predio",
     "tomo": 1,
     "altura": 8,
@@ -120,6 +126,7 @@ export const CATALOGO_ATO1_FLORESTA = {
     "id": "fence_broken",
     "nome": "Paliçada de Madeira Fraturada",
     "cat": "infra",
+    "especialidade": "artilharia",
     "tipo": "predio",
     "tomo": 1,
     "altura": 7,
@@ -134,6 +141,7 @@ export const CATALOGO_ATO1_FLORESTA = {
     "id": "fence_gate",
     "nome": "Portão Rústico de Entrada",
     "cat": "infra",
+    "especialidade": "artilharia",
     "tipo": "predio",
     "tomo": 1,
     "altura": 8,
@@ -147,7 +155,7 @@ export const CATALOGO_ATO1_FLORESTA = {
   "post": {
     "id": "post",
     "nome": "Poste de Madeira de Limite",
-    "cat": "infra",
+    "cat": "aderecos",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 10,
@@ -161,7 +169,7 @@ export const CATALOGO_ATO1_FLORESTA = {
   "post_lantern": {
     "id": "post_lantern",
     "nome": "Poste com Lampião de Óleo",
-    "cat": "infra",
+    "cat": "aderecos",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 12,
@@ -181,7 +189,7 @@ export const CATALOGO_ATO1_FLORESTA = {
   "bench": {
     "id": "bench",
     "nome": "Banco Rústico dos Colonos",
-    "cat": "natureza",
+    "cat": "aderecos",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 5,
@@ -195,7 +203,7 @@ export const CATALOGO_ATO1_FLORESTA = {
   "bench_decorated": {
     "id": "bench_decorated",
     "nome": "Banco Gravado da Floresta",
-    "cat": "natureza",
+    "cat": "aderecos",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 6,
@@ -209,7 +217,7 @@ export const CATALOGO_ATO1_FLORESTA = {
   "pumpkin_orange_jackolantern": {
     "id": "pumpkin_orange_jackolantern",
     "nome": "Abóbora Marcadora Ritual",
-    "cat": "natureza",
+    "cat": "aderecos",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 4,
@@ -225,7 +233,7 @@ export const CATALOGO_ATO1_FLORESTA = {
   "pumpkin_yellow_jackolantern": {
     "id": "pumpkin_yellow_jackolantern",
     "nome": "Abóbora Rúnica Brilhante",
-    "cat": "natureza",
+    "cat": "aderecos",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 4,
@@ -256,6 +264,7 @@ export const CATALOGO_ATO1_FLORESTA = {
     "footprint": "1x1",
     "recurso": "madeira",
     "cargasFlora": 1,
+    "ocultoNoCatalogo": true,
     "ordemCusto": 40
   },
   "pumpkin_yellow": {
@@ -272,8 +281,72 @@ export const CATALOGO_ATO1_FLORESTA = {
     "footprint": "1x1",
     "recurso": "madeira",
     "cargasFlora": 1,
+    "ocultoNoCatalogo": true,
     "ordemCusto": 40
   },
+  // ═══════════════════════════════════════════════════════════════════════
+  // 2. MOBILIÁRIO & ADEREÇOS DO BIOMA (EXATAMENTE 10 ADEREÇOS DO ATO I)
+  // ═══════════════════════════════════════════════════════════════════════
+  "rocks_deco": {
+    "id": "rocks_deco",
+    "nome": "Penedo Natural Monolítico",
+    "cat": "aderecos",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 10,
+    "desc": "Formação rochosa monolítica da borda da floresta.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/rocks_deco.fbx",
+    "colisor": [4, 10, 4],
+    "footprint": "1x1",
+    "ordemCusto": 40
+  },
+  "prop_agrupamento_rochas_abissais": {
+    "id": "prop_agrupamento_rochas_abissais",
+    "nome": "Agrupamento de Rochas da Floresta",
+    "cat": "aderecos",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 8,
+    "desc": "Agrupamento natural de rochas e seixos musgosos.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/prop_agrupamento_rochas_abissais.fbx",
+    "colisor": [4, 8, 4],
+    "footprint": "1x1",
+    "ordemCusto": 35
+  },
+  "stump": {
+    "id": "stump",
+    "nome": "Cepo de Madeira Ancestral",
+    "cat": "aderecos",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 4,
+    "desc": "Toco residual de árvore ancestral cortada pelos primeiros colonos.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/stump.fbx",
+    "colisor": [3, 4, 3],
+    "footprint": "1x1",
+    "ordemCusto": 20
+  },
+  "flowers": {
+    "id": "flowers",
+    "nome": "Flores Silvestres da Floresta",
+    "cat": "aderecos",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 2,
+    "desc": "Flores silvestres e folhagens que brotam no solo fértil da clareira.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/kaykit/fbx/flowers.fbx",
+    "colisor": [2, 2, 2],
+    "footprint": "1x1",
+    "ordemCusto": 15
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // 3. FLORA SECUNDÁRIA (DEGRADAÇÕES / OCULTAS DO CATÁLOGO PRINCIPAL)
+  // ═══════════════════════════════════════════════════════════════════════
   "tree_dead_large": {
     "id": "tree_dead_large",
     "nome": "Carvalho Morto Imponente",
@@ -281,13 +354,14 @@ export const CATALOGO_ATO1_FLORESTA = {
     "tipo": "objeto",
     "tomo": 1,
     "altura": 20,
-    "desc": "Carvalho desfolhado cujos galhos cinzentos cortam a névoa. Tronco rijo de alta densidade.",
+    "desc": "Carvalho desfolhado cujos galhos cinzentos cortam a névoa.",
     "ato": "Ato I · Floresta Negra",
     "fbx": "packs/kaykit/fbx/tree_dead_large.fbx",
     "colisor": [6, 20, 6],
     "footprint": "1x1",
     "recurso": "madeira",
     "cargasFlora": 3,
+    "ocultoNoCatalogo": true,
     "degradaPara": "tree_dead_medium",
     "ordemCusto": 75
   },
@@ -298,13 +372,14 @@ export const CATALOGO_ATO1_FLORESTA = {
     "tipo": "objeto",
     "tomo": 1,
     "altura": 14,
-    "desc": "Árvore seca residual da fronteira florestal. Fácil corte para suprir lenha de emergência.",
+    "desc": "Árvore seca residual da fronteira florestal.",
     "ato": "Ato I · Floresta Negra",
     "fbx": "packs/kaykit/fbx/tree_dead_medium.fbx",
     "colisor": [4, 14, 4],
     "footprint": "1x1",
     "recurso": "madeira",
     "cargasFlora": 2,
+    "ocultoNoCatalogo": true,
     "degradaPara": "stump",
     "ordemCusto": 60
   },
@@ -315,13 +390,14 @@ export const CATALOGO_ATO1_FLORESTA = {
     "tipo": "objeto",
     "tomo": 1,
     "altura": 22,
-    "desc": "Pinheiro centenário de acículas avermelhadas. Abundante em seiva e casca impermeável.",
+    "desc": "Pinheiro centenário de acículas avermelhadas.",
     "ato": "Ato I · Floresta Negra",
     "fbx": "packs/kaykit/fbx/tree_pine_orange_large.fbx",
     "colisor": [6, 22, 6],
     "footprint": "1x1",
     "recurso": "madeira",
     "cargasFlora": 3,
+    "ocultoNoCatalogo": true,
     "degradaPara": "stump",
     "ordemCusto": 75
   },
@@ -332,25 +408,26 @@ export const CATALOGO_ATO1_FLORESTA = {
     "tipo": "objeto",
     "tomo": 1,
     "altura": 22,
-    "desc": "Conífera perene que filtra os vapores pantanosos da floresta. Fornece madeira flexível.",
+    "desc": "Conífera perene que filtra os vapores pantanosos da floresta.",
     "ato": "Ato I · Floresta Negra",
     "fbx": "packs/kaykit/fbx/tree_pine_yellow_large.fbx",
     "colisor": [6, 22, 6],
     "footprint": "1x1",
     "recurso": "madeira",
     "cargasFlora": 3,
+    "ocultoNoCatalogo": true,
     "degradaPara": "stump",
     "ordemCusto": 75
   },
 
   // ═══════════════════════════════════════════════════════════════════════
-  // 4. CONQUISTAS & TRANSIÇÃO DE ATOS
+  // 4. MAGIA & TRANSIÇÃO DE ATOS
   // ═══════════════════════════════════════════════════════════════════════
   "shrine": {
     "id": "shrine",
     "nome": "Totem de Almas do Despertar",
-    "cat": "infra",
-    "especialidade": "conquista",
+    "cat": "magic",
+    "especialidade": "magia",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 12,
@@ -367,15 +444,17 @@ export const CATALOGO_ATO1_FLORESTA = {
   "coffin": {
     "id": "coffin",
     "nome": "Esquife Ancestral dos Exumados",
-    "cat": "natureza",
+    "cat": "aderecos",
+    "especialidade": "reliquias",
     "tipo": "objeto",
-    "tomo": 1,
+    "tomo": 2,
     "altura": 6,
     "desc": "Sarcófago de pedra bruta que sela a passagem para as câmaras do Talho (Ato II).",
-    "ato": "Ato I · Floresta Negra",
+    "ato": "Ato II · O Distrito do Talho",
     "fbx": "packs/kaykit/fbx/coffin.fbx",
     "colisor": [6, 6, 4],
     "footprint": "2x1",
+    "ocultoNoCatalogo": true,
     "ordemCusto": 250
   },
 

@@ -114,6 +114,7 @@ export const TIERS_EVOLUCAO = {
 };
 
 export const GameState = {
+  nomeLegiao: "Legião dos Sem Nome",
   atoAtual: 1,
   biomaAtivo: "dark_forest",
   conquistasAtos: {
@@ -476,6 +477,7 @@ export function salvarEstadoJogo(estado = GameState, imediato = false) {
  */
 function _reidratarEstadoComSnapshot(estado, parsed) {
   if (!parsed) return;
+  if (parsed.nomeLegiao) estado.nomeLegiao = parsed.nomeLegiao;
   if (parsed.tomoAtual) estado.tomoAtual = parsed.tomoAtual;
   if (parsed.atoAtual) estado.atoAtual = parsed.atoAtual;
   if (parsed.biomaAtivo) estado.biomaAtivo = parsed.biomaAtivo;
@@ -590,4 +592,48 @@ export function carregarEstadoJogo(estado = GameState) {
   } catch (e) {
     console.warn("[GameState] Falha ao carregar estado:", e);
   }
+}
+
+/**
+ * Reseta o estado em memória para os padrões virgens do Ato I (Novo Jogo)
+ */
+export function zerarEstado(estado = GameState, novoNomeLegiao = "Legião dos Sem Nome") {
+  estado.nomeLegiao = (novoNomeLegiao || "Legião dos Sem Nome").trim();
+  estado.atoAtual = 1;
+  estado.biomaAtivo = "dark_forest";
+  estado.tomoAtual = 1;
+  estado.conquistasAtos = {
+    ato1Concluido: false,
+    ato2Liberado: false,
+    debugLiberado: false
+  };
+  estado.estoque = {
+    madeira: 25,
+    carneOssos: 15,
+    cadaveres: 0,
+    essencia: 0
+  };
+  estado.acumulado = {
+    madeira: 25,
+    carneOssos: 15,
+    cadaveres: 0,
+    essencia: 0
+  };
+  estado.gasto = {
+    madeira: 0,
+    carneOssos: 0,
+    cadaveres: 0,
+    essencia: 0
+  };
+  estado.bitsAtivos = [];
+  estado.telemetria = {
+    entregas: 0,
+    mortesConflito: 0,
+    conflitosEscassez: 0,
+    tensaoEscassez: 0,
+    ledger: []
+  };
+  estado.criaturas = [];
+  estado.tileInspecionado = null;
+  estado.contadorIdCriatura = 1;
 }

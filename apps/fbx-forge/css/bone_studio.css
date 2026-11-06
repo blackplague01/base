@@ -558,41 +558,86 @@ input, textarea {
   margin-top: 6px;
 }
 
-/* NÍVEL 1: ORDENS DO DOMÍNIO (ESPELHO 1:1 DO CÓDICE DO DOMÍNIO) */
-.bone-ordens-nav {
-  display: flex;
+/* ================= NÍVEL 1: ATOS & BIOMAS DO DOMÍNIO ================= */
+.bone-atos-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 3px;
-  overflow-x: auto;
-  scrollbar-width: none;
   background: #0d0f17;
   padding: 4px;
   border-radius: 4px;
   border: 1px solid #1c2130;
   margin-top: 6px;
 }
-.bone-ordens-nav::-webkit-scrollbar {
-  display: none;
-}
-.bone-ordem-tab {
+.bone-ato-tab {
   background: #141724;
   border: 1px solid #23283c;
   color: #94a3b8;
   font-family: 'Cinzel', serif;
-  font-size: 0.65rem;
+  font-size: 0.64rem;
   font-weight: 700;
-  padding: 4px 7px;
+  padding: 5px 3px;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: center;
+  transition: all 0.15s ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bone-ato-tab:hover {
+  background: #1f2438;
+  color: #fff;
+  border-color: #38425d;
+}
+.bone-ato-tab.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+  color: #7dd3fc;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
+}
+
+/* ================= NÍVEL 2: ORDENS DO DOMÍNIO (ESPELHO 1:1 DO CÓDICE) ================= */
+.bone-ordens-nav {
+  display: flex;
+  gap: 3px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #23283c transparent;
+  background: #0b0d14;
+  padding: 4px;
+  border-radius: 4px;
+  border: 1px solid #181c28;
+  margin-top: 4px;
+}
+.bone-ordens-nav::-webkit-scrollbar {
+  height: 3px;
+}
+.bone-ordens-nav::-webkit-scrollbar-thumb {
+  background: #23283c;
+  border-radius: 2px;
+}
+.bone-ordem-tab {
+  background: #131622;
+  border: 1px solid #202434;
+  color: #94a3b8;
+  font-family: 'Cinzel', serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 4px 6px;
   border-radius: 3px;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s ease;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 3px;
-  flex-shrink: 0;
 }
 .bone-ordem-tab:hover {
-  background: #1f2438;
+  background: #1c2132;
   color: #fff;
+  border-color: #333a52;
 }
 .bone-ordem-tab.active {
   background: rgba(201, 162, 39, 0.22);
@@ -601,66 +646,74 @@ input, textarea {
   box-shadow: 0 0 8px rgba(201, 162, 39, 0.25);
 }
 
-/* NÍVEL 2: ATOS & FORMATOS */
-.bone-atos-format-row {
+/* ================= NÍVEL 3: SUB-ORDENS & ESPECIALIDADES DINÂMICAS ================= */
+.bone-specialties-strip {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  margin-top: 4px;
-  background: #0a0c12;
-  padding: 3px 5px;
-  border-radius: 3px;
-  border: 1px solid #181b26;
-}
-.bone-atos-group {
-  display: flex;
+  flex-wrap: wrap;
   gap: 3px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  flex: 1;
+  background: #080a0f;
+  padding: 4px 6px;
+  border-radius: 3px;
+  border: 1px dashed #1c2233;
+  margin-top: 4px;
+  min-height: 24px;
+  align-items: center;
 }
-.bone-atos-group::-webkit-scrollbar {
-  display: none;
-}
-.bone-ato-btn {
-  background: #141722;
-  border: 1px solid #222738;
-  color: #94a3b8;
-  font-size: 0.62rem;
+.bone-specialty-chip {
+  background: #121520;
+  border: 1px solid #23293c;
+  color: #cbd5e1;
+  font-size: 0.60rem;
+  font-weight: 600;
   padding: 2px 6px;
-  border-radius: 2px;
+  border-radius: 3px;
   cursor: pointer;
-  white-space: nowrap;
   transition: all 0.12s ease;
-  flex-shrink: 0;
+  white-space: nowrap;
 }
-.bone-ato-btn:hover {
-  background: #1c2233;
+.bone-specialty-chip:hover {
+  background: #1a1f30;
   color: #fff;
+  border-color: #3b4560;
 }
-.bone-ato-btn.active {
-  background: rgba(56, 189, 248, 0.2);
-  border-color: #38bdf8;
-  color: #7dd3fc;
+.bone-specialty-chip.active {
+  background: rgba(245, 158, 11, 0.25);
+  border-color: #f59e0b;
+  color: #fbbf24;
   font-weight: 700;
 }
 
-.bone-format-group {
+/* ================= LINHA TÉCNICA DE FORMATOS & UTILITÁRIOS ================= */
+.bone-format-row {
   display: flex;
-  gap: 3px;
+  align-items: center;
+  gap: 4px;
+  background: #090b11;
+  padding: 3px 6px;
+  border-radius: 3px;
+  border: 1px solid #161924;
+  margin-top: 4px;
+}
+.bone-format-label {
+  font-size: 0.58rem;
+  color: #64748b;
+  font-family: monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
   flex-shrink: 0;
 }
 .bone-quick-pill {
   background: #141722;
   border: 1px solid #222738;
   color: #94a3b8;
-  font-size: 0.60rem;
+  font-size: 0.58rem;
   padding: 2px 5px;
   border-radius: 2px;
   cursor: pointer;
   transition: all 0.12s ease;
   white-space: nowrap;
+  flex: 1;
+  text-align: center;
 }
 .bone-quick-pill:hover {
   background: #1f2538;

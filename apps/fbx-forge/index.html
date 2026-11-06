@@ -104,36 +104,36 @@
             <button id="searchClearBtn" class="search-clear-btn" title="Limpar busca">✕</button>
           </div>
 
-          <!-- NÍVEL 1: ORDENS DO DOMÍNIO (ESPELHO DO CÓDICE DO DOMÍNIO) -->
-          <div class="bone-ordens-nav" id="ordensNavBar" title="Nível 1 · Ordens do Domínio">
-            <button class="bone-ordem-tab active" data-ordem="all">🏛️ Todas</button>
+          <!-- NÍVEL 1: ATOS & BIOMAS DO DOMÍNIO -->
+          <div class="bone-atos-nav" id="actsNavBar" title="Nível 1 · Atos do Domínio">
+            <button class="bone-ato-tab active" data-act="all">🏛️ Todos Atos</button>
+            <button class="bone-ato-tab" data-act="ATO_I">🌲 Ato I · Floresta</button>
+            <button class="bone-ato-tab" data-act="ATO_II">🩸 Ato II · Talho</button>
+            <button class="bone-ato-tab" data-act="ATO_III">✨ Ato III · Vazio</button>
+          </div>
+
+          <!-- NÍVEL 2: ORDENS CANÔNICAS (ESPELHO 1:1 DO CÓDICE DO DOMÍNIO) -->
+          <div class="bone-ordens-nav" id="ordensNavBar" title="Nível 2 · Ordens do Domínio">
+            <button class="bone-ordem-tab active" data-ordem="all">Todas</button>
+            <button class="bone-ordem-tab" data-ordem="natureza" style="color: #a3e635;">🌿 Natureza</button>
+            <button class="bone-ordem-tab" data-ordem="aderecos" style="color: #e2e8f0;">🪔 Adereços</button>
             <button class="bone-ordem-tab" data-ordem="infra" style="color: #f59e0b;">⚙️ Infra</button>
             <button class="bone-ordem-tab" data-ordem="refino" style="color: #f87171;">🩸 Refino</button>
             <button class="bone-ordem-tab" data-ordem="magic" style="color: #c084fc;">🔮 Magia</button>
             <button class="bone-ordem-tab" data-ordem="legiao" style="color: #cbd5e1;">💀 Legião</button>
-            <button class="bone-ordem-tab" data-ordem="natureza" style="color: #a3e635;">🌿 Natureza</button>
-            <button class="bone-ordem-tab" data-ordem="aguas" style="color: #38bdf8;">🌊 Vias</button>
-            <button class="bone-ordem-tab" data-ordem="terrenos" style="color: #22c55e;">⛰️ Solos</button>
-            <button class="bone-ordem-tab" data-ordem="aderecos" style="color: #e2e8f0;">🪔 Props</button>
           </div>
 
-          <!-- NÍVEL 2: ATOS & BIOMAS + FILTROS RÁPIDOS DE FORMATO -->
-          <div class="bone-atos-format-row" title="Nível 2 · Atos & Formatos">
-            <!-- GRUPO DE ATOS À ESQUERDA -->
-            <div class="bone-atos-group" id="actsNavBar">
-              <button class="bone-ato-btn active" data-act="all">🏛️ Todos Atos</button>
-              <button class="bone-ato-btn" data-act="ATO_I" style="color: #4ade80;">🌲 Ato I</button>
-              <button class="bone-ato-btn" data-act="ATO_II" style="color: #f87171;">🩸 Ato II</button>
-              <button class="bone-ato-btn" data-act="ATO_III" style="color: #38bdf8;">✨ Ato III</button>
-            </div>
-            <!-- GRUPO DE FORMATOS À DIREITA -->
-            <div class="bone-format-group" id="quickFiltersRow">
-              <button class="bone-quick-pill active" data-filter="all">Todos</button>
-              <button class="bone-quick-pill" data-filter="glb_only" style="color: #38bdf8; font-weight: bold;">⚡ GLB</button>
-              <button class="bone-quick-pill" data-filter="fbx_only" style="color: #cbd5e1;">📄 FBX</button>
-              <button class="bone-quick-pill" data-filter="animated" style="color: #c084fc;">🎬 Anim</button>
-              <button class="bone-quick-pill" data-filter="favorites" style="color: #fbbf24;">⭐ Fav</button>
-            </div>
+          <!-- NÍVEL 3: SUB-ORDENS & ESPECIALIDADES DINÂMICAS -->
+          <div class="bone-specialties-strip" id="specialtiesStrip"></div>
+
+          <!-- FORMATOS & UTILIDADES TÉCNICAS (LINHA DEDICADA) -->
+          <div class="bone-format-row" id="quickFiltersRow" title="Filtros Técnicos de Formato">
+            <span class="bone-format-label">Formato:</span>
+            <button class="bone-quick-pill active" data-filter="all">Todos</button>
+            <button class="bone-quick-pill" data-filter="glb_only" style="color: #38bdf8; font-weight: bold;">⚡ GLB</button>
+            <button class="bone-quick-pill" data-filter="fbx_only" style="color: #cbd5e1;">📄 FBX</button>
+            <button class="bone-quick-pill" data-filter="animated" style="color: #c084fc;">🎬 Anim</button>
+            <button class="bone-quick-pill" data-filter="favorites" style="color: #fbbf24;">⭐ Fav</button>
           </div>
         </div>
 

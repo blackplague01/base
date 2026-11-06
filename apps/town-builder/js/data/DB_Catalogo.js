@@ -102,7 +102,8 @@ export const CATALOGO = {
   "crates": {
     "id": "crates",
     "nome": "Carga de Provisões",
-    "cat": "natureza",
+    "cat": "infra",
+    "especialidade": "estoque",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 16,
@@ -120,6 +121,7 @@ export const CATALOGO = {
     "altura": 42,
     "desc": "Arvoredo ancestral sagrado fornecedor da madeira mais nobre do reino.",
     "fbx": "flora_arvoredo_ancestral.fbx",
+    "ocultoNoCatalogo": true,
     "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
@@ -145,6 +147,7 @@ export const CATALOGO = {
     "altura": 42,
     "desc": "Bosque de pinheiros parcialmente cortado restando cepos e lascas.",
     "fbx": "flora_bosque_pinheiros_degradado.fbx",
+    "ocultoNoCatalogo": true,
     "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
@@ -157,6 +160,7 @@ export const CATALOGO = {
     "altura": 42,
     "desc": "Bosque cerrado de coníferas abafando os uivos do Vazio.",
     "fbx": "flora_bosque_pinheiros_sombrios.fbx",
+    "ocultoNoCatalogo": true,
     "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
@@ -233,6 +237,7 @@ export const CATALOGO = {
     "altura": 44,
     "desc": "Conífera de madeira negra da Floresta Negra.",
     "fbx": "flora_pinheiro_sombrio.fbx",
+    "ocultoNoCatalogo": true,
     "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
@@ -252,7 +257,7 @@ export const CATALOGO = {
   "prop_agrupamento_rochas_abissais": {
     "id": "prop_agrupamento_rochas_abissais",
     "nome": "Rochas Abissais Agrupadas",
-    "cat": "natureza",
+    "cat": "aderecos",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 42,
@@ -264,7 +269,8 @@ export const CATALOGO = {
   "prop_barril_visceral": {
     "id": "prop_barril_visceral",
     "nome": "Barril de Seiva Vital",
-    "cat": "natureza",
+    "cat": "infra",
+    "especialidade": "estoque",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 16,
@@ -276,7 +282,8 @@ export const CATALOGO = {
   "prop_caixote_despojos": {
     "id": "prop_caixote_despojos",
     "nome": "Caixote de Espólios",
-    "cat": "natureza",
+    "cat": "infra",
+    "especialidade": "estoque",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 16,
@@ -301,7 +308,8 @@ export const CATALOGO = {
   "prop_pilha_caixotes_grande": {
     "id": "prop_pilha_caixotes_grande",
     "nome": "Pilha Grande de Provisões",
-    "cat": "natureza",
+    "cat": "infra",
+    "especialidade": "estoque",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 42,
@@ -314,7 +322,8 @@ export const CATALOGO = {
   "prop_pilha_toras_negras": {
     "id": "prop_pilha_toras_negras",
     "nome": "Pilha de Toras Negras",
-    "cat": "natureza",
+    "cat": "infra",
+    "especialidade": "estoque",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 18,
@@ -326,7 +335,7 @@ export const CATALOGO = {
   "rocks_deco": {
     "id": "rocks_deco",
     "nome": "Penedo Natural",
-    "cat": "natureza",
+    "cat": "aderecos",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 12,
@@ -338,7 +347,7 @@ export const CATALOGO = {
   "stump": {
     "id": "stump",
     "nome": "Cepo de Madeira",
-    "cat": "natureza",
+    "cat": "aderecos",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 10,
@@ -356,13 +365,15 @@ export const CATALOGO = {
     "altura": 42,
     "desc": "Árvore vegetal frondosa da floresta ancestral.",
     "fbx": "flora_carvalho_ancestral_1.fbx",
+    "ocultoNoCatalogo": true,
     "ato": "Ato I · Floresta Negra",
     "ordemCusto": 110
   },
   "prop_pilha_caixotes_1": {
     "id": "prop_pilha_caixotes_1",
     "nome": "Caixotes de Suprimentos I",
-    "cat": "natureza",
+    "cat": "infra",
+    "especialidade": "estoque",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 42,
@@ -419,7 +430,7 @@ export const CATALOGO = {
   "poi_montanha_escarpada_solitaria": {
     "id": "poi_montanha_escarpada_solitaria",
     "nome": "Pico de Ardósia Solitário",
-    "cat": "natureza",
+    "cat": "terrenos",
     "tipo": "predio",
     "tomo": 1,
     "altura": 42,
@@ -431,7 +442,7 @@ export const CATALOGO = {
   "poi_montanha_penedo_monolitico": {
     "id": "poi_montanha_penedo_monolitico",
     "nome": "Penedo Monolítico",
-    "cat": "natureza",
+    "cat": "terrenos",
     "tipo": "predio",
     "tomo": 1,
     "altura": 42,
@@ -457,7 +468,7 @@ export const CATALOGO = {
   "recurso_jazida_pedra_vazio_1": {
     "id": "recurso_jazida_pedra_vazio_1",
     "nome": "Afloramento de Pedra do Vazio I",
-    "cat": "natureza",
+    "cat": "terrenos",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 42,
@@ -493,7 +504,8 @@ export const CATALOGO = {
   "prop_pilha_caixotes_2": {
     "id": "prop_pilha_caixotes_2",
     "nome": "Caixotes de Suprimentos II",
-    "cat": "natureza",
+    "cat": "infra",
+    "especialidade": "estoque",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 42,
@@ -512,7 +524,7 @@ export const CATALOGO = {
   "recurso_jazida_ouro_almas_1": {
     "id": "recurso_jazida_ouro_almas_1",
     "nome": "Filão de Pirita das Almas",
-    "cat": "natureza",
+    "cat": "terrenos",
     "tipo": "objeto",
     "tomo": 1,
     "altura": 22,

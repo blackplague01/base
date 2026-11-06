@@ -18,6 +18,7 @@ import {
   lerMetaConquistas,
   sincronizarMetaConquistas,
   resetarEstadoJogo,
+  zerarEstado,
   salvarEstadoJogo,
   carregarEstadoJogo,
   carregarEstadoJogoAsync,
@@ -158,6 +159,11 @@ let mouseGridY = -1;
 let clicando = false;
 let tempoUltimoSussurro = 0;
 const contadorIdRef = { val: 1 };
+
+// ESTADO DO NEXUS DE PAUSA & ALÍVIO DE GPU
+let jogoPausado = false;
+let pausaPorPerdaFoco = false;
+let despertou = false;
 
 // REGISTRO DE SUBSISTEMAS NO ENGINEREGISTRY
 EngineRegistry.register("World", WorldSystem);
@@ -709,16 +715,11 @@ function renderizarAltarBiomas() {
 }
 
 function abrirAltarInicio() {
-  if (typeof document === "undefined") return;
-  renderizarAltarBiomas();
-  const modal = document.getElementById("modalAltarInicio");
-  if (modal) modal.classList.add("aberto");
+  // Obsoleto: Substituído com soberania pelo Menu do Trono, Cálice de Sangue e Tela de Expedição do Dexie
 }
 
 function fecharAltarInicio() {
-  if (typeof document === "undefined") return;
-  const modal = document.getElementById("modalAltarInicio");
-  if (modal) modal.classList.remove("aberto");
+  // Obsoleto
 }
 
 function iniciarBiomaSelecionado(biomaId, fecharModais = true) {
@@ -1184,83 +1185,239 @@ function configurarEventosDOM() {
     };
   }
 
-  // SNAPSHOT PNG 2176 × 1216
+  // SNAPSHOT PNG 2176 × 1216 (MOTOR SOBERANO)
+  const dispararSnapshotHD = () => {
+    const snapCanvas = document.createElement("canvas");
+    snapCanvas.width = 2176;
+    snapCanvas.height = 1216;
+    const sCtx = snapCanvas.getContext("2d");
+    sCtx.imageSmoothingEnabled = false;
+
+    const grad = sCtx.createRadialGradient(1088, 608, 100, 1088, 608, 1200);
+    grad.addColorStop(0, modoNoite ? "#0d1021" : "#191c2b");
+    grad.addColorStop(1, "#050508");
+    sCtx.fillStyle = grad;
+    sCtx.fillRect(0, 0, snapCanvas.width, snapCanvas.height);
+
+    sCtx.save();
+    const centroIsoX = isoX(GRID_SIZE / 2, GRID_SIZE / 2);
+    const centroIsoY = isoY(GRID_SIZE / 2, GRID_SIZE / 2);
+    sCtx.translate(1088 - centroIsoX * 1.6, 608 - centroIsoY * 1.6);
+    sCtx.scale(1.6, 1.6);
+
+    for (let x = 0; x < GRID_SIZE; x++) {
+      for (let y = 0; y < GRID_SIZE; y++) {
+        const c = grid[x][y];
+        desenharTileTerreno(sCtx, isoX(x, y), isoY(x, y), c.terreno, tempoGlobal, AtlasCache, animacoesAtivas, TILE_W, TILE_H);
+        if (x === GRID_SIZE - 1 || y === GRID_SIZE - 1) {
+          desenharBordaAbismo(sCtx, x, y, isoX(x, y), isoY(x, y), GRID_SIZE, TILE_W, TILE_H);
+        }
+      }
+    }
+
+    const lista = [];
+    for (let x = 0; x < GRID_SIZE; x++) {
+      for (let y = 0; y < GRID_SIZE; y++) {
+        if (grid[x][y].objeto) {
+          lista.push({ tipoEntidade: "bloco", x, y, px: isoX(x, y), py: isoY(x, y), id: grid[x][y].objeto, fase: grid[x][y].faseAnim, z: x + y, nivel: grid[x][y].nivel || 1 });
+        }
+      }
+    }
+    for (const ag of GameState.criaturas) {
+      lista.push({ tipoEntidade: "agente", ag, px: isoX(ag.x, ag.y), py: isoY(ag.x, ag.y), z: ag.x + ag.y + 0.15 });
+    }
+    lista.sort((a, b) => a.z - b.z);
+
+    for (const item of lista) {
+      if (item.tipoEntidade === "agente") {
+        desenharAgenteColono(sCtx, item.px, item.py, item.ag, tempoGlobal, TIERS_EVOLUCAO, TILE_H, modoNoite);
+      } else {
+        desenharObjetoPixelArt(sCtx, item.px, item.py, item.id, tempoGlobal, item.fase, item.nivel || 1, false, AtlasCache, animacoesAtivas, CATALOGO, TILE_H);
+      }
+    }
+
+    renderizarParticulas(sCtx);
+    renderizarFauna(sCtx);
+    if (modoNoite) renderizarIluminacaoNoite(sCtx, lista, CATALOGO, isoX, isoY, tempoGlobal, TILE_H);
+
+    sCtx.restore();
+
+    sCtx.font = "14px 'Cinzel', Georgia, serif";
+    sCtx.fillStyle = "rgba(201, 162, 39, 0.75)";
+    sCtx.fillText("RAVEN · NECRO DOMÍNIO ISOMÉTRICO · VOID_OS", 40, 1176);
+
+    const urlData = snapCanvas.toDataURL("image/png");
+    const preview = document.getElementById("snapshotImgPreview");
+    const linkBaixar = document.getElementById("btnBaixarSnapshot");
+    const modal = document.getElementById("modalSnapshot");
+    if (preview) preview.src = urlData;
+    if (linkBaixar) linkBaixar.href = urlData;
+    if (modal) modal.classList.add("aberto");
+  };
+
   const btnSnapshot = document.getElementById("btnSnapshot");
   if (btnSnapshot) {
-    btnSnapshot.onclick = () => {
-      const snapCanvas = document.createElement("canvas");
-      snapCanvas.width = 2176;
-      snapCanvas.height = 1216;
-      const sCtx = snapCanvas.getContext("2d");
-      sCtx.imageSmoothingEnabled = false;
+    btnSnapshot.onclick = dispararSnapshotHD;
+  }
 
-      const grad = sCtx.createRadialGradient(1088, 608, 100, 1088, 608, 1200);
-      grad.addColorStop(0, modoNoite ? "#0d1021" : "#191c2b");
-      grad.addColorStop(1, "#050508");
-      sCtx.fillStyle = grad;
-      sCtx.fillRect(0, 0, snapCanvas.width, snapCanvas.height);
+  // ══════════════════════════════════════════════════════════════════════
+  // SISTEMA DO NEXUS DE PAUSA (TECLA ESC / SUSPENSÃO DE FOCO)
+  // ══════════════════════════════════════════════════════════════════════
+  const abrirMenuPausa = (motivo = "manual") => {
+    if (!despertou) return;
+    jogoPausado = true;
+    if (motivo === "perda_foco") {
+      pausaPorPerdaFoco = true;
+    }
+    const modal = document.getElementById("modalPausaDominio");
+    if (modal) {
+      modal.style.display = "flex";
+    }
+    const elLegiao = document.getElementById("pausaNomeLegiaoSub");
+    if (elLegiao) {
+      elLegiao.textContent = `${(GameState.nomeLegiao || "Legião dos Sem Nome").toUpperCase()} · EM SUSPENSÃO TEMPORAL`;
+    }
+    try { SoundSystem.playClick(); } catch (e) {}
+  };
 
-      sCtx.save();
-      const centroIsoX = isoX(GRID_SIZE / 2, GRID_SIZE / 2);
-      const centroIsoY = isoY(GRID_SIZE / 2, GRID_SIZE / 2);
-      sCtx.translate(1088 - centroIsoX * 1.6, 608 - centroIsoY * 1.6);
-      sCtx.scale(1.6, 1.6);
+  const fecharMenuPausa = () => {
+    jogoPausado = false;
+    pausaPorPerdaFoco = false;
+    const modal = document.getElementById("modalPausaDominio");
+    if (modal) {
+      modal.style.display = "none";
+    }
+    const guia = document.getElementById("pausaGuiaControles");
+    if (guia) {
+      guia.style.display = "none";
+    }
+    ultimoTempoFps = performance.now();
+    ultimoTempo = performance.now();
+    if (ThreeMapEngine.isInitialized) {
+      ThreeMapEngine.markDirty(1200);
+    }
+    try { SoundSystem.playClick(); } catch (e) {}
+  };
 
-      for (let x = 0; x < GRID_SIZE; x++) {
-        for (let y = 0; y < GRID_SIZE; y++) {
-          const c = grid[x][y];
-          desenharTileTerreno(sCtx, isoX(x, y), isoY(x, y), c.terreno, tempoGlobal, AtlasCache, animacoesAtivas, TILE_W, TILE_H);
-          if (x === GRID_SIZE - 1 || y === GRID_SIZE - 1) {
-            desenharBordaAbismo(sCtx, x, y, isoX(x, y), isoY(x, y), GRID_SIZE, TILE_W, TILE_H);
-          }
-        }
+  const toggleMenuPausa = () => {
+    if (jogoPausado) {
+      fecharMenuPausa();
+    } else {
+      abrirMenuPausa("manual");
+    }
+  };
+
+  const btnPausaTopo = document.getElementById("btnMenuPausaTopo");
+  if (btnPausaTopo) {
+    btnPausaTopo.onclick = () => abrirMenuPausa("manual");
+  }
+
+  const btnPausaContinuar = document.getElementById("btnPausaContinuar");
+  if (btnPausaContinuar) {
+    btnPausaContinuar.onclick = () => fecharMenuPausa();
+  }
+
+  const btnPausaAudio = document.getElementById("btnPausaAudio");
+  if (btnPausaAudio) {
+    btnPausaAudio.onclick = () => {
+      if (BloodCupLoading && typeof BloodCupLoading.abrirPreferenciasAudio === "function") {
+        BloodCupLoading.abrirPreferenciasAudio(SoundSystem);
       }
-
-      const lista = [];
-      for (let x = 0; x < GRID_SIZE; x++) {
-        for (let y = 0; y < GRID_SIZE; y++) {
-          if (grid[x][y].objeto) {
-            lista.push({ tipoEntidade: "bloco", x, y, px: isoX(x, y), py: isoY(x, y), id: grid[x][y].objeto, fase: grid[x][y].faseAnim, z: x + y, nivel: grid[x][y].nivel || 1 });
-          }
-        }
-      }
-      for (const ag of GameState.criaturas) {
-        lista.push({ tipoEntidade: "agente", ag, px: isoX(ag.x, ag.y), py: isoY(ag.x, ag.y), z: ag.x + ag.y + 0.15 });
-      }
-      lista.sort((a, b) => a.z - b.z);
-
-      for (const item of lista) {
-        if (item.tipoEntidade === "agente") {
-          desenharAgenteColono(sCtx, item.px, item.py, item.ag, tempoGlobal, TIERS_EVOLUCAO, TILE_H, modoNoite);
-        } else {
-          desenharObjetoPixelArt(sCtx, item.px, item.py, item.id, tempoGlobal, item.fase, item.nivel || 1, false, AtlasCache, animacoesAtivas, CATALOGO, TILE_H);
-        }
-      }
-
-      renderizarParticulas(sCtx);
-      renderizarFauna(sCtx);
-      if (modoNoite) renderizarIluminacaoNoite(sCtx, lista, CATALOGO, isoX, isoY, tempoGlobal, TILE_H);
-
-      sCtx.restore();
-
-      sCtx.font = "14px 'Cinzel', Georgia, serif";
-      sCtx.fillStyle = "rgba(201, 162, 39, 0.75)";
-      sCtx.fillText("RAVEN · NECRO DOMÍNIO ISOMÉTRICO · VOID_OS", 40, 1176);
-
-      const urlData = snapCanvas.toDataURL("image/png");
-      const preview = document.getElementById("snapshotImgPreview");
-      const linkBaixar = document.getElementById("btnBaixarSnapshot");
-      const modal = document.getElementById("modalSnapshot");
-      if (preview) preview.src = urlData;
-      if (linkBaixar) linkBaixar.href = urlData;
-      if (modal) modal.classList.add("aberto");
     };
   }
+
+  const btnPausaSnapshot = document.getElementById("btnPausaSnapshot");
+  if (btnPausaSnapshot) {
+    btnPausaSnapshot.onclick = () => {
+      fecharMenuPausa();
+      setTimeout(() => {
+        dispararSnapshotHD();
+      }, 150);
+    };
+  }
+
+  const btnPausaControles = document.getElementById("btnPausaControles");
+  const painelGuia = document.getElementById("pausaGuiaControles");
+  if (btnPausaControles && painelGuia) {
+    btnPausaControles.onclick = () => {
+      const aberto = painelGuia.style.display === "block";
+      painelGuia.style.display = aberto ? "none" : "block";
+    };
+  }
+
+  const btnPausaDebug = document.getElementById("btnPausaDebug");
+  if (btnPausaDebug) {
+    btnPausaDebug.onclick = () => {
+      fecharMenuPausa();
+      if (DebugSystem && typeof DebugSystem.toggle === "function") {
+        DebugSystem.toggle();
+      } else {
+        const p = document.getElementById("painelDebugSoberano");
+        if (p) p.style.display = p.style.display === "none" ? "flex" : "none";
+      }
+    };
+  }
+
+  const btnPausaMenuPrincipal = document.getElementById("btnPausaMenuPrincipal");
+  if (btnPausaMenuPrincipal) {
+    btnPausaMenuPrincipal.onclick = async () => {
+      fecharMenuPausa();
+      await VoidStorage.forcarSalvarGridImediato();
+      await forcarSalvarEstadoImediato();
+      window.location.reload();
+    };
+  }
+
+  // ALÍVIO ATÔMICO DE GPU: SUSPENSÃO AO PERDER O FOCO DA JANELA OU MINIMIZAR
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (despertou && !jogoPausado) {
+        abrirMenuPausa("perda_foco");
+      }
+    }
+  });
+
+  window.addEventListener("blur", () => {
+    if (despertou && !jogoPausado) {
+      abrirMenuPausa("perda_foco");
+    }
+  });
 
   // TOUCH & POINTER EVENTS
   let espacoPressionado = false;
 
   window.addEventListener("keydown", (e) => {
+    // Tecla ESC ou Tecla P: Alternância do Menu de Pausa & Fechamento de Modais
+    if (e.key === "Escape" || e.code === "KeyP") {
+      const modalAudio = document.getElementById("modalPreferenciasAudio");
+      const modalSnap = document.getElementById("modalSnapshot");
+      const painelDbg = document.getElementById("painelDebugSoberano");
+      const cardInsp = document.getElementById("cardInspecaoCultural");
+
+      if (modalAudio && modalAudio.style.display === "flex") {
+        modalAudio.style.display = "none";
+        return;
+      }
+      if (modalSnap && modalSnap.classList.contains("aberto")) {
+        modalSnap.classList.remove("aberto");
+        return;
+      }
+      if (painelDbg && painelDbg.style.display !== "none") {
+        painelDbg.style.display = "none";
+        return;
+      }
+      if (cardInsp && cardInsp.style.display !== "none") {
+        fecharInspecao();
+        return;
+      }
+
+      if (despertou) {
+        e.preventDefault();
+        toggleMenuPausa();
+      }
+      return;
+    }
+
     if (e.code === "Space" && !espacoPressionado) {
       espacoPressionado = true;
       if (embrulho) embrulho.classList.add("arrastando");
@@ -1483,6 +1640,16 @@ function configurarEventosDOM() {
 let ultimoTempo = typeof performance !== "undefined" ? performance.now() : 0;
 
 function render(tempoAtual) {
+  // MODO DE REPOUSO / PAUSA: ALÍVIO ATÔMICO DE GPU (0% CONSUMO EM SEGUNDO PLANO)
+  if (jogoPausado) {
+    ultimoTempo = tempoAtual;
+    ultimoTempoFps = tempoAtual;
+    setTimeout(() => {
+      requestAnimationFrame(render);
+    }, 400);
+    return;
+  }
+
   const dt = Math.min((tempoAtual - ultimoTempo) / 1000, 0.1);
   ultimoTempo = tempoAtual;
   tempoGlobal += dt;
@@ -1674,7 +1841,7 @@ export async function inicializar() {
   const elCamadaTextos = document.getElementById("loadingCamadaTextos");
 
   let carregamentoConcluido = false;
-  let despertou = false;
+  despertou = false;
 
   // INICIALIZA O MOTOR DO CÁLICE DE SANGUE VISCERAL E MENU DO TRONO
   try {
@@ -1745,6 +1912,33 @@ export async function inicializar() {
 
   // Vinculação de atalhos e botões do Menu do Trono com a Tela de Campanha do Dexie
   const vincularBotoesMenuTrono = (diagAtual = null) => {
+    // 0. Campo Master do Nome da Legião (IndexedDB Dexie Master Key)
+    const inputLegiao = document.getElementById("inputNomeLegiao");
+    const btnGravarLegiao = document.getElementById("btnGravarNomeLegiao");
+
+    const gravarNomeLegiao = async () => {
+      const nomeDigitado = (inputLegiao ? inputLegiao.value : "").trim() || "Legião dos Sem Nome";
+      if (inputLegiao) inputLegiao.value = nomeDigitado;
+      GameState.nomeLegiao = nomeDigitado;
+      await VoidStorage.salvarNomeLegiao(nomeDigitado);
+
+      // Atualiza o diagnóstico e os cards do DOM
+      const elCampLegiao = document.getElementById("campanhaNomeLegiao");
+      if (elCampLegiao) elCampLegiao.textContent = nomeDigitado;
+      SoundSystem.playClick();
+    };
+
+    if (btnGravarLegiao) {
+      btnGravarLegiao.onclick = (e) => {
+        e.stopPropagation();
+        gravarNomeLegiao();
+      };
+    }
+    if (inputLegiao) {
+      inputLegiao.onchange = () => gravarNomeLegiao();
+    }
+
+    // BOTÃO 1: RETOMAR DOMÍNIO (ABRE O SUB-MENU DA CAMPANHA DO DEXIE)
     const btnRetomar = document.getElementById("btnMenuRetomarDominio");
     if (btnRetomar) {
       btnRetomar.onclick = (e) => {
@@ -1764,17 +1958,53 @@ export async function inicializar() {
       };
     }
 
+    // BOTÃO 2: NOVO DOMÍNIO · REINICIAR (ZERADO NO DEXIE COM DIÁLOGO DE LORE)
     const btnNovo = document.getElementById("btnMenuNovoDominio");
     if (btnNovo) {
       btnNovo.onclick = (e) => {
         e.stopPropagation();
         SoundSystem.iniciar();
         SoundSystem.playClick();
-        if (BloodCupLoading && typeof BloodCupLoading.abrirTelaCampanha === "function") {
-          BloodCupLoading.abrirTelaCampanha(diagAtual, (biomaEscolhido, atoEscolhido) => {
-            if (biomaEscolhido && biomaEscolhido !== GameState.biomaAtivo) {
-              iniciarBiomaSelecionado(biomaEscolhido, true);
+
+        const nomeLegiaoAtual = (inputLegiao ? inputLegiao.value : "").trim() || GameState.nomeLegiao || "Legião dos Sem Nome";
+
+        if (BloodCupLoading && typeof BloodCupLoading.abrirDialogoLoreNovoJogo === "function") {
+          BloodCupLoading.abrirDialogoLoreNovoJogo(nomeLegiaoAtual, async () => {
+            // 1. Zera o DexieDB e cria o snapshot virgem
+            await VoidStorage.zerarDominio(nomeLegiaoAtual);
+
+            // 2. Reseta o estado em memória
+            zerarEstado(GameState, nomeLegiaoAtual);
+
+            // 3. Reconstrói a grade virgem padrão do Ato I
+            grid = [];
+            for (let x = 0; x < GRID_SIZE; x++) {
+              grid[x] = [];
+              for (let y = 0; y < GRID_SIZE; y++) {
+                grid[x][y] = { terreno: "dark_grass", objeto: null, elevacao: 0, faseAnim: Math.random() * Math.PI * 2, nivel: 1 };
+              }
             }
+            aplicarPreset("dark_forest", grid, GRID_SIZE, {
+              salvarHistorico: () => {
+                historico = [JSON.stringify(grid)];
+                salvarNoStorage(grid, STORAGE_KEY);
+              }
+            });
+
+            VoidStorage.salvarGrid(grid, true);
+            PathfinderSystem.initEasyStar(grid);
+
+            // 4. Sincroniza o Motor 3D Three.js e limpa avatares anteriores
+            if (ThreeMapEngine.isInitialized) {
+              ThreeMapEngine.syncGrid(grid);
+              if (CharacterSystem3D && typeof CharacterSystem3D.limpar === "function") {
+                CharacterSystem3D.limpar();
+              }
+              ThreeMapEngine.markDirty(3000);
+            }
+
+            // 5. Atualiza contadores visuais e acorda a cena
+            atualizarEstoqueUI();
             executarDespertarVisceral();
           });
         } else {
@@ -1969,10 +2199,6 @@ export async function inicializar() {
     handleSelecionarTile("shack");
     atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
     renderizarPainelMutacao(GameState.criaturas, GameState, TIERS_EVOLUCAO, handleEvoluirCriatura, handleComprarCriatura, grid, CATALOGO);
-    renderizarAltarBiomas();
-    if (abrirAltarAutomaticamente) {
-      abrirAltarInicio();
-    }
     centralizarCamera();
 
     // 100%: Realidade Consagrada! Shaders compilados e cena pré-aquecida

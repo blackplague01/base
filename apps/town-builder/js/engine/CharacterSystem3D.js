@@ -565,6 +565,13 @@ export class CharacterSystem3DClass {
       }
     }
   }
+
+  /**
+   * Limpa todas as instâncias 3D de criaturas do mundo (Zero Memory Leak)
+   */
+  limpar(parentGroup = null) {
+    this.limparOrfas([], parentGroup);
+  }
 }
 
 export const CharacterSystem3D = new CharacterSystem3DClass();

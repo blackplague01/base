@@ -33,31 +33,20 @@
     <!-- VINHETA E GRADIENTE DE VIDRO ABISSAL -->
     <div class="blood-cup-vinheta"></div>
 
-    <!-- CAMADA 1: TEXTOS DIAGRAMADOS DE CARREGAMENTO (0% a 99%) -->
+    <!-- CAMADA 1: TEXTOS DIAGRAMADOS DE CARREGAMENTO (TOPO & TELEMETRIA EM CINZA) -->
     <div id="loadingCamadaTextos" class="loading-camada-textos">
       <div class="loading-cabecalho-topo">
-        <div class="loading-emblema-gotico">🌒</div>
-        <h1 class="loading-titulo-necro">NECRO · VOID</h1>
-        <p class="loading-subtitulo-necro">CÁLICE DE ALMAS · DOMÍNIOS DO VAZIO</p>
+        <img src="./assets/ui/logo_necro.png" alt="NECRO" class="loading-logo-necro" />
+        <p class="loading-subtitulo-necro">DOMÍNIOS DO VAZIO · ATO I: FLORESTA NEGRA</p>
       </div>
 
-      <div class="loading-bloco-central">
-        <div class="loading-calice-medidor">
-          <span id="loadingPctTexto" class="loading-pct-grande">0%</span>
-          <span class="loading-pct-rotulo">CONSAGRAÇÃO ARTERIAL</span>
-        </div>
-        <div class="loading-barra-trilho-gotica">
-          <div id="loadingBarraProgresso" class="loading-barra-progresso-gotica"></div>
-        </div>
-        <p id="loadingPassoTexto" class="loading-passo-gotico">Invocando a Matéria Primordial...</p>
-        <blockquote id="loadingLoreTexto" class="loading-lore-gotico">
-          "O Vazio digere o universo, mas a Vontade é a Ordem que o reconstrói."
-        </blockquote>
-      </div>
-
+      <!-- TELEMETRIA DE CARREGAMENTO CORRENDO EM CINZA (ESTILO VERSIONAMENTO) -->
       <div class="loading-rodape-itens" id="loadingRodapeItens">
-        <span class="loading-item-tag" id="loadingItemAtualNome">🌲 Carvalho Ancestral</span>
-        <span class="loading-item-detalhe" id="loadingItemAtualCategoria">Malha Isométrica FBX</span>
+        <div class="loading-ticker-linha">
+          <span class="loading-sys-prefix">FORJA::RES &gt;&gt;</span>
+          <span class="loading-item-tag" id="loadingItemAtualNome">Invocando a Matéria Primordial...</span>
+          <span class="loading-item-detalhe" id="loadingItemAtualCategoria">[INICIALIZAÇÃO]</span>
+        </div>
       </div>
     </div>
 
@@ -71,14 +60,26 @@
         <div class="cantoneira cantoneira-br"></div>
 
         <div class="menu-cabecalho">
-          <div class="menu-emblema-pulso">🌒</div>
-          <h1 class="menu-titulo-trono">NECRO · VOID</h1>
+          <img src="./assets/ui/logo_necro.png" alt="NECRO" class="menu-logo-necro" />
           <div class="menu-divisor-runico"><span>⚔</span> · <span>✦</span> · <span>⚔</span></div>
           <p class="menu-subtitulo-trono">CRÔNICAS DO REINO ESQUECIDO</p>
         </div>
 
+        <!-- CAMPO SOBERANO: NOME DA LEGIÃO (DB MASTER DO USUÁRIO) -->
+        <div class="menu-campo-legiao-container">
+          <div class="legiao-label-linha">
+            <span class="legiao-icone">👑</span>
+            <label for="inputNomeLegiao" class="legiao-campo-label">NOME DA LEGIÃO · DB MASTER</label>
+          </div>
+          <div class="legiao-input-box">
+            <input type="text" id="inputNomeLegiao" class="input-legiao-gotico" maxlength="28" value="Legião dos Sem Nome" placeholder="Nome da sua Legião..." spellcheck="false" autocomplete="off" />
+            <button id="btnGravarNomeLegiao" class="btn-legiao-gravar" type="button" title="Gravar Nome no Dexie">GRAVAR</button>
+          </div>
+          <span class="legiao-subtexto">Chave mestre de todos os registros de casas, almas e Atos no IndexedDB</span>
+        </div>
+
         <div class="menu-acoes-container">
-          <!-- BOTÃO 1: RETOMAR DOMÍNIO COM RESUMO DO DEXIE -->
+          <!-- BOTÃO 1: RETOMAR DOMÍNIO (ABRE O SUB-MENU DA CAMPANHA DO DEXIE) -->
           <button id="btnMenuRetomarDominio" class="btn-menu-trono btn-menu-destaque" type="button">
             <div class="btn-menu-trono-topo">
               <span class="btn-menu-icone">⚡</span>
@@ -98,13 +99,13 @@
             </div>
           </button>
 
-          <!-- BOTÃO 2: NOVO DOMÍNIO / ALTAR DE BIOMAS -->
-          <button id="btnMenuNovoDominio" class="btn-menu-trono" type="button">
+          <!-- BOTÃO 2: NOVO DOMÍNIO · REINICIAR (ZERADO NO DEXIE) -->
+          <button id="btnMenuNovoDominio" class="btn-menu-trono btn-menu-novo" type="button">
             <div class="btn-menu-trono-topo">
               <span class="btn-menu-icone">🌱</span>
-              <span class="btn-menu-label">NOVO DOMÍNIO · SELEÇÃO DE ATOS</span>
+              <span class="btn-menu-label">NOVO DOMÍNIO · REINICIAR (ZERADO)</span>
             </div>
-            <span class="btn-menu-desc">Consagrar uma nova terra virgem e selecionar o bioma primordial</span>
+            <span class="btn-menu-desc">Apaga o progresso salvo anterior, consagra a terra virgem e inicia novo rito</span>
           </button>
 
           <!-- BOTÃO 3: PREFERÊNCIAS & FORJA -->
@@ -136,7 +137,9 @@
         <div class="campanha-cabecalho">
           <div class="campanha-emblema">⚔</div>
           <h2 class="campanha-titulo">EXPEDIÇÃO DO REINO · REGISTROS DO DEXIE</h2>
-          <p class="campanha-subtitulo">Detalhamento da Sessão e Fases Desbloqueadas</p>
+          <p class="campanha-subtitulo">
+            LEGIÃO: <strong id="campanhaNomeLegiao" class="text-gold">Legião dos Sem Nome</strong> · Detalhamento da Sessão e Fases
+          </p>
         </div>
 
         <div class="campanha-corpo-grid">
@@ -324,6 +327,34 @@
       </div>
     </div>
 
+    <!-- CAMADA 3.5: DIÁLOGO DE LORE DE NOVO JOGO (NARRATIVA GÓTICA & FADE OUT) -->
+    <div id="modalLoreNovoJogo" class="modal-lore-gotico" style="display: none;">
+      <div class="lore-card-conteudo">
+        <div class="cantoneira cantoneira-tl"></div>
+        <div class="cantoneira cantoneira-tr"></div>
+        <div class="cantoneira cantoneira-bl"></div>
+        <div class="cantoneira cantoneira-br"></div>
+
+        <div class="lore-emblema">🌒</div>
+        <h3 class="lore-titulo">O DESPERTAR NO ABISMO</h3>
+        <p class="lore-subtitulo" id="loreLegiaoNomeTexto">CONSAGRAÇÃO DA LEGIÃO DOS SEM NOME</p>
+
+        <div class="lore-texto-corpo">
+          <p>"As cinzas do passado foram consumidas pelo Vazio. O domínio anterior desmoronou em pó e silêncio perpétuo."</p>
+          <p>"Sob a égide da sua Legião, a terra estéril sangrará novamente. Erga suas primeiras choças nos bosques esquecidos, comande os servos da escuridão e faça a matéria se curvar à sua Vontade."</p>
+        </div>
+
+        <div class="lore-rodape-acoes">
+          <button id="btnCancelarLoreNovoJogo" class="btn-lore-cancelar" type="button">
+            <span>VOLTAR AO TRONO</span>
+          </button>
+          <button id="btnConfirmarLoreNovoJogo" class="btn-lore-adentrar" type="button">
+            <span>⚔ CONSAGRAR O NOVO DOMÍNIO ⚔</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- CAMADA 4: MODAL DE PREFERÊNCIAS & ÁUDIO DO NECRO ORIGINAL -->
     <div id="modalPreferenciasAudio" class="modal-audio-necro" style="display: none;">
       <div class="modal-audio-card">
@@ -371,13 +402,8 @@
     </div>
   </div>
 
-  <!-- BARRA DE CONTROLE SUPERIOR (SAFE AREA COMPATÍVEL) -->
+  <!-- BARRA DE CONTROLE SUPERIOR (SAFE AREA COMPATÍVEL & TELEMETRIA VITAL) -->
   <header class="forja-topo">
-    <div class="topo-marca">
-      <span class="marca-titulo">NECRO - VOID</span>
-      <span class="marca-tag">ATO I · FLORESTA NEGRA</span>
-    </div>
-
     <!-- TRÍADE DE PRODUÇÃO VISCERAL & CRIATURAS SOBERANAS (v3.5) -->
     <div class="legiao-fita" id="legiaoTopbar">
       <span class="legiao-item" style="border-right: 1px solid var(--borda-gotica); padding-right: 8px;" title="Tomo do Conhecimento Ativo">📜 <strong id="cntTomoAtivo" style="color: var(--gold);">Tomo I</strong></span>
@@ -402,20 +428,12 @@
     </div>
 
     <div class="topo-controles">
-      <button id="btnAbrirAltarInicio" class="btn-acao destaque" title="Abrir Altar de Início: Selecionar Bioma, Continuar Reino, Apagar Save ou Limpar Cache">
-        🏰 Início
-      </button>
-
       <button id="btnNoite" class="btn-acao" title="Alternar Ciclo Cósmico (Auto / Noite / Dia)">
         🌙 Noite: AUTO
       </button>
 
-      <button id="btnAudioTopo" class="btn-acao ativo" title="Alternar Áudio Procedural (Som ON/OFF)">
-        🔊 Som: ON
-      </button>
-
-      <button id="btnSnapshot" class="btn-acao destaque" title="Exportar imagem do reino em alta resolução (2176×1216)">
-        📸 Snapshot HD
+      <button id="btnMenuPausaTopo" class="btn-acao destaque btn-pausa-topo" title="Pausar o Domínio e Abrir Opções do Sistema (ESC)">
+        ⏸ PAUSA <span class="atalho-hint">ESC</span>
       </button>
     </div>
   </header>
@@ -554,10 +572,7 @@
 
         <div class="hud-horror-divisor"></div>
 
-        <!-- OLHO DO OBSERVADOR (DEBUG JOANINHA, CÂMERA & CENTRALIZAÇÃO) -->
-        <button class="btn-horror-orbe" id="btnMapaDebug" title="Alternar Painel de Debug (F3 / Joaninha 🐞)">
-          <span class="orbe-icone">🐞</span>
-        </button>
+        <!-- CONTROLES DE CÂMERA & CENTRALIZAÇÃO (DEBUG AGORA NO MENU ESC) -->
         <button class="btn-horror-orbe" id="btnMapaCentralizar" title="Centralizar Câmera no Reino">
           <span class="orbe-icone">⌖</span>
         </button>
@@ -572,13 +587,6 @@
       <!-- VIRTUAL JOYSTICK (STICK FLUTUANTE DINÂMICO) -->
       <div class="touch-stick-container" id="touchStickContainer">
         <div class="touch-stick-knob" id="touchStickKnob"></div>
-      </div>
-
-      <!-- INSTRUÇÕES DESKTOP -->
-      <div class="instrucoes-overlay">
-        🖱️ <strong>Clique / Arraste:</strong> Pintar<br />
-        ✋ <strong>Espaço + Arraste (ou Botão Direito):</strong> Mover Câmera<br />
-        🔍 <strong>Roda do Mouse / Pinça:</strong> Zoom Contínuo
       </div>
 
       <!-- SUSSURRO EXISTENCIAL FLUTUANTE (SERVANT DIALOGUES) -->
@@ -971,39 +979,6 @@
   </div>
 
   <!-- ══════════════════════════════════════════════════════════════════════
-     ALTAR DE ENTRADA DO DOMÍNIO (CONTINUAR · SELEÇÃO DE BIOMAS · SAVE · CACHE)
-     ══════════════════════════════════════════════════════════════════════ -->
-  <div class="modal-overlay" id="modalAltarInicio">
-    <div class="modal-janela altar-inicio-janela">
-      <div class="modal-topo">
-        <div>
-          <h3>🏰 ALTAR DE ENTRADA DO DOMÍNIO · VOID_OS</h3>
-          <span style="font-family: var(--fonte-mono); font-size: 9.5px; color: var(--ash);">Selecione o Bioma Inicial desbloqueado pelas suas Conquistas (Bits & Tomos) ou retome o Reino salvo</span>
-        </div>
-        <button class="btn-acao" id="btnFecharAltarInicio">▶ Continuar Reino</button>
-      </div>
-      <div class="altar-inicio-corpo">
-        <!-- CARTÃO DO REINO SALVO ATUAL -->
-        <div class="altar-save-box" id="altarSaveResumoBox"></div>
-
-        <!-- GRADE DE BIOMAS DESBLOQUEADOS POR CONQUISTAS -->
-        <div class="altar-secao-titulo">🗺️ BIOMAS DO REINO (PROGRESSÃO POR CONQUISTAS / BITS)</div>
-        <div class="altar-biomas-grid" id="altarBiomasGrid"></div>
-      </div>
-      <div class="modal-rodape">
-        <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between; flex-wrap: wrap;">
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="btn-acao" id="btnAltarApagarSave" style="border-color: var(--blood); color: #fca5a5;">🗑️ Apagar Save</button>
-            <button class="btn-acao" id="btnAltarLimparCache" style="border-color: #38bdf8; color: #7dd3fc;">🧹 Limpar Cache</button>
-            <button class="btn-acao" id="btnAltarDestravarDebug" style="border-color: #a855f7; color: #d8b4fe;" title="Desbloquear todos os Atos imediatamente para testes de comportamento de NPCs">🔓 Destravar Atos (Debug)</button>
-          </div>
-          <button class="btn-acao destaque" id="btnAltarContinuarRodape">▶ Continuar Domínio Atual</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══════════════════════════════════════════════════════════════════════
      MODAL DE VITÓRIA: O LIMIAR DO TALHO CONQUISTADO (TRANSIÇÃO ATO I -> ATO II)
      ══════════════════════════════════════════════════════════════════════ -->
   <div class="modal-overlay" id="modalVitoriaAto1">
@@ -1038,6 +1013,119 @@
           <button class="btn-acao" id="btnVitoriaFicarAto1" style="border-color: #10b981; color: #a7f3d0;">🌲 Permanecer na Floresta</button>
           <button class="btn-acao destaque" id="btnVitoriaAvancarAto2" style="background: #dc2626; border-color: #ef4444; color: #fff;">🩸 Ascender ao Ato II (Distrito do Talho) →</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+     MODAL DE PAUSA DO DOMÍNIO · VOID_OS (TECLA ESC / SUSPENSÃO DE FOCO)
+     Pausa a física e a simulação para 0% de uso de GPU em segundo plano.
+     Centraliza: Áudio, Snapshot HD, Debug (Joaninha), Controles e Retorno ao Trono.
+     ══════════════════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay modal-pausa-overlay" id="modalPausaDominio" style="display: none;">
+    <div class="modal-card-pausa-gotico">
+      <div class="cantoneira cantoneira-tl"></div>
+      <div class="cantoneira cantoneira-tr"></div>
+      <div class="cantoneira cantoneira-bl"></div>
+      <div class="cantoneira cantoneira-br"></div>
+
+      <div class="pausa-cabecalho">
+        <span class="pausa-emblema">🌒</span>
+        <h2 class="pausa-titulo">DOMÍNIO EM REPOUSO</h2>
+        <p class="pausa-subtitulo" id="pausaNomeLegiaoSub">LEGIÃO EM SUSPENSÃO TEMPORAL</p>
+      </div>
+
+      <div class="pausa-acoes-grade">
+        <!-- AÇÃO 1: CONTINUAR -->
+        <button class="btn-pausa-item destaque" id="btnPausaContinuar" type="button">
+          <span class="btn-pausa-icone">▶</span>
+          <div class="btn-pausa-info">
+            <span class="btn-pausa-label">RETOMAR DOMÍNIO</span>
+            <span class="btn-pausa-desc">Despertar a realidade e restaurar o loop 3D a 60 FPS</span>
+          </div>
+          <span class="btn-pausa-atalho">ESC</span>
+        </button>
+
+        <!-- AÇÃO 2: ÁUDIO & SOM -->
+        <button class="btn-pausa-item" id="btnPausaAudio" type="button">
+          <span class="btn-pausa-icone">🔊</span>
+          <div class="btn-pausa-info">
+            <span class="btn-pausa-label">SISTEMA & ÁUDIO</span>
+            <span class="btn-pausa-desc">Ajustar volume da música, efeitos viscerais e vibração</span>
+          </div>
+        </button>
+
+        <!-- AÇÃO 3: SNAPSHOT HD -->
+        <button class="btn-pausa-item" id="btnPausaSnapshot" type="button">
+          <span class="btn-pausa-icone">📸</span>
+          <div class="btn-pausa-info">
+            <span class="btn-pausa-label">SNAPSHOT EM ALTA RESOLUÇÃO</span>
+            <span class="btn-pausa-desc">Capturar e exportar o reino em 2176×1216</span>
+          </div>
+        </button>
+
+        <!-- AÇÃO 4: GUIA DE CONTROLES & ATALHOS -->
+        <button class="btn-pausa-item" id="btnPausaControles" type="button">
+          <span class="btn-pausa-icone">⌨️</span>
+          <div class="btn-pausa-info">
+            <span class="btn-pausa-label">CONTROLES & ATALHOS</span>
+            <span class="btn-pausa-desc">Guia de mouse, câmera isométrica e teclas de atalho</span>
+          </div>
+        </button>
+
+        <!-- AÇÃO 5: DISSECADOR DE DEBUG (JOANINHA) -->
+        <button class="btn-pausa-item" id="btnPausaDebug" type="button">
+          <span class="btn-pausa-icone">🐞</span>
+          <div class="btn-pausa-info">
+            <span class="btn-pausa-label">DISSECADOR DE DEBUG</span>
+            <span class="btn-pausa-desc">Inspecionar colisores 3D, bounding boxes e rotas A* dos servos</span>
+          </div>
+          <span class="btn-pausa-atalho">F3 / D</span>
+        </button>
+
+        <!-- AÇÃO 6: RETORNAR AO TRONO (MENU PRINCIPAL) -->
+        <button class="btn-pausa-item perigo" id="btnPausaMenuPrincipal" type="button">
+          <span class="btn-pausa-icone">👑</span>
+          <div class="btn-pausa-info">
+            <span class="btn-pausa-label">RETORNAR AO TRONO</span>
+            <span class="btn-pausa-desc">Gravar o estado no Dexie e retornar ao Cálice e Menu</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- PAINEL RETRÁTIL: GUIA DE CONTROLES EMBUTIDO NO MENU DE PAUSA -->
+      <div class="pausa-guia-controles" id="pausaGuiaControles" style="display: none;">
+        <div class="guia-controles-grid">
+          <div class="guia-item">
+            <span class="guia-tecla">🖱️ Botão Esquerdo</span>
+            <span class="guia-desc">Construir / Inspecionar / Pintar Terreno</span>
+          </div>
+          <div class="guia-item">
+            <span class="guia-tecla">✋ Botão Direito / Espaço</span>
+            <span class="guia-desc">Arrastar e Mover a Câmera pelo Abismo</span>
+          </div>
+          <div class="guia-item">
+            <span class="guia-tecla">🔍 Roda do Mouse / Pinça</span>
+            <span class="guia-desc">Aproximar ou Afastar o Zoom Cósmico</span>
+          </div>
+          <div class="guia-item">
+            <span class="guia-tecla">⌨️ Teclas Q / E</span>
+            <span class="guia-desc">Rotacionar a Câmera Isométrica em 90°</span>
+          </div>
+          <div class="guia-item">
+            <span class="guia-tecla">⌨️ Tecla F3 ou D</span>
+            <span class="guia-desc">Alternar Painel de Telemetria e Debug</span>
+          </div>
+          <div class="guia-item">
+            <span class="guia-tecla">⌨️ Tecla ESC ou P</span>
+            <span class="guia-desc">Abrir ou Fechar este Menu de Repouso</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pausa-rodape-status">
+        <span class="status-repouso-luz">●</span>
+        <span>Loop Three.js em Repouso · Economia de Energia & 0% GPU</span>
       </div>
     </div>
   </div>
