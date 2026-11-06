@@ -1111,8 +1111,8 @@
           {
             "id": "shrine",
             "nome": "Totem de Almas do Despertar",
-            "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/shrine.fbx",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/infra/shrine.glb",
             "criticidade": "conquista",
             "footprint": "1x1",
             "colisor": [

@@ -61,18 +61,23 @@ export class ModelListUI {
       });
     }
 
-    // 2. Pílulas de filtro canônicas (DNA do Necro)
-    this.filterPills.forEach((pill) => {
-      pill.addEventListener('click', () => {
-        this.filterPills.forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
-        const filterType = pill.dataset.filter;
-        this.catalog.setActiveFilter(filterType);
-        this.render();
-      });
-    });
+    // 2. Filtros Hierárquicos Canônicos (Atos, Subpacks e Especialidades)
+    this._bindHierarchicalFilters();
 
-    // 3. Ações em Massa
+    // 3. Pílulas de filtro legado/atalhos rápidos
+    if (this.filterPills) {
+      this.filterPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          this.filterPills.forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          const filterType = pill.dataset.filter;
+          this.catalog.setActiveFilter(filterType);
+          this.render();
+        });
+      });
+    }
+
+    // 4. Ações em Massa
     const btnSelectAll = document.getElementById('btnSelectAll');
     if (btnSelectAll) {
       btnSelectAll.addEventListener('click', () => {
@@ -99,7 +104,7 @@ export class ModelListUI {
       });
     }
 
-    // 4. Alternador de Visualização Lista / Árvore
+    // 5. Alternador de Visualização Lista / Árvore
     const btnToggleViewMode = document.getElementById('btnToggleViewMode');
     if (btnToggleViewMode) {
       btnToggleViewMode.addEventListener('click', () => {
@@ -142,6 +147,120 @@ export class ModelListUI {
         this.handleDuplicateItem(active);
       });
     }
+  }
+
+  _bindHierarchicalFilters() {
+    // Nível 1: Atos & Biomas
+    const actsNavBar = document.getElementById('actsNavBar');
+    if (actsNavBar) {
+      actsNavBar.querySelectorAll('.bone-act-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          actsNavBar.querySelectorAll('.bone-act-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          const act = tab.dataset.act;
+          this.catalog.setActFilter(act);
+          this._renderSpecialtiesStrip();
+          this.render();
+        });
+      });
+    }
+
+    // Nível 2: Sub-Packs Canônicos
+    const subpacksNavBar = document.getElementById('subpacksNavBar');
+    if (subpacksNavBar) {
+      subpacksNavBar.querySelectorAll('.bone-subpack-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          subpacksNavBar.querySelectorAll('.bone-subpack-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          const subpack = pill.dataset.subpack;
+          this.catalog.setSubpackFilter(subpack);
+          this._renderSpecialtiesStrip();
+          this.render();
+        });
+      });
+    }
+
+    // Nível 4: Atalhos de Formato e Filtro Rápido
+    const quickFiltersRow = document.getElementById('quickFiltersRow');
+    if (quickFiltersRow) {
+      quickFiltersRow.querySelectorAll('.bone-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          quickFiltersRow.querySelectorAll('.bone-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          const filterType = pill.dataset.filter;
+          this.catalog.setActiveFilter(filterType);
+          this.render();
+        });
+      });
+    }
+
+    // Inicializa chips de especialidade na primeira execução
+    this._renderSpecialtiesStrip();
+  }
+
+  _renderSpecialtiesStrip() {
+    const strip = document.getElementById('specialtiesStrip');
+    if (!strip) return;
+    strip.innerHTML = '';
+
+    const specialties = this.catalog.getSpecialtiesForSubpack(this.catalog.subpackFilter, this.catalog.actFilter);
+
+    if (specialties.length === 0) {
+      strip.innerHTML = '<span style="font-size: 0.60rem; color: #64748b; padding: 2px 6px;">Todas as especialidades ativas</span>';
+      return;
+    }
+
+    // Chip "Todas"
+    const allChip = document.createElement('button');
+    allChip.className = `bone-specialty-chip ${this.catalog.specialtyFilter === 'all' ? 'active' : ''}`;
+    allChip.textContent = 'Todas';
+    allChip.addEventListener('click', () => {
+      strip.querySelectorAll('.bone-specialty-chip').forEach(c => c.classList.remove('active'));
+      allChip.classList.add('active');
+      this.catalog.setSpecialtyFilter('all');
+      this.render();
+    });
+    strip.appendChild(allChip);
+
+    const labels = {
+      habitacao: '🏠 Habitação',
+      estoque: '🌾 Estoque',
+      defesa: '🛡️ Defesa',
+      vias: '🪵 Vias',
+      refino: '⚙️ Refino',
+      arquitetura: '🏛️ Arquitetura',
+      arvores: '🌳 Árvores',
+      recursos: '🎃 Recursos',
+      solos: '🌱 Solos',
+      covas: '🕳️ Covas',
+      totens: '🔮 Totens',
+      sarcofagos: '⚰️ Sarcófagos',
+      talho: '🩸 Talho',
+      marcos: '⚔️ Marcos',
+      iluminacao: '🕯️ Iluminação',
+      mobiliario: '🪑 Móveis',
+      reliquias: '💀 Relíquias',
+      lapides: '🪦 Lápides',
+      props: '🪔 Props',
+      soberano: '👑 Soberano',
+      menor: '🧟 Menor',
+      visceral: '🩸 Ceifador',
+      guardiao: '🛡️ Guardião',
+      servos: '👥 Servos'
+    };
+
+    specialties.forEach((spec) => {
+      const chip = document.createElement('button');
+      chip.className = `bone-specialty-chip ${this.catalog.specialtyFilter === spec ? 'active' : ''}`;
+      chip.textContent = labels[spec] || spec;
+      chip.addEventListener('click', () => {
+        strip.querySelectorAll('.bone-specialty-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        this.catalog.setSpecialtyFilter(spec);
+        this.render();
+      });
+      strip.appendChild(chip);
+    });
   }
 
   async handleDuplicateItem(item) {
@@ -252,6 +371,13 @@ export class ModelListUI {
   render() {
     if (!this.container) return;
     this.container.innerHTML = '';
+
+    // Atualiza faixa de especialidades se os botões ainda não foram renderizados
+    const strip = document.getElementById('specialtiesStrip');
+    if (strip && strip.children.length === 0) {
+      this._renderSpecialtiesStrip();
+    }
+
     const items = this.catalog.getFilteredItems();
 
     if (items.length === 0) {
@@ -463,14 +589,50 @@ export class ModelListUI {
     }
     footerDiv.appendChild(statusBadge);
 
+    // Badge de Especialidade Funcional (Habitação, Estoque, Defesa, Vias, etc.)
+    if (item.especialidade) {
+      const specBadge = document.createElement('span');
+      specBadge.style.fontSize = '0.62rem';
+      specBadge.style.padding = '1px 5px';
+      specBadge.style.borderRadius = '3px';
+      specBadge.style.background = 'rgba(245, 158, 11, 0.15)';
+      specBadge.style.border = '1px solid rgba(245, 158, 11, 0.35)';
+      specBadge.style.color = '#fbbf24';
+      specBadge.textContent = item.especialidade.toUpperCase();
+      metaDiv.appendChild(specBadge);
+    }
+
+    // Caminho Físico no Macbunto & Status de Sincronia
+    const macbuntoRow = document.createElement('div');
+    macbuntoRow.className = 'model-card-macbunto';
+    const displayPath = item.macbuntoPath || item.path.replace(/^\.\.\/town-builder\//, '');
+    macbuntoRow.innerHTML = `
+      <span class="model-macbunto-path" title="${displayPath}">📁 ${displayPath}</span>
+      <span class="model-macbunto-status status-sync">🟢 Macbunto</span>
+    `;
+
     info.appendChild(nameRow);
     info.appendChild(papelDiv);
     info.appendChild(metaDiv);
     info.appendChild(footerDiv);
+    info.appendChild(macbuntoRow);
 
     // Ações Rápidas no Card
     const actions = document.createElement('div');
     actions.className = 'model-card-actions';
+
+    // Botão Primário Soberano: Vincular / Substituir GLB Direto
+    const btnVincularGLB = document.createElement('button');
+    btnVincularGLB.className = 'btn-card-replace-glb';
+    btnVincularGLB.title = 'Substituir malha 3D por novo GLB e atualizar Macbunto imediatamente';
+    btnVincularGLB.innerHTML = '⚡ Vincular GLB';
+    btnVincularGLB.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.onReplaceGeometry) {
+        this.onReplaceGeometry(item);
+      }
+    });
+    actions.appendChild(btnVincularGLB);
 
     // Renomear
     const btnRename = document.createElement('button');

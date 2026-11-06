@@ -1634,7 +1634,16 @@ class FBXForgeApp {
       this.modal.showToast(`A substituir malha 3D de '${item.name}'...`, 'gold');
       const buffer = await newFile.arrayBuffer();
 
-      // Atualiza formato e tamanho
+      // Atualiza formato e se alterou extensão (ex: .fbx -> .glb), sincroniza nomes e caminhos
+      if (newExt !== item.format) {
+        item.path = item.path.replace(new RegExp(`\\.${item.format}$`, 'i'), `.${newExt}`);
+        item.name = item.name.replace(new RegExp(`\\.${item.format}$`, 'i'), `.${newExt}`);
+        if (item.macbuntoPath) {
+          item.macbuntoPath = item.macbuntoPath.replace(new RegExp(`\\.${item.format}$`, 'i'), `.${newExt}`);
+        }
+        item.id = item.path;
+      }
+
       item.size = buffer.byteLength;
       item.format = newExt;
 
@@ -1680,6 +1689,7 @@ class FBXForgeApp {
       this.sceneTreeUI.render();
       this.listUI.render();
       this._updateTelemetry();
+      await this.saveManifestJson(true);
 
       if (serverSaved) {
         this.modal.showToast(`✓ Geometria de '${item.name}' substituída e gravada no disco do jogo!`, 'success');
@@ -2333,6 +2343,7 @@ class FBXForgeApp {
       this.catalog.removeItem(item.id);
       this.listUI.render();
       this._updateTelemetry();
+      await this.saveManifestJson(true);
 
       const nextItem = this.catalog.getSelectedItem();
       if (nextItem) {

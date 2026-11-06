@@ -96,30 +96,43 @@
 
       <!-- PAINEL INFERIOR ESQUERDO: ARQUIVO DE ALMAS (LISTA DE MODELOS) -->
       <div class="bone-assets-panel">
-        <!-- BUSCA & PÍLULAS DE BIOMAS/SUB-PACKS -->
+        <!-- BUSCA & FILTROS HIERÁRQUICOS CANÔNICOS DO NECRO (ATOS · SUBPACKS · ESPECIALIDADES) -->
         <div class="bone-search-container">
           <div class="bone-search-input-wrap">
-            <input type="text" id="searchInput" class="bone-search-input" placeholder="Buscar por nome, bioma ou animação..." />
+            <input type="text" id="searchInput" class="bone-search-input" placeholder="Buscar no Arquivo de Almas e Servidor..." />
             <button id="searchClearBtn" class="search-clear-btn" title="Limpar busca">✕</button>
           </div>
 
-          <div class="bone-filter-pills-wrap">
-            <div class="bone-pills-row">
-              <button class="bone-pill pill-btn active" data-filter="all">Todos</button>
-              <button class="bone-pill pill-btn" data-filter="act_ATO_I" style="color: #4ade80;">🌲 Ato I (Floresta)</button>
-              <button class="bone-pill pill-btn" data-filter="act_ATO_II" style="color: #f87171;">🩸 Ato II (Talho)</button>
-              <button class="bone-pill pill-btn" data-filter="act_LEGIAO" style="color: #c084fc;">👥 Legião</button>
-              <button class="bone-pill pill-btn" data-filter="favorites">⭐ Favoritos</button>
-            </div>
-            <div class="bone-pills-row">
-              <button class="bone-pill pill-btn" data-filter="sub_INFRA">🏛️ Infra</button>
-              <button class="bone-pill pill-btn" data-filter="sub_NATUREZA">🌲 Natureza</button>
-              <button class="bone-pill pill-btn" data-filter="sub_CONQUISTA" style="color: #fbbf24;">⚔️ Conquistas</button>
-              <button class="bone-pill pill-btn" data-filter="sub_ADERECOS">🕯️ Adereços</button>
-              <button class="bone-pill pill-btn" data-filter="animated">🎬 Anim</button>
-              <button class="bone-pill pill-btn" data-filter="glb_only">GLB</button>
-              <button class="bone-pill pill-btn" data-filter="fbx_only">FBX</button>
-            </div>
+          <!-- NÍVEL 1: NAVEGADOR DE ATOS & BIOMAS -->
+          <div class="bone-acts-nav" id="actsNavBar">
+            <button class="bone-act-tab active" data-act="all">📦 Todos os Atos</button>
+            <button class="bone-act-tab" data-act="ATO_I" style="color: #4ade80;">🌲 Ato I · Floresta</button>
+            <button class="bone-act-tab" data-act="ATO_II" style="color: #f87171;">🩸 Ato II · Talho</button>
+            <button class="bone-act-tab" data-act="ATO_III" style="color: #38bdf8;">✨ Ato III · Abismo</button>
+            <button class="bone-act-tab" data-act="LEGIAO" style="color: #c084fc;">👥 A Legião</button>
+          </div>
+
+          <!-- NÍVEL 2: GAVETAS DE SUBPACKS -->
+          <div class="bone-subpacks-nav" id="subpacksNavBar">
+            <button class="bone-subpack-pill active" data-subpack="all">Todos Subpacks</button>
+            <button class="bone-subpack-pill" data-subpack="INFRA">🏛️ Infra</button>
+            <button class="bone-subpack-pill" data-subpack="NATUREZA">🌲 Natureza</button>
+            <button class="bone-subpack-pill" data-subpack="CONQUISTA" style="color: #fbbf24;">⚔️ Conquistas</button>
+            <button class="bone-subpack-pill" data-subpack="ADERECOS">🪔 Adereços</button>
+          </div>
+
+          <!-- NÍVEL 3: CHIPS DINÂMICOS DE ESPECIALIDADE (HABITAÇÃO, ESTOQUE, DEFESA, VIAS, REFINO...) -->
+          <div class="bone-specialties-strip" id="specialtiesStrip">
+            <!-- Preenchido dinamicamente via ModelListUI.js com base no subpack ativo -->
+          </div>
+
+          <!-- NÍVEL 4: ATALHOS RÁPIDOS DE FORMATO & STATUS -->
+          <div class="bone-pills-row" id="quickFiltersRow" style="margin-top: 4px;">
+            <button class="bone-pill pill-btn active" data-filter="all">Todos Formatos</button>
+            <button class="bone-pill pill-btn" data-filter="glb_only" style="color: #38bdf8; font-weight: bold;">⚡ GLB</button>
+            <button class="bone-pill pill-btn" data-filter="fbx_only" style="color: #cbd5e1;">📄 FBX</button>
+            <button class="bone-pill pill-btn" data-filter="animated" style="color: #c084fc;">🎬 Animados</button>
+            <button class="bone-pill pill-btn" data-filter="favorites" style="color: #fbbf24;">⭐ Favoritos</button>
           </div>
         </div>
 

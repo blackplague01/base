@@ -576,9 +576,6 @@ export const BloodCupLoading = {
       this.elModalAudio.style.display = "none";
     }
   },
-      this.atualizarResumoSave(saveInfo);
-    }
-  },
 
   /**
    * Popula o card do botão "RETOMAR DOMÍNIO" com os dados canônicos lidos do Dexie
