@@ -10,6 +10,58 @@ class SoundSystemClass {
     this.ctx = null;
     this.muted = false;
     this.iniciado = false;
+
+    // Configurações e Volumes Canônicos (Estilo Necro Original)
+    this.masterVolume = 0.75;
+    this.musicVolume = 0.50;
+    this.sfxVolume = 0.85;
+    this.hapticAtivo = true;
+
+    // Nós de Ganho Mestre
+    this.masterGain = null;
+    this.sfxGain = null;
+    this.musicGain = null;
+
+    // Drone / Ambience Procedural
+    this.droneOsc = null;
+    this.droneGain = null;
+
+    this.carregarPreferencias();
+  }
+
+  /**
+   * Carrega preferências persistidas no armazenamento
+   */
+  carregarPreferencias() {
+    try {
+      if (typeof localStorage === "undefined") return;
+      const raw = localStorage.getItem("void_sound_preferences_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.muted === "boolean") this.muted = parsed.muted;
+        if (typeof parsed.masterVolume === "number") this.masterVolume = Math.max(0, Math.min(1, parsed.masterVolume));
+        if (typeof parsed.musicVolume === "number") this.musicVolume = Math.max(0, Math.min(1, parsed.musicVolume));
+        if (typeof parsed.sfxVolume === "number") this.sfxVolume = Math.max(0, Math.min(1, parsed.sfxVolume));
+        if (typeof parsed.hapticAtivo === "boolean") this.hapticAtivo = parsed.hapticAtivo;
+      }
+    } catch (e) {}
+  }
+
+  /**
+   * Salva preferências
+   */
+  salvarPreferencias() {
+    try {
+      if (typeof localStorage === "undefined") return;
+      const payload = {
+        muted: this.muted,
+        masterVolume: this.masterVolume,
+        musicVolume: this.musicVolume,
+        sfxVolume: this.sfxVolume,
+        hapticAtivo: this.hapticAtivo
+      };
+      localStorage.setItem("void_sound_preferences_v1", JSON.stringify(payload));
+    } catch (e) {}
   }
 
   /**
@@ -28,15 +80,109 @@ class SoundSystemClass {
       if (AudioCtx) {
         this.ctx = new AudioCtx();
         this.iniciado = true;
+
+        // Conecta o pipeline mestre de ganho
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.setValueAtTime(this.muted ? 0 : this.masterVolume, this.ctx.currentTime);
+        this.masterGain.connect(this.ctx.destination);
+
+        this.sfxGain = this.ctx.createGain();
+        this.sfxGain.gain.setValueAtTime(this.sfxVolume, this.ctx.currentTime);
+        this.sfxGain.connect(this.masterGain);
+
+        this.musicGain = this.ctx.createGain();
+        this.musicGain.gain.setValueAtTime(this.musicVolume, this.ctx.currentTime);
+        this.musicGain.connect(this.masterGain);
+
+        this.iniciarDroneAmbiente();
       }
     } catch (e) {
       console.warn("[SoundSystem] Web Audio API não suportada:", e);
     }
   }
 
+  /**
+   * Inicia o drone atmosférico do Vazio (Ambience procedural místico)
+   */
+  iniciarDroneAmbiente() {
+    if (!this.ctx || this.droneOsc) return;
+    try {
+      const t = this.ctx.currentTime;
+      this.droneOsc = this.ctx.createOscillator();
+      this.droneGain = this.ctx.createGain();
+
+      this.droneOsc.type = "sine";
+      this.droneOsc.frequency.setValueAtTime(55, t); // Lá grave (A1)
+
+      this.droneGain.gain.setValueAtTime(0.001, t);
+      this.droneGain.gain.linearRampToValueAtTime(0.06 * this.musicVolume, t + 3.0);
+
+      this.droneOsc.connect(this.droneGain);
+      if (this.musicGain) {
+        this.droneGain.connect(this.musicGain);
+      } else {
+        this.droneGain.connect(this.ctx.destination);
+      }
+
+      this.droneOsc.start(t);
+    } catch (e) {}
+  }
+
+  setMasterVolume(val) {
+    this.masterVolume = Math.max(0, Math.min(1, Number(val) || 0));
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setValueAtTime(this.muted ? 0 : this.masterVolume, this.ctx.currentTime);
+    }
+    this.salvarPreferencias();
+  }
+
+  setMusicVolume(val) {
+    this.musicVolume = Math.max(0, Math.min(1, Number(val) || 0));
+    if (this.musicGain && this.ctx) {
+      this.musicGain.gain.setValueAtTime(this.musicVolume, this.ctx.currentTime);
+    }
+    if (this.droneGain && this.ctx) {
+      this.droneGain.gain.setValueAtTime(0.06 * this.musicVolume, this.ctx.currentTime);
+    }
+    this.salvarPreferencias();
+  }
+
+  setSfxVolume(val) {
+    this.sfxVolume = Math.max(0, Math.min(1, Number(val) || 0));
+    if (this.sfxGain && this.ctx) {
+      this.sfxGain.gain.setValueAtTime(this.sfxVolume, this.ctx.currentTime);
+    }
+    this.salvarPreferencias();
+  }
+
+  setHaptic(val) {
+    this.hapticAtivo = Boolean(val);
+    this.salvarPreferencias();
+  }
+
   toggleMute() {
     this.muted = !this.muted;
-    return this.muted;
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setValueAtTime(this.muted ? 0 : this.masterVolume, this.ctx.currentTime);
+    }
+    this.salvarPreferencias();
+    return !this.muted; // Retorna true se estiver ativo
+  }
+
+  /**
+   * Helper seguro para conectar osciladores ao barramento de SFX
+   */
+  _conectarSFX(node, gainNode) {
+    if (node && gainNode) {
+      node.connect(gainNode);
+      if (this.sfxGain) {
+        gainNode.connect(this.sfxGain);
+      } else if (this.masterGain) {
+        gainNode.connect(this.masterGain);
+      } else if (this.ctx) {
+        gainNode.connect(this.ctx.destination);
+      }
+    }
   }
 
   /**

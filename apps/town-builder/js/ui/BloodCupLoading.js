@@ -26,6 +26,10 @@ export const BloodCupLoading = {
   elPctTexto: null,
   elPassoTexto: null,
   elLoreTexto: null,
+  elTelaCampanha: null,
+  elModalAudio: null,
+  elItemAtualNome: null,
+  elItemAtualCategoria: null,
 
   // Estado da Simulação
   width: 0,
@@ -33,7 +37,7 @@ export const BloodCupLoading = {
   dpr: 1,
   animId: null,
   ativo: false,
-  modo: "CARREGANDO", // "CARREGANDO" | "MENU" | "DRENANDO" | "MORTO"
+  modo: "CARREGANDO", // "CARREGANDO" | "MENU" | "CAMPANHA" | "DRENANDO" | "MORTO"
 
   // Progresso do Líquido (0 a 100)
   progressoAtual: 0,
@@ -54,7 +58,10 @@ export const BloodCupLoading = {
   gotasRespingo: [],
   maxBolhas: 36,
 
-  // Callbacks
+  // Callbacks e Dados
+  diagnosticoAtual: null,
+  biomaFaseSelecionada: "dark_forest",
+  atoFaseSelecionada: 1,
   onDespertarCallback: null,
   onNovoDominioCallback: null,
   onAbrirAltarCallback: null,
@@ -71,6 +78,10 @@ export const BloodCupLoading = {
     this.elPctTexto = config.elPctTexto || document.getElementById("loadingPctTexto");
     this.elPassoTexto = config.elPassoTexto || document.getElementById("loadingPassoTexto");
     this.elLoreTexto = config.elLoreTexto || document.getElementById("loadingLoreTexto");
+    this.elTelaCampanha = document.getElementById("telaDetalhesCampanha");
+    this.elModalAudio = document.getElementById("modalPreferenciasAudio");
+    this.elItemAtualNome = document.getElementById("loadingItemAtualNome");
+    this.elItemAtualCategoria = document.getElementById("loadingItemAtualCategoria");
 
     this.onDespertarCallback = config.onDespertar || null;
     this.onNovoDominioCallback = config.onNovoDominio || null;
@@ -205,7 +216,7 @@ export const BloodCupLoading = {
   /**
    * Atualiza a porcentagem de carregamento em tempo real (0 a 100)
    */
-  setProgress(pct, textoPasso = null, textoLore = null) {
+  setProgress(pct, textoPasso = null, textoLore = null, itemNome = null, itemCategoria = null) {
     this.progressoAlvo = Math.max(0, Math.min(100, pct));
 
     if (this.elPctTexto) {
@@ -216,6 +227,12 @@ export const BloodCupLoading = {
     }
     if (textoLore && this.elLoreTexto) {
       this.elLoreTexto.textContent = `"${textoLore}"`;
+    }
+    if (itemNome && this.elItemAtualNome) {
+      this.elItemAtualNome.textContent = itemNome;
+    }
+    if (itemCategoria && this.elItemAtualCategoria) {
+      this.elItemAtualCategoria.textContent = itemCategoria;
     }
 
     // Quando alcança 100%, comuta para a fase do Menu Principal
@@ -248,6 +265,317 @@ export const BloodCupLoading = {
 
     // Popula o Card do Save se fornecido
     if (saveInfo) {
+      this.diagnosticoAtual = saveInfo;
+      this.atualizarResumoSave(saveInfo);
+    }
+  },
+
+  /**
+   * Abre a tela detalhada de Campanha e Mapa de Atos com os registros vivos do Dexie
+   */
+  abrirTelaCampanha(diag, onAdentrarCallback) {
+    this.diagnosticoAtual = diag || this.diagnosticoAtual;
+    this.modo = "CAMPANHA";
+
+    // Oculta o menu principal
+    if (this.elMenu) {
+      this.elMenu.classList.remove("ativo");
+      this.elMenu.style.display = "none";
+    }
+
+    // Exibe e popula a tela de campanha
+    if (this.elTelaCampanha) {
+      this.elTelaCampanha.style.display = "flex";
+      setTimeout(() => {
+        if (this.elTelaCampanha) this.elTelaCampanha.classList.add("ativo");
+      }, 10);
+      this.popularTelaCampanha(this.diagnosticoAtual);
+    }
+
+    // Configura botões de voltar e adentrar
+    const btnVoltar = document.getElementById("btnVoltarMenuTrono");
+    if (btnVoltar) {
+      btnVoltar.onclick = () => {
+        this.fecharTelaCampanha();
+      };
+    }
+
+    const btnAdentrar = document.getElementById("btnAdentrarDominioFinal");
+    if (btnAdentrar) {
+      btnAdentrar.onclick = () => {
+        this.drenarESumir(() => {
+          if (typeof onAdentrarCallback === "function") {
+            onAdentrarCallback(this.biomaFaseSelecionada, this.atoFaseSelecionada);
+          }
+        });
+      };
+    }
+  },
+
+  /**
+   * Retorna da tela de campanha para o Menu do Trono
+   */
+  fecharTelaCampanha() {
+    this.modo = "MENU";
+    if (this.elTelaCampanha) {
+      this.elTelaCampanha.classList.remove("ativo");
+      setTimeout(() => {
+        if (this.elTelaCampanha) this.elTelaCampanha.style.display = "none";
+      }, 400);
+    }
+    if (this.elMenu) {
+      this.elMenu.style.display = "flex";
+      setTimeout(() => {
+        if (this.elMenu) this.elMenu.classList.add("ativo");
+      }, 10);
+    }
+  },
+
+  /**
+   * Popula a tela de campanha com todos os dados reais do Dexie
+   */
+  popularTelaCampanha(diag) {
+    if (!diag) return;
+
+    // 1. Info básica
+    const elTomo = document.getElementById("campanhaTomoNome");
+    if (elTomo) elTomo.textContent = diag.tomoNome || `Tomo ${diag.tomoAtual || 1}`;
+
+    const elBioma = document.getElementById("campanhaBiomaNome");
+    if (elBioma) elBioma.textContent = diag.biomaNome || "Ato I · Floresta Negra";
+
+    // 2. Casas e Estruturas
+    const totalCasas = diag.estruturas?.totalCasas || 0;
+    const capHab = diag.populacao?.capacidadeHabitacional || (totalCasas * 3);
+    const totalArmazens = diag.estruturas?.totalArmazens || 0;
+    const totalTalho = diag.estruturas?.totalRefinoTalho || 0;
+
+    const elCasas = document.getElementById("campanhaTotalCasas");
+    if (elCasas) elCasas.textContent = totalCasas;
+
+    const elCap = document.getElementById("campanhaCapacidadeHab");
+    if (elCap) elCap.textContent = capHab;
+
+    const elArm = document.getElementById("campanhaTotalArmazens");
+    if (elArm) elArm.textContent = totalArmazens;
+
+    const elTalho = document.getElementById("campanhaTotalTalho");
+    if (elTalho) elTalho.textContent = totalTalho;
+
+    // 3. Legião e NPCs
+    const t1 = diag.populacao?.porTier?.tier1 || 0;
+    const t2 = diag.populacao?.porTier?.tier2 || 0;
+    const t3 = diag.populacao?.porTier?.tier3 || 0;
+
+    const elT1 = document.getElementById("campanhaTier1Qtd");
+    if (elT1) elT1.textContent = t1;
+
+    const elT2 = document.getElementById("campanhaTier2Qtd");
+    if (elT2) elT2.textContent = t2;
+
+    const elT3 = document.getElementById("campanhaTier3Qtd");
+    if (elT3) elT3.textContent = t3;
+
+    // 4. Recursos
+    const est = diag.estoque || {};
+    const elMad = document.getElementById("campanhaRecMadeira");
+    if (elMad) elMad.textContent = est.madeira || 0;
+
+    const elCarne = document.getElementById("campanhaRecCarne");
+    if (elCarne) elCarne.textContent = est.carneOssos || 0;
+
+    const elCad = document.getElementById("campanhaRecCadaveres");
+    if (elCad) elCad.textContent = est.cadaveres || 0;
+
+    const elEss = document.getElementById("campanhaRecEssencia");
+    if (elEss) elEss.textContent = est.essencia || 0;
+
+    // 5. Configuração das Fases / Atos
+    const cardFase1 = document.getElementById("cardFaseAto1");
+    const badgeFase1 = document.getElementById("badgeFase1");
+    const fase1Barra = document.getElementById("fase1MetaBarra");
+    const fase1Txt = document.getElementById("fase1MetaTexto");
+
+    const cardFase2 = document.getElementById("cardFaseAto2");
+    const badgeFase2 = document.getElementById("badgeFase2");
+    const fase2Txt = document.getElementById("fase2MetaTexto");
+
+    const ato1Concluido = Boolean(diag.conquistas?.ato1Concluido);
+    const ato2Liberado = Boolean(diag.conquistas?.ato2Liberado);
+    const madeiraAtual = Math.max(est.madeira || 0, diag.acumulado?.madeira || 0);
+
+    if (fase1Barra) {
+      fase1Barra.style.width = `${diag.evolucaoAto?.progressoPct || 38}%`;
+    }
+    if (fase1Txt) {
+      fase1Txt.textContent = ato1Concluido
+        ? "✓ Assentamento Consagrado! 3 Casas e Madeira Coletadas."
+        : `Meta: ${totalCasas}/3 Casas · ${madeiraAtual}/60 Madeira`;
+    }
+    if (badgeFase1) {
+      badgeFase1.textContent = ato1Concluido ? "✓ CONSAGRADA" : "✓ ATIVA";
+    }
+
+    // Configura o Ato II
+    if (cardFase2) {
+      if (ato2Liberado) {
+        cardFase2.classList.remove("bloqueada");
+        if (badgeFase2) {
+          badgeFase2.className = "fase-badge-status status-conquistada";
+          badgeFase2.textContent = "✓ DESBLOQUEADA";
+        }
+        if (fase2Txt) {
+          fase2Txt.textContent = "Liberado para Incursão! Erga a Mesa de Talho e recrute Ceifadores.";
+        }
+      } else {
+        cardFase2.classList.add("bloqueada");
+        if (badgeFase2) {
+          badgeFase2.className = "fase-badge-status status-bloqueada";
+          badgeFase2.textContent = "🔒 SELADA";
+        }
+        if (fase2Txt) {
+          fase2Txt.textContent = `Requer: 3 Casas (${totalCasas}/3) & 60 Madeira (${madeiraAtual}/60)`;
+        }
+      }
+    }
+
+    // Interatividade de seleção de fase
+    this._vincularSelecaoFases(ato2Liberado);
+  },
+
+  /**
+   * Permite alternar a fase selecionada para a incursão
+   */
+  _vincularSelecaoFases(ato2Liberado) {
+    const cardF1 = document.getElementById("cardFaseAto1");
+    const cardF2 = document.getElementById("cardFaseAto2");
+
+    if (cardF1) {
+      cardF1.onclick = () => {
+        this.biomaFaseSelecionada = "dark_forest";
+        this.atoFaseSelecionada = 1;
+        cardF1.classList.add("selecionada");
+        if (cardF2) cardF2.classList.remove("selecionada");
+      };
+    }
+
+    if (cardF2) {
+      cardF2.onclick = () => {
+        if (!ato2Liberado) return;
+        this.biomaFaseSelecionada = "butcher_district";
+        this.atoFaseSelecionada = 2;
+        cardF2.classList.add("selecionada");
+        if (cardF1) cardF1.classList.remove("selecionada");
+      };
+    }
+  },
+
+  /**
+   * Abre o Modal de Preferências de Áudio com referências do Necro original
+   */
+  abrirPreferenciasAudio(soundSystem) {
+    if (!this.elModalAudio) return;
+    this.elModalAudio.style.display = "flex";
+
+    const sMusic = document.getElementById("sliderMusicaVolume");
+    const vMusic = document.getElementById("valorMusicaVolume");
+    const btnMuteMusic = document.getElementById("btnToggleMuteMusica");
+
+    const sSfx = document.getElementById("sliderSfxVolume");
+    const vSfx = document.getElementById("valorSfxVolume");
+    const btnMuteSfx = document.getElementById("btnToggleMuteSfx");
+
+    const btnHaptic = document.getElementById("btnToggleHaptic");
+
+    if (soundSystem) {
+      if (sMusic) {
+        sMusic.value = soundSystem.musicVolume;
+        if (vMusic) vMusic.textContent = `${Math.round(soundSystem.musicVolume * 100)}%`;
+        sMusic.oninput = (e) => {
+          soundSystem.setMusicVolume(e.target.value);
+          if (vMusic) vMusic.textContent = `${Math.round(e.target.value * 100)}%`;
+        };
+      }
+
+      if (btnMuteMusic) {
+        btnMuteMusic.onclick = () => {
+          if (soundSystem.musicVolume > 0) {
+            soundSystem._prevMusicVol = soundSystem.musicVolume;
+            soundSystem.setMusicVolume(0);
+            if (sMusic) sMusic.value = 0;
+            if (vMusic) vMusic.textContent = "0%";
+            btnMuteMusic.classList.add("ativo");
+            btnMuteMusic.textContent = "UNMUTE";
+          } else {
+            const restaurar = soundSystem._prevMusicVol || 0.5;
+            soundSystem.setMusicVolume(restaurar);
+            if (sMusic) sMusic.value = restaurar;
+            if (vMusic) vMusic.textContent = `${Math.round(restaurar * 100)}%`;
+            btnMuteMusic.classList.remove("ativo");
+            btnMuteMusic.textContent = "MUTE";
+          }
+        };
+      }
+
+      if (sSfx) {
+        sSfx.value = soundSystem.sfxVolume;
+        if (vSfx) vSfx.textContent = `${Math.round(soundSystem.sfxVolume * 100)}%`;
+        sSfx.oninput = (e) => {
+          soundSystem.setSfxVolume(e.target.value);
+          if (vSfx) vSfx.textContent = `${Math.round(e.target.value * 100)}%`;
+        };
+      }
+
+      if (btnMuteSfx) {
+        btnMuteSfx.onclick = () => {
+          if (soundSystem.sfxVolume > 0) {
+            soundSystem._prevSfxVol = soundSystem.sfxVolume;
+            soundSystem.setSfxVolume(0);
+            if (sSfx) sSfx.value = 0;
+            if (vSfx) vSfx.textContent = "0%";
+            btnMuteSfx.classList.add("ativo");
+            btnMuteSfx.textContent = "UNMUTE";
+          } else {
+            const rest = soundSystem._prevSfxVol || 0.8;
+            soundSystem.setSfxVolume(rest);
+            if (sSfx) sSfx.value = rest;
+            if (vSfx) vSfx.textContent = `${Math.round(rest * 100)}%`;
+            btnMuteSfx.classList.remove("ativo");
+            btnMuteSfx.textContent = "MUTE";
+          }
+        };
+      }
+
+      if (btnHaptic) {
+        btnHaptic.classList.toggle("ativo", soundSystem.hapticAtivo);
+        btnHaptic.textContent = soundSystem.hapticAtivo ? "ATIVO" : "INATIVO";
+        btnHaptic.onclick = () => {
+          soundSystem.setHaptic(!soundSystem.hapticAtivo);
+          btnHaptic.classList.toggle("ativo", soundSystem.hapticAtivo);
+          btnHaptic.textContent = soundSystem.hapticAtivo ? "ATIVO" : "INATIVO";
+        };
+      }
+    }
+
+    const fechar = () => {
+      this.fecharPreferenciasAudio();
+    };
+
+    const btnX = document.getElementById("btnFecharPreferenciasAudio");
+    if (btnX) btnX.onclick = fechar;
+
+    const btnSalvar = document.getElementById("btnSalvarFecharAudio");
+    if (btnSalvar) btnSalvar.onclick = fechar;
+  },
+
+  /**
+   * Fecha o Modal de Áudio
+   */
+  fecharPreferenciasAudio() {
+    if (this.elModalAudio) {
+      this.elModalAudio.style.display = "none";
+    }
+  },
       this.atualizarResumoSave(saveInfo);
     }
   },

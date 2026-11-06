@@ -49,14 +49,15 @@
         <div class="loading-barra-trilho-gotica">
           <div id="loadingBarraProgresso" class="loading-barra-progresso-gotica"></div>
         </div>
-        <p id="loadingPassoTexto" class="loading-passo-gotico">Invocando a Matéria Primordial e Shaders...</p>
+        <p id="loadingPassoTexto" class="loading-passo-gotico">Invocando a Matéria Primordial...</p>
         <blockquote id="loadingLoreTexto" class="loading-lore-gotico">
           "O Vazio digere o universo, mas a Vontade é a Ordem que o reconstrói."
         </blockquote>
       </div>
 
-      <div class="loading-rodape-telemetria">
-        <span>VOID_OS v2.4.0 · 60 FPS PBR ENGINE · DEXIE SOVEREIGN SAVE</span>
+      <div class="loading-rodape-itens" id="loadingRodapeItens">
+        <span class="loading-item-tag" id="loadingItemAtualNome">🌲 Carvalho Ancestral</span>
+        <span class="loading-item-detalhe" id="loadingItemAtualCategoria">Malha Isométrica FBX</span>
       </div>
     </div>
 
@@ -101,7 +102,7 @@
           <button id="btnMenuNovoDominio" class="btn-menu-trono" type="button">
             <div class="btn-menu-trono-topo">
               <span class="btn-menu-icone">🌱</span>
-              <span class="btn-menu-label">NOVO DOMÍNIO · ALTAR DE BIOMAS</span>
+              <span class="btn-menu-label">NOVO DOMÍNIO · SELEÇÃO DE ATOS</span>
             </div>
             <span class="btn-menu-desc">Consagrar uma nova terra virgem e selecionar o bioma primordial</span>
           </button>
@@ -119,7 +120,252 @@
 
         <div class="menu-rodape-info">
           <p class="menu-rodape-lore">"Tudo que o Vazio reclama, o Lorde forja novamente."</p>
-          <span class="menu-rodape-versao">VOID_OS v2.4.0 · Three.js r128 PBR · Dexie Sovereign Bridge</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAMADA 3: TELA DE EXPEDIÇÃO & DETALHES DA PARTIDA (DEXIE SOVEREIGN HUB) -->
+    <div id="telaDetalhesCampanha" class="tela-detalhes-campanha" style="display: none;">
+      <div class="campanha-card-gotico">
+        <!-- CANTONEIRAS GÓTICAS -->
+        <div class="cantoneira cantoneira-tl"></div>
+        <div class="cantoneira cantoneira-tr"></div>
+        <div class="cantoneira cantoneira-bl"></div>
+        <div class="cantoneira cantoneira-br"></div>
+
+        <div class="campanha-cabecalho">
+          <div class="campanha-emblema">⚔</div>
+          <h2 class="campanha-titulo">EXPEDIÇÃO DO REINO · REGISTROS DO DEXIE</h2>
+          <p class="campanha-subtitulo">Detalhamento da Sessão e Fases Desbloqueadas</p>
+        </div>
+
+        <div class="campanha-corpo-grid">
+          <!-- COLUNA 1: DADOS VIVOS DO REINO NO DEXIE -->
+          <div class="campanha-coluna-detalhes">
+            <h3 class="campanha-secao-titulo">🏛 O REINO EM ANDAMENTO</h3>
+
+            <div class="campanha-bloco-info">
+              <div class="campanha-info-linha">
+                <span class="info-rotulo">📖 Tomo Consagrado:</span>
+                <span class="info-valor text-gold" id="campanhaTomoNome">Tomo I: O Despertar da Carne</span>
+              </div>
+              <div class="campanha-info-linha">
+                <span class="info-rotulo">🌲 Bioma Ativo:</span>
+                <span class="info-valor" id="campanhaBiomaNome">Ato I · Floresta Negra</span>
+              </div>
+            </div>
+
+            <!-- ARQUITETURA E CASAS COMPRADAS -->
+            <div class="campanha-subsecao">
+              <div class="campanha-subsecao-topo">
+                <span class="subsecao-icone">🏚</span>
+                <span class="subsecao-label">HABITAÇÕES & ESTRUTURAS</span>
+              </div>
+              <div class="campanha-stats-pills">
+                <div class="stat-pill" title="Casas registradas na grade">
+                  <span class="pill-numero" id="campanhaTotalCasas">0</span>
+                  <span class="pill-legenda">Casas</span>
+                </div>
+                <div class="stat-pill" title="Capacidade total de habitantes">
+                  <span class="pill-numero" id="campanhaCapacidadeHab">0</span>
+                  <span class="pill-legenda">Capacidade</span>
+                </div>
+                <div class="stat-pill" title="Armazéns e depósitos construídos">
+                  <span class="pill-numero" id="campanhaTotalArmazens">0</span>
+                  <span class="pill-legenda">Depósitos</span>
+                </div>
+                <div class="stat-pill" title="Mesa de talho e órgãos de refino">
+                  <span class="pill-numero" id="campanhaTotalTalho">0</span>
+                  <span class="pill-legenda">Talhos</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- NPCS COMPRADOS E ALMAS DA LEGIÃO -->
+            <div class="campanha-subsecao">
+              <div class="campanha-subsecao-topo">
+                <span class="subsecao-icone">👥</span>
+                <span class="subsecao-label">LEGIÃO RECRUTADA & ALMAS</span>
+              </div>
+              <div class="campanha-legiao-resumo" id="campanhaLegiaoDetalhes">
+                <div class="legiao-item-stat">
+                  <span class="legiao-tier-tag tier-1">🌱 Tier 1 (Servos/Arrastadores)</span>
+                  <span class="legiao-qtd text-gold" id="campanhaTier1Qtd">0</span>
+                </div>
+                <div class="legiao-item-stat">
+                  <span class="legiao-tier-tag tier-2">🩸 Tier 2 (Ceifadores/Açougueiros)</span>
+                  <span class="legiao-qtd text-blood" id="campanhaTier2Qtd">0</span>
+                </div>
+                <div class="legiao-item-stat">
+                  <span class="legiao-tier-tag tier-3">🔮 Tier 3 (Senhores da Carne)</span>
+                  <span class="legiao-qtd text-ether" id="campanhaTier3Qtd">0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- COFRE DE RECURSOS DO DEXIE -->
+            <div class="campanha-subsecao">
+              <div class="campanha-subsecao-topo">
+                <span class="subsecao-icone">🪵</span>
+                <span class="subsecao-label">COFRE DE GUERRA DO DEXIE</span>
+              </div>
+              <div class="campanha-recursos-grid">
+                <div class="recurso-card-mini">
+                  <span class="rec-icone">🪵</span>
+                  <span class="rec-valor" id="campanhaRecMadeira">0</span>
+                  <span class="rec-label">Madeira</span>
+                </div>
+                <div class="recurso-card-mini">
+                  <span class="rec-icone">🥩</span>
+                  <span class="rec-valor" id="campanhaRecCarne">0</span>
+                  <span class="rec-label">Carne/Ossos</span>
+                </div>
+                <div class="recurso-card-mini">
+                  <span class="rec-icone">💀</span>
+                  <span class="rec-valor" id="campanhaRecCadaveres">0</span>
+                  <span class="rec-label">Cadáveres</span>
+                </div>
+                <div class="recurso-card-mini">
+                  <span class="rec-icone">🔮</span>
+                  <span class="rec-valor" id="campanhaRecEssencia">0</span>
+                  <span class="rec-label">Essência</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- COLUNA 2: FASES & ATOS DA CAMPANHA -->
+          <div class="campanha-coluna-fases">
+            <h3 class="campanha-secao-titulo">🗺 FASES & ATOS DESBLOQUEADOS</h3>
+
+            <div class="campanha-fases-lista" id="campanhaFasesLista">
+              <!-- FASE 1: ATO I -->
+              <div class="fase-card ativa selecionada" data-fase-ato="1" data-bioma="dark_forest" id="cardFaseAto1">
+                <div class="fase-card-topo">
+                  <div class="fase-card-ident">
+                    <span class="fase-icone">🌲</span>
+                    <div>
+                      <div class="fase-nome">FASE 1 · FLORESTA NEGRA</div>
+                      <div class="fase-ato-tag">Ato I · Assentamento Pioneiro</div>
+                    </div>
+                  </div>
+                  <span class="fase-badge-status status-conquistada" id="badgeFase1">✓ DESBLOQUEADA</span>
+                </div>
+                <p class="fase-desc">Bosques densos e solo sagrado para fundar as primeiras cabanas e recrutar servos.</p>
+                <div class="fase-meta-progresso">
+                  <span class="meta-texto" id="fase1MetaTexto">Meta: 3 Casas & 60 Madeira para o Talho</span>
+                  <div class="meta-barra-trilho">
+                    <div class="meta-barra-fill" id="fase1MetaBarra" style="width: 38%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- FASE 2: ATO II -->
+              <div class="fase-card" data-fase-ato="2" data-bioma="butcher_district" id="cardFaseAto2">
+                <div class="fase-card-topo">
+                  <div class="fase-card-ident">
+                    <span class="fase-icone">🩸</span>
+                    <div>
+                      <div class="fase-nome">FASE 2 · DISTRITO DO TALHO</div>
+                      <div class="fase-ato-tag">Ato II · O Ciclo Visceral</div>
+                    </div>
+                  </div>
+                  <span class="fase-badge-status status-bloqueada" id="badgeFase2">🔒 SELADA</span>
+                </div>
+                <p class="fase-desc">Território carmesim de processamento biológico. Inicia sem servos, erguendo a Mesa de Talho.</p>
+                <div class="fase-meta-progresso">
+                  <span class="meta-texto" id="fase2MetaTexto">Requisito: Concluir o Ato I (3 Casas + 60 Madeira)</span>
+                </div>
+              </div>
+
+              <!-- FASE 3: ATO III -->
+              <div class="fase-card bloqueada" data-fase-ato="3" data-bioma="swamp_pest" id="cardFaseAto3">
+                <div class="fase-card-topo">
+                  <div class="fase-card-ident">
+                    <span class="fase-icone">🧪</span>
+                    <div>
+                      <div class="fase-nome">FASE 3 · PÂNTANO DA PESTE</div>
+                      <div class="fase-ato-tag">Ato III · Canais Estígios</div>
+                    </div>
+                  </div>
+                  <span class="fase-badge-status status-bloqueada" id="badgeFase3">🔒 SELADA</span>
+                </div>
+                <p class="fase-desc">Águas venenosas e miasma abissal. Requer refino avançado de carne e Tomo III.</p>
+              </div>
+
+              <!-- FASE 4: ATO IV -->
+              <div class="fase-card bloqueada" data-fase-ato="4" data-bioma="wasteland_dead" id="cardFaseAto4">
+                <div class="fase-card-topo">
+                  <div class="fase-card-ident">
+                    <span class="fase-icone">💀</span>
+                    <div>
+                      <div class="fase-nome">FASE 4 · CRIPTA ABISSAL</div>
+                      <div class="fase-ato-tag">Ato IV · O Limiar do Vazio</div>
+                    </div>
+                  </div>
+                  <span class="fase-badge-status status-bloqueada">🔒 SELADA</span>
+                </div>
+                <p class="fase-desc">O núcleo primordial onde o Lorde enfrenta o Vazio e consagra o Domínio Supremo.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RODAPÉ DE AÇÃO E ADENTRAR -->
+        <div class="campanha-acoes-rodape">
+          <button id="btnVoltarMenuTrono" class="btn-campanha-voltar" type="button">
+            <span>🔙 VOLTAR AO TRONO</span>
+          </button>
+          <button id="btnAdentrarDominioFinal" class="btn-campanha-adentrar" type="button">
+            <span class="adentrar-icone">⚡</span>
+            <span class="adentrar-label">ADENTRAR O DOMÍNIO</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAMADA 4: MODAL DE PREFERÊNCIAS & ÁUDIO DO NECRO ORIGINAL -->
+    <div id="modalPreferenciasAudio" class="modal-audio-necro" style="display: none;">
+      <div class="modal-audio-card">
+        <div class="modal-audio-topo">
+          <span class="audio-titulo-emblema">🔊</span>
+          <h3 class="audio-titulo">SISTEMA & ÁUDIO PROCEDURAL</h3>
+          <button id="btnFecharPreferenciasAudio" class="btn-fechar-audio" type="button">✕</button>
+        </div>
+
+        <div class="audio-grupos-corpo">
+          <div class="audio-slider-grupo">
+            <div class="audio-label-linha">
+              <label for="sliderMusicaVolume">🎵 Volume da Música</label>
+              <span id="valorMusicaVolume" class="audio-pct-val">50%</span>
+            </div>
+            <div class="audio-controle-linha">
+              <input type="range" id="sliderMusicaVolume" min="0" max="1" step="0.05" value="0.5" class="slider-gotico">
+              <button id="btnToggleMuteMusica" class="btn-audio-toggle" type="button">MUTE</button>
+            </div>
+          </div>
+
+          <div class="audio-slider-grupo">
+            <div class="audio-label-linha">
+              <label for="sliderSfxVolume">🔊 Volume dos Efeitos (SFX)</label>
+              <span id="valorSfxVolume" class="audio-pct-val">80%</span>
+            </div>
+            <div class="audio-controle-linha">
+              <input type="range" id="sliderSfxVolume" min="0" max="1" step="0.05" value="0.8" class="slider-gotico">
+              <button id="btnToggleMuteSfx" class="btn-audio-toggle" type="button">MUTE</button>
+            </div>
+          </div>
+
+          <div class="audio-toggle-linha-extra">
+            <span>📳 Vibração Tátil (Haptic)</span>
+            <button id="btnToggleHaptic" class="btn-toggle-switch ativo" type="button">ATIVO</button>
+          </div>
+        </div>
+
+        <div class="modal-audio-rodape">
+          <button id="btnSalvarFecharAudio" class="btn-menu-trono-aux" style="width: 100%;" type="button">
+            <span>✓ CONCLUIR AJUSTES</span>
+          </button>
         </div>
       </div>
     </div>

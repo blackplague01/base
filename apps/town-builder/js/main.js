@@ -1691,14 +1691,14 @@ export async function inicializar() {
     console.warn("[VOID_OS] Alerta ao inicializar BloodCupLoading:", errCalice);
   }
 
-  const atualizarLoading = (pct, texto, lore = null) => {
+  const atualizarLoading = (pct, texto, lore = null, itemNome = null, itemCategoria = null) => {
     if (elBarra) elBarra.style.width = `${pct}%`;
     if (elPct) elPct.textContent = `${pct}%`;
     if (elPasso) elPasso.textContent = texto;
     if (lore && elLore) elLore.textContent = `"${lore}"`;
 
     if (BloodCupLoading && typeof BloodCupLoading.setProgress === "function") {
-      BloodCupLoading.setProgress(pct, texto, lore);
+      BloodCupLoading.setProgress(pct, texto, lore, itemNome, itemCategoria);
     }
   };
 
@@ -1715,7 +1715,7 @@ export async function inicializar() {
       SoundSystem.playTomo();
     } catch (e) {}
 
-    if (typeof navigator !== "undefined" && navigator.vibrate) {
+    if (typeof navigator !== "undefined" && navigator.vibrate && SoundSystem.hapticAtivo !== false) {
       navigator.vibrate([40, 60, 80]);
     }
 
@@ -1743,13 +1743,24 @@ export async function inicializar() {
     }
   };
 
-  // Vinculação de atalhos e botões do Menu do Trono
-  const vincularBotoesMenuTrono = () => {
+  // Vinculação de atalhos e botões do Menu do Trono com a Tela de Campanha do Dexie
+  const vincularBotoesMenuTrono = (diagAtual = null) => {
     const btnRetomar = document.getElementById("btnMenuRetomarDominio");
     if (btnRetomar) {
       btnRetomar.onclick = (e) => {
         e.stopPropagation();
-        executarDespertarVisceral();
+        SoundSystem.iniciar();
+        SoundSystem.playClick();
+        if (BloodCupLoading && typeof BloodCupLoading.abrirTelaCampanha === "function") {
+          BloodCupLoading.abrirTelaCampanha(diagAtual, (biomaEscolhido, atoEscolhido) => {
+            if (biomaEscolhido && biomaEscolhido !== GameState.biomaAtivo) {
+              iniciarBiomaSelecionado(biomaEscolhido, true);
+            }
+            executarDespertarVisceral();
+          });
+        } else {
+          executarDespertarVisceral();
+        }
       };
     }
 
@@ -1757,9 +1768,20 @@ export async function inicializar() {
     if (btnNovo) {
       btnNovo.onclick = (e) => {
         e.stopPropagation();
-        executarDespertarVisceral(() => {
-          abrirAltarInicio();
-        });
+        SoundSystem.iniciar();
+        SoundSystem.playClick();
+        if (BloodCupLoading && typeof BloodCupLoading.abrirTelaCampanha === "function") {
+          BloodCupLoading.abrirTelaCampanha(diagAtual, (biomaEscolhido, atoEscolhido) => {
+            if (biomaEscolhido && biomaEscolhido !== GameState.biomaAtivo) {
+              iniciarBiomaSelecionado(biomaEscolhido, true);
+            }
+            executarDespertarVisceral();
+          });
+        } else {
+          executarDespertarVisceral(() => {
+            abrirAltarInicio();
+          });
+        }
       };
     }
 
@@ -1777,9 +1799,14 @@ export async function inicializar() {
       btnAudio.onclick = (e) => {
         e.stopPropagation();
         SoundSystem.iniciar();
-        const ativo = SoundSystem.toggleMute ? SoundSystem.toggleMute() : true;
-        if (iconeAudio) {
-          iconeAudio.textContent = ativo ? "🔊 SOM: ATIVO" : "🔇 SOM: MUTADO";
+        SoundSystem.playClick();
+        if (BloodCupLoading && typeof BloodCupLoading.abrirPreferenciasAudio === "function") {
+          BloodCupLoading.abrirPreferenciasAudio(SoundSystem);
+        } else {
+          const ativo = SoundSystem.toggleMute ? SoundSystem.toggleMute() : true;
+          if (iconeAudio) {
+            iconeAudio.textContent = ativo ? "🔊 SOM: ATIVO" : "🔇 SOM: MUTADO";
+          }
         }
       };
     }
@@ -1796,7 +1823,7 @@ export async function inicializar() {
   window.addEventListener("keydown", onKeyDespertar);
 
   try {
-    atualizarLoading(10, "Invocando o Vazio e Shaders Isométricos...", SUSSURROS_CANONICOS[0]);
+    atualizarLoading(10, "Invocando Substrato Isométrico e Shaders Carmesins...", SUSSURROS_CANONICOS[0], "🌑 Shaders do Vazio", "Pipeline Isométrico PBR");
 
     // Inspeciona parâmetros enviados pela Central da Forja (#/forja) ou URL
     let abrirAltarAutomaticamente = false;
@@ -1842,7 +1869,7 @@ export async function inicializar() {
     AtlasCache.init(CATALOGO, TILE_W, TILE_H, desenharTileTerrenoVetorial, desenharObjetoVetorial);
     ajustarTamanhoCanvas();
 
-    atualizarLoading(25, "Estruturando Grade Cósmica e Substratos...", SUSSURROS_CANONICOS[1]);
+    atualizarLoading(25, "Estruturando Grade Cósmica 24x24 e Terrenos...", SUSSURROS_CANONICOS[1], "📐 Matriz Isométrica", "Substrato do Terreno");
 
     let savedGrid = carregarDoStorage(STORAGE_KEY, GRID_SIZE);
     if (!savedGrid) {
@@ -1883,7 +1910,7 @@ export async function inicializar() {
     ThreeMapEngine.init(canvas, embrulho);
     DebugSystem.init(ThreeMapEngine);
 
-    atualizarLoading(45, "Materializando Estruturas e Árvores FBX...", SUSSURROS_CANONICOS[2]);
+    atualizarLoading(45, "Materializando Estruturas e Árvores...", SUSSURROS_CANONICOS[2], "🌲 Floresta & Assentamento", "Malhas do Domínio");
 
     // Identifica todos os objetos reais presentes na grade atual
     const objetosNoGrid = new Set();
@@ -1897,22 +1924,25 @@ export async function inicializar() {
     // Adiciona estruturas iniciais essenciais para evitar qualquer fallback visual
     ["shack", "cottage", "granary", "stockpile", "poi_nucleo_senhorial_era1_nv1", "flora_carvalho_ancestral_1", "flora_pinheiro_sombrio"].forEach(id => objetosNoGrid.add(id));
 
-    // Carregamento REAL e rastreado dos modelos FBX
+    // Carregamento REAL e rastreado dos modelos FBX com nomes do catálogo
     await FBXModelManager.preloadModelsList(Array.from(objetosNoGrid), (concluidos, total, idAtual) => {
       const pct = Math.min(75, 45 + Math.round((concluidos / total) * 30));
-      atualizarLoading(pct, `Forjando malha 3D: ${idAtual} (${concluidos}/${total})...`);
+      const def = CATALOGO[idAtual];
+      const itemNome = def ? `${def.icone || "🏛"} ${def.nome}` : idAtual;
+      const itemCat = def ? (def.cat === "infra" ? "Habitação & Infraestrutura" : def.cat === "refino" ? "Órgão de Refino" : "Flora & Natureza") : "Malha Isométrica 3D";
+      atualizarLoading(pct, `Forjando: ${itemNome} (${concluidos}/${total})...`, null, itemNome, itemCat);
     });
 
-    atualizarLoading(78, "Animando Criaturas da Legião (Mixamo SkinnedMesh)...", SUSSURROS_CANONICOS[5]);
+    atualizarLoading(78, "Animando Criaturas da Legião...", SUSSURROS_CANONICOS[5], "👥 Criaturas da Legião", "SkinnedMesh & Animações");
 
     // Carregamento REAL e rastreado dos Avatares 3D e Animações
     if (CharacterSystem3D && typeof CharacterSystem3D.preloadCharacters === "function") {
       await CharacterSystem3D.preloadCharacters((msg) => {
-        atualizarLoading(88, msg, SUSSURROS_CANONICOS[3]);
+        atualizarLoading(88, msg, SUSSURROS_CANONICOS[3], "👥 Carniçal Arrastador", "Avatar Mixamo SkinnedMesh");
       });
     }
 
-    atualizarLoading(92, "Ancorando a Malha Isométrica e Luzes Físicas...", SUSSURROS_CANONICOS[7]);
+    atualizarLoading(92, "Ancorando Luzes Físicas e Câmera Isométrica...", SUSSURROS_CANONICOS[7], "☀️ Iluminação PBR", "Câmera e Sombras");
 
     ThreeMapEngine.onTileClick = (gx, gy, e) => {
       mouseGridX = gx;
@@ -1946,7 +1976,7 @@ export async function inicializar() {
     centralizarCamera();
 
     // 100%: Realidade Consagrada! Shaders compilados e cena pré-aquecida
-    atualizarLoading(100, "Realidade Consagrada: Cálice Cheio!", SUSSURROS_CANONICOS[7]);
+    atualizarLoading(100, "Realidade Consagrada: Cálice Cheio!", SUSSURROS_CANONICOS[7], "🌒 Reino Consagrado", "Pronto para Incursão");
     carregamentoConcluido = true;
 
     // Diagnóstico Soberano em Tempo Real do Dexie (IndexedDB)
@@ -1958,7 +1988,7 @@ export async function inicializar() {
     diagFinal.biomaNome = biomaDef.nome || "Floresta Negra";
     diagFinal.biomaIcone = biomaDef.icone || "🌲";
 
-    vincularBotoesMenuTrono();
+    vincularBotoesMenuTrono(diagFinal);
 
     if (BloodCupLoading && typeof BloodCupLoading.transicionarParaMenu === "function") {
       BloodCupLoading.transicionarParaMenu(diagFinal);

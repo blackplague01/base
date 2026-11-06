@@ -44,8 +44,8 @@ code = code.replace(/texture\.colorSpace = colorSpace;/g, `texture.colorSpace = 
 code = code.replace(/import\s*\{\s*toTrianglesDrawMode\s*\}\s*from\s*['"].*?['"];/, toTriFn);
 code = code.replace(/import\s*\{\s*clone\s*\}\s*from\s*['"].*?['"];/, skelFns);
 
-// Converte export default / export { GLTFLoader } para THREE.GLTFLoader global
-code = code.replace(/export\s*\{\s*GLTFLoader\s*\};?/, "\tTHREE.GLTFLoader = GLTFLoader;\n} )();");
+// Converte export default / export { GLTFLoader } para THREE.GLTFLoader e THREE.SkeletonUtils global
+code = code.replace(/export\s*\{\s*GLTFLoader\s*\};?/, "\tTHREE.GLTFLoader = GLTFLoader;\n\tTHREE.SkeletonUtils = { clone, parallelTraverse };\n} )();");
 
 fs.writeFileSync("apps/town-builder/vendor/GLTFLoader.js", code, "utf8");
 console.log("✓ apps/town-builder/vendor/GLTFLoader.js gerado e retrocompatível com Three.js r128! Tamanho:", code.length);

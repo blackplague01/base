@@ -242,7 +242,7 @@ class FBXModelManagerClass {
       pumpkin_yellow: "packs/kaykit/fbx/pumpkin_yellow.fbx",
       pumpkin_orange_jackolantern: "packs/kaykit/fbx/pumpkin_orange_jackolantern.fbx",
       pumpkin_yellow_jackolantern: "packs/kaykit/fbx/pumpkin_yellow_jackolantern.fbx",
-      shrine: "packs/kaykit/fbx/shrine.fbx",
+      shrine: "packs/ato1_floresta/infra/shrine.glb",
       coffin: "packs/kaykit/fbx/coffin.fbx",
       tree_dead_large: "packs/kaykit/fbx/tree_dead_large.fbx",
       tree_dead_medium: "packs/kaykit/fbx/tree_dead_medium.fbx",
@@ -560,26 +560,86 @@ class FBXModelManagerClass {
         resolve(null);
       };
 
-      if (isGLB) {
-        if (typeof THREE.GLTFLoader === 'undefined') {
-          console.warn('[FBXModelManager] GLTFLoader ainda não disponível no escopo global para carregar:', url);
-          this.loadingPromises.delete(id);
-          resolve(null);
+      // Carregador Polimórfico Resiliente do Vazio:
+      // Busca o binário real e autodetecta se é GLB ou FBX pelos Magic Bytes ('glTF')
+      const carregarComFallback = async () => {
+        const urlsCandidatas = [url];
+        const baseName = fileName.split('/').pop().replace(/\.[^/.]+$/, '');
+
+        if (url.endsWith('.fbx')) {
+          urlsCandidatas.push(url.replace(/\.fbx$/i, '.glb'));
+          urlsCandidatas.push(`./assets/packs/ato1_floresta/infra/${baseName}.glb`);
+          urlsCandidatas.push(`./assets/packs/ato1_floresta/conquista/${baseName}.glb`);
+          if (id === 'shrine' || baseName === 'shrine') {
+            urlsCandidatas.push('./assets/packs/ato1_floresta/infra/ancient_prayer_altar.glb');
+            urlsCandidatas.push('./assets/packs/ato1_floresta/infra/shrine.glb');
+          }
+        }
+
+        let buffer = null;
+        let finalOriginUrl = url;
+
+        for (const candidate of urlsCandidatas) {
+          try {
+            const resp = await fetch(candidate);
+            if (resp.ok) {
+              buffer = await resp.arrayBuffer();
+              finalOriginUrl = candidate;
+              break;
+            }
+          } catch (e) {}
+        }
+
+        if (!buffer || buffer.byteLength === 0) {
+          onModelError(new Error(`Nenhum arquivo 3D localizado para '${id}' em: ${urlsCandidatas.join(', ')}`));
           return;
         }
-        const gltfLoader = new THREE.GLTFLoader();
-        gltfLoader.load(url, (gltf) => {
-          const obj = gltf.scene || (gltf.scenes && gltf.scenes[0]) || gltf;
-          onModelLoaded(obj);
-        }, undefined, onModelError);
-      } else {
-        const fbxLoader = new THREE.FBXLoader();
-        fbxLoader.load(url, onModelLoaded, undefined, onModelError);
-      }
+
+        this._parseBufferPolymorphic(buffer, finalOriginUrl, onModelLoaded, onModelError);
+      };
+
+      carregarComFallback();
     });
 
     this.loadingPromises.set(id, promise);
     return promise;
+  }
+
+  /**
+   * Parseador polimórfico: inspeciona magic bytes e escolhe GLTFLoader ou FBXLoader dinamicamente
+   */
+  _parseBufferPolymorphic(buffer, originUrl, onModelLoaded, onModelError) {
+    try {
+      // Checa Magic Bytes do GLB: 'glTF' (0x67, 0x6C, 0x54, 0x46)
+      const isGLB = buffer.byteLength >= 4 &&
+        new Uint8Array(buffer, 0, 4)[0] === 0x67 &&
+        new Uint8Array(buffer, 0, 4)[1] === 0x6C &&
+        new Uint8Array(buffer, 0, 4)[2] === 0x54 &&
+        new Uint8Array(buffer, 0, 4)[3] === 0x46;
+
+      if (isGLB || originUrl.toLowerCase().endsWith('.glb') || originUrl.toLowerCase().endsWith('.gltf')) {
+        if (typeof THREE.GLTFLoader !== 'undefined') {
+          const gltfLoader = new THREE.GLTFLoader();
+          gltfLoader.parse(buffer, '', (gltf) => {
+            const obj = gltf.scene || (gltf.scenes && gltf.scenes[0]) || gltf;
+            onModelLoaded(obj);
+          }, onModelError);
+          return;
+        }
+      }
+
+      // Senão, processa via FBXLoader nativo
+      if (typeof THREE.FBXLoader !== 'undefined') {
+        const fbxLoader = new THREE.FBXLoader();
+        const obj = fbxLoader.parse(buffer, '');
+        onModelLoaded(obj);
+        return;
+      }
+
+      throw new Error('Nenhum parser 3D disponível no escopo para carregar buffer');
+    } catch (err) {
+      onModelError(err);
+    }
   }
 
   /**
