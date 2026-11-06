@@ -162,6 +162,18 @@ body {
   box-shadow: 0 0 12px rgba(34, 211, 238, 0.3);
 }
 
+.btn-forge.btn-void-blue {
+  background: #0284c7;
+  border: 1px solid #38bdf8;
+  color: #ffffff;
+}
+
+.btn-forge.btn-void-blue:hover {
+  background: #0369a1;
+  border-color: #7dd3fc;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+}
+
 .btn-forge.active {
   background: #221d0a;
   border-color: var(--gold-bright);
@@ -1209,13 +1221,13 @@ body {
 }
 
 .modal-content {
-  background: #090b12;
-  border: 1px solid var(--gold);
+  background: #090c13;
+  border: 1px solid #1e293b;
   border-radius: 8px;
-  width: 90%;
-  max-width: 560px;
+  width: 92%;
+  max-width: 600px;
   padding: 20px;
-  box-shadow: 0 0 30px rgba(0, 0, 0, 0.9), 0 0 15px var(--gold-glow);
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.95), 0 0 1px rgba(255, 255, 255, 0.15);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1225,21 +1237,23 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--borda-gotica);
+  border-bottom: 1px solid #1e2436;
   padding-bottom: 8px;
 }
 
 .modal-title {
   font-family: var(--fonte-titulo);
-  color: var(--gold-bright);
-  font-size: 1.1rem;
+  color: #f1f5f9;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
 }
 
 .modal-body {
-  font-size: 0.82rem;
-  color: var(--bone);
+  font-size: 0.8rem;
+  color: #cbd5e1;
   line-height: 1.5;
-  max-height: 380px;
+  max-height: 520px;
   overflow-y: auto;
 }
 

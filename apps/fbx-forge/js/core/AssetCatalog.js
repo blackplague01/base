@@ -614,6 +614,8 @@ export class AssetCatalog {
       path: newPath,
       name: finalName,
       canonico: false,
+      isNew: true,
+      modified: true,
       selected: false,
       favorite: false
     };
@@ -1150,9 +1152,12 @@ export class AssetCatalog {
       }
     }
 
-    // 2. Checagem de Cotas
+    // 2. Identificação de Itens Modificados / Novos na Sessão
+    const modifiedItems = biomeItems.filter(i => i.isNew || i.modified || i.canonico === false);
+
+    // 3. Checagem de Cotas
     if (actKey === 'ATO_I') {
-      const treeCount = biomeItems.filter(i => (i.subpack === 'NATUREZA' || i.category === 'NATUREZA') && i.name.includes('tree')).length;
+      const treeCount = biomeItems.filter(i => (i.subpack === 'NATUREZA' || i.category === 'NATUREZA' || i.ordem === 'natureza') && (i.name.includes('arvore') || i.name.includes('tree'))).length;
       quotas.push({
         tipo: 'Árvores Colhíveis (Madeira)',
         desejado: 4,
@@ -1160,7 +1165,7 @@ export class AssetCatalog {
         atingido: treeCount >= 4
       });
 
-      const infraVital = biomeItems.filter(i => (i.subpack === 'INFRA' || i.category === 'INFRA') && i.criticidade === 'vital').length;
+      const infraVital = biomeItems.filter(i => (i.subpack === 'INFRA' || i.category === 'INFRA' || i.ordem === 'infra') && i.criticidade === 'vital').length;
       quotas.push({
         tipo: 'Infraestruturas Vitais (Cabana/Casa/Celeiro)',
         desejado: 3,
@@ -1189,6 +1194,7 @@ export class AssetCatalog {
       biomeName: actKey === 'ATO_I' ? 'Ato I · A Floresta Negra' : (actKey === 'ATO_II' ? 'Ato II · O Distrito do Talho' : 'Legião de Criaturas'),
       totalItems: biomeItems.length,
       subpackCounts,
+      modifiedItems,
       totalBytes,
       formattedSize: this.formatBytes(totalBytes),
       vitalMissing,
@@ -1242,7 +1248,7 @@ export class AssetCatalog {
     // Agrupa itens do catálogo por Bioma e Sub-Pack
     const mapSubpacks = (actKey) => {
       const itemsOfAct = this.items.filter(i => i.act === actKey);
-      const subpacks = { INFRA: [], NATUREZA: [], CONQUISTA: [], ADERECOS: [] };
+      const subpacks = { INFRA: [], NATUREZA: [], CONQUISTA: [], ADERECOS: [], LEGIAO: [] };
 
       for (const item of itemsOfAct) {
         const sub = item.subpack || item.category || 'ADERECOS';

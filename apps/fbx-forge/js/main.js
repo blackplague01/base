@@ -1265,6 +1265,7 @@ class FBXForgeApp {
           if (costBone) item.custo.carneOssos = parseInt(costBone.value, 10) || 0;
           if (costEssence) item.custo.essencia = parseInt(costEssence.value, 10) || 0;
 
+          item.modified = true;
           item.tags = [item.category.toLowerCase(), item.act.toLowerCase(), (item.subpack || '').toLowerCase(), item.criticidade, item.format];
 
           this._updateInspectorUI(item, this.viewer._extractMetadata(this.viewer.currentModel), this.viewer.currentAnimations);
@@ -2230,54 +2231,99 @@ class FBXForgeApp {
 
     const audit = this.catalog.auditBiomeIntegrity(actKey);
 
+    // 1. Bloco de Assets Modificados / Novos nesta Sessão
+    let modifiedSectionHtml = '';
+    if (audit.modifiedItems && audit.modifiedItems.length > 0) {
+      const itemsListHtml = audit.modifiedItems.map(m => `
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; background: rgba(56, 189, 248, 0.04); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 4px; margin-bottom: 5px; font-size: 0.72rem;">
+          <div style="display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+            <span style="color: #38bdf8;">📦</span>
+            <strong style="color: #f1f5f9; font-size: 0.75rem;">${m.name}</strong>
+            <span style="font-size: 0.62rem; color: #94a3b8; background: #131926; border: 1px solid #1e293b; padding: 1px 5px; border-radius: 3px;">${(m.subpack || m.category || 'GERAL').toUpperCase()}</span>
+          </div>
+          <span style="color: #4ade80; font-size: 0.65rem; font-weight: 700; background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.25); padding: 1px 6px; border-radius: 3px;">
+            ${m.isNew ? '✨ NOVO CLONE' : '✏️ ALTERADO'}
+          </span>
+        </div>
+      `).join('');
+
+      modifiedSectionHtml = `
+        <div style="background: #080c14; border: 1px solid #1e293b; border-radius: 6px; padding: 10px; margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 0.72rem; color: #38bdf8; font-weight: 700; letter-spacing: 0.5px;">⚡ ASSETS ALTERADOS / NOVOS NESTA SESSÃO (${audit.modifiedItems.length})</span>
+            <span style="font-size: 0.62rem; color: #64748b;">Consolidando no manifesto</span>
+          </div>
+          <div style="max-height: 120px; overflow-y: auto; padding-right: 4px;">
+            ${itemsListHtml}
+          </div>
+        </div>
+      `;
+    } else {
+      modifiedSectionHtml = `
+        <div style="background: #080c14; border: 1px solid #1a2233; border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; font-size: 0.72rem; color: #94a3b8; display: flex; align-items: gap: 8px;">
+          <span style="color: #38bdf8; font-size: 0.85rem;">ℹ️</span>
+          <span>Nenhum asset pendente de alteração. Todos os <strong>${audit.totalItems}</strong> modelos canônicos do bioma estão em conformidade e serão preservados.</span>
+        </div>
+      `;
+    }
+
+    // 2. Distribuição por Sub-Packs (5 Colunas Limpas)
+    const subpackHtml = Object.entries(audit.subpackCounts).map(([sub, count]) => `
+      <div style="background: #0a0d15; padding: 6px 4px; border-radius: 4px; border: 1px solid #1e2436; font-size: 0.68rem; text-align: center;">
+        <span style="color: #94a3b8; display: block; font-size: 0.62rem; margin-bottom: 2px;">${sub}</span>
+        <strong style="color: #38bdf8; font-size: 0.75rem;">${count} itens</strong>
+      </div>
+    `).join('');
+
+    // 3. Checagem de Cotas
     const quotasHtml = audit.quotas.map(q => `
-      <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.72rem;">
-        <span>${q.atingido ? '✅' : '⚠️'} ${q.tipo}</span>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.72rem;">
+        <span style="color: #cbd5e1;">${q.atingido ? '✅' : '⚠️'} ${q.tipo}</span>
         <strong style="color: ${q.atingido ? '#4ade80' : '#f87171'};">${q.encontrado} / ${q.desejado}</strong>
       </div>
     `).join('');
 
-    const subpackHtml = Object.entries(audit.subpackCounts).map(([sub, count]) => `
-      <div style="background: rgba(0,0,0,0.3); padding: 4px 8px; border-radius: 3px; border: 1px solid var(--borda-gotica); font-size: 0.68rem; text-align: center;">
-        <span style="color: var(--ash); display: block;">${sub}</span>
-        <strong style="color: var(--gold-bright);">${count} itens</strong>
-      </div>
-    `).join('');
-
+    // 4. Objetivos de Saga
     const goalsHtml = audit.sagaGoals.length > 0
-      ? audit.sagaGoals.map(g => `<span style="background: rgba(34, 211, 238, 0.1); border: 1px solid #22d3ee; color: #22d3ee; padding: 2px 6px; border-radius: 3px; font-size: 0.65rem;">🎯 ${g}</span>`).join(' ')
-      : '<span style="color: var(--ash); font-size: 0.7rem;">Nenhum marco explícito.</span>';
+      ? audit.sagaGoals.map(g => `<span style="background: rgba(56, 189, 248, 0.06); border: 1px solid rgba(56, 189, 248, 0.22); color: #7dd3fc; padding: 2px 6px; border-radius: 3px; font-size: 0.65rem;">🎯 ${g}</span>`).join(' ')
+      : '<span style="color: #64748b; font-size: 0.7rem;">Nenhum marco explícito.</span>';
 
     const warningsHtml = audit.vitalMissing.length > 0
-      ? `<div style="margin-top: 8px; padding: 6px 10px; background: rgba(220, 38, 38, 0.15); border: 1px solid #ef4444; border-radius: 4px; color: #fca5a5; font-size: 0.72rem;">
+      ? `<div style="margin-top: 10px; padding: 8px 12px; background: rgba(220, 38, 38, 0.12); border: 1px solid #ef4444; border-radius: 4px; color: #fca5a5; font-size: 0.72rem;">
            <strong>⚠️ Alerta de Integridade Vital:</strong>
            <ul style="margin: 4px 0 0 16px; padding: 0;">${audit.vitalMissing.map(m => `<li>${m}</li>`).join('')}</ul>
          </div>`
       : '';
 
     const dialogContent = `
-      <div style="font-size: 0.75rem; color: var(--bone);">
-        <p style="margin-bottom: 8px;">
-          Auditoria de integridade e empacotamento da cápsula <strong>${audit.biomeName}</strong> para sincronia direta com o <em>necro - void</em>.
+      <div style="font-size: 0.75rem; color: #cbd5e1;">
+        <p style="margin-bottom: 10px; line-height: 1.4; color: #94a3b8;">
+          Auditoria de integridade e empacotamento da cápsula <strong style="color: #f1f5f9;">${audit.biomeName}</strong> para sincronia direta com o <em>necro - void</em>.
         </p>
 
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;">
+        ${modifiedSectionHtml}
+
+        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px;">
           ${subpackHtml}
         </div>
 
-        <div style="background: #050608; border: 1px solid var(--borda-gotica); border-radius: 4px; padding: 8px; margin-bottom: 10px;">
-          <div style="font-size: 0.7rem; color: var(--gold-bright); font-weight: 700; margin-bottom: 4px;">AUDITORIA DE COTAS DO BIOMA:</div>
+        <div style="background: #06080d; border: 1px solid #1c2333; border-radius: 4px; padding: 8px 10px; margin-bottom: 12px;">
+          <div style="font-size: 0.68rem; color: #cbd5e1; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">AUDITORIA DE REGRAS E COTAS DO BIOMA:</div>
           ${quotasHtml}
         </div>
 
-        <div style="margin-bottom: 8px;">
-          <span style="font-size: 0.68rem; color: var(--ash); display: block; margin-bottom: 4px;">Marcos de Conquista / Saga Cobertos:</span>
+        <div style="margin-bottom: 10px;">
+          <span style="font-size: 0.66rem; color: #64748b; display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">Marcos de Conquista / Saga Cobertos:</span>
           <div style="display: flex; flex-wrap: wrap; gap: 4px;">${goalsHtml}</div>
         </div>
 
-        <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--ash); margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--borda-gotica);">
-          <span>Total de Modelos: <strong>${audit.totalItems}</strong></span>
-          <span>Peso Estimado: <strong>${audit.formattedSize}</strong></span>
+        <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #94a3b8; padding: 8px 0; border-top: 1px solid #1a2233; margin-top: 6px;">
+          <span>Total de Modelos no Bioma: <strong style="color: #f1f5f9;">${audit.totalItems}</strong></span>
+          <span>Peso Estimado: <strong style="color: #38bdf8;">${audit.formattedSize}</strong></span>
+        </div>
+
+        <div style="margin-top: 4px; padding: 6px 8px; background: rgba(0,0,0,0.4); border-radius: 4px; font-size: 0.64rem; color: #64748b; line-height: 1.4;">
+          💡 <strong>Salvamento Canônico:</strong> Ao consagrar, o manifesto completo (<em>manifesto_necro_void.json</em>) é consolidado e gravado, preservando todos os assets canônicos e integrando suas alterações.
         </div>
 
         ${warningsHtml}
@@ -2285,9 +2331,10 @@ class FBXForgeApp {
     `;
 
     const confirmed = await this.modal.confirm({
-      title: `✨ Consagrar Cápsula · ${audit.biomeName}`,
+      title: `CONSAGRAR CÁPSULA · ${audit.biomeName.toUpperCase()}`,
       message: dialogContent,
       confirmText: 'Consagrar e Salvar Manifesto',
+      btnClass: 'btn-void-blue',
       isDanger: false
     });
 

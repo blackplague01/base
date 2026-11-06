@@ -53,17 +53,19 @@ export class ModalUI {
   /**
    * Abre um modal de confirmação retornando uma Promise<boolean>
    */
-  confirm({ title, message, confirmText = 'Confirmar', isDanger = false }) {
+  confirm({ title, message, confirmText = 'Confirmar', isDanger = false, btnClass = null }) {
     return new Promise((resolve) => {
       this._activeResolver = resolve;
       this.modalTitle.textContent = title;
       this.modalBody.innerHTML = message;
       this.modalBtnConfirm.textContent = confirmText;
 
-      if (isDanger) {
+      if (btnClass) {
+        this.modalBtnConfirm.className = `btn-forge ${btnClass}`;
+      } else if (isDanger) {
         this.modalBtnConfirm.className = 'btn-forge btn-blood';
       } else {
-        this.modalBtnConfirm.className = 'btn-forge btn-gold';
+        this.modalBtnConfirm.className = 'btn-forge btn-void-blue';
       }
 
       this.modalBtnCancel.style.display = 'inline-flex';
@@ -84,7 +86,7 @@ export class ModalUI {
         <input type="text" class="search-input modal-prompt-input" value="${defaultValue.replace(/"/g, '&quot;')}" placeholder="${placeholder}" style="width: 100%; box-sizing: border-box;" />
       `;
       this.modalBtnConfirm.textContent = confirmText;
-      this.modalBtnConfirm.className = 'btn-forge btn-gold';
+      this.modalBtnConfirm.className = 'btn-forge btn-void-blue';
       this.modalBtnCancel.style.display = 'inline-flex';
       this.modalBackdrop.classList.add('open');
 
@@ -107,7 +109,7 @@ export class ModalUI {
       this.modalTitle.textContent = title;
       this.modalBody.innerHTML = content;
       this.modalBtnConfirm.textContent = 'Fechar';
-      this.modalBtnConfirm.className = 'btn-forge btn-gold';
+      this.modalBtnConfirm.className = 'btn-forge btn-void-blue';
       this.modalBtnCancel.style.display = 'none';
       this.modalBackdrop.classList.add('open');
     });
