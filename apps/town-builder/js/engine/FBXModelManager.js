@@ -407,28 +407,30 @@ class FBXModelManagerClass {
   }
 
   /**
-   * Obtém o nome do arquivo FBX ou GLB associado a um ID, garantindo existência física
+   * Obtém o nome do arquivo FBX, GLB ou PNG Billboard associado a um ID, garantindo existência física
    */
   getFBXFileName(id) {
     if (!id) return "packs/ato1_floresta/natureza/arvore_floresta_01.glb";
 
-    const cleanId = String(id).toLowerCase().trim().replace(/\.(fbx|glb)$/i, '');
+    const cleanId = String(id).toLowerCase().trim().replace(/\.(fbx|glb|png|webp)$/i, '');
 
     // 0. Mapeamento Canônico Direto tem prioridade máxima absoluta (Assets recém-forjados)
     if (this.idToFbxMap[cleanId]) {
       return this.idToFbxMap[cleanId];
     }
 
-    // 1. Se o catálogo declara um glb físico válido (packs de bioma)
-    if (CATALOGO[id] && CATALOGO[id].glb) {
-      return CATALOGO[id].glb;
+    // 1. Se o catálogo declara um glb/arquivo/png físico válido (packs de bioma ou billboard)
+    if (CATALOGO[id]) {
+      if (CATALOGO[id].glb) return CATALOGO[id].glb;
+      if (CATALOGO[id].arquivo) return CATALOGO[id].arquivo;
+      if (CATALOGO[id].png) return CATALOGO[id].png;
     }
 
-    // 2. Se já é um path ou arquivo direto de glb/gltf ou fbx em packs
+    // 2. Se já é um path ou arquivo direto de glb/gltf, fbx ou png/webp em packs
     if (typeof id === 'string' && (id.startsWith('packs/') || id.startsWith('assets/'))) {
       return id;
     }
-    if (typeof id === 'string' && (id.endsWith('.glb') || id.endsWith('.gltf'))) {
+    if (typeof id === 'string' && (id.endsWith('.glb') || id.endsWith('.gltf') || id.endsWith('.png') || id.endsWith('.webp'))) {
       return id;
     }
 
@@ -652,11 +654,71 @@ class FBXModelManagerClass {
   }
 
   /**
-   * Parseador polimórfico: inspeciona magic bytes e escolhe GLTFLoader ou FBXLoader dinamicamente
+   * Parseador polimórfico: inspeciona magic bytes e escolhe TextureLoader (Billboard PNG/WebP), GLTFLoader ou FBXLoader dinamicamente
    */
   _parseBufferPolymorphic(buffer, originUrl, onModelLoaded, onModelError) {
     try {
-      // Checa Magic Bytes do GLB: 'glTF' (0x67, 0x6C, 0x54, 0x46)
+      // 1. Checa Magic Bytes do PNG: 0x89, 0x50, 0x4E, 0x47 ou extensão PNG/WebP (Billboard 2.5D do Vazio)
+      const isPNG = buffer.byteLength >= 4 &&
+        new Uint8Array(buffer, 0, 4)[0] === 0x89 &&
+        new Uint8Array(buffer, 0, 4)[1] === 0x50 &&
+        new Uint8Array(buffer, 0, 4)[2] === 0x4E &&
+        new Uint8Array(buffer, 0, 4)[3] === 0x47;
+
+      if (isPNG || originUrl.toLowerCase().endsWith('.png') || originUrl.toLowerCase().endsWith('.webp')) {
+        if (typeof THREE !== 'undefined' && THREE.TextureLoader) {
+          const mime = originUrl.toLowerCase().endsWith('.webp') ? 'image/webp' : 'image/png';
+          let blobUrl;
+          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+            const blob = new Blob([buffer], { type: mime });
+            blobUrl = URL.createObjectURL(blob);
+          } else {
+            blobUrl = originUrl;
+          }
+
+          const texLoader = new THREE.TextureLoader();
+          texLoader.load(blobUrl, (texture) => {
+            if (blobUrl.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') {
+              URL.revokeObjectURL(blobUrl);
+            }
+            texture.encoding = THREE.sRGBEncoding;
+
+            const imgW = (texture.image && texture.image.width) || 256;
+            const imgH = (texture.image && texture.image.height) || 256;
+            const aspect = imgW / imgH;
+            const alturaQuad = 18.0;
+            const larguraQuad = alturaQuad * aspect;
+
+            const geom = new THREE.PlaneGeometry(larguraQuad, alturaQuad);
+            // Ancoragem Soberana na Raiz: Y=0 na base do solo
+            geom.translate(0, alturaQuad / 2, 0);
+
+            const mat = new THREE.MeshStandardMaterial({
+              map: texture,
+              transparent: true,
+              alphaTest: 0.5,
+              side: THREE.DoubleSide,
+              roughness: 0.85,
+              metalness: 0.05
+            });
+
+            const mesh = new THREE.Mesh(geom, mat);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            mesh.name = `billboard_quad_${originUrl.split('/').pop().replace(/\.[^/.]+$/, '')}`;
+            mesh.userData = { isBillboard: true, isFlora: true, larguraQuad, alturaQuad };
+
+            const group = new THREE.Group();
+            group.add(mesh);
+            group.userData = { isBillboard: true, isFlora: true };
+
+            onModelLoaded(group);
+          }, undefined, onModelError);
+          return;
+        }
+      }
+
+      // 2. Checa Magic Bytes do GLB: 'glTF' (0x67, 0x6C, 0x54, 0x46)
       const isGLB = buffer.byteLength >= 4 &&
         new Uint8Array(buffer, 0, 4)[0] === 0x67 &&
         new Uint8Array(buffer, 0, 4)[1] === 0x6C &&
@@ -674,7 +736,7 @@ class FBXModelManagerClass {
         }
       }
 
-      // Senão, processa via FBXLoader nativo
+      // 3. Senão, processa via FBXLoader nativo
       if (typeof THREE.FBXLoader !== 'undefined') {
         const fbxLoader = new THREE.FBXLoader();
         const obj = fbxLoader.parse(buffer, '');
@@ -699,6 +761,7 @@ class FBXModelManagerClass {
     const discardMeshes = [];
     object.traverse((child) => {
       if (child.isMesh) {
+        if (child.userData && child.userData.isBillboard) return;
         const b = new THREE.Box3().setFromObject(child);
         const s = b.getSize(new THREE.Vector3());
         if (s.y < 0.1 && (s.x > 5 || s.z > 5)) {
@@ -1134,6 +1197,7 @@ class FBXModelManagerClass {
    */
   _fundirSubmeshesPorMaterial(rootObject, id, fileName) {
     if (!rootObject || typeof THREE === 'undefined') return;
+    if (rootObject.userData && rootObject.userData.isBillboard) return;
 
     const meshesPorMaterial = new Map();
     const todasMeshes = [];

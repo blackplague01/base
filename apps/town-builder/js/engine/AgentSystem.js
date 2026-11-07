@@ -1020,6 +1020,15 @@ export function atualizarAgentes(
       cria.fomeEscassez = 0;
       const multTrabalho = cria.speedMultiplier || 1.0;
       cria.timerTrabalho -= dt * multTrabalho;
+
+      // Pulso Rítmico de Trabalho do Servo na Flora Visceral (Botanics Work Pulse)
+      if (cria.alvoTrabalho && cria.tier === 1) {
+        const threeMap = EngineRegistry.get("ThreeMap") || (typeof window !== "undefined" ? window.ThreeMapEngine : null);
+        if (threeMap && typeof threeMap.notificarTrabalhoFlora === "function") {
+          threeMap.notificarTrabalhoFlora(cria.alvoTrabalho.rx, cria.alvoTrabalho.ry);
+        }
+      }
+
       if (spawnParticula && isoX && isoY && Math.random() < 0.28) {
         const rxIso = isoX(cria.x, cria.y);
         const ryIso = isoY(cria.x, cria.y);
@@ -1033,6 +1042,13 @@ export function atualizarAgentes(
       }
 
       if (cria.timerTrabalho <= 0) {
+        // Tremor de Impacto Físico no Golpe (Hit Reaction)
+        if (cria.alvoTrabalho && cria.tier === 1) {
+          const threeMap = EngineRegistry.get("ThreeMap") || (typeof window !== "undefined" ? window.ThreeMapEngine : null);
+          if (threeMap && typeof threeMap.triggerFloraHit === "function") {
+            threeMap.triggerFloraHit(cria.alvoTrabalho.rx, cria.alvoTrabalho.ry, 0.35);
+          }
+        }
         let cargaBase = TIERS_EVOLUCAO[cria.tier].qtdPorCiclo;
         const temTalhoAtivo = (typeof gridTemObjeto === "function" && gridTemObjeto("butcher_table", grid)) ||
           (grid && grid.some(row => row && row.some(c => c && c.objeto && (manifestService.hasRole(c.objeto, "talho") || c.objeto === "butcher_table"))));
@@ -1065,9 +1081,18 @@ export function atualizarAgentes(
               cell.cargasFlora--;
               if (cell.cargasFlora <= 0) {
                 const proximo = defCat.degradaPara;
-                cell.objeto = proximo;
-                const defProx = CATALOGO ? CATALOGO[proximo] : null;
-                cell.cargasFlora = defProx ? (defProx.cargasFlora || 1) : 1;
+                const threeMap = EngineRegistry.get("ThreeMap") || (typeof window !== "undefined" ? window.ThreeMapEngine : null);
+                if (threeMap && typeof threeMap.triggerFloraFelling === "function") {
+                  threeMap.triggerFloraFelling(rx, ry, proximo, () => {
+                    cell.objeto = proximo;
+                    const defProx = CATALOGO ? CATALOGO[proximo] : null;
+                    cell.cargasFlora = defProx ? (defProx.cargasFlora || 1) : 1;
+                  });
+                } else {
+                  cell.objeto = proximo;
+                  const defProx = CATALOGO ? CATALOGO[proximo] : null;
+                  cell.cargasFlora = defProx ? (defProx.cargasFlora || 1) : 1;
+                }
                 if (spawnParticula && isoX && isoY) {
                   spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -18, 0.6, 3, "madeira");
                 }
@@ -1078,15 +1103,24 @@ export function atualizarAgentes(
               if (cell.cargasFlora === undefined) cell.cargasFlora = num <= 3 ? 5 : (num <= 7 ? 3 : 2);
               cell.cargasFlora--;
               if (cell.cargasFlora <= 0) {
+                let proximo = "stump";
+                let proximoCargas = 1;
                 if (num <= 3) {
-                  cell.objeto = "arvore_floresta_04";
-                  cell.cargasFlora = 3;
+                  proximo = "arvore_floresta_04";
+                  proximoCargas = 3;
                 } else if (num <= 7) {
-                  cell.objeto = "arvore_floresta_08";
-                  cell.cargasFlora = 2;
+                  proximo = "arvore_floresta_08";
+                  proximoCargas = 2;
+                }
+                const threeMap = EngineRegistry.get("ThreeMap") || (typeof window !== "undefined" ? window.ThreeMapEngine : null);
+                if (threeMap && typeof threeMap.triggerFloraFelling === "function") {
+                  threeMap.triggerFloraFelling(rx, ry, proximo, () => {
+                    cell.objeto = proximo;
+                    cell.cargasFlora = proximoCargas;
+                  });
                 } else {
-                  cell.objeto = "stump";
-                  cell.cargasFlora = 1;
+                  cell.objeto = proximo;
+                  cell.cargasFlora = proximoCargas;
                 }
                 if (spawnParticula && isoX && isoY) {
                   spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -18, 0.6, 3, "madeira");
@@ -1096,8 +1130,17 @@ export function atualizarAgentes(
               if (cell.cargasFlora === undefined) cell.cargasFlora = 3;
               cell.cargasFlora--;
               if (cell.cargasFlora <= 0) {
-                cell.objeto = cell.objeto === "oak" ? "pine" : "flora_pinheiro_sombrio";
-                cell.cargasFlora = 2;
+                const proximo = cell.objeto === "oak" ? "pine" : "flora_pinheiro_sombrio";
+                const threeMap = EngineRegistry.get("ThreeMap") || (typeof window !== "undefined" ? window.ThreeMapEngine : null);
+                if (threeMap && typeof threeMap.triggerFloraFelling === "function") {
+                  threeMap.triggerFloraFelling(rx, ry, proximo, () => {
+                    cell.objeto = proximo;
+                    cell.cargasFlora = 2;
+                  });
+                } else {
+                  cell.objeto = proximo;
+                  cell.cargasFlora = 2;
+                }
                 if (spawnParticula && isoX && isoY) {
                   spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -20, 0.6, 3, "madeira");
                 }
@@ -1106,19 +1149,38 @@ export function atualizarAgentes(
               if (cell.cargasFlora === undefined) cell.cargasFlora = 2;
               cell.cargasFlora--;
               if (cell.cargasFlora <= 0) {
-                cell.objeto = cell.objeto === "pine" ? "stump" : "flora_arvoredo_ancestral_degradado";
-                cell.cargasFlora = 1;
+                const proximo = cell.objeto === "pine" ? "stump" : "flora_arvoredo_ancestral_degradado";
+                const threeMap = EngineRegistry.get("ThreeMap") || (typeof window !== "undefined" ? window.ThreeMapEngine : null);
+                if (threeMap && typeof threeMap.triggerFloraFelling === "function") {
+                  threeMap.triggerFloraFelling(rx, ry, proximo, () => {
+                    cell.objeto = proximo;
+                    cell.cargasFlora = 1;
+                  });
+                } else {
+                  cell.objeto = proximo;
+                  cell.cargasFlora = 1;
+                }
                 if (spawnParticula && isoX && isoY) {
                   spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -16, 0.6, 2.5, "madeira");
                 }
               }
             } else if (cell.objeto === "stump" || (cell.objeto && cell.objeto.includes("degradado"))) {
-              cell.objeto = null;
-              cell.cargasFlora = 0;
-              cell.sementeTimer = 60 + Math.random() * 30;
-              // Somente as 2 árvores do Tier 1 rebrotam (Guardiãs e Ancestrais são irrecuperáveis)
-              const opcoesSemente = ["arvore_floresta_08", "arvore_floresta_10"];
-              cell.sementeTipo = opcoesSemente[Math.floor(Math.random() * opcoesSemente.length)];
+              const threeMap = EngineRegistry.get("ThreeMap") || (typeof window !== "undefined" ? window.ThreeMapEngine : null);
+              if (threeMap && typeof threeMap.triggerFloraFelling === "function") {
+                threeMap.triggerFloraFelling(rx, ry, null, () => {
+                  cell.objeto = null;
+                  cell.cargasFlora = 0;
+                  cell.sementeTimer = 60 + Math.random() * 30;
+                  const opcoesSemente = ["arvore_floresta_08", "arvore_floresta_10"];
+                  cell.sementeTipo = opcoesSemente[Math.floor(Math.random() * opcoesSemente.length)];
+                });
+              } else {
+                cell.objeto = null;
+                cell.cargasFlora = 0;
+                cell.sementeTimer = 60 + Math.random() * 30;
+                const opcoesSemente = ["arvore_floresta_08", "arvore_floresta_10"];
+                cell.sementeTipo = opcoesSemente[Math.floor(Math.random() * opcoesSemente.length)];
+              }
               if (spawnParticula && isoX && isoY) {
                 spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -12, 0.8, 3.5, "madeira");
               }

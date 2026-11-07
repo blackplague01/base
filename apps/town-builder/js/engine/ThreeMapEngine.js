@@ -1168,11 +1168,11 @@ export class ThreeMapEngineClass {
         this._removerLuzInfraestrutura(key);
         if (existing.userData && existing.userData.hitCollider) {
           if (this.collidersGroup) this.collidersGroup.remove(existing.userData.hitCollider);
-          this.edificiosGroup.remove(existing.userData.hitCollider);
+          if (this.edificiosGroup) this.edificiosGroup.remove(existing.userData.hitCollider);
           if (existing.userData.hitCollider.geometry) existing.userData.hitCollider.geometry.dispose();
           if (existing.userData.hitCollider.material) existing.userData.hitCollider.material.dispose();
         }
-        this.edificiosGroup.remove(existing);
+        if (this.edificiosGroup) this.edificiosGroup.remove(existing);
         this.edificioMeshes.delete(key);
       }
       return;
@@ -1202,11 +1202,11 @@ export class ThreeMapEngineClass {
       this._removerLuzInfraestrutura(key);
       if (existing.userData && existing.userData.hitCollider) {
         if (this.collidersGroup) this.collidersGroup.remove(existing.userData.hitCollider);
-        this.edificiosGroup.remove(existing.userData.hitCollider);
+        if (this.edificiosGroup) this.edificiosGroup.remove(existing.userData.hitCollider);
         if (existing.userData.hitCollider.geometry) existing.userData.hitCollider.geometry.dispose();
         if (existing.userData.hitCollider.material) existing.userData.hitCollider.material.dispose();
       }
-      this.edificiosGroup.remove(existing);
+      if (this.edificiosGroup) this.edificiosGroup.remove(existing);
       this.edificioMeshes.delete(key);
     }
 
@@ -1217,14 +1217,20 @@ export class ThreeMapEngineClass {
     let obj3D = null;
     let isFBX = false;
     const idStr = String(objetoId);
+    const cleanId = String(objetoId).toLowerCase().replace(/\.[^/.]+$/, '');
+    const defCatalogo = (typeof CATALOGO !== 'undefined' && CATALOGO) ? (CATALOGO[objetoId] || CATALOGO[cleanId]) : null;
     const isFlora = (
+      (defCatalogo && (defCatalogo.cat === 'natureza' || defCatalogo.papel === 'recurso_madeira' || defCatalogo.tipo_midia === 'billboard_png')) ||
+      (typeof manifestService !== 'undefined' && typeof manifestService.hasRole === 'function' && manifestService.hasRole(objetoId, 'recurso_madeira')) ||
+      (typeof manifestService !== 'undefined' && typeof manifestService.getSlot === 'function' && manifestService.getSlot(objetoId) && (manifestService.getSlot(objetoId).categoria === 'NATUREZA' || manifestService.getSlot(objetoId).categoria === 'natureza')) ||
       idStr === 'tree' ||
       idStr === 'pine' ||
       idStr === 'oak' ||
       idStr === 'flowers' ||
       idStr === 'stump' ||
       idStr.startsWith('flora_') ||
-      idStr.startsWith('arvore_floresta_')
+      idStr.startsWith('arvore_floresta_') ||
+      idStr.startsWith('nat_')
     );
     const windPhase = gx * 0.73 + gy * 1.17;
     let escalaCalculada = 1.0;
@@ -1246,8 +1252,6 @@ export class ThreeMapEngineClass {
       // Normaliza proporcionalmente à pegada (footprint) e categoria ontológica,
       // eliminando o gigantismo de adereços e preservando a volumetria dos prédios.
       // ═════════════════════════════════════════════════════════════════════
-      const cleanId = String(objetoId).toLowerCase().replace(/\.[^/.]+$/, '');
-      const defCatalogo = (typeof CATALOGO !== 'undefined' && CATALOGO) ? (CATALOGO[objetoId] || CATALOGO[cleanId]) : null;
       const ehAdereco = (defCatalogo && defCatalogo.cat === 'aderecos') || 
                         ['bench', 'flowers', 'stump', 'post_lantern', 'pumpkin_orange_jackolantern', 'rocks_deco', 'fence_gate'].includes(cleanId);
 
@@ -1286,7 +1290,11 @@ export class ThreeMapEngineClass {
       obj3D.position.set(wpos.x + offsetX, wpos.y, wpos.z + offsetZ);
       if (obj3D.rotation) {
         if (isFlora) {
-          obj3D.rotation.y = ((gx * 73 + gy * 37) % 8) * (Math.PI / 4);
+          if (obj3D.userData && obj3D.userData.isBillboard) {
+            obj3D.rotation.y = this.targetYaw || (Math.PI / 4);
+          } else {
+            obj3D.rotation.y = ((gx * 73 + gy * 37) % 8) * (Math.PI / 4);
+          }
         } else {
           obj3D.rotation.y = (rotacao || 0) * (Math.PI / 180);
         }
@@ -1300,8 +1308,9 @@ export class ThreeMapEngineClass {
           const matName = (child.material && child.material.name) ? child.material.name.toLowerCase() : '';
           const childName = (child.name || '').toLowerCase();
           const ehTronco = childName.includes('trunk') || childName.includes('tronco') || matName.includes('bark') || matName.includes('tronco') || matName.includes('wood');
-          // Flora: somente tronco projeta sombra; galhos, folhas e copas não projetam sombra (poupa centenas de milhares de polígonos no shadow pass)
-          child.castShadow = isFlora ? ehTronco : true;
+          const isBB = child.userData && child.userData.isBillboard;
+          // Flora: somente tronco ou billboard projeta sombra; galhos, folhas e copas de GLB não projetam sombra (poupa centenas de milhares de polígonos no shadow pass)
+          child.castShadow = isFlora ? (isBB || ehTronco) : true;
           child.receiveShadow = true;
 
           // Compartilhamento Soberano de Materiais (Arquitetura do Vazio):
@@ -1385,22 +1394,34 @@ export class ThreeMapEngineClass {
       objetoId,
       nivel,
       rotacao: rotacao || 0,
+      initialRotY: obj3D.rotation ? obj3D.rotation.y : 0,
       gx,
       gy,
       isFBX,
       isFlora,
+      isBillboard: !!(obj3D.userData && obj3D.userData.isBillboard),
       windPhase,
       hitCollider,
       baseScale: escalaCalculada,
+      originalPosY: wpos.y,
+      hitShakeTimer: 0,
+      harvestPulseTime: 0,
+      isBeingHarvested: false,
+      felling: false,
+      fellingTimer: 0,
+      fellingDuration: 0.75,
+      fellingDir: ((gx * 3 + gy * 7) % 2 === 0 ? 1 : -1),
       occlusionOpacity: 1.0
     };
     if (this.modoRaioX) {
       this._aplicarMaterialRaioX(obj3D, true);
     }
-    this.edificiosGroup.add(obj3D);
+    if (this.edificiosGroup) {
+      this.edificiosGroup.add(obj3D);
+    }
     if (this.collidersGroup) {
       this.collidersGroup.add(hitCollider);
-    } else {
+    } else if (this.edificiosGroup) {
       this.edificiosGroup.add(hitCollider);
     }
     this.edificioMeshes.set(key, obj3D);
@@ -1596,6 +1617,53 @@ export class ThreeMapEngineClass {
       this.edificioMeshes.get(`${gx}_${gy}`) ||
       null
     );
+  }
+
+  /**
+   * Notifica que uma célula com flora está sendo ativamente colhida por um servo (Pulso de Trabalho)
+   */
+  notificarTrabalhoFlora(gx, gy) {
+    const mesh = this._obterEdificioMesh(gx, gy);
+    if (mesh && mesh.userData && mesh.userData.isFlora) {
+      mesh.userData.isBeingHarvested = true;
+      this.markDirty(120);
+    }
+  }
+
+  /**
+   * Dispara tremor de impacto físico/sonoro no tronco da árvore (Hit Reaction)
+   */
+  triggerFloraHit(gx, gy, intensidade = 0.35) {
+    const mesh = this._obterEdificioMesh(gx, gy);
+    if (mesh && mesh.userData && mesh.userData.isFlora) {
+      mesh.userData.hitShakeTimer = Math.max(mesh.userData.hitShakeTimer || 0, intensidade);
+      this.markDirty(350);
+    }
+  }
+
+  /**
+   * Executa a queda física e visceral da árvore (tombar), executando callback ao tocar o chão
+   */
+  triggerFloraFelling(gx, gy, proximoObjeto = undefined, onComplete = null) {
+    const mesh = this._obterEdificioMesh(gx, gy);
+    if (!mesh || !mesh.userData || !mesh.userData.isFlora || mesh.userData.felling) {
+      if (typeof onComplete === 'function') onComplete();
+      return;
+    }
+    const ud = mesh.userData;
+    ud.felling = true;
+    ud.fellingTimer = 0;
+    ud.fellingDuration = 0.75;
+    ud.originalPosY = mesh.position.y;
+    ud.fellingDir = ((gx * 3 + gy * 7) % 2 === 0 ? 1 : -1);
+    ud.onFellingComplete = () => {
+      if (proximoObjeto !== undefined) {
+        this.updateBuildingTile(gx, gy, proximoObjeto);
+      }
+      if (typeof onComplete === 'function') onComplete();
+      this.markDirty(400);
+    };
+    this.markDirty(850);
   }
 
   /**
@@ -2464,12 +2532,87 @@ export class ThreeMapEngineClass {
       this.lighting.update(passo, modoNoite, opacidadeNoite, sunAngle);
     }
 
-    // 4.c Oscilação Orgânica de Vento nas Copas Botânicas (Botanics Wind Sway)
+    // 4.c Vida Orgânica e Visceral da Natureza (Vento, Billboard Y-Track, Pulso de Trabalho, Hit Shake e Queda)
     if (this.floraMeshes && this.floraMeshes.length > 0) {
+      const dtFlora = Math.min(0.1, (this.deltaTempo !== undefined && this.deltaTempo > 0) ? this.deltaTempo : 0.016);
       for (let i = 0; i < this.floraMeshes.length; i++) {
         const fm = this.floraMeshes[i];
-        if (fm.rotation && fm.userData) {
-          fm.rotation.z = Math.sin(this.tempo * 1.85 + fm.userData.windPhase) * 0.024;
+        const ud = fm.userData;
+        if (!ud) continue;
+
+        const baseS = ud.baseScale || 1.0;
+
+        // 1. ANIMAÇÃO DE QUEDA / TOMBAR (Felling)
+        if (ud.felling) {
+          ud.fellingTimer = (ud.fellingTimer || 0) + dtFlora;
+          const dur = ud.fellingDuration || 0.75;
+          const prog = Math.min(1.0, ud.fellingTimer / dur);
+          const easeGravidade = prog * prog; // Aceleração quadrática de tombo
+          const anguloFinal = (Math.PI / 2) * 0.92 * (ud.fellingDir || 1);
+
+          if (fm.rotation) {
+            fm.rotation.z = easeGravidade * anguloFinal;
+            fm.rotation.x = easeGravidade * 0.15;
+          }
+
+          if (fm.position && ud.originalPosY !== undefined) {
+            fm.position.y = ud.originalPosY - (easeGravidade * 1.2);
+          }
+
+          this.markDirty(120);
+
+          if (prog >= 1.0) {
+            ud.felling = false;
+            if (typeof ud.onFellingComplete === 'function') {
+              try {
+                ud.onFellingComplete();
+              } catch (e) {
+                console.error('[Flora] Erro em onFellingComplete:', e);
+              }
+              ud.onFellingComplete = null;
+            }
+          }
+          continue;
+        }
+
+        // 2. Y-TRACK PARA BILLBOARD 2.5D
+        if (ud.isBillboard && fm.rotation) {
+          fm.rotation.y = this.currentYaw || this.targetYaw || (Math.PI / 4);
+        }
+
+        // 3. VENTO ORGÂNICO (Botanics Wind Sway)
+        const windPhase = ud.windPhase || 0;
+        let rotZ = Math.sin(this.tempo * 1.85 + windPhase) * 0.024;
+        let rotX = Math.cos(this.tempo * 1.45 + windPhase * 0.8) * 0.014;
+
+        // 4. TREMOR DE GOLPE / IMPACTO (Hit Shake Reaction)
+        if (ud.hitShakeTimer > 0) {
+          ud.hitShakeTimer -= dtFlora;
+          const shakeNorm = Math.max(0, ud.hitShakeTimer / 0.35);
+          const tremor = Math.sin(this.tempo * 52.0) * 0.075 * shakeNorm;
+          rotZ += tremor;
+          rotX += tremor * 0.5;
+          this.markDirty(120);
+        }
+
+        if (fm.rotation) {
+          fm.rotation.z = rotZ;
+          fm.rotation.x = rotX;
+        }
+
+        // 5. PULSO DE TRABALHO DO SERVO (Harvest Work Pulse)
+        if (ud.isBeingHarvested) {
+          ud.harvestPulseTime = (ud.harvestPulseTime || 0) + dtFlora;
+          const pulsoY = Math.sin(ud.harvestPulseTime * 9.5) * 0.055;
+          const pulsoXZ = pulsoY * 0.35;
+          if (fm.scale) {
+            fm.scale.set(baseS * (1.0 - pulsoXZ), baseS * (1.0 + pulsoY), baseS * (1.0 - pulsoXZ));
+          }
+          ud.isBeingHarvested = false; // Reset da flag; agente reativa no próximo tick
+          this.markDirty(120);
+        } else if (fm.scale && (Math.abs(fm.scale.y - baseS) > 0.001)) {
+          fm.scale.lerp(new THREE.Vector3(baseS, baseS, baseS), 0.15);
+          this.markDirty(120);
         }
       }
     }
