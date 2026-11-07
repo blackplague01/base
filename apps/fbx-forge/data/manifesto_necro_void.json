@@ -59,11 +59,11 @@
             "formato": "glb",
             "caminho": "assets/packs/ato1_floresta/infra/cabana_pioneira_floresta.glb",
             "criticidade": "vital",
-            "footprint": "1x1",
+            "footprint": "2x2",
             "colisor": [
-              7.02,
-              7.5,
-              8.49
+              24.0,
+              14.0,
+              24.0
             ],
             "custo": {
               "madeira": 15,
@@ -147,7 +147,7 @@
             "id": "fence_broken",
             "nome": "Paliçada Fraturada",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/fence_broken.fbx",
+            "caminho": "assets/packs/ato1_floresta/aderecos/fence_broken.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -173,7 +173,7 @@
             "id": "fence_gate",
             "nome": "Portão Rústico de Entrada",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/fence_gate.fbx",
+            "caminho": "assets/packs/ato1_floresta/aderecos/fence_gate.fbx",
             "criticidade": "vital",
             "footprint": "1x1",
             "colisor": [
@@ -199,7 +199,7 @@
             "id": "fence",
             "nome": "Paliçada de Madeira Rústica",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/fence.fbx",
+            "caminho": "assets/packs/ato1_floresta/aderecos/fence.fbx",
             "criticidade": "vital",
             "footprint": "1x1",
             "colisor": [
@@ -225,7 +225,7 @@
             "id": "granary",
             "nome": "Celeiro de Provisões Kaykit",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/granary.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/granary.fbx",
             "criticidade": "vital",
             "footprint": "2x2",
             "colisor": [
@@ -259,7 +259,7 @@
             "id": "nexus",
             "nome": "Nexus Abissal · Trono da Soberania (Ato I)",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/nexus.fbx",
+            "caminho": "assets/packs/ato2_talho/infra/nexus.glb",
             "criticidade": "vital",
             "footprint": "4x4",
             "colisor": [
@@ -291,7 +291,7 @@
             "id": "path_a",
             "nome": "Trilha de Terra e Folhagens A",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/path_a.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/path_a.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -343,7 +343,7 @@
             "id": "sawmill",
             "nome": "Serraria Rústica da Floresta Negra",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/sawmill.fbx",
+            "caminho": "assets/packs/ato1_floresta/infra/sawmill.glb",
             "criticidade": "vital",
             "footprint": "2x2",
             "colisor": [
@@ -405,7 +405,7 @@
             "id": "stockpile",
             "nome": "Câmara de Estoque de Despojos",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/stockpile.fbx",
+            "caminho": "assets/packs/ato1_floresta/infra/stockpile.fbx",
             "criticidade": "vital",
             "footprint": "2x2",
             "colisor": [
@@ -468,7 +468,7 @@
             "id": "tower",
             "nome": "Torre de Vigia do Bastião (Legado)",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/tower.fbx",
+            "caminho": "assets/packs/ato1_floresta/infra/torre_vigia_floresta.glb",
             "criticidade": "conquista",
             "footprint": "2x2",
             "colisor": [
@@ -802,7 +802,7 @@
             "id": "sanctuary",
             "nome": "Santuário Consagrado do Vazio",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/sanctuary.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/sanctuary.fbx",
             "criticidade": "conquista",
             "footprint": "3x3",
             "colisor": [
@@ -832,7 +832,7 @@
             "id": "worship_totem",
             "nome": "Totem de Almas do Despertar",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/worship_totem.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/worship_totem.fbx",
             "criticidade": "conquista",
             "footprint": "1x1",
             "colisor": [
@@ -864,7 +864,7 @@
             "id": "bench_decorated",
             "nome": "Banco Gravado da Floresta",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/bench_decorated.fbx",
+            "caminho": "assets/packs/ato1_floresta/aderecos/bench_decorated.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -890,7 +890,7 @@
             "id": "bench",
             "nome": "Banco Rústico dos Colonos",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/bench.fbx",
+            "caminho": "assets/packs/ato1_floresta/aderecos/bench.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -916,7 +916,7 @@
             "id": "flowers",
             "nome": "Flores Silvestres da Floresta",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/flowers.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/flowers.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -942,7 +942,7 @@
             "id": "post_lantern",
             "nome": "Poste com Lampião de Óleo",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/post_lantern.fbx",
+            "caminho": "assets/packs/ato1_floresta/aderecos/post_lantern.fbx",
             "criticidade": "vital",
             "footprint": "1x1",
             "colisor": [
@@ -968,7 +968,7 @@
             "id": "post",
             "nome": "Poste de Madeira de Limite",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/post.fbx",
+            "caminho": "assets/packs/ato1_floresta/aderecos/post.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -994,7 +994,7 @@
             "id": "prop_agrupamento_rochas_abissais",
             "nome": "Agrupamento de Rochas Abissais",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/prop_agrupamento_rochas_abissais.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/prop_agrupamento_rochas_abissais.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -1020,33 +1020,7 @@
             "id": "pumpkin_orange_jackolantern",
             "nome": "Abóbora Entalhada Laranja",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/pumpkin_orange_jackolantern.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              0.6,
-              0.7,
-              0.6
-            ],
-            "custo": {
-              "madeira": 2,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "pumpkin_yellow_jackolantern",
-            "nome": "Abóbora Rúnica Amarela",
-            "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/pumpkin_yellow_jackolantern.fbx",
+            "caminho": "assets/packs/ato1_floresta/aderecos/pumpkin_orange_jackolantern.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -1218,7 +1192,7 @@
             "id": "arch_gate",
             "nome": "Portal Gradeado da Câmara Fúnebre",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/arch_gate.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/arch_gate.fbx",
             "criticidade": "vital",
             "footprint": "1x1",
             "colisor": [
@@ -1244,7 +1218,7 @@
             "id": "arch",
             "nome": "Arco de Sustentação em Pedra Gótica",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/arch.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/arch.fbx",
             "criticidade": "vital",
             "footprint": "1x1",
             "colisor": [
@@ -1270,7 +1244,7 @@
             "id": "crypt",
             "nome": "Câmara Criptográfica de Dessecação",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/crypt.fbx",
+            "caminho": "assets/packs/ato2_talho/infra/crypt.fbx",
             "criticidade": "vital",
             "footprint": "2x2",
             "colisor": [
@@ -1300,7 +1274,7 @@
             "id": "iron_gate",
             "nome": "Portão de Ferro Forjado das Criptas",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/iron_gate.fbx",
+            "caminho": "assets/packs/ato2_talho/infra/iron_gate.glb",
             "criticidade": "vital",
             "footprint": "2x1",
             "colisor": [
@@ -1328,7 +1302,7 @@
             "id": "pillar",
             "nome": "Pilar de Cripta em Pedra Entalhada",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/pillar.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/pillar.fbx",
             "criticidade": "vital",
             "footprint": "1x1",
             "colisor": [
@@ -1356,7 +1330,7 @@
             "id": "floor_dirt_grave",
             "nome": "Fosso de Sepultamento Interno",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/floor_dirt_grave.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/floor_dirt_grave.fbx",
             "criticidade": "recurso",
             "footprint": "1x1",
             "colisor": [
@@ -1382,7 +1356,7 @@
             "id": "grave_a_destroyed",
             "nome": "Sepulcro Rompido por Carniçais",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/grave_a_destroyed.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/grave_a_destroyed.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -1408,7 +1382,7 @@
             "id": "grave_a",
             "nome": "Túmulo Interno Eviscerado",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/grave_A.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/grave_A.fbx",
             "criticidade": "recurso",
             "footprint": "1x1",
             "colisor": [
@@ -1434,7 +1408,7 @@
             "id": "grave_b",
             "nome": "Cova Rasa de Despojos",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/grave_B.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/grave_B.fbx",
             "criticidade": "recurso",
             "footprint": "1x1",
             "colisor": [
@@ -1462,7 +1436,7 @@
             "id": "blood_fountain",
             "nome": "Fonte de Sangue Coagulado",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/blood_fountain.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/blood_fountain.fbx",
             "criticidade": "conquista",
             "footprint": "2x2",
             "colisor": [
@@ -1490,7 +1464,7 @@
             "id": "bone_altar",
             "nome": "Altar de Ossos Entrelaçados",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/bone_altar.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/bone_altar.fbx",
             "criticidade": "conquista",
             "footprint": "2x2",
             "colisor": [
@@ -1520,7 +1494,7 @@
             "id": "butcher_table",
             "nome": "Bancada do Talho",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/butcher_table.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/butcher_table.fbx",
             "criticidade": "vital",
             "footprint": "2x2",
             "colisor": [
@@ -1554,7 +1528,7 @@
             "id": "coffin_decorated",
             "nome": "Sarcófago Nobre Lacrado",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/coffin_decorated.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/coffin_decorated.fbx",
             "criticidade": "conquista",
             "footprint": "2x1",
             "colisor": [
@@ -1584,7 +1558,7 @@
             "id": "coffin",
             "nome": "Ataúde de Pedra dos Exumados",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/coffin.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/coffin.fbx",
             "criticidade": "conquista",
             "footprint": "2x1",
             "colisor": [
@@ -1646,7 +1620,7 @@
             "id": "sarcophagus",
             "nome": "Sarcófago Real dos Reis Exumados",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/sarcophagus.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/sarcophagus.fbx",
             "criticidade": "conquista",
             "footprint": "2x1",
             "colisor": [
@@ -1676,7 +1650,7 @@
             "id": "shrine_candles",
             "nome": "Santuário com Chamas Rituais Acesas",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/shrine_candles.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/shrine_candles.fbx",
             "criticidade": "conquista",
             "footprint": "2x2",
             "colisor": [
@@ -1704,7 +1678,7 @@
             "id": "shrine",
             "nome": "Santuário de Abate dos Carniçais",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/shrine.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/shrine.fbx",
             "criticidade": "conquista",
             "footprint": "2x2",
             "colisor": [
@@ -1734,7 +1708,7 @@
             "id": "soul_brazier",
             "nome": "Braseiro de Essência Espectral",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/soul_brazier.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/soul_brazier.fbx",
             "criticidade": "conquista",
             "footprint": "1x1",
             "colisor": [
@@ -1764,7 +1738,7 @@
             "id": "bone_a",
             "nome": "Fêmur Limpo & Ossada Curta",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/bone_A.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/bone_A.fbx",
             "criticidade": "recurso",
             "footprint": "1x1",
             "colisor": [
@@ -1790,7 +1764,7 @@
             "id": "bone_b",
             "nome": "Par de Ossos Longos Desossados (3 Ossos)",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/bone_b.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/bone_b.fbx",
             "criticidade": "recurso",
             "footprint": "1x1",
             "colisor": [
@@ -1816,7 +1790,7 @@
             "id": "bone_c",
             "nome": "Pilha de Fragmentos Ósseos (5 Ossos)",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/bone_c.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/bone_c.fbx",
             "criticidade": "recurso",
             "footprint": "1x1",
             "colisor": [
@@ -1842,7 +1816,7 @@
             "id": "candle_melted",
             "nome": "Vela Derretida em Laje de Pedra",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/candle_melted.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/candle_melted.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -1868,7 +1842,7 @@
             "id": "candle_thin",
             "nome": "Vela Esguia da Cripta",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/candle_thin.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/candle_thin.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -1894,7 +1868,7 @@
             "id": "candle_triple",
             "nome": "Candelabro Triplo de Cera Macabra",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/candle_triple.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/candle_triple.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -1920,7 +1894,7 @@
             "id": "candle",
             "nome": "Vela Simples de Gordura Cadavérica",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/candle.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/candle.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -1946,7 +1920,7 @@
             "id": "gravemarker_a",
             "nome": "Lápide Fúnebre Gravada com Runas",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/gravemarker_a.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/gravemarker_a.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -1972,7 +1946,7 @@
             "id": "gravemarker_b",
             "nome": "Lápide Rúnica Esguia",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/gravemarker_b.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/gravemarker_b.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -1998,7 +1972,7 @@
             "id": "gravestone",
             "nome": "Monólito Tumular Selado",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/gravestone.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/gravestone.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -2024,7 +1998,7 @@
             "id": "lantern_hanging",
             "nome": "Lamparina Suspensa de Corrente",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/lantern_hanging.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/lantern_hanging.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -2050,7 +2024,7 @@
             "id": "lantern_standing",
             "nome": "Lampião Fúnebre de Chão",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/lantern_standing.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/lantern_standing.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -2076,7 +2050,7 @@
             "id": "plaque_candles",
             "nome": "Laje de Evisceração com Velas Acesas",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/plaque_candles.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/plaque_candles.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -2102,7 +2076,7 @@
             "id": "plaque",
             "nome": "Placa de Selamento de Cripta",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/plaque.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/plaque.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -2128,7 +2102,7 @@
             "id": "post_skull",
             "nome": "Pique com Crânio Sentinela",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/post_skull.fbx",
+            "caminho": "assets/packs/ato1_floresta/aderecos/post_skull.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -2154,7 +2128,7 @@
             "id": "ribcage",
             "nome": "Caixa Torácica de Evisceração",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/ribcage.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/ribcage.fbx",
             "criticidade": "recurso",
             "footprint": "1x1",
             "colisor": [
@@ -2180,7 +2154,7 @@
             "id": "skull_candle",
             "nome": "Crânio-Luminária de Rito Macabro",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/skull_candle.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/skull_candle.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -2206,7 +2180,7 @@
             "id": "skull",
             "nome": "Crânio Humano Calcinado",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/skull.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/skull.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -2232,7 +2206,7 @@
             "id": "talho",
             "nome": "O Talho Visceral dos Exumados",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/talho.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/talho.fbx",
             "criticidade": "vital",
             "footprint": "3x3",
             "colisor": [
@@ -2262,7 +2236,7 @@
             "id": "torch_wall",
             "nome": "Arandela de Fogo Fátuo da Cripta",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/torch_wall.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/torch_wall.fbx",
             "criticidade": "vital",
             "footprint": "1x1",
             "colisor": [
@@ -2343,7 +2317,7 @@
             "id": "runic_pillar",
             "nome": "Pilar Rúnico de Contenção do Vazio",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/runic_pillar.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/runic_pillar.fbx",
             "criticidade": "conquista",
             "footprint": "1x1",
             "colisor": [
@@ -2371,7 +2345,7 @@
             "id": "void_portal",
             "nome": "Portal Abissal do Vazio Profundo",
             "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/void_portal.fbx",
+            "caminho": "assets/packs/ato2_talho/aderecos/void_portal.fbx",
             "criticidade": "conquista",
             "footprint": "3x3",
             "colisor": [

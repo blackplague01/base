@@ -143,14 +143,16 @@ export class FileStore {
       }
     } catch (e) {}
 
-    // Fallback especial para pacote KayKit e pacotes de Bioma do Macbunto caso o path seja relativo simples
+    // Fallback especial para pacotes de Bioma (Ato 1 e Ato 2) e Personagens caso o path seja relativo simples
     if (filePath.includes('.fbx') || filePath.includes('.glb') || filePath.includes('.gltf')) {
       const baseName = filePath.split('/').pop();
       const possibleFallbackPaths = [
-        `../town-builder/assets/packs/kaykit/fbx/${baseName}`,
         `../town-builder/assets/packs/ato1_floresta/infra/${baseName}`,
         `../town-builder/assets/packs/ato1_floresta/natureza/${baseName}`,
         `../town-builder/assets/packs/ato1_floresta/aderecos/${baseName}`,
+        `../town-builder/assets/packs/ato1_floresta/vias/${baseName}`,
+        `../town-builder/assets/packs/ato2_talho/infra/${baseName}`,
+        `../town-builder/assets/packs/ato2_talho/aderecos/${baseName}`,
         `../town-builder/assets/characters/models/${baseName}`,
         `./assets/${baseName}`
       ];
@@ -265,14 +267,17 @@ export class FileStore {
     } else if (!targetPath.startsWith('http')) {
       const lower = targetPath.toLowerCase();
       const fileName = targetPath.split('/').pop();
-      if (lower.includes('kaykit') || lower.includes('nexus') || lower.includes('tower') || lower.includes('sawmill') || lower.includes('gate')) {
-        serverUrl = `/apps/town-builder/assets/packs/kaykit/fbx/${fileName}`;
+      if (lower.includes('ato2') || lower.includes('nexus') || lower.includes('talho') || lower.includes('cripta') || lower.includes('carne') || lower.includes('coffin')) {
+        const pasta = lower.includes('coffin') || lower.includes('arch') || lower.includes('adereco') ? 'aderecos' : 'infra';
+        serverUrl = `/apps/town-builder/assets/packs/ato2_talho/${pasta}/${fileName}`;
       } else {
         const pasta = (lower.includes('arvore') || lower.includes('flora') || lower.includes('natureza') || lower.includes('tree') || lower.includes('folha') || lower.includes('pinheiro') || lower.includes('carvalho'))
           ? 'natureza'
           : (lower.includes('piso') || lower.includes('via') || lower.includes('estrada') || lower.includes('tabua'))
             ? 'vias'
-            : 'infra';
+            : (lower.includes('prop') || lower.includes('penedo') || lower.includes('rocha') || lower.includes('poste') || lower.includes('banco') || lower.includes('abobora') || lower.includes('cerca') || lower.includes('fence'))
+              ? 'aderecos'
+              : 'infra';
         serverUrl = `/apps/town-builder/assets/packs/ato1_floresta/${pasta}/${fileName}`;
       }
     }

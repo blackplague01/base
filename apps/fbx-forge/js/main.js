@@ -137,6 +137,15 @@ class FBXForgeApp {
       this._syncBoneOutliner();
     });
 
+    // Purificação de resíduos obsoletos de sessões legadas no armazenamento local
+    try {
+      const saved = localStorage.getItem('fbx_forge_custom_assets');
+      if (saved && (saved.includes('kaykit') || saved.includes('arch_gate') || saved.includes('assets/models'))) {
+        localStorage.removeItem('fbx_forge_custom_assets');
+        console.log('[FBX Forge] Cache obsoleto de sessão purificado com sucesso.');
+      }
+    } catch (e) {}
+
     await this.catalog.loadVoidDomainPreset();
 
     // 9. Processamento de Modelo Solicitado via URL (Dissecador de Ficheiros do Hub)

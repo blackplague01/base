@@ -465,19 +465,49 @@ export class AssetCatalog {
       }
     }
 
+    // 1.1 Se falhar via fetch (ex: ambiente Node.js de teste), carrega via FS
+    if (!loadedFromManifest && typeof process !== 'undefined' && process.versions?.node) {
+      try {
+        const fs = await import('node:fs');
+        const path = await import('node:path');
+        const candidatePaths = [
+          path.resolve('apps/fbx-forge/data/manifesto_necro_void.json'),
+          path.resolve('data/manifesto_necro_void.json'),
+          path.resolve('../fbx-forge/data/manifesto_necro_void.json'),
+          path.resolve('apps/town-builder/js/data/manifesto_necro_void.json')
+        ];
+        for (const p of candidatePaths) {
+          if (fs.existsSync(p)) {
+            const raw = fs.readFileSync(p, 'utf8');
+            const manifestJson = JSON.parse(raw);
+            if (manifestJson && manifestJson.biomas_e_atos) {
+              this.canonicalManifest = manifestJson;
+              this._populateFromCanonicalManifest(manifestJson);
+              loadedFromManifest = true;
+              console.log(`[FBX Forge] Manifesto canônico carregado via FS de: ${p}`);
+              break;
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
     if (!loadedFromManifest) {
       console.warn('[FBX Forge] Usando fallback embutido para catálogo canônico.');
       this._loadPresetFallback();
     }
 
-    // Preserva itens customizados do usuário salvos no localStorage
+    // Preserva itens customizados do usuário salvos no localStorage, expurgando fantasmas obsoletos
     try {
       const saved = localStorage.getItem('fbx_forge_custom_assets');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
           for (const p of parsed) {
-            // Rejeita resíduos obsoletos que tentem se passar por Natureza do Ato I
+            // Rejeita resíduos obsoletos que tentem se passar por KayKit, models ou fantasmas
+            if (p.path && (p.path.includes('kaykit') || p.path.includes('assets/models'))) continue;
+            if (p.caminho && (p.caminho.includes('kaykit') || p.caminho.includes('assets/models'))) continue;
+            if (p.name && (p.name.includes('arch_gate') || p.name.includes('pumpkin_yellow') || p.name.includes('sanctuary'))) continue;
             if (p.act === 'ATO_I' && p.ordem === 'natureza' && !p.name.startsWith('arvore_floresta_')) {
               continue;
             }
@@ -540,7 +570,7 @@ export class AssetCatalog {
       });
     }
 
-    // 3. Reconciliação Soberana: Garante que todos os 80+ itens de DICIONARIO_CANONICO estejam presentes
+    // 3. Reconciliação Soberana: Garante que todos os itens canônicos essenciais estejam ancorados no bioma correto
     const aliasIgnore = new Set(['servical', 'arrastador', 'esfolador', 'ascenso']);
     for (const [key, canonDef] of Object.entries(DICIONARIO_CANONICO)) {
       if (aliasIgnore.has(key)) continue;
@@ -549,15 +579,23 @@ export class AssetCatalog {
         return fileName === key.toLowerCase();
       });
       if (!alreadyPresent) {
-        let defaultRelPath = `assets/packs/kaykit/fbx/${key}.fbx`;
+        let defaultRelPath = `assets/packs/ato1_floresta/infra/${key}.fbx`;
         if (key.startsWith('arvore_floresta_')) {
           defaultRelPath = `assets/packs/ato1_floresta/natureza/${key}.glb`;
-        } else if (['cabana_pioneira_floresta', 'casa_enxaimel_floresta', 'celeiro_graos_floresta', 'torre_vigia_floresta', 'shrine'].includes(key)) {
+        } else if (['cabana_pioneira_floresta', 'casa_enxaimel_floresta', 'celeiro_graos_floresta', 'torre_vigia_floresta', 'shrine', 'sawmill'].includes(key)) {
           defaultRelPath = `assets/packs/ato1_floresta/infra/${key}.glb`;
         } else if (key === 'piso_tabuas_floresta') {
           defaultRelPath = `assets/packs/ato1_floresta/vias/${key}.glb`;
+        } else if (['nexus', 'iron_gate', 'void_gate'].includes(key)) {
+          defaultRelPath = `assets/packs/ato2_talho/infra/${key}.glb`;
         } else if (canonDef.subpack === 'LEGIAO' || canonDef.cat === 'CRIATURAS') {
           defaultRelPath = `assets/characters/models/${key}.fbx`;
+        } else if (canonDef.ato === 'ATO_II') {
+          const folder = canonDef.subpack === 'INFRA' ? 'infra' : 'aderecos';
+          defaultRelPath = `assets/packs/ato2_talho/${folder}/${key}.fbx`;
+        } else {
+          const folder = canonDef.subpack === 'INFRA' ? 'infra' : (canonDef.subpack === 'NATUREZA' ? 'natureza' : 'aderecos');
+          defaultRelPath = `assets/packs/ato1_floresta/${folder}/${key}.fbx`;
         }
         fileEntries.push({
           path: `../town-builder/${defaultRelPath}`,
@@ -688,13 +726,15 @@ export class AssetCatalog {
     ];
 
     const aliasIgnore = new Set(['servical', 'arrastador', 'esfolador', 'ascenso']);
-    for (const key of Object.keys(DICIONARIO_CANONICO)) {
+    for (const [key, canonDef] of Object.entries(DICIONARIO_CANONICO)) {
       if (aliasIgnore.has(key)) continue;
       if (key.startsWith('arvore_floresta_')) continue;
-      if (key === 'shrine') continue;
+      if (key === 'shrine' || key === 'sawmill' || key === 'nexus' || key === 'crypt') continue;
       if (!presetFiles.some(p => p.path.includes(key))) {
+        const act = canonDef.ato === 'ATO_II' ? 'ato2_talho' : 'ato1_floresta';
+        const folder = canonDef.subpack === 'INFRA' ? 'infra' : (canonDef.subpack === 'NATUREZA' ? 'natureza' : 'aderecos');
         presetFiles.push({
-          path: `../town-builder/assets/packs/kaykit/fbx/${key}.fbx`,
+          path: `../town-builder/assets/packs/${act}/${folder}/${key}.fbx`,
           size: 32000
         });
       }
