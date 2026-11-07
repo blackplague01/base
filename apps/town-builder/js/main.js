@@ -92,6 +92,7 @@ import {
   obterPosicaoRelativa,
   floodFillTerreno,
   aplicarPincel,
+  normalizarFootprint,
   classifyGridTap
 } from "./input/TouchHandler.js";
 import { RadialTouchMenu } from "./ui/RadialTouchMenu.js";
@@ -392,9 +393,9 @@ function atualizarCursorTresD(gx = mouseGridX, gy = mouseGridY) {
     return;
   }
 
-  const fp = (window.manifestService && window.manifestService.getFootprint)
-    ? window.manifestService.getFootprint(tileSelecionado)
-    : ((def && def.footprint) || { w: 1, h: 1 });
+  const fp = (window.VoidManifestService && window.VoidManifestService.getFootprint)
+    ? window.VoidManifestService.getFootprint(tileSelecionado)
+    : normalizarFootprint(def && def.footprint);
   const rawW = fp.w || 1;
   const rawH = fp.h || 1;
   const invertido = (rotacaoConstrucao === 90 || rotacaoConstrucao === 270);

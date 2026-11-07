@@ -650,6 +650,7 @@ export const CATALOGO = {
     "tipo": "predio",
     "tomo": 1,
     "altura": 36,
+    "footprint": "2x2",
     "fbx": "infra_granja_visceral_era1_nv1.fbx",
     "desc": "Armazém para secagem de grãos e fardos (+4 Provisões).",
     "proximaEvolucao": "infra_granja_visceral_era1_nv2",
@@ -785,6 +786,7 @@ export const CATALOGO = {
     "tomo": 1,
     "altura": 36,
     "desc": "Habitação do domínio. Cada casa abriga exatamente 3 cidadãos soberanos.",
+    "footprint": "2x2",
     "pop": 3,
     "casta": "servical",
     "corCasta": "#d97706",
@@ -887,7 +889,8 @@ export const CATALOGO = {
     "pop": 1,
     "casta": "guarda",
     "corCasta": "#94a3b8",
-    "fbx": "poi_torre_vigia_obsidiana_era1_nv1.fbx",
+    "glb": "packs/kaykit/fbx/tower.glb",
+    "fbx": "packs/kaykit/fbx/tower.glb",
     "proximaEvolucao": "poi_torre_vigia_obsidiana_era1_nv2",
     "custoEvolucao": {
       "madeira": 35,
@@ -984,6 +987,7 @@ export const CATALOGO = {
     "tomo": 1,
     "altura": 38,
     "desc": "Residência rural aprimorada. Abriga exatamente 3 cidadãos soberanos.",
+    "footprint": "2x2",
     "pop": 3,
     "casta": "colono",
     "corCasta": "#10b981",
@@ -1042,6 +1046,7 @@ export const CATALOGO = {
     "tomo": 1,
     "altura": 52,
     "desc": "Coração do assentamento com fogueira senhorial e cofre inicial.",
+    "footprint": "4x4",
     "pop": 2,
     "casta": "colono",
     "corCasta": "#10b981",
@@ -1070,6 +1075,7 @@ export const CATALOGO = {
     "tomo": 2,
     "altura": 18,
     "desc": "Lápides e cruzes cobertas de líquen (+2 Almas).",
+    "footprint": "3x3",
     "alma": 2,
     "vazio": 2,
     "fbx": "poi_cordilheira_espectros_1.fbx",
@@ -1084,6 +1090,7 @@ export const CATALOGO = {
     "tomo": 2,
     "altura": 42,
     "desc": "Forja viva com brasas incandescentes e faíscas.",
+    "footprint": "3x3",
     "chamine": [
       16,
       -28
@@ -1236,6 +1243,7 @@ export const CATALOGO = {
     "tomo": 2,
     "altura": 34,
     "desc": "Armazenamento logístico (+5 Provisões).",
+    "footprint": "2x2",
     "fbx": "infra_camara_despojos_era1_nv1.fbx",
     "proximaEvolucao": "infra_camara_despojos_era1_nv2",
     "custoEvolucao": {
@@ -1273,6 +1281,7 @@ export const CATALOGO = {
     "tomo": 2,
     "altura": 46,
     "desc": "Forja rúnica onde a matéria-prima é refinada sob calor místico.",
+    "footprint": "3x3",
     "casta": "forjador",
     "corCasta": "#ea580c",
     "chamine": [
@@ -1281,7 +1290,8 @@ export const CATALOGO = {
     ],
     "faiscas": true,
     "animado": true,
-    "fbx": "infra_morada_torre_vigia_era1.fbx",
+    "glb": "packs/kaykit/fbx/sawmill.glb",
+    "fbx": "packs/kaykit/fbx/sawmill.glb",
     "luz": [
       0,
       -10,
@@ -1305,10 +1315,12 @@ export const CATALOGO = {
     "tomo": 2,
     "altura": 68,
     "desc": "Vigia fortificada com ameias (+1 Vigia).",
+    "footprint": "2x2",
     "pop": 1,
     "casta": "guarda",
     "corCasta": "#94a3b8",
-    "fbx": "poi_torre_vigia_obsidiana_era1_nv1.fbx",
+    "glb": "packs/kaykit/fbx/tower.glb",
+    "fbx": "packs/kaykit/fbx/tower.glb",
     "proximaEvolucao": "poi_torre_vigia_obsidiana_era1_nv2",
     "custoEvolucao": {
       "madeira": 40,
@@ -1326,6 +1338,7 @@ export const CATALOGO = {
     "tomo": 2,
     "altura": 44,
     "desc": "Desperta o Ceifador (Tier 2)! Órgão visceral de dissecção de corpos em Carne & Ossos (+50% de eficácia).",
+    "footprint": "3x3",
     "casta": "esfolador",
     "corCasta": "#dc2626",
     "chamine": [
@@ -1663,6 +1676,7 @@ export const CATALOGO = {
     "tomo": 3,
     "altura": 38,
     "desc": "Arcada interplanar guardada pela Vontade do Lorde.",
+    "footprint": "3x3",
     "animado": true,
     "fbx": "militar_portico_levadico_aberto_era2.fbx",
     "luz": [
@@ -2155,7 +2169,8 @@ export const CATALOGO = {
     "tipo": "objeto",
     "tomo": 3,
     "altura": 32,
-    "fbx": "militar_portico_levadico_aberto_era1.fbx",
+    "glb": "packs/kaykit/fbx/iron_gate.glb",
+    "fbx": "packs/kaykit/fbx/iron_gate.glb",
     "desc": "Arcada de granito com grade levadiça levada pela legião.",
     "proximaEvolucao": "militar_portico_levadico_aberto_era2",
     "custoEvolucao": {
@@ -2164,6 +2179,19 @@ export const CATALOGO = {
       "essencia": 5
     },
     "ato": "Ato III · Pântano da Peste",
+    "ordemCusto": 359
+  },
+  "iron_gate": {
+    "id": "iron_gate",
+    "nome": "Portão Nobre de Ferro",
+    "cat": "legiao",
+    "tipo": "objeto",
+    "tomo": 3,
+    "altura": 32,
+    "glb": "packs/kaykit/fbx/iron_gate.glb",
+    "fbx": "packs/kaykit/fbx/iron_gate.glb",
+    "desc": "Grade de ferro forjado e arcada de pedra negra da fronteira.",
+    "ato": "Ato I · Floresta Negra",
     "ordemCusto": 359
   },
   "magia_santuario_devocao_era1_nv2": {
@@ -2257,6 +2285,7 @@ export const CATALOGO = {
     "tomo": 3,
     "altura": 54,
     "desc": "Castelo senhorial de fortaleza com torreão de sino e arquivo do feudo.",
+    "footprint": "4x4",
     "fbx": "poi_nucleo_senhorial_era1_nv3.fbx",
     "pop": 5,
     "ocultoNoCatalogo": true,
@@ -2362,6 +2391,7 @@ export const CATALOGO = {
     "tomo": 2,
     "altura": 68,
     "desc": "Prefeitura feudal em cantaria lavrada com torreão de sino.",
+    "footprint": "4x4",
     "pop": 4,
     "casta": "colono",
     "corCasta": "#10b981",
@@ -2853,6 +2883,7 @@ export const CATALOGO = {
     "tomo": 3,
     "altura": 80,
     "desc": "Coração do Domínio. Catalisa a Essência Pura dos Guardiões Ascensos (+1 Essência extra).",
+    "footprint": "3x3",
     "luz": [
       0,
       -32,
@@ -2860,7 +2891,8 @@ export const CATALOGO = {
       "rgba(192,132,252,0.85)"
     ],
     "alma": 10,
-    "fbx": "poi_nexus_primordial_era2_nv1.fbx",
+    "glb": "packs/kaykit/fbx/nexus.glb",
+    "fbx": "packs/kaykit/fbx/nexus.glb",
     "proximaEvolucao": "poi_nexus_primordial_era2_nv2",
     "custoEvolucao": {
       "madeira": 100,
@@ -2878,6 +2910,7 @@ export const CATALOGO = {
     "tomo": 3,
     "altura": 92,
     "desc": "Palácio Imperial do Vazio governando o destino de todas as almas.",
+    "footprint": "4x4",
     "pop": 6,
     "casta": "falange",
     "corCasta": "#f59e0b",
@@ -2914,7 +2947,8 @@ export const CATALOGO = {
       75,
       "rgba(192,132,252,0.9)"
     ],
-    "fbx": "poi_nexus_primordial_era2_nv1.fbx",
+    "glb": "packs/kaykit/fbx/nexus.glb",
+    "fbx": "packs/kaykit/fbx/nexus.glb",
     "proximaEvolucao": "poi_nexus_primordial_era2_nv2",
     "custoEvolucao": {
       "madeira": 100,

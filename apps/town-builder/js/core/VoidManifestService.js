@@ -97,18 +97,34 @@ class VoidManifestService {
   _useFallbackIndex() {
     // Pegadas canônicas essenciais
     const defaults = {
+      // Núcleos e Cidadelas Heroicas 4x4
+      poi_nucleo_senhorial_era1_nv1: { w: 4, h: 4, raw: '4x4', criticidade: 'vital' },
+      poi_nucleo_senhorial_era1_nv2: { w: 4, h: 4, raw: '4x4', criticidade: 'vital' },
+      poi_nucleo_senhorial_era1_nv3: { w: 4, h: 4, raw: '4x4', criticidade: 'vital' },
+      poi_trono_cidadela_abissal_era2_nv1: { w: 4, h: 4, raw: '4x4', criticidade: 'vital' },
+
+      // Oficinas de Produção e Monumentos 3x3
+      sawmill: { w: 3, h: 3, raw: '3x3', criticidade: 'vital' },
+      blacksmith: { w: 3, h: 3, raw: '3x3', criticidade: 'vital' },
+      butcher_table: { w: 3, h: 3, raw: '3x3', criticidade: 'vital' },
+      graveyard: { w: 3, h: 3, raw: '3x3', criticidade: 'conquista' },
+      void_gate: { w: 3, h: 3, raw: '3x3', criticidade: 'conquista' },
+      nexus: { w: 3, h: 3, raw: '3x3', criticidade: 'vital' },
+      poi_nexus_primordial_era2_nv1: { w: 3, h: 3, raw: '3x3', criticidade: 'vital' },
+
+      // Habitações e Infraestruturas 2x2
       cabana_pioneira_floresta: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
       casa_enxaimel_floresta: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
       celeiro_graos_floresta: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
       torre_vigia_floresta: { w: 2, h: 2, raw: '2x2', criticidade: 'conquista' },
+      tower: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
       shack: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
       cottage: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
       stockpile: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
       granary: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
-      butcher_table: { w: 2, h: 2, raw: '2x2', criticidade: 'conquista' },
+      militar_caserna_legiao_era1_nv1: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
+      comercio_bazar_escombros_era1_nv1: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
       worship_totem: { w: 1, h: 1, raw: '1x1', criticidade: 'conquista' },
-      nexus: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
-      poi_nexus_primordial_era2_nv1: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
 
       // Ecossistema Florestal do Ato I (Soberania de Footprints 4x4, 2x2 e 1x1)
       arvore_floresta_01: { w: 4, h: 4, raw: '4x4', criticidade: 'recurso' },
@@ -152,6 +168,48 @@ class VoidManifestService {
     }
     if (cleanId === 'arvore_floresta_08' || cleanId === 'arvore_floresta_09' || cleanId === 'arvore_floresta_10') {
       const fp = { w: 1, h: 1, raw: '1x1' };
+      this.footprintsCache.set(cleanId, fp);
+      return fp;
+    }
+
+    // Resolução direta para Núcleos Senhoriais 4x4
+    if (cleanId.startsWith('poi_nucleo_') || cleanId.startsWith('poi_trono_')) {
+      const fp = { w: 4, h: 4, raw: '4x4' };
+      this.footprintsCache.set(cleanId, fp);
+      return fp;
+    }
+
+    // Resolução direta para Oficinas de Produção e Monumentos 3x3
+    if (
+      cleanId === 'sawmill' ||
+      cleanId === 'blacksmith' ||
+      cleanId === 'butcher_table' ||
+      cleanId === 'graveyard' ||
+      cleanId === 'void_gate' ||
+      cleanId === 'nexus' ||
+      cleanId.startsWith('poi_nexus_')
+    ) {
+      const fp = { w: 3, h: 3, raw: '3x3' };
+      this.footprintsCache.set(cleanId, fp);
+      return fp;
+    }
+
+    // Resolução direta para Habitações e Infraestruturas 2x2
+    if (
+      cleanId === 'shack' ||
+      cleanId === 'cottage' ||
+      cleanId.startsWith('cabana_') ||
+      cleanId.startsWith('casa_') ||
+      cleanId.startsWith('infra_cela_') ||
+      cleanId === 'tower' ||
+      cleanId.startsWith('torre_') ||
+      cleanId === 'granary' ||
+      cleanId === 'stockpile' ||
+      cleanId.startsWith('celeiro_') ||
+      cleanId === 'militar_caserna_legiao_era1_nv1' ||
+      cleanId === 'comercio_bazar_escombros_era1_nv1'
+    ) {
+      const fp = { w: 2, h: 2, raw: '2x2' };
       this.footprintsCache.set(cleanId, fp);
       return fp;
     }

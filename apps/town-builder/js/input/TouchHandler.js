@@ -242,7 +242,10 @@ export function desalocarObjetoEFootprint(tx, ty, grid, gridSize = 24, CATALOGO 
   const celAncora = grid[ax] && grid[ax][ay];
   const objId = celAncora ? celAncora.objeto : null;
   const def = (CATALOGO && objId) ? CATALOGO[objId] : null;
-  const fp = normalizarFootprint(def ? def.footprint : null);
+  const fp = normalizarFootprint(
+    (def ? def.footprint : null) ||
+    (typeof window !== 'undefined' && window.VoidManifestService && window.VoidManifestService.getFootprint ? window.VoidManifestService.getFootprint(objId) : null)
+  );
   const fpW = fp.w;
   const fpH = fp.h;
 
@@ -437,7 +440,10 @@ export function aplicarPincel(
           }
         }
 
-        const fp = normalizarFootprint(def.footprint);
+        const fp = normalizarFootprint(
+          def.footprint ||
+          (typeof window !== 'undefined' && window.VoidManifestService && window.VoidManifestService.getFootprint ? window.VoidManifestService.getFootprint(def.id) : null)
+        );
         const fpW = fp.w;
         const fpH = fp.h;
 
