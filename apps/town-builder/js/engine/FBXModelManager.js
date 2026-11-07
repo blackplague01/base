@@ -568,6 +568,24 @@ class FBXModelManagerClass {
   }
 
   /**
+   * Expulsa um modelo do cache Three.js para permitir que substituições assíncronas do Bone Studio
+   * recarreguem a geometria física imediatamente sem exigir reinício da página.
+   */
+  evictModel(id) {
+    if (!id) return;
+    this.models.delete(id);
+    const fileName = this.getFBXFileName(id);
+    if (fileName) {
+      this.models.delete(fileName);
+      this.failedModels.delete(fileName);
+      this.loadingPromises.delete(fileName);
+    }
+    this.failedModels.delete(id);
+    this.loadingPromises.delete(id);
+    console.log(`[FBXModelManager] Cache do modelo '${id}' purgado com sucesso para recarga assíncrona.`);
+  }
+
+  /**
    * Retorna o sprite renderizado em 3D ou dispara o carregamento se ausente
    */
   getSprite(id) {

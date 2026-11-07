@@ -174,6 +174,7 @@ let jogoPausado = false;
 let pausaPorPerdaFoco = false;
 let despertou = false;
 let jogoIniciado = false;
+let carregamentoConcluido = false;
 
 // REGISTRO DE SUBSISTEMAS NO ENGINEREGISTRY
 EngineRegistry.register("World", WorldSystem);
@@ -1396,10 +1397,46 @@ function configurarEventosDOM() {
   // ══════════════════════════════════════════════════════════════════════
   // SISTEMA DO NEXUS DE PAUSA (TECLA ESC / SUSPENSÃO DE FOCO)
   // ══════════════════════════════════════════════════════════════════════
+  const estaEmGameplay = () => {
+    // 1. Prioridade Absoluta: se já foi formalmente iniciado pelo clique em iniciar, É GAMEPLAY!
+    if (jogoIniciado) {
+      return true;
+    }
+
+    // 2. Se a tela de carregamento estiver aberta, NÃO é gameplay
+    const telaLoading = document.getElementById("telaCarregamentoVazio");
+    if (telaLoading && telaLoading.style.display !== "none" && !telaLoading.classList.contains("ocultar")) {
+      return false;
+    }
+    // 3. Se o Menu do Trono estiver visível com a classe ativo, NÃO é gameplay
+    const menuPrincipal = document.getElementById("menuPrincipalVazio");
+    if (menuPrincipal && menuPrincipal.style.display !== "none" && menuPrincipal.classList.contains("ativo")) {
+      return false;
+    }
+    // 4. Se a tela de Campanha estiver visível, NÃO é gameplay
+    const telaCamp = document.getElementById("telaDetalhesCampanha");
+    if (telaCamp && telaCamp.style.display !== "none" && telaCamp.classList.contains("ativo")) {
+      return false;
+    }
+    // 5. Se o diálogo de Lore estiver visível, NÃO é gameplay
+    const modalLore = document.getElementById("modalLoreNovoJogo");
+    if (modalLore && modalLore.style.display !== "none" && modalLore.classList.contains("ativo")) {
+      return false;
+    }
+
+    // 6. Se o carregamento já terminou e o mapa Three.js está em execução no canvas sem menus
+    if (carregamentoConcluido && ThreeMapEngine.isInitialized) {
+      jogoIniciado = true;
+      despertou = true;
+      return true;
+    }
+    return false;
+  };
+
   const abrirMenuPausa = (motivo = "manual") => {
     // SOBERANIA DE ESTADO: O Menu de Pausa só ocorre DEPOIS que clicamos em iniciar o jogo!
     // Não bloqueia nem pausa durante o carregamento nem nos menus pré-jogo.
-    if (!jogoIniciado) {
+    if (!estaEmGameplay()) {
       return;
     }
     jogoPausado = true;
@@ -1439,8 +1476,8 @@ function configurarEventosDOM() {
   };
 
   const toggleMenuPausa = () => {
-    // Só alterna pausa se o jogo já foi iniciado
-    if (!jogoIniciado) {
+    // Só alterna pausa se estiver em gameplay
+    if (!estaEmGameplay()) {
       return;
     }
     if (jogoPausado) {
@@ -1453,7 +1490,7 @@ function configurarEventosDOM() {
   if (typeof window !== "undefined") {
     window.isJogoPausado = () => jogoPausado;
     window.isPausaPorPerdaFoco = () => pausaPorPerdaFoco;
-    window.isJogoIniciado = () => Boolean(jogoIniciado);
+    window.isJogoIniciado = () => Boolean(estaEmGameplay());
     window.abrirMenuPausa = abrirMenuPausa;
     window.fecharMenuPausa = fecharMenuPausa;
     window.toggleMenuPausa = toggleMenuPausa;
@@ -1461,8 +1498,9 @@ function configurarEventosDOM() {
 
   const btnPausaTopo = document.getElementById("btnMenuPausaTopo");
   if (btnPausaTopo) {
-    btnPausaTopo.onclick = () => {
-      if (!jogoIniciado) return;
+    btnPausaTopo.onclick = (e) => {
+      e.stopPropagation();
+      if (!estaEmGameplay()) return;
       abrirMenuPausa("manual");
     };
   }
@@ -1527,7 +1565,7 @@ function configurarEventosDOM() {
   // OCORRE EXCLUSIVAMENTE APÓS O MAPA SER CARREGADO E O JOGO INICIADO (NUNCA NO LOADING / PRÉ-JOGO)
   const suspenderPorFoco = () => {
     // Se o jogo ainda não foi iniciado (fase do loading / menu), NÃO BLOQUEIA NEM PAUSA!
-    if (!jogoIniciado) {
+    if (!estaEmGameplay()) {
       return;
     }
     try { SoundSystem.pausar(); } catch (e) {}
@@ -1537,7 +1575,7 @@ function configurarEventosDOM() {
   };
 
   const restaurarPorFoco = () => {
-    if (!jogoIniciado) {
+    if (!estaEmGameplay()) {
       return;
     }
     if (!pausaPorPerdaFoco) {
@@ -1563,6 +1601,23 @@ function configurarEventosDOM() {
 
   // TOUCH & POINTER EVENTS
   let espacoPressionado = false;
+
+  // REDE DE SEGURANÇA: Se o usuário interagir com a tela e não houver menus iniciais abertos,
+  // consagra formalmente o estado de gameplay ativo
+  window.addEventListener("pointerdown", () => {
+    if (carregamentoConcluido && !jogoIniciado) {
+      const elMenu = document.getElementById("menuPrincipalVazio");
+      const elCamp = document.getElementById("telaDetalhesCampanha");
+      const elLore = document.getElementById("modalLoreNovoJogo");
+      const menuAberto = elMenu && elMenu.style.display !== "none" && elMenu.classList.contains("ativo");
+      const campAberta = elCamp && elCamp.style.display !== "none" && elCamp.classList.contains("ativo");
+      const loreAberto = elLore && elLore.style.display !== "none" && elLore.classList.contains("ativo");
+      if (!menuAberto && !campAberta && !loreAberto) {
+        jogoIniciado = true;
+        despertou = true;
+      }
+    }
+  }, { passive: true });
 
   window.addEventListener("keydown", (e) => {
     // Tecla ESC ou Tecla P: Alternância do Menu de Pausa & Fechamento de Modais
@@ -1607,8 +1662,8 @@ function configurarEventosDOM() {
         return;
       }
 
-      // SOBERANIA TEMPORAL: O Menu de Pausa SÓ começa a bloquear/pausar DEPOIS que clicamos em iniciar o jogo!
-      if (!jogoIniciado) {
+      // SOBERANIA TEMPORAL: O Menu de Pausa SÓ abre se estiver em pleno gameplay!
+      if (!estaEmGameplay()) {
         return;
       }
 
@@ -1989,7 +2044,7 @@ export async function inicializar() {
   const elMenu = document.getElementById("menuPrincipalVazio");
   const elCamadaTextos = document.getElementById("loadingCamadaTextos");
 
-  let carregamentoConcluido = false;
+  carregamentoConcluido = false;
   despertou = false;
   jogoIniciado = false;
 
@@ -2038,14 +2093,17 @@ export async function inicializar() {
         try { BloodCupLoading.destruir(); } catch (e) {}
       }
     }
+    const elLoading = document.getElementById("telaCarregamentoVazio");
+    if (elLoading) {
+      elLoading.style.display = "none";
+      elLoading.classList.add("ocultar");
+    }
     const elMenu = document.getElementById("menuPrincipalVazio");
     if (elMenu) { elMenu.style.display = "none"; elMenu.classList.remove("ativo"); }
     const elCamp = document.getElementById("telaDetalhesCampanha");
     if (elCamp) { elCamp.style.display = "none"; elCamp.classList.remove("ativo"); }
     const elLore = document.getElementById("modalLoreNovoJogo");
     if (elLore) { elLore.style.display = "none"; elLore.classList.remove("ativo"); }
-    const elLoading = document.getElementById("loadingScreen");
-    if (elLoading) { elLoading.style.display = "none"; elLoading.classList.add("ocultar"); }
 
     // Dispara eco sonoro e tátil do despertar
     try {
@@ -2069,33 +2127,7 @@ export async function inicializar() {
 
   // Vinculação de atalhos e botões do Menu do Trono com a Tela de Campanha do Dexie
   const vincularBotoesMenuTrono = (diagAtual = null) => {
-    // 0. Campo Master do Nome da Legião (IndexedDB Dexie Master Key)
-    const inputLegiao = document.getElementById("inputNomeLegiao");
-    const btnGravarLegiao = document.getElementById("btnGravarNomeLegiao");
-
-    const gravarNomeLegiao = async () => {
-      const nomeDigitado = (inputLegiao ? inputLegiao.value : "").trim() || "Legião dos Sem Nome";
-      if (inputLegiao) inputLegiao.value = nomeDigitado;
-      GameState.nomeLegiao = nomeDigitado;
-      await VoidStorage.salvarNomeLegiao(nomeDigitado);
-
-      // Atualiza o diagnóstico e os cards do DOM
-      const elCampLegiao = document.getElementById("campanhaNomeLegiao");
-      if (elCampLegiao) elCampLegiao.textContent = nomeDigitado;
-      SoundSystem.playClick();
-    };
-
-    if (btnGravarLegiao) {
-      btnGravarLegiao.onclick = (e) => {
-        e.stopPropagation();
-        gravarNomeLegiao();
-      };
-    }
-    if (inputLegiao) {
-      inputLegiao.onchange = () => gravarNomeLegiao();
-    }
-
-    // BOTÃO 1: RETOMAR DOMÍNIO (ABRE O SUB-MENU DA CAMPANHA DO DEXIE)
+    // BOTÃO 1: RETOMAR DOMÍNIO (MÍNIMO DE INFORMAÇÃO, ABRE A EXPEDIÇÃO DO REINO)
     const btnRetomar = document.getElementById("btnMenuRetomarDominio");
     if (btnRetomar) {
       btnRetomar.onclick = (e) => {
@@ -2115,7 +2147,7 @@ export async function inicializar() {
       };
     }
 
-    // BOTÃO 2: NOVO DOMÍNIO · REINICIAR (ZERADO NO DEXIE COM DIÁLOGO DE LORE)
+    // BOTÃO 2: NOVO DOMÍNIO · REINICIAR (ZERADO NO DEXIE COM DIÁLOGO DE LORE E BATISMO DA LEGIÃO)
     const btnNovo = document.getElementById("btnMenuNovoDominio");
     if (btnNovo) {
       btnNovo.onclick = (e) => {
@@ -2123,15 +2155,19 @@ export async function inicializar() {
         SoundSystem.iniciar();
         SoundSystem.playClick();
 
-        const nomeLegiaoAtual = (inputLegiao ? inputLegiao.value : "").trim() || GameState.nomeLegiao || "Legião dos Sem Nome";
+        const nomeLegiaoAtual = GameState.nomeLegiao || (diagAtual?.nomeLegiao) || "Legião dos Sem Nome";
 
         if (BloodCupLoading && typeof BloodCupLoading.abrirDialogoLoreNovoJogo === "function") {
-          BloodCupLoading.abrirDialogoLoreNovoJogo(nomeLegiaoAtual, async () => {
-            // 1. Zera o DexieDB e cria o snapshot virgem
-            await VoidStorage.zerarDominio(nomeLegiaoAtual);
+          BloodCupLoading.abrirDialogoLoreNovoJogo(nomeLegiaoAtual, async (nomeConsagrado) => {
+            const nomeFinal = (nomeConsagrado || nomeLegiaoAtual || "Legião dos Sem Nome").trim();
 
-            // 2. Reseta o estado em memória
-            zerarEstado(GameState, nomeLegiaoAtual);
+            // 1. Zera o DexieDB e consagra o novo nome da Legião
+            await VoidStorage.zerarDominio(nomeFinal);
+            await VoidStorage.salvarNomeLegiao(nomeFinal);
+
+            // 2. Reseta o estado em memória com a nova Legião batizada
+            zerarEstado(GameState, nomeFinal);
+            GameState.nomeLegiao = nomeFinal;
 
             // 3. Reconstrói a grade virgem padrão do Ato I
             grid = [];
@@ -2252,6 +2288,10 @@ export async function inicializar() {
 
     FBXModelManager.init();
     await manifestService.init(true);  // forceReload: sempre buscar manifesto fresco (cache-bust)
+    manifestService.rehydrateGameCatalog(CATALOGO, FBXModelManager);
+    manifestService.setupLiveSync(CATALOGO, FBXModelManager, () => {
+      montarCatalogoUI(categoriaAtual, CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);
+    });
     window.VoidManifestService = manifestService;
     AtlasCache.init(CATALOGO, TILE_W, TILE_H, desenharTileTerrenoVetorial, desenharObjetoVetorial);
     ajustarTamanhoCanvas();
@@ -2408,9 +2448,10 @@ export async function inicializar() {
     document.addEventListener("pointerdown", desbloquearAudio);
   }
 
-  if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-    navigator.serviceWorker.register("./sw.js?v=14.0").then((reg) => {
-      reg.update().catch(() => {});
+  // Limpeza de Service Workers para assegurar execução de código fresco em tempo real
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then((regs) => {
+      regs.forEach((r) => r.unregister().catch(() => {}));
     }).catch(() => {});
   }
 

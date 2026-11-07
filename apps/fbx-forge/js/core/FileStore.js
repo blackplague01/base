@@ -323,6 +323,16 @@ export class FileStore {
       if (r1.ok) serverOk = true;
     } catch (e) {}
 
+    // Dispara sinal assíncrono para o Town Builder (BroadcastChannel & localStorage)
+    try {
+      const channel = new BroadcastChannel('necro_void_sync');
+      channel.postMessage({ type: 'MANIFEST_UPDATED', timestamp: Date.now() });
+      channel.close();
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('necro_manifest_version', Date.now().toString());
+      }
+    } catch (e) {}
+
     // 2. Se tiver File System Handle aberto no disco local
     if (this.directoryHandle) {
       const fileHandle = await this.directoryHandle.getFileHandle(fileName, { create: true });
@@ -370,6 +380,17 @@ export class FileStore {
       this.downloadBlob(blob, fileName);
       return { success: true, mode: 'download', fileName };
     }
+
+    // Dispara sinal assíncrono de substituição de GLB
+    try {
+      const channel = new BroadcastChannel('necro_void_sync');
+      const baseModelId = fileName.replace(/\.[^/.]+$/, '');
+      channel.postMessage({ type: 'MANIFEST_UPDATED', evictModelId: baseModelId, timestamp: Date.now() });
+      channel.close();
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('necro_manifest_version', Date.now().toString());
+      }
+    } catch (e) {}
 
     return { success: true, mode: 'disk', fileName, serverOk: true };
   }

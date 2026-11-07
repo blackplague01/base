@@ -18,8 +18,8 @@ export const VERTICAIS_CONQUISTAS = {
       { id: 'povoamento_sombrio', nome: 'Povoamento Sombrio', ato: 'ATO_I', metaAssets: ['casa_enxaimel_floresta'] },
       { id: 'estocagem_do_abismo', nome: 'Estocagem do Abismo', ato: 'ATO_I', metaAssets: ['celeiro_graos_floresta', 'granary', 'stockpile'] },
       { id: 'olhar_do_vazio', nome: 'O Olhar do Vazio', ato: 'ATO_I', metaAssets: ['torre_vigia_floresta', 'tower'] },
-      { id: 'lenhador_ancestral', nome: 'Lenhador Ancestral', ato: 'ATO_I', metaAssets: ['arvore_floresta_01', 'arvore_floresta_02', 'arvore_floresta_03', 'sawmill'] },
-      { id: 'lenhador_sombrio', nome: 'Ceifador da Floresta Negra', ato: 'ATO_I', metaAssets: ['arvore_floresta_04', 'arvore_floresta_08'] }
+      { id: 'lenhador_ancestral', nome: 'Lenhador Ancestral', ato: 'ATO_I', metaAssets: ['arvore_floresta_01', 'arvore_floresta_02', 'sawmill'] },
+      { id: 'lenhador_sombrio', nome: 'Ceifador da Floresta Negra', ato: 'ATO_I', metaAssets: ['arvore_floresta_04', 'arvore_floresta_06', 'arvore_floresta_08', 'arvore_floresta_10'] }
     ]
   },
   VERTICAL_II: {
@@ -175,16 +175,12 @@ export const DICIONARIO_CANONICO = {
   'worship_totem': { tipo: 'Monumento de Almas', papel: 'Totem de Almas do Despertar', ato: 'ATO_I', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'magia', criticidade: 'conquista', footprint: '1x1', custo: { madeira: 20, carneOssos: 0, essencia: 0 }, sagaGoal: 'sede_de_almas', autolinkBlueprint: 'BP_Sanctuary' },
   'sanctuary': { tipo: 'Santuário de Devoção', papel: 'Santuário Consagrado do Vazio', ato: 'ATO_I', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'magia', criticidade: 'conquista', footprint: '3x3', custo: { madeira: 45, carneOssos: 25, essencia: 5 }, sagaGoal: 'sede_de_almas', autolinkBlueprint: 'BP_Sanctuary' },
 
-  // 3. NATUREZA (EXATAMENTE AS 10 ÁRVORES CANÔNICAS SOBERANAS DO ATO I)
+  // 3. NATUREZA (EXATAMENTE AS 6 ÁRVORES CANÔNICAS SOBERANAS DO ATO I)
   'arvore_floresta_01': { tipo: 'Monumento Ancestral', papel: 'Carvalho Ancestral Primordial (4x4)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '4x4', lootTipo: 'madeira', lootQtd: 25, cargasFlora: 5, degradacaoPara: 'arvore_floresta_04', sagaGoal: 'lenhador_ancestral' },
-  'arvore_floresta_02': { tipo: 'Monumento Ancestral', papel: 'Freixo Centenário do Vazio (4x4)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '4x4', lootTipo: 'madeira', lootQtd: 25, cargasFlora: 5, degradacaoPara: 'arvore_floresta_05', sagaGoal: 'lenhador_ancestral' },
-  'arvore_floresta_03': { tipo: 'Monumento Ancestral', papel: 'Olmo Negro Colossal (4x4)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '4x4', lootTipo: 'madeira', lootQtd: 25, cargasFlora: 5, degradacaoPara: 'arvore_floresta_06', sagaGoal: 'lenhador_ancestral' },
+  'arvore_floresta_02': { tipo: 'Monumento Ancestral', papel: 'Freixo Centenário do Vazio (4x4)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '4x4', lootTipo: 'madeira', lootQtd: 25, cargasFlora: 5, degradacaoPara: 'arvore_floresta_06', sagaGoal: 'lenhador_ancestral' },
   'arvore_floresta_04': { tipo: 'Guardiã do Bosque', papel: 'Pinheiro Sombrio Robusto (2x2)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '2x2', lootTipo: 'madeira', lootQtd: 12, cargasFlora: 3, degradacaoPara: 'arvore_floresta_08', sagaGoal: 'lenhador_sombrio' },
-  'arvore_floresta_05': { tipo: 'Guardiã do Bosque', papel: 'Bétula Retorcida da Névoa (2x2)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '2x2', lootTipo: 'madeira', lootQtd: 12, cargasFlora: 3, degradacaoPara: 'arvore_floresta_09', sagaGoal: 'lenhador_sombrio' },
   'arvore_floresta_06': { tipo: 'Guardiã do Bosque', papel: 'Carvalho Marcado pelo Vazio (2x2)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '2x2', lootTipo: 'madeira', lootQtd: 12, cargasFlora: 3, degradacaoPara: 'arvore_floresta_10', sagaGoal: 'lenhador_sombrio' },
-  'arvore_floresta_07': { tipo: 'Guardiã do Bosque', papel: 'Faia Sombria da Fronteira (2x2)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '2x2', lootTipo: 'madeira', lootQtd: 12, cargasFlora: 3, degradacaoPara: 'arvore_floresta_08', sagaGoal: 'lenhador_sombrio' },
   'arvore_floresta_08': { tipo: 'Árvore de Borda', papel: 'Tronco Esguio Ressequido (1x1)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '1x1', lootTipo: 'madeira', lootQtd: 6, cargasFlora: 2, degradacaoPara: 'stump', sagaGoal: 'lenhador_sombrio' },
-  'arvore_floresta_09': { tipo: 'Árvore de Borda', papel: 'Árvore Seca da Clareira (1x1)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '1x1', lootTipo: 'madeira', lootQtd: 6, cargasFlora: 2, degradacaoPara: 'stump', sagaGoal: 'lenhador_sombrio' },
   'arvore_floresta_10': { tipo: 'Árvore de Borda', papel: 'Galho Retorcido do Abismo (1x1)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '1x1', lootTipo: 'madeira', lootQtd: 6, cargasFlora: 2, degradacaoPara: 'stump', sagaGoal: 'lenhador_sombrio' },
 
   // 4. ADEREÇOS (EXATAMENTE OS 10 ADEREÇOS CANÔNICOS DO ATO I)
@@ -707,16 +703,12 @@ export class AssetCatalog {
       { path: '../town-builder/assets/packs/ato1_floresta/infra/torre_vigia_floresta.glb', size: 340000 },
       { path: '../town-builder/assets/packs/ato1_floresta/vias/piso_tabuas_floresta.glb', size: 18000 },
       { path: '../town-builder/assets/packs/ato1_floresta/infra/shrine.glb', size: 42000 },
-      // 10 Árvores Canônicas do Ato I (GLB Oficial)
+      // 6 Árvores Canônicas do Ato I (GLB Oficial)
       { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_01.glb', size: 85000 },
       { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_02.glb', size: 85000 },
-      { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_03.glb', size: 85000 },
       { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_04.glb', size: 45000 },
-      { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_05.glb', size: 45000 },
       { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_06.glb', size: 45000 },
-      { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_07.glb', size: 45000 },
       { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_08.glb', size: 25000 },
-      { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_09.glb', size: 25000 },
       { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_10.glb', size: 25000 },
       // Legião Canônica
       { path: '../town-builder/assets/characters/models/tier1_arrastador_mordecai.fbx', size: 11671000 },

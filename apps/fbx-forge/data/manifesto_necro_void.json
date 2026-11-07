@@ -46,7 +46,7 @@
         "modelo": "assets/characters/models/tier1_cria_cadaverica.fbx"
       },
       "cotas_planejadas": {
-        "arvores_colheita": 10,
+        "arvores_colheita": 6,
         "construcoes_infra": 10,
         "estruturas_magia": 2,
         "aderecos_decoracao": 10
@@ -61,9 +61,9 @@
             "criticidade": "vital",
             "footprint": "2x2",
             "colisor": [
-              24.0,
-              14.0,
-              24.0
+              24,
+              14,
+              24
             ],
             "custo": {
               "madeira": 15,
@@ -557,36 +557,6 @@
             "tipo_bonus": "nenhum"
           },
           {
-            "id": "arvore_floresta_03",
-            "nome": "Olmo Negro Colossal",
-            "formato": "glb",
-            "caminho": "assets/packs/ato1_floresta/natureza/arvore_floresta_03.glb",
-            "criticidade": "recurso",
-            "footprint": "4x4",
-            "colisor": [
-              18,
-              22,
-              18
-            ],
-            "custo": {
-              "madeira": 80,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "saga_goal": "lenhador_ancestral",
-            "sagaGoal": "lenhador_ancestral",
-            "cota": 1,
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 25,
-            "degradacao_sucessor": "arvore_floresta_06",
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
             "id": "arvore_floresta_04",
             "nome": "Pinheiro Sombrio Robusto",
             "formato": "glb",
@@ -609,36 +579,6 @@
             "recurso_colheita": "madeira",
             "quantidade_colheita": 12,
             "degradacao_sucessor": "arvore_floresta_08",
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "arvore_floresta_05",
-            "nome": "Bétula Retorcida da Névoa",
-            "formato": "glb",
-            "caminho": "assets/packs/ato1_floresta/natureza/arvore_floresta_05.glb",
-            "criticidade": "recurso",
-            "footprint": "2x2",
-            "colisor": [
-              12,
-              16,
-              12
-            ],
-            "custo": {
-              "madeira": 80,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "saga_goal": "lenhador_sombrio",
-            "sagaGoal": "lenhador_sombrio",
-            "cota": 1,
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 12,
-            "degradacao_sucessor": "arvore_floresta_09",
             "operacao": "passivo",
             "recurso_estocado": "todos",
             "casta_trabalho": "nenhuma",
@@ -677,36 +617,6 @@
             "tipo_bonus": "nenhum"
           },
           {
-            "id": "arvore_floresta_07",
-            "nome": "Faia Sombria da Fronteira",
-            "formato": "glb",
-            "caminho": "assets/packs/ato1_floresta/natureza/arvore_floresta_07.glb",
-            "criticidade": "recurso",
-            "footprint": "2x2",
-            "colisor": [
-              12,
-              16,
-              12
-            ],
-            "custo": {
-              "madeira": 80,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "saga_goal": "lenhador_sombrio",
-            "sagaGoal": "lenhador_sombrio",
-            "cota": 1,
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 12,
-            "degradacao_sucessor": "arvore_floresta_08",
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
             "id": "arvore_floresta_08",
             "nome": "Tronco Esguio Ressequido",
             "formato": "glb",
@@ -717,36 +627,6 @@
               8.5,
               11.7,
               7.8
-            ],
-            "custo": {
-              "madeira": 80,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "saga_goal": "lenhador_sombrio",
-            "sagaGoal": "lenhador_sombrio",
-            "cota": 1,
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 6,
-            "degradacao_sucessor": "stump",
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "arvore_floresta_09",
-            "nome": "Árvore Seca da Clareira",
-            "formato": "glb",
-            "caminho": "assets/packs/ato1_floresta/natureza/arvore_floresta_09.glb",
-            "criticidade": "recurso",
-            "footprint": "1x1",
-            "colisor": [
-              7.8,
-              11.7,
-              8.5
             ],
             "custo": {
               "madeira": 80,
@@ -2546,7 +2426,6 @@
           "metaAssets": [
             "arvore_floresta_01",
             "arvore_floresta_02",
-            "arvore_floresta_03",
             "sawmill"
           ]
         },
@@ -2556,7 +2435,9 @@
           "ato": "ATO_I",
           "metaAssets": [
             "arvore_floresta_04",
-            "arvore_floresta_08"
+            "arvore_floresta_06",
+            "arvore_floresta_08",
+            "arvore_floresta_10"
           ]
         }
       ]
@@ -2722,7 +2603,6 @@
           "metaAssets": [
             "arvore_floresta_01",
             "arvore_floresta_02",
-            "arvore_floresta_03",
             "sawmill"
           ]
         },
@@ -2732,7 +2612,9 @@
           "ato": "ATO_I",
           "metaAssets": [
             "arvore_floresta_04",
-            "arvore_floresta_08"
+            "arvore_floresta_06",
+            "arvore_floresta_08",
+            "arvore_floresta_10"
           ]
         }
       ]

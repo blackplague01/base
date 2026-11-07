@@ -255,6 +255,107 @@ class VoidManifestService {
     const meta = this.getModelMeta(modelId);
     return meta ? meta.criticidade === 'vital' : false;
   }
+
+  /**
+   * Reidrata dinamicamente o catálogo do jogo (CATALOGO) a partir do manifesto do Bone Studio
+   * Permite que adições, deleções, alterações de footprint e substituição de GLB geridos pelo Bone
+   * sejam assimilados soberanamente pelo jogo.
+   */
+  rehydrateGameCatalog(CATALOGO, FBXModelManager) {
+    if (!this.manifest || !this.manifest.biomas_e_atos || !CATALOGO) return;
+    const biomas = this.manifest.biomas_e_atos;
+    let atualizados = 0;
+
+    for (const [actKey, bioma] of Object.entries(biomas)) {
+      const subpacks = bioma.subpacks || {};
+      for (const [subpackName, items] of Object.entries(subpacks)) {
+        if (!Array.isArray(items)) continue;
+        for (const item of items) {
+          const id = item.id;
+          const fp = item.footprint || '1x1';
+          const [w, h] = fp.toLowerCase().replace(/×/g, 'x').split('x').map(n => parseInt(n, 10) || 1);
+
+          if (!CATALOGO[id]) {
+            CATALOGO[id] = {
+              id,
+              nome: item.nome || id,
+              cat: (item.ordem || subpackName.toLowerCase()),
+              especialidade: item.especialidade || undefined,
+              footprint: fp,
+              multiTile: (w > 1 || h > 1) ? { largura: w, altura: h } : undefined,
+              custo: item.custo || { madeira: 10, carneOssos: 0, essencia: 0 },
+              operacao: item.operacao || 'passivo',
+              glb: item.formato === 'glb' ? item.caminho : undefined,
+              fbx: item.formato === 'fbx' ? item.caminho : undefined,
+              ocultoNoCatalogo: item.ocultoNoCatalogo || undefined
+            };
+            atualizados++;
+          } else {
+            const catItem = CATALOGO[id];
+            if (item.nome) catItem.nome = item.nome;
+            catItem.footprint = fp;
+            if (w > 1 || h > 1) {
+              catItem.multiTile = { largura: w, altura: h };
+            } else {
+              delete catItem.multiTile;
+            }
+            if (item.custo) catItem.custo = item.custo;
+            if (item.colisor) catItem.colisor = item.colisor;
+            if (item.caminho) {
+              if (item.formato === 'glb') catItem.glb = item.caminho;
+              else catItem.fbx = item.caminho;
+            }
+            if (item.ocultoNoCatalogo !== undefined) {
+              catItem.ocultoNoCatalogo = item.ocultoNoCatalogo;
+            }
+            atualizados++;
+          }
+
+          if (FBXModelManager && item.caminho) {
+            FBXModelManager.idToFbxMap[id] = item.caminho.startsWith('assets/') ? item.caminho.replace(/^assets\//, '') : item.caminho;
+          }
+        }
+      }
+    }
+
+    console.log(`[VoidManifestService] CATALOGO do jogo reidratado soberanamente (${atualizados} entradas regidas pelo Bone Studio).`);
+  }
+
+  /**
+   * Conecta o jogo ao canal assíncrono de eventos do Bone Studio (BroadcastChannel / storage)
+   * Quando o Bone Studio deletar, substituir GLB ou salvar metadados, o jogo atualiza em tempo real.
+   */
+  setupLiveSync(CATALOGO, FBXModelManager, onCatalogChanged) {
+    try {
+      this.syncChannel = new BroadcastChannel('necro_void_sync');
+      this.syncChannel.onmessage = async (evt) => {
+        if (evt.data && evt.data.type === 'MANIFEST_UPDATED') {
+          console.log('[VoidManifestService] Sinal assíncrono de atualização do Bone Studio recebido via BroadcastChannel.');
+          await this.init(true);
+          this.rehydrateGameCatalog(CATALOGO, FBXModelManager);
+          if (FBXModelManager && evt.data.evictModelId && typeof FBXModelManager.evictModel === 'function') {
+            FBXModelManager.evictModel(evt.data.evictModelId);
+          }
+          if (typeof onCatalogChanged === 'function') {
+            onCatalogChanged();
+          }
+        }
+      };
+    } catch (e) {}
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', async (e) => {
+        if (e.key === 'necro_manifest_version') {
+          console.log('[VoidManifestService] Nova versão do manifesto detectada via localStorage.');
+          await this.init(true);
+          this.rehydrateGameCatalog(CATALOGO, FBXModelManager);
+          if (typeof onCatalogChanged === 'function') {
+            onCatalogChanged();
+          }
+        }
+      });
+    }
+  }
 }
 
 export const manifestService = new VoidManifestService();
