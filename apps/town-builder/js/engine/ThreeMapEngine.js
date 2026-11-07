@@ -85,6 +85,7 @@ export class ThreeMapEngineClass {
     };
     this.groundMistGroup = null;
     this.groundMistLayers = [];
+    this.celestialStars = null;
     this._mistTexture = null;
 
     // Paleta de Materiais PBR Dark Fantasy + Iluminação Diorama Botânico (Botanics · Sujen Phea)
@@ -233,6 +234,7 @@ export class ThreeMapEngineClass {
     this._initMaterials();
     this._initTerrainInstances();
     this._initHeightFog();
+    this._initCelestialStars();
     this._initLighting();
     this._initCursor();
     this._initPickPlane();
@@ -409,22 +411,36 @@ export class ThreeMapEngineClass {
       void main() {
         // Coordenadas espaciais com fluxo contínuo
         vec2 uv = vWorldPos.xz * 0.0032;
-        vec2 flow = vec2(uTime * 0.015, uTime * 0.010);
+        vec2 flow = vec2(uTime * 0.012, uTime * 0.008);
         
+        // 1. Densidade volumétrica multi-octave FBM
         float n1 = fbm(uv + flow);
-        float n2 = fbm(uv * 1.7 - flow * 0.6 + n1 * 0.35);
+        float n2 = fbm(uv * 1.85 - flow * 0.5 + n1 * 0.38);
         
-        float density = smoothstep(0.30, 0.72, n2);
+        // Suavização orgânica inspirada em webgl_volume_cloud (threshold & range)
+        float density = smoothstep(0.24, 0.78, n2);
 
-        // Vinheta radial suave (dissolução perfeita no Vazio sem cortes de borda)
+        // 2. Vinheta radial suave (dissolução estígia no Vazio sem cortes geométricos)
         float dist = length(vWorldPos.xz);
-        float radialMask = smoothstep(uRadius, uRadius * 0.30, dist);
+        float radialMask = smoothstep(uRadius, uRadius * 0.28, dist);
+        radialMask = radialMask * radialMask; // atenuação quadrática suave
         
         float alpha = density * radialMask * uOpacity;
-        if (alpha < 0.005) discard;
+        if (alpha < 0.004) discard;
 
-        vec3 color = mix(uColorDay, uColorNight, uNight);
-        gl_FragColor = vec4(color, alpha);
+        // 3. Shading volumétrico com absorção e espalhamento de luz (Beer-Lambert scattering)
+        vec2 lightDir = normalize(vec2(0.58, 0.81));
+        float nLight = fbm((uv + lightDir * 0.038) + flow);
+        float lightScattering = clamp((n1 - nLight) * 3.4 + 0.55, 0.18, 1.30);
+
+        // 4. Cores atmosféricas calibradas no estilo ThreeUI Landscape Night
+        vec3 baseCol = mix(uColorDay, uColorNight, uNight);
+        vec3 shadowCol = mix(baseCol * 0.38, vec3(0.02, 0.05, 0.09), uNight);
+        vec3 rimCol = mix(vec3(0.60, 0.78, 0.88), vec3(0.38, 0.65, 0.98), uNight);
+
+        vec3 shadedColor = mix(shadowCol, mix(baseCol, rimCol, 0.35), lightScattering);
+
+        gl_FragColor = vec4(shadedColor, alpha);
       }
     `;
 
@@ -489,6 +505,46 @@ export class ThreeMapEngineClass {
     }
 
     this.scene.add(this.groundMistGroup);
+  }
+
+  /**
+   * Inicializa o Campo Celestial de Estrelas Noturnas (ThreeUI Landscape Night)
+   * Renderiza 380 estrelas efêmeras na abóbada estígia com cintilação suave e rotação sideral imperceptível.
+   */
+  _initCelestialStars() {
+    if (typeof THREE === 'undefined' || !THREE.BufferGeometry || !THREE.Points) return;
+
+    try {
+      const count = 380;
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        const radius = 650 + Math.random() * 450;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * Math.PI * 0.42 + 0.08; // abóbada superior
+
+        positions[i * 3 + 0] = radius * Math.cos(theta) * Math.sin(phi);
+        positions[i * 3 + 1] = radius * Math.cos(phi) - 40;
+        positions[i * 3 + 2] = radius * Math.sin(theta) * Math.sin(phi);
+      }
+
+      const geom = new THREE.BufferGeometry();
+      geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+      const mat = new THREE.PointsMaterial({
+        color: 0x93c5fd,
+        size: 3.2,
+        transparent: true,
+        opacity: 0.0,
+        depthWrite: false,
+        depthTest: false
+      });
+
+      this.celestialStars = new THREE.Points(geom, mat);
+      this.celestialStars.visible = false;
+      this.scene.add(this.celestialStars);
+    } catch (e) {
+      console.warn('[ThreeMapEngine] Estrelas celestiais suprimidas:', e);
+    }
   }
 
   /**
@@ -2784,8 +2840,26 @@ export class ThreeMapEngineClass {
         }
       }
     }
+    const bgColorHex = modoNoite ? 0x030305 : 0x06070a;
+    if (this.scene.background && this.scene.background.setHex) {
+      this.scene.background.setHex(bgColorHex);
+    }
     if (this.scene.fog) {
-      this.scene.fog.color.setHex(modoNoite ? 0x030305 : 0x06070a);
+      this.scene.fog.color.setHex(bgColorHex);
+    }
+
+    // 5.b Sincronização do Campo Celestial de Estrelas Noturnas (ThreeUI Landscape Night)
+    if (this.celestialStars) {
+      if (nightFactor > 0.02) {
+        this.celestialStars.visible = true;
+        if (this.celestialStars.material) {
+          const twinkle = Math.sin(this.tempo * 2.2) * 0.08;
+          this.celestialStars.material.opacity = Math.max(0.0, nightFactor * 0.65 + twinkle);
+        }
+        this.celestialStars.rotation.y = this.tempo * 0.006;
+      } else {
+        this.celestialStars.visible = false;
+      }
     }
 
     // 5.b Atualização dos AnimationMixers de Personagens (Mixamo SkinnedMesh) e Partículas ShaderMaterial
