@@ -1945,6 +1945,7 @@ function render(tempoAtual) {
 
   // RENDERIZAÇÃO SOBERANA NO TRONO 3D ISOMÉTRICO (ThreeMapEngine)
   if (ThreeMapEngine.isInitialized) {
+    ThreeMapEngine.animacoesAtivas = animacoesAtivas;
     ThreeMapEngine.syncCreatures(GameState.criaturas);
     ThreeMapEngine.render(dt, modoNoite, opacidadeNoiteAtual);
     if (ForegroundLayerSystem && typeof ForegroundLayerSystem.renderOverlayFrame === "function") {
@@ -2453,7 +2454,7 @@ export async function inicializar() {
   }
 
   if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-    navigator.serviceWorker.register("./sw.js?v=10.1").then((reg) => {
+    navigator.serviceWorker.register("./sw.js?v=10.2").then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }

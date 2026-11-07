@@ -153,6 +153,7 @@ export class ThreeMapEngineClass {
     this._ultimoRender = 0;
     this.activeUntil = 0; // até quando renderizar a taxa cheia
     this.IDLE_FRAME_MS = 50; // ~20 fps quando nada interage com a cena
+    this.animacoesAtivas = false; // flag sincronizada com o loop principal para manter 60 fps fluidos
     this._ultimoModoNoite = null;
   }
 
@@ -342,137 +343,149 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Gera textura procedural de alta densidade para bancos de névoa orgânica
+   * Cria o ShaderMaterial Volumétrico estilo webgl_volume_cloud / threeui landscape night
+   * Renderiza névoa procedural contínua com FBM, iluminação dinâmica e vinheta radial suave no Vazio
    */
-  _criarTexturaBruma() {
-    if (this._mistTexture) return this._mistTexture;
-    if (typeof document === 'undefined') return null;
+  _criarMaterialBrumaVolumetrica(cfg) {
+    if (typeof THREE === 'undefined') return null;
 
-    const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 256;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-
-    ctx.clearRect(0, 0, 256, 256);
-    // Aglomerados volumétricos de névoa orgânica com bordas radiais esfumadas e núcleo opaco
-    const blobs = [
-      [72, 80, 68, 0.85],
-      [184, 68, 76, 0.80],
-      [128, 144, 88, 0.90],
-      [56, 192, 60, 0.75],
-      [196, 188, 72, 0.82],
-      [130, 80, 52, 0.78],
-      [80, 140, 56, 0.80],
-      [176, 136, 64, 0.84]
-    ];
-    for (const [bx, by, br, alpha] of blobs) {
-      const g = ctx.createRadialGradient(bx, by, 2, bx, by, br);
-      g.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
-      g.addColorStop(0.40, `rgba(220, 248, 240, ${alpha * 0.70})`);
-      g.addColorStop(0.75, `rgba(180, 220, 210, ${alpha * 0.30})`);
-      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(bx, by, br, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(3, 3);
-    this._mistTexture = tex;
-    return tex;
-  }
-
-  /**
-   * Cria os planos volumétricos de névoa abissal e bruma rasteira estilo webgpu_fog_height
-   * Inclui camadas profundas no fundo do abismo (Y = -22 e Y = -9) e bruma sobre os vales (Y = 1.8 e Y = 6.2)
-   */
-  _initHeightFog() {
-    this.groundMistGroup = new THREE.Group();
-    this.groundMistLayers = [];
-    const baseTex = this._criarTexturaBruma();
-    if (!baseTex) {
-      this.scene.add(this.groundMistGroup);
-      return;
-    }
-
-    const span = GRID_SIZE * this.TILE_SIZE * 1.35;
-    const alturas = [
-      // 1. Névoa Abissal Profunda: serpenteia sob o precipício no vazio absoluto
-      {
-        y: -22.0,
-        opacity: 0.72,
-        vx: 0.008,
-        vz: 0.005,
-        scale: 2.8,
-        repeat: 2.4,
-        dayColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x22485c) : null,
-        nightColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x0c1e2b) : null
-      },
-      // 2. Prateleira do Abismo: envolve as raízes inferiores da ilha e bordas de Vazio
-      {
-        y: -9.0,
-        opacity: 0.60,
-        vx: -0.010,
-        vz: 0.007,
-        scale: 1.9,
-        repeat: 2.8,
-        dayColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x2d5c50) : null,
-        nightColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x122a25) : null
-      },
-      // 3. Bruma Rasteira Terrestre: serpenteia suavemente sobre os vales, mananciais e solo
-      {
-        y: 1.8,
-        opacity: 0.46,
-        vx: 0.015,
-        vz: 0.010,
-        scale: 1.3,
-        repeat: 3.2,
-        dayColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x528574) : null,
-        nightColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x224250) : null
-      },
-      // 4. Bruma do Dossel da Floresta: flutua entre as copas das árvores
-      {
-        y: 6.2,
-        opacity: 0.32,
-        vx: -0.012,
-        vz: 0.014,
-        scale: 1.15,
-        repeat: 3.5,
-        dayColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x447265) : null,
-        nightColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x1a3340) : null
-      }
-    ];
-
-    for (const cfg of alturas) {
-      const geom = new THREE.PlaneGeometry(span * cfg.scale, span * cfg.scale);
-      geom.rotateX(-Math.PI / 2);
-
-      // Textura individual clonada para permitir offset/paralaxe independente por camada
-      let layerTex = baseTex;
-      if (typeof baseTex.clone === 'function') {
-        layerTex = baseTex.clone();
-        layerTex.wrapS = THREE.RepeatWrapping;
-        layerTex.wrapT = THREE.RepeatWrapping;
-        layerTex.repeat.set(cfg.repeat, cfg.repeat);
-        layerTex.needsUpdate = true;
-      }
-
-      const mat = new THREE.MeshBasicMaterial({
-        map: layerTex,
-        color: cfg.dayColor || 0x26463b,
+    if (!THREE.ShaderMaterial) {
+      return new THREE.MeshBasicMaterial({
+        color: (cfg.dayColor && typeof cfg.dayColor.getHex === 'function') ? cfg.dayColor.getHex() : 0x22485c,
         transparent: true,
         opacity: cfg.opacity,
         depthWrite: false
       });
+    }
+
+    const vertexShader = `
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `;
+
+    const fragmentShader = `
+      uniform float uTime;
+      uniform float uNight;
+      uniform vec3 uColorDay;
+      uniform vec3 uColorNight;
+      uniform float uOpacity;
+      uniform float uRadius;
+
+      varying vec3 vWorldPos;
+
+      // FBM procedural harmônica contínua estilo webgl_volume_cloud (zero texturas, zero repetições visíveis)
+      float hash(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i = 0; i < 4; ++i) {
+          v += a * noise(p);
+          p = p * 2.05 + vec2(100.0);
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      void main() {
+        // Coordenadas espaciais com fluxo contínuo
+        vec2 uv = vWorldPos.xz * 0.0032;
+        vec2 flow = vec2(uTime * 0.015, uTime * 0.010);
+        
+        float n1 = fbm(uv + flow);
+        float n2 = fbm(uv * 1.7 - flow * 0.6 + n1 * 0.35);
+        
+        float density = smoothstep(0.30, 0.72, n2);
+
+        // Vinheta radial suave (dissolução perfeita no Vazio sem cortes de borda)
+        float dist = length(vWorldPos.xz);
+        float radialMask = smoothstep(uRadius, uRadius * 0.30, dist);
+        
+        float alpha = density * radialMask * uOpacity;
+        if (alpha < 0.005) discard;
+
+        vec3 color = mix(uColorDay, uColorNight, uNight);
+        gl_FragColor = vec4(color, alpha);
+      }
+    `;
+
+    return new THREE.ShaderMaterial({
+      vertexShader,
+      fragmentShader,
+      uniforms: {
+        uTime: { value: 0.0 },
+        uNight: { value: 0.0 },
+        uColorDay: { value: cfg.dayColor || new THREE.Color(0x22485c) },
+        uColorNight: { value: cfg.nightColor || new THREE.Color(0x0c1e2b) },
+        uOpacity: { value: cfg.opacity },
+        uRadius: { value: cfg.radius }
+      },
+      transparent: true,
+      depthWrite: false,
+      depthTest: true
+    });
+  }
+
+  /**
+   * Inicializa as 2 camadas volumétricas otimizadas de névoa e bruma
+   * Camada 1: Abismo Profundo (Y = -15) abaixo da ilha flutuante
+   * Camada 2: Bruma Rasteira Terrestre (Y = 1.0) sobre os mananciais e vales
+   */
+  _initHeightFog() {
+    this.groundMistGroup = new THREE.Group();
+    this.groundMistLayers = [];
+
+    const span = GRID_SIZE * this.TILE_SIZE * 1.35;
+    const camadas = [
+      // 1. Névoa Abissal Profunda: serpenteia no fundo do fosso estígio sob o terreno
+      {
+        y: -15.0,
+        opacity: 0.60,
+        radius: span * 1.15,
+        scale: 2.3,
+        dayColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x183844) : null,
+        nightColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x07151e) : null
+      },
+      // 2. Bruma Rasteira dos Vales: abraça suavemente a relva e corpos d'água sem ofuscar a visão tática
+      {
+        y: 1.0,
+        opacity: 0.28,
+        radius: span * 0.65,
+        scale: 1.35,
+        dayColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x3d6b58) : null,
+        nightColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x182c38) : null
+      }
+    ];
+
+    for (const cfg of camadas) {
+      const geom = new THREE.PlaneGeometry(span * cfg.scale, span * cfg.scale);
+      geom.rotateX(-Math.PI / 2);
+
+      const mat = this._criarMaterialBrumaVolumetrica(cfg);
       const mesh = new THREE.Mesh(geom, mat);
       mesh.position.set(0, cfg.y, 0);
       mesh.renderOrder = cfg.y < 0 ? 1 : 4;
       this.groundMistGroup.add(mesh);
-      this.groundMistLayers.push({ mesh, mat, tex: layerTex, cfg });
+      this.groundMistLayers.push({ mesh, mat, cfg });
     }
 
     this.scene.add(this.groundMistGroup);
@@ -1295,10 +1308,22 @@ export class ThreeMapEngineClass {
           // Impede que árvores do mesmo tipo compartilhem a mesma referência e causem conflito/flicker na GPU.
           if (child.material) {
             const sanitizarEClonar = (m) => {
-              const mc = m.clone();
-              if (mc.defines) {
-                delete mc.defines.USE_SPECULARMAP;
-                delete mc.defines.USE_GLOSSINESSMAP;
+              let mc;
+              if (m.isGLTFSpecularGlossinessMaterial || (m.defines && (m.defines.USE_SPECULARMAP !== undefined || m.defines.USE_GLOSSINESSMAP !== undefined))) {
+                mc = new THREE.MeshStandardMaterial({
+                  color: m.color ? m.color.clone() : new THREE.Color(0xffffff),
+                  map: m.map || null,
+                  roughness: m.roughness != null ? m.roughness : 0.8,
+                  metalness: 0.05,
+                  side: THREE.DoubleSide
+                });
+                mc.name = m.name;
+              } else {
+                mc = m.clone();
+                if (mc.defines) {
+                  delete mc.defines.USE_SPECULARMAP;
+                  delete mc.defines.USE_GLOSSINESSMAP;
+                }
               }
               mc.transparent = true;
               mc.depthWrite = true;
@@ -2516,7 +2541,10 @@ export class ThreeMapEngineClass {
       this._ultimoModoNoite = modoNoite;
       this.markDirty();
     }
-    // Mantém o render fluido a 60 fps se houver personagens 3D animando
+    // Mantém o render fluido a 60 fps se animações estiverem ativas (névoa volumétrica, personagens ou partículas)
+    if (this.animacoesAtivas) {
+      this.activeUntil = Math.max(this.activeUntil, agora + 600);
+    }
     if (CharacterSystem3D && CharacterSystem3D.instances && CharacterSystem3D.instances.size > 0) {
       this.activeUntil = Math.max(this.activeUntil, agora + 250);
     }
@@ -2745,20 +2773,14 @@ export class ThreeMapEngineClass {
     if (this.groundMistLayers && this.groundMistLayers.length > 0) {
       for (let i = 0; i < this.groundMistLayers.length; i++) {
         const layer = this.groundMistLayers[i];
-        if (layer.tex && layer.tex.offset) {
-          layer.tex.offset.x = (layer.tex.offset.x + (layer.cfg.vx || 0.01) * passo * 2.2) % 1.0;
-          layer.tex.offset.y = (layer.tex.offset.y + (layer.cfg.vz || 0.01) * passo * 2.2) % 1.0;
-        }
-        if (layer.mat && layer.mat.color && layer.cfg.dayColor && layer.cfg.nightColor) {
+        if (layer.mat && layer.mat.uniforms) {
+          if (layer.mat.uniforms.uTime) layer.mat.uniforms.uTime.value = this.tempo;
+          if (layer.mat.uniforms.uNight) layer.mat.uniforms.uNight.value = nightFactor;
+        } else if (layer.mat && layer.mat.color && layer.cfg.dayColor && layer.cfg.nightColor) {
           layer.mat.color.lerpColors(layer.cfg.dayColor, layer.cfg.nightColor, nightFactor);
-          const pulseMist = Math.sin(this.tempo * 0.9 + i * 1.6) * 0.04;
-          const targetOp = (modoNoite ? layer.cfg.opacity * 1.15 : layer.cfg.opacity) + pulseMist;
-          layer.mat.opacity = (typeof THREE !== 'undefined' && THREE.MathUtils)
-            ? THREE.MathUtils.clamp(targetOp, 0.05, 0.95)
-            : Math.max(0.05, Math.min(0.95, targetOp));
         }
         if (layer.mesh) {
-          layer.mesh.position.y = layer.cfg.y + Math.sin(this.tempo * 0.75 + i * 1.5) * 0.35;
+          layer.mesh.position.y = layer.cfg.y + Math.sin(this.tempo * 0.55 + i * 1.5) * 0.25;
         }
       }
     }
