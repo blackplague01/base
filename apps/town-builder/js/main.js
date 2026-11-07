@@ -149,6 +149,7 @@ const camera = {
 let ferramentaAtual = "cursor";
 let tamanhoPincel = 1;
 let tileSelecionado = "shack";
+let rotacaoConstrucao = 0; // Orientação Y da estrutura (0°, 90°, 180°, 270°)
 let categoriaAtual = "infra";
 let filtroCamada = "todas";
 let animacoesAtivas = true;
@@ -362,8 +363,23 @@ function definirFiltroCamada(camada) {
   if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(15);
 }
 
+function girarOrientacaoConstrucao() {
+  rotacaoConstrucao = (rotacaoConstrucao + 90) % 360;
+  if (ThreeMapEngine && ThreeMapEngine.isInitialized) {
+    ThreeMapEngine.setCursorRotation(rotacaoConstrucao);
+  }
+  const el = document.getElementById("rotacaoGrausIndicador");
+  if (el) el.textContent = `${rotacaoConstrucao}°`;
+  SoundSystem.playClick();
+  atualizarCursorTresD();
+  dispararSussurro(`Orientação de construção ajustada: ${rotacaoConstrucao}°`);
+  if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(20);
+}
+
 function atualizarCursorTresD(gx = mouseGridX, gy = mouseGridY) {
   if (!ThreeMapEngine || !ThreeMapEngine.isInitialized) return;
+
+  ThreeMapEngine.setCursorRotation(rotacaoConstrucao);
 
   if (ferramentaAtual !== "pintar") {
     ThreeMapEngine.setCursorFootprint(1, 1, 'valid');
@@ -379,8 +395,11 @@ function atualizarCursorTresD(gx = mouseGridX, gy = mouseGridY) {
   const fp = (window.manifestService && window.manifestService.getFootprint)
     ? window.manifestService.getFootprint(tileSelecionado)
     : ((def && def.footprint) || { w: 1, h: 1 });
-  const fpW = fp.w || 1;
-  const fpH = fp.h || 1;
+  const rawW = fp.w || 1;
+  const rawH = fp.h || 1;
+  const invertido = (rotacaoConstrucao === 90 || rotacaoConstrucao === 270);
+  const fpW = invertido ? rawH : rawW;
+  const fpH = invertido ? rawW : rawH;
 
   if (gx < 0 || gy < 0) {
     ThreeMapEngine.setCursorFootprint(fpW, fpH, 'valid');
@@ -640,6 +659,7 @@ function handleAplicarPincel(gx, gy) {
         ferramentaAtual = novaFerramenta;
         atualizarBotoesFerramentas(ferramentaAtual);
       },
+      rotacao: rotacaoConstrucao,
       salvarHistorico,
       dispararSussurro,
       gridSize: GRID_SIZE
@@ -1121,6 +1141,11 @@ function configurarEventosDOM() {
 
   document.querySelectorAll(".btn-ferramenta").forEach((btn) => {
     btn.onclick = () => {
+      if (btn.id === "btnGirarOrientacao") {
+        girarOrientacaoConstrucao();
+        return;
+      }
+      if (!btn.dataset.ferramenta) return;
       ferramentaAtual = btn.dataset.ferramenta;
       atualizarBotoesFerramentas(ferramentaAtual);
       atualizarCursorTresD();
@@ -1578,6 +1603,10 @@ function configurarEventosDOM() {
     if (e.ctrlKey && !e.shiftKey && (e.key === "z" || e.key === "Z")) { e.preventDefault(); desfazer(); }
     if (e.ctrlKey && (e.key === "y" || e.key === "Y" || (e.shiftKey && (e.key === "z" || e.key === "Z")))) { e.preventDefault(); refazer(); }
     if (!e.ctrlKey && !e.altKey && (e.key === "x" || e.key === "X")) { alternarModoRaioX(); }
+    if (!e.ctrlKey && !e.altKey && (e.key === "r" || e.key === "R" || e.code === "KeyR")) {
+      e.preventDefault();
+      girarOrientacaoConstrucao();
+    }
   });
 
   window.addEventListener("keyup", (e) => {

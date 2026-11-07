@@ -471,7 +471,8 @@ export function aplicarPincel(
             return;
           }
 
-          // Assenta a estrutura atômica com âncora soberana e periferia bloqueada
+          // Assenta a estrutura atômica com âncora soberana e periferia bloqueada (suporta rotação Y 0/90/180/270)
+          const rotAlocada = (typeof callbacks.rotacao === "number") ? callbacks.rotacao : 0;
           for (let fx = 0; fx < fpW; fx++) {
             for (let fy = 0; fy < fpH; fy++) {
               const cx = gx + fx;
@@ -480,11 +481,13 @@ export function aplicarPincel(
               if (fx === 0 && fy === 0) {
                 c.objeto = def.id;
                 c.nivel = 1;
+                c.rotacao = rotAlocada;
                 c.bloqueado = false;
                 c.ancora = null;
               } else {
                 c.objeto = null;
                 c.nivel = 1;
+                c.rotacao = rotAlocada;
                 c.bloqueado = true;
                 c.ancora = { x: gx, y: gy };
               }
@@ -493,6 +496,7 @@ export function aplicarPincel(
           houveMudanca = true;
         } else {
           // Estrutura 1x1 convencional com raio de pincel
+          const rotAlocada = (typeof callbacks.rotacao === "number") ? callbacks.rotacao : 0;
           for (let dx = 0; dx < tamanhoPincel; dx++) {
             for (let dy = 0; dy < tamanhoPincel; dy++) {
               const tx = gx - offset + dx;
@@ -503,9 +507,10 @@ export function aplicarPincel(
               if (c.bloqueado || c.ancora) {
                 desalocarObjetoEFootprint(tx, ty, grid, gridSize, CATALOGO);
               }
-              if (c.objeto !== def.id) {
+              if (c.objeto !== def.id || c.rotacao !== rotAlocada) {
                 c.objeto = def.id;
                 c.nivel = 1;
+                c.rotacao = rotAlocada;
                 c.bloqueado = false;
                 c.ancora = null;
                 houveMudanca = true;

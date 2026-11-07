@@ -132,6 +132,8 @@ export class ThreeMapEngineClass {
     this.cacheElev = new Array(total).fill(undefined);
     this.cacheObjeto = new Array(total).fill(undefined);
     this.cacheNivel = new Array(total).fill(undefined);
+    this.cacheRotacao = new Array(total).fill(undefined);
+    this.cursorRotation = 0; // Ângulo Y de orientação na construção (0, 90, 180, 270 graus)
 
     // Recursos compartilhados (evita criar geometria/material por entidade)
     this._fallbackGeom = null;
@@ -379,7 +381,8 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Cria os planos volumétricos de bruma rasteira (Y = 0.95 e Y = 2.65) estilo webgpu_fog_height
+   * Cria os planos volumétricos de névoa abissal e bruma rasteira estilo webgpu_fog_height
+   * Inclui camadas profundas no fundo do abismo (Y = -24 e Y = -12) e bruma sobre os vales (Y = 1.15 e Y = 3.20)
    */
   _initHeightFog() {
     this.groundMistGroup = new THREE.Group();
@@ -390,10 +393,15 @@ export class ThreeMapEngineClass {
       return;
     }
 
-    const span = this.GRID_SIZE * this.TILE_SIZE * 1.08;
+    // Corrige cálculo de dimensão: usa GRID_SIZE importado (24 * 20 = 480 * 1.4 = 672 un.)
+    const span = GRID_SIZE * this.TILE_SIZE * 1.35;
     const alturas = [
-      { y: 0.95, opacity: 0.22, vx: 0.018, vz: 0.012, scale: 1.0 },
-      { y: 2.65, opacity: 0.14, vx: -0.014, vz: 0.016, scale: 0.94 }
+      // 1. Névoa Abissal Profunda: serpenteia sob o precipício dos recortes de Vazio
+      { y: -24.0, opacity: 0.52, vx: 0.008, vz: 0.006, scale: 2.2, color: 0x040810 },
+      { y: -12.0, opacity: 0.36, vx: -0.011, vz: 0.009, scale: 1.8, color: 0x091822 },
+      // 2. Bruma Rasteira Terrestre: decai suavemente sobre os mananciais e relva escura
+      { y: 1.15, opacity: 0.22, vx: 0.016, vz: 0.010, scale: 1.05, color: 0x22483d },
+      { y: 3.20, opacity: 0.14, vx: -0.012, vz: 0.014, scale: 0.96, color: 0x1d3c34 }
     ];
 
     for (const cfg of alturas) {
@@ -401,14 +409,14 @@ export class ThreeMapEngineClass {
       geom.rotateX(-Math.PI / 2);
       const mat = new THREE.MeshBasicMaterial({
         map: tex,
-        color: 0x26463b,
+        color: cfg.color || 0x26463b,
         transparent: true,
         opacity: cfg.opacity,
         depthWrite: false
       });
       const mesh = new THREE.Mesh(geom, mat);
       mesh.position.set(0, cfg.y, 0);
-      mesh.renderOrder = 2;
+      mesh.renderOrder = cfg.y < 0 ? 1 : 4;
       this.groundMistGroup.add(mesh);
       this.groundMistLayers.push({ mesh, mat, cfg });
     }
@@ -641,6 +649,17 @@ export class ThreeMapEngineClass {
   }
 
   /**
+   * Redefine o ângulo azimutal de rotação do cursor no plano Y (0, 90, 180, 270 graus)
+   */
+  setCursorRotation(graus = 0) {
+    this.cursorRotation = (graus % 360 + 360) % 360;
+    if (this.cursorMesh) {
+      this.cursorMesh.rotation.y = this.cursorRotation * (Math.PI / 180);
+    }
+    this.markDirty();
+  }
+
+  /**
    * Redefine a pegada tridimensional do cursor (W x H tiles) e a tonalidade
    * Suporta estruturas 1x1, 2x2, 4x4 do Vazio com indicação cromática de validade
    * @param {number} w Largura em células
@@ -704,6 +723,29 @@ export class ThreeMapEngineClass {
 
     this.cursorMesh.add(fill);
     this.cursorMesh.add(lines);
+
+    // Chevron / Seta rúnica de orientação e quina (aponta para o vetor frontal da estrutura)
+    const halfP = prof / 2;
+    const arrowTipZ = -halfP - 2.8;
+    const arrowPts = new Float32Array([
+      0, 0.25, arrowTipZ,
+      -3.2, 0.25, -halfP + 1.2,
+      0, 0.25, arrowTipZ,
+      3.2, 0.25, -halfP + 1.2
+    ]);
+    const arrowGeom = new THREE.BufferGeometry();
+    arrowGeom.setAttribute('position', new THREE.BufferAttribute(arrowPts, 3));
+    const arrowMat = new THREE.LineBasicMaterial({
+      color: corHex,
+      linewidth: 2,
+      depthTest: false,
+      transparent: true,
+      opacity: 0.95
+    });
+    const arrowLine = new THREE.LineSegments(arrowGeom, arrowMat);
+    this.cursorMesh.add(arrowLine);
+
+    this.cursorMesh.rotation.y = (this.cursorRotation || 0) * (Math.PI / 180);
     this.markDirty();
   }
 
@@ -858,6 +900,7 @@ export class ThreeMapEngineClass {
         const elev = c.elevacao || 0;
         const objeto = c.objeto || null;
         const nivel = c.nivel || 1;
+        const rot = c.rotacao || 0;
 
         // 1. Terreno: só mexe na instância se o solo ou a elevação mudaram
         if (this.cacheTerreno[idx] !== c.terreno || this.cacheElev[idx] !== elev) {
@@ -867,14 +910,15 @@ export class ThreeMapEngineClass {
           mudou = true;
         }
 
-        // 2. Edifício / árvore / prop: só reprocessa se o objeto ou o nível mudaram
+        // 2. Edifício / árvore / prop: só reprocessa se o objeto, nível ou rotação mudaram
         //    (ou se o modelo FBX ainda não chegou e precisa de nova tentativa de carga)
         const pendente = objeto && !this._edificioCompleto(x, y);
-        const objetoMudou = this.cacheObjeto[idx] !== objeto || this.cacheNivel[idx] !== nivel;
+        const objetoMudou = this.cacheObjeto[idx] !== objeto || this.cacheNivel[idx] !== nivel || this.cacheRotacao[idx] !== rot;
         if (objetoMudou || pendente) {
           this.cacheObjeto[idx] = objeto;
           this.cacheNivel[idx] = nivel;
-          this.updateBuildingTile(x, y, objeto, nivel);
+          this.cacheRotacao[idx] = rot;
+          this.updateBuildingTile(x, y, objeto, nivel, rot);
           if (objetoMudou) mudou = true;
         }
       }
@@ -993,9 +1037,9 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Atualiza ou instancia o modelo FBX 3D de um tile específico
+   * Atualiza ou instancia o modelo FBX 3D de um tile específico com nível e rotação Y
    */
-  updateBuildingTile(gx, gy, objetoId, nivel = 1) {
+  updateBuildingTile(gx, gy, objetoId, nivel = 1, rotacao = 0) {
     const key = `${gx},${gy}`;
     const existing = this.edificioMeshes.get(key);
 
@@ -1014,8 +1058,14 @@ export class ThreeMapEngineClass {
       return;
     }
 
-    // Se já é o mesmo objeto montado e já é um FBX completo, preserva
-    if (existing && existing.userData.objetoId === objetoId && existing.userData.nivel === nivel && existing.userData.isFBX) {
+    // Se já é o mesmo objeto montado e já é um FBX completo com mesmo nível e rotação, preserva
+    if (
+      existing &&
+      existing.userData.objetoId === objetoId &&
+      existing.userData.nivel === nivel &&
+      (existing.userData.rotacao || 0) === (rotacao || 0) &&
+      existing.userData.isFBX
+    ) {
       return;
     }
 
@@ -1080,8 +1130,12 @@ export class ThreeMapEngineClass {
 
       obj3D.scale.set(escalaCalculada, escalaCalculada, escalaCalculada);
       obj3D.position.set(wpos.x + offsetX, wpos.y, wpos.z + offsetZ);
-      if (isFlora && obj3D.rotation) {
-        obj3D.rotation.y = ((gx * 73 + gy * 37) % 8) * (Math.PI / 4);
+      if (obj3D.rotation) {
+        if (isFlora) {
+          obj3D.rotation.y = ((gx * 73 + gy * 37) % 8) * (Math.PI / 4);
+        } else {
+          obj3D.rotation.y = (rotacao || 0) * (Math.PI / 180);
+        }
       }
       obj3D.traverse((child) => {
         if (child.isMesh) {
@@ -1166,6 +1220,7 @@ export class ThreeMapEngineClass {
     obj3D.userData = {
       objetoId,
       nivel,
+      rotacao: rotacao || 0,
       gx,
       gy,
       isFBX,

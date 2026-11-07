@@ -152,4 +152,18 @@ function criarGridLimpo() {
   console.log("✔ [Construção 2x2] Cabana Pioneira alocada e desalocada com pegada 2x2 validada.");
 }
 
+// 7. Teste de Rotação Y da Estrutura (0°, 90°, 180°, 270°)
+{
+  const grid = criarGridLimpo();
+  aplicarPincel(6, 6, "pintar", "cabana_pioneira_floresta", 1, "todas", grid, CATALOGO, {
+    gridSize: GRID_SIZE,
+    rotacao: 90
+  });
+
+  assert.strictEqual(grid[6][6].objeto, "cabana_pioneira_floresta", "Âncora da cabana em (6,6)");
+  assert.strictEqual(grid[6][6].rotacao, 90, "Orientação Y da estrutura deve ser 90 graus");
+  assert.strictEqual(grid[7][6].rotacao, 90, "Célula periférica vinculada deve portar rotação de 90 graus");
+  console.log("✔ [Rotação Y] Construção com rotação Y (90°) validada com persistência atômica.");
+}
+
 console.log("=== TODOS OS TESTES DE CONSTRUÇÃO MULTI-TILE FORAM CONCLUÍDOS COM SUCESSO! ===");
