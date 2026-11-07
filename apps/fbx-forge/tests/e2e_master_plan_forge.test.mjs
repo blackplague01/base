@@ -90,51 +90,72 @@ assert.equal(metrics4x4.townBuilderTargetSpan3D, 72, 'Malha 4x4 no Town-Builder 
 assert.equal(metrics4x4.townBuilderScaleFactor, 10, 'Malha 7.2m escalada para 72 deve ter townBuilderScaleFactor = 10');
 console.log(`  ✓ Malha 4x4 Colossal validada: footprint=${metrics4x4.recommendedFootprint}, targetSpan3D=${metrics4x4.townBuilderTargetSpan3D}, area=${metrics4x4.areaM2}m²`);
 
+// 1.4 Assadura e Normalização de Escala (bakeFootprintScale)
+const rawGeo = new THREE.BoxGeometry(10.0, 15.0, 10.0);
+const rawMesh = new THREE.Mesh(rawGeo, new THREE.MeshStandardMaterial({ color: 0x9333ea }));
+rawMesh.position.set(5.0, 12.0, -3.0);
+rawMesh.updateMatrixWorld(true);
+
+const baked = FootprintValidator.bakeFootprintScale(rawMesh, '2x2');
+assert.ok(baked, 'bakeFootprintScale deve retornar resultado válido');
+assert.equal(baked.object3D.scale.x, 1, 'Escala do nó após assadura deve ser congelada em 1.0');
+assert.ok(baked.metrics.isGrounded, `Base deve assentar em Y=0 (minY=${baked.metrics.minY})`);
+assert.ok(baked.metrics.isCenteredXZ, `Centro XZ deve ser alinhado na origem (dX=${baked.metrics.centerOffsetX}, dZ=${baked.metrics.centerOffsetZ})`);
+assert.ok(Math.abs(Math.max(baked.metrics.width, baked.metrics.depth) - 3.6) < 0.05, `Extensão máxima deve ser ~3.6m para 2x2 (obtido: ${Math.max(baked.metrics.width, baked.metrics.depth)})`);
+console.log(`  ✓ Assadura de Escala (Bake Scale) validada: span 2x2 = ${Math.max(baked.metrics.width, baked.metrics.depth)}m, minY = ${baked.metrics.minY}m`);
+
 // -------------------------------------------------------------------------
-// 2. FASE I.B & I.C — DICIONÁRIO CANÔNICO, AUTOLINKS, 4 VERTICAIS & MANIFESTO EM DISCO
+// 2. FASE I.B & I.C — DICIONÁRIO CANÔNICO DO ATO I, SLOTS & MANIFESTO EM DISCO
 // -------------------------------------------------------------------------
-console.log('\n→ [Fase I.B & I.C] Verificando Expansão do DICIONARIO_CANONICO, 4 Verticais e Sincronia em Disco...');
+console.log('\n→ [Fase I.B & I.C] Verificando DICIONARIO_CANONICO do Ato I, Slots e Sincronia em Disco...');
 
-// Verifica presença de itens legados e seus autolinkBlueprint
-assert.ok(DICIONARIO_CANONICO.nexus, 'Item clássico nexus deve existir no DICIONARIO_CANONICO');
-assert.equal(DICIONARIO_CANONICO.nexus.autolinkBlueprint, 'nexus_blueprint', 'nexus deve apontar para nexus_blueprint');
+// Verifica presença dos itens do Ato I e seus autolinkBlueprint
+assert.ok(DICIONARIO_CANONICO.cabana_pioneira_floresta, 'cabana_pioneira_floresta deve existir no DICIONARIO_CANONICO');
+assert.equal(DICIONARIO_CANONICO.cabana_pioneira_floresta.autolinkBlueprint, 'cabana_blueprint');
 
-assert.ok(DICIONARIO_CANONICO.butcher_table, 'butcher_table deve existir no DICIONARIO_CANONICO');
-assert.equal(DICIONARIO_CANONICO.butcher_table.autolinkBlueprint, 'talho_blueprint', 'butcher_table deve apontar para talho_blueprint');
+assert.ok(DICIONARIO_CANONICO.casa_enxaimel_floresta, 'casa_enxaimel_floresta deve existir no DICIONARIO_CANONICO');
+assert.equal(DICIONARIO_CANONICO.casa_enxaimel_floresta.autolinkBlueprint, 'casa_enxaimel_blueprint');
 
-assert.ok(DICIONARIO_CANONICO.crypt, 'crypt deve existir no DICIONARIO_CANONICO');
-assert.equal(DICIONARIO_CANONICO.crypt.autolinkBlueprint, 'cripta_blueprint', 'crypt deve apontar para cripta_blueprint');
+assert.ok(DICIONARIO_CANONICO.celeiro_graos_floresta, 'celeiro_graos_floresta deve existir no DICIONARIO_CANONICO');
+assert.equal(DICIONARIO_CANONICO.celeiro_graos_floresta.autolinkBlueprint, 'granary_blueprint');
 
 assert.ok(DICIONARIO_CANONICO.sawmill, 'sawmill deve existir no DICIONARIO_CANONICO');
-assert.equal(DICIONARIO_CANONICO.sawmill.autolinkBlueprint, 'sawmill_blueprint', 'sawmill deve apontar para sawmill_blueprint');
+assert.equal(DICIONARIO_CANONICO.sawmill.autolinkBlueprint, 'sawmill_blueprint');
 
 assert.ok(DICIONARIO_CANONICO.sanctuary, 'sanctuary deve existir no DICIONARIO_CANONICO');
-assert.equal(DICIONARIO_CANONICO.sanctuary.autolinkBlueprint, 'BP_Sanctuary', 'sanctuary deve apontar para BP_Sanctuary');
+assert.equal(DICIONARIO_CANONICO.sanctuary.autolinkBlueprint, 'BP_Sanctuary');
 
-assert.ok(DICIONARIO_CANONICO.sarcophagus, 'sarcophagus deve existir no DICIONARIO_CANONICO');
-assert.ok(DICIONARIO_CANONICO.bone_altar, 'bone_altar deve existir no DICIONARIO_CANONICO');
-assert.ok(DICIONARIO_CANONICO.blood_fountain, 'blood_fountain deve existir no DICIONARIO_CANONICO');
-assert.ok(DICIONARIO_CANONICO.void_portal, 'void_portal deve existir no DICIONARIO_CANONICO');
+assert.ok(DICIONARIO_CANONICO.torre_vigia_floresta, 'torre_vigia_floresta deve existir no DICIONARIO_CANONICO');
+assert.equal(DICIONARIO_CANONICO.torre_vigia_floresta.autolinkBlueprint, 'tower_blueprint');
 
-console.log('  ✓ Autolinks de Blueprints (nexus_blueprint, talho_blueprint, cripta_blueprint, sawmill_blueprint, BP_Sanctuary) confirmados.');
+assert.ok(DICIONARIO_CANONICO.arvore_floresta_01, 'arvore_floresta_01 deve existir no DICIONARIO_CANONICO');
+assert.ok(DICIONARIO_CANONICO.tier1_arrastador_mordecai, 'tier1_arrastador_mordecai deve existir no DICIONARIO_CANONICO');
+assert.ok(DICIONARIO_CANONICO.tier1_cria_cadaverica, 'tier1_cria_cadaverica deve existir no DICIONARIO_CANONICO');
 
-// Inicializa catálogo e audita as 4 Verticais de Conquistas
+console.log('  ✓ Autolinks de Blueprints do Ato I (cabana, casa_enxaimel, granary, sawmill, BP_Sanctuary, tower) confirmados.');
+
+// Inicializa catálogo e audita as Verticais e o Gatekeeper de Pré-Voo
 const catalog = new AssetCatalog();
 await catalog.loadVoidDomainPreset();
 
+assert.equal(catalog.items.length, 23, 'Catálogo do Bone Studio deve conter exatamente os 23 itens do Ato I');
+
 assert.ok(VERTICAIS_CONQUISTAS.VERTICAL_I, 'Vertical I (O Arquiteto da Matéria) deve existir');
-assert.ok(VERTICAIS_CONQUISTAS.VERTICAL_II, 'Vertical II (A Missa do Talho) deve existir');
 assert.ok(VERTICAIS_CONQUISTAS.VERTICAL_III, 'Vertical III (A Soberania da Legião) deve existir');
 assert.ok(VERTICAIS_CONQUISTAS.VERTICAL_IV, 'Vertical IV (As Infrações do Vazio) deve existir');
 
-const auditReport = catalog.auditAchievementsAndBiomes('all');
-assert.equal(auditReport.allVerticalsHealthy, true, 'Todas as 4 Verticais de Conquistas devem estar 100% cobertas pelo catálogo');
+const auditReport = catalog.auditAchievementsAndBiomes('ATO_I');
+assert.equal(auditReport.allVerticalsHealthy, true, 'Todas as Verticais de Conquistas do Ato I devem estar 100% cobertas pelo catálogo');
 assert.equal(auditReport.coverageRatio, 1.0, 'Taxa de cobertura de conquistas deve ser 1.0 (100%)');
-assert.ok(auditReport.blueprintsLinked.includes('nexus_blueprint'), 'Relatório deve listar nexus_blueprint vinculado');
-assert.ok(auditReport.blueprintsLinked.includes('talho_blueprint'), 'Relatório deve listar talho_blueprint vinculado');
-assert.ok(auditReport.blueprintsLinked.includes('cripta_blueprint'), 'Relatório deve listar cripta_blueprint vinculado');
+assert.ok(auditReport.blueprintsLinked.includes('cabana_blueprint'), 'Relatório deve listar cabana_blueprint vinculado');
+assert.ok(auditReport.blueprintsLinked.includes('sawmill_blueprint'), 'Relatório deve listar sawmill_blueprint vinculado');
+assert.ok(auditReport.blueprintsLinked.includes('BP_Sanctuary'), 'Relatório deve listar BP_Sanctuary vinculado');
 
-console.log(`  ✓ Auditoria das 4 Verticais: ${auditReport.coveredAchievements}/${auditReport.totalAchievements} conquistas cobertas (${auditReport.coverageRatio * 100}%).`);
+const biomeAudit = catalog.auditBiomeIntegrity('ATO_I');
+assert.equal(biomeAudit.slotsGatekeeper.aprovado, true, 'Gatekeeper de Pré-Voo deve aprovar 23/23 slots do Ato I');
+assert.equal(biomeAudit.slotsGatekeeper.validos, 23);
+
+console.log(`  ✓ Auditoria do Ato I e Gatekeeper de Pré-Voo: 23/23 slots homologados (100%).`);
 
 // Verifica sincronia física do manifesto_necro_void.json em disco (fbx-forge/data e town-builder/js/data)
 const forgeManifestPath = path.resolve(__dirname, '../data/manifesto_necro_void.json');
@@ -152,11 +173,11 @@ assert.ok(diskManifest.dogmaMedicao, 'Manifesto em disco deve conter o bloco dog
 assert.equal(diskManifest.dogmaMedicao.townBuilderTileSize3D, 20, 'Manifesto em disco deve registrar townBuilderTileSize3D === 20');
 assert.equal(diskManifest.dogmaMedicao.isoRatio, '2:1', 'Manifesto em disco deve registrar isoRatio === "2:1"');
 assert.ok(diskManifest.verticaisConquistas, 'Manifesto em disco deve conter verticaisConquistas');
-assert.ok((diskManifest.biomas_e_atos.ato_1.subpacks.INFRA.some(i => i.id === 'nexus' && i.autolink_blueprint === 'nexus_blueprint')) || (diskManifest.biomas_e_atos.ato_2.subpacks.INFRA.some(i => i.id === 'nexus' && i.autolink_blueprint === 'nexus_blueprint')), 'Manifesto deve conter nexus com autolink_blueprint');
-assert.ok(diskManifest.biomas_e_atos.ato_2.subpacks.CONQUISTA.some(i => i.id === 'butcher_table' && i.autolink_blueprint === 'talho_blueprint'), 'Manifesto deve conter butcher_table com autolink_blueprint');
-assert.ok(diskManifest.biomas_e_atos.ato_3.subpacks.CONQUISTA.some(i => i.id === 'void_portal'), 'Manifesto deve conter void_portal no Ato III');
+assert.ok(diskManifest.biomas_e_atos.ato_1.subpacks.INFRA.some(i => i.id === 'cabana_pioneira_floresta' && i.autolink_blueprint === 'cabana_blueprint'), 'Manifesto deve conter cabana_pioneira_floresta com autolink_blueprint');
+assert.ok(diskManifest.biomas_e_atos.ato_1.subpacks.INFRA.some(i => i.id === 'sawmill' && i.autolink_blueprint === 'sawmill_blueprint'), 'Manifesto deve conter sawmill com autolink_blueprint');
+assert.ok(diskManifest.biomas_e_atos.ato_1.subpacks.CONQUISTA.some(i => i.id === 'sanctuary' && i.autolink_blueprint === 'BP_Sanctuary'), 'Manifesto deve conter sanctuary com autolink_blueprint');
 
-console.log('  ✓ Sincronia física de manifesto_necro_void.json confirmada entre fbx-forge e town-builder (82 itens canônicos).');
+console.log('  ✓ Sincronia física de manifesto_necro_void.json confirmada entre fbx-forge e town-builder (23 itens canônicos do Ato I).');
 
 // -------------------------------------------------------------------------
 // 3. FASE IV.A — COMPOSITOR DE DIORAMAS MULTI-PROPS (DioramaComposer)

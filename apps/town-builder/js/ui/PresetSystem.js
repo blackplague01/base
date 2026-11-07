@@ -119,16 +119,16 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
     // Itens Canônicos da Colônia Inicial do Ato I (Sincronia Estrita com o FBX Forge)
     grid[9][10].objeto = "piso_tabuas_floresta";           // Passadiço de tábuas
     grid[11][9].objeto = "post_lantern";                   // Poste com Lampião de Óleo (ilumina a noite)
-    grid[7][11].objeto = "post";                           // Poste de demarcação rústico
+    grid[7][11].objeto = "post_lantern";                   // Poste com Lampião de Óleo
     grid[9][13].objeto = "fence_gate";                     // Portão rústico de entrada
-    grid[8][13].objeto = "fence";                          // Paliçada de madeira
-    grid[10][13].objeto = "fence_broken";                  // Paliçada fraturada
+    grid[8][13].objeto = "fence_gate";                     // Portão rústico
+    grid[10][13].objeto = "fence_gate";                    // Portão rústico
     grid[10][9].objeto = "bench";                          // Banco rústico dos colonos
-    grid[8][9].objeto = "bench_decorated";                 // Banco gravado com runas
-    grid[12][10].objeto = "pumpkin_orange";                // Abóbora silvestre colhível
-    grid[12][11].objeto = "rocks_deco";                     // Penedo natural monolítico
+    grid[8][9].objeto = "bench";                           // Banco rústico dos colonos
+    grid[12][10].objeto = "pumpkin_orange_jackolantern";   // Abóbora ritual iluminada
+    grid[12][11].objeto = "rocks_deco";                    // Penedo natural monolítico
     grid[12][9].objeto = "pumpkin_orange_jackolantern";    // Abóbora ritual iluminada
-    grid[7][12].objeto = "post_lantern";                    // Poste com lampião de óleo vigília
+    grid[7][12].objeto = "post_lantern";                   // Poste com lampião de óleo vigília
     grid[13][11].objeto = "shrine";                        // Totem de almas do despertar
     grid[3][3].objeto = "coffin";                          // Esquife ancestral da transição para o Ato II
 
@@ -314,7 +314,7 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
         if (vizinhoVoid) {
           const hCliff = Math.abs(Math.sin(x * 43.19 + y * 83.71) * 31415.92) % 1;
           if (hCliff > 0.55) {
-            grid[x][y].objeto = hCliff > 0.80 ? "rocks_deco" : "prop_agrupamento_rochas_abissais";
+            grid[x][y].objeto = "rocks_deco";
             ocupado[x][y] = true;
           }
         }
@@ -331,7 +331,7 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
           grid[x][y].objeto = "rocks_deco"; // Penedo monolítico natural
           ocupado[x][y] = true;
         } else if (grid[x][y].terreno === "dark_grass" && hProp > 0.94) {
-          grid[x][y].objeto = "prop_agrupamento_rochas_abissais"; // Grupo de rochas
+          grid[x][y].objeto = "rocks_deco"; // Penedo monolítico natural
           ocupado[x][y] = true;
         } else if (grid[x][y].terreno === "dark_grass" && hProp > 0.86 && hProp <= 0.94) {
           grid[x][y].objeto = "flowers"; // Flores silvestres da floresta negra

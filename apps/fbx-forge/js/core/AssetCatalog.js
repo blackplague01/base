@@ -14,59 +14,76 @@ export const VERTICAIS_CONQUISTAS = {
     subtitulo: 'Infraestrutura, Bastião, Serraria & Logística',
     cor: '#c9a227',
     conquistas: [
-      { id: 'primeiro_bastião', nome: 'O Primeiro Bastião', ato: 'ATO_I', metaAssets: ['cabana_pioneira_floresta', 'nexus'] },
+      { id: 'primeiro_bastião', nome: 'O Primeiro Bastião', ato: 'ATO_I', metaAssets: ['cabana_pioneira_floresta'] },
       { id: 'povoamento_sombrio', nome: 'Povoamento Sombrio', ato: 'ATO_I', metaAssets: ['casa_enxaimel_floresta'] },
-      { id: 'estocagem_do_abismo', nome: 'Estocagem do Abismo', ato: 'ATO_I', metaAssets: ['celeiro_graos_floresta', 'granary', 'stockpile'] },
-      { id: 'olhar_do_vazio', nome: 'O Olhar do Vazio', ato: 'ATO_I', metaAssets: ['torre_vigia_floresta', 'tower'] },
+      { id: 'estocagem_do_abismo', nome: 'Estocagem do Abismo', ato: 'ATO_I', metaAssets: ['celeiro_graos_floresta'] },
+      { id: 'olhar_do_vazio', nome: 'O Olhar do Vazio', ato: 'ATO_I', metaAssets: ['torre_vigia_floresta'] },
       { id: 'lenhador_ancestral', nome: 'Lenhador Ancestral', ato: 'ATO_I', metaAssets: ['arvore_floresta_01', 'arvore_floresta_02', 'sawmill'] },
       { id: 'lenhador_sombrio', nome: 'Ceifador da Floresta Negra', ato: 'ATO_I', metaAssets: ['arvore_floresta_04', 'arvore_floresta_06', 'arvore_floresta_08', 'arvore_floresta_10'] }
-    ]
-  },
-  VERTICAL_II: {
-    id: 'VERTICAL_II',
-    titulo: 'Vertical II · A Missa do Talho',
-    subtitulo: 'Evisceração, Criptas, Sarcófagos & Relíquias',
-    cor: '#dc2626',
-    conquistas: [
-      { id: 'missa_do_talho', nome: 'A Missa do Talho', ato: 'ATO_II', metaAssets: ['butcher_table', 'cowking', 'talho'] },
-      { id: 'banquete_dos_carniçais', nome: 'Banquete dos Carniçais', ato: 'ATO_II', metaAssets: ['shrine', 'bone_altar', 'blood_fountain'] },
-      { id: 'despertar_da_nobreza_putrefata', nome: 'Despertar da Nobreza Putrefata', ato: 'ATO_II', metaAssets: ['coffin_decorated', 'sarcophagus', 'crypt'] }
     ]
   },
   VERTICAL_III: {
     id: 'VERTICAL_III',
     titulo: 'Vertical III · A Soberania da Legião',
-    subtitulo: 'Servos, Arrastadores, Esfoladores & Guardiões',
+    subtitulo: 'Servos & Arrastadores do Ato I',
     cor: '#22d3ee',
     conquistas: [
-      { id: 'olhar_de_mordecai', nome: 'O Olhar de Mordecai', ato: 'ATO_I', metaAssets: ['tier1_arrastador_mordecai', 'arrastador'] },
-      { id: 'despertar_dos_servos', nome: 'Despertar dos Servos', ato: 'ATO_I', metaAssets: ['tier1_cria_cadaverica', 'servical'] },
-      { id: 'ceifa_abissal', nome: 'A Ceifa Abissal', ato: 'ATO_II', metaAssets: ['tier2_ceifador_carnical', 'esfolador'] },
-      { id: 'ascensao_ao_vazio', nome: 'Ascensão ao Vazio', ato: 'ATO_III', metaAssets: ['tier3_guardiao_ascenso', 'ascenso'] }
+      { id: 'olhar_de_mordecai', nome: 'O Olhar de Mordecai', ato: 'ATO_I', metaAssets: ['tier1_arrastador_mordecai'] },
+      { id: 'despertar_dos_servos', nome: 'Despertar dos Servos', ato: 'ATO_I', metaAssets: ['tier1_cria_cadaverica'] }
     ]
   },
   VERTICAL_IV: {
     id: 'VERTICAL_IV',
     titulo: 'Vertical IV · As Infrações do Vazio',
-    subtitulo: 'Âncoras, Portais Abissais, Santuários & Liturgia',
+    subtitulo: 'Santuário de Almas & Liturgia Primordial',
     cor: '#c084fc',
     conquistas: [
-      { id: 'sede_de_almas', nome: 'A Sede de Almas', ato: 'ATO_I', metaAssets: ['worship_totem', 'sanctuary', 'soul_brazier'] },
-      { id: 'travessia_do_abismo', nome: 'A Travessia do Abismo', ato: 'ATO_III', metaAssets: ['void_portal', 'runic_pillar', 'iron_gate'] }
+      { id: 'sede_de_almas', nome: 'A Sede de Almas', ato: 'ATO_I', metaAssets: ['sanctuary'] }
     ]
   }
 };
 
+/**
+ * Matriz Canônica dos 23 Slots Funcionais do Ato I
+ * Contrato inviolável auditado pelo Gatekeeper de Pré-Voo
+ */
+export const SLOTS_CANONICOS_ATO_1 = [
+  { slot_id: 'ATO1_NAT_01', ordem: 'NATUREZA', papel: 'recurso_madeira', cascaPadrao: 'arvore_floresta_01', fp: '4x4' },
+  { slot_id: 'ATO1_NAT_02', ordem: 'NATUREZA', papel: 'recurso_madeira', cascaPadrao: 'arvore_floresta_02', fp: '4x4' },
+  { slot_id: 'ATO1_NAT_03', ordem: 'NATUREZA', papel: 'recurso_madeira', cascaPadrao: 'arvore_floresta_04', fp: '2x2' },
+  { slot_id: 'ATO1_NAT_04', ordem: 'NATUREZA', papel: 'recurso_madeira', cascaPadrao: 'arvore_floresta_06', fp: '2x2' },
+  { slot_id: 'ATO1_NAT_05', ordem: 'NATUREZA', papel: 'recurso_madeira', cascaPadrao: 'arvore_floresta_08', fp: '1x1' },
+  { slot_id: 'ATO1_NAT_06', ordem: 'NATUREZA', papel: 'recurso_madeira', cascaPadrao: 'arvore_floresta_10', fp: '1x1' },
+  { slot_id: 'ATO1_INF_01', ordem: 'INFRA', papel: 'moradia_basica', cascaPadrao: 'cabana_pioneira_floresta', fp: '2x2', conquista: 'arch_first_shelter' },
+  { slot_id: 'ATO1_INF_02', ordem: 'INFRA', papel: 'moradia_expandida', cascaPadrao: 'casa_enxaimel_floresta', fp: '2x2', conquista: 'legion_expansion' },
+  { slot_id: 'ATO1_INF_03', ordem: 'INFRA', papel: 'deposito_despojos', cascaPadrao: 'celeiro_graos_floresta', fp: '2x2', conquista: 'arch_stockpile_order' },
+  { slot_id: 'ATO1_INF_04', ordem: 'INFRA', papel: 'refino_madeira', cascaPadrao: 'sawmill', fp: '2x2', conquista: 'reap_dark_steel' },
+  { slot_id: 'ATO1_INF_05', ordem: 'INFRA', papel: 'sentinela_vigia', cascaPadrao: 'torre_vigia_floresta', fp: '2x2', conquista: 'void_first_bell' },
+  { slot_id: 'ATO1_INF_06', ordem: 'INFRA', papel: 'perimetro_muralha', cascaPadrao: 'fence_gate', fp: '1x1', conquista: 'arch_fortress_rise' },
+  { slot_id: 'ATO1_ADR_01', ordem: 'ADERECOS', papel: 'ponto_iluminacao', cascaPadrao: 'post_lantern', fp: '1x1' },
+  { slot_id: 'ATO1_ADR_02', ordem: 'ADERECOS', papel: 'ponto_descanso', cascaPadrao: 'bench', fp: '1x1' },
+  { slot_id: 'ATO1_ADR_03', ordem: 'ADERECOS', papel: 'marcador_ritual', cascaPadrao: 'pumpkin_orange_jackolantern', fp: '1x1' },
+  { slot_id: 'ATO1_ADR_04', ordem: 'ADERECOS', papel: 'obstrucao_mineral', cascaPadrao: 'rocks_deco', fp: '1x1' },
+  { slot_id: 'ATO1_ADR_05', ordem: 'ADERECOS', papel: 'residuo_toco', cascaPadrao: 'stump', fp: '1x1' },
+  { slot_id: 'ATO1_ADR_06', ordem: 'ADERECOS', papel: 'flora_alivio', cascaPadrao: 'flowers', fp: '1x1' },
+  { slot_id: 'ATO1_MAG_01', ordem: 'CONQUISTA', papel: 'santuario_almas', cascaPadrao: 'sanctuary', fp: '3x3', conquista: 'arch_necropolis' },
+  { slot_id: 'ATO1_VIA_01', ordem: 'TERRENOS', papel: 'piso_tabuas', cascaPadrao: 'piso_tabuas_floresta', fp: '1x1' },
+  { slot_id: 'ATO1_VIA_02', ordem: 'TERRENOS', papel: 'trilha_batida', cascaPadrao: 'path_a', fp: '1x1' },
+  { slot_id: 'ATO1_LEG_01', ordem: 'LEGIAO', papel: 'coletor_lenhador', cascaPadrao: 'tier1_cria_cadaverica', fp: '1x1', conquista: 'legion_initiate' },
+  { slot_id: 'ATO1_LEG_02', ordem: 'LEGIAO', papel: 'arrastador_corpos', cascaPadrao: 'tier1_arrastador_mordecai', fp: '1x1', conquista: 'reap_first_corpse' }
+];
+
 export const DICIONARIO_CANONICO = {
   // ═══════════════════════════════════════════════════════════════════════
-  // ATO I · FLORESTA NEGRA (EXTERIOR)
+  // ATO I · FLORESTA NEGRA (EXCLUSIVAMENTE OS 23 SLOTS CANÔNICOS SOBERANOS)
   // ═══════════════════════════════════════════════════════════════════════
 
-  // 1. INFRAESTRUTURA CANÔNICA DO ATO I (EXATAMENTE AS 6 ESTRUTURAS PRINCIPAIS)
-  'cabana_pioneira_floresta': { tipo: 'Infraestrutura Pioneira', papel: 'Cabana Pioneira dos Servos (Pop +2)', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'moradia', criticidade: 'vital', footprint: '1x1', custo: { madeira: 15, carneOssos: 0, essencia: 0 }, sagaGoal: 'primeiro_bastião', autolinkBlueprint: 'cabana_blueprint' },
-  'casa_enxaimel_floresta': { tipo: 'Habitação Feudal', papel: 'Moradia Enxaimel Feudal (Pop +3)', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'moradia', criticidade: 'vital', footprint: '2x2', custo: { madeira: 35, carneOssos: 0, essencia: 0 }, sagaGoal: 'povoamento_sombrio', autolinkBlueprint: 'casa_enxaimel_blueprint' },
-  'celeiro_graos_floresta': { tipo: 'Estoque Feudal', papel: 'Celeiro Feudal de Provisões (Cap 150)', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'estoque', criticidade: 'vital', footprint: '2x2', custo: { madeira: 25, carneOssos: 0, essencia: 0 }, sagaGoal: 'estocagem_do_abismo', autolinkBlueprint: 'granary_blueprint' },
+  // 1. INFRAESTRUTURA CANÔNICA DO ATO I (6 ESTRUTURAS)
+  'cabana_pioneira_floresta': { slot_id: 'ATO1_INF_01', tipo: 'Infraestrutura Pioneira', papel: 'Cabana Pioneira dos Servos (Pop +2)', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'moradia', criticidade: 'vital', footprint: '2x2', custo: { madeira: 15, carneOssos: 0, essencia: 0 }, sagaGoal: 'primeiro_bastião', autolinkBlueprint: 'cabana_blueprint' },
+  'casa_enxaimel_floresta': { slot_id: 'ATO1_INF_02', tipo: 'Habitação Feudal', papel: 'Moradia Enxaimel Feudal (Pop +3)', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'moradia', criticidade: 'vital', footprint: '2x2', custo: { madeira: 35, carneOssos: 0, essencia: 0 }, sagaGoal: 'povoamento_sombrio', autolinkBlueprint: 'casa_enxaimel_blueprint' },
+  'celeiro_graos_floresta': { slot_id: 'ATO1_INF_03', tipo: 'Estoque Feudal', papel: 'Celeiro Feudal de Provisões (Cap 150)', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'estoque', criticidade: 'vital', footprint: '2x2', custo: { madeira: 25, carneOssos: 0, essencia: 0 }, sagaGoal: 'estocagem_do_abismo', autolinkBlueprint: 'granary_blueprint' },
   'sawmill': {
+    slot_id: 'ATO1_INF_04',
     tipo: 'Engenho Florestal',
     papel: 'Serraria Rústica da Floresta Negra',
     ato: 'ATO_I',
@@ -86,163 +103,37 @@ export const DICIONARIO_CANONICO = {
     produtoGerado: 'madeira_refinada',
     taxaProducao: '2 Toras -> 5 Tábuas (ciclo: 6s)'
   },
-  'torre_vigia_floresta': { tipo: 'Sentinela Medieval', papel: 'Torre de Vigia Medieval (Visão 16)', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'artilharia', criticidade: 'conquista', footprint: '2x2', custo: { madeira: 60, carneOssos: 0, essencia: 0 }, sagaGoal: 'olhar_do_vazio', autolinkBlueprint: 'tower_blueprint' },
-  'fence_gate': { tipo: 'Paliçada de Madeira', papel: 'Portão Rústico de Entrada', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'artilharia', criticidade: 'vital', footprint: '1x1', custo: { madeira: 5, carneOssos: 0, essencia: 0 } },
+  'torre_vigia_floresta': { slot_id: 'ATO1_INF_05', tipo: 'Sentinela Medieval', papel: 'Torre de Vigia Medieval (Visão 16)', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'artilharia', criticidade: 'conquista', footprint: '2x2', custo: { madeira: 60, carneOssos: 0, essencia: 0 }, sagaGoal: 'olhar_do_vazio', autolinkBlueprint: 'tower_blueprint' },
+  'fence_gate': { slot_id: 'ATO1_INF_06', tipo: 'Paliçada de Madeira', papel: 'Portão Rústico de Entrada', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'artilharia', criticidade: 'vital', footprint: '1x1', custo: { madeira: 5, carneOssos: 0, essencia: 0 } },
 
-  // ESTRUTURAS AUXILIARES & LEGADO (ALOCADAS NO ATO II)
-  'granary': { tipo: 'Estoque Feudal', papel: 'Celeiro Feudal de Provisões (Legado)', ato: 'ATO_II', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'estoque', criticidade: 'vital', footprint: '2x2', custo: { madeira: 25, carneOssos: 0, essencia: 0 }, autolinkBlueprint: 'granary_blueprint' },
-  'stockpile': { tipo: 'Câmara Logística', papel: 'Câmara de Despojos & Matéria', ato: 'ATO_II', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'estoque', criticidade: 'vital', footprint: '2x2', custo: { madeira: 35, carneOssos: 10, essencia: 0 }, autolinkBlueprint: 'stockpile_blueprint' },
-  'nexus': { tipo: 'Coração Soberano', papel: 'Nexus Abissal · Trono da Soberania do Talho', ato: 'ATO_II', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'arquitetura', criticidade: 'vital', footprint: '4x4', custo: { madeira: 100, carneOssos: 50, essencia: 10 }, sagaGoal: 'primeiro_bastião', autolinkBlueprint: 'nexus_blueprint' },
-  'tower': { tipo: 'Sentinela Medieval', papel: 'Torre de Vigia do Bastião (Legado)', ato: 'ATO_II', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'artilharia', criticidade: 'conquista', footprint: '2x2', autolinkBlueprint: 'tower_blueprint' },
-  'fence': { tipo: 'Paliçada de Madeira', papel: 'Cerca Rústica de Limite do Acampamento', ato: 'ATO_II', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'artilharia', criticidade: 'vital', footprint: '1x1' },
-  'fence_broken': { tipo: 'Paliçada de Madeira', papel: 'Cerca de Madeira Fraturada', ato: 'ATO_II', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'artilharia', criticidade: 'cosmetico', footprint: '1x1' },
+  // 2. NATUREZA (6 ÁRVORES CANÔNICAS DO ATO I)
+  'arvore_floresta_01': { slot_id: 'ATO1_NAT_01', tipo: 'Monumento Ancestral', papel: 'Carvalho Ancestral Primordial (4x4)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '4x4', lootTipo: 'madeira', lootQtd: 25, cargasFlora: 5, degradacaoPara: 'arvore_floresta_04', sagaGoal: 'lenhador_ancestral' },
+  'arvore_floresta_02': { slot_id: 'ATO1_NAT_02', tipo: 'Monumento Ancestral', papel: 'Freixo Centenário do Vazio (4x4)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '4x4', lootTipo: 'madeira', lootQtd: 25, cargasFlora: 5, degradacaoPara: 'arvore_floresta_06', sagaGoal: 'lenhador_ancestral' },
+  'arvore_floresta_04': { slot_id: 'ATO1_NAT_03', tipo: 'Guardiã do Bosque', papel: 'Pinheiro Sombrio Robusto (2x2)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '2x2', lootTipo: 'madeira', lootQtd: 12, cargasFlora: 3, degradacaoPara: 'arvore_floresta_08', sagaGoal: 'lenhador_sombrio' },
+  'arvore_floresta_06': { slot_id: 'ATO1_NAT_04', tipo: 'Guardiã do Bosque', papel: 'Carvalho Marcado pelo Vazio (2x2)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '2x2', lootTipo: 'madeira', lootQtd: 12, cargasFlora: 3, degradacaoPara: 'arvore_floresta_10', sagaGoal: 'lenhador_sombrio' },
+  'arvore_floresta_08': { slot_id: 'ATO1_NAT_05', tipo: 'Árvore de Borda', papel: 'Tronco Esguio Ressequido (1x1)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '1x1', lootTipo: 'madeira', lootQtd: 6, cargasFlora: 2, degradacaoPara: 'stump', sagaGoal: 'lenhador_sombrio' },
+  'arvore_floresta_10': { slot_id: 'ATO1_NAT_06', tipo: 'Árvore de Borda', papel: 'Galho Retorcido do Abismo (1x1)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '1x1', lootTipo: 'madeira', lootQtd: 6, cargasFlora: 2, degradacaoPara: 'stump', sagaGoal: 'lenhador_sombrio' },
 
-  // 2. TERRENOS & VIAS DO ATO I (EXATAMENTE AS 2 VIAS CANÔNICAS)
-  'piso_tabuas_floresta': { tipo: 'Via Florestal', papel: 'Passadiço de Tábuas de Madeira', ato: 'ATO_I', ordem: 'terrenos', cat: 'TERRENOS', subpack: 'TERRENOS', especialidade: 'vias', criticidade: 'cosmetico', footprint: '1x1', custo: { madeira: 1, carneOssos: 0, essencia: 0 } },
-  'path_a': { tipo: 'Via Florestal', papel: 'Trilha de Terra e Folhagens A', ato: 'ATO_I', ordem: 'terrenos', cat: 'TERRENOS', subpack: 'TERRENOS', especialidade: 'vias', criticidade: 'cosmetico', footprint: '1x1', custo: { madeira: 1, carneOssos: 0, essencia: 0 } },
+  // 3. ADEREÇOS (6 SLOTS CANÔNICOS DO ATO I)
+  'post_lantern': { slot_id: 'ATO1_ADR_01', tipo: 'Iluminação Externa', papel: 'Poste com Lampião de Óleo Noturno', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'vital', footprint: '1x1', custo: { madeira: 4, carneOssos: 0, essencia: 0 } },
+  'bench': { slot_id: 'ATO1_ADR_02', tipo: 'Mobiliário Rústico', papel: 'Banco de Madeira dos Colonos', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'mobiliario', criticidade: 'cosmetico', footprint: '1x1' },
+  'pumpkin_orange_jackolantern': { slot_id: 'ATO1_ADR_03', tipo: 'Adereço de Fronteira', papel: 'Abóbora Marcadora Ritual Iluminada', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1' },
+  'rocks_deco': { slot_id: 'ATO1_ADR_04', tipo: 'Geologia do Bioma', papel: 'Penedo Natural Monolítico', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'props', criticidade: 'cosmetico', footprint: '1x1' },
+  'stump': { slot_id: 'ATO1_ADR_05', tipo: 'Flora Residual', papel: 'Cepo de Madeira Ancestral', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'props', criticidade: 'cosmetico', footprint: '1x1' },
+  'flowers': { slot_id: 'ATO1_ADR_06', tipo: 'Flora Silvestre', papel: 'Flores Silvestres da Floresta', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'props', criticidade: 'cosmetico', footprint: '1x1' },
 
-  // 3. MAGIA & ÂNCORAS (EXATAMENTE O 1 MONUMENTO SAGRADO DO ATO I)
-  'sanctuary': { tipo: 'Santuário de Devoção', papel: 'Santuário Consagrado do Vazio', ato: 'ATO_I', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'magia', criticidade: 'conquista', footprint: '3x3', custo: { madeira: 45, carneOssos: 25, essencia: 5 }, sagaGoal: 'sede_de_almas', autolinkBlueprint: 'BP_Sanctuary' },
-  'worship_totem': { tipo: 'Monumento de Almas', papel: 'Totem de Almas do Despertar (Ato II)', ato: 'ATO_II', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'magia', criticidade: 'conquista', footprint: '1x1', custo: { madeira: 20, carneOssos: 0, essencia: 0 }, autolinkBlueprint: 'BP_Sanctuary' },
+  // 4. MAGIA & MONUMENTO (1 SLOT SAGRADO DO ATO I)
+  'sanctuary': { slot_id: 'ATO1_MAG_01', tipo: 'Santuário de Devoção', papel: 'Santuário Consagrado do Vazio', ato: 'ATO_I', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'magia', criticidade: 'conquista', footprint: '3x3', custo: { madeira: 45, carneOssos: 25, essencia: 5 }, sagaGoal: 'sede_de_almas', autolinkBlueprint: 'BP_Sanctuary' },
 
-  // 4. NATUREZA (EXATAMENTE AS 6 ÁRVORES CANÔNICAS SOBERANAS DO ATO I)
-  'arvore_floresta_01': { tipo: 'Monumento Ancestral', papel: 'Carvalho Ancestral Primordial (4x4)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '4x4', lootTipo: 'madeira', lootQtd: 25, cargasFlora: 5, degradacaoPara: 'arvore_floresta_04', sagaGoal: 'lenhador_ancestral' },
-  'arvore_floresta_02': { tipo: 'Monumento Ancestral', papel: 'Freixo Centenário do Vazio (4x4)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '4x4', lootTipo: 'madeira', lootQtd: 25, cargasFlora: 5, degradacaoPara: 'arvore_floresta_06', sagaGoal: 'lenhador_ancestral' },
-  'arvore_floresta_04': { tipo: 'Guardiã do Bosque', papel: 'Pinheiro Sombrio Robusto (2x2)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '2x2', lootTipo: 'madeira', lootQtd: 12, cargasFlora: 3, degradacaoPara: 'arvore_floresta_08', sagaGoal: 'lenhador_sombrio' },
-  'arvore_floresta_06': { tipo: 'Guardiã do Bosque', papel: 'Carvalho Marcado pelo Vazio (2x2)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '2x2', lootTipo: 'madeira', lootQtd: 12, cargasFlora: 3, degradacaoPara: 'arvore_floresta_10', sagaGoal: 'lenhador_sombrio' },
-  'arvore_floresta_08': { tipo: 'Árvore de Borda', papel: 'Tronco Esguio Ressequido (1x1)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '1x1', lootTipo: 'madeira', lootQtd: 6, cargasFlora: 2, degradacaoPara: 'stump', sagaGoal: 'lenhador_sombrio' },
-  'arvore_floresta_10': { tipo: 'Árvore de Borda', papel: 'Galho Retorcido do Abismo (1x1)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '1x1', lootTipo: 'madeira', lootQtd: 6, cargasFlora: 2, degradacaoPara: 'stump', sagaGoal: 'lenhador_sombrio' },
+  // 5. TERRENOS & VIAS (2 SLOTS CANÔNICOS DO ATO I)
+  'piso_tabuas_floresta': { slot_id: 'ATO1_VIA_01', tipo: 'Via Florestal', papel: 'Passadiço de Tábuas de Madeira', ato: 'ATO_I', ordem: 'terrenos', cat: 'TERRENOS', subpack: 'TERRENOS', especialidade: 'vias', criticidade: 'cosmetico', footprint: '1x1', custo: { madeira: 1, carneOssos: 0, essencia: 0 } },
+  'path_a': { slot_id: 'ATO1_VIA_02', tipo: 'Via Florestal', papel: 'Trilha de Terra e Folhagens A', ato: 'ATO_I', ordem: 'terrenos', cat: 'TERRENOS', subpack: 'TERRENOS', especialidade: 'vias', criticidade: 'cosmetico', footprint: '1x1', custo: { madeira: 1, carneOssos: 0, essencia: 0 } },
 
-  // 5. ADEREÇOS (EXATAMENTE OS 6 ADEREÇOS CANÔNICOS SOBERANOS DO ATO I)
-  'post_lantern': { tipo: 'Iluminação Externa', papel: 'Poste com Lampião de Óleo Noturno', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'vital', footprint: '1x1', custo: { madeira: 4, carneOssos: 0, essencia: 0 } },
-  'bench': { tipo: 'Mobiliário Rústico', papel: 'Banco de Madeira dos Colonos', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'mobiliario', criticidade: 'cosmetico', footprint: '1x1' },
-  'pumpkin_orange_jackolantern': { tipo: 'Adereço de Fronteira', papel: 'Abóbora Marcadora Ritual Iluminada', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1' },
-  'rocks_deco': { tipo: 'Geologia do Bioma', papel: 'Penedo Natural Monolítico', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'props', criticidade: 'cosmetico', footprint: '1x1' },
-  'stump': { tipo: 'Flora Residual', papel: 'Cepo de Madeira Ancestral', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'props', criticidade: 'cosmetico', footprint: '1x1' },
-  'flowers': { tipo: 'Flora Silvestre', papel: 'Flores Silvestres da Floresta', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'props', criticidade: 'cosmetico', footprint: '1x1' },
-
-  // ADEREÇOS AUXILIARES (ALOCADOS NO ATO II)
-  'post': { tipo: 'Infraestrutura Rústica', papel: 'Poste Tosco de Madeira', ato: 'ATO_II', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1' },
-  'bench_decorated': { tipo: 'Mobiliário Rústico', papel: 'Banco Gravado com Runas da Floresta', ato: 'ATO_II', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'mobiliario', criticidade: 'cosmetico', footprint: '1x1' },
-  'pumpkin_yellow_jackolantern': { tipo: 'Adereço de Fronteira', papel: 'Abóbora Rúnica Brilhante', ato: 'ATO_II', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1' },
-  'prop_agrupamento_rochas_abissais': { tipo: 'Geologia do Bioma', papel: 'Agrupamento de Rochas da Floresta', ato: 'ATO_II', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'props', criticidade: 'cosmetico', footprint: '1x1' },
-
-  // ═══════════════════════════════════════════════════════════════════════
-  // ATO II · O DISTRITO DO TALHO (INTERIOR / CRIPTAS)
-  // ═══════════════════════════════════════════════════════════════════════
-  'talho': {
-    tipo: 'Câmara de Evisceração',
-    papel: 'O Talho Visceral dos Exumados',
-    ato: 'ATO_II',
-    ordem: 'refino',
-    cat: 'TALHO',
-    subpack: 'TALHO',
-    especialidade: 'refino',
-    criticidade: 'vital',
-    footprint: '3x3',
-    custo: { madeira: 45, carneOssos: 25, essencia: 2 },
-    sagaGoal: 'missa_do_talho',
-    autolinkBlueprint: 'talho_blueprint',
-    aptoTalho: true
-  },
-  'butcher_table': { 
-    tipo: 'Bancada de Desmembramento', 
-    papel: 'Mesa do Talho dos Exumados (Ato II)', 
-    ato: 'ATO_II', 
-    ordem: 'refino',
-    cat: 'TALHO', 
-    subpack: 'TALHO', 
-    especialidade: 'refino',
-    criticidade: 'vital', 
-    footprint: '2x2', 
-    custo: { madeira: 30, carneOssos: 15, essencia: 0 }, 
-    sagaGoal: 'missa_do_talho',
-    autolinkBlueprint: 'talho_blueprint',
-    operacao: 'bancada_talho',
-    capacidadeEstoque: 50,
-    recursoEstocado: 'despojos',
-    vagasTrabalho: 1,
-    castaTrabalho: 'esfolador',
-    insumoProducao: 'corpos_cadaveres',
-    produtoGerado: 'carne_ossos',
-    taxaProducao: '1 Cadáver -> 3 Carne + 2 Ossos (ciclo: 5s)',
-    tipoBonus: 'bonus_talho',
-    valorBonus: '+50%',
-    aptoTalho: true
-  },
-  'cowking': { 
-    tipo: 'Bancada de Desmembramento', 
-    papel: 'Bancada do Talho do Rei Vaca (Ato II)', 
-    ato: 'ATO_II', 
-    ordem: 'refino',
-    cat: 'TALHO', 
-    subpack: 'TALHO', 
-    especialidade: 'refino',
-    criticidade: 'vital', 
-    footprint: '2x2', 
-    custo: { madeira: 40, carneOssos: 20, essencia: 2 }, 
-    sagaGoal: 'missa_do_talho',
-    autolinkBlueprint: 'talho_blueprint',
-    operacao: 'bancada_talho',
-    capacidadeEstoque: 60,
-    recursoEstocado: 'despojos',
-    vagasTrabalho: 1,
-    castaTrabalho: 'esfolador',
-    insumoProducao: 'corpos_cadaveres',
-    produtoGerado: 'carne_ossos',
-    taxaProducao: '1 Cadáver -> 4 Carne + 3 Ossos (ciclo: 4s)',
-    tipoBonus: 'bonus_talho',
-    valorBonus: '+75%',
-    aptoTalho: true
-  },
-  'bone_a': { tipo: 'Despojo Visceral', papel: 'Fêmur Limpo & Ossada Curta (2 Ossos)', ato: 'ATO_II', cat: 'TALHO', subpack: 'ADERECOS', especialidade: 'reliquias', criticidade: 'recurso', footprint: '1x1', lootTipo: 'ossos', lootQtd: 2, aptoTalho: true },
-  'bone_b': { tipo: 'Despojo Visceral', papel: 'Par de Ossos Longos Desossados (3 Ossos)', ato: 'ATO_II', cat: 'TALHO', subpack: 'ADERECOS', especialidade: 'reliquias', criticidade: 'recurso', footprint: '1x1', lootTipo: 'ossos', lootQtd: 3, aptoTalho: true },
-  'bone_c': { tipo: 'Despojo Visceral', papel: 'Pilha de Fragmentos Ósseos (5 Ossos)', ato: 'ATO_II', cat: 'TALHO', subpack: 'ADERECOS', especialidade: 'reliquias', criticidade: 'recurso', footprint: '1x1', lootTipo: 'ossos', lootQtd: 5, aptoTalho: true },
-  'ribcage': { tipo: 'Matéria do Abate', papel: 'Caixa Torácica de Evisceração (6 Ossos)', ato: 'ATO_II', cat: 'TALHO', subpack: 'ADERECOS', especialidade: 'reliquias', criticidade: 'recurso', footprint: '1x1', lootTipo: 'ossos', lootQtd: 6, aptoTalho: true },
-  'skull': { tipo: 'Relíquia do Talho', papel: 'Crânio Humano Calcinado (1 Alma)', ato: 'ATO_II', cat: 'TALHO', subpack: 'ADERECOS', especialidade: 'reliquias', criticidade: 'cosmetico', footprint: '1x1', lootTipo: 'almas', lootQtd: 1, aptoTalho: true },
-  'skull_candle': { tipo: 'Iluminação Interna', papel: 'Crânio-Luminária de Rito Macabro', ato: 'ATO_II', cat: 'TALHO', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1', aptoTalho: true },
-  'post_skull': { tipo: 'Guarda da Câmara', papel: 'Pique com Crânio Sentinela', ato: 'ATO_II', cat: 'TALHO', subpack: 'ADERECOS', especialidade: 'reliquias', criticidade: 'cosmetico', footprint: '1x1', aptoTalho: true },
-  'candle': { tipo: 'Iluminação Interna', papel: 'Vela Simples de Sebo Cadavérico', ato: 'ATO_II', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1' },
-  'candle_thin': { tipo: 'Iluminação Interna', papel: 'Vela Esguia da Cripta', ato: 'ATO_II', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1' },
-  'candle_melted': { tipo: 'Iluminação Interna', papel: 'Vela Derretida em Laje de Pedra', ato: 'ATO_II', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1' },
-  'candle_triple': { tipo: 'Iluminação Interna', papel: 'Candelabro Triplo de Cera Macabra', ato: 'ATO_II', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1' },
-  'lantern_standing': { tipo: 'Iluminação Interna', papel: 'Lampião Fúnebre de Ferro Negro', ato: 'ATO_II', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1' },
-  'lantern_hanging': { tipo: 'Iluminação Interna', papel: 'Lamparina Suspensa de Corrente', ato: 'ATO_II', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1' },
-  'torch_wall': { tipo: 'Iluminação Mural', papel: 'Arandela de Fogo Fátuo da Cripta', ato: 'ATO_II', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'vital', footprint: '1x1', custo: { madeira: 2, carneOssos: 2, essencia: 0 }, aptoTalho: true },
-  'soul_brazier': { tipo: 'Pira de Almas', papel: 'Braseiro de Essência Espectral', ato: 'ATO_II', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'iluminacao', criticidade: 'conquista', footprint: '1x1', custo: { madeira: 5, carneOssos: 10, essencia: 2 }, sagaGoal: 'sede_de_almas', aptoTalho: true },
-  'shrine': { tipo: 'Altar de Evisceração', papel: 'Santuário de Abate dos Carniçais', ato: 'ATO_II', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'totens', criticidade: 'conquista', footprint: '2x2', custo: { madeira: 0, carneOssos: 50, essencia: 5 }, sagaGoal: 'banquete_dos_carniçais', autolinkBlueprint: 'BP_Sanctuary', aptoTalho: true },
-  'shrine_candles': { tipo: 'Altar Consagrado', papel: 'Santuário com Chamas Rituais Acesas', ato: 'ATO_II', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'totens', criticidade: 'conquista', footprint: '2x2', autolinkBlueprint: 'BP_Sanctuary', aptoTalho: true },
-  'bone_altar': { tipo: 'Altar Ossuário', papel: 'Altar de Ossos Entrelaçados', ato: 'ATO_II', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'totens', criticidade: 'conquista', footprint: '2x2', custo: { madeira: 0, carneOssos: 45, essencia: 4 }, sagaGoal: 'banquete_dos_carniçais', autolinkBlueprint: 'BP_Sanctuary', aptoTalho: true },
-  'blood_fountain': { tipo: 'Fonte Hemática', papel: 'Fonte de Sangue Coagulado', ato: 'ATO_II', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'totens', criticidade: 'conquista', footprint: '2x2', custo: { madeira: 0, carneOssos: 60, essencia: 8 }, sagaGoal: 'banquete_dos_carniçais', aptoTalho: true },
-  'plaque': { tipo: 'Laje Funerária', papel: 'Placa de Selamento de Cripta', ato: 'ATO_II', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'lapides', criticidade: 'cosmetico', footprint: '1x1' },
-  'plaque_candles': { tipo: 'Laje Sacrificial', papel: 'Laje de Evisceração com Velas Acesas', ato: 'ATO_II', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'lapides', criticidade: 'cosmetico', footprint: '1x1' },
-  'arch': { tipo: 'Arquitetura Interior', papel: 'Arco de Sustentação em Pedra Gótica', ato: 'ATO_II', cat: 'INFRA', subpack: 'INFRA', especialidade: 'arquitetura', criticidade: 'vital', footprint: '1x1', custo: { madeira: 0, carneOssos: 10, essencia: 0 } },
-  'arch_gate': { tipo: 'Arquitetura Interior', papel: 'Portal Gradeado de Ferro e Pedra', ato: 'ATO_II', cat: 'INFRA', subpack: 'INFRA', especialidade: 'arquitetura', criticidade: 'vital', footprint: '1x1', custo: { madeira: 0, carneOssos: 15, essencia: 0 } },
-  'iron_gate': { tipo: 'Portão Sepulcral', papel: 'Portão de Ferro Forjado das Criptas', ato: 'ATO_II', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'arquitetura', criticidade: 'vital', footprint: '2x1', custo: { madeira: 5, carneOssos: 20, essencia: 0 }, sagaGoal: 'travessia_do_abismo' },
-  'pillar': { tipo: 'Arquitetura Interior', papel: 'Pilar de Sustentação de Câmara Subterrânea', ato: 'ATO_II', cat: 'INFRA', subpack: 'INFRA', especialidade: 'arquitetura', criticidade: 'vital', footprint: '1x1', custo: { madeira: 0, carneOssos: 8, essencia: 0 } },
-  'runic_pillar': { tipo: 'Obelisco Rúnico', papel: 'Pilar Rúnico de Contenção do Vazio', ato: 'ATO_III', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'arquitetura', criticidade: 'conquista', footprint: '1x1', custo: { madeira: 0, carneOssos: 25, essencia: 5 }, sagaGoal: 'travessia_do_abismo' },
-  'void_portal': { tipo: 'Fenda Dimensional', papel: 'Portal Abissal do Vazio Profundo', ato: 'ATO_III', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'magia', criticidade: 'conquista', footprint: '3x3', custo: { madeira: 0, carneOssos: 80, essencia: 25 }, sagaGoal: 'travessia_do_abismo', autolinkBlueprint: 'void_portal_blueprint' },
-  'crypt': { tipo: 'Câmara Fúnebre', papel: 'Cripta Lacrada de Dessecação', ato: 'ATO_II', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'arquitetura', criticidade: 'vital', footprint: '2x2', custo: { madeira: 0, carneOssos: 40, essencia: 0 }, sagaGoal: 'despertar_da_nobreza_putrefata', autolinkBlueprint: 'cripta_blueprint' },
-  'sarcophagus': { tipo: 'Monumento Sepulcral', papel: 'Sarcófago Real dos Reis Exumados', ato: 'ATO_II', ordem: 'aderecos', cat: 'TALHO', subpack: 'CONQUISTA', especialidade: 'sarcofagos', criticidade: 'conquista', footprint: '2x1', custo: { madeira: 0, carneOssos: 45, essencia: 3 }, sagaGoal: 'despertar_da_nobreza_putrefata', autolinkBlueprint: 'cripta_blueprint', aptoTalho: true },
-  'coffin': { tipo: 'Recipiente Sepulcral', papel: 'Ataúde de Pedra dos Exumados', ato: 'ATO_II', cat: 'TALHO', subpack: 'CONQUISTA', especialidade: 'sarcofagos', criticidade: 'conquista', footprint: '2x1', autolinkBlueprint: 'cripta_blueprint', aptoTalho: true },
-  'coffin_decorated': { tipo: 'Recipiente Sepulcral', papel: 'Sarcófago de Aristocrata Eviscerado', ato: 'ATO_II', cat: 'TALHO', subpack: 'CONQUISTA', especialidade: 'sarcofagos', criticidade: 'conquista', footprint: '2x1', custo: { madeira: 0, carneOssos: 35, essencia: 2 }, sagaGoal: 'despertar_da_nobreza_putrefata', autolinkBlueprint: 'cripta_blueprint', aptoTalho: true },
-  'grave_a': { tipo: 'Sepultura Interna', papel: 'Túmulo Profanado de Câmara', ato: 'ATO_II', cat: 'TALHO', subpack: 'NATUREZA', especialidade: 'covas', criticidade: 'recurso', footprint: '1x1', lootTipo: 'ossos', lootQtd: 4, aptoTalho: true },
-  'grave_a_destroyed': { tipo: 'Sepultura Interna', papel: 'Sepulcro Rompido por Carniçais', ato: 'ATO_II', cat: 'TALHO', subpack: 'NATUREZA', especialidade: 'covas', criticidade: 'cosmetico', footprint: '1x1', aptoTalho: true },
-  'grave_b': { tipo: 'Sepultura Interna', papel: 'Cova Rasa de Despojos', ato: 'ATO_II', cat: 'TALHO', subpack: 'NATUREZA', especialidade: 'covas', criticidade: 'recurso', footprint: '1x1', lootTipo: 'ossos', lootQtd: 3, aptoTalho: true },
-  'floor_dirt_grave': { tipo: 'Fosso Interno', papel: 'Fosso de Sepultamento em Cripta', ato: 'ATO_II', cat: 'TALHO', subpack: 'NATUREZA', especialidade: 'covas', criticidade: 'recurso', footprint: '1x1', lootTipo: 'ossos', lootQtd: 3, aptoTalho: true },
-  'gravemarker_a': { tipo: 'Marcador Ritual', papel: 'Lápide Fúnebre Gravada com Runas', ato: 'ATO_II', cat: 'TALHO', subpack: 'ADERECOS', especialidade: 'lapides', criticidade: 'cosmetico', footprint: '1x1', aptoTalho: true },
-  'gravemarker_b': { tipo: 'Marcador Ritual', papel: 'Lápide Rúnica Esguia', ato: 'ATO_II', cat: 'TALHO', subpack: 'ADERECOS', especialidade: 'lapides', criticidade: 'cosmetico', footprint: '1x1', aptoTalho: true },
-  'gravestone': { tipo: 'Marcador Ritual', papel: 'Monólito Tumular Selado', ato: 'ATO_II', cat: 'TALHO', subpack: 'ADERECOS', especialidade: 'lapides', criticidade: 'cosmetico', footprint: '1x1', aptoTalho: true },
-
-  // LEGIÃO DE CRIATURAS SOBERANAS
-  'tier1_arrastador_mordecai': { tipo: 'Servo Soberano', papel: 'Mordecai · O Arrastador Cadavérico', ato: 'ATO_I', cat: 'CRIATURAS', subpack: 'LEGIAO', especialidade: 'arrastador', criticidade: 'vital', lootTipo: 'madeira', lootQtd: 3, footprint: '1x1', sagaGoal: 'olhar_de_mordecai', aptoTalho: false, ordem: 'legiao' },
-  'tier1_cria_cadaverica': { tipo: 'Servo Menor', papel: 'Serviçal Cadavérico (Colono do Vazio)', ato: 'ATO_I', cat: 'CRIATURAS', subpack: 'LEGIAO', especialidade: 'servical', criticidade: 'vital', lootTipo: 'madeira', lootQtd: 2, footprint: '1x1', sagaGoal: 'despertar_dos_servos', aptoTalho: false, ordem: 'legiao' },
-  'tier2_ceifador_carnical': { tipo: 'Servo Visceral', papel: 'Esfolador Carniçal do Talho', ato: 'ATO_II', cat: 'CRIATURAS', subpack: 'LEGIAO', especialidade: 'esfolador', criticidade: 'vital', lootTipo: 'carneOssos', lootQtd: 4, footprint: '1x1', sagaGoal: 'ceifa_abissal', aptoTalho: true, ordem: 'legiao' },
-  'tier3_guardiao_ascenso': { tipo: 'Entidade Guardiã', papel: 'Guardião Ascenso das Fendas', ato: 'ATO_III', cat: 'CRIATURAS', subpack: 'LEGIAO', especialidade: 'ascenso', criticidade: 'vital', lootTipo: 'essencia', lootQtd: 5, footprint: '1x1', sagaGoal: 'ascensao_ao_vazio', aptoTalho: false, ordem: 'legiao' },
-  'arrastador': { tipo: 'Servo Soberano', papel: 'Mordecai · O Arrastador Cadavérico', ato: 'ATO_I', cat: 'CRIATURAS', subpack: 'LEGIAO', especialidade: 'arrastador', criticidade: 'vital', lootTipo: 'madeira', lootQtd: 3, footprint: '1x1', sagaGoal: 'olhar_de_mordecai', aptoTalho: false, ordem: 'legiao' },
-  'servical': { tipo: 'Servo Menor', papel: 'Serviçal Cadavérico (Colono do Vazio)', ato: 'ATO_I', cat: 'CRIATURAS', subpack: 'LEGIAO', especialidade: 'servical', criticidade: 'vital', lootTipo: 'madeira', lootQtd: 2, footprint: '1x1', sagaGoal: 'despertar_dos_servos', aptoTalho: false, ordem: 'legiao' },
-  'esfolador': { tipo: 'Servo Visceral', papel: 'Esfolador Carniçal do Talho', ato: 'ATO_II', cat: 'CRIATURAS', subpack: 'LEGIAO', especialidade: 'esfolador', criticidade: 'vital', lootTipo: 'carneOssos', lootQtd: 4, footprint: '1x1', sagaGoal: 'ceifa_abissal', aptoTalho: true, ordem: 'legiao' },
-  'ascenso': { tipo: 'Entidade Guardiã', papel: 'Guardião Ascenso das Fendas', ato: 'ATO_III', cat: 'CRIATURAS', subpack: 'LEGIAO', especialidade: 'ascenso', criticidade: 'vital', lootTipo: 'essencia', lootQtd: 5, footprint: '1x1', sagaGoal: 'ascensao_ao_vazio', aptoTalho: false, ordem: 'legiao' }
+  // 6. LEGIÃO & CRIATURAS (2 SLOTS SOBERANOS DO ATO I)
+  'tier1_cria_cadaverica': { slot_id: 'ATO1_LEG_01', tipo: 'Criatura Soberana', papel: 'Cria Cadavérica · Servo Coletor', ato: 'ATO_I', ordem: 'legiao', cat: 'CRIATURAS', subpack: 'LEGIAO', especialidade: 'servical', criticidade: 'vital', lootTipo: 'madeira', lootQtd: 2, footprint: '1x1', sagaGoal: 'despertar_dos_servos', aptoTalho: false },
+  'tier1_arrastador_mordecai': { slot_id: 'ATO1_LEG_02', tipo: 'Criatura Soberana', papel: 'Arrastador Mordecai · Coletor de Despojos', ato: 'ATO_I', ordem: 'legiao', cat: 'CRIATURAS', subpack: 'LEGIAO', especialidade: 'arrastador', criticidade: 'vital', lootTipo: 'madeira', lootQtd: 3, footprint: '1x1', sagaGoal: 'olhar_de_mordecai', aptoTalho: false },
+  'servical': { slot_id: 'ATO1_LEG_01', tipo: 'Criatura Soberana', papel: 'Cria Cadavérica · Servo Coletor', ato: 'ATO_I', ordem: 'legiao', cat: 'CRIATURAS', subpack: 'LEGIAO', especialidade: 'servical', criticidade: 'vital', lootTipo: 'madeira', lootQtd: 2, footprint: '1x1', sagaGoal: 'despertar_dos_servos', aptoTalho: false },
+  'arrastador': { slot_id: 'ATO1_LEG_02', tipo: 'Criatura Soberana', papel: 'Arrastador Mordecai · Coletor de Despojos', ato: 'ATO_I', ordem: 'legiao', cat: 'CRIATURAS', subpack: 'LEGIAO', especialidade: 'arrastador', criticidade: 'vital', lootTipo: 'madeira', lootQtd: 3, footprint: '1x1', sagaGoal: 'olhar_de_mordecai', aptoTalho: false }
 };
 
 export class AssetCatalog {
@@ -252,7 +143,7 @@ export class AssetCatalog {
     this.searchQuery = '';
     this.activeFilter = 'all'; // 'all' | 'animated' | 'static' | 'favorites' | 'markedDelete' | 'glb_only' | 'fbx_only'
     this.ordemFilter = 'all'; // 'all' | 'infra' | 'refino' | 'magic' | 'legiao' | 'natureza' | 'aguas' | 'terrenos' | 'aderecos'
-    this.actFilter = 'all'; // 'all' | 'ATO_I' | 'ATO_II' | 'ATO_III' | 'LEGIAO'
+    this.actFilter = 'ATO_I'; // Padrão Canônico: Foco Estrito no Ato I
     this.subpackFilter = 'all'; // 'all' | 'INFRA' | 'NATUREZA' | 'CONQUISTA' | 'ADERECOS' | 'LEGIAO'
     this.specialtyFilter = 'all'; // 'all' | 'habitacao' | 'estoque' | 'defesa' | etc.
     this.viewMode = 'list'; // 'list' | 'tree'
@@ -604,6 +495,14 @@ export class AssetCatalog {
       const papel = def.nome || canon.papel || fileName;
       const tipo = def.lore || canon.tipo || 'Asset do Vazio';
 
+      // Resolução de Slot Funcional e Ontologia Canônica
+      const slotDef = SLOTS_CANONICOS_ATO_1.find(s => s.cascaPadrao === rawBase || (def.slot_id && s.slot_id === def.slot_id));
+      const slotId = def.slot_id || (slotDef ? slotDef.slot_id : (canon.slot_id || null));
+      const papelOntologico = def.papel || (slotDef ? slotDef.papel : (canon.papelOntologico || null));
+      const tagsOntologicas = Array.isArray(def.tags) ? def.tags : (Array.isArray(canon.tags) ? canon.tags : []);
+      const capacidade = def.capacidade || canon.capacidade || null;
+      const conquistaVinculada = def.conquista_vinculada || (slotDef ? slotDef.conquista : (canon.conquista_vinculada || null));
+
       let macbuntoPath = f.path.replace(/^\.\.\/town-builder\//, '').replace(/^\.\//, '');
       if (!macbuntoPath.startsWith('assets/')) {
         macbuntoPath = `assets/${macbuntoPath}`;
@@ -613,6 +512,14 @@ export class AssetCatalog {
         id: f.path,
         modelId: rawBase,
         canonId: rawBase,
+        slotId,
+        slot_id: slotId,
+        papelOntologico,
+        role: papelOntologico,
+        tagsOntologicas,
+        capacidade,
+        conquistaVinculada,
+        conquista_vinculada: conquistaVinculada,
         path: f.path,
         macbuntoPath,
         macbuntoUrl: `http://192.168.15.42:8080/apps/town-builder/${macbuntoPath}`,
@@ -672,9 +579,11 @@ export class AssetCatalog {
       { path: '../town-builder/assets/packs/ato1_floresta/infra/cabana_pioneira_floresta.glb', size: 142000 },
       { path: '../town-builder/assets/packs/ato1_floresta/infra/casa_enxaimel_floresta.glb', size: 185000 },
       { path: '../town-builder/assets/packs/ato1_floresta/infra/celeiro_graos_floresta.glb', size: 210000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/infra/sawmill.glb', size: 290000 },
       { path: '../town-builder/assets/packs/ato1_floresta/infra/torre_vigia_floresta.glb', size: 340000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/infra/sanctuary.glb', size: 42000 },
       { path: '../town-builder/assets/packs/ato1_floresta/vias/piso_tabuas_floresta.glb', size: 18000 },
-      { path: '../town-builder/assets/packs/ato1_floresta/infra/shrine.glb', size: 42000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/vias/path_a.glb', size: 18000 },
       // 6 Árvores Canônicas do Ato I (GLB Oficial)
       { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_01.glb', size: 85000 },
       { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_02.glb', size: 85000 },
@@ -682,11 +591,17 @@ export class AssetCatalog {
       { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_06.glb', size: 45000 },
       { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_08.glb', size: 25000 },
       { path: '../town-builder/assets/packs/ato1_floresta/natureza/arvore_floresta_10.glb', size: 25000 },
+      // Adereços e Portão
+      { path: '../town-builder/assets/packs/ato1_floresta/aderecos/fence_gate.fbx', size: 12000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/aderecos/post_lantern.fbx', size: 14000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/aderecos/bench.fbx', size: 15000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/aderecos/pumpkin_orange_jackolantern.fbx', size: 18000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/aderecos/rocks_deco.fbx', size: 22000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/aderecos/stump.fbx', size: 16000 },
+      { path: '../town-builder/assets/packs/ato1_floresta/aderecos/flowers.fbx', size: 12000 },
       // Legião Canônica
       { path: '../town-builder/assets/characters/models/tier1_arrastador_mordecai.fbx', size: 11671000 },
-      { path: '../town-builder/assets/characters/models/tier1_cria_cadaverica.fbx', size: 124000 },
-      { path: '../town-builder/assets/characters/models/tier2_ceifador_carnical.fbx', size: 198000 },
-      { path: '../town-builder/assets/characters/models/tier3_guardiao_ascenso.fbx', size: 284000 }
+      { path: '../town-builder/assets/characters/models/tier1_cria_cadaverica.fbx', size: 124000 }
     ];
 
     const aliasIgnore = new Set(['servical', 'arrastador', 'esfolador', 'ascenso']);
@@ -1381,6 +1296,48 @@ export class AssetCatalog {
       });
     }
 
+    // 4. GATEKEEPER DE PRÉ-VOO: Auditoria dos 23 Slots Funcionais Canônicos
+    let slotsGatekeeper = null;
+    if (actKey === 'ATO_I') {
+      const slotResults = SLOTS_CANONICOS_ATO_1.map(s => {
+        const itemEncontrado = this.items.find(i => (i.slot_id && i.slot_id.toUpperCase() === s.slot_id) || i.modelId === s.cascaPadrao || i.canonId === s.cascaPadrao);
+        return {
+          slot_id: s.slot_id,
+          ordem: s.ordem,
+          papel: s.papel,
+          cascaPadrao: s.cascaPadrao,
+          fp: s.fp,
+          presente: !!itemEncontrado,
+          modelo: itemEncontrado ? itemEncontrado.name : null
+        };
+      });
+
+      const totalSlots = SLOTS_CANONICOS_ATO_1.length;
+      const validos = slotResults.filter(s => s.presente).length;
+      const faltando = slotResults.filter(s => !s.presente).map(s => `${s.slot_id} (${s.papel})`);
+      const ordens = {
+        NATUREZA: slotResults.filter(s => s.ordem === 'NATUREZA' && s.presente).length,
+        INFRA: slotResults.filter(s => s.ordem === 'INFRA' && s.presente).length,
+        ADERECOS: slotResults.filter(s => s.ordem === 'ADERECOS' && s.presente).length,
+        CONQUISTA: slotResults.filter(s => s.ordem === 'CONQUISTA' && s.presente).length,
+        TERRENOS: slotResults.filter(s => s.ordem === 'TERRENOS' && s.presente).length,
+        LEGIAO: slotResults.filter(s => s.ordem === 'LEGIAO' && s.presente).length
+      };
+
+      slotsGatekeeper = {
+        totalSlots,
+        validos,
+        aprovado: validos === totalSlots,
+        faltando,
+        ordens,
+        slots: slotResults
+      };
+
+      if (!slotsGatekeeper.aprovado) {
+        vitalMissing.push(`Gatekeeper de Pré-Voo: Faltam ${faltando.length} slots (${faltando.join(', ')})`);
+      }
+    }
+
     const isValid = vitalMissing.length === 0 && quotas.every(q => q.atingido);
 
     return {
@@ -1393,6 +1350,7 @@ export class AssetCatalog {
       formattedSize: this.formatBytes(totalBytes),
       vitalMissing,
       quotas,
+      slotsGatekeeper,
       sagaGoals,
       isValid
     };
@@ -1523,6 +1481,12 @@ export class AssetCatalog {
         subpacks[targetSubKey].push({
           id: item.name.replace(/\.[^/.]+$/, '').toLowerCase(),
           nome: item.papel || item.name,
+          slot_id: item.slot_id || item.slotId || undefined,
+          papel: item.papelOntologico || item.role || undefined,
+          role: item.role || item.papelOntologico || undefined,
+          tags: (item.tagsOntologicas && item.tagsOntologicas.length > 0) ? item.tagsOntologicas : undefined,
+          capacidade: item.capacidade || undefined,
+          conquista_vinculada: item.conquista_vinculada || item.conquistaVinculada || undefined,
           formato: item.format,
           caminho: item.path ? item.path.replace(/^\.\.\/town-builder\//, '') : `assets/${item.name}`,
           criticidade: item.criticidade || 'cosmetico',
@@ -1563,6 +1527,12 @@ export class AssetCatalog {
       base.triade_criaturas_soberanas = legiaoItems.map(c => ({
         id: c.name.replace(/\.[^/.]+$/, '').toLowerCase(),
         nome: c.papel || c.name,
+        slot_id: c.slot_id || c.slotId || undefined,
+        papel: c.papelOntologico || c.role || undefined,
+        role: c.role || c.papelOntologico || undefined,
+        tags: (c.tagsOntologicas && c.tagsOntologicas.length > 0) ? c.tagsOntologicas : undefined,
+        capacidade: c.capacidade || undefined,
+        conquista_vinculada: c.conquista_vinculada || c.conquistaVinculada || undefined,
         ato: c.act || 'ATO_I',
         caminho_modelo: c.path.replace(/^\.\.\/town-builder\//, ''),
         subpack: 'LEGIAO',

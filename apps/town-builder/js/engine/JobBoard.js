@@ -2,7 +2,10 @@
  * VOID_OS JobBoard
  * Sistema de Despacho Setorial, Reserva Atômica de Alvos (com TTL) e Fila de Ordens (orderQueue).
  * Inspirado no JobSystem e BaseEntity.orderQueue do NECRO, purificado sem globais.
+ * Data-Driven: Valida alvos pelo papel ontológico registrado no VoidManifestService com fallback canônico.
  */
+
+import { manifestService } from "../core/VoidManifestService.js";
 
 export const TIPOS_RECURSO_POR_TIER = {
   1: [
@@ -126,6 +129,7 @@ export class JobBoardClass {
 
   /**
    * Busca e reserva o recurso livre mais próximo para a criatura dentro do raio informado.
+   * Resolução Data-Driven Ontológica pelo manifesto do Vazio com fallback ao conjunto legado.
    */
   requisitarTrabalho(criatura, grid, ehCelulaCaminhavel, gridSize = 24, raioMax = 6) {
     if (!criatura || !grid) return null;
@@ -150,8 +154,19 @@ export class JobBoardClass {
 
           const alvoObj = c.objeto;
           const alvoTerr = c.terreno;
-          if (!conjunto.has(alvoObj) && !conjunto.has(alvoTerr)) continue;
 
+          let ehAlvoValido = (alvoObj && conjunto.has(alvoObj)) || (alvoTerr && conjunto.has(alvoTerr));
+          if (!ehAlvoValido && alvoObj) {
+            if (criatura.tier === 1 && manifestService.hasRole(alvoObj, 'recurso_madeira')) {
+              ehAlvoValido = true;
+            } else if (criatura.tier === 2 && manifestService.hasRole(alvoObj, 'talho')) {
+              ehAlvoValido = true;
+            } else if (criatura.tier === 3 && manifestService.hasRole(alvoObj, 'santuario_almas')) {
+              ehAlvoValido = true;
+            }
+          }
+
+          if (!ehAlvoValido) continue;
           if (this.estaReservadoPorOutro(nx, ny, criatura.id)) continue;
 
           for (const [vx, vy] of VIZINHOS_CARDEAIS) {

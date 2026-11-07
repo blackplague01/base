@@ -838,7 +838,7 @@ export class Viewer3D {
     return meshes;
   }
 
-  exportCurrentSceneToGLB(binary = true) {
+  exportCurrentSceneToGLB(binary = true, footprintToBake = null, isProp = false) {
     return new Promise((resolve, reject) => {
       if (!this.currentModel) {
         reject(new Error('Nenhum modelo carregado para exportar.'));
@@ -848,6 +848,14 @@ export class Viewer3D {
       if (typeof THREE.GLTFExporter === 'undefined') {
         reject(new Error('GLTFExporter não está carregado no navegador.'));
         return;
+      }
+
+      // Se um footprint for fornecido, clona o modelo e assa a escala métrica canônica nos vértices
+      let modelToExport = this.currentModel;
+      if (footprintToBake && FootprintValidator && typeof FootprintValidator.bakeFootprintScale === 'function') {
+        const clone = this.currentModel.clone(true);
+        FootprintValidator.bakeFootprintScale(clone, footprintToBake, isProp);
+        modelToExport = clone;
       }
 
       const exporter = new THREE.GLTFExporter();
@@ -860,7 +868,7 @@ export class Viewer3D {
 
       try {
         exporter.parse(
-          this.currentModel,
+          modelToExport,
           (result) => {
             if (result instanceof ArrayBuffer) {
               const blob = new Blob([result], { type: 'model/gltf-binary' });

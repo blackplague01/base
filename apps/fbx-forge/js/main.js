@@ -1417,7 +1417,8 @@ class FBXForgeApp {
           // 2. Fallback: Se o arquivo bruto não existe no armazém/disco mas há malha ativa na cena 3D, exporta diretamente da viewport como GLB!
           if (!blob && currentSceneModel) {
             this.logScanner(`Arquivo original não encontrado no cache local. Exportando malha ativa da viewport como GLB...`, 'log-system');
-            blob = await this.viewer.exportCurrentSceneToGLB(true);
+            const isProp = item && (item.category === 'ADERECOS' || item.cat === 'aderecos');
+            blob = await this.viewer.exportCurrentSceneToGLB(true, item ? item.footprint : null, isProp);
           }
 
           if (blob) {
@@ -1466,7 +1467,8 @@ class FBXForgeApp {
         this.modal.showToast(`A empacotar '${finalName}' com novos materiais...`, 'gold');
 
         try {
-          const blob = await this.viewer.exportCurrentSceneToGLB(true);
+          const isProp = item && (item.category === 'ADERECOS' || item.cat === 'aderecos');
+          const blob = await this.viewer.exportCurrentSceneToGLB(true, item ? item.footprint : null, isProp);
 
           let targetPath = finalName;
           if (item && item.path) {
@@ -2288,6 +2290,38 @@ class FBXForgeApp {
       `;
     }
 
+    // 1.B Gatekeeper de Pré-Voo (Os 23 Slots Funcionais Canônicos)
+    let gatekeeperHtml = '';
+    if (audit.slotsGatekeeper) {
+      const g = audit.slotsGatekeeper;
+      const statusColor = g.aprovado ? '#4ade80' : '#f87171';
+      const statusBg = g.aprovado ? 'rgba(74, 222, 128, 0.08)' : 'rgba(239, 68, 68, 0.08)';
+      const statusBorder = g.aprovado ? 'rgba(74, 222, 128, 0.3)' : 'rgba(239, 68, 68, 0.3)';
+      const icon = g.aprovado ? '⚜️' : '⚠️';
+      const textStatus = g.aprovado ? 'HOMOLOGADO PARA O ABISMO' : 'PENDENTE DE PREENCHIMENTO';
+
+      const ordensBadges = Object.entries(g.ordens).map(([ord, count]) => `
+        <span style="font-size: 0.62rem; color: #cbd5e1; background: #0c0f17; border: 1px solid #1e293b; padding: 2px 5px; border-radius: 3px;">
+          ${ord}: <strong style="color: #38bdf8;">${count}</strong>
+        </span>
+      `).join(' ');
+
+      gatekeeperHtml = `
+        <div style="background: ${statusBg}; border: 1px solid ${statusBorder}; border-radius: 6px; padding: 10px; margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="font-size: 0.85rem;">${icon}</span>
+              <strong style="color: ${statusColor}; font-size: 0.74rem; letter-spacing: 0.5px;">GATEKEEPER DE PRÉ-VOO: ${g.validos}/${g.totalSlots} SLOTS</strong>
+            </div>
+            <span style="font-size: 0.62rem; color: ${statusColor}; font-weight: 700; text-transform: uppercase;">${textStatus}</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px;">
+            ${ordensBadges}
+          </div>
+        </div>
+      `;
+    }
+
     // 2. Distribuição por Sub-Packs (5 Colunas Limpas)
     const subpackHtml = Object.entries(audit.subpackCounts).map(([sub, count]) => `
       <div style="background: #0a0d15; padding: 6px 4px; border-radius: 4px; border: 1px solid #1e2436; font-size: 0.68rem; text-align: center;">
@@ -2323,6 +2357,7 @@ class FBXForgeApp {
         </p>
 
         ${modifiedSectionHtml}
+        ${gatekeeperHtml}
 
         <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px;">
           ${subpackHtml}

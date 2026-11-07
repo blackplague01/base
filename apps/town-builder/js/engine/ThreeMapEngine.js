@@ -18,6 +18,7 @@ import { setParticleBridge3D } from '../core/ParticlePool.js';
 import { manifestService } from '../core/VoidManifestService.js';
 import { InfluenceSphereSystem } from './InfluenceSphereSystem.js';
 import { ForegroundLayerSystem, easeInOutCubic, lerp } from './ForegroundLayerSystem.js';
+import { LightingSystem3D } from './LightingSystem3D.js';
 
 export class ThreeMapEngineClass {
   constructor() {
@@ -64,11 +65,8 @@ export class ThreeMapEngineClass {
     this.cursorStatus = 'valid';
     this.pickPlane = null;
 
-    // Sistema Soberano de Luz Física por Infraestrutura (webgl_lights_physical)
-    this.infraLuzes = new Map(); // "x,y" -> { light, halo, ember, bulbHalo, corHex, baseIntensity, baseOpacity, phase }
-    this._haloTextureCache = new Map(); // corHex -> THREE.CanvasTexture
-    this._haloGeom = null;
-    this._emberGeom = null;
+    // Sistema Soberano de Iluminação Dark Fantasy (LightingSystem3D)
+    this.lighting = null;
 
     // Height Fog Volumétrico por Altitude (webgpu_fog_height)
     const createColorSafe = (hex) => (typeof THREE !== 'undefined' && THREE.Color)
@@ -88,16 +86,8 @@ export class ThreeMapEngineClass {
     this.celestialStars = null;
     this._mistTexture = null;
 
-    // Paleta de Materiais PBR Dark Fantasy + Iluminação Diorama Botânico (Botanics · Sujen Phea)
+    // Paleta de Materiais PBR Dark Fantasy
     this.materiaisTerreno = new Map();
-    this.luzSolar = null;
-    this.luzAmbiente = null;
-    this.luzHemisferio = null;
-    this.fillLight = null;
-    this.rimLight = null;
-    this.pontoLuzMarcante = null;
-    this.beaconGroup = null;
-    this.luzesEmanacaoPool = []; // Pool de até 4 PointLights sem sombra para santuários/forjas/lanternas
 
     this.isInitialized = false;
     this.modoCameraLivre = true; // Inicia com câmera livre ativa (Modo Mão / Navegação Soberana)
@@ -329,11 +319,11 @@ export class ThreeMapEngineClass {
 
             // 3. Interação com Luz Física (webgl_lights_physical): pontos iluminados por tochas/lanternas perfuram e aquecem a névoa
             float fragLuma = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
-            float lightPierce = clamp(1.0 - fragLuma * (0.42 + uFogNight * 0.35), 0.18, 1.0);
+            float lightPierce = clamp(1.0 - fragLuma * (0.35 + uFogNight * 0.25), 0.25, 1.0);
             heightFog *= lightPierce;
 
-            vec3 warmMistTint = mix(uFogMistColor, gl_FragColor.rgb * 1.15 + uFogMistColor * 0.45, clamp(fragLuma * 0.65, 0.0, 0.75));
-            gl_FragColor.rgb = mix(gl_FragColor.rgb, warmMistTint, clamp(heightFog, 0.0, 0.55));
+            vec3 warmMistTint = mix(uFogMistColor, gl_FragColor.rgb + uFogMistColor * 0.25, clamp(fragLuma * 0.45, 0.0, 0.50));
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, warmMistTint, clamp(heightFog, 0.0, 0.40));
 
             // 4. Dissolução abissal radial suave nas bordas externas do domínio 24x24
             float radialDist = length(vWorldFogPos.xz) / 215.0;
@@ -483,12 +473,12 @@ export class ThreeMapEngineClass {
       },
       // 2. Bruma Rasteira dos Vales: abraça suavemente a relva e corpos d'água sem ofuscar a visão tática
       {
-        y: 1.0,
-        opacity: 0.28,
+        y: 0.18,
+        opacity: 0.18,
         radius: span * 0.65,
         scale: 1.35,
-        dayColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x3d6b58) : null,
-        nightColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x182c38) : null
+        dayColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x1a3328) : null,
+        nightColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x0c1a16) : null
       }
     ];
 
@@ -674,91 +664,34 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Iluminação Global Calibrada Dark Fantasy (Sem Estouros Atmosféricos)
-   * Administra sol direcional dourado suave, atmosfera hemisférica balanceada,
-   * contraluz de silhueta (rimLight) e baliza rúnica contida.
+   * Iluminação Global Calibrada Dark Fantasy (LightingSystem3D)
+   * Delega integralmente para o subsistema soberano de iluminação física.
    */
   _initLighting() {
-    // 1. Luz Ambiente Rica e Sombria (Slate Noturno 0x273449 sem lavar os contrastes e texturas)
-    this.luzAmbiente = new THREE.AmbientLight(0x273449, 0.28);
-    this.luzesGroup.add(this.luzAmbiente);
-
-    // 1.b Luz Hemisférica Calibrada Dark Fantasy (Céu Ardósia 0xcfd8dc + Sombra Abissal 0x071e13)
-    if (typeof THREE.HemisphereLight !== 'undefined') {
-      this.luzHemisferio = new THREE.HemisphereLight(0xcfd8dc, 0x071e13, 0.28);
-      this.luzHemisferio.position.set(0, 320, 0);
-      this.luzesGroup.add(this.luzHemisferio);
-    }
-
-    // 2. Sol Direcional (Key Light) argênteo límpido (sem amarelamento dourado)
-    this.luzSolar = new THREE.DirectionalLight(0xedf2f7, 1.30);
-    this.luzSolar.position.set(200, 360, 180);
-    this.luzSolar.castShadow = true;
-    // Mapa de sombra adaptativo: 1024² em telas de toque (mobile), 2048² no desktop
-    const ehToque = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    const tamSombra = ehToque ? 1024 : 2048;
-    this.luzSolar.shadow.mapSize.width = tamSombra;
-    this.luzSolar.shadow.mapSize.height = tamSombra;
-    this.luzSolar.shadow.camera.near = 50;
-    this.luzSolar.shadow.camera.far = 1000;
-    const d = 350;
-    this.luzSolar.shadow.camera.left = -d;
-    this.luzSolar.shadow.camera.right = d;
-    this.luzSolar.shadow.camera.top = d;
-    this.luzSolar.shadow.camera.bottom = -d;
-    this.luzSolar.shadow.bias = -0.0004;
-    if ('normalBias' in this.luzSolar.shadow) {
-      this.luzSolar.shadow.normalBias = 0.02;
-    }
-    this.luzesGroup.add(this.luzSolar);
-
-    // 3. Luz de Preenchimento Celeste Suave nas sombras
-    this.fillLight = new THREE.DirectionalLight(0x38bdf8, 0.25);
-    this.fillLight.position.set(-250, 120, -150);
-    this.luzesGroup.add(this.fillLight);
-
-    // 3.b Contraluz Botânica de Silhueta (Rim Light esmeralda para árvores e telhados)
-    this.rimLight = new THREE.DirectionalLight(0x86efac, 0.35);
-    this.rimLight.position.set(-180, 160, -220);
-    this.luzesGroup.add(this.rimLight);
-
-    // 4. BALIZA FOCAL RÚNICA (Chama Mística Suave e Contida sem Queimar o Solo)
-    this.pontoLuzMarcante = new THREE.PointLight(0xfbbf24, 1.4, 160, 2.0);
-    this.pontoLuzMarcante.position.set(0, 32, 0);
-    this.pontoLuzMarcante.castShadow = false;
-    this.luzesGroup.add(this.pontoLuzMarcante);
-
-    // 5. Geometria da Baliza Rúnica Focal (Beacon Físico Visível)
-    this.beaconGroup = new THREE.Group();
-    this.beaconGroup.position.set(0, 32, 0);
-
-    const coreGeom = new THREE.OctahedronGeometry(2.6, 0);
-    const coreMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
-    const coreMesh = new THREE.Mesh(coreGeom, coreMat);
-    this.beaconGroup.add(coreMesh);
-
-    const haloGeom = new THREE.RingGeometry(3.8, 4.8, 24);
-    const haloMat = new THREE.MeshBasicMaterial({
-      color: 0xfbbf24,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.82
-    });
-    const haloMesh = new THREE.Mesh(haloGeom, haloMat);
-    haloMesh.rotation.x = Math.PI / 2;
-    this.beaconGroup.add(haloMesh);
-
-    this.luzesGroup.add(this.beaconGroup);
-
-    // 6. Pool de 4 PointLights sem sombra para emanações focais (Zero Shadow Cubemap)
-    this.luzesEmanacaoPool = [];
-    for (let i = 0; i < 4; i++) {
-      const pt = new THREE.PointLight(0xfbbf24, 0, 88, 2.0);
-      pt.castShadow = false;
-      this.luzesGroup.add(pt);
-      this.luzesEmanacaoPool.push(pt);
-    }
+    this.lighting = new LightingSystem3D(this.scene, this.renderer);
+    this.lighting.init();
+    this.luzesGroup = this.lighting.luzesGroup;
   }
+
+  // Getters e Setters de retrocompatibilidade ontológica
+  get luzSolar() { return this.lighting?.luzSolar || this._luzSolar; }
+  set luzSolar(val) { if (this.lighting) this.lighting.luzSolar = val; else this._luzSolar = val; }
+  get luzAmbiente() { return this.lighting?.luzAmbiente || this._luzAmbiente; }
+  set luzAmbiente(val) { if (this.lighting) this.lighting.luzAmbiente = val; else this._luzAmbiente = val; }
+  get luzHemisferio() { return this.lighting?.luzHemisferio || this._luzHemisferio; }
+  set luzHemisferio(val) { if (this.lighting) this.lighting.luzHemisferio = val; else this._luzHemisferio = val; }
+  get fillLight() { return this.lighting?.fillLight || this._fillLight; }
+  set fillLight(val) { if (this.lighting) this.lighting.fillLight = val; else this._fillLight = val; }
+  get rimLight() { return this.lighting?.rimLight || this._rimLight; }
+  set rimLight(val) { if (this.lighting) this.lighting.rimLight = val; else this._rimLight = val; }
+  get pontoLuzMarcante() { return this.lighting?.pontoLuzMarcante || this._pontoLuzMarcante; }
+  set pontoLuzMarcante(val) { if (this.lighting) this.lighting.pontoLuzMarcante = val; else this._pontoLuzMarcante = val; }
+  get beaconGroup() { return this.lighting?.beaconGroup || this._beaconGroup; }
+  set beaconGroup(val) { if (this.lighting) this.lighting.beaconGroup = val; else this._beaconGroup = val; }
+  get infraLuzes() { return this.lighting?.infraLuzes || this._infraLuzes; }
+  set infraLuzes(val) { if (this.lighting) this.lighting.infraLuzes = val; else this._infraLuzes = val; }
+  get luzesEmanacaoPool() { return this.lighting?.luzesEmanacaoPool || this._luzesEmanacaoPool; }
+  set luzesEmanacaoPool(val) { if (this.lighting) this.lighting.luzesEmanacaoPool = val; else this._luzesEmanacaoPool = val; }
 
   /**
    * Cursor 3D Dinâmico Rúnico do Vazio com suporte a pegada W x H
@@ -1202,43 +1135,16 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Posiciona até 4 PointLights sem sombra sobre estruturas com emanação luminosa (forjas, altares, lanternas, talho)
+   * Posiciona até 4 PointLights sem sombra sobre estruturas com emanação luminosa
+   * Delega integralmente ao LightingSystem3D
    */
   _sincronizarLuzesEmanacao() {
-    if (!this.luzesEmanacaoPool || this.luzesEmanacaoPool.length === 0) return;
-    let slot = 0;
-    const maxSlots = this.luzesEmanacaoPool.length;
-
-    for (const [, mesh] of this.edificioMeshes.entries()) {
-      if (slot >= maxSlots) break;
-      const id = mesh.userData.objetoId;
-      const def = CATALOGO[id];
-      if (!def || !def.luz) continue;
-      // Evita duplicar a baliza central no exato centro (12,12)
-      if (mesh.userData.gx === 12 && mesh.userData.gy === 12) continue;
-
-      const pt = this.luzesEmanacaoPool[slot++];
-      const wpos = this.gridToWorld(mesh.userData.gx, mesh.userData.gy, 0);
-      pt.position.set(wpos.x, wpos.y + 18, wpos.z);
-
-      const corStr = String(def.luz[3] || '');
-      let hexCor = 0xf59e0b;
-      if (corStr.includes('220,38,38') || corStr.includes('244,63,94')) hexCor = 0xef4444;
-      else if (corStr.includes('192,132,252') || corStr.includes('168,85,247') || corStr.includes('147,51,234')) hexCor = 0xa855f7;
-      else if (corStr.includes('34,211,238') || corStr.includes('56,189,248')) hexCor = 0x38bdf8;
-      else if (corStr.includes('74,222,128')) hexCor = 0x4ade80;
-
-      pt.color.setHex(hexCor);
-      pt.userData.baseIntensity = 2.2;
-      pt.intensity = 2.2;
-      pt.visible = true;
-    }
-
-    for (let i = slot; i < maxSlots; i++) {
-      const pt = this.luzesEmanacaoPool[i];
-      pt.visible = false;
-      pt.intensity = 0;
-      pt.userData.baseIntensity = 0;
+    if (this.lighting) {
+      this.lighting.syncEmanationLights(
+        this.edificioMeshes,
+        (x, y, z) => this.gridToWorld(x, y, z),
+        CATALOGO
+      );
     }
   }
 
@@ -1335,12 +1241,46 @@ export class ThreeMapEngineClass {
       obj3D = fbxData.fbxObject.clone(true);
       isFBX = true;
 
-      // Normaliza escala proporcional à célula 3D + pegada (footprint) canônica
-      const tileSpan = Math.max(fpW, fpH);
-      const maxDim = Math.max(fbxData.dimensions.x, fbxData.dimensions.z) || 30;
-      const targetSize = this.TILE_SIZE * (tileSpan > 1 ? (tileSpan * 0.90) : 0.88);
+      // ═════════════════════════════════════════════════════════════════════
+      // CALIBRAÇÃO SOBERANA DE ESCALA ISOMÉTRICA (DOGMA 2:1 DO VAZIO)
+      // Normaliza proporcionalmente à pegada (footprint) e categoria ontológica,
+      // eliminando o gigantismo de adereços e preservando a volumetria dos prédios.
+      // ═════════════════════════════════════════════════════════════════════
+      const cleanId = String(objetoId).toLowerCase().replace(/\.[^/.]+$/, '');
+      const defCatalogo = (typeof CATALOGO !== 'undefined' && CATALOGO) ? (CATALOGO[objetoId] || CATALOGO[cleanId]) : null;
+      const ehAdereco = (defCatalogo && defCatalogo.cat === 'aderecos') || 
+                        ['bench', 'flowers', 'stump', 'post_lantern', 'pumpkin_orange_jackolantern', 'rocks_deco', 'fence_gate'].includes(cleanId);
+
+      const ESCALAS_ADERECOS_INDIVIDUAIS = {
+        pumpkin_orange_jackolantern: 0.38, // ~7.6u (abóbora rústica no solo)
+        pumpkin_orange: 0.38,
+        bench: 0.58,                      // ~11.6u (banco de madeira)
+        bench_decorated: 0.58,
+        flowers: 0.52,                    // ~10.4u (tufo silvestre)
+        stump: 0.50,                      // ~10.0u (toco cortado)
+        post_lantern: 0.42,               // ~8.4u (poste com lampião esguio)
+        post: 0.35,                       // ~7.0u (estaca rústica)
+        rocks_deco: 0.65,                 // ~13.0u (rocha monolítica natural)
+        fence_gate: 0.85,                 // ~17.0u (portão cobrindo o vão)
+        fence: 0.85,
+        fence_broken: 0.85
+      };
+
+      let targetRatio = fpW > 1 || fpH > 1 ? 0.88 : 0.86;
+      if (ehAdereco) {
+        targetRatio = ESCALAS_ADERECOS_INDIVIDUAIS[cleanId] || 0.55;
+      }
+
+      const targetWidth = this.TILE_SIZE * fpW * targetRatio;
+      const targetDepth = this.TILE_SIZE * fpH * targetRatio;
+      const dimX = Math.max(0.001, fbxData.dimensions.x);
+      const dimZ = Math.max(0.001, fbxData.dimensions.z);
+      const scaleX = targetWidth / dimX;
+      const scaleZ = targetDepth / dimZ;
+
+      // Ancoragem uniforme: preserva a geometria euclidiana sem vazar dos limites da pegada declarada
       const fatorOrg = isFlora ? (0.91 + ((gx * 19 + gy * 43) % 18) * 0.01) : 1.0;
-      escalaCalculada = (targetSize / maxDim) * fatorOrg;
+      escalaCalculada = Math.min(scaleX, scaleZ) * fatorOrg;
 
       obj3D.scale.set(escalaCalculada, escalaCalculada, escalaCalculada);
       obj3D.position.set(wpos.x + offsetX, wpos.y, wpos.z + offsetZ);
@@ -1492,146 +1432,20 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Cria ou reutiliza uma textura radial de luz suave para o halo de chão com blending aditivo
-   */
-  _obterTexturaHalo(corHex) {
-    if (this._haloTextureCache.has(corHex)) {
-      return this._haloTextureCache.get(corHex);
-    }
-    if (typeof document === 'undefined' || !THREE.CanvasTexture) return null;
-    const canvas = document.createElement('canvas');
-    canvas.width = 64;
-    canvas.height = 64;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-    const c = new THREE.Color(corHex);
-    const r = Math.round(c.r * 255);
-    const g = Math.round(c.g * 255);
-    const b = Math.round(c.b * 255);
-
-    const grad = ctx.createRadialGradient(32, 32, 1, 32, 32, 31);
-    grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.88)`);
-    grad.addColorStop(0.35, `rgba(${r}, ${g}, ${b}, 0.45)`);
-    grad.addColorStop(0.72, `rgba(${r}, ${g}, ${b}, 0.12)`);
-    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 64, 64);
-
-    const tex = new THREE.CanvasTexture(canvas);
-    this._haloTextureCache.set(corHex, tex);
-    return tex;
-  }
-
-  /**
-   * Anexa a fonte de luz pontual física (webgl_lights_physical), núcleo incandescente (ember)
-   * e halo de rebatimento no solo para uma infraestrutura canônica
-   * Protocolo do Arquiteto do Vazio: Nem toda estrutura emite luz à noite.
-   * Apenas Luminárias, Efeitos Mágicos, Balizas de Vigília e o Trono do Domínio acendem.
+   * Anexa fonte de luz física, halo suave e incandescência via LightingSystem3D
    */
   _anexarLuzInfraestrutura(key, obj3D, objetoId, gx, gy) {
+    if (!this.lighting) return;
     const def = CATALOGO ? CATALOGO[objetoId] : null;
-    if (!def || !def.luz) return;
-
-    // Remove eventual luz anterior desta célula
-    this._removerLuzInfraestrutura(key);
-
-    const tipoLuz = def.tipoLuz || (def.cat === "magic" ? "magico" : (objetoId === "lantern" ? "luminaria" : "magico"));
-    const luzDef = def.luz;
-
-    const [offsetX, offsetY, raioOriginal, corStr] = luzDef;
-    const corHex = this._parseColorHex(corStr);
-    const raioMundo = Math.min(Math.max(raioOriginal * 0.82, 26), 56);
-    const lx = offsetX * 0.35;
-    const alturaLuz = Math.min(Math.max(-offsetY * 0.45, 9), 24);
-
-    // 1. Halo de Rebatimento Físico no Solo (Ground Bounce Disc com Additive Blending)
-    let haloMesh = null;
-    const tex = this._obterTexturaHalo(corHex);
-    if (tex) {
-      if (!this._haloGeom) {
-        this._haloGeom = new THREE.PlaneGeometry(1, 1);
-        this._haloGeom.rotateX(-Math.PI / 2);
-      }
-      const haloMat = new THREE.MeshBasicMaterial({
-        map: tex,
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        opacity: tipoLuz === "luminaria" ? 0.72 : 0.62
-      });
-      haloMesh = new THREE.Mesh(this._haloGeom, haloMat);
-      haloMesh.position.set(0, 0.28, 0);
-      haloMesh.scale.set(raioMundo * 1.28, 1, raioMundo * 1.28);
-      obj3D.add(haloMesh);
-    }
-
-    // 2. Núcleo Físico Incandescente (Bulb/Ember Core + Volumetric Glow estilo webgl_lights_physical)
-    if (!this._emberGeom) {
-      this._emberGeom = new THREE.OctahedronGeometry(0.95, 1);
-    }
-    const emberMat = new THREE.MeshBasicMaterial({
-      color: 0xfff7ed,
-      transparent: true,
-      opacity: 0.92
-    });
-    const emberMesh = new THREE.Mesh(this._emberGeom, emberMat);
-    emberMesh.position.set(lx, alturaLuz, 0);
-    obj3D.add(emberMesh);
-
-    let bulbHaloMesh = null;
-    if (tex && this._haloGeom) {
-      const bulbHaloMat = new THREE.MeshBasicMaterial({
-        map: tex,
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        opacity: 0.72,
-        side: THREE.DoubleSide
-      });
-      bulbHaloMesh = new THREE.Mesh(this._haloGeom, bulbHaloMat);
-      bulbHaloMesh.position.set(lx, alturaLuz, 0);
-      bulbHaloMesh.scale.set(7.5, 1, 7.5);
-      obj3D.add(bulbHaloMesh);
-    }
-
-    // 3. PointLight Física Calibrada (Inverse-Square decay = 2.0 e alcance generoso para banhar telhados e árvores)
-    const alcanceFisico = Math.max(raioMundo * 3.1, 82);
-    const baseInt = tipoLuz === "luminaria" ? 1.6 : (tipoLuz === "vigilia" ? 1.5 : 1.35);
-    const pointLight = new THREE.PointLight(corHex, baseInt, alcanceFisico, 2.0);
-    pointLight.position.set(lx, alturaLuz, 0);
-    pointLight.castShadow = false;
-    obj3D.add(pointLight);
-
-    const phase = (gx * 37 + gy * 71) % 12;
-    this.infraLuzes.set(key, {
-      light: pointLight,
-      halo: haloMesh,
-      ember: emberMesh,
-      bulbHalo: bulbHaloMesh,
-      corHex,
-      baseIntensity: baseInt,
-      baseOpacity: tipoLuz === "luminaria" ? 0.72 : 0.62,
-      phase,
-      tipoLuz,
-      objetoId,
-      gx,
-      gy,
-      notificacaoAte: 0,
-      notificacaoCor: 0
-    });
+    this.lighting.attachStructureLight(key, obj3D, objetoId, def, gx, gy);
   }
 
   /**
-   * Remove luz, núcleo incandescente e halo de infraestrutura quando a célula é limpa ou demolida
+   * Remove luz, núcleo incandescente e halo via LightingSystem3D
    */
   _removerLuzInfraestrutura(key) {
-    const item = this.infraLuzes.get(key);
-    if (item) {
-      if (item.light && item.light.parent) item.light.parent.remove(item.light);
-      if (item.halo && item.halo.parent) item.halo.parent.remove(item.halo);
-      if (item.ember && item.ember.parent) item.ember.parent.remove(item.ember);
-      if (item.bulbHalo && item.bulbHalo.parent) item.bulbHalo.parent.remove(item.bulbHalo);
-      this.infraLuzes.delete(key);
+    if (this.lighting) {
+      this.lighting.detachStructureLight(key);
     }
   }
 
@@ -2608,6 +2422,7 @@ export class ThreeMapEngineClass {
     this._acumulado = 0;
     this._ultimoRender = agora;
     this.tempo += passo;
+    const nightFactor = modoNoite ? 1.0 : Math.max(0, Math.min(1, opacidadeNoite || 0));
 
     // 1. Tween Suave de Câmera 3D (easeInOutCubic para pan, zoom e rotação)
     const tweenAtivo = this._updateCameraTween3D(passo * 1000);
@@ -2642,146 +2457,11 @@ export class ThreeMapEngineClass {
     // 2. Posicionamento da Câmera em Órbita Isométrica
     this._updateCameraTransform();
 
-    // 3. Calibração Física Dia / Noite (webgl_lights_physical + Botanics)
-    const nightFactor = opacidadeNoite > 0 ? Math.min(1.0, opacidadeNoite / 0.56) : (modoNoite ? 1.0 : 0.0);
-    if ('toneMappingExposure' in this.renderer) {
-      this.renderer.toneMappingExposure = 1.0 + nightFactor * 0.22;
-    }
-
-    if (this.luzSolar) {
+    // 3. Calibração e Atualização Soberana de Iluminação Dark Fantasy (LightingSystem3D)
+    if (this.lighting) {
+      this.lighting.renderer = this.renderer;
       const sunAngle = this.currentYaw + (modoNoite ? Math.PI : 0.6);
-      const sx = Math.sin(sunAngle) * 280;
-      const sz = Math.cos(sunAngle) * 280;
-      this.luzSolar.position.set(sx, modoNoite ? 95 : 360, sz);
-      if (this.luzSolar.color && this.luzSolar.color.setHex) {
-        this.luzSolar.color.setHex(modoNoite ? 0x5b7cfa : 0xedf2f7);
-      }
-      // Luar argênteo contido à noite (0.22) para destacar as PointLights físicas quentes (2200K)
-      this.luzSolar.intensity = modoNoite ? 0.22 : 1.35;
-
-      if (this.rimLight) {
-        this.rimLight.position.set(-sx * 0.75, 160, -sz * 0.75);
-        this.rimLight.color.setHex(modoNoite ? 0x818cf8 : 0x86efac);
-        this.rimLight.intensity = modoNoite ? 0.22 : 0.35;
-      }
-    }
-
-    if (this.luzHemisferio) {
-      this.luzHemisferio.color.setHex(modoNoite ? 0x172554 : 0xcfd8dc);
-      if (this.luzHemisferio.groundColor) {
-        this.luzHemisferio.groundColor.setHex(modoNoite ? 0x050b14 : 0x14532d);
-      }
-      this.luzHemisferio.intensity = modoNoite ? 0.14 : 0.42;
-    }
-
-    if (this.luzAmbiente) {
-      this.luzAmbiente.color.setHex(modoNoite ? 0x0b1120 : 0x94a3b8);
-      this.luzAmbiente.intensity = modoNoite ? 0.09 : 0.26;
-    }
-
-    // 4. Pulsação e Rotação da Baliza Rúnica Focal
-    if (this.pontoLuzMarcante) {
-      const pulse = Math.sin(this.tempo * 2.5);
-      this.pontoLuzMarcante.intensity = (modoNoite ? 2.25 : 1.2) + pulse * 0.28;
-
-      if (this.beaconGroup) {
-        this.beaconGroup.rotation.y += 0.9 * passo;
-        this.beaconGroup.position.y = 32 + pulse * 1.2;
-      }
-    }
-
-    // 4.b Animação Física de Incandescência e Tremulação Diferenciada (webgl_lights_physical)
-    // Protocolo do Arquiteto do Vazio: Luminárias acendem estritamente à noite;
-    // itens mágicos e vigília respondem com modulação arcana; notificações pulsam sob demanda.
-    if (this.infraLuzes && this.infraLuzes.size > 0) {
-      const agoraMs = (typeof performance !== "undefined" ? performance.now() : Date.now());
-      this.infraLuzes.forEach((item) => {
-        const osc = Math.sin(this.tempo * 5.2 + item.phase) * 0.14 + Math.cos(this.tempo * 2.3 + item.phase) * 0.07;
-        const tipo = item.tipoLuz || "magico";
-
-        // Notificação efêmera ativa no tile (disparada por ganho de recurso, tomo ou alerta)
-        const temNotificacao = item.notificacaoAte > agoraMs;
-        const fatorNotificacao = temNotificacao ? Math.min(1.0, (item.notificacaoAte - agoraMs) / 1000) : 0;
-        const pulsoNotificacao = temNotificacao ? Math.sin(this.tempo * 14.0) * 0.35 + 0.65 : 0;
-
-        let multIntensidade = 0;
-        let multOpacidade = 0;
-        let emberVisivel = true;
-
-        if (tipo === "luminaria") {
-          // LUMINÁRIA (Postes e tochas públicas): Apagada durante o dia pleno (nightFactor <= 0.05).
-          // Acende no crepúsculo e brilha majestosa na escuridão da noite.
-          if (nightFactor <= 0.05 && !temNotificacao) {
-            multIntensidade = 0;
-            multOpacidade = 0;
-            emberVisivel = false;
-          } else {
-            multIntensidade = (nightFactor * 2.2) + (fatorNotificacao * pulsoNotificacao * 1.8);
-            multOpacidade = (nightFactor * 1.55) + (fatorNotificacao * 0.45);
-            emberVisivel = true;
-          }
-        } else if (tipo === "magico") {
-          // EFEITOS MÁGICOS / RITUAIS (Forjas, Portais, Poços de Alma, Altares, Monólitos):
-          // Brilho arcano contido de dia (0.45), exuberante e saturado à noite (2.1).
-          const baseDia = 0.45;
-          const boostNoite = nightFactor * 1.65;
-          multIntensidade = (baseDia + boostNoite) + (fatorNotificacao * pulsoNotificacao * 2.2);
-          multOpacidade = (0.5 + nightFactor * 0.95) + (fatorNotificacao * 0.5);
-          emberVisivel = true;
-        } else if (tipo === "vigilia") {
-          // VIGÍLIA / SENTINELAS (Torres e Guarnições):
-          // Tocha de prontidão contida de dia (0.25), pira de alerta alto à noite (2.2).
-          const baseDia = 0.25;
-          const boostNoite = nightFactor * 1.95;
-          multIntensidade = (baseDia + boostNoite) + (fatorNotificacao * pulsoNotificacao * 1.8);
-          multOpacidade = (0.35 + nightFactor * 1.1) + (fatorNotificacao * 0.4);
-          emberVisivel = true;
-        } else if (tipo === "trono") {
-          // TRONO DO DOMÍNIO (Núcleo Senhorial / Cidadela):
-          // Chama senhorial imponente perene.
-          const baseDia = 0.6;
-          const boostNoite = nightFactor * 1.65;
-          multIntensidade = (baseDia + boostNoite) + (fatorNotificacao * pulsoNotificacao * 1.6);
-          multOpacidade = (0.65 + nightFactor * 0.8) + (fatorNotificacao * 0.35);
-          emberVisivel = true;
-        }
-
-        // Aplicação na PointLight
-        if (item.light) {
-          const finalIntensity = multIntensidade * (item.baseIntensity + osc);
-          item.light.intensity = finalIntensity;
-          item.light.visible = finalIntensity > 0.02;
-
-          if (temNotificacao && item.notificacaoCor) {
-            item.light.color.setHex(item.notificacaoCor);
-          } else if (item.corHex) {
-            item.light.color.setHex(item.corHex);
-          }
-        }
-
-        // Aplicação no Halo de Rebatimento no Solo
-        if (item.halo && item.halo.material) {
-          const finalOp = Math.min(0.95, multOpacidade * (item.baseOpacity + osc * 0.16));
-          item.halo.material.opacity = finalOp;
-          item.halo.visible = finalOp > 0.02;
-        }
-
-        // Aplicação no Núcleo Incandescente (Ember)
-        if (item.ember) {
-          item.ember.visible = emberVisivel && (multIntensidade > 0.04);
-          if (item.ember.visible) {
-            const sEmber = (0.85 + (modoNoite ? 0.35 : 0) + (temNotificacao ? pulsoNotificacao * 0.4 : 0)) + osc * 0.22;
-            item.ember.scale.set(sEmber, sEmber, sEmber);
-          }
-        }
-
-        // Aplicação no Halo Volumétrico do Bulbo
-        if (item.bulbHalo && item.bulbHalo.material) {
-          const finalBulbOp = Math.min(0.95, multOpacidade * (0.68 + osc * 0.18));
-          item.bulbHalo.material.opacity = finalBulbOp;
-          item.bulbHalo.visible = finalBulbOp > 0.02;
-        }
-      });
+      this.lighting.update(passo, modoNoite, opacidadeNoite, sunAngle);
     }
 
     // 4.c Oscilação Orgânica de Vento nas Copas Botânicas (Botanics Wind Sway)

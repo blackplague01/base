@@ -17,7 +17,7 @@ import { itemDesbloqueadoPorBitOuTomo } from '../js/core/GameState.js';
 console.log('=== TESTES DO SISTEMA DE DESBLOQUEIO, ATOS E DESEJO ===');
 
 // 1. Integridade dos Tomos e Atos no Catálogo
-assert(Object.keys(CATALOGO).length > 100, 'Catálogo deve possuir mais de 100 itens');
+assert(Object.keys(CATALOGO).length >= 23, 'Catálogo deve possuir ao menos 23 itens canônicos');
 const itensComTomo = Object.values(CATALOGO).filter(i => [1, 2, 3].includes(i.tomo));
 assert(itensComTomo.length > 0, 'Todos os itens devem pertencer a um Tomo (Ato)');
 

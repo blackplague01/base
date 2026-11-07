@@ -67,7 +67,7 @@ assert.equal(totalVias, 3, "Devem existir 3 vias registradas (pontes em 7,7 e 10
 
 // 8. Teste de Propriedades do Catálogo FBX para Inspeção de Luz
 assert.ok(CATALOGO["lantern"] && CATALOGO["lantern"].luz, "Poste com Fogo (lantern) deve emitir luz no catálogo");
-assert.equal(CATALOGO["lantern"].fbx, "prop_monolito_rocha_negra.fbx", "Luminária deve mapear para malha FBX");
-assert.ok(CATALOGO["poi_nucleo_senhorial_era1_nv1"] && CATALOGO["poi_nucleo_senhorial_era1_nv1"].luz, "Núcleo Pioneiro deve possuir luz senhorial");
+assert.ok(CATALOGO["lantern"].fbx.includes("post_lantern.fbx"), "Luminária deve mapear para malha FBX do Ato 1");
+assert.ok(CATALOGO["torre_vigia_floresta"] && CATALOGO["torre_vigia_floresta"].luz, "Torre de Vigia deve possuir luz de vigília");
 
 console.log("PASS: Todos os 8 testes de colisão física, rotas e inspeção foram aprovados com louvor.");

@@ -43,7 +43,21 @@
         "nome": "Cria Cadavérica",
         "icone": "🌱",
         "funcao": "Colheita externa, derrubada de árvores, transporte de toras e abertura de clareiras.",
-        "modelo": "assets/characters/models/tier1_cria_cadaverica.fbx"
+        "modelo": "assets/characters/models/tier1_cria_cadaverica.fbx",
+        "slot_id": "ATO1_LEG_01",
+        "papel": "coletor_lenhador",
+        "role": "coletor_lenhador",
+        "tags": [
+          "legiao",
+          "servo",
+          "coletor",
+          "construtor"
+        ],
+        "capacidade": {
+          "coleta": "madeira",
+          "construcao": true
+        },
+        "conquista_vinculada": "legion_initiate"
       },
       "cotas_planejadas": {
         "arvores_colheita": 6,
@@ -81,7 +95,20 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_INF_01",
+            "papel": "moradia_basica",
+            "role": "moradia_basica",
+            "tags": [
+              "infra",
+              "moradia",
+              "habitacao"
+            ],
+            "capacidade": {
+              "vagas": 3,
+              "colonos": 3
+            },
+            "conquista_vinculada": "arch_first_shelter"
           },
           {
             "id": "casa_enxaimel_floresta",
@@ -111,7 +138,20 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_INF_02",
+            "papel": "moradia_expandida",
+            "role": "moradia_expandida",
+            "tags": [
+              "infra",
+              "moradia",
+              "habitacao"
+            ],
+            "capacidade": {
+              "vagas": 6,
+              "colonos": 6
+            },
+            "conquista_vinculada": "legion_expansion"
           },
           {
             "id": "celeiro_graos_floresta",
@@ -141,7 +181,22 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_INF_03",
+            "papel": "deposito_despojos",
+            "role": "deposito_despojos",
+            "tags": [
+              "armazenamento",
+              "despojos",
+              "materia",
+              "estoque"
+            ],
+            "capacidade": {
+              "madeira": 350,
+              "carneOssos": 200,
+              "cadaveres": 10
+            },
+            "conquista_vinculada": "arch_stockpile_order"
           },
           {
             "id": "fence_gate",
@@ -167,7 +222,21 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_INF_06",
+            "papel": "perimetro_muralha",
+            "role": "perimetro_muralha",
+            "tags": [
+              "infra",
+              "defesa",
+              "muralha",
+              "bloqueio"
+            ],
+            "capacidade": {
+              "bloqueio": true,
+              "defesa": 10
+            },
+            "conquista_vinculada": "arch_fortress_rise"
           },
           {
             "id": "sawmill",
@@ -199,7 +268,20 @@
             "insumo_producao": "tora_bruta",
             "produto_gerado": "madeira_refinada",
             "taxa_producao": "2 Toras -> 5 Tábuas (ciclo: 6s)",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_INF_04",
+            "papel": "refino_madeira",
+            "role": "refino_madeira",
+            "tags": [
+              "infra",
+              "refino",
+              "producao",
+              "madeira"
+            ],
+            "capacidade": {
+              "conversao": 1.15
+            },
+            "conquista_vinculada": "reap_dark_steel"
           },
           {
             "id": "torre_vigia_floresta",
@@ -229,7 +311,21 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_INF_05",
+            "papel": "sentinela_vigia",
+            "role": "sentinela_vigia",
+            "tags": [
+              "infra",
+              "sentinela",
+              "vigia",
+              "visao"
+            ],
+            "capacidade": {
+              "raioVisao": 4,
+              "dissipaMedo": true
+            },
+            "conquista_vinculada": "void_first_bell"
           }
         ],
         "NATUREZA": [
@@ -261,7 +357,22 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_NAT_01",
+            "papel": "recurso_madeira",
+            "role": "recurso_madeira",
+            "tags": [
+              "natureza",
+              "recurso",
+              "madeira",
+              "arvore_ancestral"
+            ],
+            "capacidade": {
+              "cargas": 5,
+              "rendimento": 3,
+              "madeira": 3
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "arvore_floresta_02",
@@ -291,7 +402,22 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_NAT_02",
+            "papel": "recurso_madeira",
+            "role": "recurso_madeira",
+            "tags": [
+              "natureza",
+              "recurso",
+              "madeira",
+              "arvore_centenaria"
+            ],
+            "capacidade": {
+              "cargas": 4,
+              "rendimento": 3,
+              "madeira": 3
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "arvore_floresta_04",
@@ -321,7 +447,22 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_NAT_03",
+            "papel": "recurso_madeira",
+            "role": "recurso_madeira",
+            "tags": [
+              "natureza",
+              "recurso",
+              "madeira",
+              "pinheiro"
+            ],
+            "capacidade": {
+              "cargas": 3,
+              "rendimento": 2,
+              "madeira": 2
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "arvore_floresta_06",
@@ -351,7 +492,22 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_NAT_04",
+            "papel": "recurso_madeira",
+            "role": "recurso_madeira",
+            "tags": [
+              "natureza",
+              "recurso",
+              "madeira",
+              "carvalho"
+            ],
+            "capacidade": {
+              "cargas": 2,
+              "rendimento": 2,
+              "madeira": 2
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "arvore_floresta_08",
@@ -381,7 +537,22 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_NAT_05",
+            "papel": "recurso_madeira",
+            "role": "recurso_madeira",
+            "tags": [
+              "natureza",
+              "recurso",
+              "madeira",
+              "tronco"
+            ],
+            "capacidade": {
+              "cargas": 2,
+              "rendimento": 1,
+              "madeira": 1
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "arvore_floresta_10",
@@ -411,17 +582,32 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_NAT_06",
+            "papel": "recurso_madeira",
+            "role": "recurso_madeira",
+            "tags": [
+              "natureza",
+              "recurso",
+              "madeira",
+              "galho"
+            ],
+            "capacidade": {
+              "cargas": 1,
+              "rendimento": 1,
+              "madeira": 1
+            },
+            "conquista_vinculada": null
           }
         ],
         "CONQUISTA": [
           {
             "id": "sanctuary",
             "nome": "Santuário Consagrado do Vazio",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/sanctuary.fbx",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/infra/sanctuary.glb",
             "criticidade": "conquista",
-            "footprint": "3x3",
+            "footprint": "2x2",
             "colisor": [
               1,
               1,
@@ -443,7 +629,20 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_MAG_01",
+            "papel": "santuario_almas",
+            "role": "santuario_almas",
+            "tags": [
+              "conquista",
+              "santuario",
+              "magia",
+              "almas"
+            ],
+            "capacidade": {
+              "marcoConsagracao": true
+            },
+            "conquista_vinculada": "arch_necropolis"
           }
         ],
         "ADERECOS": [
@@ -471,13 +670,25 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_ADR_02",
+            "papel": "ponto_descanso",
+            "role": "ponto_descanso",
+            "tags": [
+              "aderecos",
+              "descanso",
+              "estamina"
+            ],
+            "capacidade": {
+              "recuperacaoEstamina": 1.2
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "flowers",
             "nome": "Flores Silvestres da Floresta",
             "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/flowers.fbx",
+            "caminho": "assets/packs/ato1_floresta/aderecos/flowers.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -497,7 +708,19 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_ADR_06",
+            "papel": "flora_alivio",
+            "role": "flora_alivio",
+            "tags": [
+              "aderecos",
+              "flora",
+              "alivio"
+            ],
+            "capacidade": {
+              "reducaoSedeAlmas": 0.02
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "post_lantern",
@@ -523,7 +746,20 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_ADR_01",
+            "papel": "ponto_iluminacao",
+            "role": "ponto_iluminacao",
+            "tags": [
+              "aderecos",
+              "luz",
+              "iluminacao"
+            ],
+            "capacidade": {
+              "raioLuz": 2,
+              "dissipaPavor": true
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "pumpkin_orange_jackolantern",
@@ -549,13 +785,25 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_ADR_03",
+            "papel": "marcador_ritual",
+            "role": "marcador_ritual",
+            "tags": [
+              "aderecos",
+              "ritual",
+              "buff"
+            ],
+            "capacidade": {
+              "buffMoral": 0.05
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "rocks_deco",
             "nome": "Rochas Rústicas Decorativas",
             "formato": "fbx",
-            "caminho": "assets/packs/ato1_floresta/aderecos/poi_montanha_penedo_monolitico.fbx",
+            "caminho": "assets/packs/ato1_floresta/aderecos/rocks_deco.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -575,13 +823,25 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_ADR_04",
+            "papel": "obstrucao_mineral",
+            "role": "obstrucao_mineral",
+            "tags": [
+              "aderecos",
+              "mineral",
+              "obstrucao"
+            ],
+            "capacidade": {
+              "intransponivel": true
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "stump",
             "nome": "Toco de Carvalho Cortado",
             "formato": "fbx",
-            "caminho": "assets/packs/ato1_floresta/natureza/flora_arvoredo_ancestral_degradado.fbx",
+            "caminho": "assets/packs/ato1_floresta/aderecos/stump.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -601,7 +861,21 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_ADR_05",
+            "papel": "residuo_toco",
+            "role": "residuo_toco",
+            "tags": [
+              "aderecos",
+              "toco",
+              "residuo"
+            ],
+            "capacidade": {
+              "cargas": 1,
+              "rendimento": 1,
+              "madeira": 1
+            },
+            "conquista_vinculada": null
           }
         ],
         "LEGIAO": [
@@ -631,7 +905,21 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_LEG_02",
+            "papel": "arrastador_corpos",
+            "role": "arrastador_corpos",
+            "tags": [
+              "legiao",
+              "servo",
+              "arrastador",
+              "despojos"
+            ],
+            "capacidade": {
+              "transporteCadaveres": true,
+              "capacidadeCarga": 1
+            },
+            "conquista_vinculada": "reap_first_corpse"
           },
           {
             "id": "tier1_cria_cadaverica",
@@ -659,7 +947,21 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_LEG_01",
+            "papel": "coletor_lenhador",
+            "role": "coletor_lenhador",
+            "tags": [
+              "legiao",
+              "servo",
+              "coletor",
+              "construtor"
+            ],
+            "capacidade": {
+              "coleta": "madeira",
+              "construcao": true
+            },
+            "conquista_vinculada": "legion_initiate"
           }
         ],
         "TERRENOS": [
@@ -680,13 +982,25 @@
               "carneOssos": 0,
               "essencia": 0
             },
-            "operacao": "passivo"
+            "operacao": "passivo",
+            "slot_id": "ATO1_VIA_01",
+            "papel": "piso_tabuas",
+            "role": "piso_tabuas",
+            "tags": [
+              "terrenos",
+              "vias",
+              "piso"
+            ],
+            "capacidade": {
+              "bonusVelocidade": 0.3
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "path_a",
             "nome": "Trilha de Terra e Folhagens A",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato1_floresta/aderecos/path_a.fbx",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/vias/path_a.glb",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -699,1546 +1013,19 @@
               "carneOssos": 0,
               "essencia": 0
             },
-            "operacao": "passivo"
-          }
-        ]
-      },
-      "condicao_de_transicao_para_ato_2": {
-        "tomo_requerido": 2,
-        "madeira_necessaria": 30,
-        "edificio_chave": "butcher_table",
-        "conquista_chave": "missa_do_talho",
-        "lore_transicao": "Com a madeira da Floresta Negra consolidada e o celeiro abastecido, os colonos erguem a Mesa do Talho. As portas das criptas interiores se abrem: o Ato II (O Distrito do Talho) é consagrado."
-      }
-    },
-    "ato_2": {
-      "id": "ato2_distrito_do_talho",
-      "nome": "Ato II · O Distrito do Talho",
-      "status": "homologado",
-      "ambiente": "Ambientes Internos (Salas de Dessecação, Câmaras Fúnebres, Criptas & Abatedouros)",
-      "descricao": "Ambientes internos góticos, lajes úmidas de pedra, arcadas claustrofóbicas e mesas de dissecação. As carcaças acumuladas são introduzidas nas câmaras interiores para que os Ceifadores Carniçais (Tier 2) desossem, extraiam carne, gordura fúnebre e moldem os alicerces viscerais da colônia.",
-      "recurso_principal": {
-        "id": "carne_e_ossos",
-        "icone": "🦴",
-        "nome": "Carne & Ossadas"
-      },
-      "recurso_secundario": {
-        "id": "gordura_funebre",
-        "icone": "🕯️",
-        "nome": "Sebo & Velas Rituais"
-      },
-      "criatura_regente": {
-        "tier": 2,
-        "id": "tier2_ceifador_carnical",
-        "nome": "Ceifador Carniçal",
-        "icone": "🩸",
-        "funcao": "Evisceração nas câmaras internas, talho especializado, processamento de ossos e defesa do covil.",
-        "modelo": "assets/characters/models/tier2_ceifador_carnical.fbx"
-      },
-      "subpacks": {
-        "INFRA": [
-          {
-            "id": "arch_gate",
-            "nome": "Portal Gradeado da Câmara Fúnebre",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/arch_gate.fbx",
-            "criticidade": "vital",
-            "footprint": "1x1",
-            "colisor": [
-              421.84,
-              441.39,
-              76.99
-            ],
-            "custo": {
-              "madeira": 0,
-              "carneOssos": 15,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
             "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "arch",
-            "nome": "Arco de Sustentação em Pedra Gótica",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/arch.fbx",
-            "criticidade": "vital",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              3,
-              0.4
+            "slot_id": "ATO1_VIA_02",
+            "papel": "trilha_batida",
+            "role": "trilha_batida",
+            "tags": [
+              "terrenos",
+              "vias",
+              "trilha"
             ],
-            "custo": {
-              "madeira": 0,
-              "carneOssos": 10,
-              "essencia": 0
+            "capacidade": {
+              "bonusVelocidade": 0.15
             },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "crypt",
-            "nome": "Câmara Criptográfica de Dessecação",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/infra/crypt.fbx",
-            "criticidade": "vital",
-            "footprint": "2x2",
-            "colisor": [
-              600,
-              800,
-              800
-            ],
-            "custo": {
-              "madeira": 0,
-              "carneOssos": 40,
-              "essencia": 0
-            },
-            "saga_goal": "despertar_da_nobreza_putrefata",
-            "sagaGoal": "despertar_da_nobreza_putrefata",
-            "autolink_blueprint": "cripta_blueprint",
-            "autolinkBlueprint": "cripta_blueprint",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "iron_gate",
-            "nome": "Portão de Ferro Forjado das Criptas",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/infra/iron_gate.glb",
-            "criticidade": "vital",
-            "footprint": "2x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 5,
-              "carneOssos": 20,
-              "essencia": 0
-            },
-            "saga_goal": "travessia_do_abismo",
-            "sagaGoal": "travessia_do_abismo",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "pillar",
-            "nome": "Pilar de Cripta em Pedra Entalhada",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/pillar.fbx",
-            "criticidade": "vital",
-            "footprint": "1x1",
-            "colisor": [
-              0.6,
-              3.2,
-              0.6
-            ],
-            "custo": {
-              "madeira": 0,
-              "carneOssos": 8,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "fence_broken",
-            "nome": "Paliçada Fraturada",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato1_floresta/aderecos/fence_broken.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              400,
-              220,
-              50
-            ],
-            "custo": {
-              "madeira": 1,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "fence",
-            "nome": "Paliçada de Madeira Rústica",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato1_floresta/aderecos/fence.fbx",
-            "criticidade": "vital",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1.2,
-              0.3
-            ],
-            "custo": {
-              "madeira": 2,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "granary",
-            "nome": "Celeiro de Provisões Kaykit",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/granary.fbx",
-            "criticidade": "vital",
-            "footprint": "2x2",
-            "colisor": [
-              2,
-              3,
-              2
-            ],
-            "custo": {
-              "madeira": 20,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "saga_goal": "estocagem_do_abismo",
-            "sagaGoal": "estocagem_do_abismo",
-            "autolink_blueprint": "granary_blueprint",
-            "autolinkBlueprint": "granary_blueprint",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "armazenamento",
-            "capacidade_estoque": 200,
-            "recurso_estocado": "provisoes",
-            "vagas_trabalho": 1,
-            "casta_trabalho": "colono",
-            "insumo_producao": "graos_trigo",
-            "produto_gerado": "provisoes_secas",
-            "taxa_producao": "2 Trigo -> 4 Provisões",
-            "tipo_bonus": "bonus_preservacao",
-            "valor_bonus": "+30% contra podridão"
-          },
-          {
-            "id": "nexus",
-            "nome": "Nexus Abissal · Trono da Soberania (Ato I)",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/infra/nexus.glb",
-            "criticidade": "vital",
-            "footprint": "4x4",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 100,
-              "carneOssos": 50,
-              "essencia": 10
-            },
-            "saga_goal": "primeiro_bastião",
-            "sagaGoal": "primeiro_bastião",
-            "autolink_blueprint": "nexus_blueprint",
-            "autolinkBlueprint": "nexus_blueprint",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "comando_soberano",
-            "capacidade_estoque": 500,
-            "recurso_estocado": "todos",
-            "vagas_trabalho": 2,
-            "casta_trabalho": "sacerdote",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "stockpile",
-            "nome": "Câmara de Estoque de Despojos",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato1_floresta/infra/stockpile.fbx",
-            "criticidade": "vital",
-            "footprint": "2x2",
-            "colisor": [
-              2,
-              1.5,
-              2
-            ],
-            "custo": {
-              "madeira": 12,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "saga_goal": "estocagem_do_abismo",
-            "sagaGoal": "estocagem_do_abismo",
-            "autolink_blueprint": "stockpile_blueprint",
-            "autolinkBlueprint": "stockpile_blueprint",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "armazenamento",
-            "capacidade_estoque": 350,
-            "recurso_estocado": "todos",
-            "vagas_trabalho": 2,
-            "casta_trabalho": "servo",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "bonus_capacidade",
-            "valor_bonus": "+100 un global"
-          },
-          {
-            "id": "tower",
-            "nome": "Torre de Vigia do Bastião (Legado)",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato1_floresta/infra/torre_vigia_floresta.glb",
-            "criticidade": "conquista",
-            "footprint": "2x2",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 60,
-              "carneOssos": 10,
-              "essencia": 0
-            },
-            "saga_goal": "olhar_do_vazio",
-            "sagaGoal": "olhar_do_vazio",
-            "autolink_blueprint": "tower_blueprint",
-            "autolinkBlueprint": "tower_blueprint",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          }
-        ],
-        "NATUREZA": [
-          {
-            "id": "floor_dirt_grave",
-            "nome": "Fosso de Sepultamento Interno",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/floor_dirt_grave.fbx",
-            "criticidade": "recurso",
-            "footprint": "1x1",
-            "colisor": [
-              400,
-              153,
-              400
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "ossos",
-            "quantidade_colheita": 3,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "grave_a_destroyed",
-            "nome": "Sepulcro Rompido por Carniçais",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/grave_a_destroyed.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "grave_a",
-            "nome": "Túmulo Interno Eviscerado",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/grave_A.fbx",
-            "criticidade": "recurso",
-            "footprint": "1x1",
-            "colisor": [
-              200,
-              212.9,
-              100
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "ossos",
-            "quantidade_colheita": 4,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "grave_b",
-            "nome": "Cova Rasa de Despojos",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/grave_B.fbx",
-            "criticidade": "recurso",
-            "footprint": "1x1",
-            "colisor": [
-              200,
-              220,
-              100
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "ossos",
-            "quantidade_colheita": 3,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          }
-        ],
-        "CONQUISTA": [
-          {
-            "id": "blood_fountain",
-            "nome": "Fonte de Sangue Coagulado",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/blood_fountain.fbx",
-            "criticidade": "conquista",
-            "footprint": "2x2",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 0,
-              "carneOssos": 60,
-              "essencia": 8
-            },
-            "saga_goal": "banquete_dos_carniçais",
-            "sagaGoal": "banquete_dos_carniçais",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "bone_altar",
-            "nome": "Altar de Ossos Entrelaçados",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/bone_altar.fbx",
-            "criticidade": "conquista",
-            "footprint": "2x2",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 0,
-              "carneOssos": 45,
-              "essencia": 4
-            },
-            "saga_goal": "banquete_dos_carniçais",
-            "sagaGoal": "banquete_dos_carniçais",
-            "autolink_blueprint": "BP_Sanctuary",
-            "autolinkBlueprint": "BP_Sanctuary",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "butcher_table",
-            "nome": "Bancada do Talho",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/butcher_table.fbx",
-            "criticidade": "vital",
-            "footprint": "2x2",
-            "colisor": [
-              2,
-              1.5,
-              2
-            ],
-            "custo": {
-              "madeira": 25,
-              "carneOssos": 10,
-              "essencia": 0
-            },
-            "saga_goal": "missa_do_talho",
-            "sagaGoal": "missa_do_talho",
-            "autolink_blueprint": "talho_blueprint",
-            "autolinkBlueprint": "talho_blueprint",
-            "recurso_colheita": "carneOssos",
-            "quantidade_colheita": 5,
-            "operacao": "bancada_talho",
-            "capacidade_estoque": 50,
-            "recurso_estocado": "despojos",
-            "vagas_trabalho": 1,
-            "casta_trabalho": "esfolador",
-            "insumo_producao": "corpos_cadaveres",
-            "produto_gerado": "carne_ossos",
-            "taxa_producao": "1 Cadáver -> 3 Carne + 2 Ossos (ciclo: 5s)",
-            "tipo_bonus": "bonus_talho",
-            "valor_bonus": "+50%"
-          },
-          {
-            "id": "coffin_decorated",
-            "nome": "Sarcófago Nobre Lacrado",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/coffin_decorated.fbx",
-            "criticidade": "conquista",
-            "footprint": "2x1",
-            "colisor": [
-              200,
-              90.25,
-              300
-            ],
-            "custo": {
-              "madeira": 0,
-              "carneOssos": 35,
-              "essencia": 2
-            },
-            "saga_goal": "despertar_da_nobreza_putrefata",
-            "sagaGoal": "despertar_da_nobreza_putrefata",
-            "autolink_blueprint": "cripta_blueprint",
-            "autolinkBlueprint": "cripta_blueprint",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "coffin",
-            "nome": "Ataúde de Pedra dos Exumados",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/coffin.fbx",
-            "criticidade": "conquista",
-            "footprint": "2x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "autolink_blueprint": "cripta_blueprint",
-            "autolinkBlueprint": "cripta_blueprint",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "cowking",
-            "nome": "Bancada do Cowking · Trono do Talho",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/conquista/cowking.fbx",
-            "criticidade": "vital",
-            "footprint": "2x2",
-            "colisor": [
-              2.5,
-              2,
-              2.5
-            ],
-            "custo": {
-              "madeira": 40,
-              "carneOssos": 20,
-              "essencia": 5
-            },
-            "saga_goal": "missa_do_talho",
-            "sagaGoal": "missa_do_talho",
-            "autolink_blueprint": "talho_blueprint",
-            "autolinkBlueprint": "talho_blueprint",
-            "recurso_colheita": "carneOssos",
-            "quantidade_colheita": 8,
-            "operacao": "bancada_talho",
-            "capacidade_estoque": 60,
-            "recurso_estocado": "despojos",
-            "vagas_trabalho": 1,
-            "casta_trabalho": "esfolador",
-            "insumo_producao": "corpos_cadaveres",
-            "produto_gerado": "carne_ossos",
-            "taxa_producao": "1 Cadáver -> 4 Carne + 3 Ossos (ciclo: 4s)",
-            "tipo_bonus": "bonus_talho",
-            "valor_bonus": "+75%"
-          },
-          {
-            "id": "sarcophagus",
-            "nome": "Sarcófago Real dos Reis Exumados",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/sarcophagus.fbx",
-            "criticidade": "conquista",
-            "footprint": "2x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 0,
-              "carneOssos": 45,
-              "essencia": 3
-            },
-            "saga_goal": "despertar_da_nobreza_putrefata",
-            "sagaGoal": "despertar_da_nobreza_putrefata",
-            "autolink_blueprint": "cripta_blueprint",
-            "autolinkBlueprint": "cripta_blueprint",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "shrine_candles",
-            "nome": "Santuário com Chamas Rituais Acesas",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/shrine_candles.fbx",
-            "criticidade": "conquista",
-            "footprint": "2x2",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "autolink_blueprint": "BP_Sanctuary",
-            "autolinkBlueprint": "BP_Sanctuary",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "shrine",
-            "nome": "Santuário de Abate dos Carniçais",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/shrine.fbx",
-            "criticidade": "conquista",
-            "footprint": "2x2",
-            "colisor": [
-              2,
-              2.5,
-              2
-            ],
-            "custo": {
-              "madeira": 0,
-              "carneOssos": 50,
-              "essencia": 5
-            },
-            "saga_goal": "banquete_dos_carniçais",
-            "sagaGoal": "banquete_dos_carniçais",
-            "autolink_blueprint": "BP_Sanctuary",
-            "autolinkBlueprint": "BP_Sanctuary",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "soul_brazier",
-            "nome": "Braseiro de Essência Espectral",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/soul_brazier.fbx",
-            "criticidade": "conquista",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 5,
-              "carneOssos": 10,
-              "essencia": 2
-            },
-            "saga_goal": "sede_de_almas",
-            "sagaGoal": "sede_de_almas",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "worship_totem",
-            "nome": "Totem de Almas do Despertar",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/worship_totem.fbx",
-            "criticidade": "conquista",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 20,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "saga_goal": "sede_de_almas",
-            "sagaGoal": "sede_de_almas",
-            "autolink_blueprint": "BP_Sanctuary",
-            "autolinkBlueprint": "BP_Sanctuary",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          }
-        ],
-        "ADERECOS": [
-          {
-            "id": "bone_a",
-            "nome": "Fêmur Limpo & Ossada Curta",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/bone_A.fbx",
-            "criticidade": "recurso",
-            "footprint": "1x1",
-            "colisor": [
-              0.4,
-              0.2,
-              0.4
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "ossos",
-            "quantidade_colheita": 2,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "bone_b",
-            "nome": "Par de Ossos Longos Desossados (3 Ossos)",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/bone_b.fbx",
-            "criticidade": "recurso",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "ossos",
-            "quantidade_colheita": 3,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "bone_c",
-            "nome": "Pilha de Fragmentos Ósseos (5 Ossos)",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/bone_c.fbx",
-            "criticidade": "recurso",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "ossos",
-            "quantidade_colheita": 5,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "candle_melted",
-            "nome": "Vela Derretida em Laje de Pedra",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/candle_melted.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "candle_thin",
-            "nome": "Vela Esguia da Cripta",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/candle_thin.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "candle_triple",
-            "nome": "Candelabro Triplo de Cera Macabra",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/candle_triple.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              0.4,
-              0.8,
-              0.4
-            ],
-            "custo": {
-              "madeira": 0,
-              "carneOssos": 2,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "candle",
-            "nome": "Vela Simples de Gordura Cadavérica",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/candle.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              0.2,
-              0.4,
-              0.2
-            ],
-            "custo": {
-              "madeira": 0,
-              "carneOssos": 1,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "gravemarker_a",
-            "nome": "Lápide Fúnebre Gravada com Runas",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/gravemarker_a.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "gravemarker_b",
-            "nome": "Lápide Rúnica Esguia",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/gravemarker_b.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "gravestone",
-            "nome": "Monólito Tumular Selado",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/gravestone.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "lantern_hanging",
-            "nome": "Lamparina Suspensa de Corrente",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/lantern_hanging.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "lantern_standing",
-            "nome": "Lampião Fúnebre de Chão",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/lantern_standing.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              64,
-              92.52,
-              64
-            ],
-            "custo": {
-              "madeira": 0,
-              "carneOssos": 3,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "plaque_candles",
-            "nome": "Laje de Evisceração com Velas Acesas",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/plaque_candles.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "plaque",
-            "nome": "Placa de Selamento de Cripta",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/plaque.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "post_skull",
-            "nome": "Pique com Crânio Sentinela",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato1_floresta/aderecos/post_skull.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "ribcage",
-            "nome": "Caixa Torácica de Evisceração",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/ribcage.fbx",
-            "criticidade": "recurso",
-            "footprint": "1x1",
-            "colisor": [
-              0.8,
-              0.5,
-              0.8
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "ossos",
-            "quantidade_colheita": 6,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "skull_candle",
-            "nome": "Crânio-Luminária de Rito Macabro",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/skull_candle.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "skull",
-            "nome": "Crânio Humano Calcinado",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/skull.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              0.3,
-              0.3,
-              0.3
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "almas",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "talho",
-            "nome": "O Talho Visceral dos Exumados",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/talho.fbx",
-            "criticidade": "vital",
-            "footprint": "3x3",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 45,
-              "carneOssos": 25,
-              "essencia": 2
-            },
-            "saga_goal": "missa_do_talho",
-            "sagaGoal": "missa_do_talho",
-            "autolink_blueprint": "talho_blueprint",
-            "autolinkBlueprint": "talho_blueprint",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "torch_wall",
-            "nome": "Arandela de Fogo Fátuo da Cripta",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/torch_wall.fbx",
-            "criticidade": "vital",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 2,
-              "carneOssos": 2,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "bench_decorated",
-            "nome": "Banco Gravado da Floresta",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato1_floresta/aderecos/bench_decorated.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              2,
-              1.6,
-              1
-            ],
-            "custo": {
-              "madeira": 3,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "post",
-            "nome": "Poste de Madeira de Limite",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato1_floresta/aderecos/post.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              0.3,
-              1.8,
-              0.3
-            ],
-            "custo": {
-              "madeira": 2,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "prop_agrupamento_rochas_abissais",
-            "nome": "Agrupamento de Rochas Abissais",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/prop_agrupamento_rochas_abissais.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              1.8,
-              1.5,
-              1.8
-            ],
-            "custo": {
-              "madeira": 5,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          }
-        ],
-        "LEGIAO": [
-          {
-            "id": "tier2_ceifador_carnical",
-            "nome": "Esfolador Carniçal do Talho",
-            "formato": "fbx",
-            "caminho": "assets/characters/models/tier2_ceifador_carnical.fbx",
-            "criticidade": "vital",
-            "footprint": "1x1",
-            "colisor": [
-              0.6,
-              2,
-              0.6
-            ],
-            "custo": {
-              "madeira": 30,
-              "carneOssos": 10,
-              "essencia": 0
-            },
-            "saga_goal": "ceifa_abissal",
-            "sagaGoal": "ceifa_abissal",
-            "recurso_colheita": "carneOssos",
-            "quantidade_colheita": 4,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          }
-        ]
-      }
-    },
-    "ato_3": {
-      "id": "ato3_terras_mortas",
-      "nome": "Ato III · As Terras Mortas & Fendas Astrais",
-      "status": "planejamento_futuro",
-      "ambiente": "Fendas do Vazio & Criptas Astrais (Arcanismo & Transmutação)",
-      "recurso_principal": {
-        "id": "essencia_pura",
-        "icone": "✨",
-        "nome": "Essência Pura do Vazio"
-      },
-      "criatura_regente": {
-        "tier": 3,
-        "id": "tier3_guardiao_ascenso",
-        "nome": "Guardião Ascenso",
-        "icone": "🔮",
-        "funcao": "Alquimia cósmica, transmutação de almas em essência pura e regência dos portais do vazio.",
-        "modelo": "assets/characters/models/tier3_guardiao_ascenso.fbx"
-      },
-      "subpacks": {
-        "INFRA": [],
-        "NATUREZA": [],
-        "CONQUISTA": [
-          {
-            "id": "runic_pillar",
-            "nome": "Pilar Rúnico de Contenção do Vazio",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/runic_pillar.fbx",
-            "criticidade": "conquista",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 0,
-              "carneOssos": 25,
-              "essencia": 5
-            },
-            "saga_goal": "travessia_do_abismo",
-            "sagaGoal": "travessia_do_abismo",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
-            "id": "void_portal",
-            "nome": "Portal Abissal do Vazio Profundo",
-            "formato": "fbx",
-            "caminho": "assets/packs/ato2_talho/aderecos/void_portal.fbx",
-            "criticidade": "conquista",
-            "footprint": "3x3",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 0,
-              "carneOssos": 80,
-              "essencia": 25
-            },
-            "saga_goal": "travessia_do_abismo",
-            "sagaGoal": "travessia_do_abismo",
-            "autolink_blueprint": "void_portal_blueprint",
-            "autolinkBlueprint": "void_portal_blueprint",
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          }
-        ],
-        "ADERECOS": [],
-        "LEGIAO": [
-          {
-            "id": "tier3_guardiao_ascenso",
-            "nome": "Guardião Ascenso das Fendas",
-            "formato": "fbx",
-            "caminho": "assets/characters/models/tier3_guardiao_ascenso.fbx",
-            "criticidade": "vital",
-            "footprint": "1x1",
-            "colisor": [
-              1,
-              1,
-              1
-            ],
-            "custo": {
-              "madeira": 10,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "saga_goal": "ascensao_ao_vazio",
-            "sagaGoal": "ascensao_ao_vazio",
-            "recurso_colheita": "essencia_pura",
-            "quantidade_colheita": 5,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "conquista_vinculada": null
           }
         ]
       }
@@ -2261,7 +1048,21 @@
       "recurso_foco": "madeira",
       "saga_goal": "olhar_de_mordecai",
       "sagaGoal": "olhar_de_mordecai",
-      "lore": "Servo Soberano"
+      "lore": "Servo Soberano",
+      "slot_id": "ATO1_LEG_02",
+      "papel": "arrastador_corpos",
+      "role": "arrastador_corpos",
+      "tags": [
+        "legiao",
+        "servo",
+        "arrastador",
+        "despojos"
+      ],
+      "capacidade": {
+        "transporteCadaveres": true,
+        "capacidadeCarga": 1
+      },
+      "conquista_vinculada": "reap_first_corpse"
     },
     {
       "id": "tier1_cria_cadaverica",
@@ -2279,43 +1080,21 @@
       "recurso_foco": "madeira",
       "saga_goal": "despertar_dos_servos",
       "sagaGoal": "despertar_dos_servos",
-      "lore": "Servo Menor"
-    },
-    {
-      "id": "tier2_ceifador_carnical",
-      "nome": "Esfolador Carniçal do Talho",
-      "ato": "ATO_II",
-      "caminho_modelo": "assets/characters/models/tier2_ceifador_carnical.fbx",
-      "subpack": "LEGIAO",
-      "criticidade": "vital",
-      "footprint": "1x1",
-      "colisor": [
-        0.6,
-        2,
-        0.6
+      "lore": "Servo Menor",
+      "slot_id": "ATO1_LEG_01",
+      "papel": "coletor_lenhador",
+      "role": "coletor_lenhador",
+      "tags": [
+        "legiao",
+        "servo",
+        "coletor",
+        "construtor"
       ],
-      "recurso_foco": "carneOssos",
-      "saga_goal": "ceifa_abissal",
-      "sagaGoal": "ceifa_abissal",
-      "lore": "Servo Visceral"
-    },
-    {
-      "id": "tier3_guardiao_ascenso",
-      "nome": "Guardião Ascenso das Fendas",
-      "ato": "ATO_III",
-      "caminho_modelo": "assets/characters/models/tier3_guardiao_ascenso.fbx",
-      "subpack": "LEGIAO",
-      "criticidade": "vital",
-      "footprint": "1x1",
-      "colisor": [
-        0.6,
-        2.4,
-        0.6
-      ],
-      "recurso_foco": "essencia_pura",
-      "saga_goal": "ascensao_ao_vazio",
-      "sagaGoal": "ascensao_ao_vazio",
-      "lore": "Entidade Guardiã"
+      "capacidade": {
+        "coleta": "madeira",
+        "construcao": true
+      },
+      "conquista_vinculada": "legion_initiate"
     }
   ],
   "dogmaMedicao": {
@@ -2346,8 +1125,7 @@
           "nome": "O Primeiro Bastião",
           "ato": "ATO_I",
           "metaAssets": [
-            "cabana_pioneira_floresta",
-            "nexus"
+            "cabana_pioneira_floresta"
           ]
         },
         {
@@ -2363,9 +1141,7 @@
           "nome": "Estocagem do Abismo",
           "ato": "ATO_I",
           "metaAssets": [
-            "celeiro_graos_floresta",
-            "granary",
-            "stockpile"
+            "celeiro_graos_floresta"
           ]
         },
         {
@@ -2373,8 +1149,7 @@
           "nome": "O Olhar do Vazio",
           "ato": "ATO_I",
           "metaAssets": [
-            "torre_vigia_floresta",
-            "tower"
+            "torre_vigia_floresta"
           ]
         },
         {
@@ -2400,48 +1175,10 @@
         }
       ]
     },
-    "VERTICAL_II": {
-      "id": "VERTICAL_II",
-      "titulo": "Vertical II · A Missa do Talho",
-      "subtitulo": "Evisceração, Criptas, Sarcófagos & Relíquias",
-      "cor": "#dc2626",
-      "conquistas": [
-        {
-          "id": "missa_do_talho",
-          "nome": "A Missa do Talho",
-          "ato": "ATO_II",
-          "metaAssets": [
-            "butcher_table",
-            "cowking",
-            "talho"
-          ]
-        },
-        {
-          "id": "banquete_dos_carniçais",
-          "nome": "Banquete dos Carniçais",
-          "ato": "ATO_II",
-          "metaAssets": [
-            "shrine",
-            "bone_altar",
-            "blood_fountain"
-          ]
-        },
-        {
-          "id": "despertar_da_nobreza_putrefata",
-          "nome": "Despertar da Nobreza Putrefata",
-          "ato": "ATO_II",
-          "metaAssets": [
-            "coffin_decorated",
-            "sarcophagus",
-            "crypt"
-          ]
-        }
-      ]
-    },
     "VERTICAL_III": {
       "id": "VERTICAL_III",
       "titulo": "Vertical III · A Soberania da Legião",
-      "subtitulo": "Servos, Arrastadores, Esfoladores & Guardiões",
+      "subtitulo": "Servos & Arrastadores do Ato I",
       "cor": "#22d3ee",
       "conquistas": [
         {
@@ -2449,8 +1186,7 @@
           "nome": "O Olhar de Mordecai",
           "ato": "ATO_I",
           "metaAssets": [
-            "tier1_arrastador_mordecai",
-            "arrastador"
+            "tier1_arrastador_mordecai"
           ]
         },
         {
@@ -2458,26 +1194,7 @@
           "nome": "Despertar dos Servos",
           "ato": "ATO_I",
           "metaAssets": [
-            "tier1_cria_cadaverica",
-            "servical"
-          ]
-        },
-        {
-          "id": "ceifa_abissal",
-          "nome": "A Ceifa Abissal",
-          "ato": "ATO_II",
-          "metaAssets": [
-            "tier2_ceifador_carnical",
-            "esfolador"
-          ]
-        },
-        {
-          "id": "ascensao_ao_vazio",
-          "nome": "Ascensão ao Vazio",
-          "ato": "ATO_III",
-          "metaAssets": [
-            "tier3_guardiao_ascenso",
-            "ascenso"
+            "tier1_cria_cadaverica"
           ]
         }
       ]
@@ -2485,7 +1202,7 @@
     "VERTICAL_IV": {
       "id": "VERTICAL_IV",
       "titulo": "Vertical IV · As Infrações do Vazio",
-      "subtitulo": "Âncoras, Portais Abissais, Santuários & Liturgia",
+      "subtitulo": "Santuário de Almas & Liturgia Primordial",
       "cor": "#c084fc",
       "conquistas": [
         {
@@ -2493,19 +1210,7 @@
           "nome": "A Sede de Almas",
           "ato": "ATO_I",
           "metaAssets": [
-            "worship_totem",
-            "sanctuary",
-            "soul_brazier"
-          ]
-        },
-        {
-          "id": "travessia_do_abismo",
-          "nome": "A Travessia do Abismo",
-          "ato": "ATO_III",
-          "metaAssets": [
-            "void_portal",
-            "runic_pillar",
-            "iron_gate"
+            "sanctuary"
           ]
         }
       ]
@@ -2523,8 +1228,7 @@
           "nome": "O Primeiro Bastião",
           "ato": "ATO_I",
           "metaAssets": [
-            "cabana_pioneira_floresta",
-            "nexus"
+            "cabana_pioneira_floresta"
           ]
         },
         {
@@ -2540,9 +1244,7 @@
           "nome": "Estocagem do Abismo",
           "ato": "ATO_I",
           "metaAssets": [
-            "celeiro_graos_floresta",
-            "granary",
-            "stockpile"
+            "celeiro_graos_floresta"
           ]
         },
         {
@@ -2550,8 +1252,7 @@
           "nome": "O Olhar do Vazio",
           "ato": "ATO_I",
           "metaAssets": [
-            "torre_vigia_floresta",
-            "tower"
+            "torre_vigia_floresta"
           ]
         },
         {
@@ -2577,48 +1278,10 @@
         }
       ]
     },
-    "VERTICAL_II": {
-      "id": "VERTICAL_II",
-      "titulo": "Vertical II · A Missa do Talho",
-      "subtitulo": "Evisceração, Criptas, Sarcófagos & Relíquias",
-      "cor": "#dc2626",
-      "conquistas": [
-        {
-          "id": "missa_do_talho",
-          "nome": "A Missa do Talho",
-          "ato": "ATO_II",
-          "metaAssets": [
-            "butcher_table",
-            "cowking",
-            "talho"
-          ]
-        },
-        {
-          "id": "banquete_dos_carniçais",
-          "nome": "Banquete dos Carniçais",
-          "ato": "ATO_II",
-          "metaAssets": [
-            "shrine",
-            "bone_altar",
-            "blood_fountain"
-          ]
-        },
-        {
-          "id": "despertar_da_nobreza_putrefata",
-          "nome": "Despertar da Nobreza Putrefata",
-          "ato": "ATO_II",
-          "metaAssets": [
-            "coffin_decorated",
-            "sarcophagus",
-            "crypt"
-          ]
-        }
-      ]
-    },
     "VERTICAL_III": {
       "id": "VERTICAL_III",
       "titulo": "Vertical III · A Soberania da Legião",
-      "subtitulo": "Servos, Arrastadores, Esfoladores & Guardiões",
+      "subtitulo": "Servos & Arrastadores do Ato I",
       "cor": "#22d3ee",
       "conquistas": [
         {
@@ -2626,8 +1289,7 @@
           "nome": "O Olhar de Mordecai",
           "ato": "ATO_I",
           "metaAssets": [
-            "tier1_arrastador_mordecai",
-            "arrastador"
+            "tier1_arrastador_mordecai"
           ]
         },
         {
@@ -2635,26 +1297,7 @@
           "nome": "Despertar dos Servos",
           "ato": "ATO_I",
           "metaAssets": [
-            "tier1_cria_cadaverica",
-            "servical"
-          ]
-        },
-        {
-          "id": "ceifa_abissal",
-          "nome": "A Ceifa Abissal",
-          "ato": "ATO_II",
-          "metaAssets": [
-            "tier2_ceifador_carnical",
-            "esfolador"
-          ]
-        },
-        {
-          "id": "ascensao_ao_vazio",
-          "nome": "Ascensão ao Vazio",
-          "ato": "ATO_III",
-          "metaAssets": [
-            "tier3_guardiao_ascenso",
-            "ascenso"
+            "tier1_cria_cadaverica"
           ]
         }
       ]
@@ -2662,7 +1305,7 @@
     "VERTICAL_IV": {
       "id": "VERTICAL_IV",
       "titulo": "Vertical IV · As Infrações do Vazio",
-      "subtitulo": "Âncoras, Portais Abissais, Santuários & Liturgia",
+      "subtitulo": "Santuário de Almas & Liturgia Primordial",
       "cor": "#c084fc",
       "conquistas": [
         {
@@ -2670,19 +1313,7 @@
           "nome": "A Sede de Almas",
           "ato": "ATO_I",
           "metaAssets": [
-            "worship_totem",
-            "sanctuary",
-            "soul_brazier"
-          ]
-        },
-        {
-          "id": "travessia_do_abismo",
-          "nome": "A Travessia do Abismo",
-          "ato": "ATO_III",
-          "metaAssets": [
-            "void_portal",
-            "runic_pillar",
-            "iron_gate"
+            "sanctuary"
           ]
         }
       ]

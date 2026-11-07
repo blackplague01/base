@@ -240,34 +240,41 @@ export const BloodCupLoading = {
 
   /**
    * Transiciona suavemente do preloader de textos para o Menu Gótico sobre o Sangue
+   * A logo com movimento do fundo continua viva; os botões emergem com um fade-in solene
    */
   transicionarParaMenu(saveInfo = null) {
     this.modo = "MENU";
 
-    // Oculta a diagramação de carregamento
-    if (this.elCamadaTextos) {
-      this.elCamadaTextos.classList.add("desvanecer");
+    // Oculta apenas a telemetria de carregamento; a logo animada continua visível e pulsando
+    const elRodapeItens = document.getElementById("loadingRodapeItens");
+    if (elRodapeItens) {
+      elRodapeItens.classList.add("desvanecer");
+      setTimeout(() => {
+        if (elRodapeItens) elRodapeItens.style.display = "none";
+      }, 500);
     }
 
-    // Exibe o Menu Principal em Preto e Ouro sobre o Sangue
+    // Exibe os botões do Menu Principal sobre o Sangue com FADE IN solene
     if (this.elMenu) {
-      this.elMenu.classList.add("ativo");
       this.elMenu.style.display = "flex";
+      this.elMenu.classList.remove("ativo");
+      void this.elMenu.offsetHeight; // Força reflow limpo
+      setTimeout(() => {
+        if (this.elMenu && this.modo === "MENU") {
+          this.elMenu.classList.add("ativo");
+        }
+      }, 60);
     }
 
     // Popula o Card do Save se fornecido
     if (saveInfo) {
       this.diagnosticoAtual = saveInfo;
       this.atualizarResumoSave(saveInfo);
-
-      if (this.elInputNomeLegiao && saveInfo.nomeLegiao) {
-        this.elInputNomeLegiao.value = saveInfo.nomeLegiao;
-      }
     }
   },
 
   /**
-   * Abre o Diálogo de Lore para Novo Jogo com fade out solene e drenagem visceral
+   * Abre o Diálogo de Lore para Novo Jogo com batismo de legião e drenagem visceral
    */
   abrirDialogoLoreNovoJogo(nomeLegiao, onConfirmarCallback) {
     this.modo = "LORE";
@@ -276,6 +283,17 @@ export const BloodCupLoading = {
     if (elSub) {
       const nomeFinal = (nomeLegiao || "Legião dos Sem Nome").trim().toUpperCase();
       elSub.textContent = `CONSAGRAÇÃO DA ${nomeFinal}`;
+    }
+
+    const inputLegiaoNovo = document.getElementById("inputNomeLegiaoNovoJogo");
+    if (inputLegiaoNovo) {
+      inputLegiaoNovo.value = nomeLegiao || "Legião dos Sem Nome";
+      inputLegiaoNovo.oninput = () => {
+        if (elSub) {
+          const nomeDinamico = (inputLegiaoNovo.value || "Legião dos Sem Nome").trim().toUpperCase();
+          elSub.textContent = `CONSAGRAÇÃO DA ${nomeDinamico}`;
+        }
+      };
     }
 
     if (this.elModalLore) {
@@ -296,17 +314,32 @@ export const BloodCupLoading = {
     const btnConf = document.getElementById("btnConfirmarLoreNovoJogo");
     if (btnConf) {
       btnConf.onclick = () => {
+        const nomeDigitado = (document.getElementById("inputNomeLegiaoNovoJogo")?.value || "Legião dos Sem Nome").trim();
         if (this.elModalLore) {
           this.elModalLore.classList.add("desvanecer");
         }
-        setTimeout(() => {
-          if (this.elModalLore) this.elModalLore.style.display = "none";
-          this.drenarESumir(() => {
-            if (typeof onConfirmarCallback === "function") {
-              onConfirmarCallback();
-            }
-          });
-        }, 400);
+        if (this.elMenu) {
+          this.elMenu.classList.add("drenando-saida");
+        }
+
+        // Drena o sangue visceralmente antes de despertar o mundo 3D
+        this.drenarESumir(() => {
+          if (this.elModalLore) {
+            this.elModalLore.classList.remove("ativo", "desvanecer");
+            this.elModalLore.style.display = "none";
+          }
+          if (this.elMenu) {
+            this.elMenu.classList.remove("ativo", "drenando-saida");
+            this.elMenu.style.display = "none";
+          }
+          if (this.container) {
+            this.container.classList.add("ocultar");
+            this.container.style.display = "none";
+          }
+          if (typeof onConfirmarCallback === "function") {
+            onConfirmarCallback(nomeDigitado);
+          }
+        });
       };
     }
   },
@@ -325,7 +358,7 @@ export const BloodCupLoading = {
   },
 
   /**
-   * Abre a tela detalhada de Campanha e Mapa de Atos com os registros vivos do Dexie
+   * Abre a tela detalhada de Campanha e Mapa de Atos com os registros do Domínio
    */
   abrirTelaCampanha(diag, onAdentrarCallback) {
     this.diagnosticoAtual = diag || this.diagnosticoAtual;
@@ -340,10 +373,50 @@ export const BloodCupLoading = {
     // Exibe e popula a tela de campanha
     if (this.elTelaCampanha) {
       this.elTelaCampanha.style.display = "flex";
+      this.elTelaCampanha.classList.remove("desvanecer");
       setTimeout(() => {
         if (this.elTelaCampanha) this.elTelaCampanha.classList.add("ativo");
       }, 10);
       this.popularTelaCampanha(this.diagnosticoAtual);
+    }
+
+    // Configura campo de edição do Nome do Save
+    const inputSave = document.getElementById("inputEditarNomeSave");
+    const btnSalvar = document.getElementById("btnSalvarNomeSave");
+    const feedSave = document.getElementById("feedbackSalvarNomeSave");
+
+    if (inputSave) {
+      inputSave.value = this.diagnosticoAtual?.nomeLegiao || "Legião dos Sem Nome";
+    }
+
+    if (btnSalvar) {
+      btnSalvar.onclick = async (e) => {
+        e.stopPropagation();
+        const novoNome = (inputSave ? inputSave.value : "").trim() || "Legião dos Sem Nome";
+        if (inputSave) inputSave.value = novoNome;
+        if (this.diagnosticoAtual) this.diagnosticoAtual.nomeLegiao = novoNome;
+
+        const elCampLegiao = document.getElementById("campanhaNomeLegiao");
+        if (elCampLegiao) elCampLegiao.textContent = novoNome;
+
+        try {
+          const { default: VoidStorage } = await import("../core/VoidStorage.js");
+          await VoidStorage.salvarNomeLegiao(novoNome);
+        } catch (err) {
+          console.warn("[BloodCupLoading] Falha ao persistir nome do save:", err);
+        }
+
+        if (feedSave) {
+          feedSave.textContent = "✓ Registro do Domínio consagrado com sucesso!";
+          feedSave.classList.add("sucesso");
+          setTimeout(() => {
+            if (feedSave) {
+              feedSave.textContent = "Nome do save vinculado à persistência ativa";
+              feedSave.classList.remove("sucesso");
+            }
+          }, 3000);
+        }
+      };
     }
 
     // Configura botões de voltar e adentrar
@@ -358,10 +431,26 @@ export const BloodCupLoading = {
     if (btnAdentrar) {
       btnAdentrar.onclick = () => {
         if (this.elTelaCampanha) {
-          this.elTelaCampanha.classList.remove("ativo");
-          this.elTelaCampanha.style.display = "none";
+          this.elTelaCampanha.classList.add("desvanecer");
         }
+        if (this.elMenu) {
+          this.elMenu.classList.add("drenando-saida");
+        }
+
+        // Drena o sangue visceralmente antes de adentrar a cena 3D
         this.drenarESumir(() => {
+          if (this.elTelaCampanha) {
+            this.elTelaCampanha.classList.remove("ativo", "desvanecer");
+            this.elTelaCampanha.style.display = "none";
+          }
+          if (this.elMenu) {
+            this.elMenu.classList.remove("ativo", "drenando-saida");
+            this.elMenu.style.display = "none";
+          }
+          if (this.container) {
+            this.container.classList.add("ocultar");
+            this.container.style.display = "none";
+          }
           if (typeof onAdentrarCallback === "function") {
             onAdentrarCallback(this.biomaFaseSelecionada, this.atoFaseSelecionada);
           }
@@ -381,7 +470,13 @@ export const BloodCupLoading = {
     }
     if (this.elMenu) {
       this.elMenu.style.display = "flex";
-      this.elMenu.classList.add("ativo");
+      this.elMenu.classList.remove("ativo");
+      void this.elMenu.offsetHeight; // Força reflow limpo para o fade in
+      setTimeout(() => {
+        if (this.elMenu && this.modo === "MENU") {
+          this.elMenu.classList.add("ativo");
+        }
+      }, 60);
     }
   },
 

@@ -246,7 +246,7 @@ function totalInstancias(e) {
 
   // Verificar ordenação (mais baratos -> mais caros) e sanitização de pop no CATALOGO
   const entradas = Object.values(CATALOGO);
-  assert.ok(entradas.length >= 170, "todos os IDs preservados para retrocompatibilidade");
+  assert.ok(entradas.length >= 23, "todos os slots do Ato I presentes");
   for (let i = 1; i < entradas.length; i++) {
     assert.ok(
       entradas[i].ordemCusto >= entradas[i - 1].ordemCusto,
@@ -254,7 +254,6 @@ function totalInstancias(e) {
     );
   }
   assert.equal(CATALOGO.granary.pop, undefined, "celeiro não deve inflar população");
-  assert.equal(CATALOGO.comercio_bazar_escombros_era1_nv1.pop, undefined, "bazar não deve inflar população");
   assert.equal(CATALOGO.shack.pop, 3, "Cela Santuário concede +3 Pop (Regra Canônica: 3 cidadãos por casa)");
   assert.equal(CATALOGO.cottage.pop, 3, "Cottage concede +3 Pop (Regra Canônica: 3 cidadãos por casa)");
 
@@ -274,7 +273,7 @@ function totalInstancias(e) {
   assert.notEqual(e.edificioMeshes.get("4,4").material, e._xrayMat, "Raio-X desligado restaura material original");
 
   const { aplicarPreset } = await import("../js/ui/PresetSystem.js");
-  for (const preset of ["dark_forest", "butcher_district", "swamp_pest", "wasteland_dead", "living_village"]) {
+  for (const preset of ["dark_forest"]) {
     const gp = criarGrid("dark_grass");
     aplicarPreset(preset, gp, GRID_SIZE);
     let popPreset = 2; // 2 servos base

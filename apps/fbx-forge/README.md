@@ -1,7 +1,7 @@
-# FBX & GLB Forge · Necro Asset Hub & Cápsula do Vazio (v2.1.0)
+# FBX & GLB Forge · Orquestrador de Atos & Gatekeeper de Pré-Voo (v2.2.0-orchestrator)
 
-> **O Santuário de Modelos, Cenários, Cápsulas de Biomas e Inventário Canônico da Raven.**  
-> Desenvolvido segundo os princípios do *Arquiteto do Vazio* para permitir catalogação polimórfica (FBX, GLB, GLTF), auditoria de integridade de biomas, controle de cotas de recursos, empacotamento de sub-packs e sincronização atômica direta com o `manifesto_necro_void.json` consumido pelo `town-builder`.
+> **O Orquestrador Ontológico, Gêmeo Digital do Jogo e Santuário de Cápsulas do Vazio.**  
+> Desenvolvido segundo os princípios do *Arquiteto do Vazio* para operar como o **Sidecar de Orquestração** acoplado ao `town-builder`. Governa a Matriz Canônica dos 23 Slots do Ato I, executa o **Gatekeeper de Pré-Voo** na Consagração de Cápsulas, gerencia a dissecação de nós 3D, isolamento de peças e sincronização atômica direta com o `manifesto_necro_void.json`.
 
 ---
 
@@ -15,24 +15,33 @@
 
 ---
 
-## ⚡ Novas Capacidades Canônicas (v2.1.0)
+## ⚡ Capacidades Canônicas do Orquestrador (v2.2.0)
 
-1. **Gestão de Cápsulas & Biomas Unificados:**
-   - **Botão `[✨ Consagrar Cápsula]`**: Audita instantaneamente o Bioma em foco, checando se a cota de recursos está atendida (ex: 4 variedades de árvores colhíveis no Ato I), se os edifícios vitais estão presentes e se as metas de saga/conquistas foram contempladas.
-   - **Geração de `manifesto_necro_void.json`**: Compila a taxonomia canônica e salva diretamente o arquivo consumido pelo motor do jogo.
+1. **Gatekeeper de Pré-Voo & Consagração dos 23 Slots:**
+   - **Botão `[✨ Consagrar Cápsula]`**: Executa a auditoria ontológica dos **23 Slots Canônicos do Ato I**:
+     - `NATUREZA` (6 slots): Fontes de madeira colhíveis de Tier 1 a Tier 3.
+     - `INFRA` (6 slots): Habitações pioneiras/expandidas, câmara de despojos, refino, sentinela e muralha.
+     - `ADEREÇOS` (6 slots): Lampião, banco, ritual, rochas, toco e flora de alívio.
+     - `CONQUISTA` (1 slot): Santuário de consagração e passagem.
+     - `TERRENOS` (2 slots): Passadiço de tábuas e trilha batida.
+     - `LEGIÃO` (2 slots): Cria Cadavérica e Arrastador Mordecai.
+   - Exibe o selo visual de homologação (`⚜️ GATEKEEPER DE PRÉ-VOO: 23/23 SLOTS HOMOLOGADO PARA O ABISMO`).
 
-2. **Sub-Packs (Gavetas Funcionais):**
+2. **O Sidecar de Orquestração (Gêmeo Digital do Jogo):**
+   - O Bone Studio atua acoplado ao motor do jogo: em vez de scripts adivinharem nomes de malhas, o Studio compila os contratos de capacidade, colisão e papéis ontológicos que o jogo executa na simulação.
+
+3. **Sub-Packs (Gavetas Funcionais):**
    - **`🏛️ INFRA`**: Prédios residenciais, estoques, sentinelas, muros e passadiços de madeira.
    - **`🌲 NATUREZA`**: Flora nativa e recursos de colheita governados por cota de geração procedural.
    - **`⚔️ CONQUISTA`**: Estruturas de transição e rituais que destravam novos Tomos e Atos (ex: Totem do Vazio, Mesa do Talho).
    - **`🕯️ ADEREÇOS`**: Elementos cosméticos, luminárias e despojos de evisceração.
    - **`👥 LEGIÃO`**: Servos e Criaturas Soberanas riggadas (Cria Cadavérica, Mordecai, Ceifador Carniçal, Guardião Ascenso).
 
-3. **Governança de Metadados e Grade (Footprint):**
+4. **Governança de Metadados e Grade (Footprint):**
    - Atribuição direta de pegadas no grid isométrico (`1x1`, `2x1`, `2x2`, `3x3`).
    - Atribuição de criticidade: `vital` (obrigatório), `conquista` (marco da saga), `recurso` (colheita com cota), `cosmetico` (opcional).
 
-4. **Sincronia com o Jogo Cliente (`town-builder`):**
+5. **Sincronia com o Jogo Cliente (`town-builder`):**
    - O `town-builder` consome `manifesto_necro_void.json` através do `VoidManifestService`, garantindo integridade visual, reserva correta de células na colisão e preloader imune a travamentos.
 
 ---

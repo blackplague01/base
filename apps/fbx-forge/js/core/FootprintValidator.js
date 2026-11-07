@@ -211,6 +211,8 @@ export class FootprintValidator {
       depth: cleanD,
       minY: cleanMinY,
       maxY: cleanMaxY,
+      centerX: centerOffsetX,
+      centerZ: centerOffsetZ,
       isGrounded,
       groundingDelta,
       centerOffsetX,
@@ -293,6 +295,73 @@ export class FootprintValidator {
       townBuilderScaleFactor,
       dogma: DOGMA_MEDICAO,
       warnings
+    };
+  }
+
+  /**
+   * Assa fisicamente a escala métrica e ancoragem (Y=0, centro XZ) de uma malha 3D.
+   * Modifica diretamente os atributos de geometria (position) e congela a escala local em (1, 1, 1).
+   * @param {Object} object3D Malha ou Grupo Three.js
+   * @param {string} declaredFootprint '1x1', '2x2', '3x3', '4x4'
+   * @param {boolean} isProp Se for adereço decorativo menor, usa proporção refinada
+   * @returns {Object} { object3D, scaleFactor, metrics }
+   */
+  static bakeFootprintScale(object3D, declaredFootprint = '1x1', isProp = false) {
+    if (!object3D) return null;
+    const normalizedFp = String(declaredFootprint || '1x1').replace(/×/g, 'x').toLowerCase();
+    const spec = FOOTPRINT_SPECS[normalizedFp] || FOOTPRINT_SPECS['1x1'];
+
+    // 1. Assegura que transformações hierárquicas sejam incorporadas aos vértices
+    if (typeof object3D.updateMatrixWorld === 'function') {
+      object3D.updateMatrixWorld(true);
+    }
+
+    object3D.traverse((child) => {
+      if ((child.isMesh || child.isSkinnedMesh) && child.geometry) {
+        if (child.matrixWorld && typeof child.geometry.applyMatrix4 === 'function') {
+          child.geometry.applyMatrix4(child.matrixWorld);
+          child.position.set(0, 0, 0);
+          child.rotation.set(0, 0, 0);
+          child.scale.set(1, 1, 1);
+          child.updateMatrix();
+        }
+      }
+    });
+
+    object3D.position.set(0, 0, 0);
+    object3D.rotation.set(0, 0, 0);
+    object3D.scale.set(1, 1, 1);
+    if (typeof object3D.updateMatrixWorld === 'function') {
+      object3D.updateMatrixWorld(true);
+    }
+
+    // 2. Mede a Bounding Box real consolidada no espaço local consolidado
+    const bounds = this._computeObjectBounds(object3D);
+    const maxHorizontal = Math.max(0.001, Math.max(bounds.width, bounds.depth));
+    const targetSpanM = Math.max(spec.widthM, spec.depthM) * (isProp ? 0.55 : 0.90);
+    const scaleFactor = targetSpanM / maxHorizontal;
+
+    // 3. Centraliza em XZ, assenta em Y=0 e escala uniformemente
+    object3D.traverse((child) => {
+      if ((child.isMesh || child.isSkinnedMesh) && child.geometry) {
+        if (typeof child.geometry.translate === 'function' && typeof child.geometry.scale === 'function') {
+          child.geometry.translate(-bounds.centerX, -bounds.minY, -bounds.centerZ);
+          child.geometry.scale(scaleFactor, scaleFactor, scaleFactor);
+          if (child.geometry.computeBoundingBox) child.geometry.computeBoundingBox();
+          if (child.geometry.computeBoundingSphere) child.geometry.computeBoundingSphere();
+        }
+      }
+    });
+
+    if (typeof object3D.updateMatrixWorld === 'function') {
+      object3D.updateMatrixWorld(true);
+    }
+
+    const updatedMetrics = this.analyze(object3D);
+    return {
+      object3D,
+      scaleFactor,
+      metrics: updatedMetrics
     };
   }
 }

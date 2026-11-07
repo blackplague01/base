@@ -183,7 +183,7 @@ export function atualizarBotoesHistorico(historico, historicoRefazer) {
   if (btnFR) { btnFR.disabled = !podeRefazer; btnFR.style.opacity = podeRefazer ? "1" : "0.4"; }
 }
 
-let filtroAtoGlobal = "todos"; // "todos", 1, 2, 3, "bloqueados"
+let filtroAtoGlobal = "1"; // Padrão Canônico: Ato I (1, "compraveis", "bloqueados")
 
 export function getFiltroAtoGlobal() {
   return filtroAtoGlobal;
@@ -357,9 +357,11 @@ export function obterRegraDesbloqueioItem(item, estado = {}) {
     ? "Ato I · Floresta Negra" 
     : (tomoReq === 2 ? "Ato II · O Distrito do Talho" : "Ato III · Cidadela do Vazio");
 
-  let desbloqueado = tomoAtual >= tomoReq;
-  if (!desbloqueado && bitAssoc && bitsAtivos.has(bitAssoc.id)) {
-    desbloqueado = true;
+  let desbloqueado = false;
+  if (bitAssoc) {
+    desbloqueado = bitsAtivos.has(bitAssoc.id) && (tomoAtual >= tomoReq);
+  } else {
+    desbloqueado = tomoAtual >= tomoReq;
   }
 
   if (desbloqueado) {
@@ -833,25 +835,13 @@ export function montarCatalogoUI(
       return;
     }
 
-    // 3. Visualização Geral (Todos os Atos com Agrupamento por Seções)
+    // 3. Visualização Geral Canônica do Domínio (Exclusivamente Ato I · Floresta Negra)
     const atosConfig = [
       {
         tomo: 1,
         icone: "🌲",
         titulo: "ATO I · FLORESTA NEGRA",
         sub: "Fundação Primordial & Madeira"
-      },
-      {
-        tomo: 2,
-        icone: "🩸",
-        titulo: "ATO II · O DISTRITO DO TALHO",
-        sub: "Refino Visceral & Forja de Ossos"
-      },
-      {
-        tomo: 3,
-        icone: "✨",
-        titulo: "ATO III · CIDADELA DO VAZIO",
-        sub: "O Ápice, Altares & Portais"
       }
     ];
 

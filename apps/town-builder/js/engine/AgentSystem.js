@@ -7,6 +7,7 @@
 
 import { JobBoard } from "./JobBoard.js";
 import { PathfinderSystem } from "./PathfinderSystem.js";
+import { manifestService } from "../core/VoidManifestService.js";
 import {
   GameState as DefaultGameState,
   registrarEntregaRecurso,
@@ -63,6 +64,8 @@ export function resolverPontoDeposito(grid, gridSize = 24, ehCelulaCaminhavel = 
       if (!obj) continue;
 
       const ehDespojo = (
+        manifestService.hasRole(obj, "deposito_despojos") ||
+        (CATALOGO && CATALOGO[obj] && CATALOGO[obj].papel === "deposito_despojos") ||
         obj === "stockpile" ||
         obj.startsWith("infra_camara_despojos_") ||
         obj.startsWith("infra_camara_relicario_") ||
@@ -70,6 +73,8 @@ export function resolverPontoDeposito(grid, gridSize = 24, ehCelulaCaminhavel = 
         obj === "granary"
       );
       const ehNucleo = (
+        manifestService.hasRole(obj, "santuario_almas") ||
+        manifestService.hasRole(obj, "nucleo_senhorial") ||
         obj.startsWith("poi_nucleo_") ||
         obj === "nexus" ||
         obj.startsWith("poi_nexus_")
@@ -138,23 +143,34 @@ export function calcularCapacidadeArmazenamento(grid, CATALOGO = null, gridSize 
       if (!obj) continue;
 
       const nv = cell.nivel || 1;
-      if (obj === "stockpile" || obj === "infra_camara_despojos_era1_nv1" || obj === "celeiro_graos_floresta" || obj === "granary") {
+      const ehDespojo = (
+        manifestService.hasRole(obj, "deposito_despojos") ||
+        (CATALOGO && CATALOGO[obj] && CATALOGO[obj].papel === "deposito_despojos") ||
+        obj === "stockpile" ||
+        obj === "infra_camara_despojos_era1_nv1" ||
+        obj === "celeiro_graos_floresta" ||
+        obj === "granary"
+      );
+
+      if (obj === "infra_camara_despojos_era1_nv3" || obj.startsWith("infra_camara_relicario_")) {
         totalDepositos++;
-        capMadeira += 350 * nv;
-        capCarneOssos += 200 * nv;
-        armazens.push({ x, y, tipo: obj, nivel: nv, tier: 1 });
+        capMadeira += 2500 * nv;
+        capCarneOssos += 1500 * nv;
+        capEssencia += 600 * nv;
+        armazens.push({ x, y, tipo: obj, nivel: nv, tier: 3 });
       } else if (obj === "infra_camara_despojos_era1_nv2") {
         totalDepositos++;
         capMadeira += 800 * nv;
         capCarneOssos += 500 * nv;
         capEssencia += 150 * nv;
         armazens.push({ x, y, tipo: obj, nivel: nv, tier: 2 });
-      } else if (obj === "infra_camara_despojos_era1_nv3" || obj.startsWith("infra_camara_relicario_")) {
+      } else if (ehDespojo) {
         totalDepositos++;
-        capMadeira += 2500 * nv;
-        capCarneOssos += 1500 * nv;
-        capEssencia += 600 * nv;
-        armazens.push({ x, y, tipo: obj, nivel: nv, tier: 3 });
+        const cap = manifestService.getStorageCapacity(obj, nv);
+        capMadeira += (cap.madeira || (350 * nv));
+        capCarneOssos += (cap.carneOssos || (200 * nv));
+        if (cap.essencia) capEssencia += (cap.essencia * nv);
+        armazens.push({ x, y, tipo: obj, nivel: nv, tier: 1 });
       }
     }
   }
@@ -178,11 +194,12 @@ export function calcularCapacidadeHabitacional(grid, CATALOGO, gridSize = 24) {
       if (grid[x] && grid[x][y] && grid[x][y].objeto) {
         const obj = grid[x][y].objeto;
         const def = CATALOGO ? CATALOGO[obj] : null;
-        const ehHabitacao = obj === "shack" || obj === "cottage" || obj.includes("casa") || obj.includes("cabana") || (def && def.pop && !obj.includes("nucleo"));
+        const vagasSlots = manifestService.getHousingSlots(obj);
+        const ehHabitacao = vagasSlots > 0 || obj === "shack" || obj === "cottage" || obj.includes("casa") || obj.includes("cabana") || (def && def.pop && !obj.includes("nucleo"));
         if (ehHabitacao) {
           totalCasas++;
           const nv = grid[x][y].nivel || 1;
-          const vagas = 3 * nv; // 3 cidadãos por casa
+          const vagas = (vagasSlots || (def && def.pop) || 3) * nv;
           capacidadeTotal += vagas;
           casas.push({ x, y, tipo: obj, nivel: nv, vagas });
         }
@@ -207,6 +224,7 @@ export const CRIATURAS_COMPRAVEIS = {
     custoTexto: "15 🪵",
     bitRequerido: null,
     predioRequerido: "shack",
+    papelRequerido: "moradia_basica",
     desc: "Coleta e transporta madeira bruta para abastecer o domínio.",
     funcao: "+2 Madeira por ciclo",
     cor: "#eab308"
@@ -221,6 +239,7 @@ export const CRIATURAS_COMPRAVEIS = {
     custoTexto: "20 🪵",
     bitRequerido: "bit_madeira_15",
     predioRequerido: "stockpile",
+    papelRequerido: "deposito_despojos",
     desc: "Arrasta corpos caídos no solo até a Câmara dos Despojos.",
     funcao: "Coleta de Cadáveres",
     cor: "#94a3b8"
@@ -235,6 +254,7 @@ export const CRIATURAS_COMPRAVEIS = {
     custoTexto: "30 🪵 + 10 🦴",
     bitRequerido: "bit_madeira_40",
     predioRequerido: "butcher_table",
+    papelRequerido: "talho",
     desc: "Especialista visceral no Talho: trincha corpos em Carne & Ossos.",
     funcao: "+3 Carne & Ossos por ciclo",
     cor: "#ef4444"
@@ -249,6 +269,7 @@ export const CRIATURAS_COMPRAVEIS = {
     custoTexto: "50 🪵 + 25 🦴 + 1 🔮",
     bitRequerido: "bit_essencia_15",
     predioRequerido: "temple",
+    papelRequerido: "santuario_almas",
     desc: "Ápice supremo da linhagem: canaliza o éter e tece Essência Pura.",
     funcao: "+4 Essência Pura por ciclo",
     cor: "#c084fc"
@@ -295,26 +316,31 @@ export function verificarDisponibilidadeCriatura(tipoId, GameState, grid, criatu
     };
   }
 
-  // 3. Verificação de Desbloqueio via Bit Milestones / Atos / Prédios
+  // 3. Verificação de Desbloqueio via Bit Milestones / Atos / Prédios Ontológicos
   let desbloqueado = false;
   let motivoBloqueio = "";
 
   const bitsAtivos = new Set(GameState?.bitsAtivos || []);
   const ato = GameState?.atoAtual || 1;
 
+  const temPredioPorPapel = (papel) => {
+    if (!grid) return false;
+    return grid.some(row => row && row.some(c => c && c.objeto && manifestService.hasRole(c.objeto, papel)));
+  };
+
   if (tipoId === "servical") {
     desbloqueado = totalCasas > 0;
     if (!desbloqueado) motivoBloqueio = "🔒 Requer pelo menos 1 moradia construída.";
   } else if (tipoId === "arrastador") {
-    const temStockpile = grid ? grid.some(row => row.some(c => c && (c.objeto === "stockpile" || (c.objeto && c.objeto.startsWith("infra_camara_despojos"))))) : false;
+    const temStockpile = temPredioPorPapel("deposito_despojos") || (grid ? grid.some(row => row.some(c => c && (c.objeto === "stockpile" || (c.objeto && c.objeto.startsWith("infra_camara_despojos"))))) : false);
     desbloqueado = bitsAtivos.has("bit_madeira_15") || temStockpile || ato >= 2;
     if (!desbloqueado) motivoBloqueio = "🔒 Requer Bit I (15 🪵 acumulada) ou Câmara dos Despojos.";
   } else if (tipoId === "esfolador") {
-    const temTalho = grid ? grid.some(row => row.some(c => c && (c.objeto === "butcher_table" || (c.objeto && c.objeto.startsWith("infra_talho"))))) : false;
+    const temTalho = temPredioPorPapel("talho") || (grid ? grid.some(row => row.some(c => c && (c.objeto === "butcher_table" || (c.objeto && c.objeto.startsWith("infra_talho"))))) : false);
     desbloqueado = bitsAtivos.has("bit_madeira_40") || temTalho || ato >= 2;
     if (!desbloqueado) motivoBloqueio = "🔒 Requer Bit II (40 🪵 acumulada) ou Mesa do Talho (Ato II).";
   } else if (tipoId === "ascenso") {
-    const temTemplo = grid ? grid.some(row => row.some(c => c && (c.objeto === "temple" || c.objeto === "soul_well"))) : false;
+    const temTemplo = temPredioPorPapel("santuario_almas") || (grid ? grid.some(row => row.some(c => c && (c.objeto === "temple" || c.objeto === "soul_well" || c.objeto === "sanctuary"))) : false);
     desbloqueado = bitsAtivos.has("bit_essencia_15") || temTemplo || ato >= 3;
     if (!desbloqueado) motivoBloqueio = "🔒 Requer Bit V (15 ✨ acumulada) ou Templo do Vazio (Ato III).";
   }
@@ -484,12 +510,13 @@ export function sincronizarAgentesComReino(
   for (let x = 0; x < gridSize; x++) {
     for (let y = 0; y < gridSize; y++) {
       const obj = grid[x] && grid[x][y] ? grid[x][y].objeto : null;
-      if (obj && CATALOGO && CATALOGO[obj]) {
-        const def = CATALOGO[obj];
-        const ehHabitacao = obj === 'shack' || obj === 'cottage' || obj.includes('casa') || obj.includes('cabana') || (def.pop && !obj.includes('nucleo'));
+      if (obj) {
+        const def = CATALOGO ? CATALOGO[obj] : null;
+        const vagasSlots = manifestService.getHousingSlots(obj);
+        const ehHabitacao = vagasSlots > 0 || obj === 'shack' || obj === 'cottage' || obj.includes('casa') || obj.includes('cabana') || (def && def.pop && !obj.includes('nucleo'));
         if (ehHabitacao) {
           const nv = grid[x][y].nivel || 1;
-          const vagas = 3 * nv; // MANDAMENTO INVIOLÁVEL: 3 cidadãos por moradia
+          const vagas = (vagasSlots || (def && def.pop) || 3) * nv; // MANDAMENTO INVIOLÁVEL: vagas por moradia
           totalPopSlots += vagas;
           origens.push({ x, y, tipo: obj, nivel: nv });
         }
@@ -590,7 +617,9 @@ export function evoluirCriatura(
       if (dispararSussurro) dispararSussurro("🔒 A casta dos Esfoladores é selada no Ato I! Erga o Talho dos Exumados para ascender ao Ato II.");
       return false;
     }
-    if (!gridTemObjeto("butcher_table", grid)) {
+    const temTalho = (typeof gridTemObjeto === "function" && gridTemObjeto("butcher_table", grid)) ||
+      (grid && grid.some(row => row && row.some(c => c && c.objeto && (manifestService.hasRole(c.objeto, "talho") || c.objeto === "butcher_table"))));
+    if (!temTalho) {
       if (dispararSussurro) dispararSussurro("Mutação bloqueada: Erga o Talho dos Exumados para habilitar o refino de ossos!");
       return false;
     }
@@ -680,7 +709,7 @@ export function recrutarCriatura(
   let sy = Math.floor(gridSize / 2);
   for (let x = 0; x < gridSize; x++) {
     for (let y = 0; y < gridSize; y++) {
-      if (grid[x] && grid[x][y] && grid[x][y].objeto === "butcher_table") {
+      if (grid[x] && grid[x][y] && (grid[x][y].objeto === "butcher_table" || manifestService.hasRole(grid[x][y].objeto, "talho"))) {
         sx = x;
         sy = y;
         break;
@@ -1005,11 +1034,15 @@ export function atualizarAgentes(
 
       if (cria.timerTrabalho <= 0) {
         let cargaBase = TIERS_EVOLUCAO[cria.tier].qtdPorCiclo;
-        if (cria.tier === 2 && gridTemObjeto("butcher_table", grid)) {
+        const temTalhoAtivo = (typeof gridTemObjeto === "function" && gridTemObjeto("butcher_table", grid)) ||
+          (grid && grid.some(row => row && row.some(c => c && c.objeto && (manifestService.hasRole(c.objeto, "talho") || c.objeto === "butcher_table"))));
+        if (cria.tier === 2 && temTalhoAtivo) {
           cargaBase += 1;
         }
-        const temNexusAtivo = gridTemObjeto("nexus", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv1", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv2", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv3", grid);
-        const temTemploAtivo = gridTemObjeto("temple", grid) || gridTemObjeto("magia_templo_primordial_era2_nv1", grid);
+        const temNexusAtivo = (typeof gridTemObjeto === "function" && (gridTemObjeto("nexus", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv1", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv2", grid) || gridTemObjeto("poi_nexus_primordial_era2_nv3", grid))) ||
+          (grid && grid.some(row => row && row.some(c => c && c.objeto && (manifestService.hasRole(c.objeto, "santuario_almas") || c.objeto === "nexus"))));
+        const temTemploAtivo = (typeof gridTemObjeto === "function" && (gridTemObjeto("temple", grid) || gridTemObjeto("magia_templo_primordial_era2_nv1", grid))) ||
+          (grid && grid.some(row => row && row.some(c => c && c.objeto && manifestService.hasRole(c.objeto, "santuario_almas"))));
         if (cria.tier === 3 && (temNexusAtivo || temTemploAtivo)) {
           cargaBase += 1;
         }
@@ -1265,7 +1298,9 @@ export function atualizarAgentes(
         cria.caminho = [];
         cria.estado = "coletando";
         cria.fomeEscassez = 0;
-        const velFator = (cria.tier === 2 && gridTemObjeto("butcher_table", grid)) ? 0.65 : 1.3;
+        const temTalhoAtivo = (typeof gridTemObjeto === "function" && gridTemObjeto("butcher_table", grid)) ||
+          (grid && grid.some(row => row && row.some(c => c && c.objeto && (manifestService.hasRole(c.objeto, "talho") || c.objeto === "butcher_table"))));
+        const velFator = (cria.tier === 2 && temTalhoAtivo) ? 0.65 : 1.3;
         cria.timerTrabalho = velFator + Math.random() * 0.6;
         continue;
       }

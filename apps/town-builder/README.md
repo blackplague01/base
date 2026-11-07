@@ -30,6 +30,29 @@ A expansão do domínio não é linear e genérica, mas dividida em **Biomas com
 
 ---
 
+## 🏛️ 1.1 Arquitetura de Slots Funcionais Data-Driven & Gatekeeper de Pré-Voo
+
+A partir da versão **v5.1.0-data-driven**, o motor abandona qualquer dependência de strings literais de modelos 3D (`stockpile`, `shack`, `arvore_floresta_01`). O jogo opera sob a **Arquitetura de Slots Funcionais**:
+
+* **O Contrato Ontológico:** O motor não pergunta como o asset se chama no disco; pergunta qual papel ele exerce (`deposito_despojos`, `moradia_basica`, `recurso_madeira`, `talho`, `santuario_almas`).
+* **A Matriz Canônica dos 23 Slots do Ato I:**
+  - `ATO1_NAT_01` a `06` (NATUREZA · `recurso_madeira` · 6 árvores colhíveis).
+  - `ATO1_INF_01` a `06` (INFRA · moradias, celeiro de despojos, serraria, vigia, paliçada).
+  - `ATO1_ADR_01` a `06` (ADERECOS · lampião, banco, ritual, rochas, toco, flores de alívio).
+  - `ATO1_MAG_01` (CONQUISTA · santuário de consagração).
+  - `ATO1_VIA_01` a `02` (TERRENOS · passadiço de tábuas e trilha batida).
+  - `ATO1_LEG_01` a `02` (LEGIAO · serviçal cadavérico e arrastador de corpos).
+* **VoidManifestService (A Fonte Única da Verdade):**
+  - `manifestService.hasRole(objetoId, papel)`: resolve dinamicamente se uma entidade atua como depósito, talho, santuário ou moradia.
+  - `manifestService.isStorageFor(objetoId, tipo)`: checa capacidade de estocar madeira, ossos ou cadáveres.
+  - `manifestService.getHousingSlots(objetoId)`: retorna as vagas habitacionais (3 para cabana, 6 para casa enxaimel).
+* **Gatekeeper de Pré-Voo (Integrity Gatekeeper):**
+  - No `init()` da partida, o motor executa `auditActGatekeeper('ato_1')`.
+  - Se todos os 23 slots estiverem íntegros: partida limpa e homologada.
+  - Se faltar alguma malha 3D em disco: o motor ancora um placeholder do Vazio sem crashar a simulação.
+
+---
+
 ## 🏛️ 2. Arquitetura do Sistema (O Véu entre Mundos)
 
 O projeto segue a separação estrita ditada pelo Arquiteto do Vazio:

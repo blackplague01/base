@@ -472,6 +472,10 @@ function handleConsagrarTomo(num) {
   }
 }
 
+function atualizarEstoqueUI() {
+  atualizarHUDTotais(GameState.criaturas, MAX_CRIATURAS, GameState, TOMOS, handleConsagrarTomo);
+}
+
 function handleEvoluirCriatura(id) {
   const ok = evoluirCriatura(
     id,
