@@ -168,7 +168,7 @@ export function atualizarRegeneracaoFlora(grid, dt, spawnParticula = null, isoX 
           c.sementeTimer = 0;
           if (!c.objeto) {
             // Brota a nova árvore vegetal (Tier 1 Soberano: renovável na periferia)
-            const opcoesTier1 = ["arvore_floresta_08", "arvore_floresta_09", "arvore_floresta_10"];
+            const opcoesTier1 = ["arvore_floresta_08", "arvore_floresta_10"];
             const novoTipo = c.sementeTipo || opcoesTier1[Math.floor(Math.random() * opcoesTier1.length)];
             c.objeto = novoTipo;
             c.cargasFlora = 2;

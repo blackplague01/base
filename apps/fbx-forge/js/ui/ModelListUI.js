@@ -245,8 +245,6 @@ export class ModelListUI {
 
     const total = this.catalog.items.length;
     const actCounts = { all: total, ATO_I: 0, ATO_II: 0, ATO_III: 0, SEM_ATO: 0 };
-    const ordemCounts = { all: total, natureza: 0, aderecos: 0, infra: 0, refino: 0, magic: 0, legiao: 0, terrenos: 0, aguas: 0, outros: 0 };
-    const formatCounts = { all: total, glb_only: 0, fbx_only: 0, animated: 0, favorites: 0 };
 
     for (const item of this.catalog.items) {
       const act = item.act || 'SEM_ATO';
@@ -255,7 +253,19 @@ export class ModelListUI {
       } else {
         actCounts.SEM_ATO++;
       }
+    }
 
+    // Contagem de Ordens e Formatos reflete o Ato atualmente selecionado (se houver)
+    const activeAct = this.catalog.actFilter || 'all';
+    const itemsFilteredByAct = activeAct === 'all'
+      ? this.catalog.items
+      : this.catalog.items.filter(i => (i.act || 'SEM_ATO') === activeAct);
+
+    const actTotal = itemsFilteredByAct.length;
+    const ordemCounts = { all: actTotal, natureza: 0, aderecos: 0, infra: 0, refino: 0, magic: 0, legiao: 0, terrenos: 0, aguas: 0, outros: 0 };
+    const formatCounts = { all: actTotal, glb_only: 0, fbx_only: 0, animated: 0, favorites: 0 };
+
+    for (const item of itemsFilteredByAct) {
       const rawOrdem = (item.ordem || 'outros').toLowerCase();
       if (rawOrdem === 'vias' || rawOrdem === 'aguas') {
         ordemCounts.aguas++;

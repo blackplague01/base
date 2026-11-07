@@ -117,9 +117,9 @@ function criarGridLimpo() {
 // 5. Teste de Colocação 2x2 (Árvore Robusta Tier 2)
 {
   const grid = criarGridLimpo();
-  aplicarPincel(8, 8, "pintar", "arvore_floresta_05", 1, "todas", grid, CATALOGO, { gridSize: GRID_SIZE });
+  aplicarPincel(8, 8, "pintar", "arvore_floresta_04", 1, "todas", grid, CATALOGO, { gridSize: GRID_SIZE });
 
-  assert.strictEqual(grid[8][8].objeto, "arvore_floresta_05", "Âncora (8,8) deve portar Tier 2");
+  assert.strictEqual(grid[8][8].objeto, "arvore_floresta_04", "Âncora (8,8) deve portar Tier 2");
   assert.strictEqual(grid[9][8].bloqueado, true);
   assert.strictEqual(grid[8][9].bloqueado, true);
   assert.strictEqual(grid[9][9].bloqueado, true);

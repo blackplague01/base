@@ -118,13 +118,13 @@ console.log("=== INICIANDO TESTES DO ECOSSISTEMA PROCEDURAL DO ATO 1 ===");
     for (let y = 0; y < gridSize; y++) {
       const obj = grid[x][y].objeto;
       if (!obj) continue;
-      if (obj === "arvore_floresta_01" || obj === "arvore_floresta_02" || obj === "arvore_floresta_03") {
+      if (obj === "arvore_floresta_01" || obj === "arvore_floresta_02") {
         tier3Ancestrais++;
         totalFlora++;
-      } else if (obj === "arvore_floresta_04" || obj === "arvore_floresta_05" || obj === "arvore_floresta_06" || obj === "arvore_floresta_07") {
+      } else if (obj === "arvore_floresta_04" || obj === "arvore_floresta_06") {
         tier2Guardias++;
         totalFlora++;
-      } else if (obj === "arvore_floresta_08" || obj === "arvore_floresta_09" || obj === "arvore_floresta_10") {
+      } else if (obj === "arvore_floresta_08" || obj === "arvore_floresta_10") {
         tier1Borda++;
         totalFlora++;
       } else if (obj === "stump" || obj.includes("degradado")) {
@@ -146,10 +146,11 @@ console.log("=== INICIANDO TESTES DO ECOSSISTEMA PROCEDURAL DO ATO 1 ===");
   const jb = new JobBoardClass();
   const tier1 = TIPOS_RECURSO_POR_TIER[1];
 
-  // Garante que todas as 10 árvores modulares do Ato 1 estão catalogadas no JobBoard
-  for (let i = 1; i <= 10; i++) {
+  // Garante que as 6 árvores canônicas do Ato 1 estão catalogadas no JobBoard
+  const arvoresCanonicas = [1, 2, 4, 6, 8, 10];
+  for (const i of arvoresCanonicas) {
     const idMod = `arvore_floresta_${String(i).padStart(2, "0")}`;
-    assert.ok(tier1.includes(idMod), `JobBoard Tier 1 deve despachar a árvore ${idMod}`);
+    assert.ok(tier1.includes(idMod), `JobBoard Tier 1 deve despachar a árvore canônica ${idMod}`);
   }
   assert.ok(tier1.includes("flora_carvalho_ancestral_1"), "JobBoard Tier 1 deve reconhecer Carvalho Ancestral");
   assert.ok(tier1.includes("flora_pinheiro_sombrio"), "JobBoard Tier 1 deve reconhecer Pinheiro Sombrio");

@@ -126,16 +126,12 @@ class VoidManifestService {
       comercio_bazar_escombros_era1_nv1: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
       worship_totem: { w: 1, h: 1, raw: '1x1', criticidade: 'conquista' },
 
-      // Ecossistema Florestal do Ato I (Soberania de Footprints 4x4, 2x2 e 1x1)
+      // Ecossistema Florestal do Ato I (Soberania de Footprints das 6 Árvores Canônicas: 4x4, 2x2 e 1x1)
       arvore_floresta_01: { w: 4, h: 4, raw: '4x4', criticidade: 'recurso' },
       arvore_floresta_02: { w: 4, h: 4, raw: '4x4', criticidade: 'recurso' },
-      arvore_floresta_03: { w: 4, h: 4, raw: '4x4', criticidade: 'recurso' },
       arvore_floresta_04: { w: 2, h: 2, raw: '2x2', criticidade: 'recurso' },
-      arvore_floresta_05: { w: 2, h: 2, raw: '2x2', criticidade: 'recurso' },
       arvore_floresta_06: { w: 2, h: 2, raw: '2x2', criticidade: 'recurso' },
-      arvore_floresta_07: { w: 2, h: 2, raw: '2x2', criticidade: 'recurso' },
       arvore_floresta_08: { w: 1, h: 1, raw: '1x1', criticidade: 'recurso' },
-      arvore_floresta_09: { w: 1, h: 1, raw: '1x1', criticidade: 'recurso' },
       arvore_floresta_10: { w: 1, h: 1, raw: '1x1', criticidade: 'recurso' }
     };
 
@@ -155,18 +151,18 @@ class VoidManifestService {
     const cached = this.footprintsCache.get(cleanId);
     if (cached) return cached;
 
-    // Resolução direta para as 10 Árvores Soberanas da Floresta
-    if (cleanId === 'arvore_floresta_01' || cleanId === 'arvore_floresta_02' || cleanId === 'arvore_floresta_03') {
+    // Resolução direta para as 6 Árvores Soberanas da Floresta
+    if (cleanId === 'arvore_floresta_01' || cleanId === 'arvore_floresta_02') {
       const fp = { w: 4, h: 4, raw: '4x4' };
       this.footprintsCache.set(cleanId, fp);
       return fp;
     }
-    if (cleanId === 'arvore_floresta_04' || cleanId === 'arvore_floresta_05' || cleanId === 'arvore_floresta_06' || cleanId === 'arvore_floresta_07') {
+    if (cleanId === 'arvore_floresta_04' || cleanId === 'arvore_floresta_06') {
       const fp = { w: 2, h: 2, raw: '2x2' };
       this.footprintsCache.set(cleanId, fp);
       return fp;
     }
-    if (cleanId === 'arvore_floresta_08' || cleanId === 'arvore_floresta_09' || cleanId === 'arvore_floresta_10') {
+    if (cleanId === 'arvore_floresta_08' || cleanId === 'arvore_floresta_10') {
       const fp = { w: 1, h: 1, raw: '1x1' };
       this.footprintsCache.set(cleanId, fp);
       return fp;

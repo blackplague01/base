@@ -16,13 +16,9 @@ import { GRID_SIZE, TILE_W, TILE_H, gxToIsoX, gxToIsoY } from "./WorldSystem.js"
 export const OCCLUDING_TILE_IDS = new Set([
   "arvore_floresta_01",
   "arvore_floresta_02",
-  "arvore_floresta_03",
   "arvore_floresta_04",
-  "arvore_floresta_05",
   "arvore_floresta_06",
-  "arvore_floresta_07",
   "arvore_floresta_08",
-  "arvore_floresta_09",
   "arvore_floresta_10",
   "tree",
   "oak",

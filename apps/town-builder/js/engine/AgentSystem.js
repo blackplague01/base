@@ -1083,8 +1083,8 @@ export function atualizarAgentes(
               cell.objeto = null;
               cell.cargasFlora = 0;
               cell.sementeTimer = 60 + Math.random() * 30;
-              // Somente as 3 árvores do Tier 1 rebrotam (Guardiãs e Ancestrais são irrecuperáveis)
-              const opcoesSemente = ["arvore_floresta_08", "arvore_floresta_09", "arvore_floresta_10"];
+              // Somente as 2 árvores do Tier 1 rebrotam (Guardiãs e Ancestrais são irrecuperáveis)
+              const opcoesSemente = ["arvore_floresta_08", "arvore_floresta_10"];
               cell.sementeTipo = opcoesSemente[Math.floor(Math.random() * opcoesSemente.length)];
               if (spawnParticula && isoX && isoY) {
                 spawnParticula(isoX(rx, ry), isoY(rx, ry), 0, -12, 0.8, 3.5, "madeira");

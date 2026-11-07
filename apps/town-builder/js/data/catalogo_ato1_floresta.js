@@ -306,82 +306,6 @@ export const CATALOGO_ATO1_FLORESTA = {
   },
 
   // ═══════════════════════════════════════════════════════════════════════
-  // 3. FLORA SECUNDÁRIA (DEGRADAÇÕES / OCULTAS DO CATÁLOGO PRINCIPAL)
-  // ═══════════════════════════════════════════════════════════════════════
-  "tree_dead_large": {
-    "id": "tree_dead_large",
-    "nome": "Carvalho Morto Imponente",
-    "cat": "natureza",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 20,
-    "desc": "Carvalho desfolhado cujos galhos cinzentos cortam a névoa.",
-    "ato": "Ato I · Floresta Negra",
-    "glb": "packs/ato1_floresta/natureza/arvore_floresta_06.glb",
-    "colisor": [6, 20, 6],
-    "footprint": "2x2",
-    "recurso": "madeira",
-    "cargasFlora": 3,
-    "ocultoNoCatalogo": true,
-    "degradaPara": "tree_dead_medium",
-    "ordemCusto": 75
-  },
-  "tree_dead_medium": {
-    "id": "tree_dead_medium",
-    "nome": "Carvalho Morto Médio",
-    "cat": "natureza",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 14,
-    "desc": "Árvore seca residual da fronteira florestal.",
-    "ato": "Ato I · Floresta Negra",
-    "glb": "packs/ato1_floresta/natureza/arvore_floresta_10.glb",
-    "colisor": [4, 14, 4],
-    "footprint": "1x1",
-    "recurso": "madeira",
-    "cargasFlora": 2,
-    "ocultoNoCatalogo": true,
-    "degradaPara": "stump",
-    "ordemCusto": 60
-  },
-  "tree_pine_orange_large": {
-    "id": "tree_pine_orange_large",
-    "nome": "Pinheiro Sombrio Robusto",
-    "cat": "natureza",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 22,
-    "desc": "Pinheiro centenário de acículas avermelhadas.",
-    "ato": "Ato I · Floresta Negra",
-    "glb": "packs/ato1_floresta/natureza/arvore_floresta_04.glb",
-    "colisor": [6, 22, 6],
-    "footprint": "2x2",
-    "recurso": "madeira",
-    "cargasFlora": 3,
-    "ocultoNoCatalogo": true,
-    "degradaPara": "stump",
-    "ordemCusto": 75
-  },
-  "tree_pine_yellow_large": {
-    "id": "tree_pine_yellow_large",
-    "nome": "Pinheiro Centenário da Bruma",
-    "cat": "natureza",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 22,
-    "desc": "Conífera perene que filtra os vapores pantanosos da floresta.",
-    "ato": "Ato I · Floresta Negra",
-    "glb": "packs/ato1_floresta/natureza/arvore_floresta_07.glb",
-    "colisor": [6, 22, 6],
-    "footprint": "2x2",
-    "recurso": "madeira",
-    "cargasFlora": 3,
-    "ocultoNoCatalogo": true,
-    "degradaPara": "stump",
-    "ordemCusto": 75
-  },
-
-  // ═══════════════════════════════════════════════════════════════════════
   // 4. MAGIA & TRANSIÇÃO DE ATOS
   // ═══════════════════════════════════════════════════════════════════════
   "shrine": {
@@ -459,25 +383,6 @@ export const CATALOGO_ATO1_FLORESTA = {
     "degradaPara": "arvore_floresta_06",
     "ordemCusto": 80
   },
-  "arvore_floresta_03": {
-    "id": "arvore_floresta_03",
-    "nome": "Olmo Negro Ancestral",
-    "cat": "natureza",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 22,
-    "footprint": "4x4",
-    "desc": "Olmo colossal ancestral (Variante de Carvalho Primordial).",
-    "ato": "Ato I · Floresta Negra",
-    "glb": "packs/ato1_floresta/natureza/arvore_floresta_01.glb",
-    "colisor": [18, 22, 18],
-    "recurso": "madeira",
-    "cargasFlora": 5,
-    "lootPorCarga": 5,
-    "degradaPara": "arvore_floresta_04",
-    "ocultoNoCatalogo": true,
-    "ordemCusto": 80
-  },
 
   // TIER 2 · GUARDIÃS DO BOSQUE (2×2 · 3 Cargas · 12 Madeiras)
   "arvore_floresta_04": {
@@ -498,25 +403,6 @@ export const CATALOGO_ATO1_FLORESTA = {
     "degradaPara": "arvore_floresta_08",
     "ordemCusto": 80
   },
-  "arvore_floresta_05": {
-    "id": "arvore_floresta_05",
-    "nome": "Bétula Retorcida da Névoa",
-    "cat": "natureza",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 16,
-    "footprint": "2x2",
-    "desc": "Bétula sinuosa de bosque (Variante de Pinheiro Sombrio).",
-    "ato": "Ato I · Floresta Negra",
-    "glb": "packs/ato1_floresta/natureza/arvore_floresta_04.glb",
-    "colisor": [12, 16, 12],
-    "recurso": "madeira",
-    "cargasFlora": 3,
-    "lootPorCarga": 4,
-    "degradaPara": "arvore_floresta_08",
-    "ocultoNoCatalogo": true,
-    "ordemCusto": 80
-  },
   "arvore_floresta_06": {
     "id": "arvore_floresta_06",
     "nome": "Carvalho Marcado pelo Vazio",
@@ -533,25 +419,6 @@ export const CATALOGO_ATO1_FLORESTA = {
     "cargasFlora": 3,
     "lootPorCarga": 4,
     "degradaPara": "arvore_floresta_10",
-    "ordemCusto": 80
-  },
-  "arvore_floresta_07": {
-    "id": "arvore_floresta_07",
-    "nome": "Faia Sombria da Fronteira",
-    "cat": "natureza",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 16,
-    "footprint": "2x2",
-    "desc": "Faia escura de bosque (Variante de Carvalho Marcado).",
-    "ato": "Ato I · Floresta Negra",
-    "glb": "packs/ato1_floresta/natureza/arvore_floresta_06.glb",
-    "colisor": [12, 16, 12],
-    "recurso": "madeira",
-    "cargasFlora": 3,
-    "lootPorCarga": 4,
-    "degradaPara": "arvore_floresta_10",
-    "ocultoNoCatalogo": true,
     "ordemCusto": 80
   },
 
@@ -573,26 +440,6 @@ export const CATALOGO_ATO1_FLORESTA = {
     "cargasFlora": 2,
     "lootPorCarga": 3,
     "degradaPara": "stump",
-    "ordemCusto": 80
-  },
-  "arvore_floresta_09": {
-    "id": "arvore_floresta_09",
-    "nome": "Árvore Seca da Clareira",
-    "cat": "natureza",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 12,
-    "footprint": "1x1",
-    "desc": "Árvore ressequida periférica (Variante de Tronco Esguio).",
-    "ato": "Ato I · Floresta Negra",
-    "glb": "packs/ato1_floresta/natureza/arvore_floresta_08.glb",
-    "colisor": [8.5, 11.7, 7.8],
-    "footprint": "1x1",
-    "recurso": "madeira",
-    "cargasFlora": 2,
-    "lootPorCarga": 3,
-    "degradaPara": "stump",
-    "ocultoNoCatalogo": true,
     "ordemCusto": 80
   },
   "arvore_floresta_10": {

@@ -476,7 +476,7 @@ export class AbyssalVeinsGeneratorClass {
       placeObj(3, 3, "coffin", "dirt");
 
       // Semeia árvores nas bordas das veias
-      const treeTypes = ["arvore_floresta_08", "arvore_floresta_09", "arvore_floresta_10", "arvore_floresta_04", "arvore_floresta_01"];
+      const treeTypes = ["arvore_floresta_08", "arvore_floresta_10", "arvore_floresta_04", "arvore_floresta_06", "arvore_floresta_01", "arvore_floresta_02"];
       let tIdx = 0;
       for (let x = 1; x < w - 1; x++) {
         for (let y = 1; y < h - 1; y++) {
