@@ -1396,6 +1396,11 @@ function configurarEventosDOM() {
   // SISTEMA DO NEXUS DE PAUSA (TECLA ESC / SUSPENSÃO DE FOCO)
   // ══════════════════════════════════════════════════════════════════════
   const abrirMenuPausa = (motivo = "manual") => {
+    // SOBERANIA DE ESTADO: O Menu de Pausa só é permitido após o mapa ser carregado e o jogo iniciado!
+    // Não pausa durante a tela de loading nem no menu pré-jogo para não corromper o carregamento.
+    if (!despertou || (BloodCupLoading && BloodCupLoading.ativo)) {
+      return;
+    }
     jogoPausado = true;
     if (motivo === "perda_foco") {
       pausaPorPerdaFoco = true;
@@ -1433,6 +1438,10 @@ function configurarEventosDOM() {
   };
 
   const toggleMenuPausa = () => {
+    // Só alterna pausa se o jogo estiver iniciado e o mapa carregado
+    if (!despertou || (BloodCupLoading && BloodCupLoading.ativo)) {
+      return;
+    }
     if (jogoPausado) {
       fecharMenuPausa();
     } else {
@@ -1443,6 +1452,7 @@ function configurarEventosDOM() {
   if (typeof window !== "undefined") {
     window.isJogoPausado = () => jogoPausado;
     window.isPausaPorPerdaFoco = () => pausaPorPerdaFoco;
+    window.isJogoIniciado = () => Boolean(despertou && (!BloodCupLoading || !BloodCupLoading.ativo));
     window.abrirMenuPausa = abrirMenuPausa;
     window.fecharMenuPausa = fecharMenuPausa;
     window.toggleMenuPausa = toggleMenuPausa;
@@ -1450,7 +1460,10 @@ function configurarEventosDOM() {
 
   const btnPausaTopo = document.getElementById("btnMenuPausaTopo");
   if (btnPausaTopo) {
-    btnPausaTopo.onclick = () => abrirMenuPausa("manual");
+    btnPausaTopo.onclick = () => {
+      if (!despertou || (BloodCupLoading && BloodCupLoading.ativo)) return;
+      abrirMenuPausa("manual");
+    };
   }
 
   const btnPausaContinuar = document.getElementById("btnPausaContinuar");
@@ -1510,22 +1523,24 @@ function configurarEventosDOM() {
   }
 
   // ALÍVIO ATÔMICO DE GPU & SILÊNCIO DO VAZIO: SUSPENSÃO AO PERDER O FOCO DA JANELA OU MINIMIZAR
+  // OCORRE EXCLUSIVAMENTE APÓS O MAPA SER CARREGADO E O JOGO INICIADO (NUNCA NO LOADING / PRÉ-JOGO)
   const suspenderPorFoco = () => {
-    try { SoundSystem.pausar(); } catch (e) {}
-    if (BloodCupLoading && typeof BloodCupLoading.pausar === "function") {
-      BloodCupLoading.pausar();
+    // Se o mapa não foi carregado ou o jogo não iniciou (loading / menu), NÃO PAUSA! Mantém loaders 100% ativos
+    if (!despertou || (BloodCupLoading && BloodCupLoading.ativo)) {
+      return;
     }
+    try { SoundSystem.pausar(); } catch (e) {}
     if (!jogoPausado) {
       abrirMenuPausa("perda_foco");
     }
   };
 
   const restaurarPorFoco = () => {
+    if (!despertou || (BloodCupLoading && BloodCupLoading.ativo)) {
+      return;
+    }
     if (!pausaPorPerdaFoco) {
       try { SoundSystem.retomar(); } catch (e) {}
-      if (BloodCupLoading && typeof BloodCupLoading.retomar === "function") {
-        BloodCupLoading.retomar();
-      }
     }
   };
 
@@ -1588,6 +1603,12 @@ function configurarEventosDOM() {
         } else {
           telaCamp.style.display = "none";
         }
+        return;
+      }
+
+      // SOBERANIA TEMPORAL: O Menu de Pausa SÓ pode abrir se o mapa estiver carregado e o jogo iniciado!
+      // Durante a tela de loading ou menu inicial, a tecla ESC não aciona o menu de pausa de gameplay.
+      if (!despertou || (BloodCupLoading && BloodCupLoading.ativo)) {
         return;
       }
 
@@ -1953,78 +1974,6 @@ function render(tempoAtual) {
       ForegroundLayerSystem.renderOverlayFrame(camera);
     }
     DebugSystem.update(dt, grid, GameState.criaturas, CATALOGO, GameState);
-  } else if (ctx && canvas && embrulho) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    const viewW = embrulho.clientWidth;
-    const viewH = embrulho.clientHeight;
-    const frustumMinX = (-camera.x / camera.zoom) - TILE_W;
-    const frustumMaxX = ((viewW - camera.x) / camera.zoom) + TILE_W;
-    const frustumMinY = (-camera.y / camera.zoom) - TILE_H * 2;
-    const frustumMaxY = ((viewH - camera.y) / camera.zoom) + TILE_H * 3.5;
-
-    let visiveisCount = 0;
-
-    ctx.save();
-    ctx.scale(dpr, dpr);
-    ctx.translate(camera.x, camera.y);
-    ctx.scale(camera.zoom, camera.zoom);
-
-    const listaObjetos = [];
-    for (let x = 0; x < GRID_SIZE; x++) {
-      for (let y = 0; y < GRID_SIZE; y++) {
-        const px = isoX(x, y);
-        const py = isoY(x, y);
-        if (px >= frustumMinX && px <= frustumMaxX && py >= frustumMinY && py <= frustumMaxY) {
-          visiveisCount++;
-          const c = grid[x][y];
-          desenharTileTerreno(ctx, px, py, c.terreno, tempoGlobal, AtlasCache, animacoesAtivas, TILE_W, TILE_H);
-          if (x === GRID_SIZE - 1 || y === GRID_SIZE - 1) {
-            desenharBordaAbismo(ctx, x, y, px, py, GRID_SIZE, TILE_W, TILE_H);
-          }
-          if (c.objeto) {
-            listaObjetos.push({ tipoEntidade: "bloco", x, y, px, py, id: c.objeto, fase: c.faseAnim, z: x + y, nivel: c.nivel || 1 });
-          }
-        }
-      }
-    }
-    ultimoTilesVisiveis = visiveisCount;
-
-    for (const ag of GameState.criaturas) {
-      const px = isoX(ag.x, ag.y);
-      const py = isoY(ag.x, ag.y);
-      if (px >= frustumMinX && px <= frustumMaxX && py >= frustumMinY && py <= frustumMaxY) {
-        listaObjetos.push({ tipoEntidade: "agente", ag, px, py, z: ag.x + ag.y + 0.15 });
-      }
-    }
-
-    listaObjetos.sort((a, b) => a.z - b.z);
-
-    for (const item of listaObjetos) {
-      if (item.tipoEntidade === "agente") {
-        desenharAgenteColono(ctx, item.px, item.py, item.ag, tempoGlobal, TIERS_EVOLUCAO, TILE_H, modoNoite);
-      } else {
-        desenharObjetoPixelArt(ctx, item.px, item.py, item.id, tempoGlobal, item.fase, item.nivel || 1, modoRaioX, AtlasCache, animacoesAtivas, CATALOGO, TILE_H);
-      }
-    }
-
-    renderizarParticulas(ctx);
-    renderizarFauna(ctx);
-
-    if (opacidadeNoiteAtual > 0.01) {
-      ctx.fillStyle = `rgba(4, 6, 18, ${opacidadeNoiteAtual.toFixed(3)})`;
-      ctx.fillRect(frustumMinX - 100, frustumMinY - 100, (frustumMaxX - frustumMinX) + 200, (frustumMaxY - frustumMinY) + 200);
-      renderizarIluminacaoNoite(ctx, listaObjetos, CATALOGO, isoX, isoY, tempoGlobal, TILE_H);
-    }
-
-    const celInsp = getCelulaInspecionada();
-    if (celInsp) {
-      desenharReticulaCursor(ctx, celInsp.x, celInsp.y, tempoGlobal, isoX, isoY, TILE_W, TILE_H);
-    }
-    renderizarCamadasAvancadas(ctx, camera, celInsp);
-
-    ctx.restore();
   }
 
   requestAnimationFrame(render);

@@ -890,8 +890,8 @@ export const CATALOGO = {
     "pop": 1,
     "casta": "guarda",
     "corCasta": "#94a3b8",
-    "glb": "packs/kaykit/fbx/tower.glb",
-    "fbx": "packs/kaykit/fbx/tower.glb",
+    "glb": "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
+    "fbx": "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
     "proximaEvolucao": "poi_torre_vigia_obsidiana_era1_nv2",
     "custoEvolucao": {
       "madeira": 35,
@@ -1291,8 +1291,8 @@ export const CATALOGO = {
     ],
     "faiscas": true,
     "animado": true,
-    "glb": "packs/kaykit/fbx/sawmill.glb",
-    "fbx": "packs/kaykit/fbx/sawmill.glb",
+    "glb": "packs/ato1_floresta/infra/sawmill.glb",
+    "fbx": "packs/ato1_floresta/infra/sawmill.glb",
     "luz": [
       0,
       -10,
@@ -1320,8 +1320,8 @@ export const CATALOGO = {
     "pop": 1,
     "casta": "guarda",
     "corCasta": "#94a3b8",
-    "glb": "packs/kaykit/fbx/tower.glb",
-    "fbx": "packs/kaykit/fbx/tower.glb",
+    "glb": "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
+    "fbx": "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
     "proximaEvolucao": "poi_torre_vigia_obsidiana_era1_nv2",
     "custoEvolucao": {
       "madeira": 40,
@@ -2170,8 +2170,8 @@ export const CATALOGO = {
     "tipo": "objeto",
     "tomo": 3,
     "altura": 32,
-    "glb": "packs/kaykit/fbx/iron_gate.glb",
-    "fbx": "packs/kaykit/fbx/iron_gate.glb",
+    "glb": "packs/ato2_talho/infra/iron_gate.glb",
+    "fbx": "packs/ato2_talho/infra/iron_gate.glb",
     "desc": "Arcada de granito com grade levadiça levada pela legião.",
     "proximaEvolucao": "militar_portico_levadico_aberto_era2",
     "custoEvolucao": {
@@ -2189,8 +2189,8 @@ export const CATALOGO = {
     "tipo": "objeto",
     "tomo": 3,
     "altura": 32,
-    "glb": "packs/kaykit/fbx/iron_gate.glb",
-    "fbx": "packs/kaykit/fbx/iron_gate.glb",
+    "glb": "packs/ato2_talho/infra/iron_gate.glb",
+    "fbx": "packs/ato2_talho/infra/iron_gate.glb",
     "desc": "Grade de ferro forjado e arcada de pedra negra da fronteira.",
     "ato": "Ato I · Floresta Negra",
     "ordemCusto": 359
@@ -2892,8 +2892,8 @@ export const CATALOGO = {
       "rgba(192,132,252,0.85)"
     ],
     "alma": 10,
-    "glb": "packs/kaykit/fbx/nexus.glb",
-    "fbx": "packs/kaykit/fbx/nexus.glb",
+    "glb": "packs/ato2_talho/infra/nexus.glb",
+    "fbx": "packs/ato2_talho/infra/nexus.glb",
     "proximaEvolucao": "poi_nexus_primordial_era2_nv2",
     "custoEvolucao": {
       "madeira": 100,
@@ -2948,8 +2948,8 @@ export const CATALOGO = {
       75,
       "rgba(192,132,252,0.9)"
     ],
-    "glb": "packs/kaykit/fbx/nexus.glb",
-    "fbx": "packs/kaykit/fbx/nexus.glb",
+    "glb": "packs/ato2_talho/infra/nexus.glb",
+    "fbx": "packs/ato2_talho/infra/nexus.glb",
     "proximaEvolucao": "poi_nexus_primordial_era2_nv2",
     "custoEvolucao": {
       "madeira": 100,

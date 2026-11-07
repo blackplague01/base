@@ -161,7 +161,7 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
 
     // PASSO A: TIER 3 · MONUMENTOS ANCESTRAIS (4×4 · 5 Cargas · 25 Madeiras)
     // Núcleos colossais irrecuperáveis nos picos absolutos de fertilidade florestal
-    const arvoresTier3 = ["arvore_floresta_01", "arvore_floresta_02", "arvore_floresta_03"];
+    const arvoresTier3 = ["arvore_floresta_01", "arvore_floresta_02"];
     const candT3 = [];
     for (let x = 1; x <= gridSize - 5; x++) {
       for (let y = 1; y <= gridSize - 5; y++) {
@@ -213,7 +213,7 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
 
     // PASSO B: TIER 2 · GUARDIÃS DO BOSQUE (2×2 · 3 Cargas · 12 Madeiras)
     // Anel intermediário denso ao redor dos monumentos e nos centros de mata fechada
-    const arvoresTier2 = ["arvore_floresta_04", "arvore_floresta_05", "arvore_floresta_06", "arvore_floresta_07"];
+    const arvoresTier2 = ["arvore_floresta_04", "arvore_floresta_06"];
     const candT2 = [];
     for (let x = 0; x <= gridSize - 2; x++) {
       for (let y = 0; y <= gridSize - 2; y++) {
@@ -261,7 +261,7 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
 
     // PASSO C: TIER 1 · ÁRVORES DE BORDA (1×1 · 2 Cargas) & CEPOS RESIDUAIS
     // Periferia dos bosques (renováveis por sementes após destoca)
-    const arvoresTier1 = ["arvore_floresta_08", "arvore_floresta_09", "arvore_floresta_10"];
+    const arvoresTier1 = ["arvore_floresta_08", "arvore_floresta_10"];
     let idxT1 = 0;
     for (let x = 0; x < gridSize; x++) {
       for (let y = 0; y < gridSize; y++) {

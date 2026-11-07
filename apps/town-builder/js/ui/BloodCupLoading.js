@@ -780,23 +780,17 @@ export const BloodCupLoading = {
   },
 
   /**
-   * Pausa o loop de desenho do cálice (alívio imediato de GPU por perda de foco)
+   * O carregamento não deve ser interrompido por perda de foco para não travar os pipelines de download de assets
    */
   pausar() {
-    this.pausado = true;
-    if (this.animId) {
-      cancelAnimationFrame(this.animId);
-      this.animId = null;
-    }
+    // Intencionalmente mantido contínuo durante o carregamento para evitar corrupção e engasgos nos loaders
   },
 
   /**
    * Restaura o loop de desenho do cálice ao recuperar o foco
    */
   retomar() {
-    if (!this.pausado || this.modo === "MORTO" || !this.ativo) return;
-    this.pausado = false;
-    this.animId = requestAnimationFrame(this._loop);
+    // No-op de proteção
   },
 
   /**

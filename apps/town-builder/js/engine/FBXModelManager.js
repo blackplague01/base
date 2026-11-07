@@ -204,22 +204,28 @@ class FBXModelManagerClass {
       cottage: "infra_cela_habitacao_tipo1_era1_nv2.fbx",
       stockpile: "infra_camara_despojos_era1_nv1.fbx",
       granary: "infra_granja_visceral_era1_nv1.fbx",
-      tower: "poi_torre_vigia_obsidiana_era1_nv1.fbx",
+      tower: "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
+      torre_vigia_floresta: "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
+      poi_torre_vigia_obsidiana_era1_nv1: "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
       butcher_table: "infra_granja_visceral_era1_nv2.fbx",
-      sawmill: "infra_morada_torre_vigia_era1.fbx",
+      sawmill: "packs/ato1_floresta/infra/sawmill.glb",
       blacksmith: "infra_morada_torre_vigia_era2.fbx",
       windmill: "refino_moinho_vento_era1.fbx",
-      nexus: "poi_nexus_primordial_era2_nv1.fbx",
-      nexus_void: "poi_nexus_primordial_era2_nv1.fbx",
+      nexus: "packs/ato2_talho/infra/nexus.glb",
+      nexus_void: "packs/ato2_talho/infra/nexus.glb",
+      poi_nexus_primordial_era2_nv1: "packs/ato2_talho/infra/nexus.glb",
+      poi_nexus_primordial_era2_nv2: "packs/ato2_talho/infra/nexus.glb",
+      poi_nexus_primordial_era2_nv3: "packs/ato2_talho/infra/nexus.glb",
       temple: "magia_santuario_devocao_era1_nv1.fbx",
       worship_totem: "prop_monolito_rocha_negra.fbx",
       blood_altar: "poi_circulo_monolitico_maravilha_era1.fbx",
       soul_well: "poi_circulo_runico_nexus_era2.fbx",
-      crypt: "poi_mina_extracao_carvao_e_ossos.fbx",
+      crypt: "packs/ato2_talho/infra/crypt.fbx",
       void_obelisk: "prop_monolito_rocha_negra.fbx",
-      void_gate: "militar_portico_levadico_aberto_era2.fbx",
+      void_gate: "packs/ato2_talho/infra/iron_gate.glb",
       bone_wall: "militar_muralha_baluarte_era2.fbx",
-      gate: "militar_portico_levadico_aberto_era1.fbx",
+      gate: "packs/ato2_talho/infra/iron_gate.glb",
+      iron_gate: "packs/ato2_talho/infra/iron_gate.glb",
       wood_bridge: "comercio_ancoradouro_estigio_era1.fbx",
       wall_h: "militar_muralha_pedra_era1.fbx",
       wall_v: "militar_torreao_muralha_era1.fbx",
@@ -230,24 +236,22 @@ class FBXModelManagerClass {
       flowers: "flora_carvalho_ancestral_2.fbx",
       rocks_deco: "poi_montanha_penedo_monolitico.fbx",
 
-      // ── Módulos Canônicos do Ato I (KayKit & Packs de Bioma) ──
-      fence: "packs/kaykit/fbx/fence.fbx",
-      fence_broken: "packs/kaykit/fbx/fence_broken.fbx",
-      fence_gate: "packs/kaykit/fbx/fence_gate.fbx",
-      post: "packs/kaykit/fbx/post.fbx",
-      post_lantern: "packs/kaykit/fbx/post_lantern.fbx",
-      bench: "packs/kaykit/fbx/bench.fbx",
-      bench_decorated: "packs/kaykit/fbx/bench_decorated.fbx",
-      pumpkin_orange: "packs/kaykit/fbx/pumpkin_orange.fbx",
-      pumpkin_yellow: "packs/kaykit/fbx/pumpkin_yellow.fbx",
-      pumpkin_orange_jackolantern: "packs/kaykit/fbx/pumpkin_orange_jackolantern.fbx",
-      pumpkin_yellow_jackolantern: "packs/kaykit/fbx/pumpkin_yellow_jackolantern.fbx",
+      // ── Módulos Canônicos dos Atos (Packs de Bioma Consolidados) ──
+      fence: "packs/ato1_floresta/aderecos/fence.fbx",
+      fence_broken: "packs/ato1_floresta/aderecos/fence_broken.fbx",
+      fence_gate: "packs/ato1_floresta/aderecos/fence_gate.fbx",
+      post: "packs/ato1_floresta/aderecos/post.fbx",
+      post_lantern: "packs/ato1_floresta/aderecos/post_lantern.fbx",
+      bench: "packs/ato1_floresta/aderecos/bench.fbx",
+      bench_decorated: "packs/ato1_floresta/aderecos/bench_decorated.fbx",
+      pumpkin_orange: "packs/ato1_floresta/aderecos/pumpkin_orange.fbx",
+      pumpkin_orange_jackolantern: "packs/ato1_floresta/aderecos/pumpkin_orange_jackolantern.fbx",
       shrine: "packs/ato1_floresta/infra/shrine.glb",
-      coffin: "packs/kaykit/fbx/coffin.fbx",
-      tree_dead_large: "packs/kaykit/fbx/tree_dead_large.fbx",
-      tree_dead_medium: "packs/kaykit/fbx/tree_dead_medium.fbx",
-      tree_pine_orange_large: "packs/kaykit/fbx/tree_pine_orange_large.fbx",
-      tree_pine_yellow_large: "packs/kaykit/fbx/tree_pine_yellow_large.fbx"
+      coffin: "packs/ato2_talho/aderecos/coffin.fbx",
+      tree_dead_large: "packs/ato1_floresta/natureza/arvore_floresta_06.glb",
+      tree_dead_medium: "packs/ato1_floresta/natureza/arvore_floresta_10.glb",
+      tree_pine_orange_large: "packs/ato1_floresta/natureza/arvore_floresta_04.glb",
+      tree_pine_yellow_large: "packs/ato1_floresta/natureza/arvore_floresta_06.glb"
     };
 
     this.kaykitAtlasTexture = null;
@@ -289,7 +293,7 @@ class FBXModelManagerClass {
       if (typeof THREE.TextureLoader !== 'undefined') {
         const texLoader = new THREE.TextureLoader();
         this.kaykitAtlasTexture = texLoader.load(
-          './assets/packs/kaykit/textures/halloweenbits_texture.webp',
+          './assets/packs/ato1_floresta/texturas/halloweenbits_texture.webp',
           () => {
             if (this.kaykitAtlasTexture) this.kaykitAtlasTexture.needsUpdate = true;
             this.rebakeAllSprites();
@@ -448,22 +452,24 @@ class FBXModelManagerClass {
   getFBXFileName(id) {
     if (!id) return "flora_carvalho_ancestral_1.fbx";
 
-    // 0. Se o catálogo declara um glb físico válido (packs de bioma)
+    const cleanId = String(id).toLowerCase().trim().replace(/\.fbx$/i, '');
+
+    // 0. Mapeamento Canônico Direto tem prioridade máxima absoluta (Assets recém-forjados)
+    if (this.idToFbxMap[cleanId]) {
+      return this.idToFbxMap[cleanId];
+    }
+
+    // 1. Se o catálogo declara um glb físico válido (packs de bioma)
     if (CATALOGO[id] && CATALOGO[id].glb) {
       return CATALOGO[id].glb;
     }
 
-    // 0.1 Se já é um path ou arquivo direto de glb/gltf
+    // 2. Se já é um path ou arquivo direto de glb/gltf
     if (typeof id === 'string' && (id.endsWith('.glb') || id.endsWith('.gltf') || id.includes('.glb'))) {
       return id;
     }
 
-    // 1. Se já é um arquivo .fbx presente na lista física
-    if (AVAILABLE_FBX_MODELS.includes(id)) {
-      return id;
-    }
-
-    // 2. Se o catálogo declara um fbx físico válido (com subdiretório em pack ou na lista base)
+    // 3. Se o catálogo declara um fbx físico válido (com subdiretório em pack ou na lista base)
     if (CATALOGO[id] && CATALOGO[id].fbx) {
       const fbxPath = CATALOGO[id].fbx;
       if (fbxPath.includes('/') || AVAILABLE_FBX_MODELS.includes(fbxPath)) {
@@ -471,7 +477,12 @@ class FBXModelManagerClass {
       }
     }
 
-    // 3. Resolução por proximidade semântica
+    // 4. Se já é um arquivo .fbx presente na lista física
+    if (AVAILABLE_FBX_MODELS.includes(id)) {
+      return id;
+    }
+
+    // 5. Resolução por proximidade semântica
     return this.resolveClosestFBX(id);
   }
 
@@ -582,7 +593,10 @@ class FBXModelManagerClass {
         if (url.endsWith('.fbx')) {
           urlsCandidatas.push(url.replace(/\.fbx$/i, '.glb'));
           urlsCandidatas.push(`./assets/packs/ato1_floresta/infra/${baseName}.glb`);
-          urlsCandidatas.push(`./assets/packs/ato1_floresta/conquista/${baseName}.glb`);
+          urlsCandidatas.push(`./assets/packs/ato1_floresta/natureza/${baseName}.glb`);
+          urlsCandidatas.push(`./assets/packs/ato1_floresta/aderecos/${baseName}.fbx`);
+          urlsCandidatas.push(`./assets/packs/ato2_talho/infra/${baseName}.glb`);
+          urlsCandidatas.push(`./assets/packs/ato2_talho/aderecos/${baseName}.fbx`);
           urlsCandidatas.push(`./assets/models/${baseName}.fbx`);
           const fallbackCanon = this.idToFbxMap[id] || this.resolveClosestFBX(id);
           if (fallbackCanon) {
@@ -597,6 +611,11 @@ class FBXModelManagerClass {
             urlsCandidatas.push('./assets/packs/ato1_floresta/infra/ancient_prayer_altar.glb');
             urlsCandidatas.push('./assets/packs/ato1_floresta/infra/shrine.glb');
           }
+        } else if (url.endsWith('.glb') || url.endsWith('.gltf')) {
+          urlsCandidatas.push(`./assets/packs/ato1_floresta/natureza/${baseName}.glb`);
+          urlsCandidatas.push(`./assets/packs/ato1_floresta/infra/${baseName}.glb`);
+          urlsCandidatas.push(`./assets/packs/ato2_talho/infra/${baseName}.glb`);
+          urlsCandidatas.push(`./assets/models/${baseName}.fbx`);
         }
 
         let buffer = null;
@@ -991,10 +1010,37 @@ class FBXModelManagerClass {
    */
   _enhanceMaterials(child, id, fileName) {
     if (!child.material) return;
-    const materials = Array.isArray(child.material) ? child.material : [child.material];
+    const isArray = Array.isArray(child.material);
+    let materials = isArray ? child.material : [child.material];
+
+    // Sanitização profunda: substitui materiais legados ou com extensões quebradas (KHR_materials_pbrSpecularGlossiness)
+    materials = materials.map((mat) => {
+      if (mat.isGLTFSpecularGlossinessMaterial || (mat.defines && (mat.defines.USE_SPECULARMAP !== undefined || mat.defines.USE_GLOSSINESSMAP !== undefined))) {
+        const cleanMat = new THREE.MeshStandardMaterial({
+          color: mat.color ? mat.color.clone() : new THREE.Color(0xffffff),
+          map: mat.map || null,
+          roughness: mat.roughness != null ? mat.roughness : 0.8,
+          metalness: 0.05,
+          side: THREE.DoubleSide
+        });
+        cleanMat.name = mat.name;
+        return cleanMat;
+      }
+      return mat;
+    });
+
+    if (isArray) {
+      child.material = materials;
+    } else {
+      child.material = materials[0];
+    }
 
     materials.forEach((mat) => {
       mat.side = THREE.DoubleSide;
+
+      if (mat.metalness > 0.3 && !((mat.name || '').toLowerCase().includes('metal'))) {
+        mat.metalness = 0.05;
+      }
 
       const matName = (mat.name || '').toLowerCase();
       const nodeName = (child.name || '').toLowerCase();
@@ -1091,11 +1137,21 @@ class FBXModelManagerClass {
     rootObject.updateMatrixWorld(true);
     const rootInv = new THREE.Matrix4().copy(rootObject.matrixWorld).invert();
 
+    const getMatSignature = (m) => {
+      if (!m) return 'padrao';
+      const mapId = m.map ? (m.map.uuid || m.map.name || 'map') : 'nomap';
+      const col = m.color ? m.color.getHexString() : 'ffffff';
+      const r = Math.round((m.roughness || 0) * 10);
+      const met = Math.round((m.metalness || 0) * 10);
+      const op = Math.round((m.opacity || 1) * 10);
+      return `${m.type}_${mapId}_${col}_${r}_${met}_${op}`;
+    };
+
     rootObject.traverse((child) => {
       if (child.isMesh && child.geometry && child.geometry.attributes && child.geometry.attributes.position) {
         todasMeshes.push(child);
         const mat = child.material;
-        const matKey = Array.isArray(mat) ? mat.map(m => m.uuid).join('_') : (mat ? mat.uuid : 'padrao');
+        const matKey = Array.isArray(mat) ? mat.map(getMatSignature).join('_') : getMatSignature(mat);
         if (!meshesPorMaterial.has(matKey)) {
           meshesPorMaterial.set(matKey, { material: mat, meshes: [] });
         }
@@ -1207,10 +1263,11 @@ class FBXModelManagerClass {
 
       const mergedMesh = new THREE.Mesh(mergedGeom, material);
       const matName = (material && material.name) ? material.name.toLowerCase() : '';
-      const ehFolha = isFlora && (matName.includes('folha') || matName.includes('leaf') || matName.includes('leaves') || matName.includes('ar12folha'));
+      const ehFloraGeral = isFlora || (typeof id === 'string' && (id.includes('tree') || id.includes('arvore') || id.includes('flora') || id.includes('pinheiro') || id.includes('carvalho')));
+      const ehTronco = matName.includes('bark') || matName.includes('trunk') || matName.includes('tronco') || matName.includes('wood');
 
-      // Folhagem opaca/translúcida recebe sombra mas não projeta (evita gargalo severo de penumbra)
-      mergedMesh.castShadow = !ehFolha;
+      // Flora: apenas troncos sólidos projetam sombra; ramagens/folhas nunca projetam sombra
+      mergedMesh.castShadow = ehFloraGeral ? ehTronco : true;
       mergedMesh.receiveShadow = true;
       mergedMesh.name = `${id}_merged_${matKey}`;
 

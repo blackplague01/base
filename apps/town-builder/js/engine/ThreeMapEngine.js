@@ -683,15 +683,15 @@ export class ThreeMapEngineClass {
     this.luzAmbiente = new THREE.AmbientLight(0x273449, 0.28);
     this.luzesGroup.add(this.luzAmbiente);
 
-    // 1.b Luz Hemisférica Calibrada (Céu Dourado Suave 0xfef3c7 + Sombra Pinho Profundo 0x071e13)
+    // 1.b Luz Hemisférica Calibrada Dark Fantasy (Céu Ardósia 0xcfd8dc + Sombra Abissal 0x071e13)
     if (typeof THREE.HemisphereLight !== 'undefined') {
-      this.luzHemisferio = new THREE.HemisphereLight(0xfef3c7, 0x071e13, 0.28);
+      this.luzHemisferio = new THREE.HemisphereLight(0xcfd8dc, 0x071e13, 0.28);
       this.luzHemisferio.position.set(0, 320, 0);
       this.luzesGroup.add(this.luzHemisferio);
     }
 
-    // 2. Sol Direcional (Key Light) dourado nítido para projetar relevos de cantaria e terra
-    this.luzSolar = new THREE.DirectionalLight(0xffeedb, 1.30);
+    // 2. Sol Direcional (Key Light) argênteo límpido (sem amarelamento dourado)
+    this.luzSolar = new THREE.DirectionalLight(0xedf2f7, 1.30);
     this.luzSolar.position.set(200, 360, 180);
     this.luzSolar.castShadow = true;
     // Mapa de sombra adaptativo: 1024² em telas de toque (mobile), 2048² no desktop
@@ -1027,7 +1027,7 @@ export class ThreeMapEngineClass {
    * Projetado na matriz de câmera ortográfica com elevação e desvanecimento
    * Protocolo de Feedback Visual Espacial do Arquiteto do Vazio
    */
-  spawnFloatingText(texto, gx, gy, cor = "#c9a227") {
+  spawnFloatingText(texto, gx, gy, cor = "#e2e8f0") {
     if (!this.isInitialized || !this.container || !this.camera) return;
     if (gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) return;
 
@@ -1353,43 +1353,40 @@ export class ThreeMapEngineClass {
       }
       obj3D.traverse((child) => {
         if (child.isMesh) {
-          child.frustumCulled = false; // Imunidade contra culling errático em malhas FBX com escala/rotação customizada
+          if (child.geometry && !child.geometry.boundingSphere) {
+            child.geometry.computeBoundingSphere();
+          }
+          child.frustumCulled = true;
           const matName = (child.material && child.material.name) ? child.material.name.toLowerCase() : '';
           const childName = (child.name || '').toLowerCase();
-          const ehFolha = isFlora && (matName.includes('folha') || matName.includes('leaf') || matName.includes('leaves') || childName.includes('folha') || childName.includes('plane'));
-          child.castShadow = !ehFolha;
+          const ehTronco = childName.includes('trunk') || childName.includes('tronco') || matName.includes('bark') || matName.includes('tronco') || matName.includes('wood');
+          // Flora: somente tronco projeta sombra; galhos, folhas e copas não projetam sombra (poupa centenas de milhares de polígonos no shadow pass)
+          child.castShadow = isFlora ? ehTronco : true;
           child.receiveShadow = true;
 
-          // Clona os materiais por instância para isolar o estado de renderização.
-          // Impede que árvores do mesmo tipo compartilhem a mesma referência e causem conflito/flicker na GPU.
+          // Compartilhamento Soberano de Materiais (Arquitetura do Vazio):
+          // Não clonamos o material a cada nova instância de árvore/estrutura no mapa (elimina 2.000+ draw calls).
+          // Todos os objetos do mesmo tipo compartilham o mesmo programa de shader da GPU com Early-Z ativo.
           if (child.material) {
-            const sanitizarEClonar = (m) => {
-              let mc;
+            const configurarMaterialInstancia = (m) => {
+              if (!m) return m;
               if (m.isGLTFSpecularGlossinessMaterial || (m.defines && (m.defines.USE_SPECULARMAP !== undefined || m.defines.USE_GLOSSINESSMAP !== undefined))) {
-                mc = new THREE.MeshStandardMaterial({
-                  color: m.color ? m.color.clone() : new THREE.Color(0xffffff),
-                  map: m.map || null,
-                  roughness: m.roughness != null ? m.roughness : 0.8,
-                  metalness: 0.05,
-                  side: THREE.DoubleSide
-                });
-                mc.name = m.name;
-              } else {
-                mc = m.clone();
-                if (mc.defines) {
-                  delete mc.defines.USE_SPECULARMAP;
-                  delete mc.defines.USE_GLOSSINESSMAP;
+                if (m.defines) {
+                  delete m.defines.USE_SPECULARMAP;
+                  delete m.defines.USE_GLOSSINESSMAP;
                 }
               }
-              mc.transparent = true;
-              mc.depthWrite = true;
-              this._aplicarShaderHeightFog(mc);
-              return mc;
+              // Early-Z Fast Rejection: materiais opacos permanecem com transparent = false
+              const temAlpha = (m.opacity != null && m.opacity < 0.99);
+              m.transparent = temAlpha;
+              m.depthWrite = true;
+              this._aplicarShaderHeightFog(m);
+              return m;
             };
             if (Array.isArray(child.material)) {
-              child.material = child.material.map(sanitizarEClonar);
+              child.material.forEach(configurarMaterialInstancia);
             } else {
-              child.material = sanitizarEClonar(child.material);
+              configurarMaterialInstancia(child.material);
             }
           }
           if (!child.userData) child.userData = {};
@@ -1851,7 +1848,7 @@ export class ThreeMapEngineClass {
     if (!sphere) return;
 
     const idStr = String(sphere.buildingId || "");
-    let corHex = 0xc9a227; // Ouro rúnico default (#c9a227)
+    let corHex = 0xdc2626; // Carmesim visceral default
     if (idStr === "butcher_table" || idStr === "cowking" || idStr === "talho_carnificina") {
       corHex = 0xdc2626; // Carmesim visceral
     } else if (idStr === "tower" || idStr === "torre_vigia_floresta") {
@@ -2657,7 +2654,7 @@ export class ThreeMapEngineClass {
       const sz = Math.cos(sunAngle) * 280;
       this.luzSolar.position.set(sx, modoNoite ? 95 : 360, sz);
       if (this.luzSolar.color && this.luzSolar.color.setHex) {
-        this.luzSolar.color.setHex(modoNoite ? 0x5b7cfa : 0xffeedb);
+        this.luzSolar.color.setHex(modoNoite ? 0x5b7cfa : 0xedf2f7);
       }
       // Luar argênteo contido à noite (0.22) para destacar as PointLights físicas quentes (2200K)
       this.luzSolar.intensity = modoNoite ? 0.22 : 1.35;
@@ -2670,7 +2667,7 @@ export class ThreeMapEngineClass {
     }
 
     if (this.luzHemisferio) {
-      this.luzHemisferio.color.setHex(modoNoite ? 0x172554 : 0xffedd5);
+      this.luzHemisferio.color.setHex(modoNoite ? 0x172554 : 0xcfd8dc);
       if (this.luzHemisferio.groundColor) {
         this.luzHemisferio.groundColor.setHex(modoNoite ? 0x050b14 : 0x14532d);
       }
