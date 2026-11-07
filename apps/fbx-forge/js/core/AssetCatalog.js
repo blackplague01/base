@@ -493,27 +493,66 @@ export class AssetCatalog {
       this._loadPresetFallback();
     }
 
-    // Preserva itens customizados do usuário salvos no localStorage, expurgando fantasmas obsoletos
+    // Preserva itens customizados do usuário salvos no localStorage, expurgando fantasmas e árvores obsoletas
     try {
       const saved = localStorage.getItem('fbx_forge_custom_assets');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
+          const CANONICAL_6_TREES = new Set([
+            'arvore_floresta_01',
+            'arvore_floresta_02',
+            'arvore_floresta_04',
+            'arvore_floresta_06',
+            'arvore_floresta_08',
+            'arvore_floresta_10'
+          ]);
+          const OBSOLETE_TREES = new Set([
+            'arvore_floresta_03',
+            'arvore_floresta_05',
+            'arvore_floresta_07',
+            'arvore_floresta_09'
+          ]);
+
+          const validCustoms = [];
           for (const p of parsed) {
+            const baseId = (p.modelId || p.id || p.name || '').split('/').pop().replace(/\.[^/.]+$/, '').toLowerCase();
+
+            // Rejeição sumária de qualquer árvore obsoleta (03, 05, 07, 09)
+            if (OBSOLETE_TREES.has(baseId)) continue;
+
             // Rejeita resíduos obsoletos que tentem se passar por KayKit, models ou fantasmas
             if (p.path && (p.path.includes('kaykit') || p.path.includes('assets/models'))) continue;
             if (p.caminho && (p.caminho.includes('kaykit') || p.caminho.includes('assets/models'))) continue;
             if (p.name && (p.name.includes('arch_gate') || p.name.includes('pumpkin_yellow') || p.name.includes('sanctuary'))) continue;
-            if (p.act === 'ATO_I' && p.ordem === 'natureza' && !p.name.startsWith('arvore_floresta_')) {
+            
+            // Para natureza no Ato 1: estritamente as 6 árvores canônicas
+            if (baseId.startsWith('arvore_floresta_') && !CANONICAL_6_TREES.has(baseId)) {
               continue;
             }
+
             if (!this.items.some(i => i.id === p.id || i.name === p.name)) {
               this.items.push(p);
             }
+            validCustoms.push(p);
           }
+          // Regrava o localStorage limpo, sem resíduos
+          localStorage.setItem('fbx_forge_custom_assets', JSON.stringify(validCustoms));
         }
       }
     } catch (e) {}
+
+    // Purga definitiva: garante que this.items contenha estritamente as 6 árvores canônicas de natureza
+    const OBSOLETE_TREES_PURGE = new Set([
+      'arvore_floresta_03',
+      'arvore_floresta_05',
+      'arvore_floresta_07',
+      'arvore_floresta_09'
+    ]);
+    this.items = this.items.filter(item => {
+      const baseId = (item.modelId || item.id || item.name || '').split('/').pop().replace(/\.[^/.]+$/, '').toLowerCase();
+      return !OBSOLETE_TREES_PURGE.has(baseId);
+    });
 
     this.notify('catalogo_atualizado', { total: this.items.length });
   }

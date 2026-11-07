@@ -140,9 +140,17 @@ class FBXForgeApp {
     // Purificação de resíduos obsoletos de sessões legadas no armazenamento local
     try {
       const saved = localStorage.getItem('fbx_forge_custom_assets');
-      if (saved && (saved.includes('kaykit') || saved.includes('arch_gate') || saved.includes('assets/models'))) {
+      if (saved && (
+        saved.includes('kaykit') || 
+        saved.includes('arch_gate') || 
+        saved.includes('assets/models') ||
+        saved.includes('arvore_floresta_03') ||
+        saved.includes('arvore_floresta_05') ||
+        saved.includes('arvore_floresta_07') ||
+        saved.includes('arvore_floresta_09')
+      )) {
         localStorage.removeItem('fbx_forge_custom_assets');
-        console.log('[FBX Forge] Cache obsoleto de sessão purificado com sucesso.');
+        console.log('[FBX Forge] Cache obsoleto de sessão purificado com sucesso (árvores redundantes e resíduos eliminados).');
       }
     } catch (e) {}
 

@@ -548,7 +548,7 @@
             "cota": 1,
             "recurso_colheita": "madeira",
             "quantidade_colheita": 25,
-            "degradacao_sucessor": "arvore_floresta_05",
+            "degradacao_sucessor": "arvore_floresta_06",
             "operacao": "passivo",
             "recurso_estocado": "todos",
             "casta_trabalho": "nenhuma",
