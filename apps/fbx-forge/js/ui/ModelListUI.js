@@ -233,6 +233,87 @@ export class ModelListUI {
         });
       });
     }
+
+    // Atualiza contadores numéricos de todos os menus de filtro
+    this._updateFilterDropdownCounts();
+  }
+
+  _updateFilterDropdownCounts() {
+    const actSelect = document.getElementById('filterActSelect');
+    const ordemSelect = document.getElementById('filterOrdemSelect');
+    const formatSelect = document.getElementById('filterFormatSelect');
+
+    const total = this.catalog.items.length;
+    const actCounts = { all: total, ATO_I: 0, ATO_II: 0, ATO_III: 0, SEM_ATO: 0 };
+    const ordemCounts = { all: total, natureza: 0, aderecos: 0, infra: 0, refino: 0, magic: 0, legiao: 0, terrenos: 0, aguas: 0, outros: 0 };
+    const formatCounts = { all: total, glb_only: 0, fbx_only: 0, animated: 0, favorites: 0 };
+
+    for (const item of this.catalog.items) {
+      const act = item.act || 'SEM_ATO';
+      if (actCounts[act] !== undefined) {
+        actCounts[act]++;
+      } else {
+        actCounts.SEM_ATO++;
+      }
+
+      const rawOrdem = (item.ordem || 'outros').toLowerCase();
+      if (rawOrdem === 'vias' || rawOrdem === 'aguas') {
+        ordemCounts.aguas++;
+      } else if (ordemCounts[rawOrdem] !== undefined) {
+        ordemCounts[rawOrdem]++;
+      } else {
+        ordemCounts.outros++;
+      }
+
+      if (item.format === 'glb') formatCounts.glb_only++;
+      if (item.format === 'fbx') formatCounts.fbx_only++;
+      if (item.hasAnimations) formatCounts.animated++;
+      if (item.favorite) formatCounts.favorites++;
+    }
+
+    if (actSelect) {
+      const actLabels = {
+        all: `🏛️ Todos os Atos (${actCounts.all})`,
+        ATO_I: `🌲 Ato I · Floresta (${actCounts.ATO_I})`,
+        ATO_II: `🩸 Ato II · Talho (${actCounts.ATO_II})`,
+        ATO_III: `✨ Ato III · Vazio (${actCounts.ATO_III})`,
+        SEM_ATO: `📦 Sem Ato (Geral) (${actCounts.SEM_ATO})`
+      };
+      Array.from(actSelect.options).forEach(opt => {
+        if (actLabels[opt.value]) opt.textContent = actLabels[opt.value];
+      });
+    }
+
+    if (ordemSelect) {
+      const ordemLabels = {
+        all: `Todas as Ordens (${ordemCounts.all})`,
+        natureza: `🌿 Natureza (${ordemCounts.natureza})`,
+        aderecos: `🪔 Adereços (${ordemCounts.aderecos})`,
+        infra: `⚙️ Infraestrutura (${ordemCounts.infra})`,
+        refino: `🩸 Refino Visceral (${ordemCounts.refino})`,
+        magic: `🔮 Magia & Alquimia (${ordemCounts.magic})`,
+        legiao: `💀 Legião / NPCs (${ordemCounts.legiao})`,
+        terrenos: `⛰️ Terrenos / Biomas (${ordemCounts.terrenos})`,
+        aguas: `🌊 Vias / Águas (${ordemCounts.aguas})`,
+        outros: `📦 Outros / Extras (${ordemCounts.outros})`
+      };
+      Array.from(ordemSelect.options).forEach(opt => {
+        if (ordemLabels[opt.value]) opt.textContent = ordemLabels[opt.value];
+      });
+    }
+
+    if (formatSelect) {
+      const formatLabels = {
+        all: `Todos os Formatos (${formatCounts.all})`,
+        glb_only: `⚡ Somente GLB (${formatCounts.glb_only})`,
+        fbx_only: `📄 Somente FBX (${formatCounts.fbx_only})`,
+        animated: `🎬 Com Animações (${formatCounts.animated})`,
+        favorites: `⭐ Favoritos (${formatCounts.favorites})`
+      };
+      Array.from(formatSelect.options).forEach(opt => {
+        if (formatLabels[opt.value]) opt.textContent = formatLabels[opt.value];
+      });
+    }
   }
 
   _updateSpecialtyDropdown() {
@@ -277,9 +358,14 @@ export class ModelListUI {
     };
 
     specialties.forEach((spec) => {
+      const count = this.catalog.items.filter(item => {
+        const matchesAct = this.catalog.actFilter === 'all' || item.act === this.catalog.actFilter;
+        const matchesOrdem = this.catalog.ordemFilter === 'all' || item.ordem === this.catalog.ordemFilter;
+        return matchesAct && matchesOrdem && item.especialidade === spec;
+      }).length;
       const opt = document.createElement('option');
       opt.value = spec;
-      opt.textContent = labels[spec] || spec.toUpperCase();
+      opt.textContent = `${labels[spec] || spec.toUpperCase()} (${count})`;
       specialtySelect.appendChild(opt);
     });
 
@@ -403,6 +489,9 @@ export class ModelListUI {
   render() {
     if (!this.container) return;
     this.container.innerHTML = '';
+
+    // Atualiza contadores numéricos nos dropdowns de filtros
+    this._updateFilterDropdownCounts();
 
     // Atualiza faixa de especialidades dinamicamente
     this._renderSpecialtiesStrip();
@@ -904,6 +993,13 @@ export class ModelListUI {
     const countLabel = document.getElementById('selectedCountLabel');
     if (countLabel) {
       countLabel.textContent = `${selectedCount} sel`;
+    }
+
+    const filteredCount = this.catalog.getFilteredItems().length;
+    const filteredBadge = document.getElementById('filteredCountLabel');
+    if (filteredBadge) {
+      filteredBadge.textContent = `${filteredCount} listados`;
+      filteredBadge.title = `Exibindo ${filteredCount} de ${this.catalog.items.length} modelos cadastrados`;
     }
   }
 
