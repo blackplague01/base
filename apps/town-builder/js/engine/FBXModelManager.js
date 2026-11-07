@@ -696,11 +696,12 @@ class FBXModelManagerClass {
             const mat = new THREE.MeshStandardMaterial({
               map: texture,
               transparent: true,
-              alphaTest: 0.5,
+              alphaTest: 0.15,
               side: THREE.DoubleSide,
               roughness: 0.85,
               metalness: 0.05
             });
+            mat.userData = { origAlphaTest: 0.15 };
 
             const mesh = new THREE.Mesh(geom, mat);
             mesh.castShadow = true;

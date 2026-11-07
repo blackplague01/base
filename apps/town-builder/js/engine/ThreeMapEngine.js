@@ -1200,6 +1200,16 @@ export class ThreeMapEngineClass {
 
     if (existing) {
       this._removerLuzInfraestrutura(key);
+      if (typeof existing.traverse === "function") {
+        existing.traverse((child) => {
+          if (child.userData && child.userData.isClonedForOcclusion && child.material) {
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            for (let i = 0; i < mats.length; i++) {
+              if (mats[i] && typeof mats[i].dispose === "function") mats[i].dispose();
+            }
+          }
+        });
+      }
       if (existing.userData && existing.userData.hitCollider) {
         if (this.collidersGroup) this.collidersGroup.remove(existing.userData.hitCollider);
         if (this.edificiosGroup) this.edificiosGroup.remove(existing.userData.hitCollider);
@@ -1875,25 +1885,71 @@ export class ThreeMapEngineClass {
       mudouQualquer = true;
       const isOccluded = targetAlpha < 0.99;
 
+      const clonarMat = (m) => {
+        if (!m) return m;
+        if (typeof m.clone === "function") return m.clone();
+        const Ctor = m.constructor || (typeof THREE !== "undefined" ? THREE.MeshStandardMaterial : Object);
+        const clone = new Ctor();
+        Object.assign(clone, m);
+        return clone;
+      };
+
       const aplicarAlphaMesh = (meshNode) => {
         if (!meshNode || !meshNode.material) return;
-        // Se usa o material fallback compartilhado e precisa ficar translúcido, instancia material próprio
-        if (meshNode.material === this._fallbackMat && isOccluded && typeof THREE !== "undefined" && THREE.MeshStandardMaterial) {
-          meshNode.material = new THREE.MeshStandardMaterial({
-            color: 0x475569,
-            roughness: 0.8,
-            transparent: true,
-            opacity: targetAlpha,
-            depthWrite: !isOccluded
-          });
-          return;
+        if (!meshNode.userData) meshNode.userData = {};
+        if (!meshNode.userData.origMaterial) {
+          meshNode.userData.origMaterial = meshNode.material;
         }
-        const mats = Array.isArray(meshNode.material) ? meshNode.material : [meshNode.material];
-        for (let i = 0; i < mats.length; i++) {
-          const m = mats[i];
-          m.opacity = targetAlpha;
-          // depthWrite desativado suavemente enquanto translúcido para revelar atores sem recompilar shader
-          m.depthWrite = !isOccluded;
+
+        const origMat = meshNode.userData.origMaterial;
+
+        if (isOccluded) {
+          // Se ainda está referenciando o material compartilhado original, clona uma cópia exclusiva
+          // para erradicar o flicker entre diferentes instâncias do mesmo modelo
+          if (meshNode.material === origMat) {
+            meshNode.material = Array.isArray(origMat)
+              ? origMat.map(clonarMat)
+              : clonarMat(origMat);
+            meshNode.userData.isClonedForOcclusion = true;
+          }
+
+          const mats = Array.isArray(meshNode.material) ? meshNode.material : [meshNode.material];
+          for (let i = 0; i < mats.length; i++) {
+            const m = mats[i];
+            m.transparent = true;
+            m.opacity = targetAlpha;
+            m.depthWrite = false;
+            // Calibração de alphaTest para billboards PNG:
+            // Se alphaTest >= targetAlpha (ex: 0.5 >= 0.35), o fragment shader descarta a malha inteira!
+            if (m.alphaTest !== undefined && m.alphaTest > 0) {
+              if (m.userData && m.userData.origAlphaTest === undefined) {
+                m.userData.origAlphaTest = m.alphaTest;
+              }
+              m.alphaTest = Math.min(m.alphaTest, 0.05);
+            }
+          }
+        } else {
+          // Desocluído: descarta a cópia clonada e restaura o material compartilhado original
+          if (meshNode.userData.isClonedForOcclusion && meshNode.material !== origMat) {
+            const matsToDispose = Array.isArray(meshNode.material) ? meshNode.material : [meshNode.material];
+            for (let i = 0; i < matsToDispose.length; i++) {
+              if (matsToDispose[i] && typeof matsToDispose[i].dispose === "function") {
+                matsToDispose[i].dispose();
+              }
+            }
+            meshNode.material = origMat;
+            meshNode.userData.isClonedForOcclusion = false;
+          }
+
+          const mats = Array.isArray(meshNode.material) ? meshNode.material : [meshNode.material];
+          for (let i = 0; i < mats.length; i++) {
+            const m = mats[i];
+            m.opacity = 1.0;
+            m.depthWrite = true;
+            if (m.userData && m.userData.origAlphaTest !== undefined) {
+              m.alphaTest = m.userData.origAlphaTest;
+            }
+          }
         }
       };
 

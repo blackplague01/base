@@ -52,9 +52,10 @@ if (typeof globalThis.document === 'undefined') {
 }
 
 test('=== SUÍTE DE TESTES: FLORA VISCERAL, BILLBOARD E ANIMAÇÕES ONTOLÓGICAS ===', async (t) => {
-  // Importa ThreeMapEngine e FBXModelManager
+  // Importa ThreeMapEngine, FBXModelManager e ForegroundLayerSystem
   const { ThreeMapEngine } = await import('../js/engine/ThreeMapEngine.js');
   const { FBXModelManager } = await import('../js/engine/FBXModelManager.js');
+  const { ForegroundLayerSystem } = await import('../js/engine/ForegroundLayerSystem.js');
 
   await t.test('[1/5] Desacoplamento Ontológico: Resolução de Flora sem Nomes Hardcoded', () => {
     // Simula catálogo com slot funcional
@@ -149,6 +150,66 @@ test('=== SUÍTE DE TESTES: FLORA VISCERAL, BILLBOARD E ANIMAÇÕES ONTOLÓGICAS
 
     const pathWebp = FBXModelManager.getFBXFileName('assets/props/folhagem.webp');
     assert.equal(pathWebp, 'assets/props/folhagem.webp', 'Deve preservar caminho direto de WebP');
+  });
+
+  await t.test('[6/6] Isolamento de Material na Oclusão e Calibração de Cursor/AlphaTest', () => {
+    // 1. Cursor diretamente sobre a árvore (inspeção/clique): NÃO deve sofrer oclusão espúria
+    ForegroundLayerSystem.cursor = null;
+    const alphaHoverDireto = ForegroundLayerSystem.getTileOcclusionAlpha(10, 10, 'arvore_floresta_01', {
+      cursor: { x: 10, y: 10 },
+      yaw: Math.PI / 4
+    });
+    assert.equal(alphaHoverDireto, 1.0, 'Cursor sobre a árvore (dist = 0) deve manter opacidade 1.0');
+
+    // 2. Cursor atrás da árvore em relação à câmera (dx < 0, dy < 0): DEVE ocluir
+    const alphaCursorAtras = ForegroundLayerSystem.getTileOcclusionAlpha(10, 10, 'arvore_floresta_01', {
+      cursor: { x: 9, y: 9 },
+      yaw: Math.PI / 4
+    });
+    assert.equal(alphaCursorAtras, 0.35, 'Cursor atrás da árvore deve acionar oclusão (0.35)');
+
+    // 3. Simulação de Billboard com material compartilhado
+    const matCompartilhado = new globalThis.THREE.MeshStandardMaterial({
+      transparent: true,
+      opacity: 1.0,
+      alphaTest: 0.15
+    });
+    matCompartilhado.userData = { origAlphaTest: 0.15 };
+
+    const mockBillboard = {
+      isMesh: true,
+      material: matCompartilhado,
+      userData: {
+        gx: 10,
+        gy: 10,
+        objetoId: 'arvore_floresta_01',
+        isFlora: true,
+        isBillboard: true
+      }
+    };
+
+    ThreeMapEngine.edificioMeshes.set('10,10', mockBillboard);
+    ThreeMapEngine.mouseGrid = { x: 9, y: 9 };
+    ThreeMapEngine.currentYaw = Math.PI / 4;
+
+    // Executa oclusão
+    ThreeMapEngine._atualizarOclusao3D();
+
+    // Material deve ter sido isolado (clonado) para não poluir outras instâncias
+    assert.notEqual(mockBillboard.material, matCompartilhado, 'Material deve ter sido clonado para a instância ocluída');
+    assert.equal(mockBillboard.material.opacity, 0.35, 'Opacidade do clone deve ser reduzida para 0.35');
+    assert.ok(mockBillboard.material.alphaTest <= 0.05, 'alphaTest deve ser reduzido para <= 0.05 para não descartar a folhagem');
+    assert.equal(matCompartilhado.opacity, 1.0, 'Material compartilhado original NÃO deve ter sido mutado');
+
+    // Desocluir (cursor sai de trás)
+    ThreeMapEngine.mouseGrid = { x: 20, y: 20 };
+    ThreeMapEngine._atualizarOclusao3D();
+
+    // Material original compartilhado deve ser restaurado
+    assert.equal(mockBillboard.material, matCompartilhado, 'Material compartilhado original deve ser restaurado');
+    assert.equal(mockBillboard.material.opacity, 1.0, 'Opacidade restaurada para 1.0');
+
+    ThreeMapEngine.edificioMeshes.delete('10,10');
   });
 
   console.log('✔ Todos os testes de Flora Visceral, Billboards e Queda foram aprovados com louvor!');

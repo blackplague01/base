@@ -308,17 +308,31 @@ export class ForegroundLayerSystemClass {
       const dy = actor.y - ty;
       const dist = Math.hypot(dx, dy);
 
-      // 1. Ator sob o perímetro da copa/telhado
-      const isUnderCanopy = dist <= canopyRadius;
+      if (actor.role === "cursor") {
+        // O cursor só causa oclusão quando mira atrás da estrutura em relação à câmera,
+        // permitindo enxergar o chão ou servo escondido sob/atrás da copa.
+        // Ao passar o mouse diretamente na árvore (dist < 0.55), o jogador deseja inspecioná-la/selecioná-la,
+        // portanto a árvore não deve sofrer oclusão espúria nem piscar.
+        const dotCam = dx * camDirX + dy * camDirY;
+        const isBehindCameraAngle = dotCam <= 0.25 && dist <= canopyRadius + 0.85 && dist >= 0.55;
+        if (isBehindCameraAngle) {
+          occluded = true;
+          break;
+        }
+      } else {
+        // Ator físico (servo, Mordecai, criatura):
+        // 1. Ator sob o perímetro da copa/telhado
+        const isUnderCanopy = dist <= canopyRadius;
 
-      // 2. Ator atrás da estrutura em relação ao ângulo atual da câmera (projeção ao longo de -camDir)
-      // Se o vetor Estrutura -> Ator aponta na direção oposta à câmera (dot <= 0.15) dentro do cone da copa
-      const dotCam = dx * camDirX + dy * camDirY;
-      const isBehindCameraAngle = dotCam <= 0.25 && dist <= canopyRadius + 0.85;
+        // 2. Ator atrás da estrutura em relação ao ângulo atual da câmera (projeção ao longo de -camDir)
+        // Se o vetor Estrutura -> Ator aponta na direção oposta à câmera (dot <= 0.15) dentro do cone da copa
+        const dotCam = dx * camDirX + dy * camDirY;
+        const isBehindCameraAngle = dotCam <= 0.25 && dist <= canopyRadius + 0.85;
 
-      if (isUnderCanopy || isBehindCameraAngle) {
-        occluded = true;
-        break;
+        if (isUnderCanopy || isBehindCameraAngle) {
+          occluded = true;
+          break;
+        }
       }
     }
 
