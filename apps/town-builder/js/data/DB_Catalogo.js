@@ -10,7 +10,8 @@ export const CATALOGO = {
   "cobblestone": {
     "id": "cobblestone",
     "nome": "Calçada de Pedra",
-    "cat": "aguas",
+    "cat": "terrenos",
+    "especialidade": "vias",
     "tipo": "terreno",
     "tomo": 1,
     "desc": "Pavimento polido. Via prioritária para os passos dos servos.",

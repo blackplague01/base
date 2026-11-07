@@ -126,9 +126,9 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
     grid[10][9].objeto = "bench";                          // Banco rústico dos colonos
     grid[8][9].objeto = "bench_decorated";                 // Banco gravado com runas
     grid[12][10].objeto = "pumpkin_orange";                // Abóbora silvestre colhível
-    grid[12][11].objeto = "pumpkin_yellow";                // Abóbora amarela dos pântanos
+    grid[12][11].objeto = "rocks_deco";                     // Penedo natural monolítico
     grid[12][9].objeto = "pumpkin_orange_jackolantern";    // Abóbora ritual iluminada
-    grid[7][12].objeto = "pumpkin_yellow_jackolantern";    // Abóbora rúnica brilhante
+    grid[7][12].objeto = "post_lantern";                    // Poste com lampião de óleo vigília
     grid[13][11].objeto = "shrine";                        // Totem de almas do despertar
     grid[3][3].objeto = "coffin";                          // Esquife ancestral da transição para o Ato II
 
@@ -278,19 +278,12 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
           grid[x][y].objeto = idModeloT1;
           ocupado[x][y] = true;
         } else if (cl >= 0.42 && sc >= 0.47) {
-          // Borda exterior do bosque: cepos, árvores dessecadas e flora complementar do Ato I
+          // Borda exterior do bosque: flora canônica do Ato I (Mudas 1x1 da Forja & Cepos)
           const modHash = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
-          if (modHash > 0.88) {
-            grid[x][y].objeto = "tree_dead_large";
-            ocupado[x][y] = true;
-          } else if (modHash > 0.80) {
-            grid[x][y].objeto = "tree_dead_medium";
-            ocupado[x][y] = true;
-          } else if (modHash > 0.74) {
-            grid[x][y].objeto = "tree_pine_orange_large";
-            ocupado[x][y] = true;
-          } else if (modHash > 0.68) {
-            grid[x][y].objeto = "tree_pine_yellow_large";
+          if (modHash > 0.72) {
+            const idModeloT1 = arvoresTier1[idxT1 % arvoresTier1.length];
+            idxT1++;
+            grid[x][y].objeto = idModeloT1;
             ocupado[x][y] = true;
           } else if (modHash > 0.46) {
             grid[x][y].objeto = "stump";

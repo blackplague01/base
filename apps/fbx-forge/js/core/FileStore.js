@@ -209,23 +209,34 @@ export class FileStore {
   async deleteFilePermanently(filePath) {
     if (this.directoryHandle && this.fileHandles.has(filePath)) {
       const handle = this.fileHandles.get(filePath);
+      const parts = filePath.split('/');
+      const fileName = parts.pop();
+      let targetDir = this.directoryHandle;
+      for (const dirName of parts) {
+        targetDir = await targetDir.getDirectoryHandle(dirName);
+      }
+
       if (typeof handle.remove === 'function') {
         await handle.remove();
       } else {
-        const parts = filePath.split('/');
-        const fileName = parts.pop();
-        let targetDir = this.directoryHandle;
-        for (const dirName of parts) {
-          targetDir = await targetDir.getDirectoryHandle(dirName);
-        }
         await targetDir.removeEntry(fileName);
       }
       this.fileHandles.delete(filePath);
+
+      // Cascata: purga arquivo .import companion se existir
+      try {
+        await targetDir.removeEntry(`${fileName}.import`);
+        this.fileHandles.delete(`${filePath}.import`);
+      } catch (e) {
+        // Ignora se não houver arquivo .import
+      }
+
       return { success: true, mode: 'disk' };
     }
 
     if (this.fileBlobs.has(filePath)) {
       this.fileBlobs.delete(filePath);
+      this.fileBlobs.delete(`${filePath}.import`);
       return { success: true, mode: 'memory' };
     }
 
@@ -239,16 +250,31 @@ export class FileStore {
     if (!targetPath) return false;
 
     let serverUrl = null;
-    if (targetPath.startsWith('../')) {
+    if (targetPath.startsWith('../town-builder/')) {
+      serverUrl = '/apps/town-builder/' + targetPath.replace(/^\.\.\/town-builder\//, '');
+    } else if (targetPath.startsWith('../')) {
       serverUrl = '/apps/' + targetPath.replace(/^\.\.\//, '');
+    } else if (targetPath.startsWith('/apps/')) {
+      serverUrl = targetPath;
+    } else if (targetPath.startsWith('assets/packs/') || targetPath.startsWith('assets/characters/') || targetPath.startsWith('assets/models/')) {
+      serverUrl = '/apps/town-builder/' + targetPath;
     } else if (targetPath.startsWith('assets/')) {
       serverUrl = '/apps/fbx-forge/' + targetPath;
     } else if (targetPath.startsWith('./')) {
       serverUrl = '/apps/fbx-forge/' + targetPath.replace('./', '');
-    } else if (targetPath.startsWith('/apps/')) {
-      serverUrl = targetPath;
     } else if (!targetPath.startsWith('http')) {
-      serverUrl = `/apps/town-builder/assets/packs/ato1_floresta/infra/${targetPath}`;
+      const lower = targetPath.toLowerCase();
+      const fileName = targetPath.split('/').pop();
+      if (lower.includes('kaykit') || lower.includes('nexus') || lower.includes('tower') || lower.includes('sawmill') || lower.includes('gate')) {
+        serverUrl = `/apps/town-builder/assets/packs/kaykit/fbx/${fileName}`;
+      } else {
+        const pasta = (lower.includes('arvore') || lower.includes('flora') || lower.includes('natureza') || lower.includes('tree') || lower.includes('folha') || lower.includes('pinheiro') || lower.includes('carvalho'))
+          ? 'natureza'
+          : (lower.includes('piso') || lower.includes('via') || lower.includes('estrada') || lower.includes('tabua'))
+            ? 'vias'
+            : 'infra';
+        serverUrl = `/apps/town-builder/assets/packs/ato1_floresta/${pasta}/${fileName}`;
+      }
     }
 
     if (!serverUrl) return false;
@@ -259,7 +285,11 @@ export class FileStore {
         headers: { 'Content-Type': 'application/octet-stream' },
         body: bufferOrBlob
       });
-      return resp.ok;
+      if (resp.ok) {
+        console.log(`[FileStore] Persistido com sucesso no Macbunto via HTTP PUT: ${serverUrl}`);
+        return { ok: true, url: serverUrl };
+      }
+      return false;
     } catch (err) {
       console.warn('Falha na persistência via HTTP PUT:', err);
       return false;

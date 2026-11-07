@@ -601,7 +601,9 @@ export function montarCatalogoUI(
     const exibirAcervoCompleto = filtroAtoGlobal === "acervo";
     const todosItens = Object.values(CATALOGO)
       .filter((c) => {
-        const matchCat = (categoria === "todas" || exibirAcervoCompleto) ? true : c.cat === categoria;
+        const matchCat = (categoria === "todas" || exibirAcervoCompleto)
+          ? true
+          : (categoria === "terrenos" ? (c.cat === "terrenos" || c.cat === "aguas") : c.cat === categoria);
         if (!matchCat) return false;
         if (exibirAcervoCompleto) return true;
         return !c.ocultoNoCatalogo;

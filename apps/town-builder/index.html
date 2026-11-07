@@ -12,7 +12,7 @@
   <script>
     // Protocolo de Purga Atômica do Vazio: força atualização de cache em browsers clientes
     (function() {
-      const APP_VER = "v10.4";
+      const APP_VER = "v10.5";
       try {
         if (typeof localStorage !== "undefined" && localStorage.getItem("void_app_build") !== APP_VER) {
           localStorage.setItem("void_app_build", APP_VER);
@@ -520,8 +520,7 @@
         <button class="aba-cat" data-cat="legiao" style="color: #cbd5e1;">💀 Legião</button>
         <button class="aba-cat" data-cat="natureza" style="color: #10b981;">🌿 Natureza</button>
         <button class="aba-cat" data-cat="aderecos" style="color: #fb923c;">🏮 Adereços</button>
-        <button class="aba-cat" data-cat="aguas" style="color: #38bdf8;">🌊 Vias/Águas</button>
-        <button class="aba-cat" data-cat="terrenos" style="color: #94a3b8;">⛰️ Terrenos</button>
+        <button class="aba-cat" data-cat="terrenos" style="color: #38bdf8;">⛰️ Terreno & Vias</button>
         <button class="aba-cat" data-cat="todas" style="color: #fbbf24;">📦 Todas</button>
       </div>
 
@@ -631,8 +630,8 @@
         <div class="sussurro-texto" id="sussurroTexto">"Trabalho não é escolha. É a única alternativa ao nada."</div>
       </div>
 
-      <!-- HUD SOBREPOSTO DESKTOP -->
-      <div class="canvas-hud">
+      <!-- HUD SOBREPOSTO DESKTOP OBSOLETO EXPURGADO -->
+      <div class="canvas-hud" style="display: none;">
         <span>FPS: <strong id="hudFps">60</strong></span>
         <span>SERVOS: <strong id="hudAgentes">0</strong></span>
         <span>VISÍVEIS: <strong id="hudCull">576/576</strong></span>
@@ -681,8 +680,7 @@
           <button class="aba-cat" data-cat="legiao" style="color: #cbd5e1;">💀 Legião</button>
           <button class="aba-cat" data-cat="natureza" style="color: #10b981;">🌿 Natureza</button>
           <button class="aba-cat" data-cat="aderecos" style="color: #fb923c;">🏮 Adereços</button>
-          <button class="aba-cat" data-cat="aguas" style="color: #38bdf8;">🌊 Vias/Águas</button>
-          <button class="aba-cat" data-cat="terrenos" style="color: #94a3b8;">⛰️ Terrenos</button>
+          <button class="aba-cat" data-cat="terrenos" style="color: #38bdf8;">⛰️ Terreno & Vias</button>
           <button class="aba-cat" data-cat="todas" style="color: #fbbf24;">📦 Todas</button>
         </div>
 
@@ -1374,6 +1372,6 @@
   <script src="./vendor/dexie.min.js"></script>
   <script src="./vendor/easystar.min.js"></script>
 
-  <script type="module" src="./js/main.js?v=20261106_v10_4"></script>
+  <script type="module" src="./js/main.js?v=20261107_v10_5"></script>
 </body>
 </html>

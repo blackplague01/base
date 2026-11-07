@@ -1721,7 +1721,7 @@ class FBXForgeApp {
       await this.saveManifestJson(true);
 
       if (serverSaved) {
-        this.modal.showToast(`✓ Geometria de '${item.name}' substituída e gravada no disco do jogo!`, 'success');
+        const urlSalva = (typeof serverSaved === 'object' && serverSaved.url) ? serverSaved.url : (item.macbuntoPath || item.path); this.modal.showToast(`✓ Geometria de '${item.name}' gravada com sucesso no Macbunto em: ${urlSalva}`, 'success');
       } else {
         this.modal.showToast(`✓ Geometria de '${item.name}' substituída! Regras, IDs e colisão preservados.`, 'success');
       }
@@ -2469,6 +2469,7 @@ class FBXForgeApp {
     this.catalog.removeMultiple(items.map((i) => i.id));
     this.listUI.render();
     this._updateTelemetry();
+    await this.saveManifestJson(true);
 
     const nextItem = this.catalog.getSelectedItem();
     if (nextItem) {

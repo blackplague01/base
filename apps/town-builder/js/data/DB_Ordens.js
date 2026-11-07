@@ -34,17 +34,17 @@ export const ORDENS = {
   },
   terrenos: {
     id: "terrenos",
-    nome: "Solos e Biomas",
-    cor: "#22c55e",
-    badge: "SOLO",
-    desc: "A carne da terra e os substratos do plano material."
+    nome: "Terreno & Vias",
+    cor: "#38bdf8",
+    badge: "SOLO/VIA",
+    desc: "A carne da terra, substratos de bioma e vias de trânsito dos servos."
   },
   aguas: {
     id: "aguas",
-    nome: "Vias & Correntes",
+    nome: "Terreno & Vias",
     cor: "#38bdf8",
-    badge: "VIAS",
-    desc: "Caminhos de pedra polida e canais de escoamento."
+    badge: "SOLO/VIA",
+    desc: "Vias e canais integrados ao tecido do solo."
   },
   natureza: {
     id: "natureza",

@@ -1043,32 +1043,6 @@
             "tipo_bonus": "nenhum"
           },
           {
-            "id": "pumpkin_yellow_jackolantern",
-            "nome": "Abóbora Rúnica Amarela",
-            "formato": "fbx",
-            "caminho": "assets/packs/kaykit/fbx/pumpkin_yellow_jackolantern.fbx",
-            "criticidade": "cosmetico",
-            "footprint": "1x1",
-            "colisor": [
-              0.6,
-              0.7,
-              0.6
-            ],
-            "custo": {
-              "madeira": 2,
-              "carneOssos": 0,
-              "essencia": 0
-            },
-            "recurso_colheita": "madeira",
-            "quantidade_colheita": 1,
-            "operacao": "passivo",
-            "recurso_estocado": "todos",
-            "casta_trabalho": "nenhuma",
-            "insumo_producao": "nenhum",
-            "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
-          },
-          {
             "id": "rocks_deco",
             "nome": "Rochas Rústicas Decorativas",
             "formato": "fbx",
