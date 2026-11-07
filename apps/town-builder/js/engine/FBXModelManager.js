@@ -612,10 +612,14 @@ class FBXModelManagerClass {
 
         let buffer = null;
         let finalOriginUrl = url;
+        const cacheVer = (typeof localStorage !== 'undefined' && localStorage.getItem('necro_manifest_version'))
+          ? `?v=${localStorage.getItem('necro_manifest_version')}`
+          : '';
 
         for (const candidate of urlsCandidatas) {
           try {
-            const resp = await fetch(candidate);
+            const fetchUrl = candidate.includes('?') ? candidate : `${candidate}${cacheVer}`;
+            const resp = await fetch(fetchUrl, { cache: 'no-cache' });
             if (resp.ok) {
               buffer = await resp.arrayBuffer();
               finalOriginUrl = candidate;
@@ -630,7 +634,8 @@ class FBXModelManagerClass {
             ? './assets/packs/ato1_floresta/natureza/arvore_floresta_01.glb'
             : './assets/packs/ato1_floresta/infra/cabana_pioneira_floresta.glb';
           try {
-            const resp = await fetch(emergencyUrl);
+            const fetchUrl = emergencyUrl.includes('?') ? emergencyUrl : `${emergencyUrl}${cacheVer}`;
+            const resp = await fetch(fetchUrl, { cache: 'no-cache' });
             if (resp.ok) {
               buffer = await resp.arrayBuffer();
               finalOriginUrl = emergencyUrl;

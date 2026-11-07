@@ -1385,9 +1385,15 @@ class FBXForgeApp {
 
           this._updateInspectorUI(item, this.viewer._extractMetadata(this.viewer.currentModel), this.viewer.currentAnimations);
           this.listUI.render();
-          this.logScanner(`Metadados de '${item.name}' atualizados: ${item.papel} [${item.subpack}] | Footprint: ${item.footprint} | Criticidade: ${item.criticidade}`, 'log-success');
-          this.modal.showToast(`Metadados de '${item.name}' aplicados com sucesso!`, 'success');
-          this.saveManifestJson(true);
+
+          // Se a geometria 3D foi alterada na cena (peças movidas/duplicadas), salva o arquivo GLB também
+          if (this.viewer.undoStack && this.viewer.undoStack.length > 0 && this.viewer.currentModel) {
+            this.handleSaveCompositionToCurrent();
+          } else {
+            this.logScanner(`Metadados de '${item.name}' atualizados: ${item.papel} [${item.subpack}] | Footprint: ${item.footprint} | Criticidade: ${item.criticidade}`, 'log-success');
+            this.modal.showToast(`Metadados de '${item.name}' aplicados com sucesso!`, 'success');
+            this.saveManifestJson(true);
+          }
         }
       });
     }
@@ -2507,6 +2513,30 @@ class FBXForgeApp {
     if (!confirmed) return;
 
     try {
+      // Se o modelo ativo no visor possui alterações 3D na cena, salva a geometria GLB antes de consagrar
+      const activeItem = this.catalog.getSelectedItem();
+      if (this.viewer.currentModel && activeItem && this.viewer.undoStack && this.viewer.undoStack.length > 0) {
+        try {
+          this.logScanner(`Salvando geometria 3D alterada de '${activeItem.name}' antes de consagrar...`, 'log-cyan');
+          const metrics = FootprintValidator.analyze(this.viewer.currentModel);
+          const fp = metrics.recommendedFootprint || activeItem.footprint || '1x1';
+          const isProp = activeItem.category === 'ADERECOS' || activeItem.cat === 'aderecos';
+          const blob = await this.viewer.exportCurrentSceneToGLB(true, fp, isProp);
+
+          let targetPath = activeItem.name;
+          if (activeItem.path) {
+            const parts = activeItem.path.split('/');
+            parts.pop();
+            targetPath = parts.length > 0 ? `${parts.join('/')}/${activeItem.name}` : activeItem.name;
+          }
+          await this.fileStore.saveGLBToDisk(blob, activeItem.name, targetPath);
+          this.viewer.undoStack.length = 0;
+          this.logScanner(`✓ Geometria 3D de '${activeItem.name}' salva no disco com sucesso.`, 'log-success');
+        } catch (geomErr) {
+          console.warn('Aviso: Não foi possível salvar geometria 3D do modelo ativo durante a consagração:', geomErr);
+        }
+      }
+
       this.modal.showToast('A compilar cápsulas e salvar manifesto_necro_void.json...', 'gold');
       const canonicalManifest = this.catalog.generateCanonicalBiomeManifest();
 
