@@ -1085,16 +1085,30 @@ export class ThreeMapEngineClass {
       }
       obj3D.traverse((child) => {
         if (child.isMesh) {
+          child.frustumCulled = false; // Imunidade contra culling errático em malhas FBX com escala/rotação customizada
           const matName = (child.material && child.material.name) ? child.material.name.toLowerCase() : '';
           const childName = (child.name || '').toLowerCase();
           const ehFolha = isFlora && (matName.includes('folha') || matName.includes('leaf') || matName.includes('leaves') || childName.includes('folha') || childName.includes('plane'));
           child.castShadow = !ehFolha;
           child.receiveShadow = true;
+
+          // Clona os materiais por instância para isolar o estado de renderização.
+          // Impede que árvores do mesmo tipo compartilhem a mesma referência e causem conflito/flicker na GPU.
           if (child.material) {
             if (Array.isArray(child.material)) {
-              child.material.forEach((m) => this._aplicarShaderHeightFog(m));
+              child.material = child.material.map((m) => {
+                const mc = m.clone();
+                mc.transparent = true;
+                mc.depthWrite = true;
+                this._aplicarShaderHeightFog(mc);
+                return mc;
+              });
             } else {
-              this._aplicarShaderHeightFog(child.material);
+              const mc = child.material.clone();
+              mc.transparent = true;
+              mc.depthWrite = true;
+              this._aplicarShaderHeightFog(mc);
+              child.material = mc;
             }
           }
           if (!child.userData) child.userData = {};
@@ -1673,7 +1687,8 @@ export class ThreeMapEngineClass {
 
   /**
    * Oclusão Dinâmica 3D: reduz a opacidade para 0.35 em árvores e estruturas altas
-   * quando servos, Mordecai ou o cursor estão atrás delas em relação ao yaw da câmera
+   * quando servos, Mordecai ou o cursor estão atrás delas em relação ao yaw da câmera.
+   * Não alterna `material.transparent` para erradicar recompilações de shaders WebGL e flickers na tela.
    */
   _atualizarOclusao3D() {
     if (!this.edificioMeshes || this.edificioMeshes.size === 0 || !ForegroundLayerSystem) return;
@@ -1681,6 +1696,8 @@ export class ThreeMapEngineClass {
     const cursorRef = (this.mouseGrid && this.mouseGrid.x >= 0 && this.mouseGrid.y >= 0)
       ? this.mouseGrid
       : null;
+
+    let mudouQualquer = false;
 
     for (const [, obj3D] of this.edificioMeshes.entries()) {
       if (!obj3D || !obj3D.userData) continue;
@@ -1694,6 +1711,7 @@ export class ThreeMapEngineClass {
       if (Math.abs(currentAlpha - targetAlpha) < 0.001) continue;
 
       obj3D.userData.occlusionOpacity = targetAlpha;
+      mudouQualquer = true;
       const isOccluded = targetAlpha < 0.99;
 
       const aplicarAlphaMesh = (meshNode) => {
@@ -1704,18 +1722,17 @@ export class ThreeMapEngineClass {
             color: 0x475569,
             roughness: 0.8,
             transparent: true,
-            opacity: targetAlpha
+            opacity: targetAlpha,
+            depthWrite: !isOccluded
           });
           return;
         }
-        if (Array.isArray(meshNode.material)) {
-          meshNode.material.forEach((m) => {
-            m.transparent = isOccluded;
-            m.opacity = targetAlpha;
-          });
-        } else {
-          meshNode.material.transparent = isOccluded;
-          meshNode.material.opacity = targetAlpha;
+        const mats = Array.isArray(meshNode.material) ? meshNode.material : [meshNode.material];
+        for (let i = 0; i < mats.length; i++) {
+          const m = mats[i];
+          m.opacity = targetAlpha;
+          // depthWrite desativado suavemente enquanto translúcido para revelar atores sem recompilar shader
+          m.depthWrite = !isOccluded;
         }
       };
 
@@ -1726,6 +1743,10 @@ export class ThreeMapEngineClass {
       } else {
         aplicarAlphaMesh(obj3D);
       }
+    }
+
+    if (mudouQualquer) {
+      this.markDirty(120);
     }
   }
 
