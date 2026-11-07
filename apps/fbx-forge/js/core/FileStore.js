@@ -143,8 +143,8 @@ export class FileStore {
       }
     } catch (e) {}
 
-    // Fallback especial para pacotes de Bioma (Ato 1 e Ato 2) e Personagens caso o path seja relativo simples
-    if (filePath.includes('.fbx') || filePath.includes('.glb') || filePath.includes('.gltf')) {
+    // Fallback especial para pacotes de Bioma (Ato 1 e Ato 2), Props e Personagens caso o path seja relativo simples
+    if (filePath.includes('.fbx') || filePath.includes('.glb') || filePath.includes('.gltf') || filePath.includes('.png') || filePath.includes('.webp')) {
       const baseName = filePath.split('/').pop();
       const possibleFallbackPaths = [
         `../town-builder/assets/packs/ato1_floresta/infra/${baseName}`,

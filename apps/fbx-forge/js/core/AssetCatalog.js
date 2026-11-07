@@ -1488,6 +1488,7 @@ export class AssetCatalog {
           capacidade: item.capacidade || undefined,
           conquista_vinculada: item.conquista_vinculada || item.conquistaVinculada || undefined,
           formato: item.format,
+          tipo_midia: (item.tipo_midia || (item.format === 'png' || item.format === 'webp' ? 'billboard_png' : undefined)),
           caminho: item.path ? item.path.replace(/^\.\.\/town-builder\//, '') : `assets/${item.name}`,
           criticidade: item.criticidade || 'cosmetico',
           footprint: (item.footprint || '1x1').replace('×', 'x'),

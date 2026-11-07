@@ -376,6 +376,16 @@ export class Viewer3D {
       if (byteLen >= 4) {
         const u8 = new Uint8Array(buffer instanceof ArrayBuffer ? buffer : buffer.buffer, buffer.byteOffset || 0, Math.min(byteLen, 64));
 
+        // 0. PNG Binário: Magic 0x89, 0x50, 0x4E, 0x47 (Billboard 2.5D)
+        if (u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47) {
+          return 'png';
+        }
+
+        // 0.b WebP Binário: Inicia com 'RIFF' (0x52, 0x49, 0x46, 0x46)
+        if (u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46) {
+          return 'webp';
+        }
+
         // 1. GLB Binário: Magic 0x46546C67 (ASCII: 'glTF' -> 0x67, 0x6C, 0x54, 0x46)
         if (u8[0] === 0x67 && u8[1] === 0x6C && u8[2] === 0x54 && u8[3] === 0x46) {
           return 'glb';
@@ -407,7 +417,7 @@ export class Viewer3D {
     }
 
     const ext = fallbackFileName.split('.').pop().toLowerCase();
-    if (ext === 'glb' || ext === 'gltf') return ext;
+    if (ext === 'glb' || ext === 'gltf' || ext === 'png' || ext === 'webp') return ext;
     if (ext === 'fbx') return 'fbx';
     return ext || 'fbx';
   }
@@ -417,6 +427,69 @@ export class Viewer3D {
       this.clearModel();
       const detected = this._detectFormatFromBuffer(buffer, fileName);
       const isGLTF = (detected === 'glb' || detected === 'gltf');
+      const isImage = (detected === 'png' || detected === 'webp' || fileName.toLowerCase().endsWith('.png') || fileName.toLowerCase().endsWith('.webp'));
+
+      if (isImage) {
+        try {
+          const mime = (detected === 'webp' || fileName.toLowerCase().endsWith('.webp')) ? 'image/webp' : 'image/png';
+          let blobUrl;
+          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+            const blob = new Blob([buffer], { type: mime });
+            blobUrl = URL.createObjectURL(blob);
+          } else {
+            blobUrl = fileName;
+          }
+
+          const texLoader = new THREE.TextureLoader();
+          texLoader.load(blobUrl, (texture) => {
+            if (blobUrl.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') {
+              URL.revokeObjectURL(blobUrl);
+            }
+            texture.encoding = THREE.sRGBEncoding;
+
+            const imgW = (texture.image && texture.image.width) || 256;
+            const imgH = (texture.image && texture.image.height) || 256;
+            const aspect = imgW / imgH;
+            const alturaQuad = 18.0;
+            const larguraQuad = alturaQuad * aspect;
+
+            const geom = new THREE.PlaneGeometry(larguraQuad, alturaQuad);
+            geom.translate(0, alturaQuad / 2, 0);
+
+            const mat = new THREE.MeshStandardMaterial({
+              map: texture,
+              transparent: true,
+              alphaTest: 0.5,
+              side: THREE.DoubleSide,
+              roughness: 0.85,
+              metalness: 0.05
+            });
+
+            const mesh = new THREE.Mesh(geom, mat);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            mesh.name = `billboard_quad_${fileName.replace(/\.[^/.]+$/, '')}`;
+            mesh.userData = { isBillboard: true, isFlora: true, larguraQuad, alturaQuad };
+
+            const group = new THREE.Group();
+            group.name = mesh.name;
+            group.add(mesh);
+            group.userData = { isBillboard: true, isFlora: true };
+            group.animations = [];
+
+            this._processLoadedModel(group, fileName, false);
+            resolve(this._extractMetadata(group));
+          }, undefined, (err) => {
+            console.error('Falha ao carregar imagem como Billboard:', err);
+            reject(err);
+          });
+          return;
+        } catch (err) {
+          console.error('Erro ao construir billboard quad:', err);
+          reject(err);
+          return;
+        }
+      }
 
       if (isGLTF) {
         const loader = new THREE.GLTFLoader();

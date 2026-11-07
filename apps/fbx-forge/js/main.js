@@ -1642,20 +1642,23 @@ class FBXForgeApp {
     if (!item || !newFile) return;
 
     const newExt = newFile.name.split('.').pop().toLowerCase();
-    if (!['glb', 'gltf', 'fbx'].includes(newExt)) {
-      this.modal.showToast(`Formato .${newExt.toUpperCase()} não suportado. Use .glb, .fbx ou .gltf`, 'blood');
+    if (!['glb', 'gltf', 'fbx', 'png', 'webp'].includes(newExt)) {
+      this.modal.showToast(`Formato .${newExt.toUpperCase()} não suportado. Use .glb, .fbx, .gltf ou .png/.webp (Billboard)`, 'blood');
       return;
     }
 
+    const isBillboard = ['png', 'webp'].includes(newExt);
+
     const confirmContent = `
       <div style="font-size: 0.75rem; color: var(--bone);">
-        <p>Você está prestes a substituir a malha 3D de <strong>${item.name}</strong> pelo novo arquivo <strong>${newFile.name}</strong>.</p>
+        <p>Você está prestes a substituir a casca visual de <strong>${item.name}</strong> pelo novo arquivo <strong>${newFile.name}</strong>${isBillboard ? ' (em formato Billboard 2.5D)' : ''}.</p>
         
         <div style="background: rgba(201, 162, 39, 0.08); border: 1px solid var(--borda-gotica); border-radius: 4px; padding: 8px; margin: 8px 0;">
           <div style="color: var(--gold-bright); font-weight: 700; margin-bottom: 4px;">GARANTIA DE GOVERNANÇA DO VAZIO (PRESERVAÇÃO ATÔMICA):</div>
           <ul style="margin: 0 0 0 16px; padding: 0; line-height: 1.5; color: var(--ash);">
             <li>ID no Banco: <strong style="color: var(--ether);">${item.name.replace(/\.[^/.]+$/, '').toLowerCase()}</strong></li>
             <li>Espaço na Grade (Footprint): <strong style="color: #4ade80;">${item.footprint || '1x1'}</strong></li>
+            <li>Tipo de Casca: <strong style="color: #22d3ee;">${isBillboard ? 'Billboard PNG (2.5D Cilíndrico)' : 'Malha 3D (' + newExt.toUpperCase() + ')'}</strong></li>
             <li>Bioma / Ato: <strong style="color: var(--bone);">${item.act}</strong></li>
             <li>Sub-Pack: <strong style="color: var(--bone);">${item.subpack}</strong></li>
             <li>Criticidade: <strong style="color: var(--gold-bright);">${item.criticidade}</strong></li>
@@ -1664,13 +1667,13 @@ class FBXForgeApp {
           </ul>
         </div>
         <p style="font-size: 0.7rem; color: var(--ash-dark);">
-          Nenhuma regra ou código do jogo será quebrado. Apenas a geometria visual e seus vértices serão atualizados.
+          Nenhuma regra, mecânica ou código do jogo será quebrado. Apenas a geometria visual e seus vértices serão atualizados.
         </p>
       </div>
     `;
 
     const confirmed = await this.modal.confirm({
-      title: '🔄 Substituir Geometria 3D',
+      title: '🔄 Substituir Casca do Asset',
       message: confirmContent,
       confirmText: 'Substituir e Preservar Regras',
       isDanger: false
@@ -1679,10 +1682,10 @@ class FBXForgeApp {
     if (!confirmed) return;
 
     try {
-      this.modal.showToast(`A substituir malha 3D de '${item.name}'...`, 'gold');
+      this.modal.showToast(`A substituir casca visual de '${item.name}'...`, 'gold');
       const buffer = await newFile.arrayBuffer();
 
-      // Atualiza formato e se alterou extensão (ex: .fbx -> .glb), sincroniza nomes e caminhos
+      // Atualiza formato e se alterou extensão (ex: .fbx -> .png), sincroniza nomes e caminhos
       if (newExt !== item.format) {
         item.path = item.path.replace(new RegExp(`\\.${item.format}$`, 'i'), `.${newExt}`);
         item.name = item.name.replace(new RegExp(`\\.${item.format}$`, 'i'), `.${newExt}`);
@@ -1694,6 +1697,11 @@ class FBXForgeApp {
 
       item.size = buffer.byteLength;
       item.format = newExt;
+      if (isBillboard) {
+        item.tipo_midia = 'billboard_png';
+      } else {
+        delete item.tipo_midia;
+      }
 
       // Armazena no cache local do FileStore
       this.fileStore.fileBlobs.set(item.path, newFile);
