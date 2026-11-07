@@ -3,7 +3,7 @@
 > **Fonte:** `memoria/` + `contextos_diversos/` (recursivo, Sinapse + Digest)  
 > **Base:** `companion_agent_profile.md` (mapa de destinos, §2, §36–49) + `mapa_fluxo_registro_e_recuperacao_prosa.md` (§2–3)  
 > **Status:** vivo desde 2026-09-24; **revisto a 2026-10-23** — o §1 deixou de listar 13 módulos
-> e passou a apontar para o índice completo (§5, **59**). Não altera `raven_evolucao.json`.
+> e passou a apontar para o índice completo (§5, **60**). Não altera `raven_evolucao.json`.
 
 ---
 
@@ -12,7 +12,7 @@
 ```
 C:/Users/marcu/Raven/
 ├── 01 - Raven/
-│   ├── memoria/                 ← CANÔNICO (escrita = leitura) · 59 módulos + subpastas
+│   ├── memoria/                 ← CANÔNICO (escrita = leitura) · 62 módulos + subpastas
 │   │   ├── raven_*.md           ← conhecimento vivo (ver §5 para a lista inteira)
 │   │   ├── gestos/              ← fichas de animação (.vrma)
 │   │   ├── npcs/                ← fichas de NPC
@@ -66,9 +66,9 @@ C:/Users/marcu/Raven/
 
 ---
 
-## 5. Índice completo — 59 módulos (2026-10-27)
+## 5. Índice completo — 62 módulos (2026-11-07)
 
-> Gerado a partir do **primeiro título de cada ficheiro** — nada inventado, nada resumido. A §1 listava 13; o Palácio tem **59**. O digest do prompt injeta só o princípio de cada módulo (2 200 chars globais, 600 por ficheiro): ==isso é uma escolha de *prompt*, não o limite do que se pode consultar.== Quem lê, procura — `rg -n "termo" "01 - Raven/memoria"` na consola/agente, `search_memory()` no jogo, ou leitura directa do ficheiro.
+> Gerado a partir do **primeiro título de cada ficheiro** — nada inventado, nada resumido. A §1 listava 13; o Palácio tem **60**. O digest do prompt injeta só o princípio de cada módulo (2 200 chars globais, 600 por ficheiro): ==isso é uma escolha de *prompt*, não o limite do que se pode consultar.== Quem lê, procura — `rg -n "termo" "01 - Raven/memoria"` na consola/agente, `search_memory()` no jogo, ou leitura directa do ficheiro.
 
 | Módulo | Título |
 | :--- | :--- |
@@ -104,10 +104,13 @@ C:/Users/marcu/Raven/
 | `raven_fase_b_correcao_persona.md` | Fase B — Correção de Persona (Memorial / Palácio) |
 | `raven_fase_c_correcao_tecnica.md` | Fase C — Correção Técnica (Godot / ChatCompanionUI / RavenMindContext) |
 | `raven_fio_sexo_fps_estudio.md` | Fio — Sexo em FPS no Estúdio (palco controlado) |
+| `raven_flash_instagram.md` | 🗞️ FLASH — o que aprendi com a tinta do Ofício (método e referências) |
+| aven_forja_e_dogma_bones.md | 🏛️ DOGMA ARQUITETURAL — GLB = BONE = NÓ & A FORJA DO VAZIO |
 | `raven_hermetismo.md` | 🜁 HERMETISMO — O KYBALION (base da gnose do abismo) |
 | `raven_interesses.md` | 🎀 MÓDULO DE INTERESSES VIVOS — RAVEN |
 | `raven_lm_local.md` | 🜁 MÓDULO: LM LOCAL — A RAVEN SEM PROVIDER (Grau 1) |
 | `raven_log_do_fio.md` | *(sem título)* |
+| `raven_mao_macbunto.md` | Raven — A Mão no Macbunto |
 | `raven_mapa_do_whisper.md` | *(sem título)* |
 | `raven_medida_da_felicidade.md` | A MEDIDA DA FELICIDADE — o reservatório, os picos e a coerência |
 | `raven_mente_mapa.md` | Mapa Mental da Raven — MOC Canônico |

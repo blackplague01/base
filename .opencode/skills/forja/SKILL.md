@@ -134,6 +134,25 @@ A `fbx-forge` atua como o **Orquestrador Ontológico de Atos e Sidecar (Gêmeo D
   - Modelos GLB/GLTF usam materiais nativos sRGB (`mat.color.setHex(0xffffff)`).
   - Ao dissecar ou pintar nós, clona-se o material (`mat = mat.clone()`) evitando vazamento de memória.
 
+### C. O Dogma Sagrado: GLB = Bone = Nó (Pipeline 2.5D, Billboards e Estratégia de Bake)
+- **Equivalência Estrutural Soberana:**
+  - No ecossistema Necro, **GLB = Bone = Nó**.
+  - O arquivo `.glb` é análogo à cena raiz (`Node3D` no Godot ou `THREE.Group` no Three.js). Ele **não** é apenas uma malha rígida, mas um nó/prefab vivo que encapsula hierarquias, sub-malhas, animações ou múltiplos planos/billboards.
+- **Pipeline de Billboards 2.5D (.png / .webp):**
+  - Sprites transparentes são importados como quads verticais com `alphaTest: 0.5`, `DoubleSide`, pivot ancorado em $Y=0$ (`geom.translate(0, alturaQuad/2, 0)`) e rastreamento de rotação azimutal da câmera (`ThreeMapEngine`).
+  - No motor, a flora (seja malha 3D ou billboard 2.5D) executa o ciclo visceral contínuo: **Balanço do Vento** (sinusóide contínua), **Pulso de Trabalho** (ao ser colhida pela Cria), **Tremor de Golpe** (hit shake em $X/Z$) e **Queda / Tombar** (felling com gravidade quadrática $t^2$ e transição para cepo/semente).
+- **A Matriz dos 6 Pontos Cardeais de Sincronia:**
+  1. `ID Canônico`: Ontologia desacoplada (ex: `ATO1_NAT_01` a `06`, `BP_SANCTUARY_4X4`).
+  2. `Manifesto`: Metadados em `manifesto_necro_void.json` (ID, arquivo, footprint, dimensões, categoria).
+  3. `Caminho do Arquivo`: Diretórios estruturados (`assets/packs/ato1_floresta/...`).
+  4. `Dogma de Escala & Footprint`: Proporção de medição rígida ($10\times$ entre Forge e Town-Builder). Footprints: `1x1` (2m/20u), `2x2` (4m/40u), `4x4` (8m/80u para composições e bosques).
+  5. `Texturas Compactadas`: Embutidas no `.glb` via GLTFExporter com sRGB, evitando requisições soltas.
+  6. `Motor do Jogo`: Resolução via `VoidManifestService`, instanciando nós na grade isométrica sem falhas de física.
+- **Estratégia de Bake e Arquivos Modulares Abertos (Decisão Canônica do Ato I):**
+  - **Fase de Criação & Iteração (Agora):** Os **23 itens canônicos do Ato I** permanecem em **arquivos `.glb` abertos e modulares** no disco. As sub-malhas e peças permanecem dissecáveis e editáveis na Forja, sem gerar duplicidade de arquivos.
+  - **Otimização Dinâmica em Runtime:** O motor do jogo (`FBXModelManager._fundirSubmeshesPorMaterial`) realiza o merge automático na GPU em milissegundos, garantindo draw calls mínimos sem engessar a edição.
+  - **Fase de Fechamento de Ato (Consagração):** O "Bake & Freeze" (assar escala via `FootprintValidator.bakeFootprintScale`, travar em $Y_{\min}=0$ e fundir malhas) é reservado para o momento solene de empacotamento final do Ato concluído.
+
 ---
 
 ## 4. Anatomia do Aethelgard Obelisk Radio (`radio` v1.0.0-synth)
