@@ -673,6 +673,9 @@ class FBXForgeApp {
     document.getElementById('menuItemExportPruned')?.addEventListener('click', () => {
       this.sceneTreeUI.handleExportPrunedGLB();
     });
+    document.getElementById('menuItemSaveComposition')?.addEventListener('click', () => {
+      this.handleSaveCompositionToCurrent();
+    });
     document.getElementById('menuItemQuickConsecrate')?.addEventListener('click', () => {
       this.handleConsagrarCapsula();
     });
@@ -1173,6 +1176,92 @@ class FBXForgeApp {
     }
   }
 
+  async handleSaveCompositionToCurrent() {
+    const item = this.catalog.getSelectedItem();
+    if (!this.viewer.currentModel) {
+      this.modal.showToast('Nenhum modelo carregado na viewport para compor.', 'blood');
+      return;
+    }
+    if (!item) {
+      this.modal.showToast('Nenhum asset selecionado no catálogo.', 'blood');
+      return;
+    }
+
+    const metrics = FootprintValidator.analyze(this.viewer.currentModel);
+    const recommendedFp = metrics.recommendedFootprint || item.footprint || '1x1';
+    const allMeshes = this.viewer.getAllMeshInstances ? this.viewer.getAllMeshInstances() : [];
+    const meshCount = allMeshes.length || (this.viewer.currentModel.children ? this.viewer.currentModel.children.length : 1);
+
+    const cleanBaseName = item.name.replace(/\.[^/.]+$/, '');
+    const finalFileName = `${cleanBaseName}.glb`;
+
+    const confirmed = await this.modal.confirm({
+      title: 'Consolidar Composição no Asset Ativo',
+      message: `
+        <div style="font-size: 0.72rem; color: #cbd5e1; margin-bottom: 8px;">
+          Você está consolidando uma <strong>composição viva de ${meshCount} elemento(s)</strong> diretamente no slot canônico:
+        </div>
+        <div style="background: rgba(0,0,0,0.4); border: 1px solid var(--bone-border-dark); border-radius: 4px; padding: 8px; margin-bottom: 8px;">
+          <div style="color: var(--bone-cyan); font-weight: bold; margin-bottom: 4px;">• Arquivo: ${finalFileName}</div>
+          <div style="color: var(--bone-gold); font-size: 0.7rem;">• Footprint Calculado: <strong>${recommendedFp}</strong> (${metrics.width.toFixed(1)}m × ${metrics.depth.toFixed(1)}m)</div>
+          <div style="color: #94a3b8; font-size: 0.68rem;">• Base Vertical: Y_min = ${metrics.minY.toFixed(3)}m ${metrics.isGrounded ? '✅ (No Solo)' : '⚠️ (Ajustado a Y=0)'}</div>
+        </div>
+        <p style="font-size: 0.68rem; color: var(--ash);">
+          A árvore de nós permanecerá aberta e modular. O modelo será empacotado como GLB com texturas embutidas e o manifesto sincronizado com o Town-Builder.
+        </p>
+      `,
+      confirmText: 'Salvar Composição (GLB)',
+      confirmClass: 'btn-gold'
+    });
+
+    if (!confirmed) return;
+
+    this.modal.showToast(`Consolidando ${meshCount} elementos e forjando '${finalFileName}'...`, 'gold');
+
+    try {
+      const isProp = item && (item.category === 'ADERECOS' || item.cat === 'aderecos');
+      const blob = await this.viewer.exportCurrentSceneToGLB(true, recommendedFp, isProp);
+
+      let targetPath = finalFileName;
+      if (item.path) {
+        const parts = item.path.split('/');
+        parts.pop();
+        targetPath = parts.length > 0 ? `${parts.join('/')}/${finalFileName}` : finalFileName;
+      }
+
+      const res = await this.fileStore.saveGLBToDisk(blob, finalFileName, targetPath);
+
+      // Atualiza o item ativo com a nova casca GLB e o footprint calculado
+      item.name = finalFileName;
+      item.format = 'glb';
+      item.tipo_midia = 'modelo_3d';
+      item.path = targetPath;
+      item.arquivo = targetPath;
+      item.footprint = recommendedFp;
+      item.size = blob.size;
+      delete item.png;
+      delete item.imagem;
+
+      this.catalog.saveCustomItemsToStorage();
+      await this.saveManifestJson(true);
+      this._updateInspectorUI(item, this.viewer._extractMetadata(this.viewer.currentModel), this.viewer.currentAnimations);
+      this.listUI.render();
+      this._updateTelemetry();
+
+      const sizeKb = Math.round(blob.size / 1024);
+      if (res.mode === 'disk') {
+        this.modal.showToast(`✨ Composição de ${meshCount} peças salva com sucesso em '${res.fileName}' (${sizeKb} KB, ${recommendedFp})!`, 'success');
+      } else {
+        this.modal.showToast(`✨ Download de '${res.fileName}' iniciado (${sizeKb} KB, ${recommendedFp})!`, 'success');
+      }
+      this.logScanner(`Composição consolidada no asset ativo: ${finalFileName} (${meshCount} peças, footprint: ${recommendedFp})`, 'log-success');
+    } catch (err) {
+      console.error('Falha ao salvar composição no asset ativo:', err);
+      this.modal.showToast(`Erro ao salvar composição: ${err.message}`, 'blood');
+      this.logScanner(`Erro ao salvar composição: ${err.message}`, 'log-blood');
+    }
+  }
+
   handleUndo() {
     const res = this.viewer.undo();
     if (res) {
@@ -1442,6 +1531,13 @@ class FBXForgeApp {
           this.modal.showToast(`Erro ao baixar: ${err.message}`, 'blood');
           this.logScanner(`Falha no download: ${err.message}`, 'log-blood');
         }
+      });
+    }
+
+    const btnSaveCompositionToCurrent = document.getElementById('btnSaveCompositionToCurrent');
+    if (btnSaveCompositionToCurrent) {
+      btnSaveCompositionToCurrent.addEventListener('click', () => {
+        this.handleSaveCompositionToCurrent();
       });
     }
 

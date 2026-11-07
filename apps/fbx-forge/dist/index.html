@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BONE · Necro Asset Hub & 3D Studio</title>
   
-  <script type="module" crossorigin src="./assets/index-CDMmb-hs.js"></script>
+  <script type="module" crossorigin src="./assets/index-CYnPbR1h.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Ck56w-Sx.css">
 </head>
 <body class="bone-studio">
@@ -64,7 +64,7 @@
 
       <!-- INPUTS OCULTOS DE FALLBACK -->
       <input type="file" id="inputFolderFallback" webkitdirectory directory multiple style="display:none" />
-      <input type="file" id="inputFilesFallback" multiple accept=".fbx,.glb,.gltf" style="display:none" />
+      <input type="file" id="inputFilesFallback" multiple accept=".fbx,.glb,.gltf,.png,.webp" style="display:none" />
       <input type="file" id="inputTexture" accept=".png,.jpg,.jpeg,.tga,.webp" style="display:none" />
     </div>
   </header>
@@ -221,6 +221,7 @@
               <div class="bone-dropdown-divider"></div>
               <div class="bone-dropdown-item" id="menuItemExportPiece" style="color: var(--bone-gold-bright);">✨ Exportar Peça Isolada (.glb)</div>
               <div class="bone-dropdown-item" id="menuItemExportPruned">💾 Salvar Cenário Podado (.glb)</div>
+              <div class="bone-dropdown-item" id="menuItemSaveComposition" style="color: #38bdf8;">🌳 Salvar Composição no Asset Ativo (.glb)</div>
               <div class="bone-dropdown-item" id="menuItemQuickConsecrate" style="color: var(--bone-cyan);">✨ Consagrar Cápsula do Bioma</div>
             </div>
           </div>
@@ -776,13 +777,16 @@
             <span style="font-size: 0.6rem; color: #64748b;">Gravação</span>
           </div>
           <div class="bone-accordion-body">
+            <button class="bone-btn-consecrate" id="btnSaveCompositionToCurrent" style="width: 100%; justify-content: center; background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(147, 51, 234, 0.25)); border-color: #38bdf8; color: #38bdf8; margin-bottom: 4px;">
+              🌳 Salvar Composição no Asset Ativo (GLB)
+            </button>
             <button class="bone-btn-consecrate" id="btnSaveLoreToItem" style="width: 100%; justify-content: center;">
               💾 Aplicar Metadados ao Asset
             </button>
             <button class="bone-icon-btn" id="btnReplace3DModel" style="color: var(--bone-gold-bright); justify-content: center; padding: 6px;">
-              🔄 Substituir Arquivo 3D (Manter IDs)
+              🔄 Substituir Casca / Arquivo (3D ou PNG Billboard)
             </button>
-            <input type="file" id="inputReplaceModelFallback" accept=".fbx,.glb,.gltf" style="display:none;" />
+            <input type="file" id="inputReplaceModelFallback" accept=".fbx,.glb,.gltf,.png,.webp" style="display:none;" />
             <button class="bone-icon-btn" id="btnExportWithNewName" style="color: var(--bone-cyan); justify-content: center; padding: 6px;">
               💾 Salvar com Novo Nome (GLB)
             </button>
