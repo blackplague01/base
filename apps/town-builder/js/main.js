@@ -2453,7 +2453,7 @@ export async function inicializar() {
   }
 
   if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-    navigator.serviceWorker.register("./sw.js?v=10.0").then((reg) => {
+    navigator.serviceWorker.register("./sw.js?v=10.1").then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }

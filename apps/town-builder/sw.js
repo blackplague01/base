@@ -3,7 +3,7 @@
  * Garante carregamento offline granular e resiliência soberana no mobile.
  * Protocolo do Arquiteto do Vazio.
  */
-const CACHE_NAME = "void-os-town-builder-v10.0";
+const CACHE_NAME = "void-os-town-builder-v10.1";
 const ASSETS = [
   "./",
   "./index.html",

@@ -329,8 +329,8 @@ export class ThreeMapEngineClass {
             float lightPierce = clamp(1.0 - fragLuma * (0.42 + uFogNight * 0.35), 0.18, 1.0);
             heightFog *= lightPierce;
 
-            vec3 warmMistTint = mix(uFogMistColor, gl_FragColor.rgb * 1.15 + uFogMistColor * 0.35, clamp(fragLuma * 0.65, 0.0, 0.75));
-            gl_FragColor.rgb = mix(gl_FragColor.rgb, warmMistTint, clamp(heightFog, 0.0, 0.35));
+            vec3 warmMistTint = mix(uFogMistColor, gl_FragColor.rgb * 1.15 + uFogMistColor * 0.45, clamp(fragLuma * 0.65, 0.0, 0.75));
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, warmMistTint, clamp(heightFog, 0.0, 0.55));
 
             // 4. Dissolução abissal radial suave nas bordas externas do domínio 24x24
             float radialDist = length(vWorldFogPos.xz) / 215.0;
@@ -342,34 +342,40 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Gera textura procedural suave de bancos de névoa para as camadas volumétricas rasteiras
+   * Gera textura procedural de alta densidade para bancos de névoa orgânica
    */
   _criarTexturaBruma() {
     if (this._mistTexture) return this._mistTexture;
     if (typeof document === 'undefined') return null;
 
     const canvas = document.createElement('canvas');
-    canvas.width = 128;
-    canvas.height = 128;
+    canvas.width = 256;
+    canvas.height = 256;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
-    ctx.clearRect(0, 0, 128, 128);
-    // Bancos suaves de neblina orgânica com bordas radiais esfumadas
+    ctx.clearRect(0, 0, 256, 256);
+    // Aglomerados volumétricos de névoa orgânica com bordas radiais esfumadas e núcleo opaco
     const blobs = [
-      [36, 40, 34, 0.28],
-      [92, 34, 38, 0.24],
-      [64, 72, 44, 0.32],
-      [28, 96, 30, 0.22],
-      [98, 94, 36, 0.26]
+      [72, 80, 68, 0.85],
+      [184, 68, 76, 0.80],
+      [128, 144, 88, 0.90],
+      [56, 192, 60, 0.75],
+      [196, 188, 72, 0.82],
+      [130, 80, 52, 0.78],
+      [80, 140, 56, 0.80],
+      [176, 136, 64, 0.84]
     ];
     for (const [bx, by, br, alpha] of blobs) {
       const g = ctx.createRadialGradient(bx, by, 2, bx, by, br);
       g.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
-      g.addColorStop(0.55, `rgba(215, 235, 228, ${alpha * 0.48})`);
+      g.addColorStop(0.40, `rgba(220, 248, 240, ${alpha * 0.70})`);
+      g.addColorStop(0.75, `rgba(180, 220, 210, ${alpha * 0.30})`);
       g.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 128, 128);
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     const tex = new THREE.CanvasTexture(canvas);
@@ -382,34 +388,82 @@ export class ThreeMapEngineClass {
 
   /**
    * Cria os planos volumétricos de névoa abissal e bruma rasteira estilo webgpu_fog_height
-   * Inclui camadas profundas no fundo do abismo (Y = -24 e Y = -12) e bruma sobre os vales (Y = 1.15 e Y = 3.20)
+   * Inclui camadas profundas no fundo do abismo (Y = -22 e Y = -9) e bruma sobre os vales (Y = 1.8 e Y = 6.2)
    */
   _initHeightFog() {
     this.groundMistGroup = new THREE.Group();
     this.groundMistLayers = [];
-    const tex = this._criarTexturaBruma();
-    if (!tex) {
+    const baseTex = this._criarTexturaBruma();
+    if (!baseTex) {
       this.scene.add(this.groundMistGroup);
       return;
     }
 
-    // Corrige cálculo de dimensão: usa GRID_SIZE importado (24 * 20 = 480 * 1.4 = 672 un.)
     const span = GRID_SIZE * this.TILE_SIZE * 1.35;
     const alturas = [
-      // 1. Névoa Abissal Profunda: serpenteia sob o precipício dos recortes de Vazio
-      { y: -24.0, opacity: 0.52, vx: 0.008, vz: 0.006, scale: 2.2, color: 0x040810 },
-      { y: -12.0, opacity: 0.36, vx: -0.011, vz: 0.009, scale: 1.8, color: 0x091822 },
-      // 2. Bruma Rasteira Terrestre: decai suavemente sobre os mananciais e relva escura
-      { y: 1.15, opacity: 0.22, vx: 0.016, vz: 0.010, scale: 1.05, color: 0x22483d },
-      { y: 3.20, opacity: 0.14, vx: -0.012, vz: 0.014, scale: 0.96, color: 0x1d3c34 }
+      // 1. Névoa Abissal Profunda: serpenteia sob o precipício no vazio absoluto
+      {
+        y: -22.0,
+        opacity: 0.72,
+        vx: 0.008,
+        vz: 0.005,
+        scale: 2.8,
+        repeat: 2.4,
+        dayColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x22485c) : null,
+        nightColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x0c1e2b) : null
+      },
+      // 2. Prateleira do Abismo: envolve as raízes inferiores da ilha e bordas de Vazio
+      {
+        y: -9.0,
+        opacity: 0.60,
+        vx: -0.010,
+        vz: 0.007,
+        scale: 1.9,
+        repeat: 2.8,
+        dayColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x2d5c50) : null,
+        nightColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x122a25) : null
+      },
+      // 3. Bruma Rasteira Terrestre: serpenteia suavemente sobre os vales, mananciais e solo
+      {
+        y: 1.8,
+        opacity: 0.46,
+        vx: 0.015,
+        vz: 0.010,
+        scale: 1.3,
+        repeat: 3.2,
+        dayColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x528574) : null,
+        nightColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x224250) : null
+      },
+      // 4. Bruma do Dossel da Floresta: flutua entre as copas das árvores
+      {
+        y: 6.2,
+        opacity: 0.32,
+        vx: -0.012,
+        vz: 0.014,
+        scale: 1.15,
+        repeat: 3.5,
+        dayColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x447265) : null,
+        nightColor: (typeof THREE !== 'undefined' && THREE.Color) ? new THREE.Color(0x1a3340) : null
+      }
     ];
 
     for (const cfg of alturas) {
       const geom = new THREE.PlaneGeometry(span * cfg.scale, span * cfg.scale);
       geom.rotateX(-Math.PI / 2);
+
+      // Textura individual clonada para permitir offset/paralaxe independente por camada
+      let layerTex = baseTex;
+      if (typeof baseTex.clone === 'function') {
+        layerTex = baseTex.clone();
+        layerTex.wrapS = THREE.RepeatWrapping;
+        layerTex.wrapT = THREE.RepeatWrapping;
+        layerTex.repeat.set(cfg.repeat, cfg.repeat);
+        layerTex.needsUpdate = true;
+      }
+
       const mat = new THREE.MeshBasicMaterial({
-        map: tex,
-        color: cfg.color || 0x26463b,
+        map: layerTex,
+        color: cfg.dayColor || 0x26463b,
         transparent: true,
         opacity: cfg.opacity,
         depthWrite: false
@@ -418,7 +472,7 @@ export class ThreeMapEngineClass {
       mesh.position.set(0, cfg.y, 0);
       mesh.renderOrder = cfg.y < 0 ? 1 : 4;
       this.groundMistGroup.add(mesh);
-      this.groundMistLayers.push({ mesh, mat, cfg });
+      this.groundMistLayers.push({ mesh, mat, tex: layerTex, cfg });
     }
 
     this.scene.add(this.groundMistGroup);
@@ -660,8 +714,8 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Redefine a pegada tridimensional do cursor (W x H tiles) e a tonalidade
-   * Suporta estruturas 1x1, 2x2, 4x4 do Vazio com indicação cromática de validade
+   * Redefine a pegada tridimensional do cursor (W x H tiles) com Halo Rúnico Radiante
+   * Suporta estruturas 1x1, 2x2, 4x4 do Vazio com anel de energia, cantoneiras em L e vetor frontal
    * @param {number} w Largura em células
    * @param {number} h Profundidade em células
    * @param {'valid'|'invalid'} status Estado de viabilidade de construção
@@ -691,58 +745,149 @@ export class ThreeMapEngineClass {
       const child = this.cursorMesh.children[0];
       this.cursorMesh.remove(child);
       if (child.geometry) child.geometry.dispose();
-      if (child.material) child.material.dispose();
+      if (child.material) {
+        if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
+        else child.material.dispose();
+      }
     }
 
     const corHex = status === 'invalid' ? 0xef4444 : 0xc9a227;
-    const opacityFill = status === 'invalid' ? 0.38 : 0.22;
+    const corGlow = status === 'invalid' ? 0xf87171 : 0xfbbf24;
+    const opacityFill = status === 'invalid' ? 0.35 : 0.22;
 
     const larg = w * this.TILE_SIZE * 0.96;
     const prof = h * this.TILE_SIZE * 0.96;
-    const geom = new THREE.PlaneGeometry(larg, prof);
-    const edges = new THREE.EdgesGeometry(geom);
+    const halfW = larg / 2;
+    const halfP = prof / 2;
+    const diag = Math.sqrt(larg * larg + prof * prof);
 
-    const lineMat = new THREE.LineBasicMaterial({
-      color: corHex,
-      linewidth: 2,
-      depthTest: false,
-      transparent: true,
-      opacity: 0.95
-    });
+    // 1. Plano de preenchimento suave da pegada no solo
+    const geom = new THREE.PlaneGeometry(larg, prof);
     const fillMat = new THREE.MeshBasicMaterial({
       color: corHex,
       transparent: true,
       opacity: opacityFill,
-      depthWrite: false
+      depthWrite: false,
+      depthTest: false
     });
-
     const fill = new THREE.Mesh(geom, fillMat);
     fill.rotation.x = -Math.PI / 2;
-    const lines = new THREE.LineSegments(edges, lineMat);
-    lines.rotation.x = -Math.PI / 2;
-
+    fill.position.y = 0.05;
+    fill.renderOrder = 998;
     this.cursorMesh.add(fill);
-    this.cursorMesh.add(lines);
 
-    // Chevron / Seta rúnica de orientação e quina (aponta para o vetor frontal da estrutura)
-    const halfP = prof / 2;
-    const arrowTipZ = -halfP - 2.8;
+    // 2. Halo Rúnico Radiante Primário (Anel Externo Pulsante Circunscrito)
+    const rOuter = diag * 0.58;
+    const rInner = rOuter * 0.84;
+    const haloGeom = new THREE.RingGeometry(rInner, rOuter, 36);
+    haloGeom.rotateX(-Math.PI / 2);
+    const haloMat = new THREE.MeshBasicMaterial({
+      color: corGlow,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.65,
+      depthWrite: false,
+      depthTest: false,
+      blending: (typeof THREE !== 'undefined' && THREE.AdditiveBlending) ? THREE.AdditiveBlending : THREE.NormalBlending
+    });
+    const haloMesh = new THREE.Mesh(haloGeom, haloMat);
+    haloMesh.name = "cursorHalo";
+    haloMesh.position.y = 0.12;
+    haloMesh.renderOrder = 999;
+    this.cursorMesh.add(haloMesh);
+
+    // 3. Halo Rúnico Secundário Interno (Anel Fino Concéntrico)
+    const rInner2 = rInner * 0.72;
+    const haloGeom2 = new THREE.RingGeometry(rInner2 * 0.95, rInner2, 28);
+    haloGeom2.rotateX(-Math.PI / 2);
+    const haloMat2 = new THREE.MeshBasicMaterial({
+      color: corHex,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.40,
+      depthWrite: false,
+      depthTest: false
+    });
+    const haloMesh2 = new THREE.Mesh(haloGeom2, haloMat2);
+    haloMesh2.name = "cursorInnerRing";
+    haloMesh2.position.y = 0.11;
+    haloMesh2.renderOrder = 999;
+    this.cursorMesh.add(haloMesh2);
+
+    // 4. Cantoneiras Góticas em "L" nas Quinas da Pegada
+    const armLen = Math.min(larg, prof) * 0.28;
+    const corners = [
+      [-halfW, -halfP, 1, 1],
+      [halfW, -halfP, -1, 1],
+      [halfW, halfP, -1, -1],
+      [-halfW, halfP, 1, -1]
+    ];
+    const cornerPts = [];
+    for (const [cx, cz, dx, dz] of corners) {
+      cornerPts.push(cx, 0.18, cz, cx + dx * armLen, 0.18, cz);
+      cornerPts.push(cx, 0.18, cz, cx, 0.18, cz + dz * armLen);
+    }
+    const cornerGeom = new THREE.BufferGeometry();
+    cornerGeom.setAttribute('position', new THREE.Float32BufferAttribute(cornerPts, 3));
+    const cornerMat = new THREE.LineBasicMaterial({
+      color: corGlow,
+      linewidth: 3,
+      depthTest: false,
+      transparent: true,
+      opacity: 0.95
+    });
+    const cornerLines = new THREE.LineSegments(cornerGeom, cornerMat);
+    cornerLines.renderOrder = 1000;
+    this.cursorMesh.add(cornerLines);
+
+    // 5. Divisões Internas de Célula (se pegada multi-tile > 1x1)
+    if (w > 1 || h > 1) {
+      const subGridPts = [];
+      for (let ix = 1; ix < w; ix++) {
+        const x = -halfW + ix * (larg / w);
+        subGridPts.push(x, 0.14, -halfP, x, 0.14, halfP);
+      }
+      for (let iz = 1; iz < h; iz++) {
+        const z = -halfP + iz * (prof / h);
+        subGridPts.push(-halfW, 0.14, z, halfW, 0.14, z);
+      }
+      if (subGridPts.length > 0) {
+        const subGeom = new THREE.BufferGeometry();
+        subGeom.setAttribute('position', new THREE.Float32BufferAttribute(subGridPts, 3));
+        const subMat = new THREE.LineBasicMaterial({
+          color: corHex,
+          linewidth: 1,
+          depthTest: false,
+          transparent: true,
+          opacity: 0.55
+        });
+        const subLines = new THREE.LineSegments(subGeom, subMat);
+        subLines.renderOrder = 999;
+        this.cursorMesh.add(subLines);
+      }
+    }
+
+    // 6. Chevron / Flecha Rúnica Frontal (Vetor de Orientação Y)
+    const arrowTipZ = -halfP - 3.2;
     const arrowPts = new Float32Array([
       0, 0.25, arrowTipZ,
-      -3.2, 0.25, -halfP + 1.2,
+      -3.4, 0.25, -halfP + 1.2,
       0, 0.25, arrowTipZ,
-      3.2, 0.25, -halfP + 1.2
+      3.4, 0.25, -halfP + 1.2,
+      0, 0.25, arrowTipZ,
+      0, 0.25, -halfP + 2.0
     ]);
     const arrowGeom = new THREE.BufferGeometry();
     arrowGeom.setAttribute('position', new THREE.BufferAttribute(arrowPts, 3));
     const arrowMat = new THREE.LineBasicMaterial({
-      color: corHex,
-      linewidth: 2,
+      color: corGlow,
+      linewidth: 3,
       depthTest: false,
       transparent: true,
       opacity: 0.95
     });
     const arrowLine = new THREE.LineSegments(arrowGeom, arrowMat);
+    arrowLine.renderOrder = 1000;
     this.cursorMesh.add(arrowLine);
 
     this.cursorMesh.rotation.y = (this.cursorRotation || 0) * (Math.PI / 180);
@@ -1149,20 +1294,21 @@ export class ThreeMapEngineClass {
           // Clona os materiais por instância para isolar o estado de renderização.
           // Impede que árvores do mesmo tipo compartilhem a mesma referência e causem conflito/flicker na GPU.
           if (child.material) {
-            if (Array.isArray(child.material)) {
-              child.material = child.material.map((m) => {
-                const mc = m.clone();
-                mc.transparent = true;
-                mc.depthWrite = true;
-                this._aplicarShaderHeightFog(mc);
-                return mc;
-              });
-            } else {
-              const mc = child.material.clone();
+            const sanitizarEClonar = (m) => {
+              const mc = m.clone();
+              if (mc.defines) {
+                delete mc.defines.USE_SPECULARMAP;
+                delete mc.defines.USE_GLOSSINESSMAP;
+              }
               mc.transparent = true;
               mc.depthWrite = true;
               this._aplicarShaderHeightFog(mc);
-              child.material = mc;
+              return mc;
+            };
+            if (Array.isArray(child.material)) {
+              child.material = child.material.map(sanitizarEClonar);
+            } else {
+              child.material = sanitizarEClonar(child.material);
             }
           }
           if (!child.userData) child.userData = {};
@@ -2327,8 +2473,23 @@ export class ThreeMapEngineClass {
       const offsetX = (fpW - 1) * (this.TILE_SIZE / 2);
       const offsetZ = (fpH - 1) * (this.TILE_SIZE / 2);
 
-      const wpos = this.gridToWorld(targetGridX, targetGridY, 0);
-      this.cursorMesh.position.set(wpos.x + offsetX, wpos.y + 0.3, wpos.z + offsetZ);
+      // Calcula a elevação máxima sobre a pegada para nunca enterrar o cursor no solo
+      let maxElev = 0;
+      if (this.cacheElev) {
+        for (let dy = 0; dy < fpH; dy++) {
+          for (let dx = 0; dx < fpW; dx++) {
+            const cx = targetGridX + dx;
+            const cy = targetGridY + dy;
+            if (cx < GRID_SIZE && cy < GRID_SIZE) {
+              const el = this.cacheElev[cy * GRID_SIZE + cx] || 0;
+              if (el > maxElev) maxElev = el;
+            }
+          }
+        }
+      }
+
+      const wpos = this.gridToWorld(targetGridX, targetGridY, maxElev);
+      this.cursorMesh.position.set(wpos.x + offsetX, (maxElev * 6) + 0.42, wpos.z + offsetZ);
       this.cursorMesh.visible = true;
 
       if (this.onTileHover) {
@@ -2552,25 +2713,52 @@ export class ThreeMapEngineClass {
       }
     }
 
+    // 4.d Animação Dinâmica do Cursor 3D: pulsação radiante do halo e rotação sutil dos anéis rúnicos
+    if (this.cursorMesh && this.cursorMesh.visible) {
+      const halo = this.cursorMesh.getObjectByName("cursorHalo");
+      if (halo) {
+        halo.rotation.z = this.tempo * 0.45;
+        const pulse = 1.0 + 0.05 * Math.sin(this.tempo * 3.5);
+        halo.scale.set(pulse, pulse, 1);
+        if (halo.material) {
+          const baseOp = this.cursorStatus === "invalid" ? 0.70 : 0.55;
+          halo.material.opacity = baseOp + 0.20 * Math.sin(this.tempo * 4.2);
+        }
+      }
+      const innerRing = this.cursorMesh.getObjectByName("cursorInnerRing");
+      if (innerRing) {
+        innerRing.rotation.z = -this.tempo * 0.70;
+        if (innerRing.material) {
+          innerRing.material.opacity = 0.35 + 0.15 * Math.cos(this.tempo * 3.8);
+        }
+      }
+    }
+
     // 5. Sincronização do Height Fog (webgpu_fog_height) e Bruma Volumétrica Rasteira
     if (this.fogUniforms) {
       this.fogUniforms.uFogTime.value = this.tempo;
       this.fogUniforms.uFogNight.value = nightFactor;
-      this.fogUniforms.uFogDensity.value = modoNoite ? 0.64 : 0.52;
-      this.fogUniforms.uFogMistColor.value.setHex(modoNoite ? 0x0c1428 : 0x1b332b);
+      this.fogUniforms.uFogDensity.value = modoNoite ? 0.68 : 0.54;
+      this.fogUniforms.uFogMistColor.value.setHex(modoNoite ? 0x0c1428 : 0x22483d);
       this.fogUniforms.uFogAbyssColor.value.setHex(modoNoite ? 0x030305 : 0x06070a);
     }
     if (this.groundMistLayers && this.groundMistLayers.length > 0) {
-      if (this._mistTexture && this._mistTexture.offset) {
-        this._mistTexture.offset.x = (this.tempo * 0.014) % 1.0;
-        this._mistTexture.offset.y = (this.tempo * 0.009) % 1.0;
-      }
       for (let i = 0; i < this.groundMistLayers.length; i++) {
         const layer = this.groundMistLayers[i];
-        if (layer.mat && layer.mat.color) {
-          layer.mat.color.setHex(modoNoite ? 0x162447 : 0x26463b);
-          const pulseMist = Math.sin(this.tempo * 0.8 + i * 1.7) * 0.03;
-          layer.mat.opacity = (modoNoite ? layer.cfg.opacity * 1.25 : layer.cfg.opacity) + pulseMist;
+        if (layer.tex && layer.tex.offset) {
+          layer.tex.offset.x = (layer.tex.offset.x + (layer.cfg.vx || 0.01) * passo * 2.2) % 1.0;
+          layer.tex.offset.y = (layer.tex.offset.y + (layer.cfg.vz || 0.01) * passo * 2.2) % 1.0;
+        }
+        if (layer.mat && layer.mat.color && layer.cfg.dayColor && layer.cfg.nightColor) {
+          layer.mat.color.lerpColors(layer.cfg.dayColor, layer.cfg.nightColor, nightFactor);
+          const pulseMist = Math.sin(this.tempo * 0.9 + i * 1.6) * 0.04;
+          const targetOp = (modoNoite ? layer.cfg.opacity * 1.15 : layer.cfg.opacity) + pulseMist;
+          layer.mat.opacity = (typeof THREE !== 'undefined' && THREE.MathUtils)
+            ? THREE.MathUtils.clamp(targetOp, 0.05, 0.95)
+            : Math.max(0.05, Math.min(0.95, targetOp));
+        }
+        if (layer.mesh) {
+          layer.mesh.position.y = layer.cfg.y + Math.sin(this.tempo * 0.75 + i * 1.5) * 0.35;
         }
       }
     }
@@ -2584,8 +2772,12 @@ export class ThreeMapEngineClass {
       VoidParticleEngine3D.update(passo, this.zoom);
     }
 
-    // 6. Renderização WebGL pura
-    this.renderer.render(this.scene, this.camera);
+    // 6. Renderização WebGL pura com blindagem contra quebras de shader
+    try {
+      this.renderer.render(this.scene, this.camera);
+    } catch (err) {
+      console.error('[ThreeMapEngine] Erro no render WebGL:', err);
+    }
   }
 }
 
