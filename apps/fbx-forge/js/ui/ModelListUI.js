@@ -544,7 +544,7 @@ export class ModelListUI {
     card.dataset.id = item.id;
     card.draggable = true;
 
-    // Drag & Drop
+    // Drag & Drop Interno de Reorganização
     card.addEventListener('dragstart', (e) => {
       this.draggedItemId = item.id;
       e.dataTransfer.setData('text/plain', item.id);
@@ -554,6 +554,34 @@ export class ModelListUI {
     card.addEventListener('dragend', () => {
       card.classList.remove('dragging');
       this.draggedItemId = null;
+    });
+
+    // Zona de Drop Direto de Arquivo Externo (Substituição Imediata de Geometria/Billboard)
+    card.addEventListener('dragover', (e) => {
+      if (e.dataTransfer && e.dataTransfer.types && e.dataTransfer.types.includes('Files')) {
+        e.preventDefault();
+        e.stopPropagation();
+        card.style.outline = '2px solid var(--gold-bright, #c9a227)';
+        card.style.background = 'rgba(201, 162, 39, 0.12)';
+      }
+    });
+
+    card.addEventListener('dragleave', () => {
+      card.style.outline = '';
+      card.style.background = '';
+    });
+
+    card.addEventListener('drop', (e) => {
+      card.style.outline = '';
+      card.style.background = '';
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        const file = e.dataTransfer.files[0];
+        if (typeof this.onReplaceGeometry === 'function') {
+          this.onReplaceGeometry(item, file);
+        }
+      }
     });
 
     // ================= LINHA 1: CABEÇALHO DO CARD (CHECK + NOME + BADGES DO TOPO) =================

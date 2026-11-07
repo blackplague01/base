@@ -55,16 +55,17 @@ export class FileStore {
   }
 
   /**
-   * Varre o diretório e indexa arquivos 3D (FBX, GLB, GLTF) e Texturas
+   * Varre o diretório e indexa arquivos 3D (FBX, GLB, GLTF), Billboards 2.5D (PNG, WebP) e Texturas
    */
   async _scanDirectoryRecursive(dirHandle, currentPath) {
     for await (const entry of dirHandle.values()) {
       const relPath = currentPath ? `${currentPath}/${entry.name}` : entry.name;
       if (entry.kind === 'file') {
         const lower = entry.name.toLowerCase();
-        if (lower.endsWith('.fbx') || lower.endsWith('.glb') || lower.endsWith('.gltf')) {
+        if (lower.endsWith('.fbx') || lower.endsWith('.glb') || lower.endsWith('.gltf') || lower.endsWith('.png') || lower.endsWith('.webp')) {
           this.fileHandles.set(relPath, entry);
-        } else if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.tga') || lower.endsWith('.webp')) {
+        }
+        if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.tga') || lower.endsWith('.webp')) {
           const file = await entry.getFile();
           this.textureBlobs.set(entry.name.toLowerCase(), file);
           if (!this.activeTextureURL) {
@@ -80,7 +81,7 @@ export class FileStore {
 
   /**
    * Processa arquivos selecionados via fallback <input type="file" multiple webkitdirectory>
-   * ou Drag & Drop
+   * ou Drag & Drop (aceita FBX, GLB, GLTF e Billboards PNG/WebP)
    */
   loadFromFilesList(fileList) {
     this.directoryHandle = null;
@@ -99,9 +100,10 @@ export class FileStore {
         folderDetected = file.webkitRelativePath.split('/')[0];
       }
 
-      if (lower.endsWith('.fbx') || lower.endsWith('.glb') || lower.endsWith('.gltf')) {
+      if (lower.endsWith('.fbx') || lower.endsWith('.glb') || lower.endsWith('.gltf') || lower.endsWith('.png') || lower.endsWith('.webp')) {
         this.fileBlobs.set(name, file);
-      } else if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.tga') || lower.endsWith('.webp')) {
+      }
+      if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.tga') || lower.endsWith('.webp')) {
         this.textureBlobs.set(file.name.toLowerCase(), file);
         if (!this.activeTextureURL) {
           this.activeTextureURL = URL.createObjectURL(file);

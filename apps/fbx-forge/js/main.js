@@ -62,7 +62,13 @@ class FBXForgeApp {
       onSelectModel: (item) => this.loadModelIntoViewer(item),
       onDeleteSingle: (item) => this.handleDeleteModel(item),
       onBatchDelete: (items) => this.handleBatchDelete(items),
-      onReplaceGeometry: (item) => this.triggerReplaceGeometry(item),
+      onReplaceGeometry: (item, file) => {
+        if (file) {
+          this.executeReplaceGeometry(item, file);
+        } else {
+          this.triggerReplaceGeometry(item);
+        }
+      },
       onSaveManifest: () => this.saveManifestJson(true)
     });
 
@@ -951,7 +957,7 @@ class FBXForgeApp {
     }
 
     if (fileEntries.length === 0) {
-      this.modal.showToast('Nenhum arquivo .fbx, .glb ou .gltf encontrado na pasta.', 'blood');
+      this.modal.showToast('Nenhum arquivo 3D (.fbx, .glb, .gltf) ou Billboard (.png, .webp) encontrado.', 'blood');
       return;
     }
 
@@ -2616,10 +2622,21 @@ class FBXForgeApp {
       }
     });
 
-    window.addEventListener('drop', (e) => {
+    window.addEventListener('drop', async (e) => {
       if (dropzone) dropzone.classList.remove('drag-hover');
       const dt = e.dataTransfer;
       if (dt && dt.files && dt.files.length > 0) {
+        const singleFile = dt.files[0];
+        const singleExt = singleFile.name.split('.').pop().toLowerCase();
+        const isModelOrBillboard = ['glb', 'gltf', 'fbx', 'png', 'webp'].includes(singleExt);
+        const selectedItem = this.catalog.getSelectedItem();
+
+        // Se soltou 1 único arquivo com um asset ativo (ex: arvore_floresta_01), aciona a substituição atômica imediatamente
+        if (dt.files.length === 1 && selectedItem && isModelOrBillboard) {
+          await this.executeReplaceGeometry(selectedItem, singleFile);
+          return;
+        }
+
         const res = this.fileStore.loadFromFilesList(dt.files);
         this._processLoadedFiles(res);
       }
