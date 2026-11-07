@@ -1046,7 +1046,7 @@
             "id": "rocks_deco",
             "nome": "Rochas Rústicas Decorativas",
             "formato": "fbx",
-            "caminho": "assets/models/poi_montanha_penedo_monolitico.fbx",
+            "caminho": "assets/packs/ato1_floresta/aderecos/poi_montanha_penedo_monolitico.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [
@@ -1072,7 +1072,7 @@
             "id": "stump",
             "nome": "Toco de Carvalho Cortado",
             "formato": "fbx",
-            "caminho": "assets/models/flora_arvoredo_ancestral_degradado.fbx",
+            "caminho": "assets/packs/ato1_floresta/natureza/flora_arvoredo_ancestral_degradado.fbx",
             "criticidade": "cosmetico",
             "footprint": "1x1",
             "colisor": [

@@ -173,6 +173,7 @@ const contadorIdRef = { val: 1 };
 let jogoPausado = false;
 let pausaPorPerdaFoco = false;
 let despertou = false;
+let jogoIniciado = false;
 
 // REGISTRO DE SUBSISTEMAS NO ENGINEREGISTRY
 EngineRegistry.register("World", WorldSystem);
@@ -1396,9 +1397,9 @@ function configurarEventosDOM() {
   // SISTEMA DO NEXUS DE PAUSA (TECLA ESC / SUSPENSÃO DE FOCO)
   // ══════════════════════════════════════════════════════════════════════
   const abrirMenuPausa = (motivo = "manual") => {
-    // SOBERANIA DE ESTADO: O Menu de Pausa só é permitido após o mapa ser carregado e o jogo iniciado!
-    // Não pausa durante a tela de loading nem no menu pré-jogo para não corromper o carregamento.
-    if (!despertou || (BloodCupLoading && BloodCupLoading.ativo)) {
+    // SOBERANIA DE ESTADO: O Menu de Pausa só ocorre DEPOIS que clicamos em iniciar o jogo!
+    // Não bloqueia nem pausa durante o carregamento nem nos menus pré-jogo.
+    if (!jogoIniciado) {
       return;
     }
     jogoPausado = true;
@@ -1438,8 +1439,8 @@ function configurarEventosDOM() {
   };
 
   const toggleMenuPausa = () => {
-    // Só alterna pausa se o jogo estiver iniciado e o mapa carregado
-    if (!despertou || (BloodCupLoading && BloodCupLoading.ativo)) {
+    // Só alterna pausa se o jogo já foi iniciado
+    if (!jogoIniciado) {
       return;
     }
     if (jogoPausado) {
@@ -1452,7 +1453,7 @@ function configurarEventosDOM() {
   if (typeof window !== "undefined") {
     window.isJogoPausado = () => jogoPausado;
     window.isPausaPorPerdaFoco = () => pausaPorPerdaFoco;
-    window.isJogoIniciado = () => Boolean(despertou && (!BloodCupLoading || !BloodCupLoading.ativo));
+    window.isJogoIniciado = () => Boolean(jogoIniciado);
     window.abrirMenuPausa = abrirMenuPausa;
     window.fecharMenuPausa = fecharMenuPausa;
     window.toggleMenuPausa = toggleMenuPausa;
@@ -1461,7 +1462,7 @@ function configurarEventosDOM() {
   const btnPausaTopo = document.getElementById("btnMenuPausaTopo");
   if (btnPausaTopo) {
     btnPausaTopo.onclick = () => {
-      if (!despertou || (BloodCupLoading && BloodCupLoading.ativo)) return;
+      if (!jogoIniciado) return;
       abrirMenuPausa("manual");
     };
   }
@@ -1525,8 +1526,8 @@ function configurarEventosDOM() {
   // ALÍVIO ATÔMICO DE GPU & SILÊNCIO DO VAZIO: SUSPENSÃO AO PERDER O FOCO DA JANELA OU MINIMIZAR
   // OCORRE EXCLUSIVAMENTE APÓS O MAPA SER CARREGADO E O JOGO INICIADO (NUNCA NO LOADING / PRÉ-JOGO)
   const suspenderPorFoco = () => {
-    // Se o mapa não foi carregado ou o jogo não iniciou (loading / menu), NÃO PAUSA! Mantém loaders 100% ativos
-    if (!despertou || (BloodCupLoading && BloodCupLoading.ativo)) {
+    // Se o jogo ainda não foi iniciado (fase do loading / menu), NÃO BLOQUEIA NEM PAUSA!
+    if (!jogoIniciado) {
       return;
     }
     try { SoundSystem.pausar(); } catch (e) {}
@@ -1536,7 +1537,7 @@ function configurarEventosDOM() {
   };
 
   const restaurarPorFoco = () => {
-    if (!despertou || (BloodCupLoading && BloodCupLoading.ativo)) {
+    if (!jogoIniciado) {
       return;
     }
     if (!pausaPorPerdaFoco) {
@@ -1606,9 +1607,8 @@ function configurarEventosDOM() {
         return;
       }
 
-      // SOBERANIA TEMPORAL: O Menu de Pausa SÓ pode abrir se o mapa estiver carregado e o jogo iniciado!
-      // Durante a tela de loading ou menu inicial, a tecla ESC não aciona o menu de pausa de gameplay.
-      if (!despertou || (BloodCupLoading && BloodCupLoading.ativo)) {
+      // SOBERANIA TEMPORAL: O Menu de Pausa SÓ começa a bloquear/pausar DEPOIS que clicamos em iniciar o jogo!
+      if (!jogoIniciado) {
         return;
       }
 
@@ -1991,6 +1991,7 @@ export async function inicializar() {
 
   let carregamentoConcluido = false;
   despertou = false;
+  jogoIniciado = false;
 
   // INICIALIZA O MOTOR DO CÁLICE DE SANGUE VISCERAL E MENU DO TRONO
   try {
@@ -2022,11 +2023,29 @@ export async function inicializar() {
   };
 
   const executarDespertarVisceral = (callbackAposDespertar = null) => {
-    if (despertou) {
-      if (typeof callbackAposDespertar === "function") callbackAposDespertar();
-      return;
-    }
+    // SOBERANIA DE TRANSIÇÃO: A partir deste exato momento o jogo foi iniciado!
+    // A tecla ESC e a perda de foco começam a bloquear/pausar a partir daqui.
+    jogoIniciado = true;
     despertou = true;
+    if (typeof window !== "undefined") {
+      window._jogoIniciado = true;
+    }
+
+    // Expurga de imediato todos os overlays e libera 100% da GPU para o Three.js
+    if (BloodCupLoading) {
+      BloodCupLoading.ativo = false;
+      if (typeof BloodCupLoading.destruir === "function") {
+        try { BloodCupLoading.destruir(); } catch (e) {}
+      }
+    }
+    const elMenu = document.getElementById("menuPrincipalVazio");
+    if (elMenu) { elMenu.style.display = "none"; elMenu.classList.remove("ativo"); }
+    const elCamp = document.getElementById("telaDetalhesCampanha");
+    if (elCamp) { elCamp.style.display = "none"; elCamp.classList.remove("ativo"); }
+    const elLore = document.getElementById("modalLoreNovoJogo");
+    if (elLore) { elLore.style.display = "none"; elLore.classList.remove("ativo"); }
+    const elLoading = document.getElementById("loadingScreen");
+    if (elLoading) { elLoading.style.display = "none"; elLoading.classList.add("ocultar"); }
 
     // Dispara eco sonoro e tátil do despertar
     try {
@@ -2038,22 +2057,8 @@ export async function inicializar() {
       navigator.vibrate([40, 60, 80]);
     }
 
-    // Drena o sangue visceralmente e cessa o consumo de GPU do Canvas 2D
-    if (BloodCupLoading && typeof BloodCupLoading.drenarESumir === "function") {
-      BloodCupLoading.drenarESumir(() => {
-        if (typeof callbackAposDespertar === "function") {
-          callbackAposDespertar();
-        }
-      });
-    } else if (elLoading) {
-      elLoading.classList.add("despertando");
-      setTimeout(() => {
-        elLoading.classList.add("ocultar");
-        elLoading.classList.remove("despertando");
-        if (typeof callbackAposDespertar === "function") {
-          callbackAposDespertar();
-        }
-      }, 750);
+    if (typeof callbackAposDespertar === "function") {
+      callbackAposDespertar();
     }
 
     // Marca a cena como viva para transição suave a 60 fps
@@ -2404,7 +2409,7 @@ export async function inicializar() {
   }
 
   if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-    navigator.serviceWorker.register("./sw.js?v=10.2").then((reg) => {
+    navigator.serviceWorker.register("./sw.js?v=14.0").then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }

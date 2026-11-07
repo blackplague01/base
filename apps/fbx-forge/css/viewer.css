@@ -368,13 +368,44 @@ body {
   gap: 3px;
 }
 
+.model-card-id-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(201, 162, 39, 0.16);
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-family: var(--fonte-mono, monospace);
+  font-size: 0.72rem;
+  line-height: 1.1;
+  flex-shrink: 0;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-card-id-badge .id-prefix {
+  font-size: 0.58rem;
+  color: var(--gold, #c9a227);
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.model-card-id-badge .id-val {
+  color: var(--gold-bright, #fbbf24);
+  font-weight: 700;
+}
+
 .model-card-name {
-  font-size: 0.77rem;
-  font-weight: 600;
-  color: var(--bone);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #cbd5e1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-family: var(--fonte-mono, monospace);
 }
 
 .model-card.active .model-card-name {

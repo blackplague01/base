@@ -937,13 +937,56 @@ input, textarea {
   flex-shrink: 0;
 }
 
-.model-card-name {
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: #f8fafc;
+.model-card-id-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(201, 162, 39, 0.16);
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-family: var(--fonte-mono, monospace);
+  font-size: 0.72rem;
+  line-height: 1.1;
+  flex-shrink: 0;
+  max-width: 140px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.model-card-id-badge .id-prefix {
+  font-size: 0.58rem;
+  color: var(--bone-gold, #c9a227);
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.model-card-id-badge .id-val {
+  color: var(--bone-gold-bright, #fbbf24);
+  font-weight: 700;
+}
+
+.model-card-name {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #cbd5e1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--fonte-mono, monospace);
+  opacity: 0.9;
+}
+
+.model-card.active .model-card-name {
+  color: #ffffff;
+}
+
+.papel-path {
+  font-family: var(--fonte-mono, monospace);
+  font-size: 0.58rem;
+  color: #64748b;
+  margin-left: 4px;
 }
 
 .model-card-top-badges {

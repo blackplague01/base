@@ -20,7 +20,7 @@ const puppeteer = require("puppeteer");
   });
 
   console.log("1. Carregando aplicação no Macbunto...");
-  await page.goto("http://192.168.15.42:8080/apps/town-builder/index.html?v=20261107_soberano_v12", { waitUntil: "domcontentloaded" });
+  await page.goto("http://192.168.15.42:8080/apps/town-builder/index.html?v=20261107_soberano_v14", { waitUntil: "domcontentloaded" });
 
   // TESTE 1: Pressionar ESC durante o loading / pré-despertar
   console.log("2. Testando ESC no menu inicial antes do mapa carregar...");

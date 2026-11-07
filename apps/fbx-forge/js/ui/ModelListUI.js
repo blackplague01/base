@@ -477,10 +477,21 @@ export class ModelListUI {
     });
     titleGroup.appendChild(check);
 
+    const modelId = item.modelId || item.canonId || (item.name ? item.name.replace(/\.[^/.]+$/, '').toLowerCase() : item.id);
+    const modelName = item.name;
+
+    // 1. Exibição explícita do NOME DO ID (Requisito Canônico do Arquiteto)
+    const idBadge = document.createElement('span');
+    idBadge.className = 'model-card-id-badge';
+    idBadge.title = `ID Canônico de Registro: ${modelId}`;
+    idBadge.innerHTML = `<span class="id-prefix">ID:</span> <strong class="id-val">${this._highlightMatch(modelId, this.catalog.searchQuery)}</strong>`;
+    titleGroup.appendChild(idBadge);
+
+    // 2. Exibição explícita do NOME DO MODELO / ARQUIVO
     const nameSpan = document.createElement('span');
     nameSpan.className = 'model-card-name';
-    nameSpan.title = item.name;
-    nameSpan.innerHTML = this._highlightMatch(item.name, this.catalog.searchQuery);
+    nameSpan.title = `Arquivo do Modelo: ${modelName} | Caminho: ${item.path}`;
+    nameSpan.innerHTML = `<span class="model-file-label">${this._highlightMatch(modelName, this.catalog.searchQuery)}</span>`;
     titleGroup.appendChild(nameSpan);
 
     headerRow.appendChild(titleGroup);
@@ -524,7 +535,8 @@ export class ModelListUI {
     // ================= LINHA 2: PAPEL CANÔNICO & TIPO =================
     const papelDiv = document.createElement('div');
     papelDiv.className = 'model-item-papel';
-    papelDiv.textContent = `${item.papel || item.name} · ${item.tipo || 'Asset'}`;
+    const displayRelPath = item.macbuntoPath || item.path.replace(/^\.\.\/town-builder\//, '');
+    papelDiv.innerHTML = `<span class="papel-desc">${item.papel || modelId}</span> <span class="papel-sep">·</span> <span class="papel-tipo">${item.tipo || 'Asset'}</span> <span class="papel-path" title="Caminho físico no Macbunto: ${displayRelPath}">📂 ${displayRelPath}</span>`;
 
     // ================= LINHA 3: METADADOS TÉCNICOS & FOOTPRINT =================
     const metaDiv = document.createElement('div');

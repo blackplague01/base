@@ -8,136 +8,192 @@
 
 import { CATALOGO } from '../data/DB_Catalogo.js';
 
-// Catálogo dos 128 Modelos FBX Físicos Verificados em /assets/models/
+// Catálogo dos Modelos 3D Canônicos Verificados em /assets/packs/ (Ato 1 e Ato 2)
 export const AVAILABLE_FBX_MODELS = [
-  "comercio_ancoradouro_estigio_era1.fbx",
-  "comercio_bazar_escombros_era1_nv1.fbx",
-  "comercio_bazar_escombros_era1_nv2.fbx",
-  "comercio_bazar_escombros_era1_nv3.fbx",
-  "comercio_entreposto_almas_era2_nv1.fbx",
-  "comercio_entreposto_almas_era2_nv2.fbx",
-  "comercio_entreposto_almas_era2_nv3.fbx",
-  "comercio_porto_abissal_era2_nv1.fbx",
-  "comercio_porto_abissal_era2_nv2.fbx",
-  "comercio_porto_abissal_era2_nv3.fbx",
-  "comercio_porto_pesqueiro_era1_nv1.fbx",
-  "comercio_porto_pesqueiro_era1_nv2.fbx",
-  "comercio_porto_pesqueiro_era1_nv3.fbx",
-  "flora_arvoredo_ancestral.fbx",
-  "flora_arvoredo_ancestral_degradado.fbx",
-  "flora_bosque_pinheiros_degradado.fbx",
-  "flora_bosque_pinheiros_sombrios.fbx",
-  "flora_carvalho_ancestral_1.fbx",
-  "flora_carvalho_ancestral_2.fbx",
-  "flora_pinheiro_sombrio.fbx",
-  "infra_camara_despojos_era1_nv1.fbx",
-  "infra_camara_despojos_era1_nv2.fbx",
-  "infra_camara_despojos_era1_nv3.fbx",
-  "infra_camara_relicario_era2_nv1.fbx",
-  "infra_camara_relicario_era2_nv2.fbx",
-  "infra_camara_relicario_era2_nv3.fbx",
-  "infra_campo_cultivo_terroso_nv1.fbx",
-  "infra_campo_cultivo_terroso_nv2.fbx",
-  "infra_campo_cultivo_terroso_nv3.fbx",
-  "infra_cela_habitacao_tipo1_era1_nv1.fbx",
-  "infra_cela_habitacao_tipo1_era1_nv2.fbx",
-  "infra_cela_habitacao_tipo1_era1_nv3.fbx",
-  "infra_cela_habitacao_tipo2_era1_nv1.fbx",
-  "infra_cela_habitacao_tipo2_era1_nv2.fbx",
-  "infra_cela_habitacao_tipo2_era1_nv3.fbx",
-  "infra_cela_habitacao_tipo3_era1_nv1.fbx",
-  "infra_cela_habitacao_tipo3_era1_nv2.fbx",
-  "infra_cela_habitacao_tipo3_era1_nv3.fbx",
-  "infra_granja_visceral_era1_nv1.fbx",
-  "infra_granja_visceral_era1_nv1_trigo.fbx",
-  "infra_granja_visceral_era1_nv2.fbx",
-  "infra_granja_visceral_era1_nv2_trigo.fbx",
-  "infra_granja_visceral_era1_nv3.fbx",
-  "infra_granja_visceral_era1_nv3_trigo.fbx",
-  "infra_herdade_abissal_era2_nv1.fbx",
-  "infra_herdade_abissal_era2_nv1_trigo.fbx",
-  "infra_herdade_abissal_era2_nv2.fbx",
-  "infra_herdade_abissal_era2_nv2_trigo.fbx",
-  "infra_herdade_abissal_era2_nv3.fbx",
-  "infra_herdade_abissal_era2_nv3_trigo.fbx",
-  "infra_mansao_abissal_tipo1_era2_nv1.fbx",
-  "infra_mansao_abissal_tipo1_era2_nv2.fbx",
-  "infra_mansao_abissal_tipo1_era2_nv3.fbx",
-  "infra_mansao_abissal_tipo2_era2_nv1.fbx",
-  "infra_mansao_abissal_tipo2_era2_nv2.fbx",
-  "infra_mansao_abissal_tipo2_era2_nv3.fbx",
-  "infra_mansao_abissal_tipo3_era2_nv1.fbx",
-  "infra_mansao_abissal_tipo3_era2_nv2.fbx",
-  "infra_mansao_abissal_tipo3_era2_nv3.fbx",
-  "infra_morada_torre_vigia_era1.fbx",
-  "infra_morada_torre_vigia_era2.fbx",
-  "magia_santuario_devocao_era1_nv1.fbx",
-  "magia_santuario_devocao_era1_nv2.fbx",
-  "magia_santuario_devocao_era1_nv3.fbx",
-  "magia_templo_primordial_era2_nv1.fbx",
-  "magia_templo_primordial_era2_nv2.fbx",
-  "magia_templo_primordial_era2_nv3.fbx",
-  "militar_baluarte_espectral_era2_nv1.fbx",
-  "militar_baluarte_espectral_era2_nv2.fbx",
-  "militar_baluarte_espectral_era2_nv3.fbx",
-  "militar_bastilha_flecheiros_era1_nv1.fbx",
-  "militar_bastilha_flecheiros_era1_nv2.fbx",
-  "militar_bastilha_flecheiros_era1_nv3.fbx",
-  "militar_caserna_legiao_era1_nv1.fbx",
-  "militar_caserna_legiao_era1_nv2.fbx",
-  "militar_caserna_legiao_era1_nv3.fbx",
-  "militar_guarnicao_abissal_era2_nv1.fbx",
-  "militar_guarnicao_abissal_era2_nv2.fbx",
-  "militar_guarnicao_abissal_era2_nv3.fbx",
-  "militar_muralha_baluarte_era2.fbx",
-  "militar_muralha_pedra_era1.fbx",
-  "militar_portico_levadico_aberto_era1.fbx",
-  "militar_portico_levadico_aberto_era2.fbx",
-  "militar_portico_levadico_fechado_era1.fbx",
-  "militar_portico_levadico_fechado_era2.fbx",
-  "militar_torreao_muralha_era1.fbx",
-  "militar_torreao_muralha_era2.fbx",
-  "poi_circulo_monolitico_maravilha_era1.fbx",
-  "poi_circulo_runico_nexus_era2.fbx",
-  "poi_cordilheira_espectros_1.fbx",
-  "poi_cordilheira_espectros_2.fbx",
-  "poi_maravilha_ancestral_era1_nv1.fbx",
-  "poi_maravilha_ancestral_era1_nv2.fbx",
-  "poi_maravilha_ancestral_era1_nv3.fbx",
-  "poi_mina_extracao_carvao_e_ossos.fbx",
-  "poi_montanha_escarpada_solitaria.fbx",
-  "poi_montanha_penedo_monolitico.fbx",
-  "poi_nexus_primordial_era2_nv1.fbx",
-  "poi_nexus_primordial_era2_nv2.fbx",
-  "poi_nexus_primordial_era2_nv3.fbx",
-  "poi_nucleo_senhorial_era1_nv1.fbx",
-  "poi_nucleo_senhorial_era1_nv2.fbx",
-  "poi_nucleo_senhorial_era1_nv3.fbx",
-  "poi_torre_vigia_obsidiana_era1_nv1.fbx",
-  "poi_torre_vigia_obsidiana_era1_nv2.fbx",
-  "poi_torre_vigia_obsidiana_era1_nv3.fbx",
-  "poi_torre_vigilante_espectro_era2_nv1.fbx",
-  "poi_torre_vigilante_espectro_era2_nv2.fbx",
-  "poi_torre_vigilante_espectro_era2_nv3.fbx",
-  "poi_trono_cidadela_abissal_era2_nv1.fbx",
-  "poi_trono_cidadela_abissal_era2_nv2.fbx",
-  "poi_trono_cidadela_abissal_era2_nv3.fbx",
-  "prop_agrupamento_rochas_abissais.fbx",
-  "prop_barril_visceral.fbx",
-  "prop_caixote_despojos.fbx",
-  "prop_monolito_rocha_negra.fbx",
-  "prop_pilha_caixotes_1.fbx",
-  "prop_pilha_caixotes_2.fbx",
-  "prop_pilha_caixotes_grande.fbx",
-  "prop_pilha_toras_negras.fbx",
-  "recurso_jazida_ouro_almas_1.fbx",
-  "recurso_jazida_ouro_almas_2.fbx",
-  "recurso_jazida_ouro_almas_3.fbx",
-  "recurso_jazida_pedra_vazio_1.fbx",
-  "recurso_jazida_pedra_vazio_2.fbx",
-  "recurso_jazida_pedra_vazio_3.fbx",
-  "refino_moinho_arcano_era2.fbx",
-  "refino_moinho_vento_era1.fbx"
+  "packs/ato1_floresta/aderecos/bench.fbx",
+  "packs/ato1_floresta/aderecos/bench_decorated.fbx",
+  "packs/ato1_floresta/aderecos/fence.fbx",
+  "packs/ato1_floresta/aderecos/fence_broken.fbx",
+  "packs/ato1_floresta/aderecos/fence_gate.fbx",
+  "packs/ato1_floresta/aderecos/fence_pillar.fbx",
+  "packs/ato1_floresta/aderecos/fence_pillar_broken.fbx",
+  "packs/ato1_floresta/aderecos/fence_seperate.fbx",
+  "packs/ato1_floresta/aderecos/fence_seperate_broken.fbx",
+  "packs/ato1_floresta/aderecos/poi_montanha_escarpada_solitaria.fbx",
+  "packs/ato1_floresta/aderecos/poi_montanha_penedo_monolitico.fbx",
+  "packs/ato1_floresta/aderecos/post.fbx",
+  "packs/ato1_floresta/aderecos/post_lantern.fbx",
+  "packs/ato1_floresta/aderecos/post_skull.fbx",
+  "packs/ato1_floresta/aderecos/prop_agrupamento_rochas_abissais.fbx",
+  "packs/ato1_floresta/aderecos/prop_barril_visceral.fbx",
+  "packs/ato1_floresta/aderecos/prop_caixote_despojos.fbx",
+  "packs/ato1_floresta/aderecos/prop_monolito_rocha_negra.fbx",
+  "packs/ato1_floresta/aderecos/prop_pilha_caixotes_1.fbx",
+  "packs/ato1_floresta/aderecos/prop_pilha_caixotes_2.fbx",
+  "packs/ato1_floresta/aderecos/prop_pilha_caixotes_grande.fbx",
+  "packs/ato1_floresta/aderecos/prop_pilha_toras_negras.fbx",
+  "packs/ato1_floresta/aderecos/pumpkin_orange.fbx",
+  "packs/ato1_floresta/aderecos/pumpkin_orange_jackolantern.fbx",
+  "packs/ato1_floresta/aderecos/recurso_jazida_ouro_almas_1.fbx",
+  "packs/ato1_floresta/aderecos/recurso_jazida_ouro_almas_2.fbx",
+  "packs/ato1_floresta/aderecos/recurso_jazida_ouro_almas_3.fbx",
+  "packs/ato1_floresta/aderecos/recurso_jazida_pedra_vazio_1.fbx",
+  "packs/ato1_floresta/aderecos/recurso_jazida_pedra_vazio_2.fbx",
+  "packs/ato1_floresta/aderecos/recurso_jazida_pedra_vazio_3.fbx",
+  "packs/ato1_floresta/infra/ancient_prayer_altar.glb",
+  "packs/ato1_floresta/infra/cabana_pioneira_floresta.glb",
+  "packs/ato1_floresta/infra/casa_enxaimel_floresta.glb",
+  "packs/ato1_floresta/infra/celeiro_graos_floresta.glb",
+  "packs/ato1_floresta/infra/comercio_ancoradouro_estigio_era1.fbx",
+  "packs/ato1_floresta/infra/comercio_bazar_escombros_era1_nv1.fbx",
+  "packs/ato1_floresta/infra/comercio_bazar_escombros_era1_nv2.fbx",
+  "packs/ato1_floresta/infra/comercio_bazar_escombros_era1_nv3.fbx",
+  "packs/ato1_floresta/infra/comercio_porto_pesqueiro_era1_nv1.fbx",
+  "packs/ato1_floresta/infra/comercio_porto_pesqueiro_era1_nv2.fbx",
+  "packs/ato1_floresta/infra/comercio_porto_pesqueiro_era1_nv3.fbx",
+  "packs/ato1_floresta/infra/infra_camara_despojos_era1_nv1.fbx",
+  "packs/ato1_floresta/infra/infra_camara_despojos_era1_nv2.fbx",
+  "packs/ato1_floresta/infra/infra_camara_despojos_era1_nv3.fbx",
+  "packs/ato1_floresta/infra/infra_campo_cultivo_terroso_nv1.fbx",
+  "packs/ato1_floresta/infra/infra_campo_cultivo_terroso_nv2.fbx",
+  "packs/ato1_floresta/infra/infra_campo_cultivo_terroso_nv3.fbx",
+  "packs/ato1_floresta/infra/infra_cela_habitacao_tipo1_era1_nv1.fbx",
+  "packs/ato1_floresta/infra/infra_cela_habitacao_tipo1_era1_nv2.fbx",
+  "packs/ato1_floresta/infra/infra_cela_habitacao_tipo1_era1_nv3.fbx",
+  "packs/ato1_floresta/infra/infra_cela_habitacao_tipo2_era1_nv1.fbx",
+  "packs/ato1_floresta/infra/infra_cela_habitacao_tipo2_era1_nv2.fbx",
+  "packs/ato1_floresta/infra/infra_cela_habitacao_tipo2_era1_nv3.fbx",
+  "packs/ato1_floresta/infra/infra_cela_habitacao_tipo3_era1_nv1.fbx",
+  "packs/ato1_floresta/infra/infra_cela_habitacao_tipo3_era1_nv2.fbx",
+  "packs/ato1_floresta/infra/infra_cela_habitacao_tipo3_era1_nv3.fbx",
+  "packs/ato1_floresta/infra/infra_granja_visceral_era1_nv1.fbx",
+  "packs/ato1_floresta/infra/infra_granja_visceral_era1_nv1_trigo.fbx",
+  "packs/ato1_floresta/infra/infra_granja_visceral_era1_nv2.fbx",
+  "packs/ato1_floresta/infra/infra_granja_visceral_era1_nv2_trigo.fbx",
+  "packs/ato1_floresta/infra/infra_granja_visceral_era1_nv3.fbx",
+  "packs/ato1_floresta/infra/infra_granja_visceral_era1_nv3_trigo.fbx",
+  "packs/ato1_floresta/infra/infra_morada_torre_vigia_era1.fbx",
+  "packs/ato1_floresta/infra/magia_santuario_devocao_era1_nv1.fbx",
+  "packs/ato1_floresta/infra/magia_santuario_devocao_era1_nv2.fbx",
+  "packs/ato1_floresta/infra/magia_santuario_devocao_era1_nv3.fbx",
+  "packs/ato1_floresta/infra/militar_bastilha_flecheiros_era1_nv1.fbx",
+  "packs/ato1_floresta/infra/militar_bastilha_flecheiros_era1_nv2.fbx",
+  "packs/ato1_floresta/infra/militar_bastilha_flecheiros_era1_nv3.fbx",
+  "packs/ato1_floresta/infra/militar_caserna_legiao_era1_nv1.fbx",
+  "packs/ato1_floresta/infra/militar_caserna_legiao_era1_nv2.fbx",
+  "packs/ato1_floresta/infra/militar_caserna_legiao_era1_nv3.fbx",
+  "packs/ato1_floresta/infra/militar_muralha_pedra_era1.fbx",
+  "packs/ato1_floresta/infra/militar_portico_levadico_aberto_era1.fbx",
+  "packs/ato1_floresta/infra/militar_portico_levadico_fechado_era1.fbx",
+  "packs/ato1_floresta/infra/militar_torreao_muralha_era1.fbx",
+  "packs/ato1_floresta/infra/poi_circulo_monolitico_maravilha_era1.fbx",
+  "packs/ato1_floresta/infra/poi_cordilheira_espectros_1.fbx",
+  "packs/ato1_floresta/infra/poi_cordilheira_espectros_2.fbx",
+  "packs/ato1_floresta/infra/poi_maravilha_ancestral_era1_nv1.fbx",
+  "packs/ato1_floresta/infra/poi_maravilha_ancestral_era1_nv2.fbx",
+  "packs/ato1_floresta/infra/poi_maravilha_ancestral_era1_nv3.fbx",
+  "packs/ato1_floresta/infra/poi_mina_extracao_carvao_e_ossos.fbx",
+  "packs/ato1_floresta/infra/poi_nucleo_senhorial_era1_nv1.fbx",
+  "packs/ato1_floresta/infra/poi_nucleo_senhorial_era1_nv2.fbx",
+  "packs/ato1_floresta/infra/poi_nucleo_senhorial_era1_nv3.fbx",
+  "packs/ato1_floresta/infra/poi_torre_vigia_obsidiana_era1_nv1.fbx",
+  "packs/ato1_floresta/infra/poi_torre_vigia_obsidiana_era1_nv2.fbx",
+  "packs/ato1_floresta/infra/poi_torre_vigia_obsidiana_era1_nv3.fbx",
+  "packs/ato1_floresta/infra/refino_moinho_vento_era1.fbx",
+  "packs/ato1_floresta/infra/sawmill.glb",
+  "packs/ato1_floresta/infra/shrine.glb",
+  "packs/ato1_floresta/infra/stockpile.fbx",
+  "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
+  "packs/ato1_floresta/natureza/arvore_floresta_01.glb",
+  "packs/ato1_floresta/natureza/arvore_floresta_02.glb",
+  "packs/ato1_floresta/natureza/arvore_floresta_04.glb",
+  "packs/ato1_floresta/natureza/arvore_floresta_06.glb",
+  "packs/ato1_floresta/natureza/arvore_floresta_08.glb",
+  "packs/ato1_floresta/natureza/arvore_floresta_10.glb",
+  "packs/ato1_floresta/natureza/flora_arvoredo_ancestral.fbx",
+  "packs/ato1_floresta/natureza/flora_arvoredo_ancestral_degradado.fbx",
+  "packs/ato1_floresta/natureza/flora_bosque_pinheiros_degradado.fbx",
+  "packs/ato1_floresta/natureza/flora_bosque_pinheiros_sombrios.fbx",
+  "packs/ato1_floresta/natureza/flora_carvalho_ancestral_1.fbx",
+  "packs/ato1_floresta/natureza/flora_carvalho_ancestral_2.fbx",
+  "packs/ato1_floresta/natureza/flora_pinheiro_sombrio.fbx",
+  "packs/ato1_floresta/vias/piso_tabuas_floresta.glb",
+  "packs/ato2_talho/aderecos/arch.fbx",
+  "packs/ato2_talho/aderecos/arch_gate.fbx",
+  "packs/ato2_talho/aderecos/bone_A.fbx",
+  "packs/ato2_talho/aderecos/bone_B.fbx",
+  "packs/ato2_talho/aderecos/bone_C.fbx",
+  "packs/ato2_talho/aderecos/candle.fbx",
+  "packs/ato2_talho/aderecos/candle_melted.fbx",
+  "packs/ato2_talho/aderecos/candle_thin.fbx",
+  "packs/ato2_talho/aderecos/candle_triple.fbx",
+  "packs/ato2_talho/aderecos/coffin.fbx",
+  "packs/ato2_talho/aderecos/coffin_decorated.fbx",
+  "packs/ato2_talho/aderecos/gravemarker_A.fbx",
+  "packs/ato2_talho/aderecos/gravemarker_B.fbx",
+  "packs/ato2_talho/aderecos/gravestone.fbx",
+  "packs/ato2_talho/aderecos/grave_A.fbx",
+  "packs/ato2_talho/aderecos/grave_A_destroyed.fbx",
+  "packs/ato2_talho/aderecos/grave_B.fbx",
+  "packs/ato2_talho/aderecos/pillar.fbx",
+  "packs/ato2_talho/aderecos/poi_circulo_runico_nexus_era2.fbx",
+  "packs/ato2_talho/aderecos/poi_torre_vigilante_espectro_era2_nv1.fbx",
+  "packs/ato2_talho/aderecos/poi_torre_vigilante_espectro_era2_nv2.fbx",
+  "packs/ato2_talho/aderecos/poi_torre_vigilante_espectro_era2_nv3.fbx",
+  "packs/ato2_talho/aderecos/ribcage.fbx",
+  "packs/ato2_talho/aderecos/shrine.fbx",
+  "packs/ato2_talho/aderecos/shrine_candles.fbx",
+  "packs/ato2_talho/aderecos/skull.fbx",
+  "packs/ato2_talho/aderecos/skull_candle.fbx",
+  "packs/ato2_talho/infra/comercio_entreposto_almas_era2_nv1.fbx",
+  "packs/ato2_talho/infra/comercio_entreposto_almas_era2_nv2.fbx",
+  "packs/ato2_talho/infra/comercio_entreposto_almas_era2_nv3.fbx",
+  "packs/ato2_talho/infra/comercio_porto_abissal_era2_nv1.fbx",
+  "packs/ato2_talho/infra/comercio_porto_abissal_era2_nv2.fbx",
+  "packs/ato2_talho/infra/comercio_porto_abissal_era2_nv3.fbx",
+  "packs/ato2_talho/infra/crypt.fbx",
+  "packs/ato2_talho/infra/infra_camara_relicario_era2_nv1.fbx",
+  "packs/ato2_talho/infra/infra_camara_relicario_era2_nv2.fbx",
+  "packs/ato2_talho/infra/infra_camara_relicario_era2_nv3.fbx",
+  "packs/ato2_talho/infra/infra_herdade_abissal_era2_nv1.fbx",
+  "packs/ato2_talho/infra/infra_herdade_abissal_era2_nv1_trigo.fbx",
+  "packs/ato2_talho/infra/infra_herdade_abissal_era2_nv2.fbx",
+  "packs/ato2_talho/infra/infra_herdade_abissal_era2_nv2_trigo.fbx",
+  "packs/ato2_talho/infra/infra_herdade_abissal_era2_nv3.fbx",
+  "packs/ato2_talho/infra/infra_herdade_abissal_era2_nv3_trigo.fbx",
+  "packs/ato2_talho/infra/infra_mansao_abissal_tipo1_era2_nv1.fbx",
+  "packs/ato2_talho/infra/infra_mansao_abissal_tipo1_era2_nv2.fbx",
+  "packs/ato2_talho/infra/infra_mansao_abissal_tipo1_era2_nv3.fbx",
+  "packs/ato2_talho/infra/infra_mansao_abissal_tipo2_era2_nv1.fbx",
+  "packs/ato2_talho/infra/infra_mansao_abissal_tipo2_era2_nv2.fbx",
+  "packs/ato2_talho/infra/infra_mansao_abissal_tipo2_era2_nv3.fbx",
+  "packs/ato2_talho/infra/infra_mansao_abissal_tipo3_era2_nv1.fbx",
+  "packs/ato2_talho/infra/infra_mansao_abissal_tipo3_era2_nv2.fbx",
+  "packs/ato2_talho/infra/infra_mansao_abissal_tipo3_era2_nv3.fbx",
+  "packs/ato2_talho/infra/infra_morada_torre_vigia_era2.fbx",
+  "packs/ato2_talho/infra/iron_gate.glb",
+  "packs/ato2_talho/infra/magia_templo_primordial_era2_nv1.fbx",
+  "packs/ato2_talho/infra/magia_templo_primordial_era2_nv2.fbx",
+  "packs/ato2_talho/infra/magia_templo_primordial_era2_nv3.fbx",
+  "packs/ato2_talho/infra/militar_baluarte_espectral_era2_nv1.fbx",
+  "packs/ato2_talho/infra/militar_baluarte_espectral_era2_nv2.fbx",
+  "packs/ato2_talho/infra/militar_baluarte_espectral_era2_nv3.fbx",
+  "packs/ato2_talho/infra/militar_guarnicao_abissal_era2_nv1.fbx",
+  "packs/ato2_talho/infra/militar_guarnicao_abissal_era2_nv2.fbx",
+  "packs/ato2_talho/infra/militar_guarnicao_abissal_era2_nv3.fbx",
+  "packs/ato2_talho/infra/militar_muralha_baluarte_era2.fbx",
+  "packs/ato2_talho/infra/militar_portico_levadico_aberto_era2.fbx",
+  "packs/ato2_talho/infra/militar_portico_levadico_fechado_era2.fbx",
+  "packs/ato2_talho/infra/militar_torreao_muralha_era2.fbx",
+  "packs/ato2_talho/infra/nexus.glb",
+  "packs/ato2_talho/infra/poi_nexus_primordial_era2_nv1.fbx",
+  "packs/ato2_talho/infra/poi_nexus_primordial_era2_nv2.fbx",
+  "packs/ato2_talho/infra/poi_nexus_primordial_era2_nv3.fbx",
+  "packs/ato2_talho/infra/poi_trono_cidadela_abissal_era2_nv1.fbx",
+  "packs/ato2_talho/infra/poi_trono_cidadela_abissal_era2_nv2.fbx",
+  "packs/ato2_talho/infra/poi_trono_cidadela_abissal_era2_nv3.fbx",
+  "packs/ato2_talho/infra/refino_moinho_arcano_era2.fbx",
+  "packs/ato2_talho/infra/tower.glb"
 ];
 
 // Dicionário de Sinônimos Semânticos para mapeamento de conceitos
@@ -196,63 +252,61 @@ class FBXModelManagerClass {
 
     // Mapeamento Canônico Direto de IDs para FBX Reais Existentes
     this.idToFbxMap = {
-      tree: "flora_carvalho_ancestral_1.fbx",
-      oak: "flora_carvalho_ancestral_1.fbx",
-      pine: "flora_pinheiro_sombrio.fbx",
-      stump: "flora_arvoredo_ancestral_degradado.fbx",
-      shack: "infra_cela_habitacao_tipo1_era1_nv1.fbx",
-      cottage: "infra_cela_habitacao_tipo1_era1_nv2.fbx",
-      stockpile: "infra_camara_despojos_era1_nv1.fbx",
-      granary: "infra_granja_visceral_era1_nv1.fbx",
-      tower: "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
-      torre_vigia_floresta: "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
-      poi_torre_vigia_obsidiana_era1_nv1: "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
-      butcher_table: "infra_granja_visceral_era1_nv2.fbx",
-      sawmill: "packs/ato1_floresta/infra/sawmill.glb",
-      blacksmith: "infra_morada_torre_vigia_era2.fbx",
-      windmill: "refino_moinho_vento_era1.fbx",
-      nexus: "packs/ato2_talho/infra/nexus.glb",
-      nexus_void: "packs/ato2_talho/infra/nexus.glb",
-      poi_nexus_primordial_era2_nv1: "packs/ato2_talho/infra/nexus.glb",
-      poi_nexus_primordial_era2_nv2: "packs/ato2_talho/infra/nexus.glb",
-      poi_nexus_primordial_era2_nv3: "packs/ato2_talho/infra/nexus.glb",
-      temple: "magia_santuario_devocao_era1_nv1.fbx",
-      worship_totem: "prop_monolito_rocha_negra.fbx",
-      blood_altar: "poi_circulo_monolitico_maravilha_era1.fbx",
-      soul_well: "poi_circulo_runico_nexus_era2.fbx",
-      crypt: "packs/ato2_talho/infra/crypt.fbx",
-      void_obelisk: "prop_monolito_rocha_negra.fbx",
-      void_gate: "packs/ato2_talho/infra/iron_gate.glb",
-      bone_wall: "militar_muralha_baluarte_era2.fbx",
-      gate: "packs/ato2_talho/infra/iron_gate.glb",
-      iron_gate: "packs/ato2_talho/infra/iron_gate.glb",
-      wood_bridge: "comercio_ancoradouro_estigio_era1.fbx",
-      wall_h: "militar_muralha_pedra_era1.fbx",
-      wall_v: "militar_torreao_muralha_era1.fbx",
-      fountain: "poi_circulo_runico_nexus_era2.fbx",
-      lantern: "prop_monolito_rocha_negra.fbx",
-      crates: "prop_pilha_caixotes_grande.fbx",
-      graveyard: "poi_cordilheira_espectros_1.fbx",
-      flowers: "flora_carvalho_ancestral_2.fbx",
-      rocks_deco: "poi_montanha_penedo_monolitico.fbx",
-
-      // ── Módulos Canônicos dos Atos (Packs de Bioma Consolidados) ──
-      fence: "packs/ato1_floresta/aderecos/fence.fbx",
-      fence_broken: "packs/ato1_floresta/aderecos/fence_broken.fbx",
-      fence_gate: "packs/ato1_floresta/aderecos/fence_gate.fbx",
-      post: "packs/ato1_floresta/aderecos/post.fbx",
-      post_lantern: "packs/ato1_floresta/aderecos/post_lantern.fbx",
-      bench: "packs/ato1_floresta/aderecos/bench.fbx",
-      bench_decorated: "packs/ato1_floresta/aderecos/bench_decorated.fbx",
-      pumpkin_orange: "packs/ato1_floresta/aderecos/pumpkin_orange.fbx",
-      pumpkin_orange_jackolantern: "packs/ato1_floresta/aderecos/pumpkin_orange_jackolantern.fbx",
-      shrine: "packs/ato1_floresta/infra/shrine.glb",
-      coffin: "packs/ato2_talho/aderecos/coffin.fbx",
-      tree_dead_large: "packs/ato1_floresta/natureza/arvore_floresta_06.glb",
-      tree_dead_medium: "packs/ato1_floresta/natureza/arvore_floresta_10.glb",
-      tree_pine_orange_large: "packs/ato1_floresta/natureza/arvore_floresta_04.glb",
-      tree_pine_yellow_large: "packs/ato1_floresta/natureza/arvore_floresta_06.glb"
-    };
+      "tree": "packs/ato1_floresta/natureza/arvore_floresta_01.glb",
+      "oak": "packs/ato1_floresta/natureza/flora_carvalho_ancestral_1.fbx",
+      "pine": "packs/ato1_floresta/natureza/flora_pinheiro_sombrio.fbx",
+      "stump": "packs/ato1_floresta/natureza/flora_arvoredo_ancestral_degradado.fbx",
+      "shack": "packs/ato1_floresta/infra/infra_cela_habitacao_tipo1_era1_nv1.fbx",
+      "cottage": "packs/ato1_floresta/infra/infra_cela_habitacao_tipo1_era1_nv2.fbx",
+      "stockpile": "packs/ato1_floresta/infra/infra_camara_despojos_era1_nv1.fbx",
+      "granary": "packs/ato1_floresta/infra/infra_granja_visceral_era1_nv1.fbx",
+      "tower": "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
+      "torre_vigia_floresta": "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
+      "poi_torre_vigia_obsidiana_era1_nv1": "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
+      "butcher_table": "packs/ato1_floresta/infra/infra_granja_visceral_era1_nv2.fbx",
+      "sawmill": "packs/ato1_floresta/infra/sawmill.glb",
+      "blacksmith": "packs/ato2_talho/infra/infra_morada_torre_vigia_era2.fbx",
+      "windmill": "packs/ato1_floresta/infra/refino_moinho_vento_era1.fbx",
+      "nexus": "packs/ato2_talho/infra/nexus.glb",
+      "nexus_void": "packs/ato2_talho/infra/nexus.glb",
+      "poi_nexus_primordial_era2_nv1": "packs/ato2_talho/infra/nexus.glb",
+      "poi_nexus_primordial_era2_nv2": "packs/ato2_talho/infra/nexus.glb",
+      "poi_nexus_primordial_era2_nv3": "packs/ato2_talho/infra/nexus.glb",
+      "temple": "packs/ato1_floresta/infra/magia_santuario_devocao_era1_nv1.fbx",
+      "worship_totem": "packs/ato1_floresta/aderecos/prop_monolito_rocha_negra.fbx",
+      "blood_altar": "packs/ato1_floresta/infra/poi_circulo_monolitico_maravilha_era1.fbx",
+      "soul_well": "packs/ato2_talho/infra/poi_circulo_runico_nexus_era2.fbx",
+      "crypt": "packs/ato2_talho/infra/crypt.fbx",
+      "void_obelisk": "packs/ato1_floresta/aderecos/prop_monolito_rocha_negra.fbx",
+      "void_gate": "packs/ato2_talho/infra/iron_gate.glb",
+      "bone_wall": "packs/ato2_talho/infra/militar_muralha_baluarte_era2.fbx",
+      "gate": "packs/ato2_talho/infra/iron_gate.glb",
+      "iron_gate": "packs/ato2_talho/infra/iron_gate.glb",
+      "wood_bridge": "packs/ato1_floresta/infra/comercio_ancoradouro_estigio_era1.fbx",
+      "wall_h": "packs/ato1_floresta/infra/militar_muralha_pedra_era1.fbx",
+      "wall_v": "packs/ato1_floresta/infra/militar_torreao_muralha_era1.fbx",
+      "fountain": "packs/ato2_talho/infra/poi_circulo_runico_nexus_era2.fbx",
+      "lantern": "packs/ato1_floresta/aderecos/prop_monolito_rocha_negra.fbx",
+      "crates": "packs/ato1_floresta/aderecos/prop_pilha_caixotes_grande.fbx",
+      "graveyard": "packs/ato1_floresta/aderecos/poi_cordilheira_espectros_1.fbx",
+      "flowers": "packs/ato1_floresta/natureza/flora_carvalho_ancestral_2.fbx",
+      "rocks_deco": "packs/ato1_floresta/aderecos/poi_montanha_penedo_monolitico.fbx",
+      "fence": "packs/ato1_floresta/aderecos/fence.fbx",
+      "fence_broken": "packs/ato1_floresta/aderecos/fence_broken.fbx",
+      "fence_gate": "packs/ato1_floresta/aderecos/fence_gate.fbx",
+      "post": "packs/ato1_floresta/aderecos/post.fbx",
+      "post_lantern": "packs/ato1_floresta/aderecos/post_lantern.fbx",
+      "bench": "packs/ato1_floresta/aderecos/bench.fbx",
+      "bench_decorated": "packs/ato1_floresta/aderecos/bench_decorated.fbx",
+      "pumpkin_orange": "packs/ato1_floresta/aderecos/pumpkin_orange.fbx",
+      "pumpkin_orange_jackolantern": "packs/ato1_floresta/aderecos/pumpkin_orange_jackolantern.fbx",
+      "shrine": "packs/ato1_floresta/infra/shrine.glb",
+      "coffin": "packs/ato2_talho/aderecos/coffin.fbx",
+      "tree_dead_large": "packs/ato1_floresta/natureza/arvore_floresta_06.glb",
+      "tree_dead_medium": "packs/ato1_floresta/natureza/arvore_floresta_10.glb",
+      "tree_pine_orange_large": "packs/ato1_floresta/natureza/arvore_floresta_04.glb",
+      "tree_pine_yellow_large": "packs/ato1_floresta/natureza/arvore_floresta_06.glb"
+};
 
     this.kaykitAtlasTexture = null;
     this.characterAtlasTexture = null;
@@ -383,9 +437,9 @@ class FBXModelManagerClass {
    * Garante que mesmo itens desconhecidos ou árvores variantes encontrem o FBX real mais adequado.
    */
   resolveClosestFBX(id) {
-    if (!id) return "flora_carvalho_ancestral_1.fbx";
+    if (!id) return "packs/ato1_floresta/natureza/arvore_floresta_01.glb";
 
-    const cleanId = String(id).toLowerCase().trim().replace(/\.fbx$/i, '');
+    const cleanId = String(id).toLowerCase().trim().replace(/\.(fbx|glb)$/i, '');
 
     // 1. Mapeamento direto pré-definido
     if (this.idToFbxMap[cleanId]) {
@@ -394,8 +448,9 @@ class FBXModelManagerClass {
 
     // 2. Coincidência direta exata na lista de arquivos físicos
     for (const f of AVAILABLE_FBX_MODELS) {
-      const fClean = f.toLowerCase().replace(/\.fbx$/i, '');
-      if (fClean === cleanId || f.toLowerCase() === `${cleanId}.fbx`) {
+      const baseName = f.split('/').pop();
+      const fClean = baseName.toLowerCase().replace(/\.(fbx|glb)$/i, '');
+      if (fClean === cleanId || baseName.toLowerCase() === `${cleanId}.fbx` || baseName.toLowerCase() === `${cleanId}.glb` || f.toLowerCase() === cleanId) {
         return f;
       }
     }
@@ -411,13 +466,14 @@ class FBXModelManagerClass {
       }
     }
 
-    // 4. Pontuação ponderada contra os 128 modelos FBX físicos
+    // 4. Pontuação ponderada contra os modelos físicos
     let bestFile = null;
     let bestScore = -1;
     let minLenDiff = 999;
 
     for (const f of AVAILABLE_FBX_MODELS) {
-      const fClean = f.toLowerCase().replace(/\.fbx$/i, '');
+      const baseName = f.split('/').pop();
+      const fClean = baseName.toLowerCase().replace(/\.(fbx|glb)$/i, '');
       let score = 0;
 
       for (const t of searchTokens) {
@@ -440,19 +496,19 @@ class FBXModelManagerClass {
 
     // 5. Fallback por categoria (árvore vs estrutura)
     if (cleanId.includes('tree') || cleanId.includes('flora') || cleanId.includes('arvore') || cleanId.includes('mato')) {
-      return "flora_carvalho_ancestral_1.fbx";
+      return "packs/ato1_floresta/natureza/arvore_floresta_01.glb";
     }
 
-    return "infra_cela_habitacao_tipo1_era1_nv1.fbx";
+    return "packs/ato1_floresta/infra/infra_cela_habitacao_tipo1_era1_nv1.fbx";
   }
 
   /**
    * Obtém o nome do arquivo FBX ou GLB associado a um ID, garantindo existência física
    */
   getFBXFileName(id) {
-    if (!id) return "flora_carvalho_ancestral_1.fbx";
+    if (!id) return "packs/ato1_floresta/natureza/arvore_floresta_01.glb";
 
-    const cleanId = String(id).toLowerCase().trim().replace(/\.fbx$/i, '');
+    const cleanId = String(id).toLowerCase().trim().replace(/\.(fbx|glb)$/i, '');
 
     // 0. Mapeamento Canônico Direto tem prioridade máxima absoluta (Assets recém-forjados)
     if (this.idToFbxMap[cleanId]) {
@@ -464,22 +520,32 @@ class FBXModelManagerClass {
       return CATALOGO[id].glb;
     }
 
-    // 2. Se já é um path ou arquivo direto de glb/gltf
-    if (typeof id === 'string' && (id.endsWith('.glb') || id.endsWith('.gltf') || id.includes('.glb'))) {
+    // 2. Se já é um path ou arquivo direto de glb/gltf ou fbx em packs
+    if (typeof id === 'string' && (id.startsWith('packs/') || id.startsWith('assets/'))) {
+      return id;
+    }
+    if (typeof id === 'string' && (id.endsWith('.glb') || id.endsWith('.gltf'))) {
       return id;
     }
 
     // 3. Se o catálogo declara um fbx físico válido (com subdiretório em pack ou na lista base)
     if (CATALOGO[id] && CATALOGO[id].fbx) {
       const fbxPath = CATALOGO[id].fbx;
-      if (fbxPath.includes('/') || AVAILABLE_FBX_MODELS.includes(fbxPath)) {
+      if (fbxPath.startsWith('packs/') || fbxPath.startsWith('assets/')) {
         return fbxPath;
       }
+      for (const f of AVAILABLE_FBX_MODELS) {
+        if (f.endsWith('/' + fbxPath) || f === fbxPath) return f;
+      }
+      return fbxPath;
     }
 
-    // 4. Se já é um arquivo .fbx presente na lista física
-    if (AVAILABLE_FBX_MODELS.includes(id)) {
-      return id;
+    // 4. Se já coincide com algum arquivo em AVAILABLE_FBX_MODELS
+    for (const f of AVAILABLE_FBX_MODELS) {
+      const baseName = f.split('/').pop();
+      if (f === id || baseName === id) {
+        return f;
+      }
     }
 
     // 5. Resolução por proximidade semântica
@@ -555,7 +621,7 @@ class FBXModelManagerClass {
     const isGLB = typeof fileName === 'string' && (fileName.toLowerCase().endsWith('.glb') || fileName.toLowerCase().endsWith('.gltf'));
     const url = fileName.startsWith('packs/')
       ? `./assets/${fileName}`
-      : (fileName.startsWith('assets/') ? `./${fileName}` : `./assets/models/${fileName}`);
+      : (fileName.startsWith('assets/') ? `./${fileName}` : `./assets/packs/${fileName}`);
 
     const promise = new Promise((resolve) => {
       const onModelLoaded = (object) => {
@@ -590,32 +656,38 @@ class FBXModelManagerClass {
         const urlsCandidatas = [url];
         const baseName = fileName.split('/').pop().replace(/\.[^/.]+$/, '');
 
-        if (url.endsWith('.fbx')) {
-          urlsCandidatas.push(url.replace(/\.fbx$/i, '.glb'));
-          urlsCandidatas.push(`./assets/packs/ato1_floresta/infra/${baseName}.glb`);
-          urlsCandidatas.push(`./assets/packs/ato1_floresta/natureza/${baseName}.glb`);
-          urlsCandidatas.push(`./assets/packs/ato1_floresta/aderecos/${baseName}.fbx`);
-          urlsCandidatas.push(`./assets/packs/ato2_talho/infra/${baseName}.glb`);
-          urlsCandidatas.push(`./assets/packs/ato2_talho/aderecos/${baseName}.fbx`);
-          urlsCandidatas.push(`./assets/models/${baseName}.fbx`);
-          const fallbackCanon = this.idToFbxMap[id] || this.resolveClosestFBX(id);
-          if (fallbackCanon) {
-            const fallbackUrl = fallbackCanon.startsWith('packs/')
-              ? `./assets/${fallbackCanon}`
-              : `./assets/models/${fallbackCanon}`;
-            if (!urlsCandidatas.includes(fallbackUrl)) {
-              urlsCandidatas.push(fallbackUrl);
-            }
+        const packCandidates = [
+          `./assets/packs/ato1_floresta/infra/${baseName}.fbx`,
+          `./assets/packs/ato1_floresta/infra/${baseName}.glb`,
+          `./assets/packs/ato1_floresta/natureza/${baseName}.fbx`,
+          `./assets/packs/ato1_floresta/natureza/${baseName}.glb`,
+          `./assets/packs/ato1_floresta/aderecos/${baseName}.fbx`,
+          `./assets/packs/ato1_floresta/aderecos/${baseName}.glb`,
+          `./assets/packs/ato2_talho/infra/${baseName}.fbx`,
+          `./assets/packs/ato2_talho/infra/${baseName}.glb`,
+          `./assets/packs/ato2_talho/aderecos/${baseName}.fbx`,
+          `./assets/packs/ato2_talho/aderecos/${baseName}.glb`
+        ];
+
+        for (const cand of packCandidates) {
+          if (!urlsCandidatas.includes(cand)) {
+            urlsCandidatas.push(cand);
           }
-          if (id === 'shrine' || baseName === 'shrine') {
-            urlsCandidatas.push('./assets/packs/ato1_floresta/infra/ancient_prayer_altar.glb');
-            urlsCandidatas.push('./assets/packs/ato1_floresta/infra/shrine.glb');
+        }
+
+        const fallbackCanon = this.idToFbxMap[id] || this.resolveClosestFBX(id);
+        if (fallbackCanon) {
+          const fallbackUrl = fallbackCanon.startsWith('packs/')
+            ? `./assets/${fallbackCanon}`
+            : (fallbackCanon.startsWith('assets/') ? `./${fallbackCanon}` : `./assets/packs/${fallbackCanon}`);
+          if (!urlsCandidatas.includes(fallbackUrl)) {
+            urlsCandidatas.push(fallbackUrl);
           }
-        } else if (url.endsWith('.glb') || url.endsWith('.gltf')) {
-          urlsCandidatas.push(`./assets/packs/ato1_floresta/natureza/${baseName}.glb`);
-          urlsCandidatas.push(`./assets/packs/ato1_floresta/infra/${baseName}.glb`);
-          urlsCandidatas.push(`./assets/packs/ato2_talho/infra/${baseName}.glb`);
-          urlsCandidatas.push(`./assets/models/${baseName}.fbx`);
+        }
+
+        if (id === 'shrine' || baseName === 'shrine') {
+          urlsCandidatas.push('./assets/packs/ato1_floresta/infra/ancient_prayer_altar.glb');
+          urlsCandidatas.push('./assets/packs/ato1_floresta/infra/shrine.glb');
         }
 
         let buffer = null;
@@ -1447,7 +1519,7 @@ class FBXModelManagerClass {
         const isGLB = typeof fileName === 'string' && (fileName.toLowerCase().endsWith('.glb') || fileName.toLowerCase().endsWith('.gltf'));
         const url = fileName.startsWith('packs/')
           ? `./assets/${fileName}`
-          : (fileName.startsWith('assets/') ? `./${fileName}` : `./assets/models/${fileName}`);
+          : (fileName.startsWith('assets/') ? `./${fileName}` : `./assets/packs/${fileName}`);
 
         const onInteractiveLoaded = (obj) => {
           this._processAndBakeModel(modelId, obj, fileName);

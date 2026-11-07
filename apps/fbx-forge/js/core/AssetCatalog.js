@@ -382,6 +382,8 @@ export class AssetCatalog {
 
       return {
         id: f.path,
+        modelId: rawBase,
+        canonId: rawBase,
         path: f.path,
         macbuntoPath,
         macbuntoUrl: `http://192.168.15.42:8080/apps/town-builder/${macbuntoPath}`,
@@ -603,6 +605,8 @@ export class AssetCatalog {
 
       return {
         id: f.path,
+        modelId: rawBase,
+        canonId: rawBase,
         path: f.path,
         macbuntoPath,
         macbuntoUrl: `http://192.168.15.42:8080/apps/town-builder/${macbuntoPath}`,
@@ -1187,8 +1191,9 @@ export class AssetCatalog {
 
   getFilteredItems() {
     return this.items.filter(item => {
-      // 1. Busca textual abrangente
+      // 1. Busca textual abrangente (ID, Nome do Modelo, Caminho e Atributos)
       if (this.searchQuery) {
+        const matchId = (item.modelId || '').toLowerCase().includes(this.searchQuery) || (item.canonId || '').toLowerCase().includes(this.searchQuery);
         const matchName = (item.name || '').toLowerCase().includes(this.searchQuery);
         const matchPath = (item.path || '').toLowerCase().includes(this.searchQuery);
         const matchAnim = (item.animationNames || []).some(a => a.toLowerCase().includes(this.searchQuery));
@@ -1197,7 +1202,7 @@ export class AssetCatalog {
         const matchSpec = (item.especialidade || '').toLowerCase().includes(this.searchQuery);
         const matchGoal = (item.sagaGoal || '').toLowerCase().includes(this.searchQuery);
         const matchPapel = (item.papel || '').toLowerCase().includes(this.searchQuery);
-        if (!matchName && !matchPath && !matchAnim && !matchCat && !matchSub && !matchSpec && !matchGoal && !matchPapel) {
+        if (!matchId && !matchName && !matchPath && !matchAnim && !matchCat && !matchSub && !matchSpec && !matchGoal && !matchPapel) {
           return false;
         }
       }
