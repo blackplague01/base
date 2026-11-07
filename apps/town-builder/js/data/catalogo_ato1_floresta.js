@@ -85,8 +85,8 @@ export const CATALOGO_ATO1_FLORESTA = {
     "desc": "Cabana simples de madeira serrada com estacas de sustentação na borda da floresta.",
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/infra/cabana_pioneira_floresta.glb",
-    "colisor": [12.1, 14, 11.8],
-    "footprint": "1x1",
+    "colisor": [24.0, 14, 24.0],
+    "footprint": "2x2",
     "ordemCusto": 150,
     "pop": 1,
     "casta": "colono",
@@ -296,7 +296,7 @@ export const CATALOGO_ATO1_FLORESTA = {
     "altura": 10,
     "desc": "Formação rochosa monolítica da borda da floresta.",
     "ato": "Ato I · Floresta Negra",
-    "fbx": "packs/kaykit/fbx/rocks_deco.fbx",
+    "fbx": "poi_montanha_penedo_monolitico.fbx",
     "colisor": [4, 10, 4],
     "footprint": "1x1",
     "ordemCusto": 40
@@ -310,7 +310,7 @@ export const CATALOGO_ATO1_FLORESTA = {
     "altura": 8,
     "desc": "Agrupamento natural de rochas e seixos musgosos.",
     "ato": "Ato I · Floresta Negra",
-    "fbx": "packs/kaykit/fbx/prop_agrupamento_rochas_abissais.fbx",
+    "fbx": "prop_agrupamento_rochas_abissais.fbx",
     "colisor": [4, 8, 4],
     "footprint": "1x1",
     "ordemCusto": 35
@@ -324,7 +324,7 @@ export const CATALOGO_ATO1_FLORESTA = {
     "altura": 4,
     "desc": "Toco residual de árvore ancestral cortada pelos primeiros colonos.",
     "ato": "Ato I · Floresta Negra",
-    "fbx": "packs/kaykit/fbx/stump.fbx",
+    "fbx": "flora_arvoredo_ancestral_degradado.fbx",
     "colisor": [3, 4, 3],
     "footprint": "1x1",
     "ordemCusto": 20
@@ -338,7 +338,7 @@ export const CATALOGO_ATO1_FLORESTA = {
     "altura": 2,
     "desc": "Flores silvestres e folhagens que brotam no solo fértil da clareira.",
     "ato": "Ato I · Floresta Negra",
-    "fbx": "packs/kaykit/fbx/flowers.fbx",
+    "fbx": "flora_carvalho_ancestral_2.fbx",
     "colisor": [2, 2, 2],
     "footprint": "1x1",
     "ordemCusto": 15

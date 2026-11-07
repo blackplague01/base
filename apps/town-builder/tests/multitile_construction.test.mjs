@@ -133,4 +133,23 @@ function criarGridLimpo() {
   console.log("✔ [Construção 2x2] Estrutura 2x2 alocada e desalocada com precisão absoluta.");
 }
 
+// 6. Teste de Colocação 2x2 para a Cabana Pioneira (Baseline Mobile)
+{
+  const grid = criarGridLimpo();
+  aplicarPincel(12, 12, "pintar", "cabana_pioneira_floresta", 1, "todas", grid, CATALOGO, { gridSize: GRID_SIZE });
+
+  assert.strictEqual(grid[12][12].objeto, "cabana_pioneira_floresta", "Âncora da Cabana deve ser (12,12)");
+  assert.strictEqual(grid[13][12].bloqueado, true, "Célula (13,12) deve estar bloqueada");
+  assert.strictEqual(grid[12][13].bloqueado, true, "Célula (12,13) deve estar bloqueada");
+  assert.strictEqual(grid[13][13].bloqueado, true, "Célula (13,13) deve estar bloqueada");
+  assert.deepStrictEqual(grid[13][13].ancora, { x: 12, y: 12 }, "Célula (13,13) deve apontar para âncora (12,12)");
+
+  // Desaloca
+  const ok = desalocarObjetoEFootprint(12, 12, grid, GRID_SIZE, CATALOGO);
+  assert.strictEqual(ok, true, "Desalocação da cabana 2x2 deve ter sucesso");
+  assert.strictEqual(grid[12][12].objeto, null);
+  assert.strictEqual(grid[13][13].bloqueado, false);
+  console.log("✔ [Construção 2x2] Cabana Pioneira alocada e desalocada com pegada 2x2 validada.");
+}
+
 console.log("=== TODOS OS TESTES DE CONSTRUÇÃO MULTI-TILE FORAM CONCLUÍDOS COM SUCESSO! ===");

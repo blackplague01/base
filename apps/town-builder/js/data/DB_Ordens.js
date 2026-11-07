@@ -50,7 +50,14 @@ export const ORDENS = {
     id: "natureza",
     nome: "Natureza & Relíquias",
     cor: "#a3e635",
-    badge: "PROPS",
-    desc: "Vegetação ancestral e monumentos esquecidos."
+    badge: "FLORA",
+    desc: "Vegetação ancestral e árvores colhíveis pela legião."
+  },
+  aderecos: {
+    id: "aderecos",
+    nome: "Adereços & Mobiliário",
+    cor: "#fb923c",
+    badge: "ADEREÇOS",
+    desc: "Postes, lampiões, bancos, cepos, pedras e ornamentos rúnicos."
   }
 };

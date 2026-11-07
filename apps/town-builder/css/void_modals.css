@@ -121,67 +121,134 @@
 .inspecao-corpo::-webkit-scrollbar { display: none; }
 
 /* ══════════════════════════════════════════════════════════════════════
-   CARD DE INSPEÇÃO DIAGRAMADO (ARTWORK HIGH-RES & STATS GRID)
+   CARD DE INSPEÇÃO DIAGRAMADO (MOLDURA 3D À ESQUERDA & STATS GRID À DIREITA)
    ══════════════════════════════════════════════════════════════════════ */
+.inspecao-hero-layout {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
 .card-moldura-visual {
-  width: 100%;
-  height: 128px;
-  background: radial-gradient(circle at center, rgba(30, 41, 59, 0.5) 0%, rgba(5, 7, 12, 0.98) 85%);
-  border: 1.5px solid var(--borda-gotica);
-  border-radius: 8px;
+  width: 132px;
+  min-width: 132px;
+  height: 132px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(201, 162, 39, 0.22) 0%, rgba(30, 41, 59, 0.65) 48%, rgba(5, 7, 12, 0.98) 92%);
+  border: 1.5px solid rgba(201, 162, 39, 0.55);
+  border-radius: 10px;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
+  box-shadow:
+    inset 0 0 22px rgba(0, 0, 0, 0.9),
+    0 4px 14px rgba(0, 0, 0, 0.65),
+    0 0 12px rgba(201, 162, 39, 0.14);
   flex-shrink: 0;
+}
+
+/* Cantoneiras Góticas Douradas nos 4 cantos da Moldura 3D */
+.moldura-canto {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: var(--gold-bright, #fbbf24);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.85;
+}
+.moldura-canto.canto-tl { top: 4px; left: 4px; border-width: 1.5px 0 0 1.5px; border-top-left-radius: 3px; }
+.moldura-canto.canto-tr { top: 4px; right: 4px; border-width: 1.5px 1.5px 0 0; border-top-right-radius: 3px; }
+.moldura-canto.canto-bl { bottom: 4px; left: 4px; border-width: 0 0 1.5px 1.5px; border-bottom-left-radius: 3px; }
+.moldura-canto.canto-br { bottom: 4px; right: 4px; border-width: 0 1.5px 1.5px 0; border-bottom-right-radius: 3px; }
+
+.card-footprint-pill {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 4;
+  font-family: var(--fonte-mono);
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #38bdf8;
+  background: rgba(8, 12, 22, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  padding: 2px 5px;
+  border-radius: 4px;
+  letter-spacing: 0.4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+.card-canvas-3d {
+  width: 118px;
+  height: 118px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.95));
+  transition: transform 0.25s ease;
+  z-index: 2;
 }
 
 .card-img-destaque {
   max-height: 114px;
-  max-width: 88%;
+  max-width: 90%;
   object-fit: contain;
   filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.95));
   transition: transform 0.25s ease;
+  z-index: 2;
 }
 
-.card-moldura-visual:hover .card-img-destaque {
-  transform: scale(1.06);
+.card-moldura-visual:hover .card-img-destaque,
+.card-moldura-visual:hover .card-canvas-3d {
+  transform: scale(1.07);
 }
 
 .card-selo-flutuante {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  bottom: 5px;
+  left: 6px;
+  right: 6px;
+  z-index: 4;
+  text-align: center;
   font-family: var(--fonte-mono);
-  font-size: 8px;
+  font-size: 7.5px;
   font-weight: 700;
   color: var(--gold-bright);
-  background: rgba(5, 7, 12, 0.92);
-  border: 1px solid rgba(201, 162, 39, 0.5);
-  padding: 3px 7px;
-  border-radius: 4px;
-  letter-spacing: 0.6px;
+  background: rgba(5, 7, 12, 0.9);
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  padding: 2px 4px;
+  border-radius: 3px;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
 }
 
 .card-stats-grid {
+  flex: 1;
+  min-width: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
   gap: 6px;
-  margin: 2px 0;
-  flex-shrink: 0;
+  margin: 0;
 }
 
 .card-stat-box {
-  background: rgba(18, 23, 36, 0.8);
-  border: 1px solid rgba(51, 65, 85, 0.6);
-  border-radius: 5px;
-  padding: 6px;
+  background: linear-gradient(145deg, rgba(18, 23, 36, 0.92), rgba(10, 13, 21, 0.95));
+  border: 1px solid rgba(201, 162, 39, 0.25);
+  border-radius: 6px;
+  padding: 6px 8px;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 2px;
+  min-width: 0;
 }
 
 .card-stat-box .stat-rotulo {
@@ -2622,7 +2689,7 @@
 .modal-pausa-overlay {
   position: fixed;
   inset: 0;
-  z-index: 10000;
+  z-index: 999999;
   background: rgba(4, 5, 8, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);

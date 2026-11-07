@@ -5,6 +5,9 @@
  */
 
 import { FBXModelManager } from "./FBXModelManager.js";
+import { InfluenceSphereSystem } from "./InfluenceSphereSystem.js";
+import { ForegroundLayerSystem } from "./ForegroundLayerSystem.js";
+import { screenToIso, gxToIso } from "./WorldSystem.js";
 
 export const fauna = {
   x: 0,
@@ -20,6 +23,7 @@ export const fauna = {
  * Desenho prismático canônico 2.5D dos terrenos
  */
 export function desenharTileTerrenoVetorial(context, x, y, tipo, tempo, animacoesAtivas = true, TILE_W = 64, TILE_H = 32) {
+  if (tipo === "void") return; // O Vazio abissal não possui faces sólidas no canvas 2D
   context.save();
   context.translate(x, y);
 
@@ -644,10 +648,20 @@ export function desenharOverlayUpgrade(context, x, y, nivel, tempo, TILE_H = 32)
 /**
  * Desenho de objeto com suporte a Modelos FBX 3D Reais, Atlas Cache e modo Raio-X
  */
-export function desenharObjetoPixelArt(context, x, y, id, tempo, fase, nivel = 1, modoRaioX = false, atlasCache = null, animacoesAtivas = true, CATALOGO = null, TILE_H = 32) {
+export function desenharObjetoPixelArt(context, x, y, id, tempo, fase, nivel = 1, modoRaioX = false, atlasCache = null, animacoesAtivas = true, CATALOGO = null, TILE_H = 32, gx = null, gy = null) {
+  let alphaAplicado = false;
   if (modoRaioX) {
     context.save();
     context.globalAlpha = 0.28;
+    alphaAplicado = true;
+  } else if (ForegroundLayerSystem && ForegroundLayerSystem.isOccludingTile(id)) {
+    const gridPos = (gx !== null && gy !== null) ? { x: gx, y: gy } : screenToIso(x, y);
+    const occAlpha = ForegroundLayerSystem.getTileOcclusionAlpha(gridPos.x, gridPos.y, id);
+    if (occAlpha < 1.0) {
+      context.save();
+      context.globalAlpha = occAlpha;
+      alphaAplicado = true;
+    }
   }
 
   // 1. Prioridade Soberana: Render 3D Real do Modelo FBX (Three.js WebGL Offscreen)
@@ -673,7 +687,7 @@ export function desenharObjetoPixelArt(context, x, y, id, tempo, fase, nivel = 1
   if (nivel > 1) {
     desenharOverlayUpgrade(context, x, y, nivel, tempo, TILE_H);
   }
-  if (modoRaioX) {
+  if (alphaAplicado) {
     context.restore();
   }
 }
@@ -860,3 +874,31 @@ export function renderizarFauna(context) {
   context.fill();
   context.restore();
 }
+
+/**
+ * Renderiza o anel rúnico da Esfera de Influência e os Gatilhos Atmosféricos de Foreground
+ */
+export function renderizarCamadasAvancadas(context, cam = { x: 0, y: 0, zoom: 1 }, selectedCell = null) {
+  if (!context) return;
+  if (InfluenceSphereSystem) {
+    InfluenceSphereSystem.renderInfluenceOverlay(context, gxToIso, cam, selectedCell);
+  }
+  if (ForegroundLayerSystem) {
+    ForegroundLayerSystem.renderForegroundTriggers(context, cam);
+  }
+}
+
+export const RenderSystem = {
+  fauna,
+  desenharTileTerrenoVetorial,
+  desenharTileTerreno,
+  desenharObjetoVetorial,
+  desenharOverlayUpgrade,
+  desenharObjetoPixelArt,
+  desenharBordaAbismo,
+  desenharReticulaCursor,
+  renderizarIluminacaoNoite,
+  atualizarFauna,
+  renderizarFauna,
+  renderizarCamadasAvancadas
+};

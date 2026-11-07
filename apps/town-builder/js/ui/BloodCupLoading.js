@@ -357,6 +357,10 @@ export const BloodCupLoading = {
     const btnAdentrar = document.getElementById("btnAdentrarDominioFinal");
     if (btnAdentrar) {
       btnAdentrar.onclick = () => {
+        if (this.elTelaCampanha) {
+          this.elTelaCampanha.classList.remove("ativo");
+          this.elTelaCampanha.style.display = "none";
+        }
         this.drenarESumir(() => {
           if (typeof onAdentrarCallback === "function") {
             onAdentrarCallback(this.biomaFaseSelecionada, this.atoFaseSelecionada);
@@ -373,15 +377,11 @@ export const BloodCupLoading = {
     this.modo = "MENU";
     if (this.elTelaCampanha) {
       this.elTelaCampanha.classList.remove("ativo");
-      setTimeout(() => {
-        if (this.elTelaCampanha) this.elTelaCampanha.style.display = "none";
-      }, 400);
+      this.elTelaCampanha.style.display = "none";
     }
     if (this.elMenu) {
       this.elMenu.style.display = "flex";
-      setTimeout(() => {
-        if (this.elMenu) this.elMenu.classList.add("ativo");
-      }, 10);
+      this.elMenu.classList.add("ativo");
     }
   },
 
@@ -756,6 +756,21 @@ export const BloodCupLoading = {
       this.container.style.display = "none";
     }
 
+    if (this.elTelaCampanha) {
+      this.elTelaCampanha.classList.remove("ativo");
+      this.elTelaCampanha.style.display = "none";
+    }
+
+    if (this.elModalLore) {
+      this.elModalLore.classList.remove("ativo");
+      this.elModalLore.style.display = "none";
+    }
+
+    if (this.elMenu) {
+      this.elMenu.classList.remove("ativo");
+      this.elMenu.style.display = "none";
+    }
+
     // Esvazia pools para liberar memória
     this.bolhas = [];
     this.gotasRespingo = [];
@@ -765,10 +780,30 @@ export const BloodCupLoading = {
   },
 
   /**
+   * Pausa o loop de desenho do cálice (alívio imediato de GPU por perda de foco)
+   */
+  pausar() {
+    this.pausado = true;
+    if (this.animId) {
+      cancelAnimationFrame(this.animId);
+      this.animId = null;
+    }
+  },
+
+  /**
+   * Restaura o loop de desenho do cálice ao recuperar o foco
+   */
+  retomar() {
+    if (!this.pausado || this.modo === "MORTO" || !this.ativo) return;
+    this.pausado = false;
+    this.animId = requestAnimationFrame(this._loop);
+  },
+
+  /**
    * Loop Principal de Animação do Sangue (Canvas 2D Visceral)
    */
   _loop() {
-    if (!this.ativo || !this.ctx) return;
+    if (!this.ativo || !this.ctx || this.pausado || this.modo === "MORTO") return;
 
     this.tempo += 0.04;
 
@@ -983,3 +1018,7 @@ export const BloodCupLoading = {
     ctx.restore();
   }
 };
+
+if (typeof window !== "undefined") {
+  window.BloodCupLoading = BloodCupLoading;
+}

@@ -88,10 +88,11 @@
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/infra/cabana_pioneira_floresta.glb",
     "colisor": [
-      12.1,
+      24.0,
       14,
-      11.8
+      24.0
     ],
+    "footprint": "2x2",
     "ordemCusto": 150,
     "pop": 1,
     "casta": "colono",

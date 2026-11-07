@@ -8,6 +8,7 @@
 import { JobBoard } from "./JobBoard.js";
 import { PathfinderSystem } from "./PathfinderSystem.js";
 import {
+  GameState as DefaultGameState,
   registrarEntregaRecurso,
   registrarGastoRecurso,
   registrarMorteConflito
@@ -16,6 +17,7 @@ import { SoundSystem } from "../core/SoundSystem.js";
 import { NotificationHub } from "../core/NotificationHub.js";
 import { EngineRegistry } from "../core/EngineRegistry.js";
 import { CATALOGO } from "../data/DB_Catalogo.js";
+import { InfluenceSphereSystem } from "./InfluenceSphereSystem.js";
 
 export const LIMIAR_ESCASSEZ_CONFLITO = 18.0; // segundos/pontos acumulados de fome de matéria antes do conflito letal
 
@@ -769,11 +771,25 @@ export function atualizarAgentes(
     jobBoard.tick(dt);
   }
 
+  const influenceSys = EngineRegistry.get("InfluenceSphere") || InfluenceSphereSystem;
+  if (influenceSys && grid) {
+    influenceSys.rebuildSpheresFromWorld(grid);
+  }
+
   const mortosParaExpurgar = [];
 
   for (const cria of criaturas) {
     if (cria.fomeEscassez === undefined) cria.fomeEscassez = 0;
     if (!Array.isArray(cria.orderQueue)) cria.orderQueue = [];
+
+    // Avalia Aura Contínua da Esfera de Influência sobre a posição atual do servo
+    const aura = influenceSys ? influenceSys.getInfluenceAt(cria.x ?? 12, cria.y ?? 12) : null;
+    cria.auraAtiva = aura;
+    cria.speedMultiplier = aura ? (aura.speedMultiplier || 1.0) : 1.0;
+    cria.soulProtection = aura ? (aura.soulProtection || 0) : 0;
+    if (cria.soulProtection > 0 && cria.fomeEscassez > 0) {
+      cria.fomeEscassez = Math.max(0, cria.fomeEscassez - dt * cria.soulProtection * 1.5);
+    }
 
     // 0. Rotina Sagrada do Arrastador: Busca de cadáveres caídos e transporte para a Câmara dos Despojos
     if (cria.papelEspecial === "arrastador" && (cria.estado === "procurar" || cria.estado === "vagando")) {
@@ -973,7 +989,8 @@ export function atualizarAgentes(
     // Estado: Coletando no Bloco de Recurso
     if (cria.estado === "coletando") {
       cria.fomeEscassez = 0;
-      cria.timerTrabalho -= dt;
+      const multTrabalho = cria.speedMultiplier || 1.0;
+      cria.timerTrabalho -= dt * multTrabalho;
       if (spawnParticula && isoX && isoY && Math.random() < 0.28) {
         const rxIso = isoX(cria.x, cria.y);
         const ryIso = isoY(cria.x, cria.y);
@@ -1386,7 +1403,8 @@ export function atualizarAgentes(
           }
         }
       }
-      const passo = Math.min(dist, cria.vel * dt);
+      const velEfetiva = (cria.vel || 1.35) * (cria.speedMultiplier || 1.0);
+      const passo = Math.min(dist, velEfetiva * dt);
       cria.x += (dx / dist) * passo;
       cria.y += (dy / dist) * passo;
     }
@@ -1515,3 +1533,31 @@ export function desenharAgenteColono(context, px, py, cria, tempo, TIERS_EVOLUCA
 
   context.restore();
 }
+
+export const AgentSystem = {
+  get agents() {
+    return this._customAgents || (DefaultGameState && DefaultGameState.criaturas) || [];
+  },
+  set agents(list) {
+    this._customAgents = list;
+    if (DefaultGameState && Array.isArray(list)) {
+      DefaultGameState.criaturas = list;
+    }
+  },
+  _customAgents: null,
+  buscarRecursoParaTier,
+  resolverPontoDeposito,
+  calcularCapacidadeArmazenamento,
+  calcularCapacidadeHabitacional,
+  CRIATURAS_COMPRAVEIS,
+  verificarDisponibilidadeCriatura,
+  comprarCriatura,
+  sincronizarAgentesComReino,
+  evoluirCriatura,
+  recrutarCriatura,
+  atualizarAgentes,
+  desenharAgenteColono
+};
+
+EngineRegistry.register("Agent", AgentSystem);
+EngineRegistry.register("agent", AgentSystem);

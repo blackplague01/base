@@ -26,6 +26,16 @@ export function gxToIsoY(gx, gy) {
   return (gx + gy) * (TILE_H / 2);
 }
 
+/**
+ * Converte coordenadas de grade (gx, gy) no par isométrico 2:1 { x, y }
+ */
+export function gxToIso(gx, gy) {
+  return {
+    x: gxToIsoX(gx, gy),
+    y: gxToIsoY(gx, gy)
+  };
+}
+
 export const isoX = gxToIsoX;
 export const isoY = gxToIsoY;
 
@@ -47,6 +57,7 @@ export function ehCelulaCaminhavel(x, y, grid) {
   if (!grid || x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) return false;
   const c = grid[x][y];
   if (!c) return false;
+  if (c.terreno === "void") return false;
   if (c.bloqueado) return false;
   if (c.objeto === "wood_bridge" || c.objeto === "gate" || c.objeto === "flowers") return true;
   if (c.terreno && c.terreno.startsWith("water")) return false;
@@ -94,6 +105,8 @@ export function criarGridVazio(size = GRID_SIZE) {
       };
     }
   }
+  WorldSystem.activeGrid = novoGrid;
+  WorldSystem.grid = novoGrid;
   return novoGrid;
 }
 
@@ -103,6 +116,10 @@ export function criarGridVazio(size = GRID_SIZE) {
  */
 export function salvarNoStorage(grid, key = STORAGE_KEY) {
   try {
+    if (Array.isArray(grid)) {
+      WorldSystem.activeGrid = grid;
+      WorldSystem.grid = grid;
+    }
     VoidStorage.salvarGrid(grid);
     PathfinderSystem.invalidarCache();
   } catch (err) {
@@ -174,6 +191,9 @@ export const WorldSystem = {
   TILE_W,
   TILE_H,
   STORAGE_KEY,
+  activeGrid: null,
+  grid: null,
+  gxToIso,
   gxToIsoX,
   gxToIsoY,
   isoX,

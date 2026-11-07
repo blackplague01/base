@@ -7,6 +7,7 @@ import {
   obterRegraDesbloqueioItem,
   obterCustoItem,
   obterFuncaoItem,
+  verificarDisponibilidadeCompraItem,
   montarCatalogoUI,
   setFiltroAtoGlobal,
   getFiltroAtoGlobal
@@ -80,11 +81,37 @@ assert.strictEqual(regraVoid.desbloqueado, false, 'Void obelisk deve estar bloqu
 assert.strictEqual(regraVoid.ato, 3, 'Void obelisk deve indicar Ato III');
 assert(regraVoid.motivoTitulo.includes('MARCO') || regraVoid.motivoTitulo.includes('ATO III'), 'Deve indicar requisito do Ato III');
 
-// 4. Custos e Funções para Todos os Itens
+// 4. Custos, Funções, Adereços e Disponibilidade Intuitiva de Compra (Estoque vs Requisito)
+assert(ORDENS.aderecos, 'Ordem aderecos deve existir em DB_Ordens');
+const postLantern = CATALOGO['post_lantern'];
+assert(postLantern && postLantern.cat === 'aderecos', 'Poste com Lampião deve pertencer à categoria aderecos');
+
 const custoShack = obterCustoItem(shack);
 assert(custoShack.madeira > 0 || custoShack.custoTexto.includes('🪵'), 'Custo da cela deve exibir madeira');
 const funcaoShack = obterFuncaoItem(shack);
 assert(funcaoShack.includes('Habitação') || funcaoShack.includes('Cidadãos'), 'Função deve destacar cidadãos/habitantes');
+
+const dispSemMadeira = verificarDisponibilidadeCompraItem(shack, {
+  atoAtual: 1,
+  tomoAtual: 1,
+  estoque: { madeira: 5, carneOssos: 0, essencia: 0 },
+  acumulado: { madeira: 5, carneOssos: 0, essencia: 0 },
+  bitsAtivos: []
+});
+assert.strictEqual(dispSemMadeira.desbloqueado, true, 'Shack está desbloqueada no Ato I');
+assert.strictEqual(dispSemMadeira.temRecursos, false, 'Com 5 madeiras não deve ter recursos suficientes para Shack');
+assert.strictEqual(dispSemMadeira.compravelAgora, false, 'Não deve estar comprável agora com apenas 5 madeiras');
+assert(dispSemMadeira.chips[0].texto.includes(`5/${custoShack.madeira}🪵`), `Chip deve mostrar saldo atual vs requisito (5/${custoShack.madeira}🪵)`);
+
+const dispComMadeira = verificarDisponibilidadeCompraItem(shack, {
+  atoAtual: 1,
+  tomoAtual: 1,
+  estoque: { madeira: 35, carneOssos: 0, essencia: 0 },
+  acumulado: { madeira: 35, carneOssos: 0, essencia: 0 },
+  bitsAtivos: []
+});
+assert.strictEqual(dispComMadeira.temRecursos, true, 'Com 35 madeiras deve ter recursos suficientes');
+assert.strictEqual(dispComMadeira.compravelAgora, true, 'Deve estar comprável agora com 35 madeiras');
 
 // 5. Filtros de Atos e Desejos
 setFiltroAtoGlobal('todos');

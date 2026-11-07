@@ -4,6 +4,7 @@
  */
 
 import { PerlinNoiseClass } from "../engine/PerlinNoise.js";
+import { AbyssalVeinsGenerator } from "../engine/AbyssalVeinsGenerator.js";
 
 export const PRESET_IDS = {
   CLEAR: "clear",
@@ -50,9 +51,28 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
     const seed = Math.floor(Math.random() * 100000);
     const noiseGen = new PerlinNoiseClass(seed);
 
-    // 1. Geração de Bioma de Solo e Micro-elevação Contínua via FBM
+    // 1. Geração de Bioma de Solo, Recorte Abissal Orgânico e Micro-elevação Contínua via FBM
     for (let x = 0; x < gridSize; x++) {
       for (let y = 0; y < gridSize; y++) {
+        // Distância ao centro do reino [11.5, 11.5]
+        const distCentro = Math.hypot(x - 11.5, y - 11.5);
+
+        // Modulação orgânica do contorno do abismo via Ruído Perlin (quebra a silhueta geométrica rígida)
+        const nBorda = noiseGen.fbm2D(x * 0.16 + 23.7, y * 0.16 + 61.3, 2, 2.0, 0.5);
+        const raioLimite = 11.6 + (nBorda - 0.5) * 3.6;
+
+        // Promontório sagrado do Esquife de Transição em [3][3] (garante solo firme até a borda)
+        const distEsquife = Math.hypot(x - 3, y - 3);
+        const ehPromontorioEsquife = distEsquife <= 2.2;
+
+        // Células nos extremos que ultrapassam a costa orgânica caem no Vazio abissal (sem malha 3D)
+        if (distCentro > raioLimite && !ehPromontorioEsquife && Math.hypot(x - 11, y - 11) > 6.5) {
+          grid[x][y].terreno = "void";
+          grid[x][y].objeto = null;
+          grid[x][y].elevacao = 0;
+          continue;
+        }
+
         // Escala 0.13 para criar clareiras orgânicas e depressões de terra úmida
         const nTerreno = noiseGen.fbm2D(x * 0.13, y * 0.13, 3, 2.0, 0.5);
 
@@ -68,7 +88,11 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
       }
     }
 
-    // 2. Clareira de Civilização & Pavimentação Rústica unindo o Núcleo Central à Cabana
+    // 2. Clareira de Civilização & Veias Abissais Orgânicas unindo o Núcleo Central [11,11]
+    // à Cabana [9,11], ao Totem [13,11] e ao Esquife de Transição [3,3]
+    if (AbyssalVeinsGenerator) {
+      AbyssalVeinsGenerator.carvePresetVeins(grid, "dark_forest");
+    }
     grid[11][11].terreno = "cobblestone";
     grid[11][11].elevacao = 0;
     grid[10][11].terreno = "cobblestone";
@@ -79,13 +103,23 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
     // Núcleo Central Senhorial (onde os servos depositam a madeira inicial)
     grid[11][11].objeto = "poi_nucleo_senhorial_era1_nv1"; // +2 Pop
 
-    // Apenas UMA Cabana pioneira inicial
-    grid[9][11].objeto = "cabana_pioneira_floresta"; // +1 Pop
+    // Apenas UMA Cabana pioneira inicial (Soberana em Pegada 2×2: Âncora [8, 11] + Bloqueados [9,11], [8,12], [9,12])
+    grid[8][11].objeto = "cabana_pioneira_floresta"; // +1 Pop (Âncora 2x2)
+    grid[8][11].bloqueado = false;
+    grid[9][11].objeto = null;
+    grid[9][11].bloqueado = true;
+    grid[9][11].ancora = { x: 8, y: 11 };
+    grid[8][12].objeto = null;
+    grid[8][12].bloqueado = true;
+    grid[8][12].ancora = { x: 8, y: 11 };
+    grid[9][12].objeto = null;
+    grid[9][12].bloqueado = true;
+    grid[9][12].ancora = { x: 8, y: 11 };
 
     // Itens Canônicos da Colônia Inicial do Ato I (Sincronia Estrita com o FBX Forge)
     grid[9][10].objeto = "piso_tabuas_floresta";           // Passadiço de tábuas
     grid[11][9].objeto = "post_lantern";                   // Poste com Lampião de Óleo (ilumina a noite)
-    grid[8][11].objeto = "post";                           // Poste de demarcação rústico
+    grid[7][11].objeto = "post";                           // Poste de demarcação rústico
     grid[9][13].objeto = "fence_gate";                     // Portão rústico de entrada
     grid[8][13].objeto = "fence";                          // Paliçada de madeira
     grid[10][13].objeto = "fence_broken";                  // Paliçada fraturada
@@ -94,7 +128,7 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
     grid[12][10].objeto = "pumpkin_orange";                // Abóbora silvestre colhível
     grid[12][11].objeto = "pumpkin_yellow";                // Abóbora amarela dos pântanos
     grid[12][9].objeto = "pumpkin_orange_jackolantern";    // Abóbora ritual iluminada
-    grid[8][12].objeto = "pumpkin_yellow_jackolantern";    // Abóbora rúnica brilhante
+    grid[7][12].objeto = "pumpkin_yellow_jackolantern";    // Abóbora rúnica brilhante
     grid[13][11].objeto = "shrine";                        // Totem de almas do despertar
     grid[3][3].objeto = "coffin";                          // Esquife ancestral da transição para o Ato II
 
@@ -102,10 +136,10 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
     // Matriz de controle estrito de ocupação para evitar sobreposição de pegadas multi-tile
     const ocupado = Array.from({ length: gridSize }, () => Array(gridSize).fill(false));
 
-    // Reserva sagrada da clareira central e entorno da colônia inicial
+    // Reserva sagrada da clareira central e entorno da colônia inicial + Vazio abissal
     for (let x = 0; x < gridSize; x++) {
       for (let y = 0; y < gridSize; y++) {
-        if (Math.hypot(x - 10, y - 11) <= 3.4 || grid[x][y].objeto) {
+        if (grid[x][y].terreno === "void" || Math.hypot(x - 10, y - 11) <= 3.4 || grid[x][y].objeto || grid[x][y].bloqueado) {
           ocupado[x][y] = true;
         }
       }
@@ -265,12 +299,62 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
         }
       }
     }
+
+    // PASSO D: ADEREÇOS DO ATO I (FALÉSIAS ROCHOSAS, PENEDOS E FLORES SILVESTRES)
+    // 1. Escarpas rochosas de borda: guarnecem o limite entre a terra firme e o Vazio
+    for (let x = 0; x < gridSize; x++) {
+      for (let y = 0; y < gridSize; y++) {
+        if (ocupado[x][y] || grid[x][y].objeto || grid[x][y].terreno === "void") continue;
+
+        // Verifica se é um tile de falésia (adjacente ao Vazio)
+        let vizinhoVoid = false;
+        const vizinhos = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (const [vx, vy] of vizinhos) {
+          const nx = x + vx;
+          const ny = y + vy;
+          if (nx < 0 || nx >= gridSize || ny < 0 || ny >= gridSize || grid[nx][ny].terreno === "void") {
+            vizinhoVoid = true;
+            break;
+          }
+        }
+
+        if (vizinhoVoid) {
+          const hCliff = Math.abs(Math.sin(x * 43.19 + y * 83.71) * 31415.92) % 1;
+          if (hCliff > 0.55) {
+            grid[x][y].objeto = hCliff > 0.80 ? "rocks_deco" : "prop_agrupamento_rochas_abissais";
+            ocupado[x][y] = true;
+          }
+        }
+      }
+    }
+
+    // 2. Semeia rochas decorativas e flores nas clareiras e limites do ecossistema
+    for (let x = 0; x < gridSize; x++) {
+      for (let y = 0; y < gridSize; y++) {
+        if (ocupado[x][y] || grid[x][y].objeto || grid[x][y].terreno === "void") continue;
+        const hProp = Math.abs(Math.sin(x * 37.17 + y * 91.43) * 29173.81) % 1;
+
+        if (grid[x][y].terreno === "dirt" && hProp > 0.88) {
+          grid[x][y].objeto = "rocks_deco"; // Penedo monolítico natural
+          ocupado[x][y] = true;
+        } else if (grid[x][y].terreno === "dark_grass" && hProp > 0.94) {
+          grid[x][y].objeto = "prop_agrupamento_rochas_abissais"; // Grupo de rochas
+          ocupado[x][y] = true;
+        } else if (grid[x][y].terreno === "dark_grass" && hProp > 0.86 && hProp <= 0.94) {
+          grid[x][y].objeto = "flowers"; // Flores silvestres da floresta negra
+          ocupado[x][y] = true;
+        }
+      }
+    }
   } else if (nome === "butcher_district") {
     // ATO II: DISTRITO DO TALHO (Ciclo Visceral · Processamento de Corpos em Carne & Ossos)
     for (let x = 0; x < gridSize; x++) {
       for (let y = 0; y < gridSize; y++) {
         grid[x][y].terreno = "dirt";
       }
+    }
+    if (AbyssalVeinsGenerator) {
+      AbyssalVeinsGenerator.carvePresetVeins(grid, "butcher_district");
     }
     for (let x = 6; x <= 17; x++) {
       for (let y = 6; y <= 17; y++) {
@@ -345,6 +429,9 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
       for (let y = 0; y < gridSize; y++) {
         grid[x][y].terreno = "grass";
       }
+    }
+    if (AbyssalVeinsGenerator) {
+      AbyssalVeinsGenerator.carvePresetVeins(grid, "living_village");
     }
     for (let i = 0; i < gridSize; i++) {
       const ry = Math.floor(i * 0.7) + 3;

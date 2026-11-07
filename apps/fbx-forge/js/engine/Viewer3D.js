@@ -4,6 +4,9 @@
  * Iluminação PBR balanceada, preservação de materiais de GLB e modo Noite de Luar.
  */
 
+import { FootprintValidator } from '../core/FootprintValidator.js';
+import { DioramaComposer } from './DioramaComposer.js';
+
 export class Viewer3D {
   constructor(canvasElement) {
     this.canvas = canvasElement;
@@ -12,6 +15,7 @@ export class Viewer3D {
     this.renderer = null;
     this.controls = null;
     this.clock = new THREE.Clock();
+    this.dioramaComposer = new DioramaComposer();
 
     // Entidades Ativas
     this.currentModel = null;
@@ -1222,30 +1226,27 @@ export class Viewer3D {
 
     const box = new THREE.Box3().setFromObject(object);
     const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
 
     const dimX = parseFloat(size.x.toFixed(2));
     const dimY = parseFloat(size.y.toFixed(2));
     const dimZ = parseFloat(size.z.toFixed(2));
+    const minY = parseFloat((box.min.y || 0).toFixed(4));
+    const centerX = parseFloat((center.x || 0).toFixed(4));
+    const centerZ = parseFloat((center.z || 0).toFixed(4));
 
-    // Cálculo do Footprint Sugerido no Grid Isométrico 2:1 (ASCII limpo)
-    const maxFloor = Math.max(dimX, dimZ);
-    let tiles = '1x1';
-    let tileCount = 1;
-    let areaM2 = 4;
-    if (maxFloor > 1.6 && maxFloor <= 3.6) {
-      tiles = '2x2';
-      tileCount = 4;
-      areaM2 = 16;
-    } else if (maxFloor > 3.6 && maxFloor <= 6.0) {
-      tiles = '3x3';
-      tileCount = 9;
-      areaM2 = 36;
-    } else if (maxFloor > 6.0) {
-      const slots = Math.min(8, Math.ceil(maxFloor / 2));
-      tiles = `${slots}x${slots}`;
-      tileCount = slots * slots;
-      areaM2 = tileCount * 4;
-    }
+    const fpMetrics = FootprintValidator.analyze({
+      width: dimX,
+      height: dimY,
+      depth: dimZ,
+      minY,
+      centerX,
+      centerZ
+    });
+
+    const tiles = fpMetrics.recommendedFootprint;
+    const tileCount = fpMetrics.tileCount;
+    const areaM2 = fpMetrics.areaM2;
 
     // Extração de Texturas 2D (Albedo, Emissive, Normal)
     const textures = [];
@@ -1290,10 +1291,43 @@ export class Viewer3D {
       meshes,
       bones,
       dimensions: { x: dimX, y: dimY, z: dimZ },
+      minY,
+      centerX,
+      centerZ,
       collider: [dimX, dimY, dimZ],
       footprint: { tiles, tileCount, areaM2 },
+      footprintValidation: fpMetrics,
       textures
     };
+  }
+
+  /**
+   * Compõe um Diorama / Prefab Multi-Props a partir das camadas selecionadas ou do modelo atual.
+   * @param {string} dioramaName
+   * @param {Array<THREE.Object3D>} nodesArray
+   */
+  composeDioramaFromNodes(dioramaName = 'diorama_santuario', nodesArray = []) {
+    this.dioramaComposer.clear();
+    const sources = (nodesArray && nodesArray.length > 0)
+      ? nodesArray
+      : (this.currentModel ? this.currentModel.children : []);
+
+    let idx = 0;
+    for (const node of sources) {
+      const pieceId = (node.name || `peca_${idx}`).trim();
+      this.dioramaComposer.addPiece(pieceId, node, {
+        dx: node.position?.x ?? 0,
+        dy: node.position?.y ?? 0,
+        dz: node.position?.z ?? 0,
+        rotY: node.rotation?.y ?? 0,
+        scale: node.scale?.x ?? 1.0
+      });
+      idx++;
+    }
+
+    const group = this.dioramaComposer.assembleDioramaGroup(dioramaName);
+    const blueprint = this.dioramaComposer.computeDioramaBlueprint(dioramaName);
+    return { group, blueprint };
   }
 
   getSnapshotDataURL() {

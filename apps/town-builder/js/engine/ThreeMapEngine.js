@@ -7,14 +7,17 @@
  */
 
 import { GRID_SIZE } from './WorldSystem.js';
+import { EngineRegistry } from '../core/EngineRegistry.js';
 import { FBXModelManager } from './FBXModelManager.js';
 import { CATALOGO } from '../data/DB_Catalogo.js';
-import { TIERS_EVOLUCAO } from '../core/GameState.js';
+import { TIERS_EVOLUCAO, GameState } from '../core/GameState.js';
 import { TerrainTextureGenerator } from './TerrainTextureGenerator.js';
 import { CharacterSystem3D } from './CharacterSystem3D.js';
 import { VoidParticleEngine3D } from './ThreeParticleShaderSystem.js';
 import { setParticleBridge3D } from '../core/ParticlePool.js';
 import { manifestService } from '../core/VoidManifestService.js';
+import { InfluenceSphereSystem } from './InfluenceSphereSystem.js';
+import { ForegroundLayerSystem, easeInOutCubic, lerp } from './ForegroundLayerSystem.js';
 
 export class ThreeMapEngineClass {
   constructor() {
@@ -40,8 +43,17 @@ export class ThreeMapEngineClass {
     this.collidersGroup = null;
     this.criaturasGroup = null;
     this.cursorGroup = null;
+    this.influenceRingsGroup = null;
     this.luzesGroup = null;
     this.debugGroup = null;
+
+    // Estado 3D de Seleção, Anéis de Influência, Pulsos Elásticos e Tween de Câmera
+    this.selectedCell = { x: -1, y: -1 };
+    this.activeInfluenceRing = null;
+    this.activePulses = new Map();
+    this.cameraTween = null;
+    this.isTweeningRotation = false;
+    this.lastGridRef = null;
 
     // Mapas de Malhas Ativas
     this.tileMeshes = new Map(); // "x,y" -> Mesh
@@ -59,14 +71,17 @@ export class ThreeMapEngineClass {
     this._emberGeom = null;
 
     // Height Fog Volumétrico por Altitude (webgpu_fog_height)
+    const createColorSafe = (hex) => (typeof THREE !== 'undefined' && THREE.Color)
+      ? new THREE.Color(hex)
+      : { hex, setHex(h) { this.hex = h; return this; }, clone() { return createColorSafe(this.hex); } };
     this.fogUniforms = {
       uFogTime: { value: 0.0 },
       uFogHeight: { value: 11.5 },
       uFogFalloff: { value: 0.21 },
       uFogDensity: { value: 0.56 },
       uFogNight: { value: 0.0 },
-      uFogMistColor: { value: new THREE.Color(0x1b332b) },
-      uFogAbyssColor: { value: new THREE.Color(0x06070a) }
+      uFogMistColor: { value: createColorSafe(0x1b332b) },
+      uFogAbyssColor: { value: createColorSafe(0x06070a) }
     };
     this.groundMistGroup = null;
     this.groundMistLayers = [];
@@ -96,6 +111,14 @@ export class ThreeMapEngineClass {
     // Callbacks do Jogo
     this.onTileClick = null;
     this.onTileHover = null;
+    this.onTileHold = null;
+
+    // Isolamento de Estado Touch/Pointer (Zero Clique Fantasma)
+    this._pointerStartedOnCanvas = false;
+    this._activePointers = new Set();
+    this._hadMultiTouchInGesture = false;
+    this._longPressConsumed = false;
+    this._holdTimer = null;
 
     // Terreno instanciado: uma InstancedMesh por tipo de solo (poucas draw calls)
     this.terrenoInst = new Map(); // tipo -> { mesh, tiles: Int32Array, count }
@@ -187,6 +210,8 @@ export class ThreeMapEngineClass {
     this.collidersGroup.name = "CollidersGroup";
     this.criaturasGroup = new THREE.Group();
     this.cursorGroup = new THREE.Group();
+    this.influenceRingsGroup = new THREE.Group();
+    this.influenceRingsGroup.name = "InfluenceRingsGroup";
     this.luzesGroup = new THREE.Group();
     this.debugGroup = new THREE.Group();
 
@@ -195,6 +220,7 @@ export class ThreeMapEngineClass {
     this.scene.add(this.collidersGroup);
     this.scene.add(this.criaturasGroup);
     this.scene.add(this.cursorGroup);
+    this.scene.add(this.influenceRingsGroup);
     this.scene.add(this.luzesGroup);
     this.scene.add(this.debugGroup);
 
@@ -458,9 +484,20 @@ export class ThreeMapEngineClass {
    * Remoção por troca com o último slot mantém as instâncias compactas.
    */
   _definirTileTerreno(idx, tipo, gx, gy, elev) {
+    let info = this.tileInfo[idx];
+
+    // Se o terreno for Vazio abissal ("void"), remove de qualquer InstancedMesh e não aloca chão físico
+    if (tipo === 'void') {
+      if (info) {
+        this._removerDoTipo(info.tipo, info.slot);
+        delete this.tileInfo[idx];
+      }
+      return;
+    }
+
     if (!this.terrenoInst.has(tipo)) tipo = 'dark_grass';
     const inst = this.terrenoInst.get(tipo);
-    let info = this.tileInfo[idx];
+    if (!inst) return;
 
     if (info && info.tipo !== tipo) {
       this._removerDoTipo(info.tipo, info.slot);
@@ -810,6 +847,7 @@ export class ThreeMapEngineClass {
    */
   syncGrid(grid) {
     if (!grid || !this.isInitialized) return;
+    this.lastGridRef = grid;
 
     let mudou = false;
 
@@ -843,6 +881,12 @@ export class ThreeMapEngineClass {
     }
 
     if (mudou) {
+      if (InfluenceSphereSystem) {
+        InfluenceSphereSystem.rebuildSpheresFromWorld(grid);
+      }
+      if (this.selectedCell && this.selectedCell.x >= 0 && this.selectedCell.y >= 0) {
+        this._atualizarAnelInfluencia3D(this.selectedCell.x, this.selectedCell.y);
+      }
       this._sincronizarLuzesEmanacao();
       this._reconstruirListaFlora();
       if (VoidParticleEngine3D.isInitialized) {
@@ -1072,11 +1116,16 @@ export class ThreeMapEngineClass {
         this._fallbackGeom = new THREE.BoxGeometry(this.TILE_SIZE * 0.65, h, this.TILE_SIZE * 0.65);
         this._fallbackMat = new THREE.MeshStandardMaterial({
           color: 0x475569,
-          roughness: 0.8
+          roughness: 0.8,
+          transparent: false,
+          opacity: 1.0
         });
         this._aplicarShaderHeightFog(this._fallbackMat);
       }
       obj3D = new THREE.Mesh(this._fallbackGeom, this._fallbackMat);
+      if (obj3D.scale && typeof obj3D.scale.set === 'function') {
+        obj3D.scale.set(1, 1, 1);
+      }
       obj3D.position.set(wpos.x + offsetX, wpos.y + h / 2, wpos.z + offsetZ);
       obj3D.userData = { gx, gy, objetoId };
     }
@@ -1100,7 +1149,18 @@ export class ThreeMapEngineClass {
     hitCollider.name = `hit_collider_${gx}_${gy}`;
     hitCollider.userData = { gx, gy, objetoId, isHitCollider: true };
 
-    obj3D.userData = { objetoId, nivel, gx, gy, isFBX, isFlora, windPhase, hitCollider };
+    obj3D.userData = {
+      objetoId,
+      nivel,
+      gx,
+      gy,
+      isFBX,
+      isFlora,
+      windPhase,
+      hitCollider,
+      baseScale: escalaCalculada,
+      occlusionOpacity: 1.0
+    };
     if (this.modoRaioX) {
       this._aplicarMaterialRaioX(obj3D, true);
     }
@@ -1412,19 +1472,361 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Controles de Câmera: Rotação para a esquerda (Q / Botão HUD)
+   * Localiza a malha 3D de um edifício/estrutura na grade (suporta chaves 'x,y', 'x_y' e resolução de âncora)
    */
-  rotateLeft() {
-    this.targetYaw -= Math.PI / 4; // 45° de rotação suave
-    this.markDirty();
+  _obterEdificioMesh(gx, gy) {
+    if (gx === undefined || gy === undefined || gx < 0 || gy < 0) return null;
+    let rx = gx;
+    let ry = gy;
+    if (this.lastGridRef && this.lastGridRef[gx] && this.lastGridRef[gx][gy] && this.lastGridRef[gx][gy].ancora) {
+      rx = this.lastGridRef[gx][gy].ancora.x;
+      ry = this.lastGridRef[gx][gy].ancora.y;
+    }
+    return (
+      this.edificioMeshes.get(`${rx},${ry}`) ||
+      this.edificioMeshes.get(`${rx}_${ry}`) ||
+      this.edificioMeshes.get(`${gx},${gy}`) ||
+      this.edificioMeshes.get(`${gx}_${gy}`) ||
+      null
+    );
   }
 
   /**
-   * Controles de Câmera: Rotação para a direita (E / Botão HUD)
+   * Define a célula atualmente selecionada/inspecionada e projeta o Anel 3D de Esfera de Influência
+   */
+  setSelectedCell(gx, gy) {
+    if (gx === null || gy === null || gx === undefined || gy === undefined || gx < 0 || gy < 0) {
+      this.selectedCell = { x: -1, y: -1 };
+      this._atualizarAnelInfluencia3D(-1, -1);
+      this.markDirty(600);
+      return;
+    }
+    let rx = gx;
+    let ry = gy;
+    if (this.lastGridRef && this.lastGridRef[gx] && this.lastGridRef[gx][gy] && this.lastGridRef[gx][gy].ancora) {
+      rx = this.lastGridRef[gx][gy].ancora.x;
+      ry = this.lastGridRef[gx][gy].ancora.y;
+    }
+    this.selectedCell = { x: rx, y: ry };
+    this._atualizarAnelInfluencia3D(rx, ry);
+    this.markDirty(1200);
+  }
+
+  /**
+   * Constrói ou remove o Anel Rúnico 3D de Esfera de Influência no solo (y = 0.35)
+   */
+  _atualizarAnelInfluencia3D(gx, gy) {
+    if (typeof THREE === "undefined") return;
+    if (!this.influenceRingsGroup) {
+      this.influenceRingsGroup = new THREE.Group();
+      this.influenceRingsGroup.name = "InfluenceRings3D";
+      if (this.scene) this.scene.add(this.influenceRingsGroup);
+    }
+
+    while (this.influenceRingsGroup.children.length > 0) {
+      const child = this.influenceRingsGroup.children[0];
+      this.influenceRingsGroup.remove(child);
+      if (child.children) {
+        for (let i = 0; i < child.children.length; i++) {
+          const sub = child.children[i];
+          if (sub.geometry && sub.geometry.dispose) sub.geometry.dispose();
+          if (sub.material && sub.material.dispose) sub.material.dispose();
+        }
+      }
+    }
+    this.activeInfluenceRing = null;
+
+    if (gx < 0 || gy < 0 || gx >= GRID_SIZE || gy >= GRID_SIZE) return;
+
+    let rx = gx;
+    let ry = gy;
+    if (this.lastGridRef && this.lastGridRef[gx] && this.lastGridRef[gx][gy] && this.lastGridRef[gx][gy].ancora) {
+      rx = this.lastGridRef[gx][gy].ancora.x;
+      ry = this.lastGridRef[gx][gy].ancora.y;
+    }
+
+    let sphere = InfluenceSphereSystem ? InfluenceSphereSystem.getSphereAtRoot(rx, ry) : null;
+    if (!sphere && this.lastGridRef && this.lastGridRef[rx] && this.lastGridRef[rx][ry]) {
+      const cel = this.lastGridRef[rx][ry];
+      if (cel.objeto && InfluenceSphereSystem) {
+        sphere = InfluenceSphereSystem.registerSphere(rx, ry, cel.objeto, cel.nivel || 1);
+      }
+    }
+    if (!sphere) return;
+
+    const idStr = String(sphere.buildingId || "");
+    let corHex = 0xc9a227; // Ouro rúnico default (#c9a227)
+    if (idStr === "butcher_table" || idStr === "cowking" || idStr === "talho_carnificina") {
+      corHex = 0xdc2626; // Carmesim visceral
+    } else if (idStr === "tower" || idStr === "torre_vigia_floresta") {
+      corHex = 0x38bdf8; // Azul arcano de vigília
+    }
+
+    const radiusWorld = sphere.radius * this.TILE_SIZE;
+    const wpos = this.gridToWorld(sphere.gx, sphere.gy, 0);
+
+    const ringGroup = new THREE.Group();
+    ringGroup.position.set(wpos.x, (wpos.y || 0) + 0.35, wpos.z);
+
+    const ringGeom = new THREE.RingGeometry(Math.max(0.5, radiusWorld - 0.8), radiusWorld, 48);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: corHex,
+      transparent: true,
+      opacity: 0.85,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const ringMesh = new THREE.Mesh(ringGeom, ringMat);
+    if (ringMesh.rotation) ringMesh.rotation.x = -Math.PI / 2;
+
+    const discGeom = THREE.CircleGeometry
+      ? new THREE.CircleGeometry(radiusWorld, 48)
+      : new THREE.RingGeometry(0.01, radiusWorld, 32);
+    const discMat = new THREE.MeshBasicMaterial({
+      color: corHex,
+      transparent: true,
+      opacity: 0.16,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const discMesh = new THREE.Mesh(discGeom, discMat);
+    if (discMesh.rotation) discMesh.rotation.x = -Math.PI / 2;
+
+    ringGroup.add(discMesh);
+    ringGroup.add(ringMesh);
+    ringGroup.userData = {
+      gx: sphere.gx,
+      gy: sphere.gy,
+      buildingId: sphere.buildingId,
+      type: sphere.type,
+      radius: sphere.radius,
+      radiusWorld,
+      colorHex: corHex,
+      ringMesh,
+      discMesh
+    };
+
+    this.influenceRingsGroup.add(ringGroup);
+    this.activeInfluenceRing = ringGroup;
+  }
+
+  /**
+   * Dispara uma pulsação elástica 3D (scale 1.0 -> 1.15 -> 1.0 em 320ms) ao clicar ou aprimorar edifício
+   */
+  triggerBuildingPulse(gx, gy, durationMs = 320) {
+    let rx = gx;
+    let ry = gy;
+    if (this.lastGridRef && this.lastGridRef[gx] && this.lastGridRef[gx][gy] && this.lastGridRef[gx][gy].ancora) {
+      rx = this.lastGridRef[gx][gy].ancora.x;
+      ry = this.lastGridRef[gx][gy].ancora.y;
+    }
+
+    const mesh = this._obterEdificioMesh(rx, ry);
+    const key = `${rx},${ry}`;
+    const pulseEntry = {
+      gx: rx,
+      gy: ry,
+      elapsedMs: 0,
+      durationMs: Math.max(80, durationMs),
+      maxScale: 1.15,
+      currentMultiplier: 1.08
+    };
+    this.activePulses.set(key, pulseEntry);
+
+    if (mesh && mesh.scale && typeof mesh.scale.set === "function") {
+      const base = (mesh.userData && mesh.userData.baseScale) || 1.0;
+      const s = base * pulseEntry.currentMultiplier;
+      mesh.scale.set(s, s, s);
+    }
+    this.markDirty(durationMs + 200);
+    return pulseEntry;
+  }
+
+  /**
+   * Atualiza todas as pulsações elásticas 3D ativas (1.0 -> 1.15 -> 1.0)
+   */
+  _atualizarPulsosEdificios3D(passoSegundos) {
+    if (!this.activePulses || this.activePulses.size === 0) return;
+    const dtMs = Math.max(1, passoSegundos * 1000);
+
+    for (const [key, pulse] of this.activePulses.entries()) {
+      pulse.elapsedMs += dtMs;
+      const t = Math.min(1.0, pulse.elapsedMs / pulse.durationMs);
+      const wave = Math.sin(t * Math.PI); // 0 -> 1 -> 0
+      const mult = 1.0 + (pulse.maxScale - 1.0) * wave;
+      pulse.currentMultiplier = t >= 1.0 ? 1.0 : mult;
+
+      const mesh = this._obterEdificioMesh(pulse.gx, pulse.gy);
+      if (mesh && mesh.scale && typeof mesh.scale.set === "function") {
+        const base = (mesh.userData && mesh.userData.baseScale) || 1.0;
+        const finalScale = base * pulse.currentMultiplier;
+        mesh.scale.set(finalScale, finalScale, finalScale);
+      }
+
+      if (t >= 1.0) {
+        this.activePulses.delete(key);
+      } else {
+        this.markDirty(100);
+      }
+    }
+  }
+
+  /**
+   * Oclusão Dinâmica 3D: reduz a opacidade para 0.35 em árvores e estruturas altas
+   * quando servos, Mordecai ou o cursor estão atrás delas em relação ao yaw da câmera
+   */
+  _atualizarOclusao3D() {
+    if (!this.edificioMeshes || this.edificioMeshes.size === 0 || !ForegroundLayerSystem) return;
+
+    const cursorRef = (this.mouseGrid && this.mouseGrid.x >= 0 && this.mouseGrid.y >= 0)
+      ? this.mouseGrid
+      : null;
+
+    for (const [, obj3D] of this.edificioMeshes.entries()) {
+      if (!obj3D || !obj3D.userData) continue;
+      const { gx, gy, objetoId } = obj3D.userData;
+      const targetAlpha = ForegroundLayerSystem.getTileOcclusionAlpha(gx, gy, objetoId, {
+        cursor: cursorRef,
+        yaw: this.currentYaw
+      });
+
+      const currentAlpha = obj3D.userData.occlusionOpacity !== undefined ? obj3D.userData.occlusionOpacity : 1.0;
+      if (Math.abs(currentAlpha - targetAlpha) < 0.001) continue;
+
+      obj3D.userData.occlusionOpacity = targetAlpha;
+      const isOccluded = targetAlpha < 0.99;
+
+      const aplicarAlphaMesh = (meshNode) => {
+        if (!meshNode || !meshNode.material) return;
+        // Se usa o material fallback compartilhado e precisa ficar translúcido, instancia material próprio
+        if (meshNode.material === this._fallbackMat && isOccluded && typeof THREE !== "undefined" && THREE.MeshStandardMaterial) {
+          meshNode.material = new THREE.MeshStandardMaterial({
+            color: 0x475569,
+            roughness: 0.8,
+            transparent: true,
+            opacity: targetAlpha
+          });
+          return;
+        }
+        if (Array.isArray(meshNode.material)) {
+          meshNode.material.forEach((m) => {
+            m.transparent = isOccluded;
+            m.opacity = targetAlpha;
+          });
+        } else {
+          meshNode.material.transparent = isOccluded;
+          meshNode.material.opacity = targetAlpha;
+        }
+      };
+
+      if (typeof obj3D.traverse === "function") {
+        obj3D.traverse((child) => {
+          if (child.isMesh || child.material) aplicarAlphaMesh(child);
+        });
+      } else {
+        aplicarAlphaMesh(obj3D);
+      }
+    }
+  }
+
+  /**
+   * Inicia um Tween suave de câmera 3D (pan X/Z, zoom e rotação yaw) usando easeInOutCubic
+   */
+  tweenCamera3D({ targetX, targetZ, targetZoom, targetYaw, durationMs = 450 } = {}) {
+    const startX = this.targetCenter.x;
+    const startZ = this.targetCenter.z;
+    const startZoom = this.zoom;
+    const startYaw = this.currentYaw;
+
+    const endX = typeof targetX === "number" ? targetX : startX;
+    const endZ = typeof targetZ === "number" ? targetZ : startZ;
+    const endZoom = typeof targetZoom === "number" ? Math.min(Math.max(targetZoom, 0.3), 4.5) : startZoom;
+    const endYaw = typeof targetYaw === "number" ? targetYaw : this.targetYaw;
+
+    if (typeof targetYaw === "number") {
+      this.targetYaw = endYaw;
+      this.isTweeningRotation = true;
+    }
+
+    this.cameraTween = {
+      startX,
+      startZ,
+      startZoom,
+      startYaw,
+      targetX: endX,
+      targetZ: endZ,
+      targetZoom: endZoom,
+      targetYaw: endYaw,
+      elapsedMs: 0,
+      durationMs: Math.max(50, durationMs),
+      active: true
+    };
+
+    this.markDirty(durationMs + 250);
+    return this.cameraTween;
+  }
+
+  /**
+   * Centraliza suavemente a câmera 3D sobre uma célula da grade (gx, gy) com zoom cinematográfico
+   */
+  tweenToGrid(gx, gy, targetZoom = 1.35, durationMs = 600) {
+    const wpos = this.gridToWorld(gx, gy, 0);
+    return this.tweenCamera3D({
+      targetX: wpos.x,
+      targetZ: wpos.z,
+      targetZoom,
+      durationMs
+    });
+  }
+
+  /**
+   * Atualiza o estado de interpolação do Tween 3D de câmera a cada frame
+   */
+  _updateCameraTween3D(dtMs) {
+    if (!this.cameraTween || !this.cameraTween.active) return false;
+    const tw = this.cameraTween;
+    tw.elapsedMs += Math.max(0, dtMs);
+    const rawT = Math.min(1.0, tw.elapsedMs / tw.durationMs);
+    const eased = easeInOutCubic(rawT);
+
+    this.targetCenter.x = lerp(tw.startX, tw.targetX, eased);
+    this.targetCenter.z = lerp(tw.startZ, tw.targetZ, eased);
+    this.zoom = lerp(tw.startZoom, tw.targetZoom, eased);
+    this.currentYaw = lerp(tw.startYaw, tw.targetYaw, eased);
+
+    this.updateCameraProjection();
+
+    if (rawT >= 1.0) {
+      this.targetCenter.x = tw.targetX;
+      this.targetCenter.z = tw.targetZ;
+      this.zoom = tw.targetZoom;
+      this.currentYaw = tw.targetYaw;
+      this.targetYaw = tw.targetYaw;
+      tw.active = false;
+      this.cameraTween = null;
+      this.isTweeningRotation = false;
+    } else {
+      this.markDirty(120);
+    }
+    return true;
+  }
+
+  /**
+   * Controles de Câmera: Rotação para a esquerda (Q / Botão HUD) com Tween suave
+   */
+  rotateLeft() {
+    const nextYaw = this.targetYaw - Math.PI / 4; // 45° de rotação suave
+    this.tweenCamera3D({ targetYaw: nextYaw, durationMs: 420 });
+    this.markDirty(500);
+  }
+
+  /**
+   * Controles de Câmera: Rotação para a direita (E / Botão HUD) com Tween suave
    */
   rotateRight() {
-    this.targetYaw += Math.PI / 4;
-    this.markDirty();
+    const nextYaw = this.targetYaw + Math.PI / 4;
+    this.tweenCamera3D({ targetYaw: nextYaw, durationMs: 420 });
+    this.markDirty(500);
   }
 
   /**
@@ -1518,10 +1920,17 @@ export class ThreeMapEngineClass {
   }
 
   /**
-   * Ligações de Eventos de Interação (Pan, Rotação Livre, Zoom, Raycasting)
+   * Ligações de Eventos de Interação (Pan, Rotação Livre, Zoom, Raycasting, Isolamento Touch & Long-Press Radial)
    */
   _bindEvents() {
     if (!this.canvas) return;
+
+    const clearHoldTimer = () => {
+      if (this._holdTimer) {
+        clearTimeout(this._holdTimer);
+        this._holdTimer = null;
+      }
+    };
 
     // Movimento do Mouse e Toque (Pan Suave 1:1, Rotação e Picking)
     const onPointerMove = (e) => {
@@ -1532,7 +1941,16 @@ export class ThreeMapEngineClass {
 
       if (this.pointerDownPos) {
         const d = Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y);
-        if (d > 5) this.hasMovedDrag = true;
+        if (d > 7) {
+          this.hasMovedDrag = true;
+          clearHoldTimer();
+        }
+      }
+
+      if (this._activePointers && this._activePointers.size >= 2) {
+        this._hadMultiTouchInGesture = true;
+        clearHoldTimer();
+        return;
       }
 
       if (this.isRotating) {
@@ -1573,8 +1991,37 @@ export class ThreeMapEngineClass {
       }
     });
 
-    // Pressionar Botão ou Toque
+    // Pressionar Botão ou Toque (Exclusivo e Isolado ao Canvas)
     this.canvas.addEventListener('pointerdown', (e) => {
+      if (e.target && e.target !== this.canvas) {
+        this._pointerStartedOnCanvas = false;
+        return;
+      }
+
+      // Se o Disco Radial Glassmórfico estiver aberto, tocar no mapa apenas o recolhe sem disparar ação fantasma
+      const radialMenu = EngineRegistry ? EngineRegistry.get("RadialTouchMenu") : null;
+      if (radialMenu && typeof radialMenu.isOpen === "function" && radialMenu.isOpen()) {
+        radialMenu.close();
+        this._pointerStartedOnCanvas = false;
+        return;
+      }
+
+      if (e.pointerId !== undefined) {
+        this._activePointers.add(e.pointerId);
+      }
+
+      if (this._activePointers.size >= 2) {
+        this._hadMultiTouchInGesture = true;
+        this.isDragging = false;
+        this.isRotating = false;
+        clearHoldTimer();
+        return;
+      }
+
+      this._pointerStartedOnCanvas = true;
+      this._hadMultiTouchInGesture = false;
+      this._longPressConsumed = false;
+
       this.markDirty();
       const rect = this.canvas.getBoundingClientRect();
       this.mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -1582,9 +2029,33 @@ export class ThreeMapEngineClass {
 
       this.pointerDownPos = { x: e.clientX, y: e.clientY };
       this.hasMovedDrag = false;
+      this._updateRaycastHover();
+
+      // Inicia detecção de Long-Press (Segurar num item do cenário abre o Disco Radial Glassmórfico)
+      clearHoldTimer();
+      const startGx = this.mouseGrid.x;
+      const startGy = this.mouseGrid.y;
+      const startClientX = e.clientX;
+      const startClientY = e.clientY;
+
+      if (startGx >= 0 && startGx < GRID_SIZE && startGy >= 0 && startGy < GRID_SIZE) {
+        this._holdTimer = setTimeout(() => {
+          this._holdTimer = null;
+          if (!this.hasMovedDrag && !this._hadMultiTouchInGesture && this._activePointers.size <= 1) {
+            if (typeof this.onTileHold === "function") {
+              const opened = this.onTileHold(startGx, startGy, startClientX, startClientY, e);
+              if (opened) {
+                this._longPressConsumed = true;
+                this.isDragging = false;
+              }
+            }
+          }
+        }, 340);
+      }
 
       // 1. Rotação livre (Botão do meio / scroll, ou Alt + Clique)
       if (e.button === 1 || (e.button === 0 && e.altKey)) {
+        clearHoldTimer();
         this.isRotating = true;
         this.dragStart.x = e.clientX;
         this.dragStart.y = e.clientY;
@@ -1594,6 +2065,7 @@ export class ThreeMapEngineClass {
 
       // 2. Pan com botão direito ou Shift
       if (e.button === 2 || (e.button === 0 && e.shiftKey)) {
+        clearHoldTimer();
         this.isDragging = true;
         this.dragStart.x = e.clientX;
         this.dragStart.y = e.clientY;
@@ -1609,7 +2081,7 @@ export class ThreeMapEngineClass {
       }
 
       // 3. MODO MÃO / CÂMERA LIVRE: botão esquerdo ou toque inicia Pan suave 1:1 pelo reino!
-      if (this.modoCameraLivre && e.button === 0) {
+      if (this.modoCameraLivre && (e.button === 0 || e.pointerType === "touch")) {
         this.isDragging = true;
         this.dragStart.x = e.clientX;
         this.dragStart.y = e.clientY;
@@ -1624,9 +2096,10 @@ export class ThreeMapEngineClass {
         return;
       }
 
-      // 4. Modos de Ação (Pintar / Apagar)
-      if (e.button === 0) {
-        this._updateRaycastHover();
+      // 4. Modos de Ação (Pintar / Apagar):
+      // No Desktop (mouse), aplica imediatamente; no Touch (iPad/iPhone), aguarda confirmação no pointerup
+      // para nunca colidir com Pinch-to-Zoom (2 dedos) ou Long-Press Radial!
+      if (e.button === 0 && e.pointerType !== "touch") {
         if (this.mouseGrid.x >= 0 && this.mouseGrid.x < GRID_SIZE &&
             this.mouseGrid.y >= 0 && this.mouseGrid.y < GRID_SIZE) {
           if (this.onTileClick) {
@@ -1637,6 +2110,12 @@ export class ThreeMapEngineClass {
     });
 
     const stopDrag = (e) => {
+      clearHoldTimer();
+
+      if (e && e.pointerId !== undefined) {
+        this._activePointers.delete(e.pointerId);
+      }
+
       try {
         if (this.canvas && typeof this.canvas.releasePointerCapture === 'function' && this._capturedPointerId !== undefined && this._capturedPointerId !== null) {
           this.canvas.releasePointerCapture(this._capturedPointerId);
@@ -1644,8 +2123,17 @@ export class ThreeMapEngineClass {
         }
       } catch (_) {}
 
-      if (this.modoCameraLivre && !this.hasMovedDrag && e && e.button === 0) {
-        // Foi um toque/clique estático pontual na ferramenta Mão -> Executa inspeção cultural!
+      const isValidSingleTap =
+        this._pointerStartedOnCanvas &&
+        !this.hasMovedDrag &&
+        !this._hadMultiTouchInGesture &&
+        !this._longPressConsumed &&
+        e &&
+        e.type !== "pointercancel" &&
+        (e.button === 0 || e.pointerType === "touch");
+
+      // Dispara o clique validado se estávamos em Modo Câmera Livre OU se foi um toque mobile (adiado do pointerdown)
+      if (isValidSingleTap && (this.modoCameraLivre || e.pointerType === "touch")) {
         this._updateRaycastHover();
         if (this.mouseGrid.x >= 0 && this.mouseGrid.x < GRID_SIZE &&
             this.mouseGrid.y >= 0 && this.mouseGrid.y < GRID_SIZE) {
@@ -1654,9 +2142,15 @@ export class ThreeMapEngineClass {
           }
         }
       }
+
       this.isDragging = false;
       this.isRotating = false;
       this.pointerDownPos = null;
+      if (this._activePointers.size === 0) {
+        this._pointerStartedOnCanvas = false;
+        this._hadMultiTouchInGesture = false;
+        this._longPressConsumed = false;
+      }
       if (this.canvas && this.modoCameraLivre) {
         this.canvas.style.cursor = "grab";
       }
@@ -1797,13 +2291,34 @@ export class ThreeMapEngineClass {
     this._ultimoRender = agora;
     this.tempo += passo;
 
-    // 1. Interpolação Suave do Ângulo de Rotação (independente do framerate)
-    const yawDiff = this.targetYaw - this.currentYaw;
-    if (Math.abs(yawDiff) > 0.0005) {
-      this.currentYaw += yawDiff * (1 - Math.pow(1 - 0.12, passo * 60));
-      this.markDirty(300);
-    } else {
-      this.currentYaw = this.targetYaw;
+    // 1. Tween Suave de Câmera 3D (easeInOutCubic para pan, zoom e rotação)
+    const tweenAtivo = this._updateCameraTween3D(passo * 1000);
+    if (!tweenAtivo) {
+      const yawDiff = this.targetYaw - this.currentYaw;
+      if (Math.abs(yawDiff) > 0.0005) {
+        this.currentYaw += yawDiff * (1 - Math.pow(1 - 0.12, passo * 60));
+        this.markDirty(300);
+      } else {
+        this.currentYaw = this.targetYaw;
+      }
+    }
+
+    // 1.b Pulsação Elástica de Estruturas 3D, Anel de Influência 3D e Oclusão Dinâmica 3D
+    this._atualizarPulsosEdificios3D(passo);
+    this._atualizarOclusao3D();
+    if (this.activeInfluenceRing && this.activeInfluenceRing.userData) {
+      const ud = this.activeInfluenceRing.userData;
+      const pulseAura = Math.sin(this.tempo * 3.2) * 0.035 + 1.0;
+      if (this.activeInfluenceRing.scale && typeof this.activeInfluenceRing.scale.set === "function") {
+        this.activeInfluenceRing.scale.set(pulseAura, 1, pulseAura);
+      }
+      if (ud.ringMesh && ud.ringMesh.material) {
+        ud.ringMesh.material.opacity = 0.72 + Math.sin(this.tempo * 4.0) * 0.18;
+      }
+      if (ud.discMesh && ud.discMesh.material) {
+        ud.discMesh.material.opacity = 0.14 + Math.sin(this.tempo * 3.0) * 0.06;
+      }
+      this.markDirty(120);
     }
 
     // 2. Posicionamento da Câmera em Órbita Isométrica
@@ -1999,3 +2514,8 @@ export class ThreeMapEngineClass {
 }
 
 export const ThreeMapEngine = new ThreeMapEngineClass();
+
+if (EngineRegistry) {
+  EngineRegistry.register('ThreeMap', ThreeMapEngine);
+  EngineRegistry.register('threeMap', ThreeMapEngine);
+}

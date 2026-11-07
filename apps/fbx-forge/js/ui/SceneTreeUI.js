@@ -7,6 +7,8 @@
  * 2. MODO OUTLINER: Árvore hierárquica completa de grupos, armatures e nós da cena.
  */
 
+import { DioramaComposer } from '../engine/DioramaComposer.js';
+
 export class SceneTreeUI {
   constructor({
     container,
@@ -22,6 +24,7 @@ export class SceneTreeUI {
     onAssetForged = null
   }) {
     this.container = container;
+    this.dioramaComposer = new DioramaComposer();
     this.searchInput = searchInput;
     this.selectedNodeInfo = selectedNodeInfo;
     this.btnDeleteSelected = btnDeleteSelected;
@@ -621,6 +624,44 @@ export class SceneTreeUI {
     }
   }
 
+  async handleExportDioramaBlueprint() {
+    const allMeshes = this.viewer.getAllMeshInstances ? this.viewer.getAllMeshInstances() : [];
+    const selectedNodes = allMeshes
+      .filter(m => this.selectedLayerUuids.has(m.uuid))
+      .map(m => m.ref);
+
+    if (selectedNodes.length === 0) {
+      this.modal.showToast('Marque ao menos uma camada nos checkboxes para compor o Diorama.', 'blood');
+      return null;
+    }
+
+    const names = selectedNodes.map(m => m.name || 'peca');
+    const suggestedName = (this._inferCommonName(names) || 'diorama_forjado')
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]/g, '_')
+      .toLowerCase();
+
+    this.dioramaComposer.clear();
+    for (let i = 0; i < selectedNodes.length; i++) {
+      const node = selectedNodes[i];
+      const id = `${node.name || 'peca'}_${i}`;
+      this.dioramaComposer.addPiece(id, node, {
+        dx: node.position?.x ?? 0,
+        dy: node.position?.y ?? 0,
+        dz: node.position?.z ?? 0,
+        rotY: node.rotation?.y ?? 0,
+        scale: node.scale?.x ?? 1.0
+      });
+    }
+
+    const blueprint = this.dioramaComposer.computeDioramaBlueprint(`${suggestedName}_blueprint`);
+    const jsonStr = JSON.stringify(blueprint, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    this.fileStore.downloadBlob(blob, `${blueprint.blueprintId}.json`);
+    this.modal.showToast(`🏛️ Blueprint de Diorama '${blueprint.blueprintId}.json' (${blueprint.footprint}) exportado!`, 'success');
+    return blueprint;
+  }
+
   _updateMultiSelectUI() {
     const count = this.selectedLayerUuids.size;
     const badge = this.container?.querySelector('#multiSelectedBadge');
@@ -712,6 +753,9 @@ export class SceneTreeUI {
         <button class="btn-multi-tool" id="btnIsolateMulti" title="Isolar no visor 3D apenas as camadas marcadas" ${countSelected === 0 ? 'disabled' : ''}>
           👁️ Isolar
         </button>
+        <button class="btn-multi-tool" id="btnComposeDiorama" title="Exportar Blueprint JSON de Diorama Multi-Props compatível com DataExporter" ${countSelected === 0 ? 'disabled' : ''}>
+          🏛️ Diorama
+        </button>
         <button class="btn-multi-tool btn-multi-forge" id="btnExportMulti" title="Unir e exportar camadas marcadas em um novo GLB leve e normalizado" ${countSelected === 0 ? 'disabled' : ''}>
           ${countSelected > 1 ? `💾 Forjar GLB (${countSelected})` : '💾 Forjar GLB'}
         </button>
@@ -739,6 +783,14 @@ export class SceneTreeUI {
       btnIsolateMulti.addEventListener('click', (e) => {
         e.stopPropagation();
         this.handleToggleIsolateSelectedLayers();
+      });
+    }
+
+    const btnComposeDiorama = toolbar.querySelector('#btnComposeDiorama');
+    if (btnComposeDiorama) {
+      btnComposeDiorama.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.handleExportDioramaBlueprint();
       });
     }
 

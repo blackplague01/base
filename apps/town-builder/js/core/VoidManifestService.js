@@ -97,7 +97,7 @@ class VoidManifestService {
   _useFallbackIndex() {
     // Pegadas canônicas essenciais
     const defaults = {
-      cabana_pioneira_floresta: { w: 1, h: 1, raw: '1x1', criticidade: 'vital' },
+      cabana_pioneira_floresta: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
       casa_enxaimel_floresta: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
       celeiro_graos_floresta: { w: 2, h: 2, raw: '2x2', criticidade: 'vital' },
       torre_vigia_floresta: { w: 2, h: 2, raw: '2x2', criticidade: 'conquista' },

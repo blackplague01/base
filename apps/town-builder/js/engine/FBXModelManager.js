@@ -285,12 +285,25 @@ class FBXModelManagerClass {
       this.offscreenRenderer.toneMapping = THREE.ACESFilmicToneMapping;
       this.offscreenRenderer.toneMappingExposure = 1.25;
 
-      // Carrega texturas atlas canônicas com sRGB encoding (Otimizado com WebP)
+      // Carrega texturas atlas canônicas com sRGB encoding (Otimizado com WebP + Re-bake automático de thumbnails)
       if (typeof THREE.TextureLoader !== 'undefined') {
         const texLoader = new THREE.TextureLoader();
-        this.kaykitAtlasTexture = texLoader.load('./assets/packs/kaykit/textures/halloweenbits_texture.webp');
+        this.kaykitAtlasTexture = texLoader.load(
+          './assets/packs/kaykit/textures/halloweenbits_texture.webp',
+          () => {
+            if (this.kaykitAtlasTexture) this.kaykitAtlasTexture.needsUpdate = true;
+            this.rebakeAllSprites();
+          }
+        );
         if (this.kaykitAtlasTexture) this.kaykitAtlasTexture.encoding = THREE.sRGBEncoding;
-        this.characterAtlasTexture = texLoader.load('./assets/characters/textures/WBA_GradientAtlas_Halloween_v1.webp');
+
+        this.characterAtlasTexture = texLoader.load(
+          './assets/characters/textures/WBA_GradientAtlas_Halloween_v1.webp',
+          () => {
+            if (this.characterAtlasTexture) this.characterAtlasTexture.needsUpdate = true;
+            this.rebakeAllSprites();
+          }
+        );
         if (this.characterAtlasTexture) this.characterAtlasTexture.encoding = THREE.sRGBEncoding;
       }
 
@@ -570,6 +583,16 @@ class FBXModelManagerClass {
           urlsCandidatas.push(url.replace(/\.fbx$/i, '.glb'));
           urlsCandidatas.push(`./assets/packs/ato1_floresta/infra/${baseName}.glb`);
           urlsCandidatas.push(`./assets/packs/ato1_floresta/conquista/${baseName}.glb`);
+          urlsCandidatas.push(`./assets/models/${baseName}.fbx`);
+          const fallbackCanon = this.idToFbxMap[id] || this.resolveClosestFBX(id);
+          if (fallbackCanon) {
+            const fallbackUrl = fallbackCanon.startsWith('packs/')
+              ? `./assets/${fallbackCanon}`
+              : `./assets/models/${fallbackCanon}`;
+            if (!urlsCandidatas.includes(fallbackUrl)) {
+              urlsCandidatas.push(fallbackUrl);
+            }
+          }
           if (id === 'shrine' || baseName === 'shrine') {
             urlsCandidatas.push('./assets/packs/ato1_floresta/infra/ancient_prayer_altar.glb');
             urlsCandidatas.push('./assets/packs/ato1_floresta/infra/shrine.glb');
@@ -700,14 +723,100 @@ class FBXModelManagerClass {
     const centeredGroup = new THREE.Group();
     centeredGroup.name = 'centered_' + id;
     centeredGroup.add(object);
+    centeredGroup.updateMatrixWorld(true);
 
-    const maxDimension = Math.max(size.x, size.z);
-    const targetBaseSize = 34;
-    const scaleFactor = targetBaseSize / (maxDimension || 1);
+    const spriteCanvas = document.createElement('canvas');
+    spriteCanvas.width = this.renderSize;
+    spriteCanvas.height = this.renderSize;
+
+    const entry = {
+      id,
+      fileName,
+      fbxObject: centeredGroup,
+      spriteCanvas,
+      thumbnailDataUrl: null,
+      width: 64,
+      height: 64,
+      anchorX: 32,
+      anchorY: 52,
+      vertices: Math.round(vertexCount),
+      triangles: Math.round(triangleCount),
+      dimensions: {
+        x: Math.round(size.x * 10) / 10,
+        y: Math.round(size.y * 10) / 10,
+        z: Math.round(size.z * 10) / 10
+      }
+    };
+
+    this.bakeSpriteForModel(entry);
+    return entry;
+  }
+
+  /**
+   * Assa (ou re-assa) o sprite isométrico 3D para um modelo carregado,
+   * tratando matrizes de mundo, frustum ortográfico simétrico e texturas assíncronas pendentes.
+   */
+  bakeSpriteForModel(entry) {
+    if (!entry || !entry.fbxObject || !this.offscreenRenderer || !this.offscreenScene || !this.offscreenCamera) {
+      return entry;
+    }
+
+    const { id, fbxObject } = entry;
+    fbxObject.updateMatrixWorld(true);
+    const baseBox = new THREE.Box3().setFromObject(fbxObject);
+    const baseSize = baseBox.getSize(new THREE.Vector3());
+
+    const maxDimension = Math.max(baseSize.x, baseSize.z, baseSize.y * 0.65) || 1;
+    const targetBaseSize = 36;
+    const scaleFactor = targetBaseSize / maxDimension;
 
     const modelGroup = new THREE.Group();
-    modelGroup.add(centeredGroup.clone(true));
+    const clonedObj = fbxObject.clone(true);
+
+    // Se alguma textura ainda não decodificou (.image incompleta), aplica fallback temporário visível e agenda re-bake
+    const restoredMaterials = [];
+    let hasPendingTexture = false;
+
+    clonedObj.traverse((child) => {
+      if (!child.isMesh || !child.material) return;
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      const clonedMats = mats.map((mat) => {
+        if (!mat) return mat;
+        const mapImg = mat.map ? mat.map.image : null;
+        const imgReady = mapImg && (
+          (typeof mapImg.complete === 'boolean' ? mapImg.complete && (mapImg.naturalWidth > 0 || mapImg.width > 0) : true)
+        );
+        if (mat.map && !imgReady) {
+          hasPendingTexture = true;
+          const fallbackMat = mat.clone();
+          fallbackMat.map = null;
+          const idLow = (id || '').toLowerCase();
+          if (idLow.includes('pine') || idLow.includes('tree') || idLow.includes('flora') || idLow.includes('arvore') || idLow.includes('stump')) {
+            fallbackMat.color = new THREE.Color(idLow.includes('orange') ? 0xd97706 : 0x2d6a4f);
+            fallbackMat.emissive = new THREE.Color(0x14281d);
+            fallbackMat.emissiveIntensity = 0.28;
+          } else {
+            fallbackMat.color = new THREE.Color(0x94a3b8);
+            fallbackMat.emissive = new THREE.Color(0x1e293b);
+            fallbackMat.emissiveIntensity = 0.22;
+          }
+          fallbackMat.needsUpdate = true;
+          return fallbackMat;
+        }
+        return mat;
+      });
+      if (Array.isArray(child.material)) {
+        restoredMaterials.push({ mesh: child, orig: child.material });
+        child.material = clonedMats;
+      } else {
+        restoredMaterials.push({ mesh: child, orig: child.material });
+        child.material = clonedMats[0];
+      }
+    });
+
+    modelGroup.add(clonedObj);
     modelGroup.scale.set(scaleFactor, scaleFactor, scaleFactor);
+    modelGroup.updateMatrixWorld(true);
 
     // Limpa a cena offscreen mantendo apenas as luzes
     const toRemove = [];
@@ -721,51 +830,160 @@ class FBXModelManagerClass {
     }
 
     this.offscreenScene.add(modelGroup);
+    this.offscreenScene.updateMatrixWorld(true);
 
     const scaledBox = new THREE.Box3().setFromObject(modelGroup);
     const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
     const scaledSize = scaledBox.getSize(new THREE.Vector3());
 
-    const maxSpan = Math.max(scaledSize.x, scaledSize.y, scaledSize.z) * 1.35;
-    const halfSpan = Math.max(maxSpan / 2, 24);
+    const maxSpan = Math.max(scaledSize.x, scaledSize.y, scaledSize.z) * 1.25;
+    const halfSpan = Math.max(maxSpan / 2, 20);
 
+    const elevRad = 30 * (Math.PI / 180);
+    const azimRad = 45 * (Math.PI / 180);
+    const dist = 120;
+    const cx = dist * Math.cos(elevRad) * Math.sin(azimRad);
+    const cy = dist * Math.sin(elevRad);
+    const cz = dist * Math.cos(elevRad) * Math.cos(azimRad);
+
+    this.offscreenCamera.position.set(
+      scaledCenter.x + cx,
+      scaledCenter.y + cy,
+      scaledCenter.z + cz
+    );
     this.offscreenCamera.left = -halfSpan;
     this.offscreenCamera.right = halfSpan;
-    this.offscreenCamera.top = halfSpan + scaledSize.y * 0.25;
-    this.offscreenCamera.bottom = -halfSpan + scaledSize.y * 0.25;
+    this.offscreenCamera.top = halfSpan;
+    this.offscreenCamera.bottom = -halfSpan;
     this.offscreenCamera.updateProjectionMatrix();
-
     this.offscreenCamera.lookAt(scaledCenter.x, scaledCenter.y, scaledCenter.z);
 
     this.offscreenRenderer.clear();
     this.offscreenRenderer.render(this.offscreenScene, this.offscreenCamera);
 
-    const spriteCanvas = document.createElement('canvas');
+    const spriteCanvas = entry.spriteCanvas || document.createElement('canvas');
     spriteCanvas.width = this.renderSize;
     spriteCanvas.height = this.renderSize;
     const ctx = spriteCanvas.getContext('2d');
-    ctx.drawImage(this.offscreenCanvas, 0, 0);
+    if (ctx) {
+      ctx.clearRect(0, 0, this.renderSize, this.renderSize);
+      // Desenha pedestal isométrico sutil sob o modelo 3D para leitura imediata de base
+      const midX = this.renderSize / 2;
+      const baseY = this.renderSize * 0.78;
+      const rx = this.renderSize * 0.34;
+      const ry = this.renderSize * 0.17;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(midX, baseY - ry);
+      ctx.lineTo(midX + rx, baseY);
+      ctx.lineTo(midX, baseY + ry);
+      ctx.lineTo(midX - rx, baseY);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(201, 162, 39, 0.42)';
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.drawImage(this.offscreenCanvas, 0, 0);
+    }
+
+    entry.spriteCanvas = spriteCanvas;
+    try {
+      if (typeof spriteCanvas.toDataURL === 'function') {
+        entry.thumbnailDataUrl = spriteCanvas.toDataURL();
+      }
+    } catch (e) {}
 
     const visualWidth = Math.round(Math.max(64, scaledSize.x * 2.2));
     const visualHeight = Math.round(visualWidth * (scaledSize.y / Math.max(1, scaledSize.x)) + 16);
+    entry.width = visualWidth;
+    entry.height = Math.max(visualHeight, 48);
+    entry.anchorX = visualWidth / 2;
+    entry.anchorY = Math.max(visualHeight, 48) - 12;
 
-    return {
-      id,
-      fileName,
-      fbxObject: centeredGroup,
-      spriteCanvas,
-      width: visualWidth,
-      height: Math.max(visualHeight, 48),
-      anchorX: visualWidth / 2,
-      anchorY: Math.max(visualHeight, 48) - 12,
-      vertices: Math.round(vertexCount),
-      triangles: Math.round(triangleCount),
-      dimensions: {
-        x: Math.round(size.x * 10) / 10,
-        y: Math.round(size.y * 10) / 10,
-        z: Math.round(size.z * 10) / 10
+    if (hasPendingTexture && typeof setTimeout === 'function' && !entry._rebakeScheduled) {
+      entry._rebakeScheduled = true;
+      setTimeout(() => {
+        entry._rebakeScheduled = false;
+        this.bakeSpriteForModel(entry);
+        for (const cb of this.onModelReadyCallbacks) {
+          try { cb(entry.id, entry); } catch (e) {}
+        }
+      }, 450);
+    }
+
+    return entry;
+  }
+
+  /**
+   * Re-assa todos os sprites 3D em cache quando uma textura atlas compartilhada termina de carregar
+   */
+  rebakeAllSprites() {
+    if (!this.models || this.models.size === 0) return;
+    for (const [id, entry] of this.models.entries()) {
+      if (entry && entry.fbxObject) {
+        this.bakeSpriteForModel(entry);
+        for (const cb of this.onModelReadyCallbacks) {
+          try { cb(id, entry); } catch (e) {}
+        }
       }
+    }
+  }
+
+  /**
+   * Renderiza a miniatura 3D de um item diretamente em um <canvas> ou <img>,
+   * disparando o carregamento assíncrono caso o modelo ainda não esteja em cache.
+   */
+  renderModelPreviewToElement(id, targetCanvas = null, targetImg = null, options = {}) {
+    const { locked = false, onReady = null } = options;
+
+    const drawEntry = (entry) => {
+      if (!entry || !entry.spriteCanvas) return false;
+      if (!entry.thumbnailDataUrl) {
+        this.bakeSpriteForModel(entry);
+      }
+      if (targetCanvas && typeof targetCanvas.getContext === 'function') {
+        const ctx = targetCanvas.getContext('2d');
+        if (ctx) {
+          const w = targetCanvas.width || 64;
+          const h = targetCanvas.height || 64;
+          ctx.clearRect(0, 0, w, h);
+          ctx.save();
+          if (locked) {
+            ctx.globalAlpha = 0.38;
+            ctx.filter = 'grayscale(70%) brightness(65%)';
+          }
+          ctx.drawImage(entry.spriteCanvas, 0, 0, w, h);
+          ctx.restore();
+        }
+      }
+      if (targetImg) {
+        const dataUrl = entry.thumbnailDataUrl || (typeof entry.spriteCanvas.toDataURL === 'function' ? entry.spriteCanvas.toDataURL() : '');
+        if (dataUrl) {
+          targetImg.src = dataUrl;
+          targetImg.style.display = 'block';
+        }
+      }
+      if (typeof onReady === 'function') {
+        onReady(entry);
+      }
+      return true;
     };
+
+    const existing = this.models.get(id);
+    if (existing && existing.spriteCanvas) {
+      drawEntry(existing);
+      return Promise.resolve(existing);
+    }
+
+    return this.loadModel(id).then((loaded) => {
+      if (loaded) {
+        drawEntry(loaded);
+      }
+      return loaded;
+    }).catch(() => null);
   }
 
   /**
@@ -1027,6 +1245,35 @@ class FBXModelManagerClass {
       'piso_tabuas_floresta',
       'arvore_floresta_01',
       'arvore_floresta_02',
+      'arvore_floresta_03',
+      'arvore_floresta_04',
+      'arvore_floresta_05',
+      'arvore_floresta_06',
+      'arvore_floresta_07',
+      'arvore_floresta_08',
+      'arvore_floresta_09',
+      'arvore_floresta_10',
+      'stump',
+      'rocks_deco',
+      'prop_agrupamento_rochas_abissais',
+      'flowers',
+      'fence',
+      'fence_broken',
+      'fence_gate',
+      'post',
+      'post_lantern',
+      'bench',
+      'bench_decorated',
+      'pumpkin_orange_jackolantern',
+      'pumpkin_yellow_jackolantern',
+      'pumpkin_orange',
+      'pumpkin_yellow',
+      'tree_dead_large',
+      'tree_dead_medium',
+      'tree_pine_orange_large',
+      'tree_pine_yellow_large',
+      'shrine',
+      'coffin',
       'tree',
       'pine',
       'oak',

@@ -5,7 +5,9 @@
 
 import { FileStore } from './core/FileStore.js';
 import { AssetCatalog } from './core/AssetCatalog.js';
+import { FootprintValidator } from './core/FootprintValidator.js';
 import { Viewer3D } from './engine/Viewer3D.js';
+import { DioramaComposer } from './engine/DioramaComposer.js';
 import { ModelListUI } from './ui/ModelListUI.js';
 import { AnimationControls } from './ui/AnimationControls.js';
 import { SceneTreeUI } from './ui/SceneTreeUI.js';
@@ -15,6 +17,7 @@ class FBXForgeApp {
   constructor() {
     this.fileStore = new FileStore();
     this.catalog = new AssetCatalog();
+    this.dioramaComposer = new DioramaComposer();
     this.viewer = null;
     this.listUI = null;
     this.animControls = null;
@@ -2230,6 +2233,7 @@ class FBXForgeApp {
     }
 
     const audit = this.catalog.auditBiomeIntegrity(actKey);
+    const achReport = this.catalog.auditAchievementsAndBiomes('all');
 
     // 1. Bloco de Assets Modificados / Novos nesta Sessão
     let modifiedSectionHtml = '';
@@ -2313,7 +2317,7 @@ class FBXForgeApp {
         </div>
 
         <div style="margin-bottom: 10px;">
-          <span style="font-size: 0.66rem; color: #64748b; display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">Marcos de Conquista / Saga Cobertos:</span>
+          <span style="font-size: 0.66rem; color: #64748b; display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">Marcos de Conquista / Saga Cobertos (${achReport.coveredAchievements}/${achReport.totalAchievements} nas 4 Verticais):</span>
           <div style="display: flex; flex-wrap: wrap; gap: 4px;">${goalsHtml}</div>
         </div>
 

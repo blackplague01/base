@@ -48,9 +48,10 @@ console.log("=== INICIANDO TESTES DO ECOSSISTEMA PROCEDURAL DO ATO 1 ===");
 
   aplicarPreset("dark_forest", grid, gridSize);
 
-  // 2.a Núcleo central e Cabana preservados
+  // 2.a Núcleo central e Cabana 2x2 preservados
   assert.equal(grid[11][11].objeto, "poi_nucleo_senhorial_era1_nv1", "Núcleo senhorial deve estar na posição central [11][11]");
-  assert.equal(grid[9][11].objeto, "cabana_pioneira_floresta", "Cabana pioneira deve estar em [9][11]");
+  assert.equal(grid[8][11].objeto, "cabana_pioneira_floresta", "Cabana pioneira 2x2 deve estar ancorada em [8][11]");
+  assert.equal(grid[9][11].bloqueado, true, "Célula [9][11] deve estar bloqueada pela pegada 2x2 da cabana");
   assert.equal(grid[11][11].elevacao, 0, "Clareira central deve ter elevação estabilizada em 0");
   assert.equal(grid[10][11].terreno, "cobblestone", "Caminho central deve ser pavimentado com cobblestone");
 

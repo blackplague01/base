@@ -4,7 +4,147 @@
  * Pinch-to-Zoom e aplicação de ferramentas de pincel/cursor na grade isométrica.
  */
 
+import { EngineRegistry } from "../core/EngineRegistry.js";
+import { ForegroundLayerSystem } from "../engine/ForegroundLayerSystem.js";
+import { GameState } from "../core/GameState.js";
+
 export const STICK_MAX_RADIUS = 45;
+
+export const INSPECTABLE_STRUCTURE_IDS = new Set([
+  "poi_nucleo_senhorial_era1_nv1",
+  "poi_nexus_primordial_era2_nv1",
+  "cabana_pioneira_floresta",
+  "torre_vigia_floresta",
+  "poi_torre_vigia_obsidiana_era1_nv1",
+  "poi_torre_vigia_obsidiana_era1_nv2",
+  "poi_torre_vigilante_espectro_era2_nv1",
+  "worship_totem",
+  "shrine",
+  "tower",
+  "butcher_table",
+  "cowking",
+  "nexus",
+  "temple",
+  "caixao_transicao_ato2",
+  "house",
+  "inn",
+  "smithy",
+  "market",
+  "windmill",
+  "barracks",
+  "castle",
+  "well",
+  "fountain",
+  "statue",
+  "lantern",
+  "portal",
+  "monolith",
+  "altar",
+  "crypt",
+  "bone_mill",
+  "soul_well"
+]);
+
+/**
+ * Resolve qualquer célula periférica (bloqueada com âncora) para a sua coordenada raiz (ancora.x, ancora.y)
+ */
+export function resolveRootCell(gx, gy, grid) {
+  if (!grid || gx < 0 || gy < 0 || !grid[gx] || !grid[gx][gy]) {
+    return { x: gx, y: gy, rootGx: gx, rootGy: gy };
+  }
+  const celula = grid[gx][gy];
+  if (celula.ancora && Number.isInteger(celula.ancora.x) && Number.isInteger(celula.ancora.y)) {
+    return {
+      x: celula.ancora.x,
+      y: celula.ancora.y,
+      rootGx: celula.ancora.x,
+      rootGy: celula.ancora.y
+    };
+  }
+  return { x: gx, y: gy, rootGx: gx, rootGy: gy };
+}
+
+/**
+ * Verifica se um objeto na grade é uma estrutura construída inspecionável (e não mera pedra/mato)
+ */
+export function isInspectableStructure(objetoId, CATALOGO = null) {
+  if (!objetoId || typeof objetoId !== "string") return false;
+  if (INSPECTABLE_STRUCTURE_IDS.has(objetoId)) return true;
+  if (
+    objetoId.startsWith("poi_") ||
+    objetoId.startsWith("hab_") ||
+    objetoId.startsWith("prod_") ||
+    objetoId.startsWith("mil_") ||
+    objetoId.startsWith("magia_") ||
+    objetoId.startsWith("infra_")
+  ) {
+    return true;
+  }
+  const def = CATALOGO ? CATALOGO[objetoId] : null;
+  if (def && def.tipo === "objeto" && def.cat && def.cat !== "nature") {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Isola e classifica deterministicamente um toque/clique na grade:
+ * diferencia Clique Vazio (solo puro) de Clique em Item do Cenário (estrutura, árvore, relíquia ou criatura).
+ */
+export function classifyGridTap(gx, gy, grid, CATALOGO = null, criaturas = null) {
+  if (!grid || gx < 0 || gy < 0 || !grid[gx] || !grid[gx][gy]) {
+    return {
+      isValid: false,
+      isEmptyGround: true,
+      hasScenarioItem: false,
+      isStructure: false,
+      hasCreature: false,
+      gx,
+      gy,
+      rootGx: gx,
+      rootGy: gy,
+      objetoId: null,
+      objetoNome: null
+    };
+  }
+
+  const { rootGx, rootGy } = resolveRootCell(gx, gy, grid);
+  const celulaRaiz = grid[rootGx] && grid[rootGx][rootGy] ? grid[rootGx][rootGy] : grid[gx][gy];
+  const objetoId = celulaRaiz ? celulaRaiz.objeto : null;
+
+  const listaCriaturas = Array.isArray(criaturas)
+    ? criaturas
+    : (GameState && Array.isArray(GameState.criaturas) ? GameState.criaturas : []);
+  const criaturaNoTile = listaCriaturas.find(
+    (c) => Math.round(c.x) === gx && Math.round(c.y) === gy
+  );
+
+  const hasCreature = Boolean(criaturaNoTile);
+  const hasObject = Boolean(objetoId);
+  const isVoid = celulaRaiz && celulaRaiz.terreno === "void";
+  const hasScenarioItem = (hasObject || hasCreature) && !isVoid;
+  const isEmptyGround = !hasScenarioItem && !isVoid;
+  const isStructure = hasObject ? isInspectableStructure(objetoId, CATALOGO) : false;
+
+  const def = (CATALOGO && objetoId) ? CATALOGO[objetoId] : null;
+  const objetoNome = criaturaNoTile
+    ? (criaturaNoTile.nome || "Servo da Legião")
+    : (def ? def.nome : (objetoId || null));
+
+  return {
+    isValid: true,
+    isEmptyGround,
+    hasScenarioItem,
+    isStructure,
+    hasCreature,
+    gx,
+    gy,
+    rootGx,
+    rootGy,
+    objetoId,
+    objetoNome
+  };
+}
 
 export const touchState = {
   stickActive: false,
@@ -142,18 +282,50 @@ export function aplicarPincel(
 ) {
   const {
     abrirInspecaoCultural,
+    fecharInspecaoCultural,
     selecionarTile,
     atualizarBotoesFerramentas,
     salvarHistorico,
     dispararSussurro,
+    threeMapEngine = null,
     gridSize = 24
   } = callbacks;
 
-  if (gx < 0 || gx >= gridSize || gy < 0 || gy >= gridSize) return;
+  if (gx < 0 || gx >= gridSize || gy < 0 || gy >= gridSize) return null;
 
-  if (ferramentaAtual === "cursor") {
-    if (abrirInspecaoCultural) abrirInspecaoCultural(gx, gy);
-    return;
+  const threeMap = threeMapEngine || (EngineRegistry ? EngineRegistry.get("ThreeMap") : null);
+  const radialMenu = EngineRegistry ? EngineRegistry.get("RadialTouchMenu") : null;
+
+  if (ferramentaAtual === "cursor" || ferramentaAtual === "zoom") {
+    const tapInfo = classifyGridTap(gx, gy, grid, CATALOGO);
+
+    if (tapInfo.isEmptyGround) {
+      if (radialMenu && typeof radialMenu.close === "function") {
+        radialMenu.close();
+      }
+      if (fecharInspecaoCultural) fecharInspecaoCultural();
+      if (threeMap && typeof threeMap.setSelectedCell === "function") {
+        threeMap.setSelectedCell(-1, -1);
+      }
+      return { action: "deselect", isEmptyGround: true, rootGx: -1, rootGy: -1 };
+    }
+
+    const { rootGx, rootGy } = tapInfo;
+    if (threeMap) {
+      if (typeof threeMap.triggerBuildingPulse === "function") {
+        threeMap.triggerBuildingPulse(rootGx, rootGy);
+      }
+      if (typeof threeMap.setSelectedCell === "function") {
+        threeMap.setSelectedCell(rootGx, rootGy);
+      }
+    }
+    if (ForegroundLayerSystem && typeof ForegroundLayerSystem.tweenCameraTo === "function") {
+      ForegroundLayerSystem.tweenCameraTo(rootGx, rootGy, 1.35, 600);
+    }
+    if (abrirInspecaoCultural) {
+      abrirInspecaoCultural(rootGx, rootGy);
+    }
+    return { action: "inspect", isEmptyGround: false, rootGx, rootGy };
   }
 
   const def = CATALOGO ? CATALOGO[tileSelecionado] : null;
@@ -239,6 +411,32 @@ export function aplicarPincel(
     } else {
       // 3. Pintura de Objetos / Flora / Monumentos
       if (filtroCamada !== "terreno") {
+        // 3.a Seleção Direta de Estrutura Existente (padrão MouseHandler.js do Necro):
+        // Se o jogador clicou diretamente sobre uma estrutura já erigida (ou periferia ancorada),
+        // seleciona e inspeciona a estrutura existente em vez de bloquear ou sobrescrever.
+        const celulaClicada = grid[gx] && grid[gx][gy];
+        if (celulaClicada && (celulaClicada.objeto || celulaClicada.ancora)) {
+          const { rootGx, rootGy } = resolveRootCell(gx, gy, grid);
+          const celulaRaiz = grid[rootGx] && grid[rootGx][rootGy];
+          if (celulaRaiz && celulaRaiz.objeto && isInspectableStructure(celulaRaiz.objeto, CATALOGO)) {
+            if (threeMap) {
+              if (typeof threeMap.triggerBuildingPulse === "function") {
+                threeMap.triggerBuildingPulse(rootGx, rootGy);
+              }
+              if (typeof threeMap.setSelectedCell === "function") {
+                threeMap.setSelectedCell(rootGx, rootGy);
+              }
+            }
+            if (ForegroundLayerSystem && typeof ForegroundLayerSystem.tweenCameraTo === "function") {
+              ForegroundLayerSystem.tweenCameraTo(rootGx, rootGy, 1.35, 600);
+            }
+            if (abrirInspecaoCultural) {
+              abrirInspecaoCultural(rootGx, rootGy);
+            }
+            return { action: "inspect", rootGx, rootGy };
+          }
+        }
+
         const fp = normalizarFootprint(def.footprint);
         const fpW = fp.w;
         const fpH = fp.h;

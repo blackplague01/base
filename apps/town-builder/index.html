@@ -13,10 +13,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./css/void_tokens.css">
-  <link rel="stylesheet" href="./css/void_layout.css">
-  <link rel="stylesheet" href="./css/void_drawer.css">
-  <link rel="stylesheet" href="./css/void_modals.css">
+  <link rel="stylesheet" href="./css/void_tokens.css?v=20261106_v5">
+  <link rel="stylesheet" href="./css/void_layout.css?v=20261106_v5">
+  <link rel="stylesheet" href="./css/void_drawer.css?v=20261106_v5">
+  <link rel="stylesheet" href="./css/void_modals.css?v=20261106_v5">
 </head>
 <body>
 
@@ -490,18 +490,22 @@
         <button class="aba-cat" data-cat="refino" style="color: #f87171;">🩸 Refino</button>
         <button class="aba-cat" data-cat="magic" style="color: #c084fc;">🔮 Magia</button>
         <button class="aba-cat" data-cat="legiao" style="color: #cbd5e1;">💀 Legião</button>
-        <button class="aba-cat" data-cat="terrenos">Terrenos</button>
-        <button class="aba-cat" data-cat="aguas">Águas & Vias</button>
-        <button class="aba-cat" data-cat="natureza">Natureza</button>
+        <button class="aba-cat" data-cat="natureza" style="color: #10b981;">🌿 Natureza</button>
+        <button class="aba-cat" data-cat="aderecos" style="color: #fb923c;">🏮 Adereços</button>
+        <button class="aba-cat" data-cat="aguas" style="color: #38bdf8;">🌊 Vias/Águas</button>
+        <button class="aba-cat" data-cat="terrenos" style="color: #94a3b8;">⛰️ Terrenos</button>
+        <button class="aba-cat" data-cat="todas" style="color: #fbbf24;">📦 Todas</button>
       </div>
 
-      <!-- FILTRO DE ATOS & DESEJOS (DESKTOP) -->
+      <!-- FILTRO DE ATOS, COMPRA DISPONÍVEL & ACERVO 3D (DESKTOP) -->
       <div class="atos-filtro-bar" id="atosFiltroDesktop">
         <button class="aba-ato ativa" data-ato="todos">🏛️ Todos</button>
+        <button class="aba-ato" data-ato="compraveis" style="color: #4ade80; border-color: rgba(74, 222, 128, 0.35);">✅ Prontos p/ Compra</button>
         <button class="aba-ato" data-ato="1">🌲 Ato I</button>
         <button class="aba-ato" data-ato="2">🩸 Ato II</button>
         <button class="aba-ato" data-ato="3">✨ Ato III</button>
-        <button class="aba-ato" data-ato="bloqueados">🔒 Desejos</button>
+        <button class="aba-ato" data-ato="bloqueados">🔒 Selados</button>
+        <button class="aba-ato" data-ato="acervo" title="Exibe todas as 202 malhas 3D, incluindo variantes procedurais da floresta">👁️ Acervo 3D (202)</button>
       </div>
 
       <div class="tiles-grid" id="tilesContainer"></div>
@@ -518,6 +522,10 @@
           <div class="detalhe-sub" id="detalheDesc">Habitação simples. Cada cela abriga exatamente 1 criatura soberana.</div>
 
           <div class="detalhe-stats-row" id="detalheStatsRowDesktop">
+            <div class="detalhe-chip" id="detalheChipFootprintDesktop">
+              <span class="chip-lbl">Pegada:</span>
+              <strong id="detalheFootprintTextoDesktop" style="color: #38bdf8;">📐 1×1</strong>
+            </div>
             <div class="detalhe-chip" id="detalheChipCustoDesktop">
               <span class="chip-lbl">Custo:</span>
               <strong id="detalheCustoTextoDesktop">20 🪵</strong>
@@ -644,17 +652,21 @@
           <button class="aba-cat" data-cat="magic" style="color: #c084fc;">🔮 Magia</button>
           <button class="aba-cat" data-cat="legiao" style="color: #cbd5e1;">💀 Legião</button>
           <button class="aba-cat" data-cat="natureza" style="color: #10b981;">🌿 Natureza</button>
+          <button class="aba-cat" data-cat="aderecos" style="color: #fb923c;">🏮 Adereços</button>
           <button class="aba-cat" data-cat="aguas" style="color: #38bdf8;">🌊 Vias/Águas</button>
           <button class="aba-cat" data-cat="terrenos" style="color: #94a3b8;">⛰️ Terrenos</button>
+          <button class="aba-cat" data-cat="todas" style="color: #fbbf24;">📦 Todas</button>
         </div>
 
-        <!-- FILTRO DE ATOS & DESEJOS (MOBILE) -->
+        <!-- FILTRO DE ATOS, COMPRA DISPONÍVEL & ACERVO 3D (MOBILE) -->
         <div class="atos-filtro-bar" id="atosFiltroMobile">
           <button class="aba-ato ativa" data-ato="todos">🏛️ Todos</button>
+          <button class="aba-ato" data-ato="compraveis" style="color: #4ade80; border-color: rgba(74, 222, 128, 0.35);">✅ Prontos p/ Compra</button>
           <button class="aba-ato" data-ato="1">🌲 Ato I</button>
           <button class="aba-ato" data-ato="2">🩸 Ato II</button>
           <button class="aba-ato" data-ato="3">✨ Ato III</button>
-          <button class="aba-ato" data-ato="bloqueados">🔒 Desejos</button>
+          <button class="aba-ato" data-ato="bloqueados">🔒 Selados</button>
+          <button class="aba-ato" data-ato="acervo" title="Exibe todas as 202 malhas 3D, incluindo variantes procedurais">👁️ Acervo 3D (202)</button>
         </div>
 
         <div class="mobile-tiles-scroll" id="tilesContainerMobile"></div>
@@ -671,6 +683,10 @@
             <div class="detalhe-sub" id="detalheDescMobile">Habitação simples. Cada cela abriga exatamente 1 criatura soberana.</div>
 
             <div class="detalhe-stats-row" id="detalheStatsRowMobile">
+              <div class="detalhe-chip" id="detalheChipFootprintMobile">
+                <span class="chip-lbl">Pegada:</span>
+                <strong id="detalheFootprintTextoMobile" style="color: #38bdf8;">📐 1×1</strong>
+              </div>
               <div class="detalhe-chip" id="detalheChipCustoMobile">
                 <span class="chip-lbl">Custo:</span>
                 <strong id="detalheCustoTextoMobile">20 🪵</strong>
@@ -921,7 +937,7 @@
   </div>
 
   <!-- ══════════════════════════════════════════════════════════════════════
-     CARD DE INSPEÇÃO CULTURAL & FUNCIONAL (MODO CURSOR v3.4)
+     CARD DE INSPEÇÃO CULTURAL & FUNCIONAL (VISOR DE ESSÊNCIA · MODO CURSOR v3.5)
      ══════════════════════════════════════════════════════════════════════ -->
   <div class="painel-inspecao-flutuante" id="cardInspecaoCultural" style="display: none;">
     <div class="inspecao-cabecalho">
@@ -934,46 +950,80 @@
       </div>
       <button class="btn-fechar-inspecao" id="btnFecharInspecao" title="Fechar Inspeção">✕</button>
     </div>
+
+    <!-- BARRA DE ABAS DO VISOR DE ESSÊNCIA (PADRÃO INSPECTORPANEL NECRO) -->
+    <div class="insp-tabs-bar" id="inspTabsBar" style="display: flex; gap: 4px; padding: 6px 10px; background: rgba(12, 13, 19, 0.92); border-bottom: 1px solid rgba(201, 162, 39, 0.25);">
+      <button type="button" class="insp-tab-btn active" id="btnInspTabSinais" data-insp-tab="sinais" style="flex: 1; padding: 5px 6px; font-family: var(--fonte-titulo); font-size: 10px; color: #c9a227; background: rgba(201, 162, 39, 0.14); border: 1px solid #c9a227; border-radius: 3px; cursor: pointer;">📡 SINAIS</button>
+      <button type="button" class="insp-tab-btn" id="btnInspTabRegistro" data-insp-tab="registro" style="flex: 1; padding: 5px 6px; font-family: var(--fonte-titulo); font-size: 10px; color: #94a3b8; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 3px; cursor: pointer;">📜 REGISTRO</button>
+      <button type="button" class="insp-tab-btn" id="btnInspTabOrdens" data-insp-tab="ordens" style="flex: 1; padding: 5px 6px; font-family: var(--fonte-titulo); font-size: 10px; color: #94a3b8; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 3px; cursor: pointer;">⚔️ ORDENS</button>
+    </div>
     
     <div class="inspecao-corpo">
-      <!-- MOLDURA VISUAL DA ESTRUTURA (ARTWORK HIGH-RES DO FBX) -->
-      <div class="card-moldura-visual" id="inspMolduraVisual">
-        <img id="inspImgCard" class="card-img-destaque" src="" alt="Ilustração do Edifício" />
-        <div class="card-selo-flutuante" id="inspSeloCard">🏛️ CANÔNICO · FBX</div>
+      <!-- ABA 1: [📡 SINAIS] (Status, Coordenadas, Nível e Aura Ativa da InfluenceSphereSystem) -->
+      <div class="insp-tab-pane active" id="inspPaneSinais" data-pane="sinais">
+        <!-- HERO HORIZONTAL: MOLDURA 3D ESTILIZADA À ESQUERDA + GRADE DE ESTATÍSTICAS À DIREITA -->
+        <div class="inspecao-hero-layout" id="inspHeroLayout">
+          <!-- MOLDURA VISUAL DA ESTRUTURA (ARTWORK HIGH-RES DO FBX À ESQUERDA) -->
+          <div class="card-moldura-visual" id="inspMolduraVisual">
+            <span class="moldura-canto canto-tl"></span>
+            <span class="moldura-canto canto-tr"></span>
+            <span class="moldura-canto canto-bl"></span>
+            <span class="moldura-canto canto-br"></span>
+            <div class="card-footprint-pill" id="inspFootprintBadge">📐 1×1</div>
+            <canvas id="inspCanvas3D" class="card-canvas-3d" width="128" height="128"></canvas>
+            <img id="inspImgCard" class="card-img-destaque" src="" alt="Ilustração 3D do Edifício" style="display: none;" />
+            <div class="card-selo-flutuante" id="inspSeloCard">🏛️ CANÔNICO · FBX</div>
+          </div>
+
+          <!-- GRADE DE ATRIBUTOS E ESTATÍSTICAS MECÂNICAS DIAGRAMADAS (2x2 À DIREITA) -->
+          <div class="card-stats-grid" id="inspStatsGrid">
+            <div class="card-stat-box">
+              <span class="stat-rotulo">📐 Pegada · 👥 Pop</span>
+              <strong class="stat-valor" id="inspStatPop">1×1 · -</strong>
+            </div>
+            <div class="card-stat-box">
+              <span class="stat-rotulo">⚙️ Função</span>
+              <strong class="stat-valor" id="inspStatCiclo">Produção</strong>
+            </div>
+            <div class="card-stat-box">
+              <span class="stat-rotulo">📜 Tomo / Era</span>
+              <strong class="stat-valor" id="inspStatTomo">Tomo I</strong>
+            </div>
+            <div class="card-stat-box">
+              <span class="stat-rotulo">🧊 Malha 3D</span>
+              <strong class="stat-valor" id="inspStatGeo" style="color: var(--gold-bright);">FBX 3D</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="inspecao-secao" id="inspSecaoAura" style="margin-top: 6px; padding: 6px 8px; background: rgba(201, 162, 39, 0.08); border-left: 2px solid #c9a227; border-radius: 3px;">
+          <span class="inspecao-lbl" style="color: #c9a227;">📡 RESSONÂNCIA DE ESFERA DE INFLUÊNCIA</span>
+          <p class="inspecao-txt" id="inspAuraAtiva" style="color: #fde68a; font-family: var(--fonte-mono); font-size: 10.5px; margin-top: 2px;">Sem emanação radial ativa.</p>
+        </div>
+
+        <div class="inspecao-secao">
+          <span class="inspecao-lbl">⚙️ FUNCIONALIDADE NO CICLO</span>
+          <p class="inspecao-txt" id="inspFuncionalidade">Descrição mecânica do ciclo.</p>
+        </div>
       </div>
 
-      <!-- GRADE DE ATRIBUTOS E ESTATÍSTICAS MECÂNICAS DIAGRAMADAS -->
-      <div class="card-stats-grid" id="inspStatsGrid">
-        <div class="card-stat-box">
-          <span class="stat-rotulo">👥 Pop</span>
-          <strong class="stat-valor" id="inspStatPop">-</strong>
+      <!-- ABA 2: [📜 REGISTRO] (Lore visceral, custo/era arquitetônica e conquista atrelada) -->
+      <div class="insp-tab-pane" id="inspPaneRegistro" data-pane="registro" style="display: none;">
+        <div class="inspecao-secao lore-caixa-gotica">
+          <span class="inspecao-lbl" style="color: var(--gold);">📜 SABEDORIA ANCESTRAL (LORE)</span>
+          <p class="inspecao-txt lore-italico" id="inspLore">"Fragmento narrativo e sabedoria ancestral."</p>
         </div>
-        <div class="card-stat-box">
-          <span class="stat-rotulo">⚙️ Função</span>
-          <strong class="stat-valor" id="inspStatCiclo">Produção</strong>
-        </div>
-        <div class="card-stat-box">
-          <span class="stat-rotulo">📜 Tomo</span>
-          <strong class="stat-valor" id="inspStatTomo">Tomo I</strong>
-        </div>
-        <div class="card-stat-box">
-          <span class="stat-rotulo">📐 Malha</span>
-          <strong class="stat-valor" id="inspStatGeo" style="color: var(--gold-bright);">FBX 3D</strong>
+        <div class="inspecao-secao" style="margin-top: 6px;">
+          <span class="inspecao-lbl" style="color: #38bdf8;">🏆 REGISTRO DE CONSAGRAÇÃO & ERA</span>
+          <p class="inspecao-txt" id="inspConquista" style="font-family: var(--fonte-mono); font-size: 10px; color: #cbd5e1;">Marco Arquitetônico do Domínio Sombrio.</p>
         </div>
       </div>
 
-      <div class="inspecao-secao">
-        <span class="inspecao-lbl">⚙️ FUNCIONALIDADE NO CICLO</span>
-        <p class="inspecao-txt" id="inspFuncionalidade">Descrição mecânica do ciclo.</p>
-      </div>
-
-      <div class="inspecao-secao lore-caixa-gotica">
-        <span class="inspecao-lbl" style="color: var(--gold);">📜 SABEDORIA ANCESTRAL (LORE)</span>
-        <p class="inspecao-txt lore-italico" id="inspLore">"Fragmento narrativo e sabedoria ancestral."</p>
-      </div>
-
-      <div class="inspecao-acoes" id="inspAcoes">
-        <!-- Botão contextual (ex: Evoluir Criatura / Demolir) -->
+      <!-- ABA 3: [⚔️ ORDENS] (Ações operacionais: Aprimorar, Adentrar Interior, Demolir) -->
+      <div class="insp-tab-pane" id="inspPaneOrdens" data-pane="ordens">
+        <div class="inspecao-acoes" id="inspAcoes">
+          <!-- Botão contextual (ex: Evoluir Criatura / Adentrar Interior / Aprimorar / Demolir) -->
+        </div>
       </div>
     </div>
   </div>
@@ -1296,6 +1346,6 @@
   <script src="./vendor/dexie.min.js"></script>
   <script src="./vendor/easystar.min.js"></script>
 
-  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/main.js?v=20261106_nexus_pause_v8"></script>
 </body>
 </html>

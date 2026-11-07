@@ -3,7 +3,7 @@
  * Garante carregamento offline granular e resiliência soberana no mobile.
  * Protocolo do Arquiteto do Vazio.
  */
-const CACHE_NAME = "void-os-town-builder-v8.0";
+const CACHE_NAME = "void-os-town-builder-v9.7";
 const ASSETS = [
   "./",
   "./index.html",
@@ -31,12 +31,17 @@ const ASSETS = [
   "./js/data/catalogo_ato1_floresta.js",
   "./js/data/DB_Lore.js",
   "./js/data/DB_FBX_Lore.js",
+  "./js/data/manifesto_necro_void.json",
   "./js/engine/WorldSystem.js",
   "./js/engine/FBXModelManager.js",
   "./js/engine/CharacterSystem3D.js",
   "./js/engine/TerrainTextureGenerator.js",
   "./js/engine/ThreeParticleShaderSystem.js",
   "./js/engine/ThreeMapEngine.js",
+  "./js/engine/InfluenceSphereSystem.js",
+  "./js/engine/ForegroundLayerSystem.js",
+  "./js/engine/AbyssalVeinsGenerator.js",
+  "./js/engine/InteriorSubmapSystem.js",
   "./js/engine/DebugSystem.js",
   "./js/engine/AtlasCache.js",
   "./js/engine/RenderSystem.js",
@@ -45,7 +50,8 @@ const ASSETS = [
   "./js/input/TouchHandler.js",
   "./js/ui/DrawerUI.js",
   "./js/ui/InspecaoModal.js",
-  "./js/ui/PresetSystem.js"
+  "./js/ui/PresetSystem.js",
+  "./js/ui/RadialTouchMenu.js"
 ];
 
 self.addEventListener("install", (event) => {

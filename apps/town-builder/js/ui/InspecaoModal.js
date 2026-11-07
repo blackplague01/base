@@ -6,9 +6,14 @@
 
 import { FBXModelManager } from "../engine/FBXModelManager.js";
 import { itemDesbloqueadoPorBitOuTomo, registrarGastoRecurso } from "../core/GameState.js";
-import { normalizarFootprint } from "../input/TouchHandler.js";
+import { normalizarFootprint, resolveRootCell } from "../input/TouchHandler.js";
+import { InteriorSubmapSystem } from "../engine/InteriorSubmapSystem.js";
+import { InfluenceSphereSystem } from "../engine/InfluenceSphereSystem.js";
+import { ForegroundLayerSystem } from "../engine/ForegroundLayerSystem.js";
+import { EngineRegistry } from "../core/EngineRegistry.js";
 
 export let celulaInspecionada = null;
+export let abaInspecaoAtiva = "sinais";
 
 export function getCelulaInspecionada() {
   return celulaInspecionada;
@@ -16,6 +21,56 @@ export function getCelulaInspecionada() {
 
 export function setCelulaInspecionada(cel) {
   celulaInspecionada = cel;
+}
+
+export function getAbaInspecaoAtiva() {
+  return abaInspecaoAtiva;
+}
+
+/**
+ * Alterna entre as 3 abas do Visor de Essência ([📡 SINAIS], [📜 REGISTRO], [⚔️ ORDENS])
+ */
+export function switchInspecaoTab(tabId = "sinais") {
+  abaInspecaoAtiva = tabId;
+  if (typeof document === "undefined") return tabId;
+
+  const mapBtns = {
+    sinais: document.getElementById("btnInspTabSinais"),
+    registro: document.getElementById("btnInspTabRegistro"),
+    ordens: document.getElementById("btnInspTabOrdens")
+  };
+  const mapPanes = {
+    sinais: document.getElementById("inspPaneSinais"),
+    registro: document.getElementById("inspPaneRegistro"),
+    ordens: document.getElementById("inspPaneOrdens")
+  };
+
+  for (const [k, btn] of Object.entries(mapBtns)) {
+    if (!btn) continue;
+    const isAtiva = k === tabId;
+    if (btn.classList) {
+      btn.classList.toggle("active", isAtiva);
+    }
+    if (btn.style) {
+      btn.style.color = isAtiva ? "#c9a227" : "#94a3b8";
+      btn.style.borderColor = isAtiva ? "#c9a227" : "rgba(148, 163, 184, 0.25)";
+      btn.style.background = isAtiva ? "rgba(201, 162, 39, 0.14)" : "rgba(15, 23, 42, 0.6)";
+    }
+  }
+
+  for (const [k, pane] of Object.entries(mapPanes)) {
+    if (!pane) continue;
+    const isAtiva = k === tabId;
+    if (pane.classList) {
+      pane.classList.toggle("active", isAtiva);
+    }
+    if (pane.style) {
+      // A aba 'ordens' fica visível em conjunto com 'sinais' ou quando selecionada diretamente
+      pane.style.display = (isAtiva || (tabId === "sinais" && k === "ordens")) ? "block" : "none";
+    }
+  }
+
+  return tabId;
 }
 
 /**
@@ -41,7 +96,33 @@ export function abrirInspecaoCultural(
   } = callbacks;
 
   if (gx < 0 || gx >= gridSize || gy < 0 || gy >= gridSize) return;
-  celulaInspecionada = { x: gx, y: gy };
+
+  // 1. Resolução Soberana de Pegada Multi-Tile (Ancoragem Raiz)
+  const resolved = resolveRootCell(gx, gy, grid);
+  const rootGx = resolved.rootGx;
+  const rootGy = resolved.rootGy;
+  gx = rootGx;
+  gy = rootGy;
+
+  celulaInspecionada = { x: rootGx, y: rootGy };
+
+  if (InfluenceSphereSystem && grid) {
+    InfluenceSphereSystem.rebuildSpheresFromWorld(grid);
+  }
+
+  const threeMap = EngineRegistry ? EngineRegistry.get("ThreeMap") : null;
+  if (threeMap) {
+    if (typeof threeMap.setSelectedCell === "function") {
+      threeMap.setSelectedCell(rootGx, rootGy);
+    }
+    if (typeof threeMap.triggerBuildingPulse === "function" && grid && grid[rootGx]?.[rootGy]?.objeto) {
+      threeMap.triggerBuildingPulse(rootGx, rootGy);
+    }
+  }
+
+  if (ForegroundLayerSystem && grid && grid[rootGx] && grid[rootGx][rootGy] && grid[rootGx][rootGy].objeto) {
+    ForegroundLayerSystem.tweenCameraTo(rootGx, rootGy, 1.25, 700);
+  }
 
   // Suprime imediatamente qualquer sussurro que esteja na tela para evitar sobreposição de caixas
   const bannerSussurro = document.getElementById("sussurroBanner");
@@ -70,12 +151,53 @@ export function abrirInspecaoCultural(
   const elAcoes = document.getElementById("inspAcoes");
 
   const elImg = document.getElementById("inspImgCard");
+  const elCanvas3D = document.getElementById("inspCanvas3D");
+  const elFootprintBadge = document.getElementById("inspFootprintBadge");
   const elSelo = document.getElementById("inspSeloCard");
   const elStatPop = document.getElementById("inspStatPop");
   const elStatCiclo = document.getElementById("inspStatCiclo");
   const elStatTomo = document.getElementById("inspStatTomo");
   const elStatGeo = document.getElementById("inspStatGeo");
   const elMoldura = document.getElementById("inspMolduraVisual");
+  const elAuraAtiva = document.getElementById("inspAuraAtiva");
+  const elConquista = document.getElementById("inspConquista");
+
+  const fpNorm = normalizarFootprint(def.footprint || "1x1");
+  const fpTexto = `${fpNorm.w}×${fpNorm.h}`;
+  if (elFootprintBadge) {
+    elFootprintBadge.textContent = `📐 ${fpTexto}`;
+  }
+
+  // Calcula resumo de Esfera de Influência ativa para o Visor de Essência ([📡 SINAIS])
+  const nvEstrutura = c.nivel || 1;
+  const auraSummaryObj = (c.objeto && InfluenceSphereSystem)
+    ? InfluenceSphereSystem.getAuraSummaryForBuilding(alvoId, nvEstrutura)
+    : null;
+  let textoAura = "Sem emanação radial ativa.";
+  if (auraSummaryObj) {
+    textoAura = auraSummaryObj.formatted;
+  } else if (InfluenceSphereSystem) {
+    const infLocal = InfluenceSphereSystem.getInfluenceAt(gx, gy, grid);
+    if (infLocal && infLocal.activeAuras && infLocal.activeAuras.length > 0) {
+      const topAura = infLocal.activeAuras[0];
+      textoAura = `Banho de Aura: ${topAura.name} (Peso ${(topAura.weight * 100).toFixed(0)}% · Raio ${topAura.radius.toFixed(1)}m)`;
+    }
+  }
+  if (elAuraAtiva) {
+    elAuraAtiva.textContent = textoAura;
+  }
+  if (elConquista) {
+    elConquista.textContent = `Coord (${gx}, ${gy}) · Nível ${nvEstrutura} · ${def.tomo ? `Tomo ${def.tomo}` : "Era I"} · ${auraSummaryObj ? auraSummaryObj.formatted : "Estrutura Sombria"}`;
+  }
+
+  // Vincula abas do Visor de Essência ([📡 SINAIS], [📜 REGISTRO], [⚔️ ORDENS])
+  const btnTabSinais = document.getElementById("btnInspTabSinais");
+  const btnTabRegistro = document.getElementById("btnInspTabRegistro");
+  const btnTabOrdens = document.getElementById("btnInspTabOrdens");
+  if (btnTabSinais) btnTabSinais.onclick = () => switchInspecaoTab("sinais");
+  if (btnTabRegistro) btnTabRegistro.onclick = () => switchInspecaoTab("registro");
+  if (btnTabOrdens) btnTabOrdens.onclick = () => switchInspecaoTab("ordens");
+  switchInspecaoTab("sinais");
 
   if (criaturaAli) {
     const tDef = TIERS_EVOLUCAO[criaturaAli.tier];
@@ -88,12 +210,17 @@ export function abrirInspecaoCultural(
     if (elFunc) elFunc.textContent = `${tDef.papel}. Gera +${tDef.qtdPorCiclo} de ${tDef.recursoGerado} por ciclo. XP: ${criaturaAli.xp} pts.`;
     if (elLore) elLore.textContent = `"${tDef.lore}"`;
 
-    if (elStatPop) elStatPop.textContent = "Ativa";
+    if (elStatPop) elStatPop.textContent = "1×1 · Ativa";
     if (elStatCiclo) elStatCiclo.textContent = tDef.recursoGerado.toUpperCase();
     if (elStatTomo) elStatTomo.textContent = `Tier ${criaturaAli.tier}`;
     if (elStatGeo) elStatGeo.textContent = "Servo 3D";
     if (elSelo) elSelo.textContent = `TIER ${criaturaAli.tier} · LEGIÃO`;
-    if (elMoldura) elMoldura.style.display = "none";
+    if (elFootprintBadge) elFootprintBadge.textContent = "📐 1×1";
+    if (elMoldura) elMoldura.style.display = "flex";
+    const tierModelId = `tier${criaturaAli.tier}`;
+    if (FBXModelManager && typeof FBXModelManager.renderModelPreviewToElement === "function") {
+      FBXModelManager.renderModelPreviewToElement(tierModelId, elCanvas3D, elImg, { locked: false });
+    }
 
     if (elAcoes) {
       if (criaturaAli.tier < 3) {
@@ -118,30 +245,53 @@ export function abrirInspecaoCultural(
     if (elFunc) elFunc.textContent = loreInfo.func;
     if (elLore) elLore.textContent = `"${loreInfo.lore}"`;
 
-    // Atualiza Imagem e Card Diagramado
-    const sprite = FBXModelManager.getSprite(alvoId);
-    const m = FBXModelManager.models.get(alvoId);
+    // Atualiza Moldura 3D Estilizada à Esquerda + Card Diagramado à Direita
+    const m = FBXModelManager.getModelData ? FBXModelManager.getModelData(alvoId) : FBXModelManager.models.get(alvoId);
 
     if (elMoldura) elMoldura.style.display = "flex";
-    if (elImg) {
-      if (sprite && sprite.spriteCanvas) {
+    if (elCanvas3D) elCanvas3D.style.display = "block";
+    if (elImg) elImg.style.display = "none";
+
+    if (FBXModelManager && typeof FBXModelManager.renderModelPreviewToElement === "function") {
+      FBXModelManager.renderModelPreviewToElement(alvoId, elCanvas3D, elImg, {
+        locked: false,
+        onReady: (loaded) => {
+          if (
+            celulaInspecionada &&
+            celulaInspecionada.x === rootGx &&
+            celulaInspecionada.y === rootGy
+          ) {
+            if (elCanvas3D) elCanvas3D.style.display = "block";
+            if (elImg) elImg.style.display = "none";
+            if (elStatGeo && loaded && loaded.vertices) {
+              elStatGeo.textContent = `${loaded.vertices}v · ${loaded.triangles}f`;
+            }
+          }
+        }
+      });
+    } else if (elImg) {
+      const sprite = FBXModelManager.getSprite(alvoId);
+      if (sprite && sprite.spriteCanvas && typeof sprite.spriteCanvas.toDataURL === "function") {
         elImg.src = sprite.spriteCanvas.toDataURL();
         elImg.style.display = "block";
-      } else {
-        elImg.style.display = "none";
       }
     }
 
-    if (elStatPop) elStatPop.textContent = def.pop ? `+${def.pop} Pop` : "-";
+    const popStr = def.pop ? `+${def.pop}👥` : "0👥";
+    if (elStatPop) elStatPop.textContent = `${fpTexto} · ${popStr}`;
     if (elStatCiclo) elStatCiclo.textContent = def.cat ? def.cat.toUpperCase() : "TERRENO";
-    if (elStatTomo) elStatTomo.textContent = def.tomo ? `Tomo ${def.tomo}` : "Base";
+    if (elStatTomo) elStatTomo.textContent = def.tomo ? `Tomo ${def.tomo}` : "Era I";
     if (elStatGeo) {
-      elStatGeo.textContent = m ? `${m.vertices}v · ${m.triangles}f` : (c.objeto ? "FBX 3D" : "2.5D Solo");
+      elStatGeo.textContent = (m && m.vertices) ? `${m.vertices}v · ${m.triangles}f` : (c.objeto ? "FBX 3D" : "2.5D Solo");
     }
+
+    const ehRecursoOuAdereco = def.cat === "natureza" || def.cat === "aderecos";
 
     if (elSelo) {
       if (def.proximaEvolucao) {
         elSelo.textContent = `EVOLUTIVO · TIER ${c.nivel || 1}`;
+      } else if (ehRecursoOuAdereco) {
+        elSelo.textContent = `MATÉRIA DO BIOMA · FBX`;
       } else if (c.objeto) {
         elSelo.textContent = `ÁPICE CANÔNICO · FBX`;
       } else {
@@ -153,7 +303,9 @@ export function abrirInspecaoCultural(
       const nv = c.nivel || 1;
       let btnUpgradeHtml = "";
 
-      if (def && def.proximaEvolucao && CATALOGO && CATALOGO[def.proximaEvolucao]) {
+      if (ehRecursoOuAdereco) {
+        btnUpgradeHtml = `<div style="font-family: var(--fonte-mono); font-size: 10px; color: #fbbf24; margin-bottom: 6px;">🌲 MATÉRIA ORGÂNICA · EXTRAÍVEL PELA LEGIÃO</div>`;
+      } else if (def && def.proximaEvolucao && CATALOGO && CATALOGO[def.proximaEvolucao]) {
         const proxDef = CATALOGO[def.proximaEvolucao];
         const custo = def.custoEvolucao || { madeira: 30, carneOssos: 20, essencia: 0 };
         const tomoReq = proxDef.tomo || 1;
@@ -183,11 +335,36 @@ export function abrirInspecaoCultural(
         btnUpgradeHtml = `<div style="font-family: var(--fonte-mono); font-size: 10px; color: #c084fc; font-weight: bold; margin-bottom: 6px;">⭐ EDIFÍCIO CONSAGRADO AO ÁPICE</div>`;
       }
 
+      const autolink = InteriorSubmapSystem ? InteriorSubmapSystem.getAutolinkAt(gx, gy, grid) : null;
+      const emSubmapa = Boolean(InteriorSubmapSystem && InteriorSubmapSystem.isInsideSubmap);
+      let btnSubmapHtml = "";
+
+      if (emSubmapa) {
+        btnSubmapHtml = `<button class="btn-acao-inspecao primario" id="btnInspRetornarExterior" style="margin-bottom: 6px; border-color: #38bdf8; color: #38bdf8;">[🚪 Retornar ao Exterior]</button>`;
+      } else if (autolink) {
+        btnSubmapHtml = `<button class="btn-acao-inspecao primario" id="btnInspAdentrarInterior" style="margin-bottom: 6px; border-color: #a855f7; color: #e879f9;">[🗝️ Adentrar Interior] (${autolink.name})</button>`;
+      }
+
       elAcoes.innerHTML = `
+        ${btnSubmapHtml}
         ${btnUpgradeHtml}
         <button class="btn-acao-inspecao" id="btnInspDemolir">Remover Estrutura</button>
       `;
 
+      const btnEntrar = document.getElementById("btnInspAdentrarInterior");
+      if (btnEntrar) {
+        btnEntrar.onclick = () => {
+          InteriorSubmapSystem.enterInterior(gx, gy, grid, criaturas);
+          fecharInspecaoCultural();
+        };
+      }
+      const btnSair = document.getElementById("btnInspRetornarExterior");
+      if (btnSair) {
+        btnSair.onclick = () => {
+          InteriorSubmapSystem.exitToOverworld(grid, criaturas);
+          fecharInspecaoCultural();
+        };
+      }
       const btnUp = document.getElementById("btnInspUpgradeEdificio");
       if (btnUp && onAprimorarEdificio) {
         btnUp.onclick = () => onAprimorarEdificio(gx, gy);
@@ -197,7 +374,18 @@ export function abrirInspecaoCultural(
         btnDel.onclick = () => onDemolirTile(gx, gy);
       }
     } else if (elAcoes) {
-      elAcoes.innerHTML = "";
+      if (InteriorSubmapSystem && InteriorSubmapSystem.isInsideSubmap) {
+        elAcoes.innerHTML = `<button class="btn-acao-inspecao primario" id="btnInspRetornarExterior" style="border-color: #38bdf8; color: #38bdf8;">[🚪 Retornar ao Exterior]</button>`;
+        const btnSair = document.getElementById("btnInspRetornarExterior");
+        if (btnSair) {
+          btnSair.onclick = () => {
+            InteriorSubmapSystem.exitToOverworld(grid, criaturas);
+            fecharInspecaoCultural();
+          };
+        }
+      } else {
+        elAcoes.innerHTML = "";
+      }
     }
   }
 
@@ -206,15 +394,37 @@ export function abrirInspecaoCultural(
 }
 
 /**
- * Fecha o modal de inspeção cultural e restaura permissão de diálogo
+ * Fecha o modal de inspeção cultural, destrói listeners e restaura permissão de diálogo
  */
 export function fecharInspecaoCultural() {
   celulaInspecionada = null;
-  const elCard = document.getElementById("cardInspecaoCultural");
-  if (elCard) elCard.style.display = "none";
-  const bannerSussurro = document.getElementById("sussurroBanner");
-  if (bannerSussurro) {
-    bannerSussurro.style.display = "";
+  const threeMap = EngineRegistry ? EngineRegistry.get("ThreeMap") : null;
+  if (threeMap && typeof threeMap.setSelectedCell === "function") {
+    threeMap.setSelectedCell(-1, -1);
+  }
+  if (typeof document !== "undefined") {
+    const idsBotoes = [
+      "btnInspEvoluirCriatura",
+      "btnInspAdentrarInterior",
+      "btnInspRetornarExterior",
+      "btnInspUpgradeEdificio",
+      "btnInspDemolir",
+      "btnInspTabSinais",
+      "btnInspTabRegistro",
+      "btnInspTabOrdens"
+    ];
+    for (const id of idsBotoes) {
+      const btn = document.getElementById(id);
+      if (btn) btn.onclick = null;
+    }
+    const elAcoes = document.getElementById("inspAcoes");
+    if (elAcoes) elAcoes.innerHTML = "";
+    const elCard = document.getElementById("cardInspecaoCultural");
+    if (elCard) elCard.style.display = "none";
+    const bannerSussurro = document.getElementById("sussurroBanner");
+    if (bannerSussurro) {
+      bannerSussurro.style.display = "";
+    }
   }
 }
 
@@ -243,6 +453,10 @@ export function aprimorarEdificio(
   } = callbacks;
 
   if (gx < 0 || gx >= gridSize || gy < 0 || gy >= gridSize) return false;
+  const resolved = resolveRootCell(gx, gy, grid);
+  gx = resolved.rootGx;
+  gy = resolved.rootGy;
+
   const c = grid[gx][gy];
   if (!c || !c.objeto) return false;
 
@@ -340,6 +554,19 @@ export function aprimorarEdificio(
 
   if (typeof navigator !== "undefined" && navigator.vibrate) {
     navigator.vibrate([40, 60, 40]);
+  }
+
+  if (InfluenceSphereSystem && grid) {
+    InfluenceSphereSystem.rebuildSpheresFromWorld(grid);
+  }
+  const threeMap = EngineRegistry ? EngineRegistry.get("ThreeMap") : null;
+  if (threeMap) {
+    if (typeof threeMap.triggerBuildingPulse === "function") {
+      threeMap.triggerBuildingPulse(gx, gy);
+    }
+    if (typeof threeMap.setSelectedCell === "function") {
+      threeMap.setSelectedCell(gx, gy);
+    }
   }
 
   if (salvarHistorico) salvarHistorico();

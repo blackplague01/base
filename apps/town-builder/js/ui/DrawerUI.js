@@ -13,6 +13,9 @@ import {
 } from "../engine/AgentSystem.js";
 import { NotificationHub } from "../core/NotificationHub.js";
 import { SoundSystem } from "../core/SoundSystem.js";
+import { EngineRegistry } from "../core/EngineRegistry.js";
+import { FBXModelManager } from "../engine/FBXModelManager.js";
+import { normalizarFootprint } from "../input/TouchHandler.js";
 
 let timerEsconderSussurro = null;
 
@@ -238,6 +241,67 @@ export function obterCustoItem(item) {
 }
 
 /**
+ * Avalia intuitivamente se o jogador possui recursos em estoque neste instante para comprar/construir o item
+ */
+export function verificarDisponibilidadeCompraItem(item, estado = {}) {
+  const regra = obterRegraDesbloqueioItem(item, estado);
+  const custo = obterCustoItem(item);
+  const est = estado?.estoque || { madeira: 0, carneOssos: 0, essencia: 0 };
+  const mAtual = Number(est.madeira) || 0;
+  const cAtual = Number(est.carneOssos) || 0;
+  const eAtual = Number(est.essencia) || 0;
+
+  const okMadeira = mAtual >= (custo.madeira || 0);
+  const okCarne = cAtual >= (custo.carneOssos || 0);
+  const okEssencia = eAtual >= (custo.essencia || 0);
+  const temRecursos = okMadeira && okCarne && okEssencia;
+
+  const faltamPartes = [];
+  if (!okMadeira) faltamPartes.push(`Faltam ${(custo.madeira || 0) - mAtual} 🪵`);
+  if (!okCarne) faltamPartes.push(`Faltam ${(custo.carneOssos || 0) - cAtual} 🦴`);
+  if (!okEssencia) faltamPartes.push(`Faltam ${(custo.essencia || 0) - eAtual} ✨`);
+
+  const chips = [];
+  if ((custo.madeira || 0) > 0) {
+    chips.push({
+      icone: "🪵",
+      atual: mAtual,
+      req: custo.madeira,
+      ok: okMadeira,
+      texto: `${mAtual}/${custo.madeira}🪵`
+    });
+  }
+  if ((custo.carneOssos || 0) > 0) {
+    chips.push({
+      icone: "🦴",
+      atual: cAtual,
+      req: custo.carneOssos,
+      ok: okCarne,
+      texto: `${cAtual}/${custo.carneOssos}🦴`
+    });
+  }
+  if ((custo.essencia || 0) > 0) {
+    chips.push({
+      icone: "✨",
+      atual: eAtual,
+      req: custo.essencia,
+      ok: okEssencia,
+      texto: `${eAtual}/${custo.essencia}✨`
+    });
+  }
+
+  return {
+    desbloqueado: regra.desbloqueado,
+    temRecursos,
+    compravelAgora: regra.desbloqueado && temRecursos,
+    custo,
+    regra,
+    chips,
+    faltamRecursosTexto: faltamPartes.join(" · ") || "Recursos disponíveis no estoque!"
+  };
+}
+
+/**
  * Retorna o papel funcional e bônus de impacto de uma estrutura para aguçar o desejo
  */
 export function obterFuncaoItem(item) {
@@ -408,10 +472,12 @@ export function atualizarPainelDetalhesBloco(item, estado = {}, ORDENS = {}, TOM
   const regra = obterRegraDesbloqueioItem(item, estado);
   const custo = obterCustoItem(item);
   const funcao = obterFuncaoItem(item);
+  const fpNorm = normalizarFootprint(item.footprint || "1x1");
+  const fpLabel = `📐 ${fpNorm.w}×${fpNorm.h}`;
 
   const atualizarDOM = (sufixo) => {
     const elTopo = document.getElementById(`detalheNomeTopo${sufixo}`);
-    if (elTopo) elTopo.textContent = item.nome;
+    if (elTopo) elTopo.textContent = `${item.nome} (${fpNorm.w}×${fpNorm.h})`;
 
     const elOrdem = document.getElementById(`detalheOrdem${sufixo}`);
     if (elOrdem) {
@@ -423,21 +489,41 @@ export function atualizarPainelDetalhesBloco(item, estado = {}, ORDENS = {}, TOM
     if (elAto) elAto.textContent = regra.atoNome.toUpperCase();
 
     const elStatus = document.getElementById(`detalheStatusPill${sufixo}`);
+    const infoCompra = verificarDisponibilidadeCompraItem(item, estado);
     if (elStatus) {
-      elStatus.textContent = regra.desbloqueado ? "DISPONÍVEL" : "BLOQUEADO";
-      elStatus.className = `detalhe-status-pill ${regra.desbloqueado ? "disponivel" : "bloqueado"}`;
+      if (!regra.desbloqueado) {
+        elStatus.textContent = "🔒 BLOQUEADO";
+        elStatus.className = "detalhe-status-pill bloqueado";
+      } else if (infoCompra.temRecursos) {
+        elStatus.textContent = "✅ PRONTO P/ ERGUER";
+        elStatus.className = "detalhe-status-pill disponivel";
+      } else {
+        elStatus.textContent = `⚠️ ${infoCompra.faltamRecursosTexto}`;
+        elStatus.className = "detalhe-status-pill sem-recursos";
+      }
     }
 
     const elNome = document.getElementById(`detalheNome${sufixo}`);
-    if (elNome) elNome.textContent = item.nome.toUpperCase();
+    if (elNome) elNome.textContent = `${item.nome.toUpperCase()} · [${fpNorm.w}×${fpNorm.h}]`;
 
     const elDesc = document.getElementById(`detalheDesc${sufixo}`);
     if (elDesc) elDesc.textContent = item.desc || "Estrutura lapidada na matéria viva do reino.";
 
-    const elCusto = document.getElementById(`detalheCustoTexto${sufixo}`);
-    if (elCusto) elCusto.textContent = custo.custoTexto;
+    const elFp = document.getElementById(`detalheFootprintTexto${sufixo || "Desktop"}`);
+    if (elFp) elFp.textContent = fpLabel;
 
-    const elFuncao = document.getElementById(`detalheFuncaoTexto${sufixo}`);
+    const elCusto = document.getElementById(`detalheCustoTexto${sufixo || "Desktop"}`);
+    if (elCusto) {
+      if (infoCompra.chips && infoCompra.chips.length > 0) {
+        elCusto.innerHTML = infoCompra.chips
+          .map((ch) => `<span style="color: ${ch.ok ? "#4ade80" : "#f87171"}; font-weight: 700;">${ch.ok ? "✅" : "⚠️"} ${ch.texto}</span>`)
+          .join(" · ");
+      } else {
+        elCusto.textContent = custo.custoTexto;
+      }
+    }
+
+    const elFuncao = document.getElementById(`detalheFuncaoTexto${sufixo || "Desktop"}`);
     if (elFuncao) elFuncao.textContent = funcao;
 
     const boxBloqueio = document.getElementById(`detalheBloqueioBox${sufixo}`);
@@ -512,63 +598,88 @@ export function montarCatalogoUI(
     if (!container) return;
     container.innerHTML = "";
 
+    const exibirAcervoCompleto = filtroAtoGlobal === "acervo";
     const todosItens = Object.values(CATALOGO)
-      .filter((c) => c.cat === categoria && !c.ocultoNoCatalogo)
+      .filter((c) => {
+        const matchCat = (categoria === "todas" || exibirAcervoCompleto) ? true : c.cat === categoria;
+        if (!matchCat) return false;
+        if (exibirAcervoCompleto) return true;
+        return !c.ocultoNoCatalogo;
+      })
       .sort((a, b) => (a.ordemCusto || 0) - (b.ordemCusto || 0));
 
     const totalDesbloqueados = todosItens.filter((i) => itemDesbloqueadoPorBitOuTomo(i, GameState)).length;
+    const totalCompraveis = todosItens.filter((i) => verificarDisponibilidadeCompraItem(i, GameState).compravelAgora).length;
     const countLbl = document.getElementById("categoriaCount");
     if (countLbl) {
-      countLbl.textContent = `${totalDesbloqueados}/${todosItens.length} consagrados`;
+      countLbl.textContent = `${totalCompraveis} prontos · ${totalDesbloqueados}/${todosItens.length} liberados`;
     }
 
     const criarCardItem = (item) => {
       const card = document.createElement("div");
       const ordemDef = ORDENS[item.cat];
       const tomoReq = item.tomo || 1;
-      const regra = obterRegraDesbloqueioItem(item, GameState);
-      const custo = obterCustoItem(item);
-      const bloqueado = !regra.desbloqueado;
+      const infoCompra = verificarDisponibilidadeCompraItem(item, GameState);
+      const { regra, custo, temRecursos, compravelAgora, chips } = infoCompra;
+      const bloqueado = !regra.desbloqueado && !exibirAcervoCompleto;
+      const faltaRecurso = !bloqueado && !temRecursos && item.tipo !== "terreno";
 
-      card.className = `tile-card ${tileSelecionado === item.id ? "ativo" : ""} ${bloqueado ? "bloqueado" : ""}`;
+      card.className = [
+        "tile-card",
+        tileSelecionado === item.id ? "ativo" : "",
+        bloqueado ? "bloqueado" : (compravelAgora ? "compravel" : "sem-recursos")
+      ].filter(Boolean).join(" ");
+
       const corOrdem = ordemDef ? ordemDef.cor : "#f59e0b";
       const tagAtoClass = bloqueado ? "" : "livre";
 
-      // Badge de resumo do custo (ex: 15🪵)
-      const custoBadge = custo.custoTexto.split("·")[0]?.trim() || "";
+      // Pegada Canônica (ex: 1×1, 2×2, 4×4) e Chips de Recurso (ex: ✅ 40/15🪵 ou ⚠️ 5/20🪵)
+      const fpObj = normalizarFootprint(item.footprint || "1x1");
+      const fpBadge = `${fpObj.w}×${fpObj.h}`;
+      const chipsHtml = chips.length > 0
+        ? chips
+            .map((ch) => `<span class="tile-res-chip ${ch.ok ? "ok" : "falta"}">${ch.ok ? "✅" : "⚠️"}${ch.texto}</span>`)
+            .join("")
+        : `<span class="tile-res-chip ok">✅ Livre</span>`;
 
       if (bloqueado) {
         card.innerHTML = `
           <div class="tile-card-header-row">
             <span class="tile-card-ato-tag">${regra.badgeTexto}</span>
-            <span class="tile-card-custo-tag">${custoBadge}</span>
+            <span class="tile-card-fp-tag">📐 ${fpBadge}</span>
           </div>
           <span class="tile-card-nome">${item.nome}</span>
           <div class="tile-preview tile-preview-locked">
-            <canvas width="48" height="48" id="${containerId}_prev_${item.id}"></canvas>
+            <canvas width="72" height="72" id="${containerId}_prev_${item.id}"></canvas>
             <div class="tile-lock-overlay">
               <span class="tile-lock-icon">🔒</span>
               <span class="tile-lock-tomo">${regra.badgeTexto}</span>
             </div>
           </div>
+          <div class="tile-card-recursos-row">${chipsHtml}</div>
           <div class="tile-card-footer-row">
             <span class="tile-card-tag" style="color: #71717a;">${ordemDef ? ordemDef.badge : "ORDEM"}</span>
-            <span class="tile-card-efeito-tag">${item.pop ? `+${item.pop}👥` : (item.tomo === 2 ? "Ato II" : "Ato III")}</span>
+            <span class="tile-card-efeito-tag">${item.pop ? `+${item.pop}👥` : `📐 ${fpBadge}`}</span>
           </div>
         `;
       } else {
+        const statusBadgeTopo = compravelAgora
+          ? `<span class="tile-card-compra-pill ok">✅ COMPRÁVEL</span>`
+          : (faltaRecurso ? `<span class="tile-card-compra-pill falta">⚠️ FALTA MATÉRIA</span>` : `<span class="tile-card-ato-tag ${tagAtoClass}">Ato ${tomoReq}</span>`);
+
         card.innerHTML = `
           <div class="tile-card-header-row">
-            <span class="tile-card-ato-tag ${tagAtoClass}">Ato ${tomoReq}</span>
-            <span class="tile-card-custo-tag">${custoBadge}</span>
+            ${statusBadgeTopo}
+            <span class="tile-card-fp-tag">📐 ${fpBadge}</span>
           </div>
           <span class="tile-card-nome">${item.nome}</span>
           <div class="tile-preview">
-            <canvas width="48" height="48" id="${containerId}_prev_${item.id}"></canvas>
+            <canvas width="72" height="72" id="${containerId}_prev_${item.id}"></canvas>
           </div>
+          <div class="tile-card-recursos-row">${chipsHtml}</div>
           <div class="tile-card-footer-row">
             <span class="tile-card-tag" style="color: ${corOrdem};">${ordemDef ? ordemDef.badge : "ORDEM"}</span>
-            <span class="tile-card-efeito-tag">${item.pop ? `+${item.pop}👥` : (item.cat === "natureza" ? "🌿" : "🏛️")}</span>
+            <span class="tile-card-efeito-tag">${item.pop ? `+${item.pop}👥 · ${fpBadge}` : `Ato ${tomoReq}`}</span>
           </div>
         `;
       }
@@ -584,6 +695,10 @@ export function montarCatalogoUI(
           return;
         }
 
+        if (faltaRecurso) {
+          dispararSussurro(`⚠️ ${item.nome}: ${infoCompra.faltamRecursosTexto} (Requer ${custo.custoTexto})`);
+        }
+
         if (typeof window !== "undefined" && window.innerWidth <= 960) {
           fecharDrawer();
         }
@@ -592,30 +707,77 @@ export function montarCatalogoUI(
 
       setTimeout(() => {
         const cv = document.getElementById(`${containerId}_prev_${item.id}`);
-        if (cv) {
-          const cx = cv.getContext("2d");
-          cx.clearRect(0, 0, 48, 48);
+        if (!cv) return;
+        const cx = cv.getContext("2d");
+        if (!cx) return;
+        const w = cv.width || 72;
+        const h = cv.height || 72;
+        cx.clearRect(0, 0, w, h);
+
+        if (item.tipo === "terreno") {
+          cx.save();
           if (bloqueado) {
             cx.globalAlpha = 0.42;
             cx.filter = "grayscale(55%) brightness(65%)";
           }
-          if (item.tipo === "terreno") {
-            if (desenharTileTerrenoVetorial) desenharTileTerrenoVetorial(cx, 24, 8, item.id, 0);
+          cx.translate(12, 12);
+          if (desenharTileTerrenoVetorial) desenharTileTerrenoVetorial(cx, 24, 8, item.id, 0);
+          cx.restore();
+          return;
+        }
+
+        // Para itens 3D: itens desbloqueados exibem o modelo 3D real do FBXModelManager;
+        // itens bloqueados de novos biomas/atos permanecem sob o cadeado rúnico (🔒)
+        if (!bloqueado && FBXModelManager && typeof FBXModelManager.renderModelPreviewToElement === "function") {
+          FBXModelManager.renderModelPreviewToElement(item.id, cv, null, { locked: false });
+        } else if (bloqueado) {
+          const cached = FBXModelManager && FBXModelManager.models ? FBXModelManager.models.get(item.id) : null;
+          if (cached && cached.spriteCanvas) {
+            FBXModelManager.renderModelPreviewToElement(item.id, cv, null, { locked: true });
           } else {
+            cx.save();
+            cx.globalAlpha = 0.35;
+            cx.filter = "grayscale(75%) brightness(55%)";
+            cx.translate(12, 14);
             if (desenharTileTerrenoVetorial) {
               desenharTileTerrenoVetorial(cx, 24, 16, item.cat === "legiao" ? "corrupted_soil" : "dark_grass", 0);
             }
-            if (desenharObjetoVetorial) desenharObjetoVetorial(cx, 24, 0, item.id, 0, 0);
-          }
-          if (bloqueado) {
-            cx.globalAlpha = 1.0;
-            cx.filter = "none";
+            cx.restore();
           }
         }
       }, 10);
 
       return card;
     };
+
+    // 0. Filtro: Prontos para Compra Agora (Desbloqueados + Recursos Suficientes no Estoque)
+    if (filtroAtoGlobal === "compraveis") {
+      const compraveis = todosItens.filter((i) => verificarDisponibilidadeCompraItem(i, GameState).compravelAgora);
+      if (compraveis.length === 0) {
+        const vazio = document.createElement("div");
+        vazio.style.gridColumn = "1 / -1";
+        vazio.style.textAlign = "center";
+        vazio.style.padding = "24px 10px";
+        vazio.style.color = "#f87171";
+        vazio.style.fontFamily = "var(--fonte-mono)";
+        vazio.style.fontSize = "11px";
+        vazio.innerHTML = `⚠️ <strong>Nenhum item desta ordem tem recursos suficientes no momento.</strong><br><small style="color: #94a3b8;">Estoque atual: ${GameState.estoque?.madeira || 0} 🪵 · ${GameState.estoque?.carneOssos || 0} 🦴 · ${GameState.estoque?.essencia || 0} ✨</small>`;
+        container.appendChild(vazio);
+        return;
+      }
+      for (const item of compraveis) {
+        container.appendChild(criarCardItem(item));
+      }
+      return;
+    }
+
+    // 0.5. Filtro: Acervo 3D Completo (Todas as 202 malhas para inspeção visual e debug)
+    if (filtroAtoGlobal === "acervo") {
+      for (const item of todosItens) {
+        container.appendChild(criarCardItem(item));
+      }
+      return;
+    }
 
     // 1. Filtro: Somente Bloqueados (Gerar Desejo)
     if (filtroAtoGlobal === "bloqueados") {
@@ -743,6 +905,12 @@ export function atualizarBotoesFerramentas(ferramentaAtual) {
       balde: "🪣"
     };
     iconeElem.textContent = mapaIcones[ferramentaAtual] || "🛠️";
+  }
+
+  // Sincroniza o Orbe Maior e o Selo do Disco Radial Glassmórfico
+  const radialMenu = EngineRegistry ? EngineRegistry.get("RadialTouchMenu") : null;
+  if (radialMenu && typeof radialMenu.syncToolDisplay === "function") {
+    radialMenu.syncToolDisplay(ferramentaAtual);
   }
 }
 
@@ -1052,6 +1220,15 @@ export function consagrarTomo(numeroTomo, TOMOS, GameState, callbacks = {}) {
   registrarGastoRecurso(c, `Consagração ${tomoAlvo.titulo}`, GameState);
 
   GameState.tomoAtual = numeroTomo;
+
+  const abyssal = EngineRegistry.get("AbyssalVeins");
+  if (abyssal && callbacks.grid && (numeroTomo === 2 || numeroTomo === 3)) {
+    abyssal.carveBiomeExpansion(numeroTomo === 2 ? "ATO_II" : "ATO_III", callbacks.grid);
+  }
+  const fgLayer = EngineRegistry.get("ForegroundLayer");
+  if (fgLayer && typeof fgLayer.tweenCameraTo === "function") {
+    fgLayer.tweenCameraTo(Math.floor(gridSize / 2), Math.floor(gridSize / 2), 1.35, 1000, callbacks.camera || null);
+  }
 
   if (dispararSussurro) {
     dispararSussurro(`✨ ${tomoAlvo.icone} CONSAGRAÇÃO REALIZADA: ${tomoAlvo.titulo}! Novos blocos canônicos destravados.`);

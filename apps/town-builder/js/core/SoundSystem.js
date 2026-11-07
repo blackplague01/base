@@ -102,6 +102,24 @@ class SoundSystemClass {
   }
 
   /**
+   * Suspende atomicamente toda a emissão sonora (Modo Repouso / Pausa de Foco)
+   */
+  pausar() {
+    if (this.ctx && this.ctx.state === "running") {
+      this.ctx.suspend().catch(() => {});
+    }
+  }
+
+  /**
+   * Restaura o pipeline de áudio ao recuperar foco ou despausar
+   */
+  retomar() {
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+
+  /**
    * Inicia o drone atmosférico do Vazio (Ambience procedural místico)
    */
   iniciarDroneAmbiente() {
