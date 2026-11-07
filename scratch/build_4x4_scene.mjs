@@ -49,36 +49,56 @@ async function execute() {
   const treeMesh = new THREE.Mesh(geom, sourceMesh.material.clone());
   treeMesh.name = 'tronco_folhas_freixo';
 
-  console.log('[3/4] Compondo a Micro-Cena 4x4 no DioramaComposer...');
+  console.log('[3/4] Compondo o Bosque Sagrado 4x4 no DioramaComposer...');
   const composer = new DioramaComposer();
 
-  // 1. Árvore Central Majestosa
-  composer.addPiece('freixo_ancestral_mestre', treeMesh, {
+  // 1. Árvore Mestre Ancestral (Centro-Norte)
+  composer.addPiece('freixo_mestre_centro', treeMesh, {
     dx: 0,
     dy: 0,
-    dz: -0.5,
+    dz: -0.6,
     rotY: 0,
-    scale: 0.92,
+    scale: 0.90,
     category: 'NATUREZA'
   });
 
-  // 2. Árvore Satélite Esquerda
-  composer.addPiece('freixo_satelite_esquerda', treeMesh, {
-    dx: -2.1,
+  // 2. Árvore Satélite Noroeste (Média)
+  composer.addPiece('freixo_satelite_noroeste', treeMesh, {
+    dx: -2.6,
     dy: 0,
-    dz: 1.3,
-    rotY: 1.85,
-    scale: 0.60,
+    dz: -1.6,
+    rotY: 1.25,
+    scale: 0.55,
     category: 'NATUREZA'
   });
 
-  // 3. Árvore Jovem Direita
-  composer.addPiece('freixo_jovem_direita', treeMesh, {
-    dx: 1.9,
+  // 3. Árvore Satélite Sudoeste (Robusta)
+  composer.addPiece('freixo_satelite_sudoeste', treeMesh, {
+    dx: -2.2,
     dy: 0,
-    dz: 0.9,
-    rotY: 3.4,
-    scale: 0.48,
+    dz: 2.0,
+    rotY: 2.45,
+    scale: 0.62,
+    category: 'NATUREZA'
+  });
+
+  // 4. Árvore Satélite Sudeste (Média-Baixa)
+  composer.addPiece('freixo_satelite_sudeste', treeMesh, {
+    dx: 2.2,
+    dy: 0,
+    dz: 1.6,
+    rotY: 4.10,
+    scale: 0.50,
+    category: 'NATUREZA'
+  });
+
+  // 5. Árvore Jovem Nordeste (Delicada)
+  composer.addPiece('freixo_jovem_nordeste', treeMesh, {
+    dx: 2.4,
+    dy: 0,
+    dz: -1.4,
+    rotY: 0.75,
+    scale: 0.42,
     category: 'NATUREZA'
   });
 

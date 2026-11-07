@@ -1296,6 +1296,17 @@ export class ThreeMapEngineClass {
       const fatorOrg = isFlora ? (0.91 + ((gx * 19 + gy * 43) % 18) * 0.01) : 1.0;
       escalaCalculada = Math.min(scaleX, scaleZ) * fatorOrg;
 
+      // 🌲 Teto Estético de Altura para Flora (Equilíbrio Isométrico 2:1):
+      // Árvores e micro-cenas multi-tile (2x2 ou 4x4) representam clareiras/bosques orgânicos e não monólitos colossais.
+      // Limitamos o teto vertical a uma proporção harmoniosa com os colonos e construções:
+      // ~34u no 4x4 (imponente mas sem tapar o horizonte), ~28u no 2x2 e ~24u no 1x1.
+      if (isFlora && fbxData.dimensions && fbxData.dimensions.y > 0) {
+        const maxAlturaFlora = (fpW >= 4 || fpH >= 4) ? 34.0 : ((fpW >= 2 || fpH >= 2) ? 28.0 : 25.0);
+        if (fbxData.dimensions.y * escalaCalculada > maxAlturaFlora) {
+          escalaCalculada = (maxAlturaFlora / fbxData.dimensions.y) * fatorOrg;
+        }
+      }
+
       obj3D.scale.set(escalaCalculada, escalaCalculada, escalaCalculada);
       obj3D.position.set(wpos.x + offsetX, wpos.y, wpos.z + offsetZ);
       if (obj3D.rotation) {
