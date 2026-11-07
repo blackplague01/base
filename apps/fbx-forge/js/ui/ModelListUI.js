@@ -267,8 +267,8 @@ export class ModelListUI {
 
     for (const item of itemsFilteredByAct) {
       const rawOrdem = (item.ordem || 'outros').toLowerCase();
-      if (rawOrdem === 'vias' || rawOrdem === 'aguas') {
-        ordemCounts.aguas++;
+      if (rawOrdem === 'vias' || rawOrdem === 'aguas' || rawOrdem === 'terrenos') {
+        ordemCounts.terrenos++;
       } else if (ordemCounts[rawOrdem] !== undefined) {
         ordemCounts[rawOrdem]++;
       } else {
@@ -303,8 +303,7 @@ export class ModelListUI {
         refino: `🩸 Refino Visceral (${ordemCounts.refino})`,
         magic: `🔮 Magia & Alquimia (${ordemCounts.magic})`,
         legiao: `💀 Legião / NPCs (${ordemCounts.legiao})`,
-        terrenos: `⛰️ Terrenos / Biomas (${ordemCounts.terrenos})`,
-        aguas: `🌊 Vias / Águas (${ordemCounts.aguas})`,
+        terrenos: `⛰️ Terrenos & Vias (${ordemCounts.terrenos})`,
         outros: `📦 Outros / Extras (${ordemCounts.outros})`
       };
       Array.from(ordemSelect.options).forEach(opt => {

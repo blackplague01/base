@@ -152,7 +152,7 @@ assert.ok(diskManifest.dogmaMedicao, 'Manifesto em disco deve conter o bloco dog
 assert.equal(diskManifest.dogmaMedicao.townBuilderTileSize3D, 20, 'Manifesto em disco deve registrar townBuilderTileSize3D === 20');
 assert.equal(diskManifest.dogmaMedicao.isoRatio, '2:1', 'Manifesto em disco deve registrar isoRatio === "2:1"');
 assert.ok(diskManifest.verticaisConquistas, 'Manifesto em disco deve conter verticaisConquistas');
-assert.ok(diskManifest.biomas_e_atos.ato_1.subpacks.INFRA.some(i => i.id === 'nexus' && i.autolink_blueprint === 'nexus_blueprint'), 'Manifesto deve conter nexus com autolink_blueprint');
+assert.ok((diskManifest.biomas_e_atos.ato_1.subpacks.INFRA.some(i => i.id === 'nexus' && i.autolink_blueprint === 'nexus_blueprint')) || (diskManifest.biomas_e_atos.ato_2.subpacks.INFRA.some(i => i.id === 'nexus' && i.autolink_blueprint === 'nexus_blueprint')), 'Manifesto deve conter nexus com autolink_blueprint');
 assert.ok(diskManifest.biomas_e_atos.ato_2.subpacks.CONQUISTA.some(i => i.id === 'butcher_table' && i.autolink_blueprint === 'talho_blueprint'), 'Manifesto deve conter butcher_table com autolink_blueprint');
 assert.ok(diskManifest.biomas_e_atos.ato_3.subpacks.CONQUISTA.some(i => i.id === 'void_portal'), 'Manifesto deve conter void_portal no Ato III');
 

@@ -62,74 +62,10 @@ export const DICIONARIO_CANONICO = {
   // ATO I · FLORESTA NEGRA (EXTERIOR)
   // ═══════════════════════════════════════════════════════════════════════
 
-  // 1. INFRAESTRUTURA (SUB-ORDENS FUNCIONAIS: MORADIA, ESTOQUE, ARTILHARIA, VIAS)
+  // 1. INFRAESTRUTURA CANÔNICA DO ATO I (EXATAMENTE AS 6 ESTRUTURAS PRINCIPAIS)
   'cabana_pioneira_floresta': { tipo: 'Infraestrutura Pioneira', papel: 'Cabana Pioneira dos Servos (Pop +2)', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'moradia', criticidade: 'vital', footprint: '1x1', custo: { madeira: 15, carneOssos: 0, essencia: 0 }, sagaGoal: 'primeiro_bastião', autolinkBlueprint: 'cabana_blueprint' },
   'casa_enxaimel_floresta': { tipo: 'Habitação Feudal', papel: 'Moradia Enxaimel Feudal (Pop +3)', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'moradia', criticidade: 'vital', footprint: '2x2', custo: { madeira: 35, carneOssos: 0, essencia: 0 }, sagaGoal: 'povoamento_sombrio', autolinkBlueprint: 'casa_enxaimel_blueprint' },
   'celeiro_graos_floresta': { tipo: 'Estoque Feudal', papel: 'Celeiro Feudal de Provisões (Cap 150)', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'estoque', criticidade: 'vital', footprint: '2x2', custo: { madeira: 25, carneOssos: 0, essencia: 0 }, sagaGoal: 'estocagem_do_abismo', autolinkBlueprint: 'granary_blueprint' },
-  'granary': {
-    tipo: 'Estoque Feudal',
-    papel: 'Celeiro Feudal de Provisões',
-    ato: 'ATO_I',
-    ordem: 'infra',
-    cat: 'INFRA',
-    subpack: 'INFRA',
-    especialidade: 'estoque',
-    criticidade: 'vital',
-    footprint: '2x2',
-    custo: { madeira: 25, carneOssos: 0, essencia: 0 },
-    sagaGoal: 'estocagem_do_abismo',
-    autolinkBlueprint: 'granary_blueprint',
-    operacao: 'armazenamento',
-    capacidadeEstoque: 200,
-    recursoEstocado: 'provisoes',
-    vagasTrabalho: 1,
-    castaTrabalho: 'colono',
-    insumoProducao: 'graos_trigo',
-    produtoGerado: 'provisoes_secas',
-    taxaProducao: '2 Trigo -> 4 Provisões',
-    tipoBonus: 'bonus_preservacao',
-    valorBonus: '+30% contra podridão'
-  },
-  'stockpile': {
-    tipo: 'Câmara Logística',
-    papel: 'Câmara de Despojos & Matéria',
-    ato: 'ATO_I',
-    ordem: 'infra',
-    cat: 'INFRA',
-    subpack: 'INFRA',
-    especialidade: 'estoque',
-    criticidade: 'vital',
-    footprint: '2x2',
-    custo: { madeira: 35, carneOssos: 10, essencia: 0 },
-    sagaGoal: 'estocagem_do_abismo',
-    autolinkBlueprint: 'stockpile_blueprint',
-    operacao: 'armazenamento',
-    capacidadeEstoque: 350,
-    recursoEstocado: 'todos',
-    vagasTrabalho: 2,
-    castaTrabalho: 'servo',
-    tipoBonus: 'bonus_capacidade',
-    valorBonus: '+100 un global'
-  },
-  'nexus': {
-    tipo: 'Coração Soberano',
-    papel: 'Nexus Abissal · Trono da Soberania (Ato I)',
-    ato: 'ATO_I',
-    ordem: 'infra',
-    cat: 'INFRA',
-    subpack: 'INFRA',
-    especialidade: 'arquitetura',
-    criticidade: 'vital',
-    footprint: '4x4',
-    custo: { madeira: 100, carneOssos: 50, essencia: 10 },
-    sagaGoal: 'primeiro_bastião',
-    autolinkBlueprint: 'nexus_blueprint',
-    operacao: 'comando_soberano',
-    capacidadeEstoque: 500,
-    recursoEstocado: 'todos',
-    vagasTrabalho: 2,
-    castaTrabalho: 'sacerdote'
-  },
   'sawmill': {
     tipo: 'Engenho Florestal',
     papel: 'Serraria Rústica da Floresta Negra',
@@ -150,32 +86,26 @@ export const DICIONARIO_CANONICO = {
     produtoGerado: 'madeira_refinada',
     taxaProducao: '2 Toras -> 5 Tábuas (ciclo: 6s)'
   },
-  'tower': {
-    tipo: 'Sentinela Medieval',
-    papel: 'Torre de Vigia do Bastião (Legado)',
-    ato: 'ATO_I',
-    ordem: 'infra',
-    cat: 'INFRA',
-    subpack: 'INFRA',
-    especialidade: 'artilharia',
-    criticidade: 'conquista',
-    footprint: '2x2',
-    custo: { madeira: 60, carneOssos: 10, essencia: 0 },
-    sagaGoal: 'olhar_do_vazio',
-    autolinkBlueprint: 'tower_blueprint'
-  },
   'torre_vigia_floresta': { tipo: 'Sentinela Medieval', papel: 'Torre de Vigia Medieval (Visão 16)', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'artilharia', criticidade: 'conquista', footprint: '2x2', custo: { madeira: 60, carneOssos: 0, essencia: 0 }, sagaGoal: 'olhar_do_vazio', autolinkBlueprint: 'tower_blueprint' },
-  'fence': { tipo: 'Paliçada de Madeira', papel: 'Cerca Rústica de Limite do Acampamento', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'artilharia', criticidade: 'vital', footprint: '1x1', custo: { madeira: 2, carneOssos: 0, essencia: 0 } },
-  'fence_broken': { tipo: 'Paliçada de Madeira', papel: 'Cerca de Madeira Fraturada', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'artilharia', criticidade: 'cosmetico', footprint: '1x1', custo: { madeira: 1, carneOssos: 0, essencia: 0 } },
   'fence_gate': { tipo: 'Paliçada de Madeira', papel: 'Portão Rústico de Entrada', ato: 'ATO_I', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'artilharia', criticidade: 'vital', footprint: '1x1', custo: { madeira: 5, carneOssos: 0, essencia: 0 } },
-  'piso_tabuas_floresta': { tipo: 'Via Florestal', papel: 'Passadiço de Tábuas de Madeira', ato: 'ATO_I', ordem: 'aguas', cat: 'INFRA', subpack: 'INFRA', especialidade: 'vias', criticidade: 'cosmetico', footprint: '1x1', custo: { madeira: 1, carneOssos: 0, essencia: 0 } },
-  'path_a': { tipo: 'Via Florestal', papel: 'Trilha de Terra e Folhagens A', ato: 'ATO_I', ordem: 'aguas', cat: 'INFRA', subpack: 'INFRA', especialidade: 'vias', criticidade: 'cosmetico', footprint: '1x1' },
 
-  // 2. MAGIA & ÂNCORAS
-  'worship_totem': { tipo: 'Monumento de Almas', papel: 'Totem de Almas do Despertar', ato: 'ATO_I', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'magia', criticidade: 'conquista', footprint: '1x1', custo: { madeira: 20, carneOssos: 0, essencia: 0 }, sagaGoal: 'sede_de_almas', autolinkBlueprint: 'BP_Sanctuary' },
+  // ESTRUTURAS AUXILIARES & LEGADO (ALOCADAS NO ATO II)
+  'granary': { tipo: 'Estoque Feudal', papel: 'Celeiro Feudal de Provisões (Legado)', ato: 'ATO_II', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'estoque', criticidade: 'vital', footprint: '2x2', custo: { madeira: 25, carneOssos: 0, essencia: 0 }, autolinkBlueprint: 'granary_blueprint' },
+  'stockpile': { tipo: 'Câmara Logística', papel: 'Câmara de Despojos & Matéria', ato: 'ATO_II', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'estoque', criticidade: 'vital', footprint: '2x2', custo: { madeira: 35, carneOssos: 10, essencia: 0 }, autolinkBlueprint: 'stockpile_blueprint' },
+  'nexus': { tipo: 'Coração Soberano', papel: 'Nexus Abissal · Trono da Soberania do Talho', ato: 'ATO_II', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'arquitetura', criticidade: 'vital', footprint: '4x4', custo: { madeira: 100, carneOssos: 50, essencia: 10 }, sagaGoal: 'primeiro_bastião', autolinkBlueprint: 'nexus_blueprint' },
+  'tower': { tipo: 'Sentinela Medieval', papel: 'Torre de Vigia do Bastião (Legado)', ato: 'ATO_II', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'artilharia', criticidade: 'conquista', footprint: '2x2', autolinkBlueprint: 'tower_blueprint' },
+  'fence': { tipo: 'Paliçada de Madeira', papel: 'Cerca Rústica de Limite do Acampamento', ato: 'ATO_II', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'artilharia', criticidade: 'vital', footprint: '1x1' },
+  'fence_broken': { tipo: 'Paliçada de Madeira', papel: 'Cerca de Madeira Fraturada', ato: 'ATO_II', ordem: 'infra', cat: 'INFRA', subpack: 'INFRA', especialidade: 'artilharia', criticidade: 'cosmetico', footprint: '1x1' },
+
+  // 2. TERRENOS & VIAS DO ATO I (EXATAMENTE AS 2 VIAS CANÔNICAS)
+  'piso_tabuas_floresta': { tipo: 'Via Florestal', papel: 'Passadiço de Tábuas de Madeira', ato: 'ATO_I', ordem: 'terrenos', cat: 'TERRENOS', subpack: 'TERRENOS', especialidade: 'vias', criticidade: 'cosmetico', footprint: '1x1', custo: { madeira: 1, carneOssos: 0, essencia: 0 } },
+  'path_a': { tipo: 'Via Florestal', papel: 'Trilha de Terra e Folhagens A', ato: 'ATO_I', ordem: 'terrenos', cat: 'TERRENOS', subpack: 'TERRENOS', especialidade: 'vias', criticidade: 'cosmetico', footprint: '1x1', custo: { madeira: 1, carneOssos: 0, essencia: 0 } },
+
+  // 3. MAGIA & ÂNCORAS (EXATAMENTE O 1 MONUMENTO SAGRADO DO ATO I)
   'sanctuary': { tipo: 'Santuário de Devoção', papel: 'Santuário Consagrado do Vazio', ato: 'ATO_I', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'magia', criticidade: 'conquista', footprint: '3x3', custo: { madeira: 45, carneOssos: 25, essencia: 5 }, sagaGoal: 'sede_de_almas', autolinkBlueprint: 'BP_Sanctuary' },
+  'worship_totem': { tipo: 'Monumento de Almas', papel: 'Totem de Almas do Despertar (Ato II)', ato: 'ATO_II', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'magia', criticidade: 'conquista', footprint: '1x1', custo: { madeira: 20, carneOssos: 0, essencia: 0 }, autolinkBlueprint: 'BP_Sanctuary' },
 
-  // 3. NATUREZA (EXATAMENTE AS 6 ÁRVORES CANÔNICAS SOBERANAS DO ATO I)
+  // 4. NATUREZA (EXATAMENTE AS 6 ÁRVORES CANÔNICAS SOBERANAS DO ATO I)
   'arvore_floresta_01': { tipo: 'Monumento Ancestral', papel: 'Carvalho Ancestral Primordial (4x4)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '4x4', lootTipo: 'madeira', lootQtd: 25, cargasFlora: 5, degradacaoPara: 'arvore_floresta_04', sagaGoal: 'lenhador_ancestral' },
   'arvore_floresta_02': { tipo: 'Monumento Ancestral', papel: 'Freixo Centenário do Vazio (4x4)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '4x4', lootTipo: 'madeira', lootQtd: 25, cargasFlora: 5, degradacaoPara: 'arvore_floresta_06', sagaGoal: 'lenhador_ancestral' },
   'arvore_floresta_04': { tipo: 'Guardiã do Bosque', papel: 'Pinheiro Sombrio Robusto (2x2)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '2x2', lootTipo: 'madeira', lootQtd: 12, cargasFlora: 3, degradacaoPara: 'arvore_floresta_08', sagaGoal: 'lenhador_sombrio' },
@@ -183,17 +113,19 @@ export const DICIONARIO_CANONICO = {
   'arvore_floresta_08': { tipo: 'Árvore de Borda', papel: 'Tronco Esguio Ressequido (1x1)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '1x1', lootTipo: 'madeira', lootQtd: 6, cargasFlora: 2, degradacaoPara: 'stump', sagaGoal: 'lenhador_sombrio' },
   'arvore_floresta_10': { tipo: 'Árvore de Borda', papel: 'Galho Retorcido do Abismo (1x1)', ato: 'ATO_I', ordem: 'natureza', cat: 'NATUREZA', subpack: 'NATUREZA', especialidade: 'arvores', criticidade: 'recurso', footprint: '1x1', lootTipo: 'madeira', lootQtd: 6, cargasFlora: 2, degradacaoPara: 'stump', sagaGoal: 'lenhador_sombrio' },
 
-  // 4. ADEREÇOS (EXATAMENTE OS 10 ADEREÇOS CANÔNICOS DO ATO I)
-  'post': { tipo: 'Infraestrutura Rústica', papel: 'Poste Tosco de Madeira', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1' },
+  // 5. ADEREÇOS (EXATAMENTE OS 6 ADEREÇOS CANÔNICOS SOBERANOS DO ATO I)
   'post_lantern': { tipo: 'Iluminação Externa', papel: 'Poste com Lampião de Óleo Noturno', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'vital', footprint: '1x1', custo: { madeira: 4, carneOssos: 0, essencia: 0 } },
   'bench': { tipo: 'Mobiliário Rústico', papel: 'Banco de Madeira dos Colonos', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'mobiliario', criticidade: 'cosmetico', footprint: '1x1' },
-  'bench_decorated': { tipo: 'Mobiliário Rústico', papel: 'Banco Gravado com Runas da Floresta', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'mobiliario', criticidade: 'cosmetico', footprint: '1x1' },
   'pumpkin_orange_jackolantern': { tipo: 'Adereço de Fronteira', papel: 'Abóbora Marcadora Ritual Iluminada', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1' },
-  'pumpkin_yellow_jackolantern': { tipo: 'Adereço de Fronteira', papel: 'Abóbora Rúnica Brilhante', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1' },
   'rocks_deco': { tipo: 'Geologia do Bioma', papel: 'Penedo Natural Monolítico', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'props', criticidade: 'cosmetico', footprint: '1x1' },
-  'prop_agrupamento_rochas_abissais': { tipo: 'Geologia do Bioma', papel: 'Agrupamento de Rochas da Floresta', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'props', criticidade: 'cosmetico', footprint: '1x1' },
   'stump': { tipo: 'Flora Residual', papel: 'Cepo de Madeira Ancestral', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'props', criticidade: 'cosmetico', footprint: '1x1' },
   'flowers': { tipo: 'Flora Silvestre', papel: 'Flores Silvestres da Floresta', ato: 'ATO_I', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'props', criticidade: 'cosmetico', footprint: '1x1' },
+
+  // ADEREÇOS AUXILIARES (ALOCADOS NO ATO II)
+  'post': { tipo: 'Infraestrutura Rústica', papel: 'Poste Tosco de Madeira', ato: 'ATO_II', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1' },
+  'bench_decorated': { tipo: 'Mobiliário Rústico', papel: 'Banco Gravado com Runas da Floresta', ato: 'ATO_II', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'mobiliario', criticidade: 'cosmetico', footprint: '1x1' },
+  'pumpkin_yellow_jackolantern': { tipo: 'Adereço de Fronteira', papel: 'Abóbora Rúnica Brilhante', ato: 'ATO_II', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'iluminacao', criticidade: 'cosmetico', footprint: '1x1' },
+  'prop_agrupamento_rochas_abissais': { tipo: 'Geologia do Bioma', papel: 'Agrupamento de Rochas da Floresta', ato: 'ATO_II', ordem: 'aderecos', cat: 'ADERECOS', subpack: 'ADERECOS', especialidade: 'props', criticidade: 'cosmetico', footprint: '1x1' },
 
   // ═══════════════════════════════════════════════════════════════════════
   // ATO II · O DISTRITO DO TALHO (INTERIOR / CRIPTAS)
@@ -611,7 +543,8 @@ export class AssetCatalog {
       if (aliasIgnore.has(key)) continue;
       const alreadyPresent = fileEntries.some(e => {
         const fileName = e.path.split('/').pop().replace(/\.[^/.]+$/, '').toLowerCase();
-        return fileName === key.toLowerCase();
+        const defId = (e.defOverride?.id || '').toLowerCase();
+        return fileName === key.toLowerCase() || defId === key.toLowerCase();
       });
       if (!alreadyPresent) {
         let defaultRelPath = `assets/packs/ato1_floresta/infra/${key}.fbx`;
@@ -1173,7 +1106,10 @@ export class AssetCatalog {
   getSpecialtiesForOrdem(ordem = this.ordemFilter, act = this.actFilter) {
     const list = this.items.filter(item => {
       if (act !== 'all' && item.act !== act) return false;
-      if (ordem !== 'all' && item.ordem !== ordem) return false;
+      if (ordem !== 'all') {
+        const matchesTerrenos = ordem === 'terrenos' && (item.ordem === 'terrenos' || item.ordem === 'aguas' || item.ordem === 'vias');
+        if (!matchesTerrenos && item.ordem !== ordem) return false;
+      }
       return true;
     });
     const set = new Set();
@@ -1278,9 +1214,12 @@ export class AssetCatalog {
         }
       }
 
-      // 1.5 Filtro de Ordem do Domínio (Nível 1 Soberano: infra, refino, magic, legiao, natureza, aguas, terrenos, aderecos)
-      if (this.ordemFilter !== 'all' && item.ordem !== this.ordemFilter) {
-        return false;
+      // 1.5 Filtro de Ordem do Domínio (Nível 1 Soberano: infra, refino, magic, legiao, natureza, terrenos/vias, aderecos)
+      if (this.ordemFilter !== 'all') {
+        const matchesTerrenos = this.ordemFilter === 'terrenos' && (item.ordem === 'terrenos' || item.ordem === 'aguas' || item.ordem === 'vias');
+        if (!matchesTerrenos && item.ordem !== this.ordemFilter) {
+          return false;
+        }
       }
 
       // 2. Filtro de Ato / Bioma
