@@ -10,24 +10,22 @@
   <title>necro - void · Domínios do Vazio · Ato I: Floresta Negra</title>
   
   <script>
-    // Protocolo de Purga Atômica do Vazio: força atualização de cache em browsers clientes
+    // Protocolo de Purga Atômica do Vazio: desregistra Service Workers obsoletos e expurga todo cache
     (function() {
-      const APP_VER = "v10.5";
       try {
-        if (typeof localStorage !== "undefined" && localStorage.getItem("void_app_build") !== APP_VER) {
-          localStorage.setItem("void_app_build", APP_VER);
-          if ("serviceWorker" in navigator) {
-            navigator.serviceWorker.getRegistrations().then(function(regs) {
-              for (var i = 0; i < regs.length; i++) regs[i].update().catch(function() {});
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function(regs) {
+            for (var i = 0; i < regs.length; i++) {
+              regs[i].unregister().catch(function() {});
+            }
+          });
+        }
+        if (typeof caches !== "undefined") {
+          caches.keys().then(function(keys) {
+            keys.forEach(function(k) {
+              caches.delete(k);
             });
-          }
-          if (typeof caches !== "undefined") {
-            caches.keys().then(function(keys) {
-              keys.forEach(function(k) {
-                if (!k.includes(APP_VER)) caches.delete(k);
-              });
-            });
-          }
+          });
         }
       } catch(e) {}
     })();
@@ -40,7 +38,7 @@
   <link rel="stylesheet" href="./css/void_tokens.css?v=20261106_v10_4">
   <link rel="stylesheet" href="./css/void_layout.css?v=20261106_v10_4">
   <link rel="stylesheet" href="./css/void_drawer.css?v=20261106_v10_4">
-  <link rel="stylesheet" href="./css/void_modals.css?v=20261106_v10_4">
+  <link rel="stylesheet" href="./css/void_modals.css?v=20261107_menus_v24">
 </head>
 <body>
 
@@ -57,14 +55,13 @@
     <!-- VINHETA E GRADIENTE DE VIDRO ABISSAL -->
     <div class="blood-cup-vinheta"></div>
 
-    <!-- CAMADA 1: TEXTOS DIAGRAMADOS DE CARREGAMENTO (TOPO & TELEMETRIA EM CINZA) -->
+    <!-- CAMADA 1: LOGO COM MOVIMENTO DO FUNDO & TELEMETRIA -->
     <div id="loadingCamadaTextos" class="loading-camada-textos">
       <div class="loading-cabecalho-topo">
         <img src="./assets/ui/logo_necro.png" alt="NECRO" class="loading-logo-necro" />
-        <p class="loading-subtitulo-necro">DOMÍNIOS DO VAZIO · ATO I: FLORESTA NEGRA</p>
       </div>
 
-      <!-- TELEMETRIA DE CARREGAMENTO CORRENDO EM CINZA (ESTILO VERSIONAMENTO) -->
+      <!-- TELEMETRIA DE CARREGAMENTO EM CINZA -->
       <div class="loading-rodape-itens" id="loadingRodapeItens">
         <div class="loading-ticker-linha">
           <span class="loading-sys-prefix">FORJA::RES &gt;&gt;</span>
@@ -74,82 +71,38 @@
       </div>
     </div>
 
-    <!-- CAMADA 2: MENU PRINCIPAL GÓTICO EM PRETO SOBRE O SANGUE (100%) -->
+    <!-- CAMADA 2: MENU PRINCIPAL (SOMENTE OS BOTÕES, LIVRES SOBRE O SANGUE) -->
     <div id="menuPrincipalVazio" class="menu-principal-vazio" style="display: none;">
-      <div class="menu-card-gotico-preto">
-        <!-- CANTONEIRAS ORNAMENTAIS GÓTICAS -->
-        <div class="cantoneira cantoneira-tl"></div>
-        <div class="cantoneira cantoneira-tr"></div>
-        <div class="cantoneira cantoneira-bl"></div>
-        <div class="cantoneira cantoneira-br"></div>
-
-        <div class="menu-cabecalho">
-          <img src="./assets/ui/logo_necro.png" alt="NECRO" class="menu-logo-necro" />
-          <div class="menu-divisor-runico"><span>⚔</span> · <span>✦</span> · <span>⚔</span></div>
-          <p class="menu-subtitulo-trono">CRÔNICAS DO REINO ESQUECIDO</p>
-        </div>
-
-        <!-- CAMPO SOBERANO: NOME DA LEGIÃO (DB MASTER DO USUÁRIO) -->
-        <div class="menu-campo-legiao-container">
-          <div class="legiao-label-linha">
-            <span class="legiao-icone">👑</span>
-            <label for="inputNomeLegiao" class="legiao-campo-label">NOME DA LEGIÃO · DB MASTER</label>
+      <div class="menu-acoes-container" style="width: min(440px, 90vw) !important; max-width: 440px !important; margin: 0 auto !important;">
+        <!-- BOTÃO 1: RETOMAR DOMÍNIO (MÍNIMO DE INFORMAÇÃO, ABRE A EXPEDIÇÃO DO REINO) -->
+        <button id="btnMenuRetomarDominio" class="btn-menu-trono btn-menu-destaque" type="button">
+          <div class="btn-menu-trono-topo">
+            <span class="btn-menu-label">RETOMAR DOMÍNIO</span>
           </div>
-          <div class="legiao-input-box">
-            <input type="text" id="inputNomeLegiao" class="input-legiao-gotico" maxlength="28" value="Legião dos Sem Nome" placeholder="Nome da sua Legião..." spellcheck="false" autocomplete="off" />
-            <button id="btnGravarNomeLegiao" class="btn-legiao-gravar" type="button" title="Gravar Nome no Dexie">GRAVAR</button>
-          </div>
-          <span class="legiao-subtexto">Chave mestre de todos os registros de casas, almas e Atos no IndexedDB</span>
-        </div>
+          <span class="btn-menu-desc">Continuar a expedição ativa e inspecionar o reino</span>
+        </button>
 
-        <div class="menu-acoes-container">
-          <!-- BOTÃO 1: RETOMAR DOMÍNIO (ABRE O SUB-MENU DA CAMPANHA DO DEXIE) -->
-          <button id="btnMenuRetomarDominio" class="btn-menu-trono btn-menu-destaque" type="button">
-            <div class="btn-menu-trono-topo">
-              <span class="btn-menu-icone">⚡</span>
-              <span class="btn-menu-label">RETOMAR DOMÍNIO</span>
-            </div>
-            <div id="menuSaveResumoBox" class="menu-save-resumo-box">
-              <div class="save-resumo-linha">
-                <span class="save-resumo-tomo">📖 Tomo I: O Despertar da Carne</span>
-                <span class="save-resumo-bioma">🌲 Floresta Negra</span>
-              </div>
-              <div class="save-resumo-status">
-                <span class="save-stat-item">👥 0 Almas</span>
-                <span class="save-stat-item">🪵 25</span>
-                <span class="save-stat-item">🥩 15</span>
-                <span class="save-stat-item">🔮 0</span>
-              </div>
-            </div>
+        <!-- BOTÃO 2: NOVO DOMÍNIO -->
+        <button id="btnMenuNovoDominio" class="btn-menu-trono btn-menu-novo" type="button">
+          <div class="btn-menu-trono-topo">
+            <span class="btn-menu-label">NOVO DOMÍNIO</span>
+          </div>
+          <span class="btn-menu-desc">Apaga o progresso salvo anterior, consagra a terra virgem e inicia novo rito</span>
+        </button>
+
+        <!-- BOTÃO 3: PREFERÊNCIAS & FORJA -->
+        <div class="menu-linha-auxiliar">
+          <button id="btnMenuCentralForja" class="btn-menu-trono-aux" type="button">
+            <span>CENTRAL DA FORJA</span>
           </button>
-
-          <!-- BOTÃO 2: NOVO DOMÍNIO · REINICIAR (ZERADO NO DEXIE) -->
-          <button id="btnMenuNovoDominio" class="btn-menu-trono btn-menu-novo" type="button">
-            <div class="btn-menu-trono-topo">
-              <span class="btn-menu-icone">🌱</span>
-              <span class="btn-menu-label">NOVO DOMÍNIO · REINICIAR (ZERADO)</span>
-            </div>
-            <span class="btn-menu-desc">Apaga o progresso salvo anterior, consagra a terra virgem e inicia novo rito</span>
+          <button id="btnMenuPreferenciaAudio" class="btn-menu-trono-aux" type="button">
+            <span id="menuAudioIcone">SOM: ATIVO</span>
           </button>
-
-          <!-- BOTÃO 3: PREFERÊNCIAS & FORJA -->
-          <div class="menu-linha-auxiliar">
-            <button id="btnMenuCentralForja" class="btn-menu-trono-aux" type="button">
-              <span>⚒ CENTRAL DA FORJA</span>
-            </button>
-            <button id="btnMenuPreferenciaAudio" class="btn-menu-trono-aux" type="button">
-              <span id="menuAudioIcone">🔊 SOM: ATIVO</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="menu-rodape-info">
-          <p class="menu-rodape-lore">"Tudo que o Vazio reclama, o Lorde forja novamente."</p>
         </div>
       </div>
     </div>
 
-    <!-- CAMADA 3: TELA DE EXPEDIÇÃO & DETALHES DA PARTIDA (DEXIE SOVEREIGN HUB) -->
+    <!-- CAMADA 3: TELA DE EXPEDIÇÃO & DETALHES DA PARTIDA (SOVEREIGN HUB) -->
     <div id="telaDetalhesCampanha" class="tela-detalhes-campanha" style="display: none;">
       <div class="campanha-card-gotico">
         <!-- CANTONEIRAS GÓTICAS -->
@@ -160,21 +113,34 @@
 
         <div class="campanha-cabecalho">
           <div class="campanha-emblema">⚔</div>
-          <h2 class="campanha-titulo">EXPEDIÇÃO DO REINO · REGISTROS DO DEXIE</h2>
+          <h2 class="campanha-titulo">EXPEDIÇÃO DO REINO</h2>
           <p class="campanha-subtitulo">
-            LEGIÃO: <strong id="campanhaNomeLegiao" class="text-gold">Legião dos Sem Nome</strong> · Detalhamento da Sessão e Fases
+            LEGIÃO: <strong id="campanhaNomeLegiao" class="text-prata">Legião dos Sem Nome</strong> · Detalhamento da Sessão e Fases
           </p>
         </div>
 
         <div class="campanha-corpo-grid">
-          <!-- COLUNA 1: DADOS VIVOS DO REINO NO DEXIE -->
+          <!-- COLUNA 1: DADOS VIVOS DO REINO -->
           <div class="campanha-coluna-detalhes">
+            <!-- BLOCO SOBERANO: NOME DO SAVE (EDITÁVEL) -->
+            <div class="campanha-campo-save">
+              <div class="save-edit-linha-topo">
+                <span class="save-edit-icone">📜</span>
+                <label for="inputEditarNomeSave" class="save-edit-label">NOME DO SAVE DO DOMÍNIO</label>
+              </div>
+              <div class="save-edit-input-box">
+                <input type="text" id="inputEditarNomeSave" class="input-save-gotico" maxlength="28" placeholder="Nome do seu Save..." spellcheck="false" autocomplete="off" />
+                <button id="btnSalvarNomeSave" class="btn-save-gravar" type="button" title="Alterar Nome do Save">ALTERAR</button>
+              </div>
+              <span id="feedbackSalvarNomeSave" class="save-edit-feedback">Nome do save vinculado à persistência ativa</span>
+            </div>
+
             <h3 class="campanha-secao-titulo">🏛 O REINO EM ANDAMENTO</h3>
 
             <div class="campanha-bloco-info">
               <div class="campanha-info-linha">
                 <span class="info-rotulo">📖 Tomo Consagrado:</span>
-                <span class="info-valor text-gold" id="campanhaTomoNome">Tomo I: O Despertar da Carne</span>
+                <span class="info-valor text-prata" id="campanhaTomoNome">Tomo I: O Despertar da Carne</span>
               </div>
               <div class="campanha-info-linha">
                 <span class="info-rotulo">🌲 Bioma Ativo:</span>
@@ -217,7 +183,7 @@
               <div class="campanha-legiao-resumo" id="campanhaLegiaoDetalhes">
                 <div class="legiao-item-stat">
                   <span class="legiao-tier-tag tier-1">🌱 Tier 1 (Servos/Arrastadores)</span>
-                  <span class="legiao-qtd text-gold" id="campanhaTier1Qtd">0</span>
+                  <span class="legiao-qtd text-prata" id="campanhaTier1Qtd">0</span>
                 </div>
                 <div class="legiao-item-stat">
                   <span class="legiao-tier-tag tier-2">🩸 Tier 2 (Ceifadores/Açougueiros)</span>
@@ -230,11 +196,11 @@
               </div>
             </div>
 
-            <!-- COFRE DE RECURSOS DO DEXIE -->
+            <!-- COFRE DE RECURSOS DO DOMÍNIO -->
             <div class="campanha-subsecao">
               <div class="campanha-subsecao-topo">
                 <span class="subsecao-icone">🪵</span>
-                <span class="subsecao-label">COFRE DE GUERRA DO DEXIE</span>
+                <span class="subsecao-label">COFRE DE GUERRA DO DOMÍNIO</span>
               </div>
               <div class="campanha-recursos-grid">
                 <div class="recurso-card-mini">
@@ -366,6 +332,16 @@
         <div class="lore-texto-corpo">
           <p>"As cinzas do passado foram consumidas pelo Vazio. O domínio anterior desmoronou em pó e silêncio perpétuo."</p>
           <p>"Sob a égide da sua Legião, a terra estéril sangrará novamente. Erga suas primeiras choças nos bosques esquecidos, comande os servos da escuridão e faça a matéria se curvar à sua Vontade."</p>
+        </div>
+
+        <!-- CAMPO EXCLUSIVO: BATIZAR A NOVA LEGIÃO -->
+        <div class="lore-campo-legiao">
+          <div class="lore-legiao-label-box">
+            <span class="lore-legiao-icone">👑</span>
+            <label for="inputNomeLegiaoNovoJogo" class="lore-legiao-label">NOME DA SUA LEGIÃO</label>
+          </div>
+          <input type="text" id="inputNomeLegiaoNovoJogo" class="input-legiao-novo" maxlength="28" value="Legião dos Sem Nome" placeholder="Nome da sua nova Legião..." spellcheck="false" autocomplete="off" />
+          <span class="lore-legiao-hint">Este título sagrado ecoará por todas as eras no abismo primordial</span>
         </div>
 
         <div class="lore-rodape-acoes">
@@ -649,39 +625,43 @@
   <!-- PAINEL SOBERANO DO CÓDICE (ORDENS, MUTAÇÃO & ATOS) -->
   <div class="mobile-drawer" id="mobileDrawer">
     <div class="drawer-header-bar">
-      <div class="drawer-header-titulo">
-        <span class="drawer-icone-titulo">🏛️</span>
-        <div>
-          <h3 class="drawer-titulo-texto">CÓDICE DO DOMÍNIO</h3>
-          <span class="drawer-subtitulo-texto">ORDENS, METAMORFOSE & REINO</span>
-        </div>
+      <button class="drawer-voltar-btn" id="btnFecharDrawerX" title="Voltar ao Domínio">‹</button>
+      <div class="drawer-header-placa">
+        <h3 class="drawer-titulo-texto">CÓDIGO DO DOMÍNIO</h3>
       </div>
-      <button class="drawer-fechar-btn" id="btnFecharDrawerX" title="Fechar Códice">✕ Fechar</button>
+      <div class="drawer-header-recursos">
+        <span class="header-res-pill" title="Madeira no Estoque">🪵 <strong id="hdrDrawerMadeira">0</strong></span>
+        <span class="header-res-pill" title="Carne & Ossos no Estoque">🦴 <strong id="hdrDrawerCarne">0</strong></span>
+      </div>
     </div>
 
     <div class="drawer-handle" id="btnFecharDrawer"></div>
 
     <div class="drawer-nav-tabs">
-      <button class="drawer-tab-btn ativa" data-dtab="tab-blocos">🏛️ Ordens</button>
-      <button class="drawer-tab-btn" data-dtab="tab-ferramentas">🛠️ Ferramentas</button>
-      <button class="drawer-tab-btn" data-dtab="tab-criaturas">👥 Criaturas</button>
-      <button class="drawer-tab-btn" data-dtab="tab-objetivos">📜 Objetivos</button>
-      <button class="drawer-tab-btn" data-dtab="tab-reino">🌍 Reino</button>
-      <button class="drawer-tab-btn" data-dtab="tab-telemetria">📊 Telemetria</button>
+      <button class="drawer-tab-btn ativa" data-dtab="tab-blocos"><span class="nav-tab-ico">📜</span> Ordens</button>
+      <button class="drawer-tab-btn" data-dtab="tab-ferramentas"><span class="nav-tab-ico">🛠️</span> Ferramentas</button>
+      <button class="drawer-tab-btn" data-dtab="tab-criaturas"><span class="nav-tab-ico">💀</span> Criaturas</button>
+      <button class="drawer-tab-btn" data-dtab="tab-objetivos"><span class="nav-tab-ico">🎯</span> Objetivos</button>
+      <button class="drawer-tab-btn" data-dtab="tab-reino"><span class="nav-tab-ico">🌍</span> Reino</button>
+      <button class="drawer-tab-btn" data-dtab="tab-telemetria"><span class="nav-tab-ico">📊</span> Telemetria</button>
     </div>
 
     <div class="drawer-corpo">
       <!-- ABA 1: BLOCOS ORGANIZADOS POR ORDENS (NUNCA QUEBRA) -->
       <div class="drawer-aba-painel ativa" id="tab-blocos">
-        <div class="categorias-abas" id="catAbasMobile">
-          <button class="aba-cat ativa" data-cat="infra" style="color: #f59e0b;">⚙️ Infra</button>
-          <button class="aba-cat" data-cat="refino" style="color: #f87171;">🩸 Refino</button>
-          <button class="aba-cat" data-cat="magic" style="color: #c084fc;">🔮 Magia</button>
-          <button class="aba-cat" data-cat="legiao" style="color: #cbd5e1;">💀 Legião</button>
-          <button class="aba-cat" data-cat="natureza" style="color: #10b981;">🌿 Natureza</button>
-          <button class="aba-cat" data-cat="aderecos" style="color: #fb923c;">🏮 Adereços</button>
-          <button class="aba-cat" data-cat="terrenos" style="color: #38bdf8;">⛰️ Terreno & Vias</button>
-          <button class="aba-cat" data-cat="todas" style="color: #fbbf24;">📦 Todas</button>
+        <div class="categorias-carrossel-wrapper">
+          <button class="carrossel-nav-seta prev" id="btnCatPrev" title="Rolar ordens para a esquerda">‹</button>
+          <div class="categorias-abas" id="catAbasMobile">
+            <button class="aba-cat ativa cat-pill-infra" data-cat="infra">Infra</button>
+            <button class="aba-cat cat-pill-refino" data-cat="refino">Refino</button>
+            <button class="aba-cat cat-pill-magia" data-cat="magic">Magia</button>
+            <button class="aba-cat cat-pill-legiao" data-cat="legiao">Legião</button>
+            <button class="aba-cat cat-pill-natureza" data-cat="natureza">Natureza</button>
+            <button class="aba-cat cat-pill-aderecos" data-cat="aderecos">Adereços</button>
+            <button class="aba-cat cat-pill-terrenos" data-cat="terrenos">Vias & Solo</button>
+            <button class="aba-cat cat-pill-todas" data-cat="todas">Todas</button>
+          </div>
+          <button class="carrossel-nav-seta next" id="btnCatNext" title="Rolar ordens para a direita">›</button>
         </div>
 
         <!-- FILTRO DE ATOS, COMPRA DISPONÍVEL & ACERVO 3D (MOBILE) -->
@@ -1372,6 +1352,6 @@
   <script src="./vendor/dexie.min.js"></script>
   <script src="./vendor/easystar.min.js"></script>
 
-  <script type="module" src="./js/main.js?v=20261107_soberano_v14"></script>
+  <script type="module" src="./js/main.js?v=20261107_menus_v24"></script>
 </body>
 </html>

@@ -637,53 +637,62 @@ export function montarCatalogoUI(
 
       // Pegada Canônica (ex: 1×1, 2×2, 4×4) e Chips de Recurso (ex: ✅ 40/15🪵 ou ⚠️ 5/20🪵)
       const fpObj = normalizarFootprint(item.footprint || "1x1");
-      const fpBadge = `${fpObj.w}×${fpObj.h}`;
-      const chipsHtml = chips.length > 0
+      const fpBadge = `${fpObj.w}x${fpObj.h}`;
+      const custosChipsHtml = chips.length > 0
         ? chips
-            .map((ch) => `<span class="tile-res-chip ${ch.ok ? "ok" : "falta"}">${ch.ok ? "✅" : "⚠️"}${ch.texto}</span>`)
+            .map((ch) => `<span class="card-custo-pill ${ch.ok ? "ok" : "falta"}">${ch.texto}</span>`)
             .join("")
-        : `<span class="tile-res-chip ok">✅ Livre</span>`;
+        : `<span class="card-custo-pill ok">0 🪵</span>`;
 
-      if (bloqueado) {
-        card.innerHTML = `
-          <div class="tile-card-header-row">
-            <span class="tile-card-ato-tag">${regra.badgeTexto}</span>
-            <span class="tile-card-fp-tag">📐 ${fpBadge}</span>
-          </div>
-          <span class="tile-card-nome">${item.nome}</span>
-          <div class="tile-preview tile-preview-locked">
-            <canvas width="72" height="72" id="${containerId}_prev_${item.id}"></canvas>
-            <div class="tile-lock-overlay">
-              <span class="tile-lock-icon">🔒</span>
-              <span class="tile-lock-tomo">${regra.badgeTexto}</span>
+      const statusTexto = bloqueado
+        ? "🔒 Selado no Tomo"
+        : (compravelAgora ? "Pronto p/ Compra" : "Falta Matéria");
+      const statusClasse = bloqueado
+        ? "locked"
+        : (compravelAgora ? "pronto" : "falta");
+
+      card.innerHTML = `
+        <div class="card-pedestal-col">
+          <div class="pedestal-isometria">
+            <div class="pedestal-abissal-glow"></div>
+            <div class="pedestal-base-bloco"></div>
+            <div class="pedestal-canvas-wrap ${bloqueado ? "locked" : ""}">
+              <canvas width="96" height="96" id="${containerId}_prev_${item.id}"></canvas>
+              ${bloqueado ? `<div class="pedestal-cadeado-badge">🔒</div>` : ""}
             </div>
+            <span class="pedestal-footprint-tag">${fpBadge}</span>
           </div>
-          <div class="tile-card-recursos-row">${chipsHtml}</div>
-          <div class="tile-card-footer-row">
-            <span class="tile-card-tag" style="color: #71717a;">${ordemDef ? ordemDef.badge : "ORDEM"}</span>
-            <span class="tile-card-efeito-tag">${item.pop ? `+${item.pop}👥` : `📐 ${fpBadge}`}</span>
+        </div>
+        <div class="card-detalhes-col">
+          <h4 class="card-item-titulo" title="${item.nome}">${item.nome}</h4>
+          <div class="card-status-ribbon ${statusClasse}">
+            <span>${statusTexto}</span>
           </div>
-        `;
-      } else {
-        const statusBadgeTopo = compravelAgora
-          ? `<span class="tile-card-compra-pill ok">✅ COMPRÁVEL</span>`
-          : (faltaRecurso ? `<span class="tile-card-compra-pill falta">⚠️ FALTA MATÉRIA</span>` : `<span class="tile-card-ato-tag ${tagAtoClass}">Ato ${tomoReq}</span>`);
+          <div class="card-custos-row">
+            ${custosChipsHtml}
+          </div>
+          <div class="card-acoes-row">
+            <button class="btn-card-acao lixeira" data-item="${item.id}" title="Limpar / Desmarcar">🗑️</button>
+            <button class="btn-card-acao construir ${compravelAgora ? "ativo" : ""}" data-item="${item.id}" title="Consagrar / Construir">▶</button>
+          </div>
+        </div>
+      `;
 
-        card.innerHTML = `
-          <div class="tile-card-header-row">
-            ${statusBadgeTopo}
-            <span class="tile-card-fp-tag">📐 ${fpBadge}</span>
-          </div>
-          <span class="tile-card-nome">${item.nome}</span>
-          <div class="tile-preview">
-            <canvas width="72" height="72" id="${containerId}_prev_${item.id}"></canvas>
-          </div>
-          <div class="tile-card-recursos-row">${chipsHtml}</div>
-          <div class="tile-card-footer-row">
-            <span class="tile-card-tag" style="color: ${corOrdem};">${ordemDef ? ordemDef.badge : "ORDEM"}</span>
-            <span class="tile-card-efeito-tag">${item.pop ? `+${item.pop}👥 · ${fpBadge}` : `Ato ${tomoReq}`}</span>
-          </div>
-        `;
+      const btnLixeira = card.querySelector(".btn-card-acao.lixeira");
+      if (btnLixeira) {
+        btnLixeira.onclick = (e) => {
+          e.stopPropagation();
+          if (onSelectTile) onSelectTile(null);
+          dispararSussurro(`🗑️ Pincel desmarcado.`);
+          if (SoundSystem && typeof SoundSystem.playTap === "function") SoundSystem.playTap();
+        };
+      }
+      const btnConstruir = card.querySelector(".btn-card-acao.construir");
+      if (btnConstruir) {
+        btnConstruir.onclick = (e) => {
+          e.stopPropagation();
+          card.onclick();
+        };
       }
 
       card.onclick = () => {
@@ -712,8 +721,8 @@ export function montarCatalogoUI(
         if (!cv) return;
         const cx = cv.getContext("2d");
         if (!cx) return;
-        const w = cv.width || 72;
-        const h = cv.height || 72;
+        const w = cv.width || 96;
+        const h = cv.height || 96;
         cx.clearRect(0, 0, w, h);
 
         if (item.tipo === "terreno") {
@@ -852,16 +861,20 @@ export function montarCatalogoUI(
 
       const qtdDesbloq = itensDoAto.filter((i) => itemDesbloqueadoPorBitOuTomo(i, GameState)).length;
 
-      // Divisória de Seção do Ato
+      // Divisória de Seção do Ato (Estilo Acordeão Heroico com Anel de Progresso Ciano)
       const headerAto = document.createElement("div");
       headerAto.className = "secao-ato-cabecalho";
+      const tituloAto = cfg.tomo === 1
+        ? "Ato I - Floresta Negra"
+        : (cfg.tomo === 2 ? "Ato II - Distrito do Talho" : "Ato III - Cidadela do Vazio");
       headerAto.innerHTML = `
         <div class="secao-ato-info">
-          <span class="secao-ato-icone">${cfg.icone}</span>
-          <span class="secao-ato-titulo">${cfg.titulo}</span>
-          <span class="secao-ato-sub">(${cfg.sub})</span>
+          <span class="secao-ato-chevron">▼</span>
+          <span class="secao-ato-titulo">${tituloAto}</span>
         </div>
-        <span class="secao-ato-contagem">${qtdDesbloq}/${itensDoAto.length}</span>
+        <div class="secao-ato-progresso-circulo" title="${qtdDesbloq} de ${itensDoAto.length} descobertos">
+          <span class="circulo-progresso-valor">${qtdDesbloq}/${itensDoAto.length}</span>
+        </div>
       `;
       container.appendChild(headerAto);
 
@@ -1265,6 +1278,37 @@ export function abrirDrawer(tabId = null) {
   const backdrop = document.getElementById("drawerBackdrop");
   if (drawer) drawer.classList.add("aberto");
   if (backdrop) backdrop.classList.add("ativo");
+
+  // Sincroniza os contadores de topo do Códice com os recursos reais
+  const elMad = document.getElementById("hdrDrawerMadeira");
+  if (elMad) {
+    const w = typeof GameState !== "undefined" && GameState && GameState.estoque ? GameState.estoque.madeira : (document.getElementById("cntMadeira") ? document.getElementById("cntMadeira").textContent : 0);
+    elMad.textContent = w || 0;
+  }
+  const elCar = document.getElementById("hdrDrawerCarne");
+  if (elCar) {
+    const c = typeof GameState !== "undefined" && GameState && GameState.estoque ? GameState.estoque.carneOssos : (document.getElementById("cntCarneOssos") ? document.getElementById("cntCarneOssos").textContent : 0);
+    elCar.textContent = c || 0;
+  }
+
+  // Vincula navegação por setas do carrossel de categorias
+  const btnPrev = document.getElementById("btnCatPrev");
+  const btnNext = document.getElementById("btnCatNext");
+  const catWrap = document.getElementById("catAbasMobile");
+  if (btnPrev && catWrap && !btnPrev._bound) {
+    btnPrev._bound = true;
+    btnPrev.onclick = (e) => {
+      e.stopPropagation();
+      catWrap.scrollBy({ left: -140, behavior: "smooth" });
+    };
+  }
+  if (btnNext && catWrap && !btnNext._bound) {
+    btnNext._bound = true;
+    btnNext.onclick = (e) => {
+      e.stopPropagation();
+      catWrap.scrollBy({ left: 140, behavior: "smooth" });
+    };
+  }
 
   if (tabId) {
     document.querySelectorAll(".drawer-tab-btn").forEach((b) => b.classList.remove("ativa"));
