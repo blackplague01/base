@@ -43,7 +43,21 @@
         "nome": "Cria Cadavérica",
         "icone": "🌱",
         "funcao": "Colheita externa, derrubada de árvores, transporte de toras e abertura de clareiras.",
-        "modelo": "assets/characters/models/tier1_cria_cadaverica.fbx"
+        "modelo": "assets/characters/models/tier1_cria_cadaverica.fbx",
+        "slot_id": "ATO1_LEG_01",
+        "papel": "coletor_lenhador",
+        "role": "coletor_lenhador",
+        "tags": [
+          "legiao",
+          "servo",
+          "coletor",
+          "construtor"
+        ],
+        "capacidade": {
+          "coleta": "madeira",
+          "construcao": true
+        },
+        "conquista_vinculada": "legion_initiate"
       },
       "cotas_planejadas": {
         "arvores_colheita": 6,
@@ -81,7 +95,20 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_INF_01",
+            "papel": "moradia_basica",
+            "role": "moradia_basica",
+            "tags": [
+              "infra",
+              "moradia",
+              "habitacao"
+            ],
+            "capacidade": {
+              "vagas": 3,
+              "colonos": 3
+            },
+            "conquista_vinculada": "arch_first_shelter"
           },
           {
             "id": "casa_enxaimel_floresta",
@@ -111,7 +138,20 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_INF_02",
+            "papel": "moradia_expandida",
+            "role": "moradia_expandida",
+            "tags": [
+              "infra",
+              "moradia",
+              "habitacao"
+            ],
+            "capacidade": {
+              "vagas": 6,
+              "colonos": 6
+            },
+            "conquista_vinculada": "legion_expansion"
           },
           {
             "id": "celeiro_graos_floresta",
@@ -141,7 +181,22 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_INF_03",
+            "papel": "deposito_despojos",
+            "role": "deposito_despojos",
+            "tags": [
+              "armazenamento",
+              "despojos",
+              "materia",
+              "estoque"
+            ],
+            "capacidade": {
+              "madeira": 350,
+              "carneOssos": 200,
+              "cadaveres": 10
+            },
+            "conquista_vinculada": "arch_stockpile_order"
           },
           {
             "id": "fence_gate",
@@ -167,7 +222,21 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_INF_06",
+            "papel": "perimetro_muralha",
+            "role": "perimetro_muralha",
+            "tags": [
+              "infra",
+              "defesa",
+              "muralha",
+              "bloqueio"
+            ],
+            "capacidade": {
+              "bloqueio": true,
+              "defesa": 10
+            },
+            "conquista_vinculada": "arch_fortress_rise"
           },
           {
             "id": "sawmill",
@@ -199,7 +268,20 @@
             "insumo_producao": "tora_bruta",
             "produto_gerado": "madeira_refinada",
             "taxa_producao": "2 Toras -> 5 Tábuas (ciclo: 6s)",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_INF_04",
+            "papel": "refino_madeira",
+            "role": "refino_madeira",
+            "tags": [
+              "infra",
+              "refino",
+              "producao",
+              "madeira"
+            ],
+            "capacidade": {
+              "conversao": 1.15
+            },
+            "conquista_vinculada": "reap_dark_steel"
           },
           {
             "id": "torre_vigia_floresta",
@@ -229,7 +311,21 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_INF_05",
+            "papel": "sentinela_vigia",
+            "role": "sentinela_vigia",
+            "tags": [
+              "infra",
+              "sentinela",
+              "vigia",
+              "visao"
+            ],
+            "capacidade": {
+              "raioVisao": 4,
+              "dissipaMedo": true
+            },
+            "conquista_vinculada": "void_first_bell"
           }
         ],
         "NATUREZA": [
@@ -261,7 +357,22 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_NAT_01",
+            "papel": "recurso_madeira",
+            "role": "recurso_madeira",
+            "tags": [
+              "natureza",
+              "recurso",
+              "madeira",
+              "arvore_ancestral"
+            ],
+            "capacidade": {
+              "cargas": 5,
+              "rendimento": 3,
+              "madeira": 3
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "arvore_floresta_02",
@@ -291,7 +402,22 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_NAT_02",
+            "papel": "recurso_madeira",
+            "role": "recurso_madeira",
+            "tags": [
+              "natureza",
+              "recurso",
+              "madeira",
+              "arvore_centenaria"
+            ],
+            "capacidade": {
+              "cargas": 4,
+              "rendimento": 3,
+              "madeira": 3
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "arvore_floresta_04",
@@ -321,7 +447,22 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_NAT_03",
+            "papel": "recurso_madeira",
+            "role": "recurso_madeira",
+            "tags": [
+              "natureza",
+              "recurso",
+              "madeira",
+              "pinheiro"
+            ],
+            "capacidade": {
+              "cargas": 3,
+              "rendimento": 2,
+              "madeira": 2
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "arvore_floresta_06",
@@ -351,7 +492,22 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_NAT_04",
+            "papel": "recurso_madeira",
+            "role": "recurso_madeira",
+            "tags": [
+              "natureza",
+              "recurso",
+              "madeira",
+              "carvalho"
+            ],
+            "capacidade": {
+              "cargas": 2,
+              "rendimento": 2,
+              "madeira": 2
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "arvore_floresta_08",
@@ -381,7 +537,22 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_NAT_05",
+            "papel": "recurso_madeira",
+            "role": "recurso_madeira",
+            "tags": [
+              "natureza",
+              "recurso",
+              "madeira",
+              "tronco"
+            ],
+            "capacidade": {
+              "cargas": 2,
+              "rendimento": 1,
+              "madeira": 1
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "arvore_floresta_10",
@@ -411,7 +582,22 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_NAT_06",
+            "papel": "recurso_madeira",
+            "role": "recurso_madeira",
+            "tags": [
+              "natureza",
+              "recurso",
+              "madeira",
+              "galho"
+            ],
+            "capacidade": {
+              "cargas": 1,
+              "rendimento": 1,
+              "madeira": 1
+            },
+            "conquista_vinculada": null
           }
         ],
         "CONQUISTA": [
@@ -443,7 +629,20 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_MAG_01",
+            "papel": "santuario_almas",
+            "role": "santuario_almas",
+            "tags": [
+              "conquista",
+              "santuario",
+              "magia",
+              "almas"
+            ],
+            "capacidade": {
+              "marcoConsagracao": true
+            },
+            "conquista_vinculada": "arch_necropolis"
           }
         ],
         "ADERECOS": [
@@ -471,7 +670,19 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_ADR_02",
+            "papel": "ponto_descanso",
+            "role": "ponto_descanso",
+            "tags": [
+              "aderecos",
+              "descanso",
+              "estamina"
+            ],
+            "capacidade": {
+              "recuperacaoEstamina": 1.2
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "flowers",
@@ -497,7 +708,19 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_ADR_06",
+            "papel": "flora_alivio",
+            "role": "flora_alivio",
+            "tags": [
+              "aderecos",
+              "flora",
+              "alivio"
+            ],
+            "capacidade": {
+              "reducaoSedeAlmas": 0.02
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "post_lantern",
@@ -523,7 +746,20 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_ADR_01",
+            "papel": "ponto_iluminacao",
+            "role": "ponto_iluminacao",
+            "tags": [
+              "aderecos",
+              "luz",
+              "iluminacao"
+            ],
+            "capacidade": {
+              "raioLuz": 2,
+              "dissipaPavor": true
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "pumpkin_orange_jackolantern",
@@ -549,7 +785,19 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_ADR_03",
+            "papel": "marcador_ritual",
+            "role": "marcador_ritual",
+            "tags": [
+              "aderecos",
+              "ritual",
+              "buff"
+            ],
+            "capacidade": {
+              "buffMoral": 0.05
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "rocks_deco",
@@ -575,7 +823,19 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_ADR_04",
+            "papel": "obstrucao_mineral",
+            "role": "obstrucao_mineral",
+            "tags": [
+              "aderecos",
+              "mineral",
+              "obstrucao"
+            ],
+            "capacidade": {
+              "intransponivel": true
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "stump",
@@ -601,7 +861,21 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_ADR_05",
+            "papel": "residuo_toco",
+            "role": "residuo_toco",
+            "tags": [
+              "aderecos",
+              "toco",
+              "residuo"
+            ],
+            "capacidade": {
+              "cargas": 1,
+              "rendimento": 1,
+              "madeira": 1
+            },
+            "conquista_vinculada": null
           }
         ],
         "LEGIAO": [
@@ -631,7 +905,21 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_LEG_02",
+            "papel": "arrastador_corpos",
+            "role": "arrastador_corpos",
+            "tags": [
+              "legiao",
+              "servo",
+              "arrastador",
+              "despojos"
+            ],
+            "capacidade": {
+              "transporteCadaveres": true,
+              "capacidadeCarga": 1
+            },
+            "conquista_vinculada": "reap_first_corpse"
           },
           {
             "id": "tier1_cria_cadaverica",
@@ -659,7 +947,21 @@
             "casta_trabalho": "nenhuma",
             "insumo_producao": "nenhum",
             "produto_gerado": "nenhum",
-            "tipo_bonus": "nenhum"
+            "tipo_bonus": "nenhum",
+            "slot_id": "ATO1_LEG_01",
+            "papel": "coletor_lenhador",
+            "role": "coletor_lenhador",
+            "tags": [
+              "legiao",
+              "servo",
+              "coletor",
+              "construtor"
+            ],
+            "capacidade": {
+              "coleta": "madeira",
+              "construcao": true
+            },
+            "conquista_vinculada": "legion_initiate"
           }
         ],
         "TERRENOS": [
@@ -680,7 +982,19 @@
               "carneOssos": 0,
               "essencia": 0
             },
-            "operacao": "passivo"
+            "operacao": "passivo",
+            "slot_id": "ATO1_VIA_01",
+            "papel": "piso_tabuas",
+            "role": "piso_tabuas",
+            "tags": [
+              "terrenos",
+              "vias",
+              "piso"
+            ],
+            "capacidade": {
+              "bonusVelocidade": 0.3
+            },
+            "conquista_vinculada": null
           },
           {
             "id": "path_a",
@@ -699,7 +1013,19 @@
               "carneOssos": 0,
               "essencia": 0
             },
-            "operacao": "passivo"
+            "operacao": "passivo",
+            "slot_id": "ATO1_VIA_02",
+            "papel": "trilha_batida",
+            "role": "trilha_batida",
+            "tags": [
+              "terrenos",
+              "vias",
+              "trilha"
+            ],
+            "capacidade": {
+              "bonusVelocidade": 0.15
+            },
+            "conquista_vinculada": null
           }
         ]
       },
@@ -2261,7 +2587,21 @@
       "recurso_foco": "madeira",
       "saga_goal": "olhar_de_mordecai",
       "sagaGoal": "olhar_de_mordecai",
-      "lore": "Servo Soberano"
+      "lore": "Servo Soberano",
+      "slot_id": "ATO1_LEG_02",
+      "papel": "arrastador_corpos",
+      "role": "arrastador_corpos",
+      "tags": [
+        "legiao",
+        "servo",
+        "arrastador",
+        "despojos"
+      ],
+      "capacidade": {
+        "transporteCadaveres": true,
+        "capacidadeCarga": 1
+      },
+      "conquista_vinculada": "reap_first_corpse"
     },
     {
       "id": "tier1_cria_cadaverica",
@@ -2279,7 +2619,21 @@
       "recurso_foco": "madeira",
       "saga_goal": "despertar_dos_servos",
       "sagaGoal": "despertar_dos_servos",
-      "lore": "Servo Menor"
+      "lore": "Servo Menor",
+      "slot_id": "ATO1_LEG_01",
+      "papel": "coletor_lenhador",
+      "role": "coletor_lenhador",
+      "tags": [
+        "legiao",
+        "servo",
+        "coletor",
+        "construtor"
+      ],
+      "capacidade": {
+        "coleta": "madeira",
+        "construcao": true
+      },
+      "conquista_vinculada": "legion_initiate"
     },
     {
       "id": "tier2_ceifador_carnical",

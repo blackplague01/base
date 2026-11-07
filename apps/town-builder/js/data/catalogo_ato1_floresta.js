@@ -1,32 +1,54 @@
 /**
  * VOID_OS · CATÁLOGO INDEPENDENTE: ATO I (FLORESTA NEGRA)
  * Sincronizado integralmente com o FBX Forge e o Manifesto Canônico do Vazio.
- * Todos os 32 itens catalogados para o Ato I constam física, visual e logicamente no jogo.
+ * Exatamente 23 itens canônicos divididos nas 6 Ordens Soberanas.
  */
 
 export const CATALOGO_ATO1_FLORESTA = {
   // ═══════════════════════════════════════════════════════════════════════
-  // 1. INFRAESTRUTURA & HABITAÇÃO (SUB-ORDENS FUNCIONAIS DO ATO I)
+  // 1. INFRAESTRUTURA & HABITAÇÃO (6 ITENS CANÔNICOS DO ATO I)
   // ═══════════════════════════════════════════════════════════════════════
-  "torre_vigia_floresta": {
-    "id": "torre_vigia_floresta",
-    "nome": "Torre de Vigia Medieval",
+  "cabana_pioneira_floresta": {
+    "id": "cabana_pioneira_floresta",
+    "nome": "Cabana Pioneira dos Servos",
     "cat": "infra",
-    "especialidade": "artilharia",
+    "especialidade": "moradia",
     "tipo": "predio",
-    "tomo": 3,
-    "altura": 22,
-    "desc": "Bastião fortificado de 3 andares em madeira e pedra. Sentinela vigilante da Floresta Negra.",
+    "tomo": 1,
+    "altura": 14,
+    "desc": "Cabana simples de madeira serrada com estacas de sustentação na borda da floresta.",
     "ato": "Ato I · Floresta Negra",
-    "glb": "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
-    "colisor": [11.3, 21.9, 17],
+    "glb": "packs/ato1_floresta/infra/cabana_pioneira_floresta.glb",
+    "colisor": [24.0, 14, 24.0],
     "footprint": "2x2",
-    "ordemCusto": 450,
-    "pop": 4,
-    "casta": "guardiao",
-    "corCasta": "#38bdf8",
-    "tipoLuz": "vigilia",
-    "luz": [0, -18, 48, "#38bdf8"]
+    "ordemCusto": 150,
+    "pop": 1,
+    "casta": "colono",
+    "corCasta": "#10b981",
+    "slot_id": "ATO1_INF_01",
+    "papel": "moradia_basica",
+    "vagas": 3
+  },
+  "casa_enxaimel_floresta": {
+    "id": "casa_enxaimel_floresta",
+    "nome": "Moradia Enxaimel Feudal",
+    "cat": "infra",
+    "especialidade": "moradia",
+    "tipo": "predio",
+    "tomo": 2,
+    "altura": 18,
+    "desc": "Residência estruturada com vigas de carvalho e barro. Acomoda maior contingente de servos sob o véu do Vazio.",
+    "ato": "Ato I · Floresta Negra",
+    "glb": "packs/ato1_floresta/infra/casa_enxaimel_floresta.glb",
+    "colisor": [15.1, 17.8, 17.8],
+    "footprint": "2x2",
+    "ordemCusto": 250,
+    "pop": 2,
+    "casta": "colono",
+    "corCasta": "#10b981",
+    "slot_id": "ATO1_INF_02",
+    "papel": "moradia_expandida",
+    "vagas": 6
   },
   "celeiro_graos_floresta": {
     "id": "celeiro_graos_floresta",
@@ -48,94 +70,49 @@ export const CATALOGO_ATO1_FLORESTA = {
     "operacao": "armazenamento",
     "capacidadeEstoque": 200,
     "recursoEstocado": "provisoes",
-    "vagasTrabalho": 1,
-    "castaTrabalho": "colono",
-    "insumoProducao": "graos_trigo",
-    "produtoGerado": "provisoes_secas",
-    "taxaProducao": "2 Trigo -> 4 Provisões (ciclo: 10s)",
-    "tipoBonus": "bonus_preservacao",
-    "valorBonus": "+30% contra podridão"
+    "slot_id": "ATO1_INF_03",
+    "papel": "deposito_despojos"
   },
-  "casa_enxaimel_floresta": {
-    "id": "casa_enxaimel_floresta",
-    "nome": "Moradia Enxaimel da Floresta",
+  "sawmill": {
+    "id": "sawmill",
+    "nome": "Serraria Rústica da Floresta Negra",
     "cat": "infra",
-    "especialidade": "moradia",
-    "tipo": "predio",
-    "tomo": 2,
-    "altura": 14,
-    "desc": "Habitação de dois pavimentos com telhado de telhas vermelhas e alpendre de carvalho.",
-    "ato": "Ato I · Floresta Negra",
-    "glb": "packs/ato1_floresta/infra/casa_enxaimel_floresta.glb",
-    "colisor": [12.1, 14.2, 17],
-    "footprint": "2x2",
-    "ordemCusto": 300,
-    "pop": 3,
-    "casta": "colono",
-    "corCasta": "#10b981"
-  },
-  "cabana_pioneira_floresta": {
-    "id": "cabana_pioneira_floresta",
-    "nome": "Cabana Pioneira da Fronteira",
-    "cat": "infra",
-    "especialidade": "moradia",
+    "especialidade": "refino",
     "tipo": "predio",
     "tomo": 1,
-    "altura": 14,
-    "desc": "Cabana simples de madeira serrada com estacas de sustentação na borda da floresta.",
+    "altura": 16,
+    "desc": "Engenho mecânico de corte e desbaste de toras brutas em tábuas nobres.",
     "ato": "Ato I · Floresta Negra",
-    "glb": "packs/ato1_floresta/infra/cabana_pioneira_floresta.glb",
-    "colisor": [24.0, 14, 24.0],
+    "glb": "packs/ato1_floresta/infra/sawmill.glb",
+    "colisor": [16, 16, 16],
     "footprint": "2x2",
-    "ordemCusto": 150,
-    "pop": 1,
-    "casta": "colono",
-    "corCasta": "#10b981"
+    "ordemCusto": 200,
+    "casta": "forjador",
+    "corCasta": "#ea580c",
+    "slot_id": "ATO1_INF_04",
+    "papel": "refino_madeira"
   },
-  "piso_tabuas_floresta": {
-    "id": "piso_tabuas_floresta",
-    "nome": "Estrado de Tábuas de Madeira",
-    "cat": "terrenos",
-    "especialidade": "vias",
-    "tipo": "terreno",
-    "tomo": 1,
-    "altura": 0,
-    "desc": "Pavimento modular de madeira tratada. Acelera os passos dos servos sobre o lodo.",
-    "ato": "Ato I · Floresta Negra",
-    "glb": "packs/ato1_floresta/vias/piso_tabuas_floresta.glb",
-    "colisor": [5.7, 0.3, 5.7],
-    "footprint": "1x1",
-    "ordemCusto": 150
-  },
-  "fence": {
-    "id": "fence",
-    "nome": "Paliçada de Madeira Rústica",
+  "torre_vigia_floresta": {
+    "id": "torre_vigia_floresta",
+    "nome": "Torre de Vigia Medieval",
     "cat": "infra",
     "especialidade": "artilharia",
     "tipo": "predio",
-    "tomo": 1,
-    "altura": 8,
-    "desc": "Cerca tosca de estacas pontiagudas para demarcação da colônia contra as feras da mata.",
+    "tomo": 3,
+    "altura": 22,
+    "desc": "Bastião fortificado de 3 andares em madeira e pedra. Sentinela vigilante da Floresta Negra.",
     "ato": "Ato I · Floresta Negra",
-    "fbx": "packs/ato1_floresta/aderecos/fence.fbx",
-    "colisor": [2, 8, 2],
-    "footprint": "1x1",
-    "ordemCusto": 30
-  },
-  "fence_broken": {
-    "id": "fence_broken",
-    "nome": "Paliçada de Madeira Fraturada",
-    "cat": "infra",
-    "especialidade": "artilharia",
-    "tipo": "predio",
-    "tomo": 1,
-    "altura": 7,
-    "desc": "Seção fraturada de paliçada quebrada pelo avanço das criaturas do abismo.",
-    "ato": "Ato I · Floresta Negra",
-    "fbx": "packs/ato1_floresta/aderecos/fence_broken.fbx",
-    "colisor": [2, 7, 2],
-    "footprint": "1x1",
-    "ordemCusto": 20
+    "glb": "packs/ato1_floresta/infra/torre_vigia_floresta.glb",
+    "colisor": [11.3, 21.9, 17],
+    "footprint": "2x2",
+    "ordemCusto": 450,
+    "pop": 4,
+    "casta": "guardiao",
+    "corCasta": "#38bdf8",
+    "tipoLuz": "vigilia",
+    "luz": [0, -18, 48, "#38bdf8"],
+    "slot_id": "ATO1_INF_05",
+    "papel": "sentinela_vigia"
   },
   "fence_gate": {
     "id": "fence_gate",
@@ -150,203 +127,14 @@ export const CATALOGO_ATO1_FLORESTA = {
     "fbx": "packs/ato1_floresta/aderecos/fence_gate.fbx",
     "colisor": [2, 8, 2],
     "footprint": "1x1",
-    "ordemCusto": 50
-  },
-  "post": {
-    "id": "post",
-    "nome": "Poste de Madeira de Limite",
-    "cat": "aderecos",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 10,
-    "desc": "Poste rústico entalhado fincado no solo para delimitar caminhos e clareiras.",
-    "ato": "Ato I · Floresta Negra",
-    "fbx": "packs/ato1_floresta/aderecos/post.fbx",
-    "colisor": [2, 10, 2],
-    "footprint": "1x1",
-    "ordemCusto": 25
-  },
-  "post_lantern": {
-    "id": "post_lantern",
-    "nome": "Poste com Lampião de Óleo",
-    "cat": "aderecos",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 12,
-    "desc": "Lampião suspenso em haste de madeira. Ilumina os caminhos noturnos e afasta o terror das sombras.",
-    "ato": "Ato I · Floresta Negra",
-    "fbx": "packs/ato1_floresta/aderecos/post_lantern.fbx",
-    "colisor": [3, 12, 3],
-    "footprint": "1x1",
-    "ordemCusto": 70,
-    "tipoLuz": "vigilia",
-    "luz": [0, -10, 24, "#fbbf24"]
-  },
-
-  // ═══════════════════════════════════════════════════════════════════════
-  // 2. MOBILIÁRIO & ADEREÇOS DO BIOMA (ADEREÇOS)
-  // ═══════════════════════════════════════════════════════════════════════
-  "bench": {
-    "id": "bench",
-    "nome": "Banco Rústico dos Colonos",
-    "cat": "aderecos",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 5,
-    "desc": "Banco simples de carvalho onde os servos descansam entre as jornadas de colheita.",
-    "ato": "Ato I · Floresta Negra",
-    "fbx": "packs/ato1_floresta/aderecos/bench.fbx",
-    "colisor": [4, 5, 2],
-    "footprint": "1x1",
-    "ordemCusto": 40
-  },
-  "bench_decorated": {
-    "id": "bench_decorated",
-    "nome": "Banco Gravado da Floresta",
-    "cat": "aderecos",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 6,
-    "desc": "Banco entalhado com motivos ancestrais da Floresta Negra e runas protetoras.",
-    "ato": "Ato I · Floresta Negra",
-    "fbx": "packs/ato1_floresta/aderecos/bench_decorated.fbx",
-    "colisor": [4, 6, 2],
-    "footprint": "1x1",
-    "ordemCusto": 60
-  },
-  "pumpkin_orange_jackolantern": {
-    "id": "pumpkin_orange_jackolantern",
-    "nome": "Abóbora Marcadora Ritual",
-    "cat": "aderecos",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 4,
-    "desc": "Abóbora esculpida com feições rúnicas e brasa interna para marcar fronteiras espirituais.",
-    "ato": "Ato I · Floresta Negra",
-    "fbx": "packs/ato1_floresta/aderecos/pumpkin_orange_jackolantern.fbx",
-    "colisor": [2, 4, 2],
-    "footprint": "1x1",
     "ordemCusto": 50,
-    "tipoLuz": "vigilia",
-    "luz": [0, -4, 15, "#f97316"]
-  },
-  "pumpkin_orange": {
-    "id": "pumpkin_orange",
-    "nome": "Abóbora Silvestre Ritual",
-    "cat": "aderecos",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 4,
-    "desc": "Fruto esculpido nativo das clareiras úmidas. Fornece sustento e marcação ritual aos colonos.",
-    "ato": "Ato I · Floresta Negra",
-    "fbx": "packs/ato1_floresta/aderecos/pumpkin_orange.fbx",
-    "colisor": [2, 4, 2],
-    "footprint": "1x1",
-    "ocultoNoCatalogo": true,
-    "ordemCusto": 40
-  },
-  // ═══════════════════════════════════════════════════════════════════════
-  // 2. MOBILIÁRIO & ADEREÇOS DO BIOMA (EXATAMENTE 10 ADEREÇOS DO ATO I)
-  // ═══════════════════════════════════════════════════════════════════════
-  "rocks_deco": {
-    "id": "rocks_deco",
-    "nome": "Penedo Natural Monolítico",
-    "cat": "aderecos",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 10,
-    "desc": "Formação rochosa monolítica da borda da floresta.",
-    "ato": "Ato I · Floresta Negra",
-    "fbx": "poi_montanha_penedo_monolitico.fbx",
-    "colisor": [4, 10, 4],
-    "footprint": "1x1",
-    "ordemCusto": 40
-  },
-  "prop_agrupamento_rochas_abissais": {
-    "id": "prop_agrupamento_rochas_abissais",
-    "nome": "Agrupamento de Rochas da Floresta",
-    "cat": "aderecos",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 8,
-    "desc": "Agrupamento natural de rochas e seixos musgosos.",
-    "ato": "Ato I · Floresta Negra",
-    "fbx": "prop_agrupamento_rochas_abissais.fbx",
-    "colisor": [4, 8, 4],
-    "footprint": "1x1",
-    "ordemCusto": 35
-  },
-  "stump": {
-    "id": "stump",
-    "nome": "Cepo de Madeira Ancestral",
-    "cat": "aderecos",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 4,
-    "desc": "Toco residual de árvore ancestral cortada pelos primeiros colonos.",
-    "ato": "Ato I · Floresta Negra",
-    "fbx": "flora_arvoredo_ancestral_degradado.fbx",
-    "colisor": [3, 4, 3],
-    "footprint": "1x1",
-    "ordemCusto": 20
-  },
-  "flowers": {
-    "id": "flowers",
-    "nome": "Flores Silvestres da Floresta",
-    "cat": "aderecos",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 2,
-    "desc": "Flores silvestres e folhagens que brotam no solo fértil da clareira.",
-    "ato": "Ato I · Floresta Negra",
-    "fbx": "flora_carvalho_ancestral_2.fbx",
-    "colisor": [2, 2, 2],
-    "footprint": "1x1",
-    "ordemCusto": 15
+    "slot_id": "ATO1_INF_06",
+    "papel": "perimetro_muralha"
   },
 
   // ═══════════════════════════════════════════════════════════════════════
-  // 4. MAGIA & TRANSIÇÃO DE ATOS
+  // 2. NATUREZA & BIOMA FLORESTAL (6 ÁRVORES SOBERANAS DO ATO I)
   // ═══════════════════════════════════════════════════════════════════════
-  "shrine": {
-    "id": "shrine",
-    "nome": "Totem de Almas do Despertar",
-    "cat": "magic",
-    "especialidade": "magia",
-    "tipo": "objeto",
-    "tomo": 1,
-    "altura": 12,
-    "desc": "Altar primordial onde as almas dos servos prestam reverência e despertam forças esquecidas.",
-    "ato": "Ato I · Floresta Negra",
-    "glb": "packs/ato1_floresta/infra/shrine.glb",
-    "fbx": "packs/ato1_floresta/infra/shrine.glb",
-    "colisor": [4, 12, 4],
-    "footprint": "1x1",
-    "ordemCusto": 200,
-    "tipoLuz": "vigilia",
-    "luz": [0, -10, 30, "#38bdf8"]
-  },
-  "coffin": {
-    "id": "coffin",
-    "nome": "Esquife Ancestral dos Exumados",
-    "cat": "aderecos",
-    "especialidade": "reliquias",
-    "tipo": "objeto",
-    "tomo": 2,
-    "altura": 6,
-    "desc": "Sarcófago de pedra bruta que sela a passagem para as câmaras do Talho (Ato II).",
-    "ato": "Ato II · O Distrito do Talho",
-    "fbx": "packs/ato2_talho/aderecos/coffin.fbx",
-    "colisor": [6, 6, 4],
-    "footprint": "2x1",
-    "ocultoNoCatalogo": true,
-    "ordemCusto": 250
-  },
-
-  // ═══════════════════════════════════════════════════════════════════════
-  // 5. AS 10 ÁRVORES CANÔNICAS SOBERANAS DO ATO I (TIER 3, 2 E 1)
-  // ═══════════════════════════════════════════════════════════════════════
-  // TIER 3 · MONUMENTOS ANCESTRAIS (4×4 · 5 Cargas · 25 Madeiras)
   "arvore_floresta_01": {
     "id": "arvore_floresta_01",
     "nome": "Carvalho Ancestral Primordial",
@@ -363,7 +151,9 @@ export const CATALOGO_ATO1_FLORESTA = {
     "cargasFlora": 5,
     "lootPorCarga": 5,
     "degradaPara": "arvore_floresta_04",
-    "ordemCusto": 80
+    "ordemCusto": 80,
+    "slot_id": "ATO1_NAT_01",
+    "papel": "recurso_madeira"
   },
   "arvore_floresta_02": {
     "id": "arvore_floresta_02",
@@ -381,10 +171,10 @@ export const CATALOGO_ATO1_FLORESTA = {
     "cargasFlora": 5,
     "lootPorCarga": 5,
     "degradaPara": "arvore_floresta_06",
-    "ordemCusto": 80
+    "ordemCusto": 80,
+    "slot_id": "ATO1_NAT_02",
+    "papel": "recurso_madeira"
   },
-
-  // TIER 2 · GUARDIÃS DO BOSQUE (2×2 · 3 Cargas · 12 Madeiras)
   "arvore_floresta_04": {
     "id": "arvore_floresta_04",
     "nome": "Pinheiro Sombrio Robusto",
@@ -401,7 +191,9 @@ export const CATALOGO_ATO1_FLORESTA = {
     "cargasFlora": 3,
     "lootPorCarga": 4,
     "degradaPara": "arvore_floresta_08",
-    "ordemCusto": 80
+    "ordemCusto": 80,
+    "slot_id": "ATO1_NAT_03",
+    "papel": "recurso_madeira"
   },
   "arvore_floresta_06": {
     "id": "arvore_floresta_06",
@@ -419,10 +211,10 @@ export const CATALOGO_ATO1_FLORESTA = {
     "cargasFlora": 3,
     "lootPorCarga": 4,
     "degradaPara": "arvore_floresta_10",
-    "ordemCusto": 80
+    "ordemCusto": 80,
+    "slot_id": "ATO1_NAT_04",
+    "papel": "recurso_madeira"
   },
-
-  // TIER 1 · ÁRVORES DE BORDA (1×1 · 2 Cargas · 6 Madeiras)
   "arvore_floresta_08": {
     "id": "arvore_floresta_08",
     "nome": "Tronco Esguio Ressequido",
@@ -435,12 +227,13 @@ export const CATALOGO_ATO1_FLORESTA = {
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/natureza/arvore_floresta_08.glb",
     "colisor": [8.5, 11.7, 7.8],
-    "footprint": "1x1",
     "recurso": "madeira",
     "cargasFlora": 2,
     "lootPorCarga": 3,
     "degradaPara": "stump",
-    "ordemCusto": 80
+    "ordemCusto": 80,
+    "slot_id": "ATO1_NAT_05",
+    "papel": "recurso_madeira"
   },
   "arvore_floresta_10": {
     "id": "arvore_floresta_10",
@@ -454,11 +247,217 @@ export const CATALOGO_ATO1_FLORESTA = {
     "ato": "Ato I · Floresta Negra",
     "glb": "packs/ato1_floresta/natureza/arvore_floresta_10.glb",
     "colisor": [8.6, 11.7, 6.2],
-    "footprint": "1x1",
     "recurso": "madeira",
     "cargasFlora": 2,
     "lootPorCarga": 3,
     "degradaPara": "stump",
-    "ordemCusto": 80
+    "ordemCusto": 80,
+    "slot_id": "ATO1_NAT_06",
+    "papel": "recurso_madeira"
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // 3. ADEREÇOS & AMBIENTAÇÃO (6 ADEREÇOS CANÔNICOS DO ATO I)
+  // ═══════════════════════════════════════════════════════════════════════
+  "bench": {
+    "id": "bench",
+    "nome": "Banco Rústico dos Colonos",
+    "cat": "aderecos",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 5,
+    "desc": "Banco simples de carvalho onde os servos descansam entre as jornadas de colheita.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/ato1_floresta/aderecos/bench.fbx",
+    "colisor": [4, 5, 2],
+    "footprint": "1x1",
+    "ordemCusto": 40,
+    "slot_id": "ATO1_ADR_02",
+    "papel": "ponto_descanso"
+  },
+  "flowers": {
+    "id": "flowers",
+    "nome": "Flores Silvestres da Floresta",
+    "cat": "aderecos",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 2,
+    "desc": "Flores silvestres e folhagens que brotam no solo fértil da clareira.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "flora_carvalho_ancestral_2.fbx",
+    "colisor": [2, 2, 2],
+    "footprint": "1x1",
+    "ordemCusto": 15,
+    "slot_id": "ATO1_ADR_06",
+    "papel": "flora_alivio"
+  },
+  "post_lantern": {
+    "id": "post_lantern",
+    "nome": "Poste com Lampião de Óleo",
+    "cat": "aderecos",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 12,
+    "desc": "Lampião suspenso em haste de madeira. Ilumina os caminhos noturnos e afasta o terror das sombras.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/ato1_floresta/aderecos/post_lantern.fbx",
+    "colisor": [3, 12, 3],
+    "footprint": "1x1",
+    "ordemCusto": 70,
+    "tipoLuz": "vigilia",
+    "luz": [0, -10, 24, "#fbbf24"],
+    "slot_id": "ATO1_ADR_01",
+    "papel": "ponto_iluminacao"
+  },
+  "pumpkin_orange_jackolantern": {
+    "id": "pumpkin_orange_jackolantern",
+    "nome": "Abóbora Marcadora Ritual",
+    "cat": "aderecos",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 4,
+    "desc": "Abóbora esculpida com feições rúnicas e brasa interna para marcar fronteiras espirituais.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "packs/ato1_floresta/aderecos/pumpkin_orange_jackolantern.fbx",
+    "colisor": [2, 4, 2],
+    "footprint": "1x1",
+    "ordemCusto": 50,
+    "tipoLuz": "vigilia",
+    "luz": [0, -4, 15, "#f97316"],
+    "slot_id": "ATO1_ADR_03",
+    "papel": "marcador_ritual"
+  },
+  "rocks_deco": {
+    "id": "rocks_deco",
+    "nome": "Penedo Natural Monolítico",
+    "cat": "aderecos",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 10,
+    "desc": "Formação rochosa monolítica da borda da floresta.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "poi_montanha_penedo_monolitico.fbx",
+    "colisor": [4, 10, 4],
+    "footprint": "1x1",
+    "ordemCusto": 40,
+    "slot_id": "ATO1_ADR_04",
+    "papel": "obstrucao_mineral"
+  },
+  "stump": {
+    "id": "stump",
+    "nome": "Cepo de Madeira Ancestral",
+    "cat": "aderecos",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 4,
+    "desc": "Toco residual de árvore ancestral cortada pelos primeiros colonos.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "flora_arvoredo_ancestral_degradado.fbx",
+    "colisor": [3, 4, 3],
+    "footprint": "1x1",
+    "ordemCusto": 20,
+    "slot_id": "ATO1_ADR_05",
+    "papel": "residuo_toco"
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // 4. MAGIA & CONQUISTA (1 MONUMENTO SAGRADO DO ATO I)
+  // ═══════════════════════════════════════════════════════════════════════
+  "sanctuary": {
+    "id": "sanctuary",
+    "nome": "Santuário Consagrado do Vazio",
+    "cat": "magic",
+    "especialidade": "magia",
+    "tipo": "objeto",
+    "tomo": 1,
+    "altura": 14,
+    "desc": "Altar primordial onde as almas dos servos prestam reverência e despertam forças esquecidas.",
+    "ato": "Ato I · Floresta Negra",
+    "glb": "packs/ato1_floresta/infra/shrine.glb",
+    "fbx": "packs/ato1_floresta/infra/shrine.glb",
+    "colisor": [4, 14, 4],
+    "footprint": "2x2",
+    "ordemCusto": 200,
+    "tipoLuz": "vigilia",
+    "luz": [0, -10, 30, "#38bdf8"],
+    "slot_id": "ATO1_MAG_01",
+    "papel": "santuario_almas"
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // 5. TERRENOS & VIAS (2 VIAS CANÔNICAS DO ATO I)
+  // ═══════════════════════════════════════════════════════════════════════
+  "piso_tabuas_floresta": {
+    "id": "piso_tabuas_floresta",
+    "nome": "Estrado de Tábuas de Madeira",
+    "cat": "terrenos",
+    "especialidade": "vias",
+    "tipo": "terreno",
+    "tomo": 1,
+    "altura": 0,
+    "desc": "Pavimento modular de madeira tratada. Acelera os passos dos servos sobre o lodo.",
+    "ato": "Ato I · Floresta Negra",
+    "glb": "packs/ato1_floresta/vias/piso_tabuas_floresta.glb",
+    "colisor": [5.7, 0.3, 5.7],
+    "footprint": "1x1",
+    "ordemCusto": 150,
+    "slot_id": "ATO1_VIA_01",
+    "papel": "piso_tabuas"
+  },
+  "path_a": {
+    "id": "path_a",
+    "nome": "Trilha de Terra e Folhagens A",
+    "cat": "terrenos",
+    "especialidade": "vias",
+    "tipo": "terreno",
+    "tomo": 1,
+    "altura": 0,
+    "desc": "Caminho de terra batida que serpenteia entre as árvores. Conecta os entrepostos da colônia.",
+    "ato": "Ato I · Floresta Negra",
+    "glb": "packs/ato1_floresta/vias/piso_tabuas_floresta.glb",
+    "fbx": "packs/ato1_floresta/aderecos/path_a.fbx",
+    "colisor": [5.7, 0.2, 5.7],
+    "footprint": "1x1",
+    "ordemCusto": 10,
+    "slot_id": "ATO1_VIA_02",
+    "papel": "trilha_batida"
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // 6. LEGIÃO & SERVOS (2 ENTIDADES CANÔNICAS DO ATO I)
+  // ═══════════════════════════════════════════════════════════════════════
+  "tier1_cria_cadaverica": {
+    "id": "tier1_cria_cadaverica",
+    "nome": "Serviçal Cadavérico",
+    "cat": "legiao",
+    "especialidade": "coleta",
+    "tipo": "criatura",
+    "tomo": 1,
+    "altura": 6,
+    "desc": "Cria primordial invocada das profundezas da terra para coletar madeira e erguer o reino.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "characters/models/tier1_cria_cadaverica.fbx",
+    "colisor": [1, 6, 1],
+    "footprint": "1x1",
+    "ordemCusto": 15,
+    "slot_id": "ATO1_LEG_01",
+    "papel": "coletor_lenhador"
+  },
+  "tier1_arrastador_mordecai": {
+    "id": "tier1_arrastador_mordecai",
+    "nome": "Mordecai · O Arrastador Cadavérico",
+    "cat": "legiao",
+    "especialidade": "despojos",
+    "tipo": "criatura",
+    "tomo": 1,
+    "altura": 7,
+    "desc": "Especialista visceral que percorre o domínio recolhendo os corpos dos mortos até a câmara de despojos.",
+    "ato": "Ato I · Floresta Negra",
+    "fbx": "characters/models/tier1_arrastador_mordecai.fbx",
+    "colisor": [1, 7, 1],
+    "footprint": "1x1",
+    "ordemCusto": 20,
+    "slot_id": "ATO1_LEG_02",
+    "papel": "arrastador_corpos"
   }
 };
