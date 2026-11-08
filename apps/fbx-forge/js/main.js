@@ -3,17 +3,17 @@
  * O Arquiteto do Vazio · Regência dos Assets e Dissecador de Cenários 3D
  */
 
-import { FileStore } from './core/FileStore.js?v=2.4.0';
-import { AssetCatalog } from './core/AssetCatalog.js?v=2.4.0';
-import { FootprintValidator } from './core/FootprintValidator.js?v=2.4.0';
-import { ProjectGovernanceManager } from './core/ProjectGovernance.js?v=2.4.0';
-import { MapSerializer } from './core/MapSerializer.js?v=2.4.0';
-import { Viewer3D } from './engine/Viewer3D.js?v=2.4.0';
-import { DioramaComposer } from './engine/DioramaComposer.js?v=2.4.0';
-import { ModelListUI } from './ui/ModelListUI.js?v=2.4.0';
-import { AnimationControls } from './ui/AnimationControls.js?v=2.4.0';
-import { SceneTreeUI } from './ui/SceneTreeUI.js?v=2.4.0';
-import { ModalUI } from './ui/ModalUI.js?v=2.4.0';
+import { FileStore } from './core/FileStore.js?v=2.4.1';
+import { AssetCatalog } from './core/AssetCatalog.js?v=2.4.1';
+import { FootprintValidator } from './core/FootprintValidator.js?v=2.4.1';
+import { ProjectGovernanceManager } from './core/ProjectGovernance.js?v=2.4.1';
+import { MapSerializer } from './core/MapSerializer.js?v=2.4.1';
+import { Viewer3D } from './engine/Viewer3D.js?v=2.4.1';
+import { DioramaComposer } from './engine/DioramaComposer.js?v=2.4.1';
+import { ModelListUI } from './ui/ModelListUI.js?v=2.4.1';
+import { AnimationControls } from './ui/AnimationControls.js?v=2.4.1';
+import { SceneTreeUI } from './ui/SceneTreeUI.js?v=2.4.1';
+import { ModalUI } from './ui/ModalUI.js?v=2.4.1';
 
 class FBXForgeApp {
   constructor() {
@@ -30,6 +30,9 @@ class FBXForgeApp {
     this.activeCameraPreset = 'perspective';
     this.lastForgedName = 'large_oak_tree_002_lod0001.glb';
     this.forgedHistory = ['large_oak_tree_002_lod0001.glb'];
+    this._orchestrateRunId = 0;
+    this._hasUnsavedMapChanges = false;
+    this._pendingDeletedItems = [];
   }
 
   async init() {
@@ -445,12 +448,9 @@ class FBXForgeApp {
     const inputZ = document.getElementById('inputCoordZ');
     const btnResetCoords = document.getElementById('btnResetCoords');
 
-    const triggerLiveMapSyncIfMasterScene = () => {
+    const markStagedMapChange = () => {
       if (this.orchestratorViewMode === 'act_scene' || this.viewer.currentModel?.userData?.isMasterScene) {
-        if (this._mapSyncDebounceTimer) clearTimeout(this._mapSyncDebounceTimer);
-        this._mapSyncDebounceTimer = setTimeout(() => {
-          this.handleSaveSceneMap(true);
-        }, 350);
+        this._hasUnsavedMapChanges = true;
       }
     };
 
@@ -461,7 +461,7 @@ class FBXForgeApp {
           parseFloat(inputY.value) || 0,
           parseFloat(inputZ.value) || 0
         );
-        triggerLiveMapSyncIfMasterScene();
+        markStagedMapChange();
       }
     };
 
@@ -475,25 +475,25 @@ class FBXForgeApp {
           this.viewer.setNodePosition(0, 0, 0);
           this._syncTransformInputs(this.viewer.selectedNode);
           this.modal.showToast('Coordenadas zeradas na origem local.', 'gold');
-          triggerLiveMapSyncIfMasterScene();
+          markStagedMapChange();
         }
       });
     }
 
-    // Ouve transformações em tempo real do Gizmo 3D
+    // Ouve transformações do Gizmo 3D (estagiadas no cliente até clicar em Consagrar Cápsula ou Salvar Mapa)
     this.viewer.onTransformChange = (node) => {
       this._syncTransformInputs(node);
-      triggerLiveMapSyncIfMasterScene();
+      markStagedMapChange();
     };
 
-    // Ouve deleções, duplicações, colagens e undo/redo na Cena Master para sincronizar em tempo real com o jogo
+    // Ouve deleções, duplicações, colagens e undo/redo na Cena Master (estagiadas até Consagrar Cápsula)
     const prevOnSceneModified = this.viewer.onSceneModified;
     this.viewer.onSceneModified = (meta) => {
       if (typeof prevOnSceneModified === 'function') {
         prevOnSceneModified(meta);
       }
       this._syncBoneOutliner();
-      triggerLiveMapSyncIfMasterScene();
+      markStagedMapChange();
     };
 
     // 6. Botão Pipeline no Header: Alterna Console
@@ -1313,6 +1313,7 @@ class FBXForgeApp {
    * Orquestra e monta a cena viva completa do Ato/Estrato em 3D (Mapa Persistente + Master Graph)
    */
   async handleOrchestrateActScene() {
+    const runId = ++this._orchestrateRunId;
     const game = this.catalog.currentGame || 'necro';
     if (this.projectGovernance.currentProjectId !== game) {
       this.projectGovernance.selectProject(game);
@@ -1445,6 +1446,17 @@ class FBXForgeApp {
               const buffer = await this.fileStore.getModelArrayBuffer(nodeEntry.path);
               const parsedObj = await this._parseModelBuffer(buffer, nodeEntry.format || 'glb', nodeEntry.name);
               if (parsedObj) {
+                // Proteção anti-recursão: se um GLB em cache tiver herdado acidentalmente uma MasterScene ou Camada_Terrenos inteira, expurga-a
+                const nestedScenes = [];
+                parsedObj.traverse((c) => {
+                  if (c !== parsedObj && ((c.name || '').startsWith('MasterScene_') || (c.name || '').startsWith('Camada_Terrenos_'))) {
+                    nestedScenes.push(c);
+                  }
+                });
+                for (const ns of nestedScenes) {
+                  if (ns.parent) ns.parent.remove(ns);
+                }
+
                 const isGLTF = (nodeEntry.format || '').toLowerCase() === 'glb' || (nodeEntry.format || '').toLowerCase() === 'gltf' || (nodeEntry.name || '').toLowerCase().endsWith('.glb');
                 const meta = this.viewer.sanitizeAndEnhanceModel(parsedObj, nodeEntry.name || nodeEntry.path, isGLTF);
                 const centeredWrapper = new THREE.Group();
@@ -1614,11 +1626,21 @@ class FBXForgeApp {
         }
       }
 
+      if (runId !== this._orchestrateRunId) {
+        return;
+      }
+
       if (sceneGroup.children.length === 0) {
         throw new Error('Nenhum nó pôde ser instanciado.');
       }
 
+      // Garante que nenhuma MasterScene anterior permaneça duplicada na cena Three.js
       this.viewer.clearModel();
+      const staleScenes = this.viewer.scene.children.filter(c => (c.name || '').startsWith('MasterScene_') || c.userData?.isMasterScene);
+      for (const stale of staleScenes) {
+        this.viewer.scene.remove(stale);
+      }
+
       this.viewer.currentModel = sceneGroup;
       sceneGroup.traverse((child) => {
         if (child.isMesh && child.material) {
@@ -3264,9 +3286,17 @@ class FBXForgeApp {
     if (!confirmed) return;
 
     try {
-      // Se o modelo ativo no visor possui alterações 3D na cena, salva a geometria GLB antes de consagrar
+      const isMasterScene = Boolean(this.orchestratorViewMode === 'act_scene' || this.viewer.currentModel?.userData?.isMasterScene);
       const activeItem = this.catalog.getSelectedItem();
-      if (this.viewer.currentModel && activeItem && this.viewer.undoStack && this.viewer.undoStack.length > 0) {
+
+      // 1. Se estivermos em Cena do Ato (MasterScene), NUNCA sobrescreve um asset .glb individual com o mapa inteiro!
+      // Em vez disso, aplica todas as alterações do cliente (translações, rotações, podas de árvores/objetos) no JSON do Mapa do Ato e sincroniza com o servidor e jogo vivo.
+      if (isMasterScene) {
+        await this.handleSaveSceneMap(true);
+        if (this.viewer.undoStack) this.viewer.undoStack.length = 0;
+        this._hasUnsavedMapChanges = false;
+      } else if (this.viewer.currentModel && activeItem && this.viewer.undoStack && this.viewer.undoStack.length > 0) {
+        // Modo Peça Solo: salva apenas a geometria GLB do asset individual caso tenha sofrido edição 3D
         try {
           this.logScanner(`Salvando geometria 3D alterada de '${activeItem.name}' antes de consagrar...`, 'log-cyan');
           const blob = await this.viewer.exportCurrentSceneToGLB(true);
@@ -3285,14 +3315,33 @@ class FBXForgeApp {
         }
       }
 
+      // 2. Se houver exclusões estagiadas no cliente (árvores/assets removidos da sessão), propaga agora para o Mapa Persistente e Jogo Vivo
+      if (this._pendingDeletedItems && this._pendingDeletedItems.length > 0) {
+        await this._syncDeletedModelsWithMapAndGame(this._pendingDeletedItems);
+        this._pendingDeletedItems = [];
+      }
+
+      // 3. Compila e persiste o manifesto canônico no servidor e avisa os clientes conectados
       this.modal.showToast('A compilar cápsulas e salvar manifesto_necro_void.json...', 'gold');
       const canonicalManifest = this.catalog.generateCanonicalBiomeManifest();
 
       const res = await this.fileStore.saveManifestToDisk(canonicalManifest, 'manifesto_necro_void.json');
       this.catalog.canonicalManifest = canonicalManifest;
 
+      try {
+        const channel = new BroadcastChannel('necro_void_sync');
+        channel.postMessage({
+          type: 'MANIFEST_UPDATED',
+          timestamp: Date.now()
+        });
+        channel.close();
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('necro_manifest_version', Date.now().toString());
+        }
+      } catch (e) {}
+
       if (res.mode === 'disk') {
-        this.modal.showToast(`✓ Cápsula consagrada e gravada diretamente em manifesto_necro_void.json!`, 'success');
+        this.modal.showToast(`✓ Cápsula e Mapa consagrados e sincronizados com o servidor e jogo!`, 'success');
       } else {
         this.modal.showToast(`✓ Cápsula consagrada! Download de manifesto_necro_void.json concluído.`, 'success');
       }
@@ -3332,33 +3381,51 @@ class FBXForgeApp {
   // ================= EXCLUSÃO REAL NO DISCO =================
 
   /**
-   * Purga todas as instâncias de assets excluídos tanto da Cena Master 3D ativa quanto do Mapa Persistente em disco/localStorage
-   * e transmite o sinal em tempo real (BroadcastChannel) para que o Town-Builder / Dungeon apague as árvores/objetos sincronamente.
+   * Remove da Cena Master 3D local (no cliente) as instâncias dos modelos deletados na sessão.
+   */
+  _removeModelsFromClientMasterScene(deletedItems = []) {
+    if (!deletedItems || deletedItems.length === 0) return;
+    if (!this.viewer.currentModel?.userData?.isMasterScene) return;
+
+    const deletedModelIds = deletedItems.map(item =>
+      (item.modelId || item.name || '').replace(/\.[^/.]+$/, '').toLowerCase()
+    ).filter(Boolean);
+    const lowerSet = new Set(deletedModelIds);
+
+    const toRemove = this.viewer.currentModel.children.filter(ch => {
+      if (ch.userData?.isTerrainLayer) return false;
+      const mId = String(ch.userData?.modelId || ch.name || '').replace(/\.[^/.]+$/, '').toLowerCase();
+      const gId = String(ch.userData?.gridObjectId || '').replace(/\.[^/.]+$/, '').toLowerCase();
+      return lowerSet.has(mId) || lowerSet.has(gId);
+    });
+    for (const node of toRemove) {
+      if (this.viewer.selectedNode === node) this.viewer.deselectNode();
+      this.viewer.currentModel.remove(node);
+    }
+    if (toRemove.length > 0) {
+      this._hasUnsavedMapChanges = true;
+      if (this.sceneTreeUI) this.sceneTreeUI.render();
+      this._syncBoneOutliner();
+    }
+  }
+
+  /**
+   * Purga todas as instâncias de assets excluídos do Mapa Persistente em disco/localStorage
+   * e transmite o sinal (BroadcastChannel) quando o usuário clica em Consagrar Cápsula.
    */
   async _syncDeletedModelsWithMapAndGame(deletedItems = []) {
     if (!deletedItems || deletedItems.length === 0) return;
     const deletedModelIds = deletedItems.map(item =>
       (item.modelId || item.name || '').replace(/\.[^/.]+$/, '').toLowerCase()
     ).filter(Boolean);
-    const lowerSet = new Set(deletedModelIds);
 
-    // 1. Se a Cena Master estiver aberta no visor 3D, extirpa imediatamente todos os nós daquele asset
+    // 1. Garante que qualquer nó remanescente na Cena Master ativa foi extirpado e salva o mapa se em Cena do Ato
+    this._removeModelsFromClientMasterScene(deletedItems);
+
     if (this.viewer.currentModel?.userData?.isMasterScene) {
-      const toRemove = this.viewer.currentModel.children.filter(ch => {
-        if (ch.userData?.isTerrainLayer) return false;
-        const mId = String(ch.userData?.modelId || ch.name || '').replace(/\.[^/.]+$/, '').toLowerCase();
-        const gId = String(ch.userData?.gridObjectId || '').replace(/\.[^/.]+$/, '').toLowerCase();
-        return lowerSet.has(mId) || lowerSet.has(gId);
-      });
-      for (const node of toRemove) {
-        if (this.viewer.selectedNode === node) this.viewer.deselectNode();
-        this.viewer.currentModel.remove(node);
-      }
-      if (this.sceneTreeUI) this.sceneTreeUI.render();
-      this._syncBoneOutliner();
       await this.handleSaveSceneMap(true);
     } else {
-      // 2. Se estiver em modo Peça Única, purga diretamente do Mapa Persistente salvo e sincroniza com o servidor e jogo vivo
+      // 2. Se estiver em modo Peça Solo, purga diretamente do Mapa Persistente salvo e sincroniza com o servidor e jogo vivo
       const projDesc = this.projectGovernance.getActiveProjectDescriptor();
       const sceneDesc = this.projectGovernance.getActiveSceneDescriptor();
       const purgedMap = await MapSerializer.purgeModelsFromSavedMap(
@@ -3416,14 +3483,14 @@ class FBXForgeApp {
     const dangerPrompt = isNativeDisk
       ? `<p>Tem a certeza absoluta de que deseja <strong>DELETAR PERMANENTEMENTE</strong> o arquivo do seu disco rígido?</p>
          <p style="color: var(--blood-bright); margin-top: 8px; font-weight: bold;">⚠️ Caminho: ${item.path}</p>
-         <p style="font-size: 0.75rem; color: var(--ash); margin-top: 6px;">Esta ação é irreversível.</p>`
-      : `<p>Deseja desativar e remover <strong>${item.name}</strong> do catálogo do jogo?</p>
-         <p style="font-size: 0.72rem; color: var(--ash); margin-top: 4px;">O asset será removido da sessão e do manifesto, evitando referências órfãs no Void.</p>`;
+         <p style="font-size: 0.75rem; color: var(--ash); margin-top: 6px;">Esta ação será aplicada ao servidor e jogo ao clicar em <strong>✨ Consagrar Cápsula</strong>.</p>`
+      : `<p>Deseja remover <strong>${item.name}</strong> na sessão atual do cliente?</p>
+         <p style="font-size: 0.72rem; color: var(--ash); margin-top: 4px;">A alteração ficará preparada no cliente e será gravada no servidor e aplicada ao jogo quando você clicar em <strong>✨ Consagrar Cápsula</strong>.</p>`;
 
     const confirmed = await this.modal.confirm({
-      title: isNativeDisk ? 'Excluir Arquivo do Disco' : 'Remover do Catálogo Void',
+      title: isNativeDisk ? 'Excluir Arquivo do Disco' : 'Remover do Catálogo (Sessão)',
       message: dangerPrompt,
-      confirmText: isNativeDisk ? 'Excluir do Disco' : 'Remover do Catálogo',
+      confirmText: isNativeDisk ? 'Excluir do Disco' : 'Remover no Cliente',
       isDanger: isNativeDisk
     });
 
@@ -3437,10 +3504,14 @@ class FBXForgeApp {
       }
 
       this.catalog.removeItem(item.id);
+      if (!this._pendingDeletedItems) this._pendingDeletedItems = [];
+      this._pendingDeletedItems.push(item);
+
+      // Remove visualmente na cena 3D aberta no cliente, mas aguarda "Consagrar Cápsula" para enviar ao servidor/jogo
+      this._removeModelsFromClientMasterScene([item]);
+
       this.listUI.render();
       this._updateTelemetry();
-      await this.saveManifestJson(true);
-      await this._syncDeletedModelsWithMapAndGame([item]);
 
       if (this.orchestratorViewMode !== 'act_scene') {
         const nextItem = this.catalog.getSelectedItem();
@@ -3451,8 +3522,8 @@ class FBXForgeApp {
         }
       }
 
-      this.modal.showToast(isNativeDisk ? `Arquivo '${item.name}' eliminado do disco.` : `'${item.name}' desvinculado do catálogo.`, 'gold');
-      this.logScanner(`Asset '${item.name}' removido do catálogo com sucesso.`, 'log-cyan');
+      this.modal.showToast(`'${item.name}' removido no cliente. Clique em '✨ Consagrar Cápsula' para aplicar ao jogo e servidor.`, 'gold');
+      this.logScanner(`Asset '${item.name}' marcado para exclusão. Clique em '✨ Consagrar Cápsula' para confirmar no servidor.`, 'log-cyan');
     } catch (err) {
       console.error('Falha ao excluir arquivo:', err);
       this.modal.showToast(`Falha ao excluir arquivo: ${err.message}`, 'blood');
@@ -3466,10 +3537,10 @@ class FBXForgeApp {
     const confirmed = await this.modal.confirm({
       title: `Excluir em Massa (${items.length} itens)`,
       message: `
-        <p>Tem a certeza de que deseja remover <strong>${items.length}</strong> arquivos selecionados?</p>
-        ${isNativeDisk ? '<p style="color: var(--blood-bright); margin-top: 6px;">Arquivos com permissão local serão apagados fisicamente do diretório!</p>' : '<p style="color: var(--ash); font-size: 0.72rem;">Os assets serão desvinculados do catálogo da sessão.</p>'}
+        <p>Tem a certeza de que deseja remover <strong>${items.length}</strong> arquivos selecionados na sessão do cliente?</p>
+        ${isNativeDisk ? '<p style="color: var(--blood-bright); margin-top: 6px;">Arquivos com permissão local serão apagados fisicamente do diretório!</p>' : '<p style="color: var(--ash); font-size: 0.72rem;">As alterações serão gravadas no servidor e aplicadas ao jogo ao clicar em <strong>✨ Consagrar Cápsula</strong>.</p>'}
       `,
-      confirmText: 'Remover Selecionados',
+      confirmText: 'Remover no Cliente',
       isDanger: isNativeDisk
     });
 
@@ -3490,10 +3561,13 @@ class FBXForgeApp {
     }
 
     this.catalog.removeMultiple(items.map((i) => i.id));
+    if (!this._pendingDeletedItems) this._pendingDeletedItems = [];
+    this._pendingDeletedItems.push(...items);
+
+    this._removeModelsFromClientMasterScene(items);
+
     this.listUI.render();
     this._updateTelemetry();
-    await this.saveManifestJson(true);
-    await this._syncDeletedModelsWithMapAndGame(items);
 
     if (this.orchestratorViewMode !== 'act_scene') {
       const nextItem = this.catalog.getSelectedItem();
@@ -3504,7 +3578,7 @@ class FBXForgeApp {
       }
     }
 
-    this.modal.showToast(`${deletedCount} assets removidos com sucesso.`, 'gold');
+    this.modal.showToast(`${deletedCount} assets removidos no cliente. Clique em '✨ Consagrar Cápsula' para aplicar ao servidor.`, 'gold');
   }
 
   // ================= EXPORTAÇÃO EM ZIP =================

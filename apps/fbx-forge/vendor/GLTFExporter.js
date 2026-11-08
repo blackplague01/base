@@ -843,6 +843,13 @@
 
 		processImage( image, format, flipY ) {
 
+			if ( ! image || ! image.width || ! image.height ) {
+				const fallbackCanvas = document.createElement( 'canvas' );
+				fallbackCanvas.width = 2;
+				fallbackCanvas.height = 2;
+				image = fallbackCanvas;
+			}
+
 			const writer = this;
 			const cache = writer.cache;
 			const json = writer.json;

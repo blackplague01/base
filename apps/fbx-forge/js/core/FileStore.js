@@ -136,9 +136,8 @@ export class FileStore {
 
     // Suporte a carregamento direto de URLs relativas ou remotas do ecossistema Void
     const isUrl = filePath.startsWith('http://') || filePath.startsWith('https://') || filePath.startsWith('/') || filePath.startsWith('../') || filePath.startsWith('./');
-    const cacheVer = (typeof localStorage !== 'undefined' && localStorage.getItem('necro_manifest_version'))
-      ? `?v=${localStorage.getItem('necro_manifest_version')}`
-      : '';
+    const storedVer = (typeof localStorage !== 'undefined' && localStorage.getItem('necro_manifest_version')) || '2.4.1';
+    const cacheVer = `?v=${storedVer}`;
     const baseToFetch = isUrl ? filePath : `./${filePath}`;
     const urlToFetch = baseToFetch.includes('?') ? baseToFetch : `${baseToFetch}${cacheVer}`;
 

@@ -1190,6 +1190,16 @@ export class Viewer3D {
   }
 
   exportCurrentSceneToGLB(binary = true) {
+    // Proteção Soberana Anti-Duplicação de Mapa:
+    // Se a Cena Master do Ato estiver ativa e houver um nó selecionado, exporta apenas o nó selecionado
+    // para jamais esmagar um asset individual (.glb) com os 189+ objetos do mapa inteiro!
+    if (this.currentModel?.userData?.isMasterScene) {
+      if (this.selectedNode && this.selectedNode !== this.currentModel && !this.selectedNode.userData?.isTerrainLayer) {
+        return this.exportSelectedNodeToGLB(binary);
+      }
+      return Promise.reject(new Error('A Cena Completa do Ato está ativa. Use "🗺️ Mapa" ou "✨ Consagrar Cápsula" para salvar o mapa JSON, ou selecione uma peça específica para exportar seu GLB.'));
+    }
+
     return new Promise((resolve, reject) => {
       if (!this.currentModel) {
         reject(new Error('Nenhum modelo carregado para exportar.'));
