@@ -1,0 +1,229 @@
+/**
+ * MAP SERIALIZER · PERSISTÊNCIA SOBERANA DE CENAS E EXPORTAÇÃO GODOT (.TSCN)
+ * Converte o grafo 3D vivo do FBX Forge em mapas JSON editáveis e cenas Godot 4.3+,
+ * encerrando a era puramente procedural volátil e instituindo o Nível Persistente.
+ */
+
+export class MapSerializer {
+  /**
+   * Serializa um grupo 3D (MasterScene) em um JSON de Mapa Soberano.
+   * @param {Object} sceneGroup THREE.Group contendo os nós instanciados
+   * @param {Object} projectDesc Descritor do projeto (ProjectGovernance)
+   * @param {Object} sceneDesc Descritor da cena/ato/estrato ativo
+   * @param {Object} catalog AssetCatalog para enriquecer metadados de bone
+   */
+  static serializeSceneGroup(sceneGroup, projectDesc, sceneDesc, catalog) {
+    if (!sceneGroup || !sceneGroup.children) {
+      throw new Error('[MapSerializer] Grupo de cena inválido para serialização.');
+    }
+
+    const nodes = [];
+    let idx = 0;
+
+    for (const child of sceneGroup.children) {
+      const rawName = child.name || `node_${idx}`;
+      const baseModelId = rawName.replace(/\.[^/.]+$/, '').toLowerCase();
+      const catalogItem = catalog?.items?.find(
+        i => (i.modelId || '').toLowerCase() === baseModelId ||
+             (i.name || '').toLowerCase() === rawName.toLowerCase() ||
+             i.id === rawName
+      );
+
+      const px = Number((child.position?.x ?? 0).toFixed(3));
+      const py = Number((child.position?.y ?? 0).toFixed(3));
+      const pz = Number((child.position?.z ?? 0).toFixed(3));
+      const rx = Number((child.rotation?.x ?? 0).toFixed(4));
+      const ry = Number((child.rotation?.y ?? 0).toFixed(4));
+      const rz = Number((child.rotation?.z ?? 0).toFixed(4));
+      const sx = Number((child.scale?.x ?? 1).toFixed(3));
+      const sy = Number((child.scale?.y ?? 1).toFixed(3));
+      const sz = Number((child.scale?.z ?? 1).toFixed(3));
+
+      nodes.push({
+        instanceId: `${baseModelId}_${idx}`,
+        modelId: catalogItem ? catalogItem.modelId : baseModelId,
+        name: rawName,
+        path: catalogItem ? catalogItem.path : `assets/packs/ato2_talho/interiores/${rawName}`,
+        format: catalogItem ? catalogItem.format : 'glb',
+        category: catalogItem ? catalogItem.category : 'INFRA',
+        subpack: catalogItem ? catalogItem.subpack : 'INFRA',
+        footprint: catalogItem ? catalogItem.footprint : '1x1',
+        transform: {
+          position: [px, py, pz],
+          rotation: [rx, ry, rz],
+          scale: [sx, sy, sz]
+        },
+        gridCoords: {
+          col: Math.round(px / 2.0),
+          row: Math.round(pz / 2.0)
+        }
+      });
+      idx++;
+    }
+
+    return {
+      schemaVersion: '3.1.0-persistent-map',
+      projectId: projectDesc?.id || 'dungeon',
+      projectName: projectDesc?.nome || 'Gothic Dungeon Builder',
+      sceneId: sceneDesc?.id || 'estrato_1_cripta',
+      sceneName: sceneDesc?.nome || 'Estrato I: Cripta dos Ossos',
+      godotScenePath: sceneDesc?.cena_godot || 'res://scenes/strata_01_crypt.tscn',
+      updatedAt: new Date().toISOString(),
+      gridSpecs: projectDesc?.engine_governance?.grid_isometrica || {
+        proporcao: '2:1',
+        tile_dimensao_m: [2.0, 2.0]
+      },
+      nodeCount: nodes.length,
+      nodes
+    };
+  }
+
+  /**
+   * Gera o conteúdo de um arquivo PackedScene (.tscn) compatível com Godot 4.3+
+   * a partir do JSON do mapa serializado.
+   * @param {Object} mapData Mapa serializado por serializeSceneGroup
+   * @returns {string} Conteúdo do arquivo .tscn
+   */
+  static exportToGodotTscn(mapData) {
+    if (!mapData || !Array.isArray(mapData.nodes)) {
+      throw new Error('[MapSerializer] Dados de mapa inválidos para exportação Godot.');
+    }
+
+    const uniqueResources = new Map();
+    let extIdCounter = 1;
+
+    for (const node of mapData.nodes) {
+      const cleanPath = (node.path || '').replace(/^\.\.\/town-builder\//, '').replace(/^\.\//, '');
+      const resPath = `res://${cleanPath}`;
+      if (!uniqueResources.has(node.modelId)) {
+        uniqueResources.set(node.modelId, {
+          id: `${extIdCounter}_model`,
+          resPath
+        });
+        extIdCounter++;
+      }
+    }
+
+    const loadSteps = uniqueResources.size + 1;
+    const lines = [];
+    lines.push(`[gd_scene load_steps=${loadSteps} format=3 uid="uid://${mapData.projectId}_${mapData.sceneId}"]`);
+    lines.push('');
+
+    for (const [, resInfo] of uniqueResources.entries()) {
+      lines.push(`[ext_resource type="PackedScene" path="${resInfo.resPath}" id="${resInfo.id}"]`);
+    }
+    lines.push('');
+
+    const rootName = `${mapData.projectId.toUpperCase()}_${mapData.sceneId.toUpperCase()}`;
+    lines.push(`[node name="${rootName}" type="Node3D"]`);
+    lines.push(`metadata/project_id = "${mapData.projectId}"`);
+    lines.push(`metadata/scene_id = "${mapData.sceneId}"`);
+    lines.push(`metadata/schema_version = "${mapData.schemaVersion}"`);
+    lines.push('');
+
+    for (const node of mapData.nodes) {
+      const resInfo = uniqueResources.get(node.modelId);
+      const [px, py, pz] = node.transform.position;
+      const [, ry] = node.transform.rotation;
+      const [sx, sy, sz] = node.transform.scale;
+
+      const cosY = Number((Math.cos(ry) * sx).toFixed(4));
+      const sinY = Number((Math.sin(ry) * sx).toFixed(4));
+      const negSinY = Number((-Math.sin(ry) * sz).toFixed(4));
+      const cosZ = Number((Math.cos(ry) * sz).toFixed(4));
+
+      lines.push(`[node name="${node.instanceId}" parent="." instance=ExtResource("${resInfo.id}")]`);
+      lines.push(`transform = Transform3D(${cosY}, 0, ${sinY}, 0, ${sy}, 0, ${negSinY}, 0, ${cosZ}, ${px}, ${py}, ${pz})`);
+      lines.push(`metadata/footprint = "${node.footprint || '1x1'}"`);
+      lines.push(`metadata/model_id = "${node.modelId}"`);
+      lines.push('');
+    }
+
+    return lines.join('\n');
+  }
+
+  /**
+   * Salva o mapa editado no armazenamento persistente local e retorna a chave.
+   */
+  static saveToLocalCache(mapData) {
+    if (!mapData) return null;
+    const key = `fbx_forge_map_${mapData.projectId}_${mapData.sceneId}`;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(key, JSON.stringify(mapData));
+      }
+    } catch (e) {
+      console.warn('[MapSerializer] Falha ao gravar em localStorage:', e);
+    }
+    return key;
+  }
+
+  /**
+   * Carrega o mapa salvo do armazenamento local ou de arquivo em disco/rede.
+   */
+  static async loadSavedMap(projectId, sceneId, diskPath = null) {
+    const key = `fbx_forge_map_${projectId}_${sceneId}`;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const cached = localStorage.getItem(key);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed && Array.isArray(parsed.nodes) && parsed.nodes.length > 0) {
+            return { source: 'local_storage', data: parsed };
+          }
+        }
+      }
+    } catch (e) {}
+
+    if (diskPath) {
+      const fileName = diskPath.split('/').pop();
+      const candidateUrls = [
+        diskPath,
+        `/${diskPath.replace(/^\/+/, '')}`,
+        `../dungeon/data/maps/${fileName}`,
+        `../town-builder/js/data/maps/${fileName}`,
+        `/apps/dungeon/data/maps/${fileName}`,
+        `/apps/town-builder/js/data/maps/${fileName}`,
+        `./data/maps/${fileName}`
+      ];
+
+      for (const url of candidateUrls) {
+        try {
+          if (typeof fetch !== 'undefined') {
+            const resp = await fetch(url);
+            if (resp.ok) {
+              const cType = resp.headers.get('content-type') || '';
+              if (!cType.includes('text/html')) {
+                const json = await resp.json();
+                if (json && Array.isArray(json.nodes)) {
+                  return { source: 'disk_url', data: json };
+                }
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Ambiente Node.js para testes E2E
+      if (typeof process !== 'undefined' && process.versions?.node) {
+        try {
+          const fs = await import('node:fs');
+          const path = await import('node:path');
+          const fsCandidates = [
+            path.resolve(diskPath),
+            path.resolve('..', diskPath.replace(/^apps\//, '')),
+            path.resolve('../..', diskPath)
+          ];
+          for (const resolved of fsCandidates) {
+            if (fs.existsSync(resolved)) {
+              const raw = fs.readFileSync(resolved, 'utf8');
+              return { source: 'node_fs', data: JSON.parse(raw) };
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    return null;
+  }
+}

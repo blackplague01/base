@@ -1,0 +1,16 @@
+{
+  "name": "dungeon",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Gothic Dungeon Builder & Crawler · VOID_OS (Ato II Architecture)",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5175",
+    "build": "vite build",
+    "test": "node tests/e2e_dungeon_builder.test.mjs",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.4.21"
+  }
+}

@@ -251,14 +251,90 @@ input, textarea {
   min-width: 0;
 }
 
+.bone-segmented-btn {
+  transition: all 0.2s ease;
+}
+.bone-segmented-btn:hover {
+  color: #fff !important;
+}
+.bone-segmented-btn.active {
+  background: linear-gradient(135deg, #1e1b4b, #312e81) !important;
+  color: #fbbf24 !important;
+  box-shadow: 0 0 10px rgba(129, 140, 248, 0.45);
+}
+
+/* Divisores Resizers Redimensionáveis para as Colunas */
+.bone-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  z-index: 45;
+  background: transparent;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+.bone-resizer:hover,
+.bone-resizer.dragging {
+  background: var(--bone-accent, #c9a227);
+  box-shadow: 0 0 10px rgba(201, 162, 39, 0.5);
+}
+.bone-resizer-left {
+  right: 0;
+}
+.bone-resizer-right {
+  left: 0;
+}
+
 /* ================= COLUNA ESQUERDA: OUTLINER & ARQUIVO DE ALMAS ================= */
 .bone-left-column {
+  position: relative;
   background: var(--bone-bg-panel);
   border-right: 1px solid var(--bone-border-dark);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   min-width: 0;
+}
+.bone-left-column.collapsed {
+  display: none !important;
+}
+
+/* Botão Flutuante para Restaurar Coluna Esquerda */
+.bone-expand-sidebar-floating {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 60;
+  background: rgba(19, 21, 29, 0.94);
+  border: 1px solid var(--bone-accent, #c9a227);
+  color: #fbbf24;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-family: var(--bone-font-mono, monospace);
+  font-size: 0.75rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+}
+.bone-expand-sidebar-floating:hover {
+  background: #252837;
+  color: #fff;
+}
+
+/* ================= COLUNA DIREITA: INSPETOR & PROPRIEDADES ================= */
+.bone-right-column {
+  position: relative;
+}
+.bone-right-column.collapsed .bone-properties-content {
+  display: none !important;
+}
+.bone-right-column.collapsed .bone-resizer-right {
+  display: none !important;
 }
 
 /* Outliner de Coleções estilo Blender */

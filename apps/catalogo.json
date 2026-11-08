@@ -1,15 +1,19 @@
 {
-  "atualizado_em": "2026-11-06T10:40:00Z",
+  "atualizado_em": "2026-11-07T03:55:00Z",
   "apps": [
     {
       "id": "fbx-forge",
-      "nome": "FBX & GLB Forge · Necro Asset Hub & Scene Dissector",
-      "descricao": "Hub soberano de assets 3D (FBX, GLB, GLTF), manipulação ativa de pastas, dissecação e isolamento de nós com exportação GLB, inspeção de esqueleto e telemetria de colisores 2:1.",
+      "nome": "FBX & GLB Forge · Orquestrador de Atos & Gatekeeper de Pré-Voo",
+      "descricao": "Sidecar e Orquestrador Ontológico de Atos do Void. Gerencia a Matriz dos 23 Slots Canônicos do Ato I, executa o Gatekeeper de Pré-Voo na Consagração de Cápsulas, dissecação de nós 3D, isolamento de peças e exportação para o manifesto do jogo.",
       "icone": "🦴",
-      "versao": "2.0.0",
+      "versao": "2.2.0-orchestrator",
       "autor": "Raven e Marcus",
       "status": "consagrado",
       "tags": [
+        "orquestrador-de-atos",
+        "gatekeeper",
+        "slots-ontologicos",
+        "sidecar",
         "fbx",
         "glb",
         "3d",
@@ -26,14 +30,41 @@
       "url": "/apps/fbx-forge/"
     },
     {
-      "id": "town-builder",
-      "nome": "Isometric Town Builder · VOID_OS",
-      "descricao": "Tycoon e simulador de colônia em grade isométrica 2:1. Stack: Three.js PBR, Dexie.js (IndexedDB assíncrono), A* PathfinderSystem com Soberania das Estradas (Road Bias), JobBoard atômico, Bits de Evolução e Telemetria em tempo real.",
-      "icone": "🏛️",
-      "versao": "5.0.0",
+      "id": "dungeon",
+      "nome": "Gothic Dungeon Builder & Crawler · VOID_OS",
+      "descricao": "Construtor de Masmorras e Motor de Exploração Isométrica 2:1 focado no Ato II (Distrito do Talho). Auto-tiling de salas e corredores com cantos 90°, blueprints estruturados compartilhados com o Godot e teste de navegação direta.",
+      "icone": "🗝️",
+      "versao": "1.0.0-builder",
       "autor": "Raven e Marcus",
       "status": "consagrado",
       "tags": [
+        "dungeon-builder",
+        "dungeon-crawler",
+        "map-building",
+        "ato-2",
+        "talho",
+        "auto-tiling",
+        "blueprints",
+        "isometria-2-1",
+        "three-js",
+        "necro",
+        "void-os"
+      ],
+      "rota": "/apps/dungeon/",
+      "url": "/apps/dungeon/"
+    },
+    {
+      "id": "town-builder",
+      "nome": "Isometric Town Builder · VOID_OS (Arquitetura Data-Driven)",
+      "descricao": "Tycoon e simulador de colônia em grade isométrica 2:1 desacoplado de malhas físicas. Arquitetura de Slots Funcionais gerida pelo VoidManifestService (hasRole, isStorageFor, getHousingSlots), JobBoard ontológico, Gatekeeper de Pré-Voo no boot e 16 Criaturas Soberanas.",
+      "icone": "🏛️",
+      "versao": "5.1.0-data-driven",
+      "autor": "Raven e Marcus",
+      "status": "consagrado",
+      "tags": [
+        "slots-funcionais",
+        "data-driven",
+        "gatekeeper-pre-voo",
         "tycoon",
         "isometria-2-1",
         "three-js",
@@ -50,6 +81,27 @@
       ],
       "rota": "/apps/town-builder/",
       "url": "/apps/town-builder/"
+    },
+    {
+      "id": "radio",
+      "nome": "Aethelgard Obelisk Radio · Abyssal Synth Hub",
+      "descricao": "Estúdio de síntese procedural WebAudio, sampler de dungeon synth e gerador de drones melódicos do Abismo.",
+      "icone": "📻",
+      "versao": "1.0.0",
+      "autor": "Marcus e Raven",
+      "status": "consagrado",
+      "tags": [
+        "audio",
+        "webaudio",
+        "synth",
+        "dark_ambient",
+        "dungeon_synth",
+        "sampler",
+        "procedural",
+        "void-os"
+      ],
+      "rota": "/apps/radio/",
+      "url": "/apps/radio/"
     }
   ]
 }

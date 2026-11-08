@@ -6,6 +6,8 @@
 import { FileStore } from './core/FileStore.js';
 import { AssetCatalog } from './core/AssetCatalog.js';
 import { FootprintValidator } from './core/FootprintValidator.js';
+import { ProjectGovernanceManager } from './core/ProjectGovernance.js';
+import { MapSerializer } from './core/MapSerializer.js';
 import { Viewer3D } from './engine/Viewer3D.js';
 import { DioramaComposer } from './engine/DioramaComposer.js';
 import { ModelListUI } from './ui/ModelListUI.js';
@@ -17,6 +19,7 @@ class FBXForgeApp {
   constructor() {
     this.fileStore = new FileStore();
     this.catalog = new AssetCatalog();
+    this.projectGovernance = new ProjectGovernanceManager();
     this.dioramaComposer = new DioramaComposer();
     this.viewer = null;
     this.listUI = null;
@@ -59,7 +62,21 @@ class FBXForgeApp {
       bulkBar: document.getElementById('sidebarBulkBar'),
       catalog: this.catalog,
       modal: this.modal,
-      onSelectModel: (item) => this.loadModelIntoViewer(item),
+      onSelectModel: (item) => {
+        if (this.orchestratorViewMode === 'act_scene' && this.viewer.currentModel && (this.viewer.currentModel.userData?.isMasterScene || (this.viewer.currentModel.name || '').startsWith('MasterScene_'))) {
+          const matchingNode = this.viewer.currentModel.children.find(
+            ch => ch.userData?.modelId === item.modelId || ch.name === item.name || ch.name === item.modelId
+          );
+          if (matchingNode) {
+            this.viewer.selectNode(matchingNode);
+            const nodeMeta = this.viewer._extractMetadata(matchingNode);
+            this._updateInspectorUI(item, nodeMeta, []);
+            this.modal.showToast(`🎯 Bone focado na Cena: ${item.name}`, 'gold');
+            return;
+          }
+        }
+        this.loadModelIntoViewer(item);
+      },
       onDeleteSingle: (item) => this.handleDeleteModel(item),
       onBatchDelete: (items) => this.handleBatchDelete(items),
       onReplaceGeometry: (item, file) => {
@@ -111,7 +128,7 @@ class FBXForgeApp {
       }
     };
 
-    // 6.5 Sincronização do Nó Selecionado no Palco 3D
+    // 6.5 Sincronização Bi-direcional do Nó Selecionado no Palco 3D -> Painéis Laterais
     const existingOnNodeSelected = this.viewer.onNodeSelected;
     this.viewer.onNodeSelected = (node) => {
       if (typeof existingOnNodeSelected === 'function') {
@@ -122,6 +139,25 @@ class FBXForgeApp {
         const nodeName = node.name || 'Malha Sem Nome';
         const vertCount = (node.geometry && node.geometry.attributes && node.geometry.attributes.position) ? node.geometry.attributes.position.count : 0;
         this.logScanner(`🎯 Peça 3D selecionada no palco: "${nodeName}" (${vertCount.toLocaleString()} vértices)`, 'log-cyan');
+
+        // Feedback visual bi-direcional: destaca o Bone no painel esquerdo e carrega ficha no Inspetor direito
+        const rawBase = (node.userData?.modelId || nodeName).replace(/\.[^/.]+$/, '').replace(/_\d+$/, '').toLowerCase();
+        const catalogItem = this.catalog.items.find(
+          i => (i.modelId || '').toLowerCase() === rawBase ||
+               (i.name || '').toLowerCase() === nodeName.toLowerCase() ||
+               i.id === nodeName
+        );
+        if (catalogItem) {
+          this.catalog.selectItem(catalogItem.id);
+          if (this.listUI) {
+            this.listUI.render();
+            this.listUI.scrollToActive();
+          }
+          const nodeMeta = this.viewer._extractMetadata(node);
+          this._updateInspectorUI(catalogItem, nodeMeta, []);
+          const colLayer = this.projectGovernance.resolveCollisionLayer(catalogItem);
+          this.logScanner(`🦴 Bone Sincronizado: [${catalogItem.modelId}] · Footprint: ${catalogItem.footprint} · Layer Godot: [${colLayer.layerId}] ${colLayer.layerName}`, 'log-gold');
+        }
       }
     };
 
@@ -161,6 +197,9 @@ class FBXForgeApp {
     } catch (e) {}
 
     await this.catalog.loadVoidDomainPreset();
+    if (this.catalog.canonicalManifest) {
+      this.projectGovernance.syncFromManifest(this.catalog.canonicalManifest);
+    }
 
     // 9. Processamento de Modelo Solicitado via URL (Dissecador de Ficheiros do Hub)
     const urlParams = new URLSearchParams(window.location.search);
@@ -244,6 +283,9 @@ class FBXForgeApp {
   // ================= BONE STUDIO WORKSPACE CONTROLS =================
 
   _bindBoneStudioControls() {
+    // 0. Redimensionamento Drag & Toggles de Painéis (Esquerda/Direita) e Seleção de Projeto
+    this._setupPanelResizersAndToggles();
+
     // 1. Acordeões Sanfonados estilo Blender Properties
     document.querySelectorAll('.bone-accordion-header').forEach(header => {
       header.addEventListener('click', () => {
@@ -715,6 +757,148 @@ class FBXForgeApp {
     });
   }
 
+  _setupPanelResizersAndToggles() {
+    let savedSidebarW = 385;
+    let savedInspectorW = 350;
+
+    const leftCol = document.getElementById('boneLeftColumn');
+    const rightCol = document.getElementById('boneRightColumn');
+    const resizerLeft = document.getElementById('resizerLeft');
+    const resizerRight = document.getElementById('resizerRight');
+    const btnToggleSidebar = document.getElementById('btnToggleSidebar');
+    const btnExpandFloating = document.getElementById('btnExpandSidebarFloating');
+    const btnToggleInspector = document.getElementById('btnToggleInspector');
+    const selProject = document.getElementById('selectProjectClient');
+
+    // 1. Alternância de Projeto / Cliente (necro / dungeon) via ProjectGovernance
+    if (selProject) {
+      selProject.addEventListener('change', async (e) => {
+        const newGame = e.target.value;
+        const projDesc = this.projectGovernance.selectProject(newGame);
+        this.catalog.selectGame(newGame);
+        if (this.listUI) this.listUI.render();
+        this._updateTelemetry();
+        const badge = document.getElementById('hubProjectBadge');
+        if (badge) badge.textContent = `PROJETO: ${newGame.toUpperCase()}`;
+        const sceneDesc = this.projectGovernance.getActiveSceneDescriptor();
+        this.modal.showToast(`🏛️ ${projDesc.nome} · Main: ${sceneDesc ? sceneDesc.nome : newGame}`, 'gold');
+        this.logScanner(`Governança comutada para [${newGame.toUpperCase()}] (${projDesc.engine_governance.engine_alvo}). Total: ${this.catalog.items.length} bones.`, 'log-cyan');
+
+        if (this.orchestratorViewMode === 'act_scene') {
+          await this.handleOrchestrateActScene();
+        }
+      });
+    }
+
+    // 2. Toggle Painel Esquerdo (Arquivo de Almas)
+    const collapseLeft = () => {
+      if (!leftCol) return;
+      leftCol.classList.add('collapsed');
+      document.documentElement.style.setProperty('--bone-sidebar-w', '0px');
+      if (btnExpandFloating) btnExpandFloating.style.display = 'flex';
+      this.modal.showToast('📑 Arquivo de Almas recolhido', 'gold');
+      if (this.viewer && typeof this.viewer.onWindowResize === 'function') this.viewer.onWindowResize();
+    };
+
+    const expandLeft = () => {
+      if (!leftCol) return;
+      leftCol.classList.remove('collapsed');
+      document.documentElement.style.setProperty('--bone-sidebar-w', `${savedSidebarW}px`);
+      if (btnExpandFloating) btnExpandFloating.style.display = 'none';
+      this.modal.showToast('📑 Arquivo de Almas expandido', 'gold');
+      if (this.viewer && typeof this.viewer.onWindowResize === 'function') this.viewer.onWindowResize();
+    };
+
+    if (btnToggleSidebar) btnToggleSidebar.addEventListener('click', collapseLeft);
+    if (btnExpandFloating) btnExpandFloating.addEventListener('click', expandLeft);
+
+    // 3. Toggle Painel Direito (Inspetor / Blender Properties)
+    const toggleRight = () => {
+      if (!rightCol) return;
+      const isCollapsed = rightCol.classList.toggle('collapsed');
+      if (isCollapsed) {
+        document.documentElement.style.setProperty('--bone-inspector-w', 'var(--bone-prop-icons-w)');
+        this.modal.showToast('◧ Inspetor recolhido', 'gold');
+      } else {
+        document.documentElement.style.setProperty('--bone-inspector-w', `${savedInspectorW}px`);
+        this.modal.showToast('◧ Inspetor expandido', 'gold');
+      }
+      if (this.viewer && typeof this.viewer.onWindowResize === 'function') this.viewer.onWindowResize();
+    };
+
+    if (btnToggleInspector) {
+      btnToggleInspector.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleRight();
+      });
+    }
+
+    // Se clicar em qualquer aba funcional do inspetor quando colapsado, expande automaticamente
+    document.querySelectorAll('.bone-prop-icon-btn:not(#btnToggleInspector)').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (rightCol && rightCol.classList.contains('collapsed')) {
+          rightCol.classList.remove('collapsed');
+          document.documentElement.style.setProperty('--bone-inspector-w', `${savedInspectorW}px`);
+          if (this.viewer && typeof this.viewer.onWindowResize === 'function') this.viewer.onWindowResize();
+        }
+      });
+    });
+
+    // 4. Resizer Painel Esquerdo (Arrastar Horizontalmente)
+    if (resizerLeft) {
+      let isDragging = false;
+      resizerLeft.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        isDragging = true;
+        resizerLeft.classList.add('dragging');
+        document.body.style.cursor = 'col-resize';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const newW = Math.max(220, Math.min(600, e.clientX));
+        savedSidebarW = newW;
+        document.documentElement.style.setProperty('--bone-sidebar-w', `${newW}px`);
+        if (this.viewer && typeof this.viewer.onWindowResize === 'function') this.viewer.onWindowResize();
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (isDragging) {
+          isDragging = false;
+          resizerLeft.classList.remove('dragging');
+          document.body.style.cursor = '';
+        }
+      });
+    }
+
+    // 5. Resizer Painel Direito (Arrastar Horizontalmente)
+    if (resizerRight) {
+      let isDragging = false;
+      resizerRight.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        isDragging = true;
+        resizerRight.classList.add('dragging');
+        document.body.style.cursor = 'col-resize';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const newW = Math.max(240, Math.min(650, window.innerWidth - e.clientX));
+        savedInspectorW = newW;
+        document.documentElement.style.setProperty('--bone-inspector-w', `${newW}px`);
+        if (this.viewer && typeof this.viewer.onWindowResize === 'function') this.viewer.onWindowResize();
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (isDragging) {
+          isDragging = false;
+          resizerRight.classList.remove('dragging');
+          document.body.style.cursor = '';
+        }
+      });
+    }
+  }
+
   _syncBoneOutliner() {
     const activeItem = this.catalog.getSelectedItem();
     const titleEl = document.getElementById('outlinerModelTitle');
@@ -825,27 +1009,32 @@ class FBXForgeApp {
   // ================= AÇÕES DO CABEÇALHO =================
 
   _bindHeaderActions() {
-    // Botão Carregar Domínio Void (necro - void)
-    const btnLoadVoidDomain = document.getElementById('btnLoadVoidDomain');
-    if (btnLoadVoidDomain) {
-      btnLoadVoidDomain.addEventListener('click', async () => {
-        this.logScanner('Invocando o Domínio Canônico de necro - void...', 'log-cyan');
-        this.catalog.loadVoidDomainPreset();
-        this.listUI.render();
-        this._updateTelemetry();
+    // Seletor Dual de Modo: Peça Solo vs Cena do Ato (Orquestrador Master)
+    const btnSolo = document.getElementById('btnViewModeSolo');
+    const btnActScene = document.getElementById('btnViewModeActScene');
+    this.orchestratorViewMode = 'solo';
 
-        const dropzone = document.getElementById('dropzoneOverlay');
-        if (dropzone) {
-          dropzone.style.display = 'none';
-        }
+    this.setViewMode = async (mode) => {
+      this.orchestratorViewMode = mode;
+      if (btnSolo) btnSolo.classList.toggle('active', mode === 'solo');
+      if (btnActScene) btnActScene.classList.toggle('active', mode === 'act_scene');
 
-        const first = this.catalog.getSelectedItem();
-        if (first) {
-          this.logScanner(`Carregando primeiro asset do domínio: ${first.name}`, 'log-success');
-          await this.loadModelIntoViewer(first);
+      if (mode === 'solo') {
+        const item = this.catalog.getSelectedItem() || this.catalog.items[0];
+        if (item) {
+          await this.loadModelIntoViewer(item);
+          this.modal.showToast(`🔬 Modo Peça Solo: ${item.name}`, 'gold');
         }
-        this.modal.showToast('Domínio Void carregado com sucesso (Prédios, Criaturas & Props)!', 'success');
-      });
+      } else {
+        await this.handleOrchestrateActScene();
+      }
+    };
+
+    if (btnSolo) {
+      btnSolo.addEventListener('click', () => this.setViewMode('solo'));
+    }
+    if (btnActScene) {
+      btnActScene.addEventListener('click', () => this.setViewMode('act_scene'));
     }
 
     // Botão Purificar Códice / Resetar Cache Local
@@ -874,57 +1063,57 @@ class FBXForgeApp {
 
     // Botão Abrir Diretório
     const btnOpenFolder = document.getElementById('btnOpenFolder');
-    btnOpenFolder.addEventListener('click', async () => {
-      try {
-        if (this.fileStore.hasNativeDirectoryAccess()) {
-          const res = await this.fileStore.openDirectoryPicker();
-          if (res) {
-            this._processLoadedFiles(res);
+    if (btnOpenFolder) {
+      btnOpenFolder.addEventListener('click', async () => {
+        try {
+          if (this.fileStore.hasNativeDirectoryAccess()) {
+            const res = await this.fileStore.openDirectoryPicker();
+            if (res) {
+              this._processLoadedFiles(res);
+            }
+          } else {
+            document.getElementById('inputFolderFallback')?.click();
           }
-        } else {
-          document.getElementById('inputFolderFallback').click();
+        } catch (err) {
+          console.error('Erro ao abrir pasta:', err);
+          this.modal.showToast(`Erro ao abrir pasta: ${err.message}`, 'blood');
         }
-      } catch (err) {
-        console.error('Erro ao abrir pasta:', err);
-        this.modal.showToast(`Erro ao abrir pasta: ${err.message}`, 'blood');
-      }
-    });
+      });
+    }
 
     // Input Fallback de Diretório
     const inputFolderFallback = document.getElementById('inputFolderFallback');
-    inputFolderFallback.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files.length > 0) {
-        const res = this.fileStore.loadFromFilesList(e.target.files);
-        this._processLoadedFiles(res);
-      }
-    });
+    if (inputFolderFallback) {
+      inputFolderFallback.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          const res = this.fileStore.loadFromFilesList(e.target.files);
+          this._processLoadedFiles(res);
+        }
+      });
+    }
 
-    // Botão Carregar Arquivos Avulsos (FBX / GLB / GLTF)
+    // Fallbacks para arquivos avulsos (se existirem)
     const btnLoadFiles = document.getElementById('btnLoadFiles');
     const inputFilesFallback = document.getElementById('inputFilesFallback');
-    btnLoadFiles.addEventListener('click', () => {
-      inputFilesFallback.click();
-    });
-    inputFilesFallback.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files.length > 0) {
-        const res = this.fileStore.loadFromFilesList(e.target.files);
-        this._processLoadedFiles(res);
-      }
-    });
-
-    // Botão Abrir Asset do Servidor Macbunto por Nome
-    const btnLoadFromServer = document.getElementById('btnLoadFromServer');
-    if (btnLoadFromServer) {
-      btnLoadFromServer.addEventListener('click', async () => {
-        await this.handleOpenFromServer();
+    if (btnLoadFiles && inputFilesFallback) {
+      btnLoadFiles.addEventListener('click', () => {
+        inputFilesFallback.click();
+      });
+      inputFilesFallback.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          const res = this.fileStore.loadFromFilesList(e.target.files);
+          this._processLoadedFiles(res);
+        }
       });
     }
 
     // Botão Salvar Manifesto JSON diretamente no Disco
     const btnSaveManifest = document.getElementById('btnSaveManifest');
-    btnSaveManifest.addEventListener('click', async () => {
-      await this.saveManifestJson();
-    });
+    if (btnSaveManifest) {
+      btnSaveManifest.addEventListener('click', async () => {
+        await this.saveManifestJson();
+      });
+    }
 
     // Botão Sagrado: Consagrar Cápsula do Bioma (com Auditoria de Integridade)
     const btnConsagrarCapsula = document.getElementById('btnConsagrarCapsula');
@@ -934,17 +1123,330 @@ class FBXForgeApp {
       });
     }
 
-    // Botão Exportar Selecionados (ZIP)
-    const btnExportZip = document.getElementById('btnExportZip');
-    btnExportZip.addEventListener('click', () => this.exportSelectedAsZip());
+    // Botão Salvar Mapa Persistente do Estrato/Ato (JSON)
+    const btnSaveSceneMap = document.getElementById('btnSaveSceneMap');
+    if (btnSaveSceneMap) {
+      btnSaveSceneMap.addEventListener('click', async () => {
+        await this.handleSaveSceneMap();
+      });
+    }
+
+    // Botão Exportar Cena para Godot 4.3+ (.tscn)
+    const btnExportGodotTscn = document.getElementById('btnExportGodotTscn');
+    if (btnExportGodotTscn) {
+      btnExportGodotTscn.addEventListener('click', async () => {
+        await this.handleExportGodotTscn();
+      });
+    }
 
     // Botão Rápido Isometria 2:1
     const btnQuickIso = document.getElementById('btnQuickIso');
-    btnQuickIso.addEventListener('click', () => {
-      this.viewer.setCameraPreset('isometric');
-      this._updateActivePresetButton('btnCamIso');
-      this.modal.showToast('Câmera alinhada à Isometria 2:1 do Necro', 'gold');
+    if (btnQuickIso) {
+      btnQuickIso.addEventListener('click', () => {
+        this.viewer.setCameraPreset('isometric');
+        this._updateActivePresetButton('btnCamIso');
+        this.modal.showToast('Câmera alinhada à Isometria 2:1 do Necro', 'gold');
+      });
+    }
+  }
+
+  /**
+   * Salva o estado editado da Cena Master em JSON persistente (localStorage + download)
+   */
+  async handleSaveSceneMap() {
+    if (!this.viewer.currentModel || !this.viewer.currentModel.children || this.viewer.currentModel.children.length === 0) {
+      this.modal.showToast('Monte ou carregue uma Cena do Ato antes de salvar o mapa.', 'blood');
+      return;
+    }
+
+    try {
+      const projDesc = this.projectGovernance.getActiveProjectDescriptor();
+      const sceneDesc = this.projectGovernance.getActiveSceneDescriptor();
+      const mapData = MapSerializer.serializeSceneGroup(
+        this.viewer.currentModel,
+        projDesc,
+        sceneDesc,
+        this.catalog
+      );
+
+      MapSerializer.saveToLocalCache(mapData);
+      const fileName = sceneDesc?.arquivo_mapa
+        ? sceneDesc.arquivo_mapa.split('/').pop()
+        : `${projDesc.id}_${sceneDesc?.id || 'main'}_map.json`;
+
+      const blob = new Blob([JSON.stringify(mapData, null, 2)], { type: 'application/json' });
+      this.fileStore.downloadBlob(blob, fileName);
+
+      this.logScanner(`🗺️ Mapa Persistente '${fileName}' salvo com ${mapData.nodeCount} bones posicionados!`, 'log-success');
+      this.modal.showToast(`🗺️ Mapa salvo com sucesso (${mapData.nodeCount} nós)!`, 'gold');
+    } catch (err) {
+      console.error('[MapSerializer] Erro ao salvar mapa:', err);
+      this.modal.showToast(`Erro ao salvar mapa: ${err.message}`, 'blood');
+    }
+  }
+
+  /**
+   * Exporta a Cena Master atual como uma PackedScene (.tscn) nativa do Godot 4.3+
+   */
+  async handleExportGodotTscn() {
+    if (!this.viewer.currentModel || !this.viewer.currentModel.children || this.viewer.currentModel.children.length === 0) {
+      this.modal.showToast('Monte uma Cena do Ato antes de exportar para o Godot (.tscn).', 'blood');
+      return;
+    }
+
+    try {
+      const projDesc = this.projectGovernance.getActiveProjectDescriptor();
+      const sceneDesc = this.projectGovernance.getActiveSceneDescriptor();
+      const mapData = MapSerializer.serializeSceneGroup(
+        this.viewer.currentModel,
+        projDesc,
+        sceneDesc,
+        this.catalog
+      );
+
+      const tscnContent = MapSerializer.exportToGodotTscn(mapData);
+      const fileName = sceneDesc?.cena_godot
+        ? sceneDesc.cena_godot.split('/').pop()
+        : `${projDesc.id}_${sceneDesc?.id || 'main'}.tscn`;
+
+      const blob = new Blob([tscnContent], { type: 'text/plain;charset=utf-8' });
+      this.fileStore.downloadBlob(blob, fileName);
+
+      this.logScanner(`🤖 PackedScene Godot 4.3+ '${fileName}' gerada (${mapData.nodeCount} nós Node3D)!`, 'log-success');
+      this.modal.showToast(`🤖 Cena Godot '${fileName}' exportada!`, 'gold');
+    } catch (err) {
+      console.error('[MapSerializer] Erro ao exportar .tscn:', err);
+      this.modal.showToast(`Erro ao exportar .tscn: ${err.message}`, 'blood');
+    }
+  }
+
+  /**
+   * Orquestra e monta a cena viva completa do Ato/Estrato em 3D (Mapa Persistente + Master Graph)
+   */
+  async handleOrchestrateActScene() {
+    const game = this.catalog.currentGame || 'necro';
+    this.projectGovernance.selectProject(game);
+    const projDesc = this.projectGovernance.getActiveProjectDescriptor();
+    const sceneDesc = this.projectGovernance.getActiveSceneDescriptor();
+
+    this.logScanner(`[Orquestrador Master] Montando ${sceneDesc?.nome || game.toUpperCase()} (${projDesc.engine_governance.engine_alvo})...`, 'log-cyan');
+    this.modal.showToast(`🏛️ Montando ${sceneDesc?.nome || game.toUpperCase()}...`, 'gold');
+
+    try {
+      const sceneGroup = new THREE.Group();
+      sceneGroup.name = `MasterScene_${game.toUpperCase()}`;
+      sceneGroup.userData = {
+        isMasterScene: true,
+        projectId: game,
+        sceneId: sceneDesc?.id || 'main'
+      };
+
+      // 1. Verifica se existe um Mapa Persistente salvo (localStorage ou arquivo em disco)
+      const savedMapResult = await MapSerializer.loadSavedMap(
+        game,
+        sceneDesc?.id || 'estrato_1_cripta',
+        sceneDesc?.arquivo_mapa
+      );
+
+      if (savedMapResult && savedMapResult.data && Array.isArray(savedMapResult.data.nodes) && savedMapResult.data.nodes.length > 0) {
+        const mapNodes = savedMapResult.data.nodes;
+        this.logScanner(`🗺️ Mapa Persistente carregado (${savedMapResult.source}): ${mapNodes.length} bones posicionados.`, 'log-gold');
+
+        const templateCache = new Map();
+
+        for (const nodeEntry of mapNodes) {
+          const [posX, posY, posZ] = nodeEntry.transform?.position || [0, 0, 0];
+          const [rotX, rotY, rotZ] = nodeEntry.transform?.rotation || [0, 0, 0];
+          const [sclX, sclY, sclZ] = nodeEntry.transform?.scale || [1, 1, 1];
+
+          try {
+            let templateNode = templateCache.get(nodeEntry.path);
+            if (!templateNode) {
+              const buffer = await this.fileStore.getModelArrayBuffer(nodeEntry.path);
+              templateNode = await this._parseModelBuffer(buffer, nodeEntry.format || 'glb', nodeEntry.name);
+              if (templateNode) {
+                templateCache.set(nodeEntry.path, templateNode);
+              }
+            }
+
+            const subNode = templateNode ? templateNode.clone(true) : null;
+            if (subNode) {
+              subNode.name = nodeEntry.name || nodeEntry.modelId;
+              subNode.userData = {
+                modelId: nodeEntry.modelId,
+                instanceId: nodeEntry.instanceId,
+                footprint: nodeEntry.footprint,
+                gridCoords: nodeEntry.gridCoords
+              };
+              subNode.traverse((child) => {
+                if (child.isMesh) {
+                  child.castShadow = true;
+                  child.receiveShadow = true;
+                  if (child.material && typeof child.material.clone === 'function') {
+                    child.material = child.material.clone();
+                  }
+                }
+              });
+
+              // Normaliza escala proporcional ao footprint se for FBX em centímetros
+              const fp = nodeEntry.footprint || '1x1';
+              const targetSpan = fp === '4x4' ? 8.5 : (fp === '2x2' ? 4.8 : 2.4);
+              const rawBox = new THREE.Box3().setFromObject(subNode);
+              const rawSize = rawBox.getSize(new THREE.Vector3());
+              const maxHoriz = Math.max(rawSize.x, rawSize.z);
+              if (maxHoriz > targetSpan * 2.5 || ((nodeEntry.format === 'fbx' || (nodeEntry.name || '').endsWith('.fbx')) && maxHoriz > targetSpan * 1.4)) {
+                const normFactor = targetSpan / (maxHoriz || 1);
+                subNode.scale.set(sclX * normFactor, sclY * normFactor, sclZ * normFactor);
+              } else {
+                subNode.scale.set(sclX, sclY, sclZ);
+              }
+              subNode.updateMatrixWorld(true);
+
+              const bbox = new THREE.Box3().setFromObject(subNode);
+              const shiftY = Number.isFinite(bbox.min.y) ? -bbox.min.y : 0;
+              subNode.position.set(posX, posY + shiftY, posZ);
+              subNode.rotation.set(rotX, rotY, rotZ);
+              sceneGroup.add(subNode);
+            }
+          } catch (e) {
+            const fallbackMesh = this._createProceduralPlaceholder(nodeEntry.name || nodeEntry.modelId, posX, posZ);
+            fallbackMesh.userData = { modelId: nodeEntry.modelId, instanceId: nodeEntry.instanceId };
+            sceneGroup.add(fallbackMesh);
+          }
+        }
+      } else {
+        // 2. Geração inicial estruturada se não houver mapa salvo ainda
+        let itemsToLoad = [];
+        if (game === 'dungeon') {
+          itemsToLoad = this.catalog.items.filter(i => 
+            (i.modelId || '').startsWith('talho_') ||
+            (i.name || '').startsWith('talho_') ||
+            (i.path || '').includes('talho_') ||
+            i.act === 'ATO_II' ||
+            i.act === 'ato_2'
+          );
+          if (itemsToLoad.length === 0) {
+            itemsToLoad = [...this.catalog.items];
+          }
+        } else {
+          itemsToLoad = this.catalog.items.filter(i => 
+            i.act === 'ATO_I' || 
+            i.act === 'ato_1' || 
+            (i.slot_id && i.slot_id.startsWith('ATO1_')) ||
+            (i.modelId || '').startsWith('arvore_') ||
+            (i.modelId || '').startsWith('casa_') ||
+            (i.modelId || '').startsWith('torre_')
+          );
+          if (itemsToLoad.length === 0) {
+            itemsToLoad = [...this.catalog.items];
+          }
+        }
+
+        const itemsCount = Math.min(itemsToLoad.length, 16);
+        this.logScanner(`Carregando ${itemsCount} nós canônicos para a Cena Master (${game.toUpperCase()})...`, 'log-system');
+
+        const cols = 4;
+        const spacing = 12;
+
+        for (let idx = 0; idx < itemsCount; idx++) {
+          const item = itemsToLoad[idx];
+          const gridCol = idx % cols;
+          const gridRow = Math.floor(idx / cols);
+          const posX = (gridCol - (cols - 1) / 2) * spacing;
+          const posZ = (gridRow - (cols - 1) / 2) * spacing;
+
+          try {
+            const buffer = await this.fileStore.getModelArrayBuffer(item.path);
+            let subNode = await this._parseModelBuffer(buffer, item.format, item.name);
+            if (subNode) {
+              subNode.name = item.name || item.modelId || item.id;
+              subNode.userData = {
+                modelId: item.modelId,
+                instanceId: `${item.modelId}_${idx}`,
+                footprint: item.footprint
+              };
+              subNode.traverse((child) => {
+                if (child.isMesh) {
+                  child.castShadow = true;
+                  child.receiveShadow = true;
+                }
+              });
+              const bbox = new THREE.Box3().setFromObject(subNode);
+              const minY = bbox.min.y;
+              const shiftY = Number.isFinite(minY) ? -minY : 0;
+              subNode.position.set(posX, shiftY, posZ);
+              sceneGroup.add(subNode);
+            }
+          } catch (e) {
+            console.warn(`[Orquestrador] Usando marcador procedimental PBR para peça ${item.name || item.id}:`, e);
+            const fallbackMesh = this._createProceduralPlaceholder(item.name || item.id, posX, posZ);
+            fallbackMesh.userData = { modelId: item.modelId, instanceId: `${item.modelId}_${idx}` };
+            sceneGroup.add(fallbackMesh);
+          }
+        }
+      }
+
+      if (sceneGroup.children.length === 0) {
+        throw new Error('Nenhum nó pôde ser instanciado.');
+      }
+
+      this.viewer.clearModel();
+      this.viewer.currentModel = sceneGroup;
+      sceneGroup.traverse((child) => {
+        if (child.isMesh && child.material) {
+          this.viewer.originalMaterials.set(child, Array.isArray(child.material) ? [...child.material] : child.material);
+        }
+      });
+      this.viewer.scene.add(sceneGroup);
+      this.viewer.fitCameraToModel(sceneGroup);
+
+      const dropzone = document.getElementById('dropzoneOverlay');
+      if (dropzone) dropzone.style.display = 'none';
+
+      this._syncBoneOutliner();
+      if (this.sceneTreeUI) this.sceneTreeUI.render();
+
+      this.logScanner(`Cena Master '${sceneDesc?.nome || game.toUpperCase()}' montada com ${sceneGroup.children.length} bones interativos! Clique em qualquer peça no visor para editar.`, 'log-success');
+      this.modal.showToast(`Cena montada (${sceneGroup.children.length} bones editáveis)!`, 'gold');
+    } catch (err) {
+      console.error('[Orquestrador] Erro ao montar cena:', err);
+      this.modal.showToast(`Erro ao montar cena: ${err.message}`, 'blood');
+      this.logScanner(`Erro na orquestração: ${err.message}`, 'log-warn');
+    }
+  }
+
+  _createProceduralPlaceholder(name, posX, posZ) {
+    const size = 3;
+    const geom = new THREE.BoxGeometry(size, size, size);
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0x242d3d,
+      roughness: 0.7,
+      metalness: 0.3,
+      wireframe: false
     });
+    const mesh = new THREE.Mesh(geom, mat);
+    mesh.name = name;
+    mesh.position.set(posX, size / 2, posZ);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    return mesh;
+  }
+
+  async _parseModelBuffer(buffer, format, name) {
+    if (!buffer || buffer.byteLength === 0) return null;
+    const ext = (format || (name || '').split('.').pop() || '').toLowerCase();
+    if (ext === 'glb' || ext === 'gltf') {
+      return new Promise((resolve, reject) => {
+        const loader = new THREE.GLTFLoader();
+        loader.parse(buffer, '', (gltf) => {
+          resolve(gltf.scene || (gltf.scenes && gltf.scenes[0]) || null);
+        }, reject);
+      });
+    } else if (ext === 'fbx') {
+      const loader = new THREE.FBXLoader();
+      return loader.parse(buffer, '');
+    }
+    return null;
   }
 
   _processLoadedFiles(res) {

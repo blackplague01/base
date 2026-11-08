@@ -674,7 +674,16 @@ export class Viewer3D {
     if (intersects.length > 0) {
       // Encontra o primeiro objeto que seja Mesh visível
       const hit = intersects.find(i => i.object.isMesh && i.object.visible) || intersects[0];
-      this.selectNode(hit.object);
+      let targetObj = hit.object;
+
+      // Se a cena ativa for uma Cena Master (Orquestrador de Ato/Estrato), sobe até o Bone raiz instanciado
+      if (this.currentModel.userData?.isMasterScene || (this.currentModel.name || '').startsWith('MasterScene_')) {
+        while (targetObj.parent && targetObj.parent !== this.currentModel) {
+          targetObj = targetObj.parent;
+        }
+      }
+
+      this.selectNode(targetObj);
     } else {
       this.deselectNode();
     }
@@ -686,7 +695,8 @@ export class Viewer3D {
 
     this._removeSelectionBox();
 
-    this.selectionBox = new THREE.BoxHelper(node, 0x22d3ee);
+    const isMasterBone = this.currentModel && (this.currentModel.userData?.isMasterScene || (this.currentModel.name || '').startsWith('MasterScene_')) && node !== this.currentModel;
+    this.selectionBox = new THREE.BoxHelper(node, isMasterBone ? 0xfbbf24 : 0x22d3ee);
     if (this.selectionBox.material) {
       this.selectionBox.material.depthTest = false;
       this.selectionBox.material.transparent = true;
@@ -695,8 +705,8 @@ export class Viewer3D {
     this.selectionBox.renderOrder = 9999;
     this.scene.add(this.selectionBox);
 
-    // Se estiver no Modo Edição, atrela o Gizmo 3D imediatamente
-    if (this.workMode === 'edit' && this.transformControls) {
+    // Atrela o Gizmo 3D no Modo Edição ou quando um Bone raiz da Cena Master é selecionado
+    if ((this.workMode === 'edit' || isMasterBone) && this.transformControls) {
       if (node !== this.currentModel) {
         this.transformControls.attach(node);
       } else {

@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+console.log('\n==================================================================');
+console.log('🌑 PROVA E2E: GOVERNANÇA MULTI-JOGO & FICHA CANÔNICA DE BONES');
+console.log('==================================================================\n');
+
+// 1. Validar integridade física do manifesto em disco
+const manifestPath = path.resolve(__dirname, '../data/manifesto_necro_void.json');
+assert.ok(fs.existsSync(manifestPath), 'manifesto_necro_void.json deve existir fisicamente');
+
+const raw = fs.readFileSync(manifestPath, 'utf8');
+const manifest = JSON.parse(raw);
+
+console.log('→ [Fase 1] Verificando integridade da raiz e namespace de jogos...');
+assert.equal(manifest.versao, '3.0.0-multigame', 'Versão do manifesto deve ser 3.0.0-multigame');
+assert.ok(manifest.jogos, 'Manifesto deve conter a chave "jogos"');
+assert.ok(manifest.jogos.necro, 'Manifesto deve conter a instância do jogo "necro"');
+assert.ok(manifest.jogos.dungeon, 'Manifesto deve conter a instância do jogo "dungeon"');
+
+console.log('  ✓ Jogos detectados no manifesto: ' + Object.keys(manifest.jogos).join(', '));
+
+// 2. Validar instância "necro" (Tycoon / Domínios do Vazio)
+console.log('\n→ [Fase 2] Validando instância "necro" (Atos e Regência)...');
+const necro = manifest.jogos.necro;
+assert.ok(necro.biomas_e_atos.ato_1, 'necro deve conter ato_1 (Floresta Negra)');
+assert.ok(necro.biomas_e_atos.ato_2, 'necro deve conter ato_2 (Distrito do Talho)');
+assert.ok(necro.triade_criaturas_soberanas.length >= 2, 'necro deve conter as criaturas soberanas');
+console.log('  ✓ Instância "necro" validada: Ato 1 (23 slots) e Ato 2 preservados.');
+
+// 3. Validar instância "dungeon" e a Ficha Canônica dos Bones
+console.log('\n→ [Fase 3] Validando instância "dungeon" e anatomia dos 16 Bones do Ato II...');
+const dungeon = manifest.jogos.dungeon;
+assert.equal(dungeon.paradigma.genero, 'Dungeon Crawler & Map Builder Isométrico 2:1');
+assert.ok(dungeon.biomas_e_atos.ato_2_talho_interiores, 'dungeon deve conter o bioma ato_2_talho_interiores');
+
+const subpacksDungeon = dungeon.biomas_e_atos.ato_2_talho_interiores.subpacks;
+assert.ok(subpacksDungeon, 'dungeon deve conter subpacks');
+
+let totalBonesDungeon = 0;
+let cantosEncontrados = 0;
+let paredesRetas = 0;
+
+for (const [subpack, items] of Object.entries(subpacksDungeon)) {
+  for (const item of items) {
+    totalBonesDungeon++;
+    assert.ok(item.bone, `Item ${item.id} deve conter a ficha canônica "bone"`);
+    assert.ok(item.bone.footprint, `Bone ${item.id} deve ter footprint`);
+    assert.ok(Array.isArray(item.bone.colisor_grid), `Bone ${item.id} deve ter colisor_grid`);
+    assert.equal(item.bone.ancoragem_y, 0.0, `Bone ${item.id} deve ter ancoragem_y === 0.0`);
+    assert.ok(item.bone.papel_ontologico, `Bone ${item.id} deve ter papel_ontologico`);
+
+    if (item.bone.is_corner) {
+      cantosEncontrados++;
+      assert.equal(item.bone.rotacao_padrao, 90, 'Canto deve ter rotação padrão de 90°');
+      assert.equal(item.bone.offset_coplanar, 7.625, 'Canto deve registrar offset coplanar 7.625');
+    }
+    if (item.id === 'talho_int_parede_reta_1x1') {
+      paredesRetas++;
+      assert.ok(item.bone.sockets, 'Parede reta deve ter sockets de conexão');
+      assert.equal(item.bone.sockets.norte, 'wall_joint');
+      assert.equal(item.bone.sockets.sul, 'wall_joint');
+    }
+  }
+}
+
+assert.equal(totalBonesDungeon, 16, 'Dungeon deve catalogar exatamente os 16 assets canônicos do Ato II');
+assert.equal(cantosEncontrados, 1, 'Deve registrar o canto 90° com offset coplanar');
+assert.equal(paredesRetas, 1, 'Deve registrar a parede reta com sockets de encaixe');
+console.log(`  ✓ 16/16 Bones do jogo "dungeon" catalogados com ficha canônica, sockets e Y_min=0.`);
+
+// 4. Testar AssetCatalog e seleção de jogos
+console.log('\n→ [Fase 4] Testando AssetCatalog e alternância de jogo em memória...');
+const { AssetCatalog } = await import('../js/core/AssetCatalog.js');
+const catalog = new AssetCatalog();
+await catalog.loadVoidDomainPreset();
+
+assert.equal(catalog.currentGame, 'necro', 'Catálogo deve iniciar com jogo "necro"');
+const gamesList = catalog.listGames();
+assert.ok(gamesList.includes('necro') && gamesList.includes('dungeon'), 'listGames() deve retornar necro e dungeon');
+
+// Alterna para o jogo dungeon
+catalog.selectGame('dungeon');
+assert.equal(catalog.currentGame, 'dungeon', 'Catálogo deve transitar para "dungeon"');
+assert.ok(catalog.items.length >= 16, 'Catálogo do projeto "dungeon" deve conter os 16 bones de masmorra + criatura do estrato');
+console.log(`  ✓ AssetCatalog transitou com sucesso para o jogo "dungeon" (${catalog.items.length} bones isolados).`);
+
+// 5. Testar ProjectGovernanceManager (estilo project.godot)
+console.log('\n→ [Fase 5] Testando ProjectGovernanceManager (Governança Estilo project.godot)...');
+const { ProjectGovernanceManager } = await import('../js/core/ProjectGovernance.js');
+const gov = new ProjectGovernanceManager();
+gov.syncFromManifest(manifest);
+
+const descDungeon = gov.selectProject('dungeon');
+assert.equal(descDungeon.engine_governance.tipo_divisao, 'estratos', 'Dungeon deve usar divisão por estratos');
+assert.equal(descDungeon.engine_governance.cena_principal, 'estrato_1_cripta', 'Cena principal de Dungeon deve ser estrato_1_cripta');
+const activeScene = gov.getActiveSceneDescriptor();
+assert.equal(activeScene.cena_godot, 'res://scenes/strata_01_crypt.tscn');
+const layerInfo = gov.resolveCollisionLayer(catalog.items[0]);
+assert.ok(layerInfo.layerId >= 1 && layerInfo.layerId <= 5, 'Deve resolver Collision Layer Godot válida');
+console.log(`  ✓ ProjectGovernance validado: Main Scene = ${activeScene.id} (${activeScene.cena_godot}) | Layer = [${layerInfo.layerId}] ${layerInfo.layerName}`);
+
+// 6. Testar MapSerializer (Persistência de Mapa Editável & Exportação Godot .tscn)
+console.log('\n→ [Fase 6] Testando MapSerializer (Mapa Persistente & Exportação Godot 4.3+ .tscn)...');
+const { MapSerializer } = await import('../js/core/MapSerializer.js');
+const loadedMap = await MapSerializer.loadSavedMap('dungeon', 'estrato_1_cripta', activeScene.arquivo_mapa);
+assert.ok(loadedMap && loadedMap.data, 'Deve carregar o mapa persistente strata_01_crypt.json do disco');
+assert.equal(loadedMap.data.nodeCount, 16, 'O mapa persistente do Estrato I deve conter os 16 nós posicionados');
+
+const tscnOutput = MapSerializer.exportToGodotTscn(loadedMap.data);
+assert.ok(tscnOutput.includes('[gd_scene load_steps='), 'Saída deve conter cabeçalho válido de PackedScene Godot 4');
+assert.ok(tscnOutput.includes('[node name="DUNGEON_ESTRATO_1_CRIPTA" type="Node3D"]'), 'Saída deve conter nó raiz Node3D');
+assert.ok(tscnOutput.includes('Transform3D('), 'Saída deve conter matrizes Transform3D dos bones');
+console.log(`  ✓ MapSerializer (Dungeon) validado: ${loadedMap.data.nodeCount} nós carregados de '${activeScene.arquivo_mapa}' e compilados para .tscn (${tscnOutput.split('\n').length} linhas).`);
+
+// 7. Testar Mapa Persistente do Ato I de Necro / Tower Void (act_01_floresta.json)
+const descNecro = gov.selectProject('necro');
+const necroScene = gov.getActiveSceneDescriptor();
+const loadedNecroMap = await MapSerializer.loadSavedMap('necro', 'ato_1_floresta', necroScene.arquivo_mapa);
+assert.ok(loadedNecroMap && loadedNecroMap.data, 'Deve carregar o mapa persistente act_01_floresta.json do Ato I de Necro');
+assert.ok(loadedNecroMap.data.nodeCount > 50, 'Mapa do Ato I deve conter a clareira senhorial e as árvores da Floresta Negra');
+const necroTscn = MapSerializer.exportToGodotTscn(loadedNecroMap.data);
+assert.ok(necroTscn.includes('[node name="NECRO_ATO_1_FLORESTA" type="Node3D"]'), 'Saída .tscn de Necro deve conter nó raiz NECRO_ATO_1_FLORESTA');
+console.log(`  ✓ MapSerializer (Necro Ato I) validado: ${loadedNecroMap.data.nodeCount} bones da Floresta Negra carregados de '${necroScene.arquivo_mapa}' e compilados para .tscn.`);
+
+console.log('\n==================================================================');
+console.log('🔥 PROVA E2E MULTI-JOGO & BONES CONCLUÍDA COM 100% DE SUCESSO!');
+console.log('==================================================================\n');

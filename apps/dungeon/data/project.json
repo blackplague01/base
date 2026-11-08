@@ -1,0 +1,39 @@
+{
+  "id": "dungeon",
+  "nome": "Gothic Dungeon Builder & Crawler",
+  "versao": "1.1.0-sovereign",
+  "engine_governance": {
+    "engine_alvo": "Godot 4.3+ / Three.js PBR",
+    "cena_principal": "estrato_1_cripta",
+    "tipo_divisao": "estratos",
+    "rotulo_divisao": "ESTRATO / CÂMARA",
+    "grid_isometrica": {
+      "proporcao": "2:1",
+      "tile_dimensao_m": [2.0, 2.0],
+      "elevacao_parede_m": 4.0
+    },
+    "collision_layers": {
+      "1": "Pisos_Alvenaria",
+      "2": "Paredes_e_Arcos",
+      "3": "Portas_e_Grelhas",
+      "4": "Mobiliario_e_Sarcofagos",
+      "5": "Inimigos_e_Armadilhas"
+    }
+  },
+  "cenas_do_projeto": {
+    "estrato_1_cripta": {
+      "id": "estrato_1_cripta",
+      "nome": "🧱 Estrato I: Cripta dos Ossos (Main)",
+      "arquivo_mapa": "apps/dungeon/data/maps/strata_01_crypt.json",
+      "cena_godot": "res://scenes/strata_01_crypt.tscn",
+      "status": "editavel"
+    },
+    "estrato_2_abatedouro": {
+      "id": "estrato_2_abatedouro",
+      "nome": "🩸 Estrato II: Abatedouro de Sangue",
+      "arquivo_mapa": "apps/dungeon/data/maps/strata_02_slaughter.json",
+      "cena_godot": "res://scenes/strata_02_slaughter.tscn",
+      "status": "editavel"
+    }
+  }
+}

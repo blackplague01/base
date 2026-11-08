@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BONE · Necro Asset Hub & 3D Studio</title>
   
-  <script type="module" crossorigin src="./assets/index-Bhq84Gtf.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Ck56w-Sx.css">
+  <script type="module" crossorigin src="./assets/index-Bxmc2V_n.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CtQKwgml.css">
 </head>
 <body class="bone-studio">
 
@@ -25,41 +25,42 @@
       </nav>
     </div>
 
-    <!-- CENTRO: BADGE NECRO HUB & TELEMETRIA INLINE -->
+    <!-- CENTRO: BADGE DO PROJETO & TELEMETRIA SLIM -->
     <div class="bone-header-center">
-      <div class="bone-hub-badge">NECRO ASSET HUB</div>
+      <div class="bone-hub-badge" id="hubProjectBadge" style="letter-spacing: 1px; font-weight: bold;">PROJETO: NECRO</div>
       <div class="bone-telemetry-strip">
-        <span>Telemetria:</span>
-        Models: <strong id="telemetryTotal">0</strong>
+        <span>Bones:</span> <strong id="telemetryTotal">0</strong>
         <span>|</span>
-        Animados: <strong id="telemetryAnim">0</strong>
+        <span>GLB/FBX:</span> <strong id="telemetryGLB">0</strong> / <strong id="telemetryFBX">0</strong>
         <span>|</span>
-        GLB: <strong id="telemetryGLB">0</strong>
-        <span>|</span>
-        FBX: <strong id="telemetryFBX">0</strong>
-        <span>|</span>
-        Tamanho: <strong id="telemetrySize">0 B</strong>
-        <span>|</span>
-        Server: <span id="telemetryServer" style="color: #4ade80; font-weight: bold;">ONLINE</span>
+        <span>Macbunto:</span> <span id="telemetryServer" style="color: #4ade80; font-weight: bold;">ONLINE</span>
       </div>
     </div>
 
-    <!-- DIREITA: AÇÕES DO HUB -->
+    <!-- DIREITA: SELETOR DUAL DE MODO & AÇÕES DO ORQUESTRADOR -->
     <div class="bone-header-right">
+      <!-- MODO DUAL: PEÇA SOLO vs CENA DO ATO -->
+      <div class="bone-mode-segmented" style="display: flex; background: #0c0d14; border: 1px solid #334155; border-radius: 4px; padding: 2px; gap: 2px;">
+        <button id="btnViewModeSolo" class="bone-segmented-btn active" title="Modo Peça Isolada: Inspeção e dissecação solo" style="background: #1e293b; border: none; color: #fbbf24; font-size: 0.72rem; padding: 4px 10px; border-radius: 3px; cursor: pointer; font-family: 'Cinzel', serif; font-weight: bold;">
+          🔬 Peça Solo
+        </button>
+        <button id="btnViewModeActScene" class="bone-segmented-btn" title="Modo Cena do Ato: Orquestrador da cena completa em 3D" style="background: transparent; border: none; color: #94a3b8; font-size: 0.72rem; padding: 4px 10px; border-radius: 3px; cursor: pointer; font-family: 'Cinzel', serif; font-weight: bold;">
+          🏛️ Cena do Ato
+        </button>
+      </div>
+
       <button class="bone-btn-consecrate" id="btnConsagrarCapsula" title="Auditar e Consagrar Cápsula do Bioma ativo em manifesto_necro_void.json">
         ✨ Consagrar Cápsula
       </button>
-      <button class="bone-btn-void" id="btnLoadVoidDomain" title="Carregar instantaneamente todos os assets mapeados de necro - void">
-        🟣 Domínio Void
-      </button>
 
-      <!-- AÇÕES SECUNDÁRIAS -->
+      <!-- PERSISTÊNCIA DE MAPA EDITÁVEL & EXPORTAÇÃO GODOT (.TSCN) -->
+      <button class="bone-icon-btn" id="btnSaveSceneMap" title="Salvar Mapa Persistente do Estrato/Ato (JSON)" style="color: #38bdf8; border-color: rgba(56, 189, 248, 0.35);">🗺️ Mapa</button>
+      <button class="bone-icon-btn" id="btnExportGodotTscn" title="Exportar Cena para Godot 4.3+ (.tscn)" style="color: #4ade80; border-color: rgba(74, 222, 128, 0.35);">🤖 .TSCN</button>
+
+      <!-- AÇÕES SECUNDÁRIAS LIMPAS -->
       <button class="bone-icon-btn" id="btnPurgeCache" title="Purificar Códice / Resetar Cache Local">🧹</button>
       <button class="bone-icon-btn" id="btnOpenFolder" title="Abrir pasta local no disco">📂</button>
-      <button class="bone-icon-btn" id="btnLoadFiles" title="Carregar arquivos 3D avulsos do seu PC">📄</button>
-      <button class="bone-icon-btn" id="btnLoadFromServer" title="Abrir Asset 3D direto do Servidor Macbunto por Nome">🌐</button>
       <button class="bone-icon-btn" id="btnSaveManifest" title="Salvar Manifesto JSON">💾</button>
-      <button class="bone-icon-btn" id="btnExportZip" title="Exportar ZIP">📦</button>
       <button class="bone-icon-btn" id="btnQuickIso" title="Alinhar à Isometria 2:1">👁️ 2:1</button>
 
       <!-- INPUTS OCULTOS DE FALLBACK -->
@@ -73,12 +74,25 @@
   <main class="bone-workspace">
 
     <!-- COLUNA ESQUERDA: ARQUIVO DE ALMAS (CÓDICE CANÔNICO & ORGANIZAÇÃO) -->
-    <aside class="bone-left-column">
+    <aside class="bone-left-column" id="boneLeftColumn">
+      <div class="bone-resizer bone-resizer-left" id="resizerLeft" title="Arrastar para redimensionar painel"></div>
 
       <!-- PAINEL COMPLETO ESQUERDO: ARQUIVO DE ALMAS (LISTA DE MODELOS) -->
       <div class="bone-assets-panel">
         <!-- BUSCA & FILTROS HIERÁRQUICOS CANÔNICOS: ESPELHO 1:1 DO CÓDICE DO DOMÍNIO -->
         <div class="bone-search-container">
+          <!-- SELETOR DE PROJETO / CLIENTE (MULTI-JOGO) & TOGGLE -->
+          <div class="bone-project-selector-wrap" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.08);">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="font-size: 0.72rem; color: #fbbf24; font-family: 'Cinzel', serif; letter-spacing: 0.5px; font-weight: bold;">PROJETO:</span>
+              <select id="selectProjectClient" class="bone-dropdown-select" style="padding: 3px 8px; font-size: 0.75rem; font-weight: bold; background: #1a1d28; border: 1px solid #c9a227; color: #fbbf24; border-radius: 4px; cursor: pointer;">
+                <option value="necro" selected>🏛️ necro (Colônia)</option>
+                <option value="dungeon">🗝️ dungeon (Masmorras)</option>
+              </select>
+            </div>
+            <button id="btnToggleSidebar" class="bone-panel-toggle-btn" title="Recolher Painel Esquerdo" style="background: rgba(255,255,255,0.04); border: 1px solid #334155; color: #94a3b8; border-radius: 4px; width: 22px; height: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.7rem;">◀</button>
+          </div>
+
           <!-- LINHA 1: BUSCA DE TEXTO -->
           <div class="bone-search-input-wrap">
             <input type="text" id="searchInput" class="bone-search-input" placeholder="Buscar no Códice e Macbunto..." />
@@ -309,10 +323,12 @@
     </section>
 
     <!-- COLUNA DIREITA: BLENDER PROPERTIES & ACORDEÃO PROFISSIONAL -->
-    <aside class="bone-right-column inspector-right">
+    <aside class="bone-right-column inspector-right" id="boneRightColumn">
+      <div class="bone-resizer bone-resizer-right" id="resizerRight" title="Arrastar para redimensionar painel"></div>
 
       <!-- BARRA VERTICAL DE ÍCONES ESTILO BLENDER PROPERTIES -->
       <div class="bone-properties-sidebar">
+        <button class="bone-prop-icon-btn bone-prop-toggle-btn" id="btnToggleInspector" title="Recolher / Expandir Painel Direito" style="border-bottom: 1px solid #334155; margin-bottom: 4px; color: #fbbf24; font-size: 0.95rem;">◧</button>
         <button class="bone-prop-icon-btn active" data-tab="tabSpecs" title="Dados da Ficha & Dimensões">📐</button>
         <button class="bone-prop-icon-btn" data-tab="tabSceneTree" title="Cenário & Dissecador de Peças">🌲</button>
         <button class="bone-prop-icon-btn" data-tab="tabLore" title="Tema, Bioma & Conquistas">🏷️</button>
@@ -801,6 +817,11 @@
       </div>
 
     </aside>
+
+    <!-- BOTÃO FLUTUANTE PARA REABRIR PAINEL ESQUERDO QUANDO COLAPSADO -->
+    <button id="btnExpandSidebarFloating" class="bone-expand-sidebar-floating" title="Expandir Painel do Arquivo de Almas" style="display: none;">
+      📑 <span>Arquivo</span>
+    </button>
 
   </main>
 

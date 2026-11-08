@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DUNGEON VOID · Gothic Map Builder & Crawler</title>
+  
+  
+  <!-- Vendor Dependencies (Three.js PBR Isométrico) -->
+  <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/GLTFLoader.js"></script>
+  <script src="./vendor/OrbitControls.js"></script>
+  <script type="module" crossorigin src="./assets/index-B621dCrT.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CAI847K-.css">
+</head>
+<body>
+
+  <!-- CABEÇALHO SOBERANO -->
+  <header class="dungeon-header">
+    <div class="dungeon-brand">
+      <span class="dungeon-logo">🗝️</span>
+      <span class="dungeon-title">DUNGEON VOID</span>
+      <span style="font-size: 0.7rem; color: var(--gold-dim); padding-left: 6px; border-left: 1px solid var(--ash-dark);">
+        ATO II · DISTRITO DO TALHO
+      </span>
+    </div>
+
+    <div class="dungeon-header-tools">
+      <button class="btn-header" id="btnRotate" title="Girar Peça 90° (Tecla R)">
+        🔄 Rotação: <strong id="lblRotation">90°</strong>
+      </button>
+      <button class="btn-header" id="btnClear" title="Limpar Grade do Abismo">
+        🧹 Limpar
+      </button>
+      <button class="btn-header" id="btnExport" title="Exportar Blueprint JSON compatível com o Godot">
+        💾 Exportar
+      </button>
+      <button class="btn-header" id="btnImport" title="Importar Blueprint JSON">
+        📂 Importar
+      </button>
+      <button class="btn-header primary" id="btnPlaytest" title="Alternar Modo Construtor / Explorar com Avatar">
+        ⚔️ Modo Explorador
+      </button>
+    </div>
+  </header>
+
+  <!-- PALETA DO ARQUITETO (MAP BUILDER) -->
+  <aside class="dungeon-palette" id="dungeonPalette">
+    <div class="palette-header">
+      <span>PALETA DE CRIPTA</span>
+      <span style="font-size: 0.65rem; color: var(--ash);">ATO II</span>
+    </div>
+
+    <!-- Modos de Pincel -->
+    <div class="palette-modes">
+      <button class="btn-mode active" data-mode="unit" id="modeUnit" title="Assentar peça única">
+        📐 Unitário
+      </button>
+      <button class="btn-mode" data-mode="box" id="modeBox" title="Desenhar sala retangular com auto-tiling de cantos">
+        🔲 Sala / Caixa
+      </button>
+      <button class="btn-mode" data-mode="erase" id="modeErase" title="Demolir estrutura">
+        💥 Borracha
+      </button>
+      <button class="btn-mode" data-mode="floor" id="modeFloor" title="Pintura direta de pavimento">
+        🪨 Piso
+      </button>
+    </div>
+
+    <!-- Lista Categorizada de Bones / Peças -->
+    <div class="palette-items-list" id="paletteList">
+      <!-- Injetado dinamicamente via JS a partir do Manifesto Canônico -->
+    </div>
+  </aside>
+
+  <!-- RODAPÉ DE TELEMETRIA -->
+  <footer class="dungeon-footer">
+    <div>Coord: <strong id="telemetryCoord">-- , --</strong></div>
+    <div>Peça Ativa: <strong id="telemetryActivePiece">Parede Reta</strong></div>
+    <div>Bones na Masmorra: <strong id="telemetryObjectCount">0</strong></div>
+    <div>Câmera: <strong>Isométrica 2:1</strong></div>
+  </footer>
+
+  <!-- CANVAS 3D THREE.JS CONTAINER -->
+  <div id="canvas-container"></div>
+
+  <!-- MODAL DE BLUEPRINT (IMPORT / EXPORT) -->
+  <div class="modal-overlay" id="blueprintModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Blueprint da Masmorra</h3>
+        <button class="btn-header" id="btnCloseModal">✕ Fechar</button>
+      </div>
+      <p style="font-size: 0.75rem; color: var(--ash);">
+        Estrutura de dados canônica compatível com o cliente web e as cenas do Godot.
+      </p>
+      <textarea class="modal-textarea" id="txtBlueprint" spellcheck="false"></textarea>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="btn-header" id="btnCopyJson">📋 Copiar</button>
+        <button class="btn-header primary" id="btnApplyJson" style="display: none;">📥 Carregar na Grade</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script Principal do Motor -->
+</body>
+</html>

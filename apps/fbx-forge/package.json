@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5174",
     "build": "vite build",
-    "test": "node tests/e2e_npc_duplicate_tint_export.test.mjs && node tests/e2e_master_plan_forge.test.mjs",
+    "test": "node tests/e2e_npc_duplicate_tint_export.test.mjs && node tests/e2e_master_plan_forge.test.mjs && node tests/e2e_multigame_manifest.test.mjs",
     "preview": "vite preview"
   },
   "devDependencies": {

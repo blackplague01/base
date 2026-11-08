@@ -153,6 +153,8 @@ export class FileStore {
       const baseName = filePath.split('/').pop();
       const possibleFallbackPaths = [
         `../town-builder/assets/packs/ato2_talho/interiores/${baseName}`,
+        `/apps/town-builder/assets/packs/ato2_talho/interiores/${baseName}`,
+        `http://192.168.15.42:8080/apps/town-builder/assets/packs/ato2_talho/interiores/${baseName}`,
         `../town-builder/assets/packs/ato1_floresta/infra/${baseName}`,
         `../town-builder/assets/packs/ato1_floresta/natureza/${baseName}`,
         `../town-builder/assets/packs/ato1_floresta/aderecos/${baseName}`,
@@ -160,7 +162,9 @@ export class FileStore {
         `../town-builder/assets/packs/ato2_talho/infra/${baseName}`,
         `../town-builder/assets/packs/ato2_talho/aderecos/${baseName}`,
         `../town-builder/assets/characters/models/${baseName}`,
-        `./assets/${baseName}`
+        `/apps/town-builder/assets/packs/ato1_floresta/natureza/${baseName}`,
+        `./assets/${baseName}`,
+        `/apps/fbx-forge/assets/${baseName}`
       ];
 
       for (const cand of possibleFallbackPaths) {

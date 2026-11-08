@@ -13,9 +13,52 @@ class VoidManifestService {
   constructor() {
     this.manifest = null;
     this.isLoaded = false;
+    this.currentGame = 'necro';
     this.modelsById = new Map();
     this.slotsById = new Map();
     this.footprintsCache = new Map();
+  }
+
+  /**
+   * Retorna os nomes dos jogos registrados no manifesto
+   */
+  listGames() {
+    if (this.manifest && this.manifest.jogos) {
+      return Object.keys(this.manifest.jogos);
+    }
+    return ['necro'];
+  }
+
+  /**
+   * Alterna a instância do jogo ativo (ex: 'necro', 'dungeon') e reindexa
+   */
+  selectGame(gameId) {
+    if (!gameId) return this.getGameManifest();
+    this.currentGame = gameId;
+    if (this.manifest) {
+      this._indexManifest();
+    }
+    return this.getGameManifest();
+  }
+
+  /**
+   * Obtém os metadados brutos do jogo ativo
+   */
+  getGameManifest(gameId = this.currentGame) {
+    if (!this.manifest) return null;
+    if (this.manifest.jogos && this.manifest.jogos[gameId]) {
+      return this.manifest.jogos[gameId];
+    }
+    return this.manifest;
+  }
+
+  /**
+   * Obtém a ficha canônica de Bone estruturada de uma peça
+   */
+  getBone(modelId) {
+    const meta = this.getModelMeta(modelId);
+    if (!meta) return null;
+    return meta.bone || null;
   }
 
   /**
@@ -64,7 +107,11 @@ class VoidManifestService {
     this.slotsById.clear();
     this.footprintsCache.clear();
 
-    const biomas = this.manifest.biomas_e_atos || {};
+    const gameData = (this.manifest.jogos && this.manifest.jogos[this.currentGame]) 
+      ? this.manifest.jogos[this.currentGame] 
+      : this.manifest;
+
+    const biomas = gameData.biomas_e_atos || {};
     for (const [actKey, bioma] of Object.entries(biomas)) {
       const subpacks = bioma.subpacks || {};
       for (const [subpackName, items] of Object.entries(subpacks)) {
@@ -84,7 +131,7 @@ class VoidManifestService {
           }
 
           // Indexa footprint (suporta tanto 'x' ascii quanto '×' unicode de multiplicação)
-          const fp = item.footprint || '1x1';
+          const fp = item.bone?.footprint || item.footprint || '1x1';
           const [w, h] = fp.toLowerCase().replace(/×/g, 'x').split('x').map(n => parseInt(n, 10) || 1);
           this.footprintsCache.set(rawId, { w: w || 1, h: h || 1, raw: fp });
         }
@@ -92,7 +139,7 @@ class VoidManifestService {
     }
 
     // Criaturas Soberanas
-    const criaturas = this.manifest.triade_criaturas_soberanas || [];
+    const criaturas = gameData.triade_criaturas_soberanas || [];
     for (const cria of criaturas) {
       const rawId = cria.id.toLowerCase();
       const data = {

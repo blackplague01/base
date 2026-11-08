@@ -282,7 +282,18 @@ export class ModelListUI {
     }
 
     if (actSelect) {
-      const actLabels = {
+      const isDungeon = this.catalog.currentGame === 'dungeon';
+      const actLabelEl = document.querySelector('label[for="filterActSelect"]');
+      if (actLabelEl) {
+        actLabelEl.textContent = isDungeon ? 'Estrato / Câmara' : 'Ato / Bioma';
+      }
+      const actLabels = isDungeon ? {
+        all: `🗝️ Todos os Estratos (${actCounts.all})`,
+        ATO_I: `🌲 Superfície (${actCounts.ATO_I})`,
+        ATO_II: `🧱 Estrato I · Cripta & Talho (${actCounts.ATO_II})`,
+        ATO_III: `✨ Estrato Profundo (${actCounts.ATO_III})`,
+        SEM_ATO: `📦 Geral (${actCounts.SEM_ATO})`
+      } : {
         all: `🏛️ Todos os Atos (${actCounts.all})`,
         ATO_I: `🌲 Ato I · Floresta (${actCounts.ATO_I})`,
         ATO_II: `🩸 Ato II · Talho (${actCounts.ATO_II})`,

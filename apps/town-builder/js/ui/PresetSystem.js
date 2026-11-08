@@ -48,9 +48,8 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
   }
 
   if (nome === "dark_forest") {
-    // ATO I: FLORESTA NEGRA (Regra Soberana: Núcleo Central + 1 Casa + 3 Servos Mínimo)
-    // O terreno e ecologia são forjados com Ruído Perlin Fracionário (FBM) em dois passes
-    const seed = Math.floor(Math.random() * 100000);
+    // ATO I: FLORESTA NEGRA (Mapa Persistente & Semente Determinística Canônica: 420666)
+    const seed = 420666;
     const noiseGen = new PerlinNoiseClass(seed);
 
     // 1. Geração de Bioma de Solo, Recorte Abissal Orgânico e Micro-elevação Contínua via FBM

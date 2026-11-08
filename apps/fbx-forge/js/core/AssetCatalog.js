@@ -141,6 +141,7 @@ export class AssetCatalog {
     this.items = [];
     this.selectedId = null;
     this.searchQuery = '';
+    this.currentGame = 'necro'; // 'necro' | 'dungeon'
     this.activeFilter = 'all'; // 'all' | 'animated' | 'static' | 'favorites' | 'markedDelete' | 'glb_only' | 'fbx_only'
     this.ordemFilter = 'all'; // 'all' | 'infra' | 'refino' | 'magic' | 'legiao' | 'natureza' | 'aguas' | 'terrenos' | 'aderecos'
     this.actFilter = 'ATO_I'; // Padrão Canônico: Foco Estrito no Ato I
@@ -150,6 +151,37 @@ export class AssetCatalog {
     this.customFolders = new Set();
     this.listeners = new Set();
     this.canonicalManifest = null;
+  }
+
+  /**
+   * Retorna os jogos registrados no manifesto
+   */
+  listGames() {
+    if (this.canonicalManifest && this.canonicalManifest.jogos) {
+      return Object.keys(this.canonicalManifest.jogos);
+    }
+    return ['necro'];
+  }
+
+  /**
+   * Alterna a instância do jogo ativo (ex: 'necro' ou 'dungeon') e repopula o catálogo
+   */
+  selectGame(gameId) {
+    if (!gameId) return;
+    this.currentGame = gameId;
+    if (gameId === 'dungeon') {
+      this.actFilter = 'all';
+    } else {
+      this.actFilter = 'ATO_I';
+    }
+    if (this.canonicalManifest) {
+      this._populateFromCanonicalManifest(this.canonicalManifest);
+      if (typeof document !== 'undefined') {
+        const actSelect = document.getElementById('filterActSelect');
+        if (actSelect) actSelect.value = this.actFilter;
+      }
+      this.notify('catalogo_atualizado', { total: this.items.length, game: this.currentGame });
+    }
   }
 
   subscribe(callback) {
@@ -383,10 +415,14 @@ export class AssetCatalog {
   _populateFromCanonicalManifest(manifest) {
     const fileEntries = [];
 
+    const gameData = (manifest.jogos && manifest.jogos[this.currentGame])
+      ? manifest.jogos[this.currentGame]
+      : manifest;
+
     // 1. Itera sobre os Biomas e seus Sub-Packs
-    const biomas = manifest.biomas_e_atos || {};
+    const biomas = gameData.biomas_e_atos || {};
     for (const [key, bioma] of Object.entries(biomas)) {
-      const actKey = key === 'ato_1' ? 'ATO_I' : (key === 'ato_2' ? 'ATO_II' : (key === 'ato_3' ? 'ATO_III' : 'ATO_I'));
+      const actKey = key === 'ato_1' ? 'ATO_I' : (key === 'ato_2' || key.includes('ato_2') ? 'ATO_II' : (key === 'ato_3' ? 'ATO_III' : 'ATO_I'));
       const subpacks = bioma.subpacks || {};
 
       for (const [subpackName, items] of Object.entries(subpacks)) {
@@ -410,7 +446,7 @@ export class AssetCatalog {
     }
 
     // 2. Itera sobre a Tríade de Criaturas
-    const criaturas = manifest.triade_criaturas_soberanas || [];
+    const criaturas = gameData.triade_criaturas_soberanas || [];
     for (const criaDef of criaturas) {
       const fullPath = criaDef.caminho_modelo.startsWith('..') ? criaDef.caminho_modelo : `../town-builder/${criaDef.caminho_modelo}`;
       if (fileEntries.some(e => e.path === fullPath)) continue;
@@ -428,47 +464,49 @@ export class AssetCatalog {
       });
     }
 
-    // 3. Reconciliação Soberana: Garante que todos os itens canônicos essenciais estejam ancorados no bioma correto
-    const aliasIgnore = new Set(['servical', 'arrastador', 'esfolador', 'ascenso']);
-    for (const [key, canonDef] of Object.entries(DICIONARIO_CANONICO)) {
-      if (aliasIgnore.has(key)) continue;
-      const alreadyPresent = fileEntries.some(e => {
-        const fileName = e.path.split('/').pop().replace(/\.[^/.]+$/, '').toLowerCase();
-        const defId = (e.defOverride?.id || '').toLowerCase();
-        return fileName === key.toLowerCase() || defId === key.toLowerCase();
-      });
-      if (!alreadyPresent) {
-        let defaultRelPath = `assets/packs/ato1_floresta/infra/${key}.fbx`;
-        if (key.startsWith('arvore_floresta_')) {
-          defaultRelPath = `assets/packs/ato1_floresta/natureza/${key}.glb`;
-        } else if (['cabana_pioneira_floresta', 'casa_enxaimel_floresta', 'celeiro_graos_floresta', 'torre_vigia_floresta', 'shrine', 'sawmill'].includes(key)) {
-          defaultRelPath = `assets/packs/ato1_floresta/infra/${key}.glb`;
-        } else if (key === 'piso_tabuas_floresta') {
-          defaultRelPath = `assets/packs/ato1_floresta/vias/${key}.glb`;
-        } else if (['nexus', 'iron_gate', 'void_gate'].includes(key)) {
-          defaultRelPath = `assets/packs/ato2_talho/infra/${key}.glb`;
-        } else if (canonDef.subpack === 'LEGIAO' || canonDef.cat === 'CRIATURAS') {
-          defaultRelPath = `assets/characters/models/${key}.fbx`;
-        } else if (canonDef.ato === 'ATO_II') {
-          const folder = canonDef.subpack === 'INFRA' ? 'infra' : 'aderecos';
-          defaultRelPath = `assets/packs/ato2_talho/${folder}/${key}.fbx`;
-        } else {
-          const folder = canonDef.subpack === 'INFRA' ? 'infra' : (canonDef.subpack === 'NATUREZA' ? 'natureza' : 'aderecos');
-          defaultRelPath = `assets/packs/ato1_floresta/${folder}/${key}.fbx`;
-        }
-        fileEntries.push({
-          path: `../town-builder/${defaultRelPath}`,
-          size: 32000,
-          defOverride: {
-            id: key,
-            nome: canonDef.papel || key,
-            caminho: defaultRelPath,
-            act: canonDef.ato || 'ATO_I',
-            subpack: canonDef.subpack || canonDef.cat || 'INFRA',
-            cat: canonDef.cat || 'INFRA',
-            ordem: canonDef.ordem
-          }
+    // 3. Reconciliação Soberana (exclusiva para o projeto Necro): Garante que todos os itens canônicos essenciais estejam ancorados no bioma correto
+    if (this.currentGame !== 'dungeon') {
+      const aliasIgnore = new Set(['servical', 'arrastador', 'esfolador', 'ascenso']);
+      for (const [key, canonDef] of Object.entries(DICIONARIO_CANONICO)) {
+        if (aliasIgnore.has(key)) continue;
+        const alreadyPresent = fileEntries.some(e => {
+          const fileName = e.path.split('/').pop().replace(/\.[^/.]+$/, '').toLowerCase();
+          const defId = (e.defOverride?.id || '').toLowerCase();
+          return fileName === key.toLowerCase() || defId === key.toLowerCase();
         });
+        if (!alreadyPresent) {
+          let defaultRelPath = `assets/packs/ato1_floresta/infra/${key}.fbx`;
+          if (key.startsWith('arvore_floresta_')) {
+            defaultRelPath = `assets/packs/ato1_floresta/natureza/${key}.glb`;
+          } else if (['cabana_pioneira_floresta', 'casa_enxaimel_floresta', 'celeiro_graos_floresta', 'torre_vigia_floresta', 'shrine', 'sawmill'].includes(key)) {
+            defaultRelPath = `assets/packs/ato1_floresta/infra/${key}.glb`;
+          } else if (key === 'piso_tabuas_floresta') {
+            defaultRelPath = `assets/packs/ato1_floresta/vias/${key}.glb`;
+          } else if (['nexus', 'iron_gate', 'void_gate'].includes(key)) {
+            defaultRelPath = `assets/packs/ato2_talho/infra/${key}.glb`;
+          } else if (canonDef.subpack === 'LEGIAO' || canonDef.cat === 'CRIATURAS') {
+            defaultRelPath = `assets/characters/models/${key}.fbx`;
+          } else if (canonDef.ato === 'ATO_II') {
+            const folder = canonDef.subpack === 'INFRA' ? 'infra' : 'aderecos';
+            defaultRelPath = `assets/packs/ato2_talho/${folder}/${key}.fbx`;
+          } else {
+            const folder = canonDef.subpack === 'INFRA' ? 'infra' : (canonDef.subpack === 'NATUREZA' ? 'natureza' : 'aderecos');
+            defaultRelPath = `assets/packs/ato1_floresta/${folder}/${key}.fbx`;
+          }
+          fileEntries.push({
+            path: `../town-builder/${defaultRelPath}`,
+            size: 32000,
+            defOverride: {
+              id: key,
+              nome: canonDef.papel || key,
+              caminho: defaultRelPath,
+              act: canonDef.ato || 'ATO_I',
+              subpack: canonDef.subpack || canonDef.cat || 'INFRA',
+              cat: canonDef.cat || 'INFRA',
+              ordem: canonDef.ordem
+            }
+          });
+        }
       }
     }
 
