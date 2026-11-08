@@ -1,13 +1,30 @@
 /**
  * PROCEDURAL ACT & BORDER GENERATOR PLUGIN · BONE (FBX FORGE)
- * O Arquiteto do Vazio · Geração Procedural por Semente (Perlin FBM + Câmaras Góticas + Bordas do Ato)
+ * O Arquiteto do Vazio · Geração Procedural por Semente (Perlin FBM + Solver Topológico de Paredes & Quinas em L + Bordas do Ato)
  *
  * Responsabilidade:
  * Migra a matemática procedural pesada (Perlin Noise 2D, Veias Abissais e Salas Modulares de Masmorra)
  * do cliente de jogo para um Plugin de Autoria dentro do BONE.
- * Gera um mapa 24x24 (terrainGrid + nodes) pronto para ambientação manual na viewport 3D
- * e posterior consagração via "✨ Consagrar Cápsula".
+ * Inclui o Solver Topológico de Clausura Gótica (_solveWallTopologyFromMask) que garante:
+ *   1. Alinhamento contínuo de linhas horizontais (Norte=90°, Sul=270°) e verticais (Oeste=0°, Leste=180°);
+ *   2. Orientação exata de quinas em L (convexas e côncavas: NW=90°, NE=0°, SE=270°, SW=180°);
+ *   3. Colunatas internas e mobiliário gótico ancorados paralelamente às paredes.
  */
+
+export const DUNGEON_WALL_ROTATIONS = {
+  // Peças lineares (parede_reta, parede_ruina, portal_arqueado, portas_duplas) têm comprimento nativo no eixo Z em 0°:
+  WALL_WEST: 0,    // Linha vertical (x = const), face interna voltada para +X (Leste)
+  WALL_EAST: 180,  // Linha vertical (x = const), face interna voltada para -X (Oeste)
+  WALL_NORTH: 90,  // Linha horizontal (y = const), face interna voltada para +Z (Sul)
+  WALL_SOUTH: 270, // Linha horizontal (y = const), face interna voltada para -Z (Norte)
+
+  // Quina em L (talho_int_parede_canto_1x1) com pivô na interseção das linhas de centro dos braços:
+  // Em 0°, os braços estendem-se para -X (Oeste) e +Z (Sul).
+  CORNER_NE: 0,    // Conecta parede Oeste (-X) e parede Sul (+Z) -> Quina Nordeste (maxX, minY)
+  CORNER_NW: 90,   // Conecta parede Leste (+X) e parede Sul (+Z) -> Quina Noroeste (minX, minY)
+  CORNER_SW: 180,  // Conecta parede Leste (+X) e parede Norte (-Z) -> Quina Sudoeste (minX, maxY)
+  CORNER_SE: 270   // Conecta parede Oeste (-X) e parede Norte (-Z) -> Quina Sudeste (maxX, maxY)
+};
 
 export class SeededPerlin2D {
   constructor(seed = 420666) {
@@ -84,7 +101,7 @@ export const BORDER_MODES = {
   CLAUSURA_DUNGEON: {
     id: 'clausura_dungeon',
     nome: '🧱 Clausura Gótica (Muralha de Cripta + Exterior Void)',
-    descricao: 'Ergue paredes góticas, cantos 90°, pilares e portais cercando as câmaras; recorta o exterior como abismo Void.'
+    descricao: 'Ergue paredes góticas contínuas, quinas em L (convexas e côncavas), colunata interna e portais cercando as câmaras; recorta o exterior como abismo Void.'
   },
   COSTA_ABISSAL: {
     id: 'costa_abissal',
@@ -107,14 +124,14 @@ export const ACT_ARCHETYPES = {
   dungeon_crypt: {
     id: 'dungeon_crypt',
     projectId: 'dungeon',
-    nome: '🧱 Cripta Modular dos Ossos (Câmara + Antecâmara + Santuário)',
+    nome: '🧱 Cripta Modular dos Ossos (Catedral + Átrio Norte + Ala em L)',
     defaultBorder: 'clausura_dungeon',
     baseTerrain: 'butcher_stone'
   },
   dungeon_slaughter: {
     id: 'dungeon_slaughter',
     projectId: 'dungeon',
-    nome: '🩸 Abatedouro de Sangue (Ala de Evisceração & Jaulas)',
+    nome: '🩸 Abatedouro de Sangue (Câmara Principal + Anexo de Evisceração em L)',
     defaultBorder: 'clausura_dungeon',
     baseTerrain: 'butcher_stone'
   },
@@ -189,13 +206,15 @@ export class ProceduralActGenerator {
     const placePiece = (gx, gy, modelId, rotDeg = 0, fp = '1x1', gridObjectId = null) => {
       if (!canFit(gx, gy, fp)) return false;
       markOccupied(gx, gy, fp);
-      const rotRad = Number(((rotDeg * Math.PI) / 180).toFixed(4));
+      const normalizedDeg = ((rotDeg % 360) + 360) % 360;
+      const rotRad = Number(((normalizedDeg * Math.PI) / 180).toFixed(4));
       placements.push({
         col: gx,
         row: gy,
         modelId,
         gridObjectId: gridObjectId || modelId,
         rotY: rotRad,
+        rotDeg: normalizedDeg,
         footprint: fp
       });
       terrainGrid[gx][gy].objeto = gridObjectId || modelId;
@@ -293,20 +312,152 @@ export class ProceduralActGenerator {
   }
 
   /**
-   * Constrói Estrato de Masmorra Gótica com Borda de Clausura (Paredes + Cantos + Pilares + Portais) e Exterior em Void
+   * Solver Topológico de Paredes e Quinas em L a partir de uma Máscara 2D de Câmara (isInside[x][y]).
+   * Garante:
+   * - Linhas horizontais estritas (y = const): todas as peças recebem rot = 90° (Norte) ou 270° (Sul);
+   * - Linhas verticais estritas (x = const): todas as peças recebem rot = 0° (Oeste) ou 180° (Leste);
+   * - Quinas em L (convexas ou côncavas): rot = 90° (NW: braços Leste+Sul), 0° (NE: braços Oeste+Sul),
+   *   270° (SE: braços Oeste+Norte) ou 180° (SW: braços Leste+Norte).
    */
-  static _buildDungeonStratum({ gridSize, noise, archetypeId, borderMode, density, terrainGrid, placePiece }) {
-    // Define retângulo da câmara principal com leve variação por semente
-    const minX = 4;
-    const maxX = 19;
-    const minY = 4;
-    const maxY = 19;
+  static _solveWallTopologyFromMask({ gridSize, isInside, noise, placePiece, portalCoords }) {
+    const isWall = Array.from({ length: gridSize }, () => Array(gridSize).fill(false));
 
-    // 1. Aplica recorte de borda no terreno (tudo fora da câmara vira 'void' se clausura_dungeon ou costa_abissal)
+    // Um tile dentro da câmara é célula de parede perimetral se pelo menos um dos 8 vizinhos estiver fora da câmara
     for (let x = 0; x < gridSize; x++) {
       for (let y = 0; y < gridSize; y++) {
-        const insideChamber = x >= minX && x <= maxX && y >= minY && y <= maxY;
-        if (!insideChamber && (borderMode === 'clausura_dungeon' || borderMode === 'costa_abissal')) {
+        if (!isInside[x][y]) continue;
+        let touchesExterior = false;
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dy = -1; dy <= 1; dy++) {
+            if (dx === 0 && dy === 0) continue;
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || nx >= gridSize || ny < 0 || ny >= gridSize || !isInside[nx][ny]) {
+              touchesExterior = true;
+              break;
+            }
+          }
+          if (touchesExterior) break;
+        }
+        if (touchesExterior) {
+          isWall[x][y] = true;
+        }
+      }
+    }
+
+    const isInteriorFloor = (x, y) => x >= 0 && x < gridSize && y >= 0 && y < gridSize && isInside[x][y] && !isWall[x][y];
+
+    for (let x = 0; x < gridSize; x++) {
+      for (let y = 0; y < gridSize; y++) {
+        if (!isWall[x][y]) continue;
+
+        const wN = y > 0 && isWall[x][y - 1];
+        const wS = y < gridSize - 1 && isWall[x][y + 1];
+        const wW = x > 0 && isWall[x - 1][y];
+        const wE = x < gridSize - 1 && isWall[x + 1][y];
+
+        // 1. Linha Horizontal Estrita (conecta Oeste e Leste: y = const)
+        if (wW && wE && !wN && !wS) {
+          const rot = isInteriorFloor(x, y - 1)
+            ? DUNGEON_WALL_ROTATIONS.WALL_SOUTH
+            : DUNGEON_WALL_ROTATIONS.WALL_NORTH;
+
+          const portalSpec = portalCoords.get(`${x},${y}`);
+          if (portalSpec) {
+            placePiece(x, y, portalSpec.modelId, rot, '1x1');
+          } else {
+            const nRuina = noise.noise2D(x * 0.35, y * 0.35);
+            const wallId = nRuina > 0.84 ? 'talho_int_parede_ruina_vazio_1x1' : 'talho_int_parede_reta_1x1';
+            placePiece(x, y, wallId, rot, '1x1');
+          }
+          continue;
+        }
+
+        // 2. Linha Vertical Estrita (conecta Norte e Sul: x = const)
+        if (wN && wS && !wW && !wE) {
+          const rot = isInteriorFloor(x - 1, y)
+            ? DUNGEON_WALL_ROTATIONS.WALL_EAST
+            : DUNGEON_WALL_ROTATIONS.WALL_WEST;
+
+          const portalSpec = portalCoords.get(`${x},${y}`);
+          if (portalSpec) {
+            placePiece(x, y, portalSpec.modelId, rot, '1x1');
+          } else {
+            const nRuina = noise.noise2D(x * 0.35, y * 0.35);
+            const wallId = nRuina > 0.84 ? 'talho_int_parede_ruina_vazio_1x1' : 'talho_int_parede_reta_1x1';
+            placePiece(x, y, wallId, rot, '1x1');
+          }
+          continue;
+        }
+
+        // 3. Quinas em L (Exatamente 2 vizinhos ortogonais: tanto quinas convexas externas quanto quinas côncavas internas!)
+        if (wE && wS && !wW && !wN) {
+          // Braços para Leste (+X) e Sul (+Z) -> Quina Noroeste (NW = 90°)
+          placePiece(x, y, 'talho_int_parede_canto_1x1', DUNGEON_WALL_ROTATIONS.CORNER_NW, '1x1');
+          continue;
+        }
+        if (wW && wS && !wE && !wN) {
+          // Braços para Oeste (-X) e Sul (+Z) -> Quina Nordeste (NE = 0°)
+          placePiece(x, y, 'talho_int_parede_canto_1x1', DUNGEON_WALL_ROTATIONS.CORNER_NE, '1x1');
+          continue;
+        }
+        if (wW && wN && !wE && !wS) {
+          // Braços para Oeste (-X) e Norte (-Z) -> Quina Sudeste (SE = 270°)
+          placePiece(x, y, 'talho_int_parede_canto_1x1', DUNGEON_WALL_ROTATIONS.CORNER_SE, '1x1');
+          continue;
+        }
+        if (wE && wN && !wW && !wS) {
+          // Braços para Leste (+X) e Norte (-Z) -> Quina Sudoeste (SW = 180°)
+          placePiece(x, y, 'talho_int_parede_canto_1x1', DUNGEON_WALL_ROTATIONS.CORNER_SW, '1x1');
+          continue;
+        }
+
+        // 4. Junção em T ou Cruzamento (3 ou 4 vizinhos de parede)
+        placePiece(x, y, 'talho_int_pilar_gotico_1x1', 0, '1x1');
+      }
+    }
+
+    return isWall;
+  }
+
+  /**
+   * Constrói Estrato de Masmorra Gótica com Solver Topológico de Paredes & Quinas em L (incluindo Alas em L e Átrios)
+   */
+  static _buildDungeonStratum({ gridSize, seed, noise, archetypeId, borderMode, density, terrainGrid, placePiece }) {
+    // 1. Constrói máscara geométrica composta (Câmara Catedral + Átrio/Ala em L conforme arquétipo e semente)
+    const isInside = Array.from({ length: gridSize }, () => Array(gridSize).fill(false));
+    const fillRect = (x0, y0, x1, y1) => {
+      for (let x = Math.max(1, x0); x <= Math.min(gridSize - 2, x1); x++) {
+        for (let y = Math.max(1, y0); y <= Math.min(gridSize - 2, y1); y++) {
+          isInside[x][y] = true;
+        }
+      }
+    };
+
+    const portalCoords = new Map();
+
+    if (archetypeId === 'dungeon_slaughter') {
+      // Abatedouro em L: Nave Principal (4..18, 5..19) + Ala Norte-Leste de Evisceração (11..20, 2..12)
+      fillRect(4, 5, 18, 19);
+      fillRect(11, 2, 20, 12);
+      portalCoords.set('15,2', { modelId: 'talho_int_portal_arqueado_1x1' });
+      portalCoords.set('11,19', { modelId: 'talho_int_portas_duplas_madeira_ferro' });
+      portalCoords.set('4,12', { modelId: 'talho_int_portal_arqueado_1x1' });
+      portalCoords.set('20,7', { modelId: 'talho_int_portal_arqueado_1x1' });
+    } else {
+      // Cripta Modular dos Ossos: Nave Catedral (4..19, 5..19) + Átrio Norte Ritual (7..16, 2..5)
+      fillRect(4, 5, 19, 19);
+      fillRect(7, 2, 16, 5);
+      portalCoords.set('11,2', { modelId: 'talho_int_portal_arqueado_1x1' });
+      portalCoords.set('11,19', { modelId: 'talho_int_portas_duplas_madeira_ferro' });
+      portalCoords.set('4,12', { modelId: 'talho_int_portal_arqueado_1x1' });
+      portalCoords.set('19,12', { modelId: 'talho_int_portal_arqueado_1x1' });
+    }
+
+    // 2. Aplica recorte de borda no terreno (tudo fora da máscara vira 'void' se clausura_dungeon ou costa_abissal)
+    for (let x = 0; x < gridSize; x++) {
+      for (let y = 0; y < gridSize; y++) {
+        if (!isInside[x][y] && (borderMode === 'clausura_dungeon' || borderMode === 'costa_abissal')) {
           terrainGrid[x][y].terreno = 'void';
         } else {
           terrainGrid[x][y].terreno = 'butcher_stone';
@@ -314,89 +465,85 @@ export class ProceduralActGenerator {
       }
     }
 
-    // 2. Se Clausura Gótica, ergue o perímetro arquitetônico completo (Cantos, Paredes, Pilares e Portais)
+    // 3. Executa o Solver Topológico de Paredes Contínuas e Quinas em L (Convexas + Côncavas)
+    let isWall = Array.from({ length: gridSize }, () => Array(gridSize).fill(false));
     if (borderMode === 'clausura_dungeon' || borderMode === 'cinturao_florestal') {
-      // 4 Cantos 90°
-      placePiece(minX, minY, 'talho_int_parede_canto_1x1', 0, '1x1');
-      placePiece(maxX, minY, 'talho_int_parede_canto_1x1', 90, '1x1');
-      placePiece(maxX, maxY, 'talho_int_parede_canto_1x1', 180, '1x1');
-      placePiece(minX, maxY, 'talho_int_parede_canto_1x1', 270, '1x1');
-
-      const midX = Math.floor((minX + maxX) / 2);
-      const midY = Math.floor((minY + maxY) / 2);
-
-      // Paredes Norte (y = minY) e Sul (y = maxY)
-      for (let x = minX + 1; x < maxX; x++) {
-        if (x === midX) {
-          placePiece(x, minY, 'talho_int_portal_arqueado_1x1', 0, '1x1');
-          placePiece(x, maxY, 'talho_int_portas_duplas_madeira_ferro', 180, '1x1');
-        } else if ((x - minX) % 4 === 0) {
-          placePiece(x, minY, 'talho_int_pilar_gotico_1x1', 0, '1x1');
-          placePiece(x, maxY, 'talho_int_pilar_gotico_1x1', 0, '1x1');
-        } else {
-          const nRuina = noise.noise2D(x * 0.35, minY * 0.35);
-          const wallId = nRuina > 0.78 ? 'talho_int_parede_ruina_vazio_1x1' : 'talho_int_parede_reta_1x1';
-          placePiece(x, minY, wallId, 0, '1x1');
-          placePiece(x, maxY, wallId, 180, '1x1');
-        }
-      }
-
-      // Paredes Oeste (x = minX) e Leste (x = maxX)
-      for (let y = minY + 1; y < maxY; y++) {
-        if (y === midY) {
-          placePiece(minX, y, 'talho_int_portal_arqueado_1x1', 90, '1x1');
-          placePiece(maxX, y, 'talho_int_portal_arqueado_1x1', 270, '1x1');
-        } else if ((y - minY) % 4 === 0) {
-          placePiece(minX, y, 'talho_int_pilar_gotico_1x1', 0, '1x1');
-          placePiece(maxX, y, 'talho_int_pilar_gotico_1x1', 0, '1x1');
-        } else {
-          const nRuina = noise.noise2D(minX * 0.35, y * 0.35);
-          const wallId = nRuina > 0.78 ? 'talho_int_parede_ruina_vazio_1x1' : 'talho_int_parede_reta_1x1';
-          placePiece(minX, y, wallId, 90, '1x1');
-          placePiece(maxX, y, wallId, 270, '1x1');
-        }
-      }
+      isWall = this._solveWallTopologyFromMask({
+        gridSize,
+        isInside,
+        noise,
+        placePiece,
+        portalCoords
+      });
     }
 
-    // 3. Núcleo Ritualístico Central (Torus 4x4) e Colunata Interna
+    // 4. Núcleo Ritualístico Central (Torus 4x4) e Colunata Interna Simétrica (afastada das paredes para não quebrar a linha!)
     placePiece(10, 10, 'talho_int_piso_ritual_torus_4x4', 0, '4x4');
-    placePiece(7, 7, 'talho_int_pilar_gotico_1x1', 0, '1x1');
-    placePiece(16, 7, 'talho_int_pilar_gotico_1x1', 0, '1x1');
-    placePiece(7, 16, 'talho_int_pilar_gotico_1x1', 0, '1x1');
-    placePiece(16, 16, 'talho_int_pilar_gotico_1x1', 0, '1x1');
+    placePiece(7, 8, 'talho_int_pilar_gotico_1x1', 0, '1x1');
+    placePiece(16, 8, 'talho_int_pilar_gotico_1x1', 0, '1x1');
+    placePiece(7, 15, 'talho_int_pilar_gotico_1x1', 0, '1x1');
+    placePiece(16, 15, 'talho_int_pilar_gotico_1x1', 0, '1x1');
 
-    // Guardiões e Dispositivos Viscerais
-    placePiece(11, 5, 'talho_prop_estatua_guardiao_relevo_2x2', 0, '2x2');
+    // 5. Guardiões e Dispositivos Viscerais Alinhados aos Eixos Cardeais
     if (archetypeId === 'dungeon_slaughter') {
-      placePiece(6, 9, 'talho_disp_pedestal_evisceracao_1x1', 0, '1x1');
-      placePiece(17, 9, 'talho_disp_pedestal_evisceracao_1x1', 180, '1x1');
-      placePiece(6, 14, 'talho_disp_gaiola_suspensa_2x2', 0, '2x2');
-      placePiece(16, 14, 'talho_disp_gaiola_suspensa_2x2', 0, '2x2');
+      placePiece(14, 4, 'talho_prop_estatua_guardiao_relevo_2x2', DUNGEON_WALL_ROTATIONS.WALL_NORTH, '2x2');
+      placePiece(6, 9, 'talho_disp_pedestal_evisceracao_1x1', DUNGEON_WALL_ROTATIONS.WALL_WEST, '1x1');
+      placePiece(16, 9, 'talho_disp_pedestal_evisceracao_1x1', DUNGEON_WALL_ROTATIONS.WALL_EAST, '1x1');
+      placePiece(6, 16, 'talho_disp_gaiola_suspensa_2x2', 0, '2x2');
+      placePiece(15, 16, 'talho_disp_gaiola_suspensa_2x2', 0, '2x2');
     } else {
-      placePiece(6, 10, 'talho_disp_pedestal_evisceracao_1x1', 90, '1x1');
-      placePiece(17, 10, 'talho_disp_gaiola_vertical_humana_1x1', 270, '1x1');
-      placePiece(8, 15, 'talho_disp_gaiola_suspensa_2x2', 0, '2x2');
+      placePiece(11, 4, 'talho_prop_estatua_guardiao_relevo_2x2', DUNGEON_WALL_ROTATIONS.WALL_NORTH, '2x2');
+      placePiece(6, 11, 'talho_disp_pedestal_evisceracao_1x1', DUNGEON_WALL_ROTATIONS.WALL_WEST, '1x1');
+      placePiece(17, 11, 'talho_disp_gaiola_vertical_humana_1x1', DUNGEON_WALL_ROTATIONS.WALL_EAST, '1x1');
+      placePiece(8, 16, 'talho_disp_gaiola_suspensa_2x2', 0, '2x2');
     }
 
-    // 4. Semeadura Perlin de Mobiliário Gótico (Grimórios, Barris de Sangue, Caixotes de Ossos, Candelabros)
-    const propThreshold = density === 'dense' ? 0.56 : (density === 'sparse' ? 0.74 : 0.65);
-    const propsPool = [
-      'talho_prop_estante_grimoires_1x1',
-      'talho_prop_barril_sangue_1x1',
-      'talho_prop_caixote_ossos_1x1',
-      'talho_prop_candelabro_gotico_teto',
-      'talho_disp_gaiola_vertical_humana_1x1'
-    ];
-
-    for (let x = minX + 1; x <= maxX - 1; x++) {
-      for (let y = minY + 1; y <= maxY - 1; y++) {
-        // Mantém corredores centrais livres (x=11..12 ou y=11..12)
+    // 6. Mobiliário de Parede (Estantes de Grimórios e Gaiolas) encostado e paralelo às paredes internas
+    for (let x = 2; x < gridSize - 2; x++) {
+      for (let y = 2; y < gridSize - 2; y++) {
+        if (!isInside[x][y] || isWall[x][y]) continue;
+        // Preserva corredores dos portais (x=11..12 ou y=11..12)
         if (x === 11 || x === 12 || y === 11 || y === 12) continue;
-        const nVal = noise.fbm2D(x * 0.28, y * 0.28, 2, 2.0, 0.5);
-        if (nVal > propThreshold) {
-          const pickIdx = Math.floor((noise.noise2D(x * 1.7, y * 1.7) * 100)) % propsPool.length;
-          const rot = (Math.floor(noise.noise2D(y * 1.3, x * 1.3) * 4) % 4) * 90;
-          placePiece(x, y, propsPool[pickIdx], rot, '1x1');
+
+        const nProp = noise.fbm2D((x + (seed % 97)) * 0.31, (y + (seed % 53)) * 0.31, 2, 2.0, 0.5);
+        const wallAdjacentNorth = isWall[x][y - 1] && !isWall[x - 1][y] && !isWall[x + 1][y];
+        const wallAdjacentSouth = isWall[x][y + 1] && !isWall[x - 1][y] && !isWall[x + 1][y];
+        const wallAdjacentWest = isWall[x - 1][y] && !isWall[x][y - 1] && !isWall[x][y + 1];
+        const wallAdjacentEast = isWall[x + 1][y] && !isWall[x][y - 1] && !isWall[x][y + 1];
+
+        const wallThreshold = density === 'dense' ? 0.52 : (density === 'sparse' ? 0.72 : 0.60);
+        if (nProp > wallThreshold) {
+          if (wallAdjacentNorth) {
+            placePiece(x, y, 'talho_prop_estante_grimoires_1x1', DUNGEON_WALL_ROTATIONS.WALL_NORTH, '1x1');
+            continue;
+          }
+          if (wallAdjacentSouth) {
+            placePiece(x, y, 'talho_prop_estante_grimoires_1x1', DUNGEON_WALL_ROTATIONS.WALL_SOUTH, '1x1');
+            continue;
+          }
+          if (wallAdjacentWest) {
+            const propId = (x + y) % 2 === 0 ? 'talho_prop_estante_grimoires_1x1' : 'talho_disp_gaiola_vertical_humana_1x1';
+            placePiece(x, y, propId, DUNGEON_WALL_ROTATIONS.WALL_WEST, '1x1');
+            continue;
+          }
+          if (wallAdjacentEast) {
+            const propId = (x + y) % 2 === 0 ? 'talho_prop_estante_grimoires_1x1' : 'talho_disp_gaiola_vertical_humana_1x1';
+            placePiece(x, y, propId, DUNGEON_WALL_ROTATIONS.WALL_EAST, '1x1');
+            continue;
+          }
+        }
+
+        // Adereços internos (Barris de Sangue, Caixotes de Ossos, Candelabros) espaçados no salão
+        const floorThreshold = density === 'dense' ? 0.68 : (density === 'sparse' ? 0.82 : 0.75);
+        if (nProp > floorThreshold && !wallAdjacentNorth && !wallAdjacentSouth && !wallAdjacentWest && !wallAdjacentEast) {
+          const interiorPool = [
+            'talho_prop_barril_sangue_1x1',
+            'talho_prop_caixote_ossos_1x1',
+            'talho_prop_candelabro_gotico_teto'
+          ];
+          const pickIdx = Math.abs(Math.floor(noise.noise2D(x * 1.7, y * 1.7) * 100)) % interiorPool.length;
+          const rot = (Math.abs(Math.floor(noise.noise2D(y * 1.3, x * 1.3) * 4)) % 2) * 90;
+          placePiece(x, y, interiorPool[pickIdx], rot, '1x1');
         }
       }
     }
@@ -484,7 +631,7 @@ export class ProceduralActGenerator {
             placePiece(x, y, cliffModel, ((x * 3 + y) % 4) * 90, '1x1', cliffModel === 'rocha_musgo_floresta_01' ? 'rocks_deco' : 'tree');
           }
         } else if (borderMode === 'clausura_dungeon' && isOuterRing && (x === 1 || x === gridSize - 2 || y === 1 || y === gridSize - 2)) {
-          placePiece(x, y, 'cerca_ferro_gotica_1x1', x === 1 || x === gridSize - 2 ? 90 : 0, '1x1', 'fence');
+          placePiece(x, y, 'cerca_ferro_gotica_1x1', x === 1 || x === gridSize - 2 ? 0 : 90, '1x1', 'fence');
         }
       }
     }

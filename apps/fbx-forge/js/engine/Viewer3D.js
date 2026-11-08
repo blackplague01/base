@@ -510,6 +510,11 @@ export class Viewer3D {
       object.position.x -= center.x;
       object.position.y -= box.min.y;
       object.position.z -= center.z;
+      if (cleanId === 'talho_int_parede_canto_1x1') {
+        // Pivô geométrico exato de quina em L (interseção das linhas de centro dos dois braços em +76.255, -76.255 cm)
+        object.position.x -= 76.255;
+        object.position.z += 76.255;
+      }
       object.updateMatrixWorld(true);
     }
 

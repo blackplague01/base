@@ -240,19 +240,34 @@ class DungeonEngine {
           }
         });
 
-        // Normalização de Escala (Bake Scale) para caber nos 20u do tile
+        // Normalização de Escala Métrica Uniforme (1 tile de 20u = 200cm Blender -> fator 0.10)
         const bbox = new THREE.Box3().setFromObject(root);
         const size = bbox.getSize(new THREE.Vector3());
         const maxHoriz = Math.max(size.x, size.z);
+        let factor = 1.0;
         if (maxHoriz > 0) {
-          const target = piece.footprint === '2x2' ? 36 : (piece.footprint === '4x4' ? 72 : 18);
-          const factor = target / maxHoriz;
+          if (piece.id === 'talho_int_piso_ritual_torus_4x4') {
+            factor = 76 / maxHoriz;
+          } else if (Math.max(size.x, size.y, size.z) > 20) {
+            factor = TILE_SIZE / 200.0;
+          } else {
+            const target = piece.footprint === '2x2' ? 36 : (piece.footprint === '4x4' ? 76 : 20);
+            factor = target / maxHoriz;
+          }
           root.scale.set(factor, factor, factor);
         }
 
-        // Ancoragem estrita Y_min = 0
+        // Centralização XZ + Pivô de Quina em L + Ancoragem estrita Y_min = 0
+        root.updateMatrixWorld(true);
         const postBox = new THREE.Box3().setFromObject(root);
+        const postCenter = postBox.getCenter(new THREE.Vector3());
+        root.position.x = -postCenter.x;
         root.position.y = -postBox.min.y;
+        root.position.z = -postCenter.z;
+        if (piece.id === 'talho_int_parede_canto_1x1') {
+          root.position.x -= 76.255 * factor;
+          root.position.z += 76.255 * factor;
+        }
 
         const container = new THREE.Group();
         container.add(root);

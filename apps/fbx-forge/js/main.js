@@ -1638,9 +1638,16 @@ class FBXForgeApp {
               let escalaCalculada = Math.min(scaleX, scaleZ) * fatorOrg;
 
               if (cleanId.startsWith('talho_')) {
-                // Cripta Modular do Talho: escala exatamente para o tile de 4.0m da grade 24x24 do BONE (paredes contíguas sem frestas)
-                const targetSpan = TILE_SIZE * Math.max(fpW, fpH) * 0.96;
-                escalaCalculada = targetSpan / Math.max(0.001, dims.x, dims.z);
+                // Cripta Modular do Talho: escala métrica uniforme canônica (1 tile de 4.0m = 200cm Blender -> fator 0.02)
+                // Garante que paredes retas (200cm), quinas em L, portais e pilares tenham a exata mesma altura, espessura e continuidade de linha!
+                if (cleanId === 'talho_int_piso_ritual_torus_4x4') {
+                  escalaCalculada = (TILE_SIZE * 4 * 0.96) / Math.max(0.001, dims.x, dims.z);
+                } else if (Math.max(dims.x, dims.y, dims.z) > 20) {
+                  escalaCalculada = TILE_SIZE / 200.0;
+                } else {
+                  const targetSpan = TILE_SIZE * Math.max(fpW, fpH) * 0.96;
+                  escalaCalculada = targetSpan / Math.max(0.001, dims.x, dims.z);
+                }
               }
 
               // Teto Estético de Altura para Flora (proporcional ao ThreeMapEngine: 34u / 5 = 6.8m em TILE_SIZE=4)

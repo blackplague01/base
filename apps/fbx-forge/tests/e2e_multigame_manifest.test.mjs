@@ -161,7 +161,42 @@ const genDungeon = ProceduralActGenerator.generateMapData({
 assert.ok(genDungeon.nodes.length >= 60, 'Masmorra gerada deve conter paredes perimetrais, cantos, portais e mobiliário');
 assert.strictEqual(genDungeon.terrainGrid[0][0].terreno, 'void', 'Exterior da câmara deve ser recortado como void na borda clausura_dungeon');
 assert.strictEqual(genDungeon.terrainGrid[10][10].terreno, 'butcher_stone', 'Interior da câmara deve ter piso butcher_stone');
-console.log(`  ✓ Plugin Procedural (Dungeon Clausura): ${genDungeon.nodes.length} bones gerados com exterior em void e muralha gótica fechada.`);
+
+const wallPieceIds = new Set([
+  'talho_int_parede_reta_1x1',
+  'talho_int_parede_ruina_vazio_1x1',
+  'talho_int_portal_arqueado_1x1',
+  'talho_int_portas_duplas_madeira_ferro',
+  'talho_int_parede_canto_1x1'
+]);
+const wallGrid = new Map();
+for (const n of genDungeon.nodes) {
+  if (wallPieceIds.has(n.modelId)) wallGrid.set(`${n.gridCoords.col},${n.gridCoords.row}`, n);
+}
+let horizWalls = 0, vertWalls = 0, lCorners = 0;
+for (const [, n] of wallGrid.entries()) {
+  const { col: x, row: y } = n.gridCoords;
+  const deg = ((Math.round((n.transform.rotation[1] * 180) / Math.PI) % 360) + 360) % 360;
+  const wW = wallGrid.has(`${x - 1},${y}`);
+  const wE = wallGrid.has(`${x + 1},${y}`);
+  const wN = wallGrid.has(`${x},${y - 1}`);
+  const wS = wallGrid.has(`${x},${y + 1}`);
+  if (wW && wE && !wN && !wS) {
+    horizWalls++;
+    assert.ok(deg === 90 || deg === 270, `Parede horizontal em (${x},${y}) deve ter rotação 90° ou 270°, mas recebeu ${deg}°`);
+  } else if (wN && wS && !wW && !wE) {
+    vertWalls++;
+    assert.ok(deg === 0 || deg === 180, `Parede vertical em (${x},${y}) deve ter rotação 0° ou 180°, mas recebeu ${deg}°`);
+  } else if (n.modelId === 'talho_int_parede_canto_1x1') {
+    lCorners++;
+    if (wE && wS) assert.strictEqual(deg, 90, `Quina NW (${x},${y}) deve ser 90°`);
+    if (wW && wS) assert.strictEqual(deg, 0, `Quina NE (${x},${y}) deve ser 0°`);
+    if (wW && wN) assert.strictEqual(deg, 270, `Quina SE (${x},${y}) deve ser 270°`);
+    if (wE && wN) assert.strictEqual(deg, 180, `Quina SW (${x},${y}) deve ser 180°`);
+  }
+}
+assert.strictEqual(lCorners, 8, 'Catedral + Átrio em L deve conter exatamente 8 quinas em L (6 convexas + 2 côncavas) alinhadas');
+console.log(`  ✓ Plugin Procedural (Dungeon Clausura): ${genDungeon.nodes.length} bones gerados (${horizWalls} paredes H, ${vertWalls} paredes V, ${lCorners} quinas em L perfeitamente alinhadas).`);
 
 const genForest = ProceduralActGenerator.generateMapData({
   seed: 420666,

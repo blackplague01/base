@@ -1,16 +1,16 @@
 {
   "schemaVersion": "3.1.0-persistent-map",
   "projectId": "dungeon",
-  "projectName": "Gothic Dungeon Builder & Crawler",
+  "projectName": "DUNGEON VOID — A Cripta dos Ossos",
   "sceneId": "estrato_2_abatedouro",
-  "sceneName": "🩸 Estrato II: Abatedouro de Sangue",
-  "godotScenePath": "res://scenes/strata_02_slaughter.tscn",
-  "updatedAt": "2026-11-08T18:22:45.172Z",
+  "sceneName": "Estrato II — O Abatedouro de Sangue",
+  "godotScenePath": "res://scenes/strata/strata_02_slaughter.tscn",
+  "updatedAt": "2026-11-08T18:43:11.859Z",
   "generatorMeta": {
-    "seed": 666202,
+    "seed": 202666,
     "archetypeId": "dungeon_slaughter",
     "borderMode": "clausura_dungeon",
-    "density": "dense"
+    "density": "balanced"
   },
   "gridSpecs": {
     "proporcao": "2:1",
@@ -19,7 +19,7 @@
       2
     ]
   },
-  "nodeCount": 110,
+  "nodeCount": 104,
   "nodes": [
     {
       "instanceId": "talho_int_parede_canto_1x1_0",
@@ -35,7 +35,39 @@
         "position": [
           -30,
           0,
-          -30
+          -26
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 4,
+        "row": 5
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_1",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -30,
+          0,
+          -22
         ],
         "rotation": [
           0,
@@ -50,28 +82,28 @@
       },
       "gridCoords": {
         "col": 4,
-        "row": 4
+        "row": 6
       }
     },
     {
-      "instanceId": "talho_int_parede_canto_1x1_1",
-      "modelId": "talho_int_parede_canto_1x1",
-      "gridObjectId": "talho_int_parede_canto_1x1",
-      "name": "talho_int_parede_canto_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_canto_1x1.glb",
+      "instanceId": "talho_int_parede_ruina_vazio_1x1_2",
+      "modelId": "talho_int_parede_ruina_vazio_1x1",
+      "gridObjectId": "talho_int_parede_ruina_vazio_1x1",
+      "name": "talho_int_parede_ruina_vazio_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_ruina_vazio_1x1.glb",
       "format": "glb",
       "category": "INFRA",
       "subpack": "INFRA",
       "footprint": "1x1",
       "transform": {
         "position": [
-          30,
+          -30,
           0,
-          -30
+          -18
         ],
         "rotation": [
           0,
-          1.5708,
+          0,
           0
         ],
         "scale": [
@@ -81,29 +113,29 @@
         ]
       },
       "gridCoords": {
-        "col": 19,
-        "row": 4
+        "col": 4,
+        "row": 7
       }
     },
     {
-      "instanceId": "talho_int_parede_canto_1x1_2",
-      "modelId": "talho_int_parede_canto_1x1",
-      "gridObjectId": "talho_int_parede_canto_1x1",
-      "name": "talho_int_parede_canto_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_canto_1x1.glb",
+      "instanceId": "talho_int_parede_ruina_vazio_1x1_3",
+      "modelId": "talho_int_parede_ruina_vazio_1x1",
+      "gridObjectId": "talho_int_parede_ruina_vazio_1x1",
+      "name": "talho_int_parede_ruina_vazio_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_ruina_vazio_1x1.glb",
       "format": "glb",
       "category": "INFRA",
       "subpack": "INFRA",
       "footprint": "1x1",
       "transform": {
         "position": [
-          30,
+          -30,
           0,
-          30
+          -14
         ],
         "rotation": [
           0,
-          3.1416,
+          0,
           0
         ],
         "scale": [
@@ -113,12 +145,332 @@
         ]
       },
       "gridCoords": {
-        "col": 19,
-        "row": 19
+        "col": 4,
+        "row": 8
       }
     },
     {
-      "instanceId": "talho_int_parede_canto_1x1_3",
+      "instanceId": "talho_int_parede_ruina_vazio_1x1_4",
+      "modelId": "talho_int_parede_ruina_vazio_1x1",
+      "gridObjectId": "talho_int_parede_ruina_vazio_1x1",
+      "name": "talho_int_parede_ruina_vazio_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_ruina_vazio_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -30,
+          0,
+          -10
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 4,
+        "row": 9
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_5",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -30,
+          0,
+          -6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 4,
+        "row": 10
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_6",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -30,
+          0,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 4,
+        "row": 11
+      }
+    },
+    {
+      "instanceId": "talho_int_portal_arqueado_1x1_7",
+      "modelId": "talho_int_portal_arqueado_1x1",
+      "gridObjectId": "talho_int_portal_arqueado_1x1",
+      "name": "talho_int_portal_arqueado_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_portal_arqueado_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -30,
+          0,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 4,
+        "row": 12
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_ruina_vazio_1x1_8",
+      "modelId": "talho_int_parede_ruina_vazio_1x1",
+      "gridObjectId": "talho_int_parede_ruina_vazio_1x1",
+      "name": "talho_int_parede_ruina_vazio_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_ruina_vazio_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -30,
+          0,
+          6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 4,
+        "row": 13
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_9",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -30,
+          0,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 4,
+        "row": 14
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_10",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -30,
+          0,
+          14
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 4,
+        "row": 15
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_11",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -30,
+          0,
+          18
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 4,
+        "row": 16
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_12",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -30,
+          0,
+          22
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 4,
+        "row": 17
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_13",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -30,
+          0,
+          26
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 4,
+        "row": 18
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_canto_1x1_14",
       "modelId": "talho_int_parede_canto_1x1",
       "gridObjectId": "talho_int_parede_canto_1x1",
       "name": "talho_int_parede_canto_1x1.glb",
@@ -135,7 +487,7 @@
         ],
         "rotation": [
           0,
-          4.7124,
+          3.1416,
           0
         ],
         "scale": [
@@ -150,358 +502,6 @@
       }
     },
     {
-      "instanceId": "talho_int_parede_reta_1x1_4",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -26,
-          0,
-          -30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 5,
-        "row": 4
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_5",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -26,
-          0,
-          30
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 5,
-        "row": 19
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_6",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -22,
-          0,
-          -30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 6,
-        "row": 4
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_7",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -22,
-          0,
-          30
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 6,
-        "row": 19
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_8",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -18,
-          0,
-          -30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 7,
-        "row": 4
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_9",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -18,
-          0,
-          30
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 7,
-        "row": 19
-      }
-    },
-    {
-      "instanceId": "talho_int_pilar_gotico_1x1_10",
-      "modelId": "talho_int_pilar_gotico_1x1",
-      "gridObjectId": "talho_int_pilar_gotico_1x1",
-      "name": "talho_int_pilar_gotico_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -14,
-          0,
-          -30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 8,
-        "row": 4
-      }
-    },
-    {
-      "instanceId": "talho_int_pilar_gotico_1x1_11",
-      "modelId": "talho_int_pilar_gotico_1x1",
-      "gridObjectId": "talho_int_pilar_gotico_1x1",
-      "name": "talho_int_pilar_gotico_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -14,
-          0,
-          30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 8,
-        "row": 19
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_12",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -10,
-          0,
-          -30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 9,
-        "row": 4
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_13",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -10,
-          0,
-          30
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 9,
-        "row": 19
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_14",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -6,
-          0,
-          -30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 10,
-        "row": 4
-      }
-    },
-    {
       "instanceId": "talho_int_parede_reta_1x1_15",
       "modelId": "talho_int_parede_reta_1x1",
       "gridObjectId": "talho_int_parede_reta_1x1",
@@ -513,13 +513,365 @@
       "footprint": "1x1",
       "transform": {
         "position": [
+          -26,
+          0,
+          -26
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 5,
+        "row": 5
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_16",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -26,
+          0,
+          30
+        ],
+        "rotation": [
+          0,
+          4.7124,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 5,
+        "row": 19
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_17",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -22,
+          0,
+          -26
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 6,
+        "row": 5
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_18",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -22,
+          0,
+          30
+        ],
+        "rotation": [
+          0,
+          4.7124,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 6,
+        "row": 19
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_19",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -18,
+          0,
+          -26
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 7,
+        "row": 5
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_20",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -18,
+          0,
+          30
+        ],
+        "rotation": [
+          0,
+          4.7124,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 7,
+        "row": 19
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_21",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -14,
+          0,
+          -26
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 8,
+        "row": 5
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_22",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -14,
+          0,
+          30
+        ],
+        "rotation": [
+          0,
+          4.7124,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 8,
+        "row": 19
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_23",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -10,
+          0,
+          -26
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 9,
+        "row": 5
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_24",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -10,
+          0,
+          30
+        ],
+        "rotation": [
+          0,
+          4.7124,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 9,
+        "row": 19
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_25",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -6,
+          0,
+          -26
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 10,
+        "row": 5
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_ruina_vazio_1x1_26",
+      "modelId": "talho_int_parede_ruina_vazio_1x1",
+      "gridObjectId": "talho_int_parede_ruina_vazio_1x1",
+      "name": "talho_int_parede_ruina_vazio_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_ruina_vazio_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
           -6,
           0,
           30
         ],
         "rotation": [
           0,
-          3.1416,
+          4.7124,
           0
         ],
         "scale": [
@@ -534,11 +886,75 @@
       }
     },
     {
-      "instanceId": "talho_int_portal_arqueado_1x1_16",
-      "modelId": "talho_int_portal_arqueado_1x1",
-      "gridObjectId": "talho_int_portal_arqueado_1x1",
-      "name": "talho_int_portal_arqueado_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_portal_arqueado_1x1.glb",
+      "instanceId": "talho_int_parede_canto_1x1_27",
+      "modelId": "talho_int_parede_canto_1x1",
+      "gridObjectId": "talho_int_parede_canto_1x1",
+      "name": "talho_int_parede_canto_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_canto_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -2,
+          0,
+          -38
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 11,
+        "row": 2
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_28",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -2,
+          0,
+          -34
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 11,
+        "row": 3
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_29",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
       "format": "glb",
       "category": "INFRA",
       "subpack": "INFRA",
@@ -566,7 +982,39 @@
       }
     },
     {
-      "instanceId": "talho_int_portas_duplas_madeira_ferro_17",
+      "instanceId": "talho_int_parede_canto_1x1_30",
+      "modelId": "talho_int_parede_canto_1x1",
+      "gridObjectId": "talho_int_parede_canto_1x1",
+      "name": "talho_int_parede_canto_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_canto_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -2,
+          0,
+          -26
+        ],
+        "rotation": [
+          0,
+          4.7124,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 11,
+        "row": 5
+      }
+    },
+    {
+      "instanceId": "talho_int_portas_duplas_madeira_ferro_31",
       "modelId": "talho_int_portas_duplas_madeira_ferro",
       "gridObjectId": "talho_int_portas_duplas_madeira_ferro",
       "name": "talho_int_portas_duplas_madeira_ferro.glb",
@@ -583,7 +1031,7 @@
         ],
         "rotation": [
           0,
-          3.1416,
+          4.7124,
           0
         ],
         "scale": [
@@ -594,454 +1042,6 @@
       },
       "gridCoords": {
         "col": 11,
-        "row": 19
-      }
-    },
-    {
-      "instanceId": "talho_int_pilar_gotico_1x1_18",
-      "modelId": "talho_int_pilar_gotico_1x1",
-      "gridObjectId": "talho_int_pilar_gotico_1x1",
-      "name": "talho_int_pilar_gotico_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          2,
-          0,
-          -30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 12,
-        "row": 4
-      }
-    },
-    {
-      "instanceId": "talho_int_pilar_gotico_1x1_19",
-      "modelId": "talho_int_pilar_gotico_1x1",
-      "gridObjectId": "talho_int_pilar_gotico_1x1",
-      "name": "talho_int_pilar_gotico_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          2,
-          0,
-          30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 12,
-        "row": 19
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_20",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          6,
-          0,
-          -30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 13,
-        "row": 4
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_21",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          6,
-          0,
-          30
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 13,
-        "row": 19
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_22",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          10,
-          0,
-          -30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 14,
-        "row": 4
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_23",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          10,
-          0,
-          30
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 14,
-        "row": 19
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_24",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          14,
-          0,
-          -30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 15,
-        "row": 4
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_25",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          14,
-          0,
-          30
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 15,
-        "row": 19
-      }
-    },
-    {
-      "instanceId": "talho_int_pilar_gotico_1x1_26",
-      "modelId": "talho_int_pilar_gotico_1x1",
-      "gridObjectId": "talho_int_pilar_gotico_1x1",
-      "name": "talho_int_pilar_gotico_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          18,
-          0,
-          -30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 16,
-        "row": 4
-      }
-    },
-    {
-      "instanceId": "talho_int_pilar_gotico_1x1_27",
-      "modelId": "talho_int_pilar_gotico_1x1",
-      "gridObjectId": "talho_int_pilar_gotico_1x1",
-      "name": "talho_int_pilar_gotico_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          18,
-          0,
-          30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 16,
-        "row": 19
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_28",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          22,
-          0,
-          -30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 17,
-        "row": 4
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_29",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          22,
-          0,
-          30
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 17,
-        "row": 19
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_30",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          26,
-          0,
-          -30
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 18,
-        "row": 4
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_31",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          26,
-          0,
-          30
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 18,
         "row": 19
       }
     },
@@ -1057,9 +1057,9 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          -30,
+          2,
           0,
-          -26
+          -38
         ],
         "rotation": [
           0,
@@ -1073,8 +1073,8 @@
         ]
       },
       "gridCoords": {
-        "col": 4,
-        "row": 5
+        "col": 12,
+        "row": 2
       }
     },
     {
@@ -1089,9 +1089,9 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          30,
+          2,
           0,
-          -26
+          30
         ],
         "rotation": [
           0,
@@ -1105,8 +1105,8 @@
         ]
       },
       "gridCoords": {
-        "col": 19,
-        "row": 5
+        "col": 12,
+        "row": 19
       }
     },
     {
@@ -1121,9 +1121,9 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          -30,
+          6,
           0,
-          -22
+          -38
         ],
         "rotation": [
           0,
@@ -1137,8 +1137,8 @@
         ]
       },
       "gridCoords": {
-        "col": 4,
-        "row": 6
+        "col": 13,
+        "row": 2
       }
     },
     {
@@ -1153,9 +1153,9 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          30,
+          6,
           0,
-          -22
+          30
         ],
         "rotation": [
           0,
@@ -1169,8 +1169,8 @@
         ]
       },
       "gridCoords": {
-        "col": 19,
-        "row": 6
+        "col": 13,
+        "row": 19
       }
     },
     {
@@ -1185,9 +1185,9 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          -30,
+          10,
           0,
-          -18
+          -38
         ],
         "rotation": [
           0,
@@ -1201,8 +1201,8 @@
         ]
       },
       "gridCoords": {
-        "col": 4,
-        "row": 7
+        "col": 14,
+        "row": 2
       }
     },
     {
@@ -1217,9 +1217,9 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          30,
+          10,
           0,
-          -18
+          30
         ],
         "rotation": [
           0,
@@ -1233,89 +1233,25 @@
         ]
       },
       "gridCoords": {
-        "col": 19,
-        "row": 7
+        "col": 14,
+        "row": 19
       }
     },
     {
-      "instanceId": "talho_int_pilar_gotico_1x1_38",
-      "modelId": "talho_int_pilar_gotico_1x1",
-      "gridObjectId": "talho_int_pilar_gotico_1x1",
-      "name": "talho_int_pilar_gotico_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
+      "instanceId": "talho_int_portal_arqueado_1x1_38",
+      "modelId": "talho_int_portal_arqueado_1x1",
+      "gridObjectId": "talho_int_portal_arqueado_1x1",
+      "name": "talho_int_portal_arqueado_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_portal_arqueado_1x1.glb",
       "format": "glb",
       "category": "INFRA",
       "subpack": "INFRA",
       "footprint": "1x1",
       "transform": {
         "position": [
-          -30,
+          14,
           0,
-          -14
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 4,
-        "row": 8
-      }
-    },
-    {
-      "instanceId": "talho_int_pilar_gotico_1x1_39",
-      "modelId": "talho_int_pilar_gotico_1x1",
-      "gridObjectId": "talho_int_pilar_gotico_1x1",
-      "name": "talho_int_pilar_gotico_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          30,
-          0,
-          -14
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 19,
-        "row": 8
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_40",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -30,
-          0,
-          -10
+          -38
         ],
         "rotation": [
           0,
@@ -1329,8 +1265,72 @@
         ]
       },
       "gridCoords": {
-        "col": 4,
-        "row": 9
+        "col": 15,
+        "row": 2
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_39",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          14,
+          0,
+          30
+        ],
+        "rotation": [
+          0,
+          4.7124,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 15,
+        "row": 19
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_ruina_vazio_1x1_40",
+      "modelId": "talho_int_parede_ruina_vazio_1x1",
+      "gridObjectId": "talho_int_parede_ruina_vazio_1x1",
+      "name": "talho_int_parede_ruina_vazio_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_ruina_vazio_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          18,
+          0,
+          -38
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 16,
+        "row": 2
       }
     },
     {
@@ -1345,9 +1345,9 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          30,
+          18,
           0,
-          -10
+          30
         ],
         "rotation": [
           0,
@@ -1361,8 +1361,8 @@
         ]
       },
       "gridCoords": {
-        "col": 19,
-        "row": 9
+        "col": 16,
+        "row": 19
       }
     },
     {
@@ -1377,9 +1377,9 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          -30,
+          22,
           0,
-          -6
+          -38
         ],
         "rotation": [
           0,
@@ -1393,8 +1393,8 @@
         ]
       },
       "gridCoords": {
-        "col": 4,
-        "row": 10
+        "col": 17,
+        "row": 2
       }
     },
     {
@@ -1409,9 +1409,9 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          30,
+          22,
           0,
-          -6
+          30
         ],
         "rotation": [
           0,
@@ -1425,25 +1425,25 @@
         ]
       },
       "gridCoords": {
-        "col": 19,
-        "row": 10
+        "col": 17,
+        "row": 19
       }
     },
     {
-      "instanceId": "talho_int_portal_arqueado_1x1_44",
-      "modelId": "talho_int_portal_arqueado_1x1",
-      "gridObjectId": "talho_int_portal_arqueado_1x1",
-      "name": "talho_int_portal_arqueado_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_portal_arqueado_1x1.glb",
+      "instanceId": "talho_int_parede_reta_1x1_44",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
       "format": "glb",
       "category": "INFRA",
       "subpack": "INFRA",
       "footprint": "1x1",
       "transform": {
         "position": [
-          -30,
+          26,
           0,
-          -2
+          -38
         ],
         "rotation": [
           0,
@@ -1457,61 +1457,29 @@
         ]
       },
       "gridCoords": {
-        "col": 4,
-        "row": 11
+        "col": 18,
+        "row": 2
       }
     },
     {
-      "instanceId": "talho_int_portal_arqueado_1x1_45",
-      "modelId": "talho_int_portal_arqueado_1x1",
-      "gridObjectId": "talho_int_portal_arqueado_1x1",
-      "name": "talho_int_portal_arqueado_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_portal_arqueado_1x1.glb",
+      "instanceId": "talho_int_parede_canto_1x1_45",
+      "modelId": "talho_int_parede_canto_1x1",
+      "gridObjectId": "talho_int_parede_canto_1x1",
+      "name": "talho_int_parede_canto_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_canto_1x1.glb",
       "format": "glb",
       "category": "INFRA",
       "subpack": "INFRA",
       "footprint": "1x1",
       "transform": {
         "position": [
-          30,
-          0,
-          -2
-        ],
-        "rotation": [
-          0,
-          4.7124,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 19,
-        "row": 11
-      }
-    },
-    {
-      "instanceId": "talho_int_pilar_gotico_1x1_46",
-      "modelId": "talho_int_pilar_gotico_1x1",
-      "gridObjectId": "talho_int_pilar_gotico_1x1",
-      "name": "talho_int_pilar_gotico_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -30,
+          26,
           0,
           2
         ],
         "rotation": [
           0,
-          0,
+          1.5708,
           0
         ],
         "scale": [
@@ -1521,29 +1489,29 @@
         ]
       },
       "gridCoords": {
-        "col": 4,
+        "col": 18,
         "row": 12
       }
     },
     {
-      "instanceId": "talho_int_pilar_gotico_1x1_47",
-      "modelId": "talho_int_pilar_gotico_1x1",
-      "gridObjectId": "talho_int_pilar_gotico_1x1",
-      "name": "talho_int_pilar_gotico_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
+      "instanceId": "talho_int_parede_reta_1x1_46",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
       "format": "glb",
       "category": "INFRA",
       "subpack": "INFRA",
       "footprint": "1x1",
       "transform": {
         "position": [
-          30,
+          26,
           0,
-          2
+          6
         ],
         "rotation": [
           0,
-          0,
+          3.1416,
           0
         ],
         "scale": [
@@ -1553,8 +1521,40 @@
         ]
       },
       "gridCoords": {
-        "col": 19,
-        "row": 12
+        "col": 18,
+        "row": 13
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_47",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          26,
+          0,
+          10
+        ],
+        "rotation": [
+          0,
+          3.1416,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 18,
+        "row": 14
       }
     },
     {
@@ -1569,13 +1569,13 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          -30,
+          26,
           0,
-          6
+          14
         ],
         "rotation": [
           0,
-          1.5708,
+          3.1416,
           0
         ],
         "scale": [
@@ -1585,8 +1585,8 @@
         ]
       },
       "gridCoords": {
-        "col": 4,
-        "row": 13
+        "col": 18,
+        "row": 15
       }
     },
     {
@@ -1601,13 +1601,13 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          30,
+          26,
           0,
-          6
+          18
         ],
         "rotation": [
           0,
-          4.7124,
+          3.1416,
           0
         ],
         "scale": [
@@ -1617,8 +1617,8 @@
         ]
       },
       "gridCoords": {
-        "col": 19,
-        "row": 13
+        "col": 18,
+        "row": 16
       }
     },
     {
@@ -1633,13 +1633,13 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          -30,
+          26,
           0,
-          10
+          22
         ],
         "rotation": [
           0,
-          1.5708,
+          3.1416,
           0
         ],
         "scale": [
@@ -1649,8 +1649,8 @@
         ]
       },
       "gridCoords": {
-        "col": 4,
-        "row": 14
+        "col": 18,
+        "row": 17
       }
     },
     {
@@ -1665,9 +1665,41 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          30,
+          26,
           0,
-          10
+          26
+        ],
+        "rotation": [
+          0,
+          3.1416,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 18,
+        "row": 18
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_canto_1x1_52",
+      "modelId": "talho_int_parede_canto_1x1",
+      "gridObjectId": "talho_int_parede_canto_1x1",
+      "name": "talho_int_parede_canto_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_canto_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          26,
+          0,
+          30
         ],
         "rotation": [
           0,
@@ -1681,40 +1713,8 @@
         ]
       },
       "gridCoords": {
-        "col": 19,
-        "row": 14
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_reta_1x1_52",
-      "modelId": "talho_int_parede_reta_1x1",
-      "gridObjectId": "talho_int_parede_reta_1x1",
-      "name": "talho_int_parede_reta_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -30,
-          0,
-          14
-        ],
-        "rotation": [
-          0,
-          1.5708,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 4,
-        "row": 15
+        "col": 18,
+        "row": 19
       }
     },
     {
@@ -1731,103 +1731,7 @@
         "position": [
           30,
           0,
-          14
-        ],
-        "rotation": [
-          0,
-          4.7124,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 19,
-        "row": 15
-      }
-    },
-    {
-      "instanceId": "talho_int_pilar_gotico_1x1_54",
-      "modelId": "talho_int_pilar_gotico_1x1",
-      "gridObjectId": "talho_int_pilar_gotico_1x1",
-      "name": "talho_int_pilar_gotico_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -30,
-          0,
-          18
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 4,
-        "row": 16
-      }
-    },
-    {
-      "instanceId": "talho_int_pilar_gotico_1x1_55",
-      "modelId": "talho_int_pilar_gotico_1x1",
-      "gridObjectId": "talho_int_pilar_gotico_1x1",
-      "name": "talho_int_pilar_gotico_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          30,
-          0,
-          18
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 19,
-        "row": 16
-      }
-    },
-    {
-      "instanceId": "talho_int_parede_ruina_vazio_1x1_56",
-      "modelId": "talho_int_parede_ruina_vazio_1x1",
-      "gridObjectId": "talho_int_parede_ruina_vazio_1x1",
-      "name": "talho_int_parede_ruina_vazio_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_ruina_vazio_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -30,
-          0,
-          22
+          -38
         ],
         "rotation": [
           0,
@@ -1841,16 +1745,16 @@
         ]
       },
       "gridCoords": {
-        "col": 4,
-        "row": 17
+        "col": 19,
+        "row": 2
       }
     },
     {
-      "instanceId": "talho_int_parede_ruina_vazio_1x1_57",
-      "modelId": "talho_int_parede_ruina_vazio_1x1",
-      "gridObjectId": "talho_int_parede_ruina_vazio_1x1",
-      "name": "talho_int_parede_ruina_vazio_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_ruina_vazio_1x1.glb",
+      "instanceId": "talho_int_parede_reta_1x1_54",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
       "format": "glb",
       "category": "INFRA",
       "subpack": "INFRA",
@@ -1859,7 +1763,7 @@
         "position": [
           30,
           0,
-          22
+          2
         ],
         "rotation": [
           0,
@@ -1874,28 +1778,28 @@
       },
       "gridCoords": {
         "col": 19,
-        "row": 17
+        "row": 12
       }
     },
     {
-      "instanceId": "talho_int_parede_ruina_vazio_1x1_58",
-      "modelId": "talho_int_parede_ruina_vazio_1x1",
-      "gridObjectId": "talho_int_parede_ruina_vazio_1x1",
-      "name": "talho_int_parede_ruina_vazio_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_ruina_vazio_1x1.glb",
+      "instanceId": "talho_int_parede_canto_1x1_55",
+      "modelId": "talho_int_parede_canto_1x1",
+      "gridObjectId": "talho_int_parede_canto_1x1",
+      "name": "talho_int_parede_canto_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_canto_1x1.glb",
       "format": "glb",
       "category": "INFRA",
       "subpack": "INFRA",
       "footprint": "1x1",
       "transform": {
         "position": [
-          -30,
+          34,
           0,
-          26
+          -38
         ],
         "rotation": [
           0,
-          1.5708,
+          0,
           0
         ],
         "scale": [
@@ -1905,25 +1809,313 @@
         ]
       },
       "gridCoords": {
-        "col": 4,
-        "row": 18
+        "col": 20,
+        "row": 2
       }
     },
     {
-      "instanceId": "talho_int_parede_ruina_vazio_1x1_59",
-      "modelId": "talho_int_parede_ruina_vazio_1x1",
-      "gridObjectId": "talho_int_parede_ruina_vazio_1x1",
-      "name": "talho_int_parede_ruina_vazio_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_ruina_vazio_1x1.glb",
+      "instanceId": "talho_int_parede_reta_1x1_56",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
       "format": "glb",
       "category": "INFRA",
       "subpack": "INFRA",
       "footprint": "1x1",
       "transform": {
         "position": [
-          30,
+          34,
           0,
-          26
+          -34
+        ],
+        "rotation": [
+          0,
+          3.1416,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 20,
+        "row": 3
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_57",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          34,
+          0,
+          -30
+        ],
+        "rotation": [
+          0,
+          3.1416,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 20,
+        "row": 4
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_58",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          34,
+          0,
+          -26
+        ],
+        "rotation": [
+          0,
+          3.1416,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 20,
+        "row": 5
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_59",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          34,
+          0,
+          -22
+        ],
+        "rotation": [
+          0,
+          3.1416,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 20,
+        "row": 6
+      }
+    },
+    {
+      "instanceId": "talho_int_portal_arqueado_1x1_60",
+      "modelId": "talho_int_portal_arqueado_1x1",
+      "gridObjectId": "talho_int_portal_arqueado_1x1",
+      "name": "talho_int_portal_arqueado_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_portal_arqueado_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          34,
+          0,
+          -18
+        ],
+        "rotation": [
+          0,
+          3.1416,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 20,
+        "row": 7
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_61",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          34,
+          0,
+          -14
+        ],
+        "rotation": [
+          0,
+          3.1416,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 20,
+        "row": 8
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_62",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          34,
+          0,
+          -10
+        ],
+        "rotation": [
+          0,
+          3.1416,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 20,
+        "row": 9
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_63",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          34,
+          0,
+          -6
+        ],
+        "rotation": [
+          0,
+          3.1416,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 20,
+        "row": 10
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_64",
+      "modelId": "talho_int_parede_reta_1x1",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          34,
+          0,
+          -2
+        ],
+        "rotation": [
+          0,
+          3.1416,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 20,
+        "row": 11
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_canto_1x1_65",
+      "modelId": "talho_int_parede_canto_1x1",
+      "gridObjectId": "talho_int_parede_canto_1x1",
+      "name": "talho_int_parede_canto_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_canto_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          34,
+          0,
+          2
         ],
         "rotation": [
           0,
@@ -1937,12 +2129,12 @@
         ]
       },
       "gridCoords": {
-        "col": 19,
-        "row": 18
+        "col": 20,
+        "row": 12
       }
     },
     {
-      "instanceId": "talho_int_piso_ritual_torus_4x4_60",
+      "instanceId": "talho_int_piso_ritual_torus_4x4_66",
       "modelId": "talho_int_piso_ritual_torus_4x4",
       "gridObjectId": "talho_int_piso_ritual_torus_4x4",
       "name": "talho_int_piso_ritual_torus_4x4.glb",
@@ -1974,7 +2166,7 @@
       }
     },
     {
-      "instanceId": "talho_int_pilar_gotico_1x1_61",
+      "instanceId": "talho_int_pilar_gotico_1x1_67",
       "modelId": "talho_int_pilar_gotico_1x1",
       "gridObjectId": "talho_int_pilar_gotico_1x1",
       "name": "talho_int_pilar_gotico_1x1.glb",
@@ -1987,7 +2179,7 @@
         "position": [
           -18,
           0,
-          -18
+          -14
         ],
         "rotation": [
           0,
@@ -2002,11 +2194,11 @@
       },
       "gridCoords": {
         "col": 7,
-        "row": 7
+        "row": 8
       }
     },
     {
-      "instanceId": "talho_int_pilar_gotico_1x1_62",
+      "instanceId": "talho_int_pilar_gotico_1x1_68",
       "modelId": "talho_int_pilar_gotico_1x1",
       "gridObjectId": "talho_int_pilar_gotico_1x1",
       "name": "talho_int_pilar_gotico_1x1.glb",
@@ -2019,7 +2211,7 @@
         "position": [
           18,
           0,
-          -18
+          -14
         ],
         "rotation": [
           0,
@@ -2034,11 +2226,11 @@
       },
       "gridCoords": {
         "col": 16,
-        "row": 7
+        "row": 8
       }
     },
     {
-      "instanceId": "talho_int_pilar_gotico_1x1_63",
+      "instanceId": "talho_int_pilar_gotico_1x1_69",
       "modelId": "talho_int_pilar_gotico_1x1",
       "gridObjectId": "talho_int_pilar_gotico_1x1",
       "name": "talho_int_pilar_gotico_1x1.glb",
@@ -2051,7 +2243,7 @@
         "position": [
           -18,
           0,
-          18
+          14
         ],
         "rotation": [
           0,
@@ -2066,11 +2258,11 @@
       },
       "gridCoords": {
         "col": 7,
-        "row": 16
+        "row": 15
       }
     },
     {
-      "instanceId": "talho_int_pilar_gotico_1x1_64",
+      "instanceId": "talho_int_pilar_gotico_1x1_70",
       "modelId": "talho_int_pilar_gotico_1x1",
       "gridObjectId": "talho_int_pilar_gotico_1x1",
       "name": "talho_int_pilar_gotico_1x1.glb",
@@ -2083,7 +2275,7 @@
         "position": [
           18,
           0,
-          18
+          14
         ],
         "rotation": [
           0,
@@ -2098,11 +2290,11 @@
       },
       "gridCoords": {
         "col": 16,
-        "row": 16
+        "row": 15
       }
     },
     {
-      "instanceId": "talho_prop_estatua_guardiao_relevo_2x2_65",
+      "instanceId": "talho_prop_estatua_guardiao_relevo_2x2_71",
       "modelId": "talho_prop_estatua_guardiao_relevo_2x2",
       "gridObjectId": "talho_prop_estatua_guardiao_relevo_2x2",
       "name": "talho_prop_estatua_guardiao_relevo_2x2.glb",
@@ -2113,13 +2305,13 @@
       "footprint": "2x2",
       "transform": {
         "position": [
-          -2,
+          10,
           0,
-          -26
+          -30
         ],
         "rotation": [
           0,
-          0,
+          1.5708,
           0
         ],
         "scale": [
@@ -2129,12 +2321,12 @@
         ]
       },
       "gridCoords": {
-        "col": 11,
-        "row": 5
+        "col": 14,
+        "row": 4
       }
     },
     {
-      "instanceId": "talho_disp_pedestal_evisceracao_1x1_66",
+      "instanceId": "talho_disp_pedestal_evisceracao_1x1_72",
       "modelId": "talho_disp_pedestal_evisceracao_1x1",
       "gridObjectId": "talho_disp_pedestal_evisceracao_1x1",
       "name": "talho_disp_pedestal_evisceracao_1x1.glb",
@@ -2166,7 +2358,7 @@
       }
     },
     {
-      "instanceId": "talho_disp_pedestal_evisceracao_1x1_67",
+      "instanceId": "talho_disp_pedestal_evisceracao_1x1_73",
       "modelId": "talho_disp_pedestal_evisceracao_1x1",
       "gridObjectId": "talho_disp_pedestal_evisceracao_1x1",
       "name": "talho_disp_pedestal_evisceracao_1x1.glb",
@@ -2177,7 +2369,7 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          22,
+          18,
           0,
           -10
         ],
@@ -2193,12 +2385,12 @@
         ]
       },
       "gridCoords": {
-        "col": 17,
+        "col": 16,
         "row": 9
       }
     },
     {
-      "instanceId": "talho_disp_gaiola_suspensa_2x2_68",
+      "instanceId": "talho_disp_gaiola_suspensa_2x2_74",
       "modelId": "talho_disp_gaiola_suspensa_2x2",
       "gridObjectId": "talho_disp_gaiola_suspensa_2x2",
       "name": "talho_disp_gaiola_suspensa_2x2.glb",
@@ -2211,7 +2403,7 @@
         "position": [
           -22,
           0,
-          10
+          18
         ],
         "rotation": [
           0,
@@ -2226,11 +2418,11 @@
       },
       "gridCoords": {
         "col": 6,
-        "row": 14
+        "row": 16
       }
     },
     {
-      "instanceId": "talho_disp_gaiola_suspensa_2x2_69",
+      "instanceId": "talho_disp_gaiola_suspensa_2x2_75",
       "modelId": "talho_disp_gaiola_suspensa_2x2",
       "gridObjectId": "talho_disp_gaiola_suspensa_2x2",
       "name": "talho_disp_gaiola_suspensa_2x2.glb",
@@ -2241,9 +2433,9 @@
       "footprint": "2x2",
       "transform": {
         "position": [
-          18,
+          14,
           0,
-          10
+          18
         ],
         "rotation": [
           0,
@@ -2257,12 +2449,12 @@
         ]
       },
       "gridCoords": {
-        "col": 16,
-        "row": 14
+        "col": 15,
+        "row": 16
       }
     },
     {
-      "instanceId": "talho_prop_estante_grimoires_1x1_70",
+      "instanceId": "talho_prop_estante_grimoires_1x1_76",
       "modelId": "talho_prop_estante_grimoires_1x1",
       "gridObjectId": "talho_prop_estante_grimoires_1x1",
       "name": "talho_prop_estante_grimoires_1x1.glb",
@@ -2279,7 +2471,7 @@
         ],
         "rotation": [
           0,
-          3.1416,
+          0,
           0
         ],
         "scale": [
@@ -2294,7 +2486,7 @@
       }
     },
     {
-      "instanceId": "talho_disp_gaiola_vertical_humana_1x1_71",
+      "instanceId": "talho_disp_gaiola_vertical_humana_1x1_77",
       "modelId": "talho_disp_gaiola_vertical_humana_1x1",
       "gridObjectId": "talho_disp_gaiola_vertical_humana_1x1",
       "name": "talho_disp_gaiola_vertical_humana_1x1.glb",
@@ -2311,7 +2503,7 @@
         ],
         "rotation": [
           0,
-          4.7124,
+          0,
           0
         ],
         "scale": [
@@ -2326,11 +2518,11 @@
       }
     },
     {
-      "instanceId": "talho_prop_candelabro_gotico_teto_72",
-      "modelId": "talho_prop_candelabro_gotico_teto",
-      "gridObjectId": "talho_prop_candelabro_gotico_teto",
-      "name": "talho_prop_candelabro_gotico_teto.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_candelabro_gotico_teto.glb",
+      "instanceId": "talho_prop_estante_grimoires_1x1_78",
+      "modelId": "talho_prop_estante_grimoires_1x1",
+      "gridObjectId": "talho_prop_estante_grimoires_1x1",
+      "name": "talho_prop_estante_grimoires_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
       "format": "glb",
       "category": "INFRA",
       "subpack": "INFRA",
@@ -2343,7 +2535,7 @@
         ],
         "rotation": [
           0,
-          3.1416,
+          0,
           0
         ],
         "scale": [
@@ -2358,7 +2550,39 @@
       }
     },
     {
-      "instanceId": "talho_prop_estante_grimoires_1x1_73",
+      "instanceId": "talho_disp_gaiola_vertical_humana_1x1_79",
+      "modelId": "talho_disp_gaiola_vertical_humana_1x1",
+      "gridObjectId": "talho_disp_gaiola_vertical_humana_1x1",
+      "name": "talho_disp_gaiola_vertical_humana_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -26,
+          0,
+          -6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 5,
+        "row": 10
+      }
+    },
+    {
+      "instanceId": "talho_prop_estante_grimoires_1x1_80",
       "modelId": "talho_prop_estante_grimoires_1x1",
       "gridObjectId": "talho_prop_estante_grimoires_1x1",
       "name": "talho_prop_estante_grimoires_1x1.glb",
@@ -2371,11 +2595,11 @@
         "position": [
           -26,
           0,
-          14
+          6
         ],
         "rotation": [
           0,
-          1.5708,
+          0,
           0
         ],
         "scale": [
@@ -2386,11 +2610,43 @@
       },
       "gridCoords": {
         "col": 5,
-        "row": 15
+        "row": 13
       }
     },
     {
-      "instanceId": "talho_prop_estante_grimoires_1x1_74",
+      "instanceId": "talho_prop_estante_grimoires_1x1_81",
+      "modelId": "talho_prop_estante_grimoires_1x1",
+      "gridObjectId": "talho_prop_estante_grimoires_1x1",
+      "name": "talho_prop_estante_grimoires_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -26,
+          0,
+          22
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 5,
+        "row": 17
+      }
+    },
+    {
+      "instanceId": "talho_prop_estante_grimoires_1x1_82",
       "modelId": "talho_prop_estante_grimoires_1x1",
       "gridObjectId": "talho_prop_estante_grimoires_1x1",
       "name": "talho_prop_estante_grimoires_1x1.glb",
@@ -2403,7 +2659,7 @@
         "position": [
           -22,
           0,
-          -26
+          -22
         ],
         "rotation": [
           0,
@@ -2418,11 +2674,11 @@
       },
       "gridCoords": {
         "col": 6,
-        "row": 5
+        "row": 6
       }
     },
     {
-      "instanceId": "talho_prop_estante_grimoires_1x1_75",
+      "instanceId": "talho_prop_estante_grimoires_1x1_83",
       "modelId": "talho_prop_estante_grimoires_1x1",
       "gridObjectId": "talho_prop_estante_grimoires_1x1",
       "name": "talho_prop_estante_grimoires_1x1.glb",
@@ -2435,39 +2691,7 @@
         "position": [
           -18,
           0,
-          -26
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 7,
-        "row": 5
-      }
-    },
-    {
-      "instanceId": "talho_disp_gaiola_vertical_humana_1x1_76",
-      "modelId": "talho_disp_gaiola_vertical_humana_1x1",
-      "gridObjectId": "talho_disp_gaiola_vertical_humana_1x1",
-      "name": "talho_disp_gaiola_vertical_humana_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -18,
-          0,
-          -6
+          -22
         ],
         "rotation": [
           0,
@@ -2482,43 +2706,11 @@
       },
       "gridCoords": {
         "col": 7,
-        "row": 10
+        "row": 6
       }
     },
     {
-      "instanceId": "talho_disp_gaiola_vertical_humana_1x1_77",
-      "modelId": "talho_disp_gaiola_vertical_humana_1x1",
-      "gridObjectId": "talho_disp_gaiola_vertical_humana_1x1",
-      "name": "talho_disp_gaiola_vertical_humana_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -18,
-          0,
-          22
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 7,
-        "row": 17
-      }
-    },
-    {
-      "instanceId": "talho_prop_estante_grimoires_1x1_78",
+      "instanceId": "talho_prop_estante_grimoires_1x1_84",
       "modelId": "talho_prop_estante_grimoires_1x1",
       "gridObjectId": "talho_prop_estante_grimoires_1x1",
       "name": "talho_prop_estante_grimoires_1x1.glb",
@@ -2550,103 +2742,7 @@
       }
     },
     {
-      "instanceId": "talho_prop_caixote_ossos_1x1_79",
-      "modelId": "talho_prop_caixote_ossos_1x1",
-      "gridObjectId": "talho_prop_caixote_ossos_1x1",
-      "name": "talho_prop_caixote_ossos_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_caixote_ossos_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -14,
-          0,
-          -18
-        ],
-        "rotation": [
-          0,
-          4.7124,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 8,
-        "row": 7
-      }
-    },
-    {
-      "instanceId": "talho_disp_gaiola_vertical_humana_1x1_80",
-      "modelId": "talho_disp_gaiola_vertical_humana_1x1",
-      "gridObjectId": "talho_disp_gaiola_vertical_humana_1x1",
-      "name": "talho_disp_gaiola_vertical_humana_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -14,
-          0,
-          -14
-        ],
-        "rotation": [
-          0,
-          4.7124,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 8,
-        "row": 8
-      }
-    },
-    {
-      "instanceId": "talho_prop_estante_grimoires_1x1_81",
-      "modelId": "talho_prop_estante_grimoires_1x1",
-      "gridObjectId": "talho_prop_estante_grimoires_1x1",
-      "name": "talho_prop_estante_grimoires_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -14,
-          0,
-          -10
-        ],
-        "rotation": [
-          0,
-          1.5708,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 8,
-        "row": 9
-      }
-    },
-    {
-      "instanceId": "talho_prop_candelabro_gotico_teto_82",
+      "instanceId": "talho_prop_candelabro_gotico_teto_85",
       "modelId": "talho_prop_candelabro_gotico_teto",
       "gridObjectId": "talho_prop_candelabro_gotico_teto",
       "name": "talho_prop_candelabro_gotico_teto.glb",
@@ -2659,11 +2755,11 @@
         "position": [
           -14,
           0,
-          -6
+          -18
         ],
         "rotation": [
           0,
-          1.5708,
+          0,
           0
         ],
         "scale": [
@@ -2674,103 +2770,7 @@
       },
       "gridCoords": {
         "col": 8,
-        "row": 10
-      }
-    },
-    {
-      "instanceId": "talho_prop_caixote_ossos_1x1_83",
-      "modelId": "talho_prop_caixote_ossos_1x1",
-      "gridObjectId": "talho_prop_caixote_ossos_1x1",
-      "name": "talho_prop_caixote_ossos_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_caixote_ossos_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -14,
-          0,
-          6
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 8,
-        "row": 13
-      }
-    },
-    {
-      "instanceId": "talho_prop_estante_grimoires_1x1_84",
-      "modelId": "talho_prop_estante_grimoires_1x1",
-      "gridObjectId": "talho_prop_estante_grimoires_1x1",
-      "name": "talho_prop_estante_grimoires_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -14,
-          0,
-          10
-        ],
-        "rotation": [
-          0,
-          4.7124,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 8,
-        "row": 14
-      }
-    },
-    {
-      "instanceId": "talho_disp_gaiola_vertical_humana_1x1_85",
-      "modelId": "talho_disp_gaiola_vertical_humana_1x1",
-      "gridObjectId": "talho_disp_gaiola_vertical_humana_1x1",
-      "name": "talho_disp_gaiola_vertical_humana_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -14,
-          0,
-          14
-        ],
-        "rotation": [
-          0,
-          1.5708,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 8,
-        "row": 15
+        "row": 7
       }
     },
     {
@@ -2787,11 +2787,11 @@
         "position": [
           -14,
           0,
-          18
+          10
         ],
         "rotation": [
           0,
-          4.7124,
+          0,
           0
         ],
         "scale": [
@@ -2802,7 +2802,7 @@
       },
       "gridCoords": {
         "col": 8,
-        "row": 16
+        "row": 14
       }
     },
     {
@@ -2819,43 +2819,11 @@
         "position": [
           -14,
           0,
-          22
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 8,
-        "row": 17
-      }
-    },
-    {
-      "instanceId": "talho_prop_estante_grimoires_1x1_88",
-      "modelId": "talho_prop_estante_grimoires_1x1",
-      "gridObjectId": "talho_prop_estante_grimoires_1x1",
-      "name": "talho_prop_estante_grimoires_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -14,
-          0,
           26
         ],
         "rotation": [
           0,
-          1.5708,
+          4.7124,
           0
         ],
         "scale": [
@@ -2870,103 +2838,7 @@
       }
     },
     {
-      "instanceId": "talho_disp_gaiola_vertical_humana_1x1_89",
-      "modelId": "talho_disp_gaiola_vertical_humana_1x1",
-      "gridObjectId": "talho_disp_gaiola_vertical_humana_1x1",
-      "name": "talho_disp_gaiola_vertical_humana_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -10,
-          0,
-          -10
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 9,
-        "row": 9
-      }
-    },
-    {
-      "instanceId": "talho_prop_candelabro_gotico_teto_90",
-      "modelId": "talho_prop_candelabro_gotico_teto",
-      "gridObjectId": "talho_prop_candelabro_gotico_teto",
-      "name": "talho_prop_candelabro_gotico_teto.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_candelabro_gotico_teto.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -10,
-          0,
-          6
-        ],
-        "rotation": [
-          0,
-          1.5708,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 9,
-        "row": 13
-      }
-    },
-    {
-      "instanceId": "talho_prop_caixote_ossos_1x1_91",
-      "modelId": "talho_prop_caixote_ossos_1x1",
-      "gridObjectId": "talho_prop_caixote_ossos_1x1",
-      "name": "talho_prop_caixote_ossos_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_caixote_ossos_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -10,
-          0,
-          10
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 9,
-        "row": 14
-      }
-    },
-    {
-      "instanceId": "talho_prop_estante_grimoires_1x1_92",
+      "instanceId": "talho_prop_estante_grimoires_1x1_88",
       "modelId": "talho_prop_estante_grimoires_1x1",
       "gridObjectId": "talho_prop_estante_grimoires_1x1",
       "name": "talho_prop_estante_grimoires_1x1.glb",
@@ -2979,7 +2851,7 @@
         "position": [
           -10,
           0,
-          14
+          -22
         ],
         "rotation": [
           0,
@@ -2994,7 +2866,135 @@
       },
       "gridCoords": {
         "col": 9,
-        "row": 15
+        "row": 6
+      }
+    },
+    {
+      "instanceId": "talho_prop_estante_grimoires_1x1_89",
+      "modelId": "talho_prop_estante_grimoires_1x1",
+      "gridObjectId": "talho_prop_estante_grimoires_1x1",
+      "name": "talho_prop_estante_grimoires_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -10,
+          0,
+          26
+        ],
+        "rotation": [
+          0,
+          4.7124,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 9,
+        "row": 18
+      }
+    },
+    {
+      "instanceId": "talho_prop_estante_grimoires_1x1_90",
+      "modelId": "talho_prop_estante_grimoires_1x1",
+      "gridObjectId": "talho_prop_estante_grimoires_1x1",
+      "name": "talho_prop_estante_grimoires_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -6,
+          0,
+          26
+        ],
+        "rotation": [
+          0,
+          4.7124,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 10,
+        "row": 18
+      }
+    },
+    {
+      "instanceId": "talho_prop_estante_grimoires_1x1_91",
+      "modelId": "talho_prop_estante_grimoires_1x1",
+      "gridObjectId": "talho_prop_estante_grimoires_1x1",
+      "name": "talho_prop_estante_grimoires_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          6,
+          0,
+          -34
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 13,
+        "row": 3
+      }
+    },
+    {
+      "instanceId": "talho_prop_barril_sangue_1x1_92",
+      "modelId": "talho_prop_barril_sangue_1x1",
+      "gridObjectId": "talho_prop_barril_sangue_1x1",
+      "name": "talho_prop_barril_sangue_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_barril_sangue_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          6,
+          0,
+          -22
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 13,
+        "row": 6
       }
     },
     {
@@ -3009,13 +3009,13 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          -10,
+          6,
           0,
           18
         ],
         "rotation": [
           0,
-          3.1416,
+          0,
           0
         ],
         "scale": [
@@ -3025,7 +3025,7 @@
         ]
       },
       "gridCoords": {
-        "col": 9,
+        "col": 13,
         "row": 16
       }
     },
@@ -3041,13 +3041,13 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          -10,
+          10,
           0,
-          22
+          -34
         ],
         "rotation": [
           0,
-          4.7124,
+          1.5708,
           0
         ],
         "scale": [
@@ -3057,8 +3057,8 @@
         ]
       },
       "gridCoords": {
-        "col": 9,
-        "row": 17
+        "col": 14,
+        "row": 3
       }
     },
     {
@@ -3073,13 +3073,13 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          -10,
+          10,
           0,
-          26
+          -18
         ],
         "rotation": [
           0,
-          -1.5708,
+          1.5708,
           0
         ],
         "scale": [
@@ -3089,8 +3089,8 @@
         ]
       },
       "gridCoords": {
-        "col": 9,
-        "row": 18
+        "col": 14,
+        "row": 7
       }
     },
     {
@@ -3105,7 +3105,7 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          -6,
+          10,
           0,
           -14
         ],
@@ -3121,7 +3121,7 @@
         ]
       },
       "gridCoords": {
-        "col": 10,
+        "col": 14,
         "row": 8
       }
     },
@@ -3137,9 +3137,9 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          -6,
+          14,
           0,
-          -10
+          -34
         ],
         "rotation": [
           0,
@@ -3153,8 +3153,8 @@
         ]
       },
       "gridCoords": {
-        "col": 10,
-        "row": 9
+        "col": 15,
+        "row": 3
       }
     },
     {
@@ -3169,173 +3169,13 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          -6,
-          0,
-          18
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 10,
-        "row": 16
-      }
-    },
-    {
-      "instanceId": "talho_disp_gaiola_vertical_humana_1x1_99",
-      "modelId": "talho_disp_gaiola_vertical_humana_1x1",
-      "gridObjectId": "talho_disp_gaiola_vertical_humana_1x1",
-      "name": "talho_disp_gaiola_vertical_humana_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -6,
-          0,
-          22
-        ],
-        "rotation": [
-          0,
-          1.5708,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 10,
-        "row": 17
-      }
-    },
-    {
-      "instanceId": "talho_prop_caixote_ossos_1x1_100",
-      "modelId": "talho_prop_caixote_ossos_1x1",
-      "gridObjectId": "talho_prop_caixote_ossos_1x1",
-      "name": "talho_prop_caixote_ossos_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_caixote_ossos_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          -6,
-          0,
-          26
-        ],
-        "rotation": [
-          0,
-          1.5708,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 10,
-        "row": 18
-      }
-    },
-    {
-      "instanceId": "talho_prop_caixote_ossos_1x1_101",
-      "modelId": "talho_prop_caixote_ossos_1x1",
-      "gridObjectId": "talho_prop_caixote_ossos_1x1",
-      "name": "talho_prop_caixote_ossos_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_caixote_ossos_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          6,
-          0,
-          -14
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 13,
-        "row": 8
-      }
-    },
-    {
-      "instanceId": "talho_prop_estante_grimoires_1x1_102",
-      "modelId": "talho_prop_estante_grimoires_1x1",
-      "gridObjectId": "talho_prop_estante_grimoires_1x1",
-      "name": "talho_prop_estante_grimoires_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          14,
-          0,
-          -6
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 15,
-        "row": 10
-      }
-    },
-    {
-      "instanceId": "talho_disp_gaiola_vertical_humana_1x1_103",
-      "modelId": "talho_disp_gaiola_vertical_humana_1x1",
-      "gridObjectId": "talho_disp_gaiola_vertical_humana_1x1",
-      "name": "talho_disp_gaiola_vertical_humana_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
           14,
           0,
           6
         ],
         "rotation": [
           0,
-          3.1416,
+          0,
           0
         ],
         "scale": [
@@ -3350,75 +3190,11 @@
       }
     },
     {
-      "instanceId": "talho_prop_estante_grimoires_1x1_104",
-      "modelId": "talho_prop_estante_grimoires_1x1",
-      "gridObjectId": "talho_prop_estante_grimoires_1x1",
-      "name": "talho_prop_estante_grimoires_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          14,
-          0,
-          10
-        ],
-        "rotation": [
-          0,
-          1.5708,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 15,
-        "row": 14
-      }
-    },
-    {
-      "instanceId": "talho_prop_caixote_ossos_1x1_105",
+      "instanceId": "talho_prop_caixote_ossos_1x1_99",
       "modelId": "talho_prop_caixote_ossos_1x1",
       "gridObjectId": "talho_prop_caixote_ossos_1x1",
       "name": "talho_prop_caixote_ossos_1x1.glb",
       "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_caixote_ossos_1x1.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
-      "footprint": "1x1",
-      "transform": {
-        "position": [
-          14,
-          0,
-          14
-        ],
-        "rotation": [
-          0,
-          3.1416,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "gridCoords": {
-        "col": 15,
-        "row": 15
-      }
-    },
-    {
-      "instanceId": "talho_disp_gaiola_vertical_humana_1x1_106",
-      "modelId": "talho_disp_gaiola_vertical_humana_1x1",
-      "gridObjectId": "talho_disp_gaiola_vertical_humana_1x1",
-      "name": "talho_disp_gaiola_vertical_humana_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
       "format": "glb",
       "category": "INFRA",
       "subpack": "INFRA",
@@ -3431,7 +3207,7 @@
         ],
         "rotation": [
           0,
-          3.1416,
+          0,
           0
         ],
         "scale": [
@@ -3446,18 +3222,50 @@
       }
     },
     {
-      "instanceId": "talho_disp_gaiola_vertical_humana_1x1_107",
-      "modelId": "talho_disp_gaiola_vertical_humana_1x1",
-      "gridObjectId": "talho_disp_gaiola_vertical_humana_1x1",
-      "name": "talho_disp_gaiola_vertical_humana_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
+      "instanceId": "talho_prop_barril_sangue_1x1_100",
+      "modelId": "talho_prop_barril_sangue_1x1",
+      "gridObjectId": "talho_prop_barril_sangue_1x1",
+      "name": "talho_prop_barril_sangue_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_barril_sangue_1x1.glb",
       "format": "glb",
       "category": "INFRA",
       "subpack": "INFRA",
       "footprint": "1x1",
       "transform": {
         "position": [
-          22,
+          26,
+          0,
+          -22
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 18,
+        "row": 6
+      }
+    },
+    {
+      "instanceId": "talho_prop_estante_grimoires_1x1_101",
+      "modelId": "talho_prop_estante_grimoires_1x1",
+      "gridObjectId": "talho_prop_estante_grimoires_1x1",
+      "name": "talho_prop_estante_grimoires_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          30,
           0,
           -26
         ],
@@ -3473,25 +3281,25 @@
         ]
       },
       "gridCoords": {
-        "col": 17,
+        "col": 19,
         "row": 5
       }
     },
     {
-      "instanceId": "talho_prop_caixote_ossos_1x1_108",
-      "modelId": "talho_prop_caixote_ossos_1x1",
-      "gridObjectId": "talho_prop_caixote_ossos_1x1",
-      "name": "talho_prop_caixote_ossos_1x1.glb",
-      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_caixote_ossos_1x1.glb",
+      "instanceId": "talho_disp_gaiola_vertical_humana_1x1_102",
+      "modelId": "talho_disp_gaiola_vertical_humana_1x1",
+      "gridObjectId": "talho_disp_gaiola_vertical_humana_1x1",
+      "name": "talho_disp_gaiola_vertical_humana_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
       "format": "glb",
       "category": "INFRA",
       "subpack": "INFRA",
       "footprint": "1x1",
       "transform": {
         "position": [
-          26,
+          30,
           0,
-          -14
+          -22
         ],
         "rotation": [
           0,
@@ -3505,12 +3313,12 @@
         ]
       },
       "gridCoords": {
-        "col": 18,
-        "row": 8
+        "col": 19,
+        "row": 6
       }
     },
     {
-      "instanceId": "talho_prop_estante_grimoires_1x1_109",
+      "instanceId": "talho_prop_estante_grimoires_1x1_103",
       "modelId": "talho_prop_estante_grimoires_1x1",
       "gridObjectId": "talho_prop_estante_grimoires_1x1",
       "name": "talho_prop_estante_grimoires_1x1.glb",
@@ -3521,13 +3329,13 @@
       "footprint": "1x1",
       "transform": {
         "position": [
-          26,
+          30,
           0,
-          6
+          -18
         ],
         "rotation": [
           0,
-          1.5708,
+          3.1416,
           0
         ],
         "scale": [
@@ -3537,8 +3345,8 @@
         ]
       },
       "gridCoords": {
-        "col": 18,
-        "row": 13
+        "col": 19,
+        "row": 7
       }
     }
   ],
@@ -4053,6 +3861,11 @@
         "objeto": null
       },
       {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
         "terreno": "butcher_stone",
         "elevacao": 0,
         "objeto": "talho_int_parede_canto_1x1"
@@ -4065,17 +3878,17 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_int_parede_reta_1x1"
+        "objeto": "talho_int_parede_ruina_vazio_1x1"
       },
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_int_parede_reta_1x1"
+        "objeto": "talho_int_parede_ruina_vazio_1x1"
       },
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
+        "objeto": "talho_int_parede_ruina_vazio_1x1"
       },
       {
         "terreno": "butcher_stone",
@@ -4095,37 +3908,32 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_parede_reta_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_parede_reta_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_parede_reta_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
         "objeto": "talho_int_parede_ruina_vazio_1x1"
       },
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_int_parede_ruina_vazio_1x1"
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
       },
       {
         "terreno": "butcher_stone",
@@ -4175,14 +3983,14 @@
         "objeto": null
       },
       {
-        "terreno": "butcher_stone",
+        "terreno": "void",
         "elevacao": 0,
-        "objeto": "talho_int_parede_reta_1x1"
+        "objeto": null
       },
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": null
+        "objeto": "talho_int_parede_reta_1x1"
       },
       {
         "terreno": "butcher_stone",
@@ -4202,22 +4010,12 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_prop_candelabro_gotico_teto"
+        "objeto": "talho_prop_estante_grimoires_1x1"
       },
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
+        "objeto": "talho_disp_gaiola_vertical_humana_1x1"
       },
       {
         "terreno": "butcher_stone",
@@ -4243,6 +4041,16 @@
         "terreno": "butcher_stone",
         "elevacao": 0,
         "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_prop_estante_grimoires_1x1"
       },
       {
         "terreno": "butcher_stone",
@@ -4297,6 +4105,11 @@
         "objeto": null
       },
       {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
         "terreno": "butcher_stone",
         "elevacao": 0,
         "objeto": "talho_int_parede_reta_1x1"
@@ -4305,11 +4118,6 @@
         "terreno": "butcher_stone",
         "elevacao": 0,
         "objeto": "talho_prop_estante_grimoires_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
       },
       {
         "terreno": "butcher_stone",
@@ -4349,6 +4157,16 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
         "objeto": "talho_disp_gaiola_suspensa_2x2"
       },
       {
@@ -4364,6 +4182,118 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_prop_estante_grimoires_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_pilar_gotico_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_pilar_gotico_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
         "objeto": null
       },
       {
@@ -4419,245 +4349,6 @@
         "objeto": null
       },
       {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_parede_reta_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_prop_estante_grimoires_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_disp_gaiola_vertical_humana_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_disp_gaiola_vertical_humana_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_parede_reta_1x1"
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      }
-    ],
-    [
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_prop_estante_grimoires_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_prop_caixote_ossos_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_disp_gaiola_vertical_humana_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_prop_estante_grimoires_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_prop_candelabro_gotico_teto"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_prop_caixote_ossos_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_prop_estante_grimoires_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_disp_gaiola_vertical_humana_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_prop_candelabro_gotico_teto"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_prop_estante_grimoires_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_prop_estante_grimoires_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      }
-    ],
-    [
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
         "terreno": "void",
         "elevacao": 0,
         "objeto": null
@@ -4670,7 +4361,12 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": null
+        "objeto": "talho_prop_estante_grimoires_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_prop_candelabro_gotico_teto"
       },
       {
         "terreno": "butcher_stone",
@@ -4686,11 +4382,6 @@
         "terreno": "butcher_stone",
         "elevacao": 0,
         "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_disp_gaiola_vertical_humana_1x1"
       },
       {
         "terreno": "butcher_stone",
@@ -4715,27 +4406,22 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_prop_caixote_ossos_1x1"
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
       },
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
         "objeto": "talho_prop_estante_grimoires_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_prop_candelabro_gotico_teto"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_prop_estante_grimoires_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_prop_caixote_ossos_1x1"
       },
       {
         "terreno": "butcher_stone",
@@ -4785,6 +4471,133 @@
         "objeto": null
       },
       {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_prop_estante_grimoires_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_prop_estante_grimoires_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
         "terreno": "butcher_stone",
         "elevacao": 0,
         "objeto": "talho_int_parede_reta_1x1"
@@ -4807,12 +4620,7 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_prop_candelabro_gotico_teto"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_prop_estante_grimoires_1x1"
+        "objeto": null
       },
       {
         "terreno": "butcher_stone",
@@ -4847,22 +4655,22 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_prop_barril_sangue_1x1"
+        "objeto": null
       },
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_disp_gaiola_vertical_humana_1x1"
+        "objeto": null
       },
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_prop_caixote_ossos_1x1"
+        "objeto": "talho_prop_estante_grimoires_1x1"
       },
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_int_parede_reta_1x1"
+        "objeto": "talho_int_parede_ruina_vazio_1x1"
       },
       {
         "terreno": "void",
@@ -4897,24 +4705,24 @@
         "objeto": null
       },
       {
-        "terreno": "void",
+        "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
+        "objeto": "talho_int_parede_canto_1x1"
       },
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_int_portal_arqueado_1x1"
+        "objeto": "talho_int_parede_reta_1x1"
       },
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_prop_estatua_guardiao_relevo_2x2"
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_canto_1x1"
       },
       {
         "terreno": "butcher_stone",
@@ -5019,138 +4827,6 @@
         "objeto": null
       },
       {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      }
-    ],
-    [
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
         "terreno": "butcher_stone",
         "elevacao": 0,
         "objeto": "talho_int_parede_reta_1x1"
@@ -5164,118 +4840,6 @@
         "terreno": "butcher_stone",
         "elevacao": 0,
         "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_prop_caixote_ossos_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_parede_reta_1x1"
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      }
-    ],
-    [
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_parede_reta_1x1"
       },
       {
         "terreno": "butcher_stone",
@@ -5385,44 +4949,9 @@
         "objeto": null
       },
       {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
         "terreno": "butcher_stone",
         "elevacao": 0,
         "objeto": "talho_int_parede_reta_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
       },
       {
         "terreno": "butcher_stone",
@@ -5442,7 +4971,109 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_disp_gaiola_vertical_humana_1x1"
+        "objeto": "talho_prop_barril_sangue_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_prop_candelabro_gotico_teto"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
       },
       {
         "terreno": "butcher_stone",
@@ -5452,7 +5083,62 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
+        "objeto": "talho_prop_estatua_guardiao_relevo_2x2"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
         "objeto": "talho_prop_caixote_ossos_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_prop_candelabro_gotico_teto"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
       },
       {
         "terreno": "butcher_stone",
@@ -5507,34 +5193,14 @@
         "objeto": null
       },
       {
-        "terreno": "void",
+        "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
+        "objeto": "talho_int_portal_arqueado_1x1"
       },
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
+        "objeto": "talho_prop_estante_grimoires_1x1"
       },
       {
         "terreno": "butcher_stone",
@@ -5564,7 +5230,37 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_disp_gaiola_vertical_humana_1x1"
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_prop_barril_sangue_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
       },
       {
         "terreno": "butcher_stone",
@@ -5579,22 +5275,12 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
         "objeto": null
       },
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
+        "objeto": "talho_int_parede_reta_1x1"
       },
       {
         "terreno": "void",
@@ -5629,24 +5315,9 @@
         "objeto": null
       },
       {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_int_parede_reta_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_disp_gaiola_vertical_humana_1x1"
+        "objeto": "talho_int_parede_ruina_vazio_1x1"
       },
       {
         "terreno": "butcher_stone",
@@ -5662,6 +5333,21 @@
         "terreno": "butcher_stone",
         "elevacao": 0,
         "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_pilar_gotico_1x1"
       },
       {
         "terreno": "butcher_stone",
@@ -5686,6 +5372,128 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
+        "objeto": "talho_prop_caixote_ossos_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_pilar_gotico_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
         "objeto": null
       },
       {
@@ -5751,6 +5559,118 @@
         "objeto": null
       },
       {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_prop_barril_sangue_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_canto_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "butcher_stone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_canto_1x1"
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
         "terreno": "void",
         "elevacao": 0,
         "objeto": null
@@ -5778,32 +5698,12 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": null
+        "objeto": "talho_prop_estante_grimoires_1x1"
       },
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_prop_caixote_ossos_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": null
+        "objeto": "talho_disp_gaiola_vertical_humana_1x1"
       },
       {
         "terreno": "butcher_stone",
@@ -5833,12 +5733,42 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
         "objeto": null
       },
       {
-        "terreno": "butcher_stone",
+        "terreno": "void",
         "elevacao": 0,
-        "objeto": "talho_int_parede_reta_1x1"
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0,
+        "objeto": null
       },
       {
         "terreno": "void",
@@ -5873,16 +5803,6 @@
         "objeto": null
       },
       {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
         "terreno": "butcher_stone",
         "elevacao": 0,
         "objeto": "talho_int_parede_canto_1x1"
@@ -5896,16 +5816,6 @@
         "terreno": "butcher_stone",
         "elevacao": 0,
         "objeto": "talho_int_parede_reta_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_parede_reta_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
       },
       {
         "terreno": "butcher_stone",
@@ -5925,11 +5835,6 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
         "objeto": "talho_int_parede_reta_1x1"
       },
       {
@@ -5945,109 +5850,12 @@
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
-        "objeto": "talho_int_pilar_gotico_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_parede_ruina_vazio_1x1"
-      },
-      {
-        "terreno": "butcher_stone",
-        "elevacao": 0,
-        "objeto": "talho_int_parede_ruina_vazio_1x1"
+        "objeto": "talho_int_parede_reta_1x1"
       },
       {
         "terreno": "butcher_stone",
         "elevacao": 0,
         "objeto": "talho_int_parede_canto_1x1"
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      }
-    ],
-    [
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
-      },
-      {
-        "terreno": "void",
-        "elevacao": 0,
-        "objeto": null
       },
       {
         "terreno": "void",
