@@ -3,17 +3,17 @@
  * O Arquiteto do Vazio · Regência dos Assets e Dissecador de Cenários 3D
  */
 
-import { FileStore } from './core/FileStore.js';
-import { AssetCatalog } from './core/AssetCatalog.js';
-import { FootprintValidator } from './core/FootprintValidator.js';
-import { ProjectGovernanceManager } from './core/ProjectGovernance.js';
-import { MapSerializer } from './core/MapSerializer.js';
-import { Viewer3D } from './engine/Viewer3D.js';
-import { DioramaComposer } from './engine/DioramaComposer.js';
-import { ModelListUI } from './ui/ModelListUI.js';
-import { AnimationControls } from './ui/AnimationControls.js';
-import { SceneTreeUI } from './ui/SceneTreeUI.js';
-import { ModalUI } from './ui/ModalUI.js';
+import { FileStore } from './core/FileStore.js?v=2.4.0';
+import { AssetCatalog } from './core/AssetCatalog.js?v=2.4.0';
+import { FootprintValidator } from './core/FootprintValidator.js?v=2.4.0';
+import { ProjectGovernanceManager } from './core/ProjectGovernance.js?v=2.4.0';
+import { MapSerializer } from './core/MapSerializer.js?v=2.4.0';
+import { Viewer3D } from './engine/Viewer3D.js?v=2.4.0';
+import { DioramaComposer } from './engine/DioramaComposer.js?v=2.4.0';
+import { ModelListUI } from './ui/ModelListUI.js?v=2.4.0';
+import { AnimationControls } from './ui/AnimationControls.js?v=2.4.0';
+import { SceneTreeUI } from './ui/SceneTreeUI.js?v=2.4.0';
+import { ModalUI } from './ui/ModalUI.js?v=2.4.0';
 
 class FBXForgeApp {
   constructor() {
@@ -86,7 +86,27 @@ class FBXForgeApp {
           this.triggerReplaceGeometry(item);
         }
       },
-      onSaveManifest: () => this.saveManifestJson(true)
+      onSaveManifest: () => this.saveManifestJson(true),
+      onActChange: async (actVal) => {
+        const game = this.catalog.currentGame || 'necro';
+        if (this.projectGovernance.currentProjectId !== game) {
+          this.projectGovernance.selectProject(game);
+        }
+        let targetSceneId = null;
+        if (game === 'dungeon') {
+          targetSceneId = 'estrato_1_cripta';
+        } else if (actVal === 'ATO_II' || actVal === 'ato_2') {
+          targetSceneId = 'ato_2_talho';
+        } else if (actVal === 'LEGIAO' || actVal === 'legiao') {
+          targetSceneId = 'legiao_soberana';
+        } else {
+          targetSceneId = 'ato_1_floresta';
+        }
+        this.projectGovernance.selectScene(targetSceneId);
+        if (this.orchestratorViewMode === 'act_scene') {
+          await this.handleOrchestrateActScene();
+        }
+      }
     });
 
     // 5. UI da Árvore de Peças do Cenário (CÓDEX DA CRIAÇÃO · Dissecador 3D)
@@ -425,6 +445,15 @@ class FBXForgeApp {
     const inputZ = document.getElementById('inputCoordZ');
     const btnResetCoords = document.getElementById('btnResetCoords');
 
+    const triggerLiveMapSyncIfMasterScene = () => {
+      if (this.orchestratorViewMode === 'act_scene' || this.viewer.currentModel?.userData?.isMasterScene) {
+        if (this._mapSyncDebounceTimer) clearTimeout(this._mapSyncDebounceTimer);
+        this._mapSyncDebounceTimer = setTimeout(() => {
+          this.handleSaveSceneMap(true);
+        }, 350);
+      }
+    };
+
     const onCoordInput = () => {
       if (this.viewer.selectedNode) {
         this.viewer.setNodePosition(
@@ -432,6 +461,7 @@ class FBXForgeApp {
           parseFloat(inputY.value) || 0,
           parseFloat(inputZ.value) || 0
         );
+        triggerLiveMapSyncIfMasterScene();
       }
     };
 
@@ -445,6 +475,7 @@ class FBXForgeApp {
           this.viewer.setNodePosition(0, 0, 0);
           this._syncTransformInputs(this.viewer.selectedNode);
           this.modal.showToast('Coordenadas zeradas na origem local.', 'gold');
+          triggerLiveMapSyncIfMasterScene();
         }
       });
     }
@@ -452,6 +483,7 @@ class FBXForgeApp {
     // Ouve transformações em tempo real do Gizmo 3D
     this.viewer.onTransformChange = (node) => {
       this._syncTransformInputs(node);
+      triggerLiveMapSyncIfMasterScene();
     };
 
     // 6. Botão Pipeline no Header: Alterna Console
@@ -1151,11 +1183,11 @@ class FBXForgeApp {
   }
 
   /**
-   * Salva o estado editado da Cena Master em JSON persistente (localStorage + download)
+   * Salva o estado editado da Cena Master em JSON persistente (localStorage + servidor Macbunto + Live Sync)
    */
-  async handleSaveSceneMap() {
+  async handleSaveSceneMap(silent = false) {
     if (!this.viewer.currentModel || !this.viewer.currentModel.children || this.viewer.currentModel.children.length === 0) {
-      this.modal.showToast('Monte ou carregue uma Cena do Ato antes de salvar o mapa.', 'blood');
+      if (!silent) this.modal.showToast('Monte ou carregue uma Cena do Ato antes de salvar o mapa.', 'blood');
       return;
     }
 
@@ -1169,7 +1201,29 @@ class FBXForgeApp {
         this.catalog
       );
 
+      // Atualiza o terrainGrid em memória no sceneGroup para manter consistência imediata
+      if (mapData.terrainGrid && this.viewer.currentModel.userData) {
+        this.viewer.currentModel.userData.terrainGrid = mapData.terrainGrid;
+      }
+
       MapSerializer.saveToLocalCache(mapData);
+
+      // Dispara sinal reativo em tempo real (Live Sync) para o Town-Builder e Dungeon Builder abertos
+      try {
+        const channel = new BroadcastChannel('necro_void_sync');
+        channel.postMessage({
+          type: 'MAP_UPDATED',
+          projectId: projDesc.id,
+          sceneId: sceneDesc?.id || 'main',
+          mapData,
+          timestamp: Date.now()
+        });
+        channel.close();
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('necro_map_version', Date.now().toString());
+        }
+      } catch (e) {}
+
       const fileName = sceneDesc?.arquivo_mapa
         ? sceneDesc.arquivo_mapa.split('/').pop()
         : `${projDesc.id}_${sceneDesc?.id || 'main'}_map.json`;
@@ -1188,21 +1242,25 @@ class FBXForgeApp {
           });
           if (resp.ok) {
             serverSaved = true;
-            this.logScanner(`✓ Mapa persistente gravado diretamente no servidor Macbunto: ${targetServerUrl}`, 'log-cyan');
+            this.logScanner(`✓ Mapa persistente sincronizado em tempo real no servidor: ${targetServerUrl}`, 'log-cyan');
           }
         } catch (e) {}
       }
 
-      if (!serverSaved) {
+      if (!serverSaved && !silent) {
         const blob = new Blob([jsonStr], { type: 'application/json' });
         this.fileStore.downloadBlob(blob, fileName);
       }
 
-      this.logScanner(`🗺️ Mapa Persistente '${fileName}' salvo com ${mapData.nodeCount} bones posicionados!`, 'log-success');
-      this.modal.showToast(`🗺️ Mapa salvo com sucesso (${mapData.nodeCount} nós)!`, 'gold');
+      this.logScanner(`🗺️ Mapa Persistente '${fileName}' salvo e sincronizado (${mapData.nodeCount} bones posicionados)!`, 'log-success');
+      if (!silent) {
+        this.modal.showToast(`🗺️ Mapa '${fileName}' salvo e sincronizado no jogo (${mapData.nodeCount} nós)!`, 'gold');
+      } else {
+        this.modal.showToast(`🔄 Posição sincronizada no mapa vivo (${sceneDesc?.nome || fileName})`, 'gold');
+      }
     } catch (err) {
       console.error('[MapSerializer] Erro ao salvar mapa:', err);
-      this.modal.showToast(`Erro ao salvar mapa: ${err.message}`, 'blood');
+      if (!silent) this.modal.showToast(`Erro ao salvar mapa: ${err.message}`, 'blood');
     }
   }
 
@@ -1246,7 +1304,22 @@ class FBXForgeApp {
    */
   async handleOrchestrateActScene() {
     const game = this.catalog.currentGame || 'necro';
-    this.projectGovernance.selectProject(game);
+    if (this.projectGovernance.currentProjectId !== game) {
+      this.projectGovernance.selectProject(game);
+    }
+
+    // Sincroniza a cena ativa com o filtro de Ato selecionado no catálogo (Ato I vs Ato II vs Legião)
+    const actFilter = this.catalog.actFilter || 'ATO_I';
+    if (game === 'dungeon') {
+      this.projectGovernance.selectScene('estrato_1_cripta');
+    } else if (actFilter === 'ATO_II' || actFilter === 'ato_2') {
+      this.projectGovernance.selectScene('ato_2_talho');
+    } else if (actFilter === 'LEGIAO' || actFilter === 'legiao') {
+      this.projectGovernance.selectScene('legiao_soberana');
+    } else if (!this.projectGovernance.currentSceneId || this.projectGovernance.currentSceneId === 'estrato_1_cripta' || actFilter === 'ATO_I' || actFilter === 'ato_1') {
+      this.projectGovernance.selectScene('ato_1_floresta');
+    }
+
     const projDesc = this.projectGovernance.getActiveProjectDescriptor();
     const sceneDesc = this.projectGovernance.getActiveSceneDescriptor();
 
@@ -1255,7 +1328,7 @@ class FBXForgeApp {
 
     try {
       const sceneGroup = new THREE.Group();
-      sceneGroup.name = `MasterScene_${game.toUpperCase()}`;
+      sceneGroup.name = `MasterScene_${game.toUpperCase()}_${(sceneDesc?.id || 'main').toUpperCase()}`;
       sceneGroup.userData = {
         isMasterScene: true,
         projectId: game,
@@ -1271,6 +1344,9 @@ class FBXForgeApp {
 
       if (savedMapResult && savedMapResult.data && Array.isArray(savedMapResult.data.nodes) && savedMapResult.data.nodes.length > 0) {
         const mapNodes = savedMapResult.data.nodes;
+        if (Array.isArray(savedMapResult.data.terrainGrid)) {
+          sceneGroup.userData.terrainGrid = savedMapResult.data.terrainGrid;
+        }
         this.logScanner(`🗺️ Mapa Persistente carregado (${savedMapResult.source}): ${mapNodes.length} bones posicionados.`, 'log-gold');
 
         const templateCache = new Map();
@@ -1289,6 +1365,64 @@ class FBXForgeApp {
           fence: 0.85,
           fence_broken: 0.85
         };
+
+        // 1.A Camada de Terrenos / Solo Base do Mapa (listada no Códex da Criação e visível sob os prédios)
+        if (Array.isArray(savedMapResult.data.terrainGrid)) {
+          const terrainLayerGroup = new THREE.Group();
+          terrainLayerGroup.name = `Camada_Terrenos_${sceneDesc?.id || 'bioma'}`;
+          terrainLayerGroup.userData = { isTerrainLayer: true };
+
+          const terrainTypeToAsset = {
+            dark_grass: { modelId: 'terreno_dark_grass', name: 'terreno_dark_grass.glb', path: '../town-builder/assets/packs/ato1_floresta/vias/terreno_dark_grass.glb', color: 0x151e16 },
+            dirt: { modelId: 'terreno_dirt', name: 'terreno_dirt.glb', path: '../town-builder/assets/packs/ato1_floresta/vias/terreno_dirt.glb', color: 0x261d16 },
+            cobblestone: { modelId: 'terreno_cobblestone', name: 'terreno_cobblestone.glb', path: '../town-builder/assets/packs/ato1_floresta/vias/terreno_cobblestone.glb', color: 0x24262c },
+            corrupted_soil: { modelId: 'terreno_corrupted_soil', name: 'terreno_corrupted_soil.glb', path: '../town-builder/assets/packs/ato1_floresta/vias/terreno_corrupted_soil.glb', color: 0x221529 },
+            butcher_stone: { modelId: 'talho_int_piso_pedra_1x1', name: 'talho_int_piso_pedra_1x1.glb', path: '../town-builder/assets/packs/ato2_talho/interiores/talho_int_piso_pedra_1x1.glb', color: 0x1e2028 }
+          };
+
+          const tGrid = savedMapResult.data.terrainGrid;
+          const tileGeom = new THREE.BoxGeometry(TILE_SIZE * 0.98, 0.14, TILE_SIZE * 0.98);
+          const matByType = {};
+
+          for (let gx = 0; gx < tGrid.length; gx++) {
+            const colArr = tGrid[gx];
+            if (!Array.isArray(colArr)) continue;
+            for (let gy = 0; gy < colArr.length; gy++) {
+              const cell = colArr[gy];
+              const tType = cell?.terreno || 'dark_grass';
+              const assetInfo = terrainTypeToAsset[tType] || terrainTypeToAsset.dark_grass;
+              // Instancia os tiles especiais (estradas/pedras) individualmente e amostra a grama base (a cada 2 células nas bordas ou onde há estrada adjacente) para manter alta performance e árvore limpa
+              const isSpecialTile = tType !== 'dark_grass';
+              const isSampledGrass = (gx % 4 === 0 && gy % 4 === 0);
+              if (!isSpecialTile && !isSampledGrass) continue;
+
+              if (!matByType[tType]) {
+                matByType[tType] = new THREE.MeshStandardMaterial({
+                  color: assetInfo.color,
+                  roughness: 0.92,
+                  metalness: 0.06
+                });
+              }
+              const tileMesh = new THREE.Mesh(tileGeom, matByType[tType]);
+              tileMesh.name = `${assetInfo.modelId}_${gx}_${gy}`;
+              const wx = (gx - 11.5) * TILE_SIZE;
+              const wz = (gy - 11.5) * TILE_SIZE;
+              tileMesh.position.set(wx, -0.07, wz);
+              tileMesh.receiveShadow = true;
+              tileMesh.userData = {
+                isTerrainTile: true,
+                modelId: assetInfo.modelId,
+                terrainType: tType,
+                gridCoords: { col: gx, row: gy }
+              };
+              terrainLayerGroup.add(tileMesh);
+            }
+          }
+
+          if (terrainLayerGroup.children.length > 0) {
+            sceneGroup.add(terrainLayerGroup);
+          }
+        }
 
         for (const nodeEntry of mapNodes) {
           const [posX, posY, posZ] = nodeEntry.transform?.position || [0, 0, 0];
@@ -1368,6 +1502,7 @@ class FBXForgeApp {
 
               subNode.userData = {
                 modelId: nodeEntry.modelId,
+                gridObjectId: nodeEntry.gridObjectId || nodeEntry.modelId,
                 instanceId: nodeEntry.instanceId,
                 footprint: nodeEntry.footprint,
                 gridCoords: nodeEntry.gridCoords,
@@ -1762,6 +1897,13 @@ class FBXForgeApp {
   }
 
   async handleSaveCompositionToCurrent() {
+    // Em modo Cena do Ato (MasterScene), redireciona para salvar o Mapa Persistente da Cena
+    // em vez de esmagar um asset individual .glb com os 295 objetos do mapa!
+    if (this.orchestratorViewMode === 'act_scene' || this.viewer.currentModel?.userData?.isMasterScene) {
+      await this.handleSaveSceneMap(false);
+      return;
+    }
+
     const item = this.catalog.getSelectedItem();
     if (!this.viewer.currentModel) {
       this.modal.showToast('Nenhum modelo carregado na viewport para compor.', 'blood');
@@ -1970,8 +2112,11 @@ class FBXForgeApp {
           this._updateInspectorUI(item, this.viewer._extractMetadata(this.viewer.currentModel), this.viewer.currentAnimations);
           this.listUI.render();
 
-          // Se a geometria 3D foi alterada na cena (peças movidas/duplicadas), salva o arquivo GLB também
-          if (this.viewer.undoStack && this.viewer.undoStack.length > 0 && this.viewer.currentModel) {
+          // Se estivermos na Cena Master do Ato, salva o mapa persistente + manifesto sem sobrescrever o GLB individual com a cena inteira
+          if (this.orchestratorViewMode === 'act_scene' || this.viewer.currentModel?.userData?.isMasterScene) {
+            this.saveManifestJson(true);
+            this.handleSaveSceneMap(false);
+          } else if (this.viewer.undoStack && this.viewer.undoStack.length > 0 && this.viewer.currentModel) {
             this.handleSaveCompositionToCurrent();
           } else {
             this.logScanner(`Metadados de '${item.name}' atualizados: ${item.papel} [${item.subpack}] | Footprint: ${item.footprint} | Criticidade: ${item.criticidade}`, 'log-success');

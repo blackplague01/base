@@ -1,0 +1,4134 @@
+{
+  "schemaVersion": "3.1.0-persistent-map",
+  "projectId": "necro",
+  "projectName": "Necro Void · Colony & Necromancy Sim",
+  "sceneId": "ato_2_talho",
+  "sceneName": "🩸 Ato II: O Distrito do Talho (Câmaras & Abatedouro)",
+  "godotScenePath": "res://scenes/act_02_talho.tscn",
+  "updatedAt": "2026-11-08T17:06:50.946Z",
+  "gridSpecs": {
+    "proporcao": "2:1",
+    "gridSize": 24,
+    "tile_dimensao_m": [
+      2,
+      2
+    ]
+  },
+  "nodeCount": 37,
+  "nodes": [
+    {
+      "instanceId": "talho_int_piso_ritual_torus_4x4_0",
+      "gridObjectId": "talho_int_piso_ritual_torus_4x4",
+      "modelId": "talho_int_piso_ritual_torus_4x4",
+      "name": "talho_int_piso_ritual_torus_4x4.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_piso_ritual_torus_4x4.glb",
+      "format": "glb",
+      "category": "TERRENOS",
+      "subpack": "TERRENOS",
+      "footprint": "4x4",
+      "transform": {
+        "position": [
+          -6,
+          0,
+          -6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 10,
+        "row": 10
+      }
+    },
+    {
+      "instanceId": "talho_int_piso_pedra_1x1_1",
+      "gridObjectId": "talho_int_piso_pedra_1x1",
+      "modelId": "talho_int_piso_pedra_1x1",
+      "name": "talho_int_piso_pedra_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_piso_pedra_1x1.glb",
+      "format": "glb",
+      "category": "TERRENOS",
+      "subpack": "TERRENOS",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -14,
+          0,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 8,
+        "row": 11
+      }
+    },
+    {
+      "instanceId": "talho_int_piso_pedra_1x1_2",
+      "gridObjectId": "talho_int_piso_pedra_1x1",
+      "modelId": "talho_int_piso_pedra_1x1",
+      "name": "talho_int_piso_pedra_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_piso_pedra_1x1.glb",
+      "format": "glb",
+      "category": "TERRENOS",
+      "subpack": "TERRENOS",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          14,
+          0,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 15,
+        "row": 11
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_canto_1x1_3",
+      "gridObjectId": "talho_int_parede_canto_1x1",
+      "modelId": "talho_int_parede_canto_1x1",
+      "name": "talho_int_parede_canto_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_canto_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -22,
+          0,
+          -22
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 6,
+        "row": 6
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_canto_1x1_4",
+      "gridObjectId": "talho_int_parede_canto_1x1",
+      "modelId": "talho_int_parede_canto_1x1",
+      "name": "talho_int_parede_canto_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_canto_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          22,
+          0,
+          -22
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 17,
+        "row": 6
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_canto_1x1_5",
+      "gridObjectId": "talho_int_parede_canto_1x1",
+      "modelId": "talho_int_parede_canto_1x1",
+      "name": "talho_int_parede_canto_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_canto_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          22,
+          0,
+          22
+        ],
+        "rotation": [
+          0,
+          4.7124,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 17,
+        "row": 17
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_canto_1x1_6",
+      "gridObjectId": "talho_int_parede_canto_1x1",
+      "modelId": "talho_int_parede_canto_1x1",
+      "name": "talho_int_parede_canto_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_canto_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -22,
+          0,
+          22
+        ],
+        "rotation": [
+          0,
+          3.1416,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 6,
+        "row": 17
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_7",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "modelId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -14,
+          0,
+          -22
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 8,
+        "row": 6
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_ruina_vazio_1x1_8",
+      "gridObjectId": "talho_int_parede_ruina_vazio_1x1",
+      "modelId": "talho_int_parede_ruina_vazio_1x1",
+      "name": "talho_int_parede_ruina_vazio_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_ruina_vazio_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -6,
+          0,
+          -22
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 10,
+        "row": 6
+      }
+    },
+    {
+      "instanceId": "talho_int_portal_arqueado_1x1_9",
+      "gridObjectId": "talho_int_portal_arqueado_1x1",
+      "modelId": "talho_int_portal_arqueado_1x1",
+      "name": "talho_int_portal_arqueado_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_portal_arqueado_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          2,
+          0,
+          -22
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 12,
+        "row": 6
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_10",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "modelId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          14,
+          0,
+          -22
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 15,
+        "row": 6
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_11",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "modelId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -14,
+          0,
+          22
+        ],
+        "rotation": [
+          0,
+          4.7124,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 8,
+        "row": 17
+      }
+    },
+    {
+      "instanceId": "talho_int_portas_duplas_madeira_ferro_12",
+      "gridObjectId": "talho_int_portas_duplas_madeira_ferro",
+      "modelId": "talho_int_portas_duplas_madeira_ferro",
+      "name": "talho_int_portas_duplas_madeira_ferro.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_portas_duplas_madeira_ferro.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -2,
+          0,
+          22
+        ],
+        "rotation": [
+          0,
+          4.7124,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 11,
+        "row": 17
+      }
+    },
+    {
+      "instanceId": "talho_int_portal_arqueado_1x1_13",
+      "gridObjectId": "talho_int_portal_arqueado_1x1",
+      "modelId": "talho_int_portal_arqueado_1x1",
+      "name": "talho_int_portal_arqueado_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_portal_arqueado_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          6,
+          0,
+          22
+        ],
+        "rotation": [
+          0,
+          4.7124,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 13,
+        "row": 17
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_14",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "modelId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          14,
+          0,
+          22
+        ],
+        "rotation": [
+          0,
+          4.7124,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 15,
+        "row": 17
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_15",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "modelId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -22,
+          0,
+          -10
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 6,
+        "row": 9
+      }
+    },
+    {
+      "instanceId": "talho_int_portal_arqueado_1x1_16",
+      "gridObjectId": "talho_int_portal_arqueado_1x1",
+      "modelId": "talho_int_portal_arqueado_1x1",
+      "name": "talho_int_portal_arqueado_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_portal_arqueado_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -22,
+          0,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 6,
+        "row": 12
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_ruina_vazio_1x1_17",
+      "gridObjectId": "talho_int_parede_ruina_vazio_1x1",
+      "modelId": "talho_int_parede_ruina_vazio_1x1",
+      "name": "talho_int_parede_ruina_vazio_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_ruina_vazio_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -22,
+          0,
+          14
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 6,
+        "row": 15
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_18",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "modelId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          22,
+          0,
+          -10
+        ],
+        "rotation": [
+          0,
+          3.1416,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 17,
+        "row": 9
+      }
+    },
+    {
+      "instanceId": "talho_int_portal_arqueado_1x1_19",
+      "gridObjectId": "talho_int_portal_arqueado_1x1",
+      "modelId": "talho_int_portal_arqueado_1x1",
+      "name": "talho_int_portal_arqueado_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_portal_arqueado_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          22,
+          0,
+          2
+        ],
+        "rotation": [
+          0,
+          3.1416,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 17,
+        "row": 12
+      }
+    },
+    {
+      "instanceId": "talho_int_parede_reta_1x1_20",
+      "gridObjectId": "talho_int_parede_reta_1x1",
+      "modelId": "talho_int_parede_reta_1x1",
+      "name": "talho_int_parede_reta_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          22,
+          0,
+          14
+        ],
+        "rotation": [
+          0,
+          3.1416,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 17,
+        "row": 15
+      }
+    },
+    {
+      "instanceId": "talho_int_pilar_gotico_1x1_21",
+      "gridObjectId": "talho_int_pilar_gotico_1x1",
+      "modelId": "talho_int_pilar_gotico_1x1",
+      "name": "talho_int_pilar_gotico_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -14,
+          0,
+          -10
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 8,
+        "row": 9
+      }
+    },
+    {
+      "instanceId": "talho_int_pilar_gotico_1x1_22",
+      "gridObjectId": "talho_int_pilar_gotico_1x1",
+      "modelId": "talho_int_pilar_gotico_1x1",
+      "name": "talho_int_pilar_gotico_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          14,
+          0,
+          -10
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 15,
+        "row": 9
+      }
+    },
+    {
+      "instanceId": "talho_int_pilar_gotico_1x1_23",
+      "gridObjectId": "talho_int_pilar_gotico_1x1",
+      "modelId": "talho_int_pilar_gotico_1x1",
+      "name": "talho_int_pilar_gotico_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -14,
+          0,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 8,
+        "row": 14
+      }
+    },
+    {
+      "instanceId": "talho_int_pilar_gotico_1x1_24",
+      "gridObjectId": "talho_int_pilar_gotico_1x1",
+      "modelId": "talho_int_pilar_gotico_1x1",
+      "name": "talho_int_pilar_gotico_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
+      "format": "glb",
+      "category": "INFRA",
+      "subpack": "INFRA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          14,
+          0,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 15,
+        "row": 14
+      }
+    },
+    {
+      "instanceId": "talho_disp_pedestal_evisceracao_1x1_25",
+      "gridObjectId": "butcher_table",
+      "modelId": "talho_disp_pedestal_evisceracao_1x1",
+      "name": "talho_disp_pedestal_evisceracao_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_disp_pedestal_evisceracao_1x1.glb",
+      "format": "glb",
+      "category": "TALHO",
+      "subpack": "CONQUISTA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -2,
+          0,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 11,
+        "row": 11
+      }
+    },
+    {
+      "instanceId": "talho_disp_gaiola_suspensa_2x2_26",
+      "gridObjectId": "talho_disp_gaiola_suspensa_2x2",
+      "modelId": "talho_disp_gaiola_suspensa_2x2",
+      "name": "talho_disp_gaiola_suspensa_2x2.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_disp_gaiola_suspensa_2x2.glb",
+      "format": "glb",
+      "category": "TALHO",
+      "subpack": "CONQUISTA",
+      "footprint": "2x2",
+      "transform": {
+        "position": [
+          6,
+          0,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 13,
+        "row": 11
+      }
+    },
+    {
+      "instanceId": "talho_disp_gaiola_vertical_humana_1x1_27",
+      "gridObjectId": "talho_disp_gaiola_vertical_humana_1x1",
+      "modelId": "talho_disp_gaiola_vertical_humana_1x1",
+      "name": "talho_disp_gaiola_vertical_humana_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
+      "format": "glb",
+      "category": "TALHO",
+      "subpack": "CONQUISTA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -18,
+          0,
+          -6
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 7,
+        "row": 10
+      }
+    },
+    {
+      "instanceId": "talho_disp_gaiola_vertical_humana_1x1_28",
+      "gridObjectId": "talho_disp_gaiola_vertical_humana_1x1",
+      "modelId": "talho_disp_gaiola_vertical_humana_1x1",
+      "name": "talho_disp_gaiola_vertical_humana_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
+      "format": "glb",
+      "category": "TALHO",
+      "subpack": "CONQUISTA",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -18,
+          0,
+          6
+        ],
+        "rotation": [
+          0,
+          1.5708,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 7,
+        "row": 13
+      }
+    },
+    {
+      "instanceId": "talho_prop_estatua_guardiao_relevo_2x2_29",
+      "gridObjectId": "talho_prop_estatua_guardiao_relevo_2x2",
+      "modelId": "talho_prop_estatua_guardiao_relevo_2x2",
+      "name": "talho_prop_estatua_guardiao_relevo_2x2.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_estatua_guardiao_relevo_2x2.glb",
+      "format": "glb",
+      "category": "ADERECOS",
+      "subpack": "ADERECOS",
+      "footprint": "2x2",
+      "transform": {
+        "position": [
+          -2,
+          0,
+          -18
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 11,
+        "row": 7
+      }
+    },
+    {
+      "instanceId": "talho_prop_candelabro_gotico_teto_30",
+      "gridObjectId": "talho_prop_candelabro_gotico_teto",
+      "modelId": "talho_prop_candelabro_gotico_teto",
+      "name": "talho_prop_candelabro_gotico_teto.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_candelabro_gotico_teto.glb",
+      "format": "glb",
+      "category": "ADERECOS",
+      "subpack": "ADERECOS",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -2,
+          0,
+          6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 11,
+        "row": 13
+      }
+    },
+    {
+      "instanceId": "talho_prop_estante_grimoires_1x1_31",
+      "gridObjectId": "talho_prop_estante_grimoires_1x1",
+      "modelId": "talho_prop_estante_grimoires_1x1",
+      "name": "talho_prop_estante_grimoires_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
+      "format": "glb",
+      "category": "ADERECOS",
+      "subpack": "ADERECOS",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -10,
+          0,
+          -14
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 9,
+        "row": 8
+      }
+    },
+    {
+      "instanceId": "talho_prop_estante_grimoires_1x1_32",
+      "gridObjectId": "talho_prop_estante_grimoires_1x1",
+      "modelId": "talho_prop_estante_grimoires_1x1",
+      "name": "talho_prop_estante_grimoires_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
+      "format": "glb",
+      "category": "ADERECOS",
+      "subpack": "ADERECOS",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          10,
+          0,
+          -14
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 14,
+        "row": 8
+      }
+    },
+    {
+      "instanceId": "talho_prop_barril_sangue_1x1_33",
+      "gridObjectId": "prop_barril_visceral",
+      "modelId": "talho_prop_barril_sangue_1x1",
+      "name": "talho_prop_barril_sangue_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_barril_sangue_1x1.glb",
+      "format": "glb",
+      "category": "ADERECOS",
+      "subpack": "ADERECOS",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          18,
+          0,
+          -6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 16,
+        "row": 10
+      }
+    },
+    {
+      "instanceId": "talho_prop_barril_sangue_1x1_34",
+      "gridObjectId": "prop_barril_visceral",
+      "modelId": "talho_prop_barril_sangue_1x1",
+      "name": "talho_prop_barril_sangue_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_barril_sangue_1x1.glb",
+      "format": "glb",
+      "category": "ADERECOS",
+      "subpack": "ADERECOS",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          18,
+          0,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 16,
+        "row": 11
+      }
+    },
+    {
+      "instanceId": "talho_prop_caixote_ossos_1x1_35",
+      "gridObjectId": "crates",
+      "modelId": "talho_prop_caixote_ossos_1x1",
+      "name": "talho_prop_caixote_ossos_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_caixote_ossos_1x1.glb",
+      "format": "glb",
+      "category": "ADERECOS",
+      "subpack": "ADERECOS",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          18,
+          0,
+          6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 16,
+        "row": 13
+      }
+    },
+    {
+      "instanceId": "talho_prop_caixote_ossos_1x1_36",
+      "gridObjectId": "crates",
+      "modelId": "talho_prop_caixote_ossos_1x1",
+      "name": "talho_prop_caixote_ossos_1x1.glb",
+      "path": "../town-builder/assets/packs/ato2_talho/interiores/talho_prop_caixote_ossos_1x1.glb",
+      "format": "glb",
+      "category": "ADERECOS",
+      "subpack": "ADERECOS",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          18,
+          0,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "gridCoords": {
+        "col": 16,
+        "row": 14
+      }
+    }
+  ],
+  "terrainGrid": [
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_canto_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_portal_arqueado_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_ruina_vazio_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_canto_1x1"
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_disp_gaiola_vertical_humana_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_disp_gaiola_vertical_humana_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_pilar_gotico_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_pilar_gotico_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_prop_estante_grimoires_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_ruina_vazio_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_prop_estatua_guardiao_relevo_2x2"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": "butcher_table"
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": "talho_prop_candelabro_gotico_teto"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_portas_duplas_madeira_ferro"
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_portal_arqueado_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": "talho_disp_gaiola_suspensa_2x2"
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dungeon_ritual",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_portal_arqueado_1x1"
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_prop_estante_grimoires_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_pilar_gotico_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_pilar_gotico_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "prop_barril_visceral"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "prop_barril_visceral"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "crates"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "crates"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_canto_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_portal_arqueado_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_reta_1x1"
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "cobblestone",
+        "elevacao": 0,
+        "objeto": "talho_int_parede_canto_1x1"
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ],
+    [
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      },
+      {
+        "terreno": "dirt",
+        "elevacao": 0,
+        "objeto": null
+      }
+    ]
+  ]
+}

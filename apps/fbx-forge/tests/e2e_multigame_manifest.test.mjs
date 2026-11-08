@@ -128,6 +128,25 @@ const necroTscn = MapSerializer.exportToGodotTscn(loadedNecroMap.data);
 assert.ok(necroTscn.includes('[node name="NECRO_ATO_1_FLORESTA" type="Node3D"]'), 'Saída .tscn de Necro deve conter nó raiz NECRO_ATO_1_FLORESTA');
 console.log(`  ✓ MapSerializer (Necro Ato I) validado: ${loadedNecroMap.data.nodeCount} bones da Floresta Negra carregados de '${necroScene.arquivo_mapa}' e compilados para .tscn.`);
 
+// 8. Testar Comutação para Ato II de Necro (act_02_talho.json) e Classificação de Terrenos e Paredes
+const necroScene2 = gov.selectScene('ato_2_talho');
+assert.equal(necroScene2.id, 'ato_2_talho', 'Deve comutar para ato_2_talho em Necro');
+const loadedNecroAct2 = await MapSerializer.loadSavedMap('necro', 'ato_2_talho', necroScene2.arquivo_mapa);
+assert.ok(loadedNecroAct2 && loadedNecroAct2.data, 'Deve carregar o mapa persistente act_02_talho.json do Ato II de Necro');
+assert.ok(loadedNecroAct2.data.nodeCount >= 30, 'Mapa do Ato II deve conter a Cripta/Distrito do Talho completa');
+const necroAct2Tscn = MapSerializer.exportToGodotTscn(loadedNecroAct2.data);
+assert.ok(necroAct2Tscn.includes('[node name="NECRO_ATO_2_TALHO" type="Node3D"]'), 'Saída .tscn do Ato II deve conter nó raiz NECRO_ATO_2_TALHO');
+console.log(`  ✓ MapSerializer (Necro Ato II) validado: ${loadedNecroAct2.data.nodeCount} bones do Distrito do Talho carregados de '${necroScene2.arquivo_mapa}' e compilados para .tscn.`);
+
+catalog.selectGame('necro');
+const terrenoItem = catalog.items.find(i => i.modelId === 'terreno_dark_grass');
+const pisoDungeonItem = catalog.items.find(i => i.modelId === 'talho_int_piso_pedra_1x1');
+const paredeDungeonItem = catalog.items.find(i => i.modelId === 'talho_int_parede_reta_1x1');
+assert.ok(terrenoItem && terrenoItem.ordem === 'terrenos', 'Tile terreno_dark_grass deve estar listado na ordem terrenos');
+assert.ok(pisoDungeonItem && pisoDungeonItem.ordem === 'terrenos', 'Piso talho_int_piso_pedra_1x1 deve estar listado na ordem terrenos');
+assert.ok(paredeDungeonItem && paredeDungeonItem.ordem === 'infra', 'Parede talho_int_parede_reta_1x1 deve estar listada na ordem infra');
+console.log('  ✓ Terrenos e paredes de masmorra devidamente classificados na Árvore de Assets (terrenos & infra).');
+
 console.log('\n==================================================================');
 console.log('🔥 PROVA E2E MULTI-JOGO & BONES CONCLUÍDA COM 100% DE SUCESSO!');
 console.log('==================================================================\n');

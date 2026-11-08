@@ -18,6 +18,81 @@ export const PRESET_IDS = {
 };
 
 /**
+ * Aplica um Mapa Persistente (3.1.0-persistent-map do FBX Forge / MapSerializer) diretamente à grade 24x24 do jogo.
+ */
+export function aplicarMapaPersistenteNoGrid(mapData, grid, gridSize = 24) {
+  if (!mapData || !Array.isArray(mapData.nodes)) return false;
+
+  // 1. Restaura o terreno base a partir de terrainGrid (se disponível) ou preserva o solo existente
+  const hasTerrainGrid = Array.isArray(mapData.terrainGrid) && mapData.terrainGrid.length > 0;
+  for (let x = 0; x < gridSize; x++) {
+    if (!grid[x]) grid[x] = [];
+    for (let y = 0; y < gridSize; y++) {
+      const savedCell = hasTerrainGrid ? mapData.terrainGrid[x]?.[y] : null;
+      grid[x][y] = {
+        terreno: savedCell?.terreno || grid[x][y]?.terreno || "dark_grass",
+        objeto: null,
+        elevacao: savedCell?.elevacao ?? grid[x][y]?.elevacao ?? 0,
+        faseAnim: grid[x][y]?.faseAnim ?? (Math.random() * Math.PI * 2),
+        nivel: 1,
+        bloqueado: false,
+        ancora: null
+      };
+    }
+  }
+
+  // 2. Posiciona todos os nós/bones serializados na grade 24x24 respeitando seus footprints
+  for (const node of mapData.nodes) {
+    let gx = node.gridCoords?.col;
+    let gy = node.gridCoords?.row;
+    if (typeof gx !== "number" || typeof gy !== "number") {
+      const px = node.transform?.position?.[0] ?? 0;
+      const pz = node.transform?.position?.[2] ?? 0;
+      gx = Math.round((px + 46.0) / 4.0);
+      gy = Math.round((pz + 46.0) / 4.0);
+    }
+    if (gx < 0 || gx >= gridSize || gy < 0 || gy >= gridSize) continue;
+
+    const objId = node.gridObjectId || node.modelId || (node.name ? node.name.replace(/\.[^/.]+$/, "") : null);
+    if (!objId) continue;
+
+    if (grid[gx][gy].terreno === "void") {
+      grid[gx][gy].terreno = "dark_grass";
+    }
+
+    grid[gx][gy].objeto = objId;
+    grid[gx][gy].bloqueado = false;
+    grid[gx][gy].ancora = null;
+    if (node.transform?.rotation) {
+      grid[gx][gy].rotacaoY = node.transform.rotation[1] || 0;
+    }
+
+    const fpRaw = String(node.footprint || "1x1").toLowerCase().replace(/×/g, "x");
+    const [fpW, fpH] = fpRaw.split("x").map(n => parseInt(n, 10) || 1);
+    if (fpW > 1 || fpH > 1) {
+      for (let dx = 0; dx < fpW; dx++) {
+        for (let dy = 0; dy < fpH; dy++) {
+          if (dx === 0 && dy === 0) continue;
+          const nx = gx + dx;
+          const ny = gy + dy;
+          if (nx < gridSize && ny < gridSize) {
+            if (grid[nx][ny].terreno === "void") {
+              grid[nx][ny].terreno = grid[gx][gy].terreno || "dark_grass";
+            }
+            if (!grid[nx][ny].objeto) {
+              grid[nx][ny].bloqueado = true;
+              grid[nx][ny].ancora = { x: gx, y: gy };
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return true;
+}
+
+/**
  * Aplica um preset procedural/canônico à grade do reino
  */
 export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
@@ -340,6 +415,19 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
         }
       }
     }
+
+    // Se houver Mapa Persistente editado pelo Orquestrador (FBX Forge) para o Ato I, aplica suas posições soberanas
+    try {
+      if (typeof localStorage !== "undefined") {
+        const cachedMap = localStorage.getItem("fbx_forge_map_necro_ato_1_floresta");
+        if (cachedMap) {
+          const parsedMap = JSON.parse(cachedMap);
+          if (parsedMap && Array.isArray(parsedMap.nodes) && parsedMap.nodes.length > 0) {
+            aplicarMapaPersistenteNoGrid(parsedMap, grid, gridSize);
+          }
+        }
+      }
+    } catch (e) {}
   } else if (nome === "butcher_district") {
     // ATO II: DISTRITO DO TALHO (Ciclo Visceral · Processamento de Corpos em Carne & Ossos)
     for (let x = 0; x < gridSize; x++) {
@@ -367,6 +455,18 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
     grid[15][10].objeto = "prop_barril_visceral";
     grid[11][8].objeto = "lantern";
     grid[12][15].objeto = "lantern";
+
+    try {
+      if (typeof localStorage !== "undefined") {
+        const cachedMap2 = localStorage.getItem("fbx_forge_map_necro_ato_2_talho");
+        if (cachedMap2) {
+          const parsedMap2 = JSON.parse(cachedMap2);
+          if (parsedMap2 && Array.isArray(parsedMap2.nodes) && parsedMap2.nodes.length > 0) {
+            aplicarMapaPersistenteNoGrid(parsedMap2, grid, gridSize);
+          }
+        }
+      }
+    } catch (e) {}
   } else if (nome === "talho_dungeon" || nome === "talho_interior") {
     // GRANDE COMPLEXO DO TALHO & LABORATÓRIO (Ato II - Masmorra Modular Distribuída)
     // Forjado pelo pipeline soberano do DungeonBuilderTool com 4 setores integrados

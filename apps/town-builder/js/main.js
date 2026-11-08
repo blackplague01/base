@@ -127,7 +127,7 @@ import {
   getCelulaInspecionada,
   setCelulaInspecionada
 } from "./ui/InspecaoModal.js";
-import { aplicarPreset } from "./ui/PresetSystem.js";
+import { aplicarPreset, aplicarMapaPersistenteNoGrid } from "./ui/PresetSystem.js";
 
 // ESTADO GLOBAL DO AMBIENTE
 const isMobile = typeof navigator !== "undefined" && (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (typeof window !== "undefined" && window.innerWidth < 840));
@@ -2320,9 +2320,31 @@ export async function inicializar() {
     FBXModelManager.init();
     await manifestService.init(true);  // forceReload: sempre buscar manifesto fresco (cache-bust)
     manifestService.rehydrateGameCatalog(CATALOGO, FBXModelManager);
-    manifestService.setupLiveSync(CATALOGO, FBXModelManager, () => {
-      montarCatalogoUI(categoriaAtual, CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);
-    });
+    manifestService.setupLiveSync(
+      CATALOGO,
+      FBXModelManager,
+      () => {
+        montarCatalogoUI(categoriaAtual, CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);
+        if (ThreeMapEngine && typeof ThreeMapEngine.syncGrid === "function") {
+          ThreeMapEngine.syncGrid(grid);
+        }
+      },
+      (mapData) => {
+        if (!mapData || !Array.isArray(mapData.nodes)) return;
+        aplicarMapaPersistenteNoGrid(mapData, grid, GRID_SIZE);
+        historico.push(JSON.stringify(grid));
+        salvarNoStorage(grid, STORAGE_KEY);
+        if (VoidStorage && typeof VoidStorage.salvarGrid === "function") {
+          VoidStorage.salvarGrid(grid);
+        }
+        if (PathfinderSystem && typeof PathfinderSystem.initEasyStar === "function") {
+          PathfinderSystem.initEasyStar(grid);
+        }
+        if (ThreeMapEngine && typeof ThreeMapEngine.syncGrid === "function") {
+          ThreeMapEngine.syncGrid(grid);
+        }
+      }
+    );
     window.VoidManifestService = manifestService;
     AtlasCache.init(CATALOGO, TILE_W, TILE_H, desenharTileTerrenoVetorial, desenharObjetoVetorial);
     ajustarTamanhoCanvas();
@@ -2335,6 +2357,16 @@ export async function inicializar() {
     }
     if (savedGrid) {
       grid = savedGrid;
+      try {
+        const forgeMapRaw = localStorage.getItem("fbx_forge_map_necro_ato_1_floresta");
+        if (forgeMapRaw) {
+          const forgeMap = JSON.parse(forgeMapRaw);
+          if (forgeMap && Array.isArray(forgeMap.nodes) && forgeMap.nodes.length > 0) {
+            aplicarMapaPersistenteNoGrid(forgeMap, grid, GRID_SIZE);
+            salvarNoStorage(grid, STORAGE_KEY);
+          }
+        }
+      } catch (e) {}
       historico = [JSON.stringify(grid)];
       historicoRefazer = [];
     } else {

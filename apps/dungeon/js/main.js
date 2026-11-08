@@ -603,8 +603,10 @@ class DungeonEngine {
       for (const n of bp.nodes) {
         const piece = flatItens.find(i => i.id === n.modelId);
         if (piece) {
-          const gx = Math.max(0, Math.min(GRID_SIZE - 1, n.gridCoords?.col ?? Math.round((n.transform?.position?.[0] || 0) / 2 + 12)));
-          const gy = Math.max(0, Math.min(GRID_SIZE - 1, n.gridCoords?.row ?? Math.round((n.transform?.position?.[2] || 0) / 2 + 12)));
+          const rawPx = n.transform?.position?.[0] ?? 0;
+          const rawPz = n.transform?.position?.[2] ?? 0;
+          const gx = Math.max(0, Math.min(GRID_SIZE - 1, Math.round(rawPx / 2.0 + 12)));
+          const gy = Math.max(0, Math.min(GRID_SIZE - 1, Math.round(rawPz / 2.0 + 12)));
           const rotDeg = Math.round(((n.transform?.rotation?.[1] || 0) * 180) / Math.PI);
           await this.colocarObjetoNaCelula(gx, gy, piece, rotDeg);
         }
@@ -624,6 +626,22 @@ class DungeonEngine {
   }
 
   async carregarBlueprintPadrao() {
+    // 0. Conecta escuta em tempo real (Live Sync) com o Orquestrador FBX Forge
+    if (!this._liveSyncBound) {
+      this._liveSyncBound = true;
+      try {
+        this._syncChannel = new BroadcastChannel('necro_void_sync');
+        this._syncChannel.onmessage = async (evt) => {
+          if (evt.data && evt.data.type === 'MAP_UPDATED' && evt.data.projectId === 'dungeon' && evt.data.mapData) {
+            await this.aplicarBlueprint(evt.data.mapData);
+          } else if (evt.data && evt.data.type === 'MANIFEST_UPDATED') {
+            this.modelTemplates.clear();
+            await this.carregarBlueprintPadrao();
+          }
+        };
+      } catch (e) {}
+    }
+
     // 1. Verifica se há mapa editado salvo pelo Orquestrador FBX Forge no cache persistente
     try {
       const cached = localStorage.getItem('fbx_forge_map_dungeon_estrato_1_cripta');

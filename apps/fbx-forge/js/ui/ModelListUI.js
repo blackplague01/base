@@ -17,7 +17,8 @@ export class ModelListUI {
     onDeleteSingle,
     onBatchDelete,
     onReplaceGeometry,
-    onSaveManifest
+    onSaveManifest,
+    onActChange
   }) {
     this.container = container;
     this.searchInput = searchInput;
@@ -31,6 +32,7 @@ export class ModelListUI {
     this.onBatchDelete = onBatchDelete;
     this.onReplaceGeometry = onReplaceGeometry;
     this.onSaveManifest = onSaveManifest;
+    this.onActChange = onActChange;
 
     this.viewMode = 'list'; // 'list' | 'tree'
     this.draggedItemId = null;
@@ -161,6 +163,9 @@ export class ModelListUI {
         this.catalog.setActFilter(e.target.value);
         this._updateSpecialtyDropdown();
         this.render();
+        if (typeof this.onActChange === 'function') {
+          this.onActChange(e.target.value);
+        }
       });
     }
 
@@ -201,6 +206,9 @@ export class ModelListUI {
           if (actSelect) actSelect.value = act;
           this._updateSpecialtyDropdown();
           this.render();
+          if (typeof this.onActChange === 'function') {
+            this.onActChange(act);
+          }
         });
       });
     }

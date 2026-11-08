@@ -140,9 +140,9 @@ await catalog.loadVoidDomainPreset();
 
 const ato1Items = catalog.items.filter(i => i.act === 'ATO_I');
 const ato2Items = catalog.items.filter(i => i.act === 'ATO_II');
-assert.equal(ato1Items.length, 23, 'Catálogo do Bone Studio deve conter exatamente os 23 itens do Ato I');
+assert.equal(ato1Items.length, 27, 'Catálogo do Bone Studio deve conter exatamente os 27 itens do Ato I (23 estruturas/flora/vias + 4 tiles de terreno base)');
 assert.equal(ato2Items.length, 16, 'Catálogo do Bone Studio deve conter os 16 itens oficiais do Ato II');
-assert.equal(catalog.items.length, 39, 'Catálogo do Bone Studio consolidado com 39 itens totais (Atos I e II)');
+assert.equal(catalog.items.length, 43, 'Catálogo do Bone Studio consolidado com 43 itens totais (Atos I e II)');
 
 assert.ok(VERTICAIS_CONQUISTAS.VERTICAL_I, 'Vertical I (O Arquiteto da Matéria) deve existir');
 assert.ok(VERTICAIS_CONQUISTAS.VERTICAL_III, 'Vertical III (A Soberania da Legião) deve existir');
@@ -156,10 +156,10 @@ assert.ok(auditReport.blueprintsLinked.includes('sawmill_blueprint'), 'Relatóri
 assert.ok(auditReport.blueprintsLinked.includes('BP_Sanctuary'), 'Relatório deve listar BP_Sanctuary vinculado');
 
 const biomeAudit = catalog.auditBiomeIntegrity('ATO_I');
-assert.equal(biomeAudit.slotsGatekeeper.aprovado, true, 'Gatekeeper de Pré-Voo deve aprovar 23/23 slots do Ato I');
-assert.equal(biomeAudit.slotsGatekeeper.validos, 23);
+assert.equal(biomeAudit.slotsGatekeeper.aprovado, true, 'Gatekeeper de Pré-Voo deve aprovar 27/27 slots do Ato I');
+assert.equal(biomeAudit.slotsGatekeeper.validos, 27);
 
-console.log(`  ✓ Auditoria do Ato I e Gatekeeper de Pré-Voo: 23/23 slots homologados (100%).`);
+console.log(`  ✓ Auditoria do Ato I e Gatekeeper de Pré-Voo: 27/27 slots homologados (100%).`);
 
 // Verifica sincronia física do manifesto_necro_void.json em disco (fbx-forge/data e town-builder/js/data)
 const forgeManifestPath = path.resolve(__dirname, '../data/manifesto_necro_void.json');

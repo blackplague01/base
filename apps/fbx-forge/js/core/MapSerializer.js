@@ -17,10 +17,13 @@ export class MapSerializer {
       throw new Error('[MapSerializer] Grupo de cena inválido para serialização.');
     }
 
+    const isNecro = (projectDesc?.id === 'necro');
     const nodes = [];
     let idx = 0;
 
     for (const child of sceneGroup.children) {
+      if (child.userData?.isTerrainLayer) continue;
+
       const rawName = child.name || `node_${idx}`;
       const baseModelId = rawName.replace(/\.[^/.]+$/, '').toLowerCase();
       const catalogItem = catalog?.items?.find(
@@ -32,9 +35,9 @@ export class MapSerializer {
       const [offX, offY, offZ] = child.userData?.calibOffset || [0, 0, 0];
       const calibScale = child.userData?.calibScale || 1.0;
 
-      const px = Number(((child.position?.x ?? 0) - offX).toFixed(3));
+      const rawPx = Number(((child.position?.x ?? 0) - offX).toFixed(3));
       const py = Number(((child.position?.y ?? 0) - offY).toFixed(3));
-      const pz = Number(((child.position?.z ?? 0) - offZ).toFixed(3));
+      const rawPz = Number(((child.position?.z ?? 0) - offZ).toFixed(3));
       const rx = Number((child.rotation?.x ?? 0).toFixed(4));
       const ry = Number((child.rotation?.y ?? 0).toFixed(4));
       const rz = Number((child.rotation?.z ?? 0).toFixed(4));
@@ -42,9 +45,26 @@ export class MapSerializer {
       const sy = Number(((child.scale?.y ?? 1) / (calibScale || 1)).toFixed(3));
       const sz = Number(((child.scale?.z ?? 1) / (calibScale || 1)).toFixed(3));
 
+      let col, row, px, pz;
+      if (isNecro) {
+        col = Math.max(0, Math.min(23, Math.round((rawPx + 46.0) / 4.0)));
+        row = Math.max(0, Math.min(23, Math.round((rawPz + 46.0) / 4.0)));
+        px = Number(((col - 11.5) * 4.0).toFixed(3));
+        pz = Number(((row - 11.5) * 4.0).toFixed(3));
+      } else {
+        col = Math.round(rawPx / 2.0);
+        row = Math.round(rawPz / 2.0);
+        px = rawPx;
+        pz = rawPz;
+      }
+
+      const resolvedModelId = catalogItem ? catalogItem.modelId : baseModelId;
+      const gridObjectId = child.userData?.gridObjectId || resolvedModelId;
+
       nodes.push({
         instanceId: `${baseModelId}_${idx}`,
-        modelId: catalogItem ? catalogItem.modelId : baseModelId,
+        modelId: resolvedModelId,
+        gridObjectId,
         name: rawName,
         path: catalogItem ? catalogItem.path : `assets/packs/ato2_talho/interiores/${rawName}`,
         format: catalogItem ? catalogItem.format : 'glb',
@@ -57,14 +77,35 @@ export class MapSerializer {
           scale: [sx, sy, sz]
         },
         gridCoords: {
-          col: Math.round(px / 2.0),
-          row: Math.round(pz / 2.0)
+          col,
+          row
         }
       });
       idx++;
     }
 
-    return {
+    // Preserva e sincroniza a malha de terreno 24x24 (terrainGrid) com as novas coordenadas dos nós
+    let terrainGrid = undefined;
+    if (isNecro && Array.isArray(sceneGroup.userData?.terrainGrid)) {
+      terrainGrid = sceneGroup.userData.terrainGrid.map(colArr =>
+        Array.isArray(colArr)
+          ? colArr.map(cell => ({
+              terreno: cell?.terreno || 'dark_grass',
+              elevacao: cell?.elevacao || 0,
+              objeto: null
+            }))
+          : []
+      );
+      for (const n of nodes) {
+        const c = n.gridCoords?.col;
+        const r = n.gridCoords?.row;
+        if (c >= 0 && c < 24 && r >= 0 && r < 24 && terrainGrid[c]?.[r]) {
+          terrainGrid[c][r].objeto = n.gridObjectId || n.modelId;
+        }
+      }
+    }
+
+    const result = {
       schemaVersion: '3.1.0-persistent-map',
       projectId: projectDesc?.id || 'dungeon',
       projectName: projectDesc?.nome || 'Gothic Dungeon Builder',
@@ -79,6 +120,10 @@ export class MapSerializer {
       nodeCount: nodes.length,
       nodes
     };
+    if (terrainGrid) {
+      result.terrainGrid = terrainGrid;
+    }
+    return result;
   }
 
   /**

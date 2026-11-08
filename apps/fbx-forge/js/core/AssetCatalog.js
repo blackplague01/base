@@ -69,6 +69,10 @@ export const SLOTS_CANONICOS_ATO_1 = [
   { slot_id: 'ATO1_MAG_01', ordem: 'CONQUISTA', papel: 'santuario_almas', cascaPadrao: 'sanctuary', fp: '3x3', conquista: 'arch_necropolis' },
   { slot_id: 'ATO1_VIA_01', ordem: 'TERRENOS', papel: 'piso_tabuas', cascaPadrao: 'piso_tabuas_floresta', fp: '1x1' },
   { slot_id: 'ATO1_VIA_02', ordem: 'TERRENOS', papel: 'trilha_batida', cascaPadrao: 'path_a', fp: '1x1' },
+  { slot_id: 'ATO1_TER_01', ordem: 'TERRENOS', papel: 'solo_grama_escura', cascaPadrao: 'terreno_dark_grass', fp: '1x1' },
+  { slot_id: 'ATO1_TER_02', ordem: 'TERRENOS', papel: 'solo_terra_batida', cascaPadrao: 'terreno_dirt', fp: '1x1' },
+  { slot_id: 'ATO1_TER_03', ordem: 'TERRENOS', papel: 'solo_calcamanto_pedra', cascaPadrao: 'terreno_cobblestone', fp: '1x1' },
+  { slot_id: 'ATO1_TER_04', ordem: 'TERRENOS', papel: 'solo_corrompido_vazio', cascaPadrao: 'terreno_corrupted_soil', fp: '1x1' },
   { slot_id: 'ATO1_LEG_01', ordem: 'LEGIAO', papel: 'coletor_lenhador', cascaPadrao: 'tier1_cria_cadaverica', fp: '1x1', conquista: 'legion_initiate' },
   { slot_id: 'ATO1_LEG_02', ordem: 'LEGIAO', papel: 'arrastador_corpos', cascaPadrao: 'tier1_arrastador_mordecai', fp: '1x1', conquista: 'reap_first_corpse' }
 ];
@@ -125,9 +129,13 @@ export const DICIONARIO_CANONICO = {
   // 4. MAGIA & MONUMENTO (1 SLOT SAGRADO DO ATO I)
   'sanctuary': { slot_id: 'ATO1_MAG_01', tipo: 'Santuário de Devoção', papel: 'Santuário Consagrado do Vazio', ato: 'ATO_I', ordem: 'magic', cat: 'CONQUISTA', subpack: 'CONQUISTA', especialidade: 'magia', criticidade: 'conquista', footprint: '3x3', custo: { madeira: 45, carneOssos: 25, essencia: 5 }, sagaGoal: 'sede_de_almas', autolinkBlueprint: 'BP_Sanctuary' },
 
-  // 5. TERRENOS & VIAS (2 SLOTS CANÔNICOS DO ATO I)
+  // 5. TERRENOS & VIAS (6 SLOTS CANÔNICOS DO ATO I: 2 VIAS + 4 TILES DE BIOMA)
   'piso_tabuas_floresta': { slot_id: 'ATO1_VIA_01', tipo: 'Via Florestal', papel: 'Passadiço de Tábuas de Madeira', ato: 'ATO_I', ordem: 'terrenos', cat: 'TERRENOS', subpack: 'TERRENOS', especialidade: 'vias', criticidade: 'cosmetico', footprint: '1x1', custo: { madeira: 1, carneOssos: 0, essencia: 0 } },
   'path_a': { slot_id: 'ATO1_VIA_02', tipo: 'Via Florestal', papel: 'Trilha de Terra e Folhagens A', ato: 'ATO_I', ordem: 'terrenos', cat: 'TERRENOS', subpack: 'TERRENOS', especialidade: 'vias', criticidade: 'cosmetico', footprint: '1x1', custo: { madeira: 1, carneOssos: 0, essencia: 0 } },
+  'terreno_dark_grass': { slot_id: 'ATO1_TER_01', tipo: 'Solo Base do Bioma', papel: 'Tile de Grama Escura da Floresta (1x1)', ato: 'ATO_I', ordem: 'terrenos', cat: 'TERRENOS', subpack: 'TERRENOS', especialidade: 'solos', criticidade: 'vital', footprint: '1x1', custo: { madeira: 0, carneOssos: 0, essencia: 0 } },
+  'terreno_dirt': { slot_id: 'ATO1_TER_02', tipo: 'Solo Base do Bioma', papel: 'Tile de Terra Revolvida / Estrada (1x1)', ato: 'ATO_I', ordem: 'terrenos', cat: 'TERRENOS', subpack: 'TERRENOS', especialidade: 'solos', criticidade: 'vital', footprint: '1x1', custo: { madeira: 0, carneOssos: 0, essencia: 0 } },
+  'terreno_cobblestone': { slot_id: 'ATO1_TER_03', tipo: 'Solo Base do Bioma', papel: 'Tile de Calçamento de Pedra Sombria (1x1)', ato: 'ATO_I', ordem: 'terrenos', cat: 'TERRENOS', subpack: 'TERRENOS', especialidade: 'solos', criticidade: 'vital', footprint: '1x1', custo: { madeira: 0, carneOssos: 0, essencia: 0 } },
+  'terreno_corrupted_soil': { slot_id: 'ATO1_TER_04', tipo: 'Solo Base do Bioma', papel: 'Tile de Solo Corrompido pelo Vazio (1x1)', ato: 'ATO_I', ordem: 'terrenos', cat: 'TERRENOS', subpack: 'TERRENOS', especialidade: 'solos', criticidade: 'vital', footprint: '1x1', custo: { madeira: 0, carneOssos: 0, essencia: 0 } },
 
   // 6. LEGIÃO & CRIATURAS (2 SLOTS SOBERANOS DO ATO I)
   'tier1_cria_cadaverica': { slot_id: 'ATO1_LEG_01', tipo: 'Criatura Soberana', papel: 'Cria Cadavérica · Servo Coletor', ato: 'ATO_I', ordem: 'legiao', cat: 'CRIATURAS', subpack: 'LEGIAO', especialidade: 'servical', criticidade: 'vital', lootTipo: 'madeira', lootQtd: 2, footprint: '1x1', sagaGoal: 'despertar_dos_servos', aptoTalho: false },
@@ -437,8 +445,8 @@ export class AssetCatalog {
               ...itemDef,
               act: actKey,
               subpack: subpackName,
-              cat: subpackName === 'INFRA' ? 'INFRA' : (subpackName === 'NATUREZA' ? 'NATUREZA' : (subpackName === 'CONQUISTA' ? 'TALHO' : (subpackName === 'LEGIAO' ? 'CRIATURAS' : 'ADERECOS'))),
-              ordem: subpackName === 'LEGIAO' ? 'legiao' : undefined
+              cat: subpackName === 'INFRA' ? 'INFRA' : (subpackName === 'NATUREZA' ? 'NATUREZA' : (subpackName === 'CONQUISTA' ? 'TALHO' : (subpackName === 'LEGIAO' ? 'CRIATURAS' : (subpackName === 'TERRENOS' ? 'TERRENOS' : 'ADERECOS')))),
+              ordem: itemDef.ordem || (subpackName === 'LEGIAO' ? 'legiao' : (subpackName === 'TERRENOS' ? 'terrenos' : undefined))
             }
           });
         }
@@ -480,7 +488,7 @@ export class AssetCatalog {
             defaultRelPath = `assets/packs/ato1_floresta/natureza/${key}.glb`;
           } else if (['cabana_pioneira_floresta', 'casa_enxaimel_floresta', 'celeiro_graos_floresta', 'torre_vigia_floresta', 'shrine', 'sawmill'].includes(key)) {
             defaultRelPath = `assets/packs/ato1_floresta/infra/${key}.glb`;
-          } else if (key === 'piso_tabuas_floresta') {
+          } else if (key === 'piso_tabuas_floresta' || key === 'path_a' || key.startsWith('terreno_')) {
             defaultRelPath = `assets/packs/ato1_floresta/vias/${key}.glb`;
           } else if (['nexus', 'iron_gate', 'void_gate'].includes(key)) {
             defaultRelPath = `assets/packs/ato2_talho/infra/${key}.glb`;
@@ -522,7 +530,7 @@ export class AssetCatalog {
       const category = def.cat || canon.cat || 'INFRA';
       const subpack = def.subpack || canon.subpack || category;
       const especialidade = def.especialidade || canon.especialidade || this._inferSpecialty({ name: fileName, subpack, category });
-      const ordem = (canon && canon.ordem) || this._inferOrdem({ name: fileName, category, subpack, especialidade, act });
+      const ordem = def.ordem || (canon && canon.ordem) || this._inferOrdem({ name: fileName, category, subpack, especialidade, act });
       const criticidade = def.criticidade || canon.criticidade || 'cosmetico';
       // PROTOCOLO DE IMUTABILIDADE DO VAZIO: O Dicionário Canônico tem soberania absoluta sobre o footprint.
       const footprint = ((canon.footprint || def.footprint || '1x1')).replace(/×/g, 'x');
@@ -873,12 +881,27 @@ export class AssetCatalog {
     const act = ((item && item.act) || '').toLowerCase();
 
     // 1. Legião Imortal (Criaturas, servos, mordecai, ceifador, cria)
-    if (cat === 'criaturas' || subpack === 'legiao' || act === 'legiao' || name.includes('mordecai') || name.includes('cria') || name.includes('ceifador') || name.includes('guardiao') || name.includes('zombie')) {
+    if ((cat === 'criaturas' || subpack === 'legiao' || act === 'legiao' || name.includes('mordecai') || name.includes('cria') || name.includes('ceifador') || name.includes('zombie')) && !name.includes('estatua')) {
       return 'legiao';
     }
 
-    // 2. Refino Visceral (Mesas de talho, cowking, bancadas de evisceração)
-    if (spec === 'refino' || cat === 'talho' || subpack === 'talho' || name.includes('butcher') || name.includes('cowking') || name.includes('talho') || name.includes('eviscera')) {
+    // 2. Pisos, Terrenos & Solos (Prioridade antes de 'talho' para classificar talho_int_piso_* e terreno_* em Terrenos)
+    if (cat === 'terrenos' || subpack === 'terrenos' || spec === 'solos' || spec === 'covas' || name.startsWith('terreno_') || name.includes('_piso_') || name === 'piso_tabuas_floresta' || name === 'path_a' || name.includes('floor_dirt') || name.includes('floor_grass') || name.includes('terrain') || name.includes('dirt') || name.includes('grave') || name.includes('fosso')) {
+      return 'terrenos';
+    }
+
+    // 3. Infraestrutura Arquitetônica de Dungeon / Cripta (Paredes, Pilares, Portas, Portais)
+    if (name.includes('_parede_') || name.includes('_pilar_') || name.includes('_portas_') || name.includes('_portal_') || name.startsWith('talho_int_')) {
+      return 'infra';
+    }
+
+    // 4. Adereços de Cripta / Talho (Props decorativos e relíquias)
+    if (name.startsWith('talho_prop_')) {
+      return 'aderecos';
+    }
+
+    // 5. Refino Visceral (Mesas de talho, cowking, bancadas de evisceração, talho_disp_*)
+    if (spec === 'refino' || cat === 'talho' || subpack === 'talho' || name.startsWith('talho_disp_') || name.includes('butcher') || name.includes('cowking') || name.includes('talho') || name.includes('eviscera')) {
       return 'refino';
     }
 
@@ -1510,7 +1533,7 @@ export class AssetCatalog {
     // Agrupa itens do catálogo por Bioma e Sub-Pack
     const mapSubpacks = (actKey) => {
       const itemsOfAct = this.items.filter(i => i.act === actKey);
-      const subpacks = { INFRA: [], NATUREZA: [], CONQUISTA: [], ADERECOS: [], LEGIAO: [] };
+      const subpacks = { INFRA: [], NATUREZA: [], TERRENOS: [], CONQUISTA: [], ADERECOS: [], LEGIAO: [] };
 
       for (const item of itemsOfAct) {
         const sub = item.subpack || item.category || 'ADERECOS';
@@ -1519,6 +1542,7 @@ export class AssetCatalog {
         subpacks[targetSubKey].push({
           id: item.name.replace(/\.[^/.]+$/, '').toLowerCase(),
           nome: item.papel || item.name,
+          ordem: item.ordem || undefined,
           slot_id: item.slot_id || item.slotId || undefined,
           papel: item.papelOntologico || item.role || undefined,
           role: item.role || item.papelOntologico || undefined,

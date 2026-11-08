@@ -877,9 +877,9 @@ class VoidManifestService {
 
   /**
    * Conecta o jogo ao canal assíncrono de eventos do Bone Studio (BroadcastChannel / storage)
-   * Quando o Bone Studio deletar, substituir GLB ou salvar metadados, o jogo atualiza em tempo real.
+   * Quando o Bone Studio deletar, substituir GLB, salvar metadados ou mover um bone na Cena do Ato, o jogo atualiza em tempo real.
    */
-  setupLiveSync(CATALOGO, FBXModelManager, onCatalogChanged) {
+  setupLiveSync(CATALOGO, FBXModelManager, onCatalogChanged, onMapChanged) {
     try {
       this.syncChannel = new BroadcastChannel('necro_void_sync');
       this.syncChannel.onmessage = async (evt) => {
@@ -892,6 +892,11 @@ class VoidManifestService {
           }
           if (typeof onCatalogChanged === 'function') {
             onCatalogChanged();
+          }
+        } else if (evt.data && evt.data.type === 'MAP_UPDATED') {
+          console.log(`[VoidManifestService] Mapa Persistente atualizado em tempo real (${evt.data.sceneId}):`, evt.data.mapData?.nodeCount, 'nós.');
+          if (typeof onMapChanged === 'function' && evt.data.mapData) {
+            onMapChanged(evt.data.mapData, evt.data.sceneId);
           }
         }
       };
@@ -906,6 +911,14 @@ class VoidManifestService {
           if (typeof onCatalogChanged === 'function') {
             onCatalogChanged();
           }
+        } else if (e.key === 'necro_map_version' || (e.key && e.key.startsWith('fbx_forge_map_necro_'))) {
+          try {
+            const raw = localStorage.getItem('fbx_forge_map_necro_ato_1_floresta') || localStorage.getItem('fbx_forge_map_necro_ato_2_talho');
+            if (raw && typeof onMapChanged === 'function') {
+              const parsed = JSON.parse(raw);
+              onMapChanged(parsed, parsed.sceneId);
+            }
+          } catch (err) {}
         }
       });
     }

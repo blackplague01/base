@@ -901,13 +901,16 @@ export class Viewer3D {
     // Intersecta todo o modelo recursivamente (incluindo meshes raiz ou aninhadas)
     const intersects = this.raycaster.intersectObject(this.currentModel, true);
     if (intersects.length > 0) {
-      // Encontra o primeiro objeto que seja Mesh visível
-      const hit = intersects.find(i => i.object.isMesh && i.object.visible) || intersects[0];
+      // Prioriza objetos sobre o solo (não-terreno) antes de selecionar tiles de terreno
+      const hit = intersects.find(i => i.object.isMesh && i.object.visible && !i.object.userData?.isTerrainTile && !i.object.parent?.userData?.isTerrainLayer) ||
+                  intersects.find(i => i.object.isMesh && i.object.visible) ||
+                  intersects[0];
       let targetObj = hit.object;
 
       // Se a cena ativa for uma Cena Master (Orquestrador de Ato/Estrato), sobe até o Bone raiz instanciado
       if (this.currentModel.userData?.isMasterScene || (this.currentModel.name || '').startsWith('MasterScene_')) {
         while (targetObj.parent && targetObj.parent !== this.currentModel) {
+          if (targetObj.parent.userData?.isTerrainLayer) break;
           targetObj = targetObj.parent;
         }
       }
@@ -1150,6 +1153,42 @@ export class Viewer3D {
     return meshes;
   }
 
+  /**
+   * Sanitiza texturas órfãs ou sem imagem válida (.image indefinido ou sem .width)
+   * antes de passar o grafo para THREE.GLTFExporter, prevenindo o crash
+   * "Cannot read properties of undefined (reading 'width')".
+   */
+  _sanitizeMaterialsForGLTFExport(root) {
+    if (!root) return;
+    const texSlots = [
+      'map', 'normalMap', 'roughnessMap', 'metalnessMap',
+      'aoMap', 'emissiveMap', 'alphaMap', 'bumpMap',
+      'displacementMap', 'lightMap', 'envMap', 'specularMap'
+    ];
+    root.traverse((child) => {
+      if (!child.isMesh || !child.material) return;
+      const isArray = Array.isArray(child.material);
+      const mats = (isArray ? child.material : [child.material]).map((origMat) => {
+        if (!origMat) return new THREE.MeshStandardMaterial({ color: 0x8a8f98, roughness: 0.75 });
+        const m = origMat.clone();
+        for (const slot of texSlots) {
+          const tex = m[slot];
+          if (tex) {
+            const img = tex.image || tex.source?.data;
+            const w = img && (img.width || img.naturalWidth || img.videoWidth);
+            const h = img && (img.height || img.naturalHeight || img.videoHeight);
+            if (!img || !w || !h) {
+              m[slot] = null;
+            }
+          }
+        }
+        m.needsUpdate = true;
+        return m;
+      });
+      child.material = isArray ? mats : mats[0];
+    });
+  }
+
   exportCurrentSceneToGLB(binary = true) {
     return new Promise((resolve, reject) => {
       if (!this.currentModel) {
@@ -1180,6 +1219,8 @@ export class Viewer3D {
       const exportRoot = new THREE.Group();
       exportRoot.name = (this.currentModel.name || 'modelo_composto').trim();
       exportRoot.add(clone);
+
+      this._sanitizeMaterialsForGLTFExport(exportRoot);
 
       // Garante recorte transparente estrito (alphaMode: MASK) para texturas PNG embutidas
       exportRoot.traverse((child) => {
@@ -1381,6 +1422,8 @@ export class Viewer3D {
       clone.updateMatrixWorld(true);
       exportRoot.add(clone);
 
+      this._sanitizeMaterialsForGLTFExport(exportRoot);
+
       const exporter = new THREE.GLTFExporter();
       const options = {
         binary: binary,
@@ -1461,6 +1504,8 @@ export class Viewer3D {
         clone.updateMatrixWorld(true);
         exportRoot.add(clone);
       }
+
+      this._sanitizeMaterialsForGLTFExport(exportRoot);
 
       // 4. Exportação GLB Binária com materiais PBR e texturas embutidas
       const exporter = new THREE.GLTFExporter();

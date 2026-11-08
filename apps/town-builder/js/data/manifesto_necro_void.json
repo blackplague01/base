@@ -994,7 +994,8 @@
             "capacidade": {
               "bonusVelocidade": 0.3
             },
-            "conquista_vinculada": null
+            "conquista_vinculada": null,
+            "ordem": "terrenos"
           },
           {
             "id": "path_a",
@@ -1024,6 +1025,145 @@
             ],
             "capacidade": {
               "bonusVelocidade": 0.15
+            },
+            "conquista_vinculada": null,
+            "ordem": "terrenos"
+          },
+          {
+            "id": "terreno_dark_grass",
+            "nome": "Terreno · Relva Escura da Floresta (1x1)",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/vias/terreno_dark_grass.glb",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "colisor": [
+              2,
+              0.22,
+              2
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "operacao": "passivo",
+            "ordem": "terrenos",
+            "especialidade": "solos",
+            "slot_id": "ATO1_TER_01",
+            "papel": "solo_relva_escura",
+            "role": "solo_relva_escura",
+            "tags": [
+              "terrenos",
+              "solos",
+              "bioma",
+              "floresta"
+            ],
+            "capacidade": {
+              "caminhavel": true
+            },
+            "conquista_vinculada": null
+          },
+          {
+            "id": "terreno_dirt",
+            "nome": "Terreno · Terra Batida & Veia Abissal (1x1)",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/vias/terreno_dirt.glb",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "colisor": [
+              2,
+              0.18,
+              2
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "operacao": "passivo",
+            "ordem": "terrenos",
+            "especialidade": "solos",
+            "slot_id": "ATO1_TER_02",
+            "papel": "solo_terra_batida",
+            "role": "solo_terra_batida",
+            "tags": [
+              "terrenos",
+              "solos",
+              "veias",
+              "estrada"
+            ],
+            "capacidade": {
+              "caminhavel": true,
+              "bonusVelocidade": 0.1
+            },
+            "conquista_vinculada": null
+          },
+          {
+            "id": "terreno_cobblestone",
+            "nome": "Terreno · Calçamento Senhorial de Pedra (1x1)",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/vias/terreno_cobblestone.glb",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "colisor": [
+              2,
+              0.24,
+              2
+            ],
+            "custo": {
+              "madeira": 1,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "operacao": "passivo",
+            "ordem": "terrenos",
+            "especialidade": "solos",
+            "slot_id": "ATO1_TER_03",
+            "papel": "solo_calcamento_pedra",
+            "role": "solo_calcamento_pedra",
+            "tags": [
+              "terrenos",
+              "solos",
+              "pedra",
+              "praca"
+            ],
+            "capacidade": {
+              "caminhavel": true,
+              "bonusVelocidade": 0.25
+            },
+            "conquista_vinculada": null
+          },
+          {
+            "id": "terreno_corrupted_soil",
+            "nome": "Terreno · Solo Corrompido do Vazio (1x1)",
+            "formato": "glb",
+            "caminho": "assets/packs/ato1_floresta/vias/terreno_corrupted_soil.glb",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "colisor": [
+              2,
+              0.2,
+              2
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 1,
+              "essencia": 0
+            },
+            "operacao": "passivo",
+            "ordem": "terrenos",
+            "especialidade": "solos",
+            "slot_id": "ATO1_TER_04",
+            "papel": "solo_corrompido_vazio",
+            "role": "solo_corrompido_vazio",
+            "tags": [
+              "terrenos",
+              "solos",
+              "vazio",
+              "corrupcao"
+            ],
+            "capacidade": {
+              "caminhavel": true
             },
             "conquista_vinculada": null
           }
@@ -1100,8 +1240,9 @@
             },
             "papel": "Piso modular base para assentamento da grade interna",
             "triangulos": 20,
-            "ordem": "infra",
-            "slot_id": "ATO2_INF_1"
+            "ordem": "terrenos",
+            "slot_id": "ATO2_INF_1",
+            "especialidade": "solos"
           },
           {
             "id": "talho_int_piso_ritual_torus_4x4",
@@ -1128,8 +1269,9 @@
             },
             "papel": "Área central de rituais de consagração e drenagem de almas",
             "triangulos": 1024,
-            "ordem": "infra",
-            "slot_id": "ATO2_INF_2"
+            "ordem": "terrenos",
+            "slot_id": "ATO2_INF_2",
+            "especialidade": "solos"
           },
           {
             "id": "talho_int_parede_reta_1x1",
@@ -1157,7 +1299,8 @@
             "papel": "Segmento linear de bloqueio perimetral de câmaras",
             "triangulos": 624,
             "ordem": "infra",
-            "slot_id": "ATO2_INF_3"
+            "slot_id": "ATO2_INF_3",
+            "especialidade": "arquitetura"
           },
           {
             "id": "talho_int_parede_canto_1x1",
@@ -1185,7 +1328,8 @@
             "papel": "Fechamento perimetral em ângulo reto",
             "triangulos": 1302,
             "ordem": "infra",
-            "slot_id": "ATO2_INF_4"
+            "slot_id": "ATO2_INF_4",
+            "especialidade": "arquitetura"
           },
           {
             "id": "talho_int_parede_ruina_vazio_1x1",
@@ -1213,7 +1357,8 @@
             "papel": "Transição visual entre a câmara construída e a invasão do Vazio",
             "triangulos": 1572,
             "ordem": "infra",
-            "slot_id": "ATO2_INF_5"
+            "slot_id": "ATO2_INF_5",
+            "especialidade": "arquitetura"
           },
           {
             "id": "talho_int_pilar_gotico_1x1",
@@ -1241,7 +1386,8 @@
             "papel": "Coluna nos cruzamentos do grid interno para sustentação do teto",
             "triangulos": 712,
             "ordem": "infra",
-            "slot_id": "ATO2_INF_6"
+            "slot_id": "ATO2_INF_6",
+            "especialidade": "arquitetura"
           },
           {
             "id": "talho_int_portal_arqueado_1x1",
@@ -1269,7 +1415,8 @@
             "papel": "Moldura de passagem entre compartimentos internos",
             "triangulos": 2407,
             "ordem": "infra",
-            "slot_id": "ATO2_INF_7"
+            "slot_id": "ATO2_INF_7",
+            "especialidade": "arquitetura"
           },
           {
             "id": "talho_int_portas_duplas_madeira_ferro",
@@ -1297,7 +1444,8 @@
             "papel": "Portas interativas com pivot nos batentes para scripts de abertura/tranca",
             "triangulos": 20518,
             "ordem": "infra",
-            "slot_id": "ATO2_INF_8"
+            "slot_id": "ATO2_INF_8",
+            "especialidade": "arquitetura"
           }
         ],
         "CONQUISTA": [
@@ -1328,7 +1476,8 @@
             "papel": "Receptáculo aéreo para armazenar carcaças e colher essência destilada",
             "triangulos": 21868,
             "ordem": "refino",
-            "slot_id": "ATO2_REF_1"
+            "slot_id": "ATO2_REF_1",
+            "especialidade": "talho"
           },
           {
             "id": "talho_disp_gaiola_vertical_humana_1x1",
@@ -1357,7 +1506,8 @@
             "papel": "Gaiola individual para conter servos rebeldes ou almas capturadas",
             "triangulos": 11660,
             "ordem": "refino",
-            "slot_id": "ATO2_REF_2"
+            "slot_id": "ATO2_REF_2",
+            "especialidade": "talho"
           },
           {
             "id": "talho_disp_pedestal_evisceracao_1x1",
@@ -1387,7 +1537,8 @@
             "papel": "Mesa de dissecação sacrificial e consagradora",
             "triangulos": 3118,
             "ordem": "refino",
-            "slot_id": "ATO2_REF_3"
+            "slot_id": "ATO2_REF_3",
+            "especialidade": "talho"
           }
         ],
         "ADERECOS": [
@@ -1417,7 +1568,8 @@
             "papel": "Armazena códices, receitas de talho e aprimoramentos arcanos",
             "triangulos": 14528,
             "ordem": "aderecos",
-            "slot_id": "ATO2_DEC_1"
+            "slot_id": "ATO2_DEC_1",
+            "especialidade": "props"
           },
           {
             "id": "talho_prop_candelabro_gotico_teto",
@@ -1451,7 +1603,8 @@
             "papel": "Iluminação suave e atmosférica suspensa no centro da abóbada",
             "triangulos": 56636,
             "ordem": "aderecos",
-            "slot_id": "ATO2_DEC_2"
+            "slot_id": "ATO2_DEC_2",
+            "especialidade": "props"
           },
           {
             "id": "talho_prop_barril_sangue_1x1",
@@ -1481,7 +1634,8 @@
             "papel": "Estoque local de vísceras para abastecer os artesãos do vazio",
             "triangulos": 978,
             "ordem": "aderecos",
-            "slot_id": "ATO2_DEC_3"
+            "slot_id": "ATO2_DEC_3",
+            "especialidade": "props"
           },
           {
             "id": "talho_prop_caixote_ossos_1x1",
@@ -1511,7 +1665,8 @@
             "papel": "Estoque de ossadas secas usadas para fortificação e munição",
             "triangulos": 560,
             "ordem": "aderecos",
-            "slot_id": "ATO2_DEC_4"
+            "slot_id": "ATO2_DEC_4",
+            "especialidade": "props"
           },
           {
             "id": "talho_prop_estatua_guardiao_relevo_2x2",
@@ -1539,7 +1694,8 @@
             "papel": "Guardião de pedra abençoado que reduz o consumo de Sede de Almas na câmara",
             "triangulos": 41366,
             "ordem": "aderecos",
-            "slot_id": "ATO2_DEC_5"
+            "slot_id": "ATO2_DEC_5",
+            "especialidade": "props"
           }
         ]
       }
@@ -2829,7 +2985,8 @@
                 "capacidade": {
                   "bonusVelocidade": 0.3
                 },
-                "conquista_vinculada": null
+                "conquista_vinculada": null,
+                "ordem": "terrenos"
               },
               {
                 "id": "path_a",
@@ -2859,6 +3016,145 @@
                 ],
                 "capacidade": {
                   "bonusVelocidade": 0.15
+                },
+                "conquista_vinculada": null,
+                "ordem": "terrenos"
+              },
+              {
+                "id": "terreno_dark_grass",
+                "nome": "Terreno · Relva Escura da Floresta (1x1)",
+                "formato": "glb",
+                "caminho": "assets/packs/ato1_floresta/vias/terreno_dark_grass.glb",
+                "criticidade": "vital",
+                "footprint": "1x1",
+                "colisor": [
+                  2,
+                  0.22,
+                  2
+                ],
+                "custo": {
+                  "madeira": 0,
+                  "carneOssos": 0,
+                  "essencia": 0
+                },
+                "operacao": "passivo",
+                "ordem": "terrenos",
+                "especialidade": "solos",
+                "slot_id": "ATO1_TER_01",
+                "papel": "solo_relva_escura",
+                "role": "solo_relva_escura",
+                "tags": [
+                  "terrenos",
+                  "solos",
+                  "bioma",
+                  "floresta"
+                ],
+                "capacidade": {
+                  "caminhavel": true
+                },
+                "conquista_vinculada": null
+              },
+              {
+                "id": "terreno_dirt",
+                "nome": "Terreno · Terra Batida & Veia Abissal (1x1)",
+                "formato": "glb",
+                "caminho": "assets/packs/ato1_floresta/vias/terreno_dirt.glb",
+                "criticidade": "vital",
+                "footprint": "1x1",
+                "colisor": [
+                  2,
+                  0.18,
+                  2
+                ],
+                "custo": {
+                  "madeira": 0,
+                  "carneOssos": 0,
+                  "essencia": 0
+                },
+                "operacao": "passivo",
+                "ordem": "terrenos",
+                "especialidade": "solos",
+                "slot_id": "ATO1_TER_02",
+                "papel": "solo_terra_batida",
+                "role": "solo_terra_batida",
+                "tags": [
+                  "terrenos",
+                  "solos",
+                  "veias",
+                  "estrada"
+                ],
+                "capacidade": {
+                  "caminhavel": true,
+                  "bonusVelocidade": 0.1
+                },
+                "conquista_vinculada": null
+              },
+              {
+                "id": "terreno_cobblestone",
+                "nome": "Terreno · Calçamento Senhorial de Pedra (1x1)",
+                "formato": "glb",
+                "caminho": "assets/packs/ato1_floresta/vias/terreno_cobblestone.glb",
+                "criticidade": "vital",
+                "footprint": "1x1",
+                "colisor": [
+                  2,
+                  0.24,
+                  2
+                ],
+                "custo": {
+                  "madeira": 1,
+                  "carneOssos": 0,
+                  "essencia": 0
+                },
+                "operacao": "passivo",
+                "ordem": "terrenos",
+                "especialidade": "solos",
+                "slot_id": "ATO1_TER_03",
+                "papel": "solo_calcamento_pedra",
+                "role": "solo_calcamento_pedra",
+                "tags": [
+                  "terrenos",
+                  "solos",
+                  "pedra",
+                  "praca"
+                ],
+                "capacidade": {
+                  "caminhavel": true,
+                  "bonusVelocidade": 0.25
+                },
+                "conquista_vinculada": null
+              },
+              {
+                "id": "terreno_corrupted_soil",
+                "nome": "Terreno · Solo Corrompido do Vazio (1x1)",
+                "formato": "glb",
+                "caminho": "assets/packs/ato1_floresta/vias/terreno_corrupted_soil.glb",
+                "criticidade": "cosmetico",
+                "footprint": "1x1",
+                "colisor": [
+                  2,
+                  0.2,
+                  2
+                ],
+                "custo": {
+                  "madeira": 0,
+                  "carneOssos": 1,
+                  "essencia": 0
+                },
+                "operacao": "passivo",
+                "ordem": "terrenos",
+                "especialidade": "solos",
+                "slot_id": "ATO1_TER_04",
+                "papel": "solo_corrompido_vazio",
+                "role": "solo_corrompido_vazio",
+                "tags": [
+                  "terrenos",
+                  "solos",
+                  "vazio",
+                  "corrupcao"
+                ],
+                "capacidade": {
+                  "caminhavel": true
                 },
                 "conquista_vinculada": null
               }
@@ -2935,8 +3231,9 @@
                 },
                 "papel": "Piso modular base para assentamento da grade interna",
                 "triangulos": 20,
-                "ordem": "infra",
-                "slot_id": "ATO2_INF_1"
+                "ordem": "terrenos",
+                "slot_id": "ATO2_INF_1",
+                "especialidade": "solos"
               },
               {
                 "id": "talho_int_piso_ritual_torus_4x4",
@@ -2963,8 +3260,9 @@
                 },
                 "papel": "Área central de rituais de consagração e drenagem de almas",
                 "triangulos": 1024,
-                "ordem": "infra",
-                "slot_id": "ATO2_INF_2"
+                "ordem": "terrenos",
+                "slot_id": "ATO2_INF_2",
+                "especialidade": "solos"
               },
               {
                 "id": "talho_int_parede_reta_1x1",
@@ -2992,7 +3290,8 @@
                 "papel": "Segmento linear de bloqueio perimetral de câmaras",
                 "triangulos": 624,
                 "ordem": "infra",
-                "slot_id": "ATO2_INF_3"
+                "slot_id": "ATO2_INF_3",
+                "especialidade": "arquitetura"
               },
               {
                 "id": "talho_int_parede_canto_1x1",
@@ -3020,7 +3319,8 @@
                 "papel": "Fechamento perimetral em ângulo reto",
                 "triangulos": 1302,
                 "ordem": "infra",
-                "slot_id": "ATO2_INF_4"
+                "slot_id": "ATO2_INF_4",
+                "especialidade": "arquitetura"
               },
               {
                 "id": "talho_int_parede_ruina_vazio_1x1",
@@ -3048,7 +3348,8 @@
                 "papel": "Transição visual entre a câmara construída e a invasão do Vazio",
                 "triangulos": 1572,
                 "ordem": "infra",
-                "slot_id": "ATO2_INF_5"
+                "slot_id": "ATO2_INF_5",
+                "especialidade": "arquitetura"
               },
               {
                 "id": "talho_int_pilar_gotico_1x1",
@@ -3076,7 +3377,8 @@
                 "papel": "Coluna nos cruzamentos do grid interno para sustentação do teto",
                 "triangulos": 712,
                 "ordem": "infra",
-                "slot_id": "ATO2_INF_6"
+                "slot_id": "ATO2_INF_6",
+                "especialidade": "arquitetura"
               },
               {
                 "id": "talho_int_portal_arqueado_1x1",
@@ -3104,7 +3406,8 @@
                 "papel": "Moldura de passagem entre compartimentos internos",
                 "triangulos": 2407,
                 "ordem": "infra",
-                "slot_id": "ATO2_INF_7"
+                "slot_id": "ATO2_INF_7",
+                "especialidade": "arquitetura"
               },
               {
                 "id": "talho_int_portas_duplas_madeira_ferro",
@@ -3132,7 +3435,8 @@
                 "papel": "Portas interativas com pivot nos batentes para scripts de abertura/tranca",
                 "triangulos": 20518,
                 "ordem": "infra",
-                "slot_id": "ATO2_INF_8"
+                "slot_id": "ATO2_INF_8",
+                "especialidade": "arquitetura"
               }
             ],
             "CONQUISTA": [
@@ -3163,7 +3467,8 @@
                 "papel": "Receptáculo aéreo para armazenar carcaças e colher essência destilada",
                 "triangulos": 21868,
                 "ordem": "refino",
-                "slot_id": "ATO2_REF_1"
+                "slot_id": "ATO2_REF_1",
+                "especialidade": "talho"
               },
               {
                 "id": "talho_disp_gaiola_vertical_humana_1x1",
@@ -3192,7 +3497,8 @@
                 "papel": "Gaiola individual para conter servos rebeldes ou almas capturadas",
                 "triangulos": 11660,
                 "ordem": "refino",
-                "slot_id": "ATO2_REF_2"
+                "slot_id": "ATO2_REF_2",
+                "especialidade": "talho"
               },
               {
                 "id": "talho_disp_pedestal_evisceracao_1x1",
@@ -3222,7 +3528,8 @@
                 "papel": "Mesa de dissecação sacrificial e consagradora",
                 "triangulos": 3118,
                 "ordem": "refino",
-                "slot_id": "ATO2_REF_3"
+                "slot_id": "ATO2_REF_3",
+                "especialidade": "talho"
               }
             ],
             "ADERECOS": [
@@ -3252,7 +3559,8 @@
                 "papel": "Armazena códices, receitas de talho e aprimoramentos arcanos",
                 "triangulos": 14528,
                 "ordem": "aderecos",
-                "slot_id": "ATO2_DEC_1"
+                "slot_id": "ATO2_DEC_1",
+                "especialidade": "props"
               },
               {
                 "id": "talho_prop_candelabro_gotico_teto",
@@ -3286,7 +3594,8 @@
                 "papel": "Iluminação suave e atmosférica suspensa no centro da abóbada",
                 "triangulos": 56636,
                 "ordem": "aderecos",
-                "slot_id": "ATO2_DEC_2"
+                "slot_id": "ATO2_DEC_2",
+                "especialidade": "props"
               },
               {
                 "id": "talho_prop_barril_sangue_1x1",
@@ -3316,7 +3625,8 @@
                 "papel": "Estoque local de vísceras para abastecer os artesãos do vazio",
                 "triangulos": 978,
                 "ordem": "aderecos",
-                "slot_id": "ATO2_DEC_3"
+                "slot_id": "ATO2_DEC_3",
+                "especialidade": "props"
               },
               {
                 "id": "talho_prop_caixote_ossos_1x1",
@@ -3346,7 +3656,8 @@
                 "papel": "Estoque de ossadas secas usadas para fortificação e munição",
                 "triangulos": 560,
                 "ordem": "aderecos",
-                "slot_id": "ATO2_DEC_4"
+                "slot_id": "ATO2_DEC_4",
+                "especialidade": "props"
               },
               {
                 "id": "talho_prop_estatua_guardiao_relevo_2x2",
@@ -3374,7 +3685,8 @@
                 "papel": "Guardião de pedra abençoado que reduz o consumo de Sede de Almas na câmara",
                 "triangulos": 41366,
                 "ordem": "aderecos",
-                "slot_id": "ATO2_DEC_5"
+                "slot_id": "ATO2_DEC_5",
+                "especialidade": "props"
               }
             ]
           }
@@ -3553,7 +3865,7 @@
                 },
                 "papel": "Piso modular base para assentamento da grade interna",
                 "triangulos": 20,
-                "ordem": "infra",
+                "ordem": "terrenos",
                 "slot_id": "ATO2_INF_1",
                 "bone": {
                   "id": "talho_int_piso_pedra_1x1",
@@ -3588,7 +3900,8 @@
                   },
                   "bloqueia_movimento": false,
                   "bloqueia_visao": false
-                }
+                },
+                "especialidade": "solos"
               },
               {
                 "id": "talho_int_piso_ritual_torus_4x4",
@@ -3615,7 +3928,7 @@
                 },
                 "papel": "Área central de rituais de consagração e drenagem de almas",
                 "triangulos": 1024,
-                "ordem": "infra",
+                "ordem": "terrenos",
                 "slot_id": "ATO2_INF_2",
                 "bone": {
                   "id": "talho_int_piso_ritual_torus_4x4",
@@ -3645,7 +3958,8 @@
                   "sockets": null,
                   "bloqueia_movimento": false,
                   "bloqueia_visao": false
-                }
+                },
+                "especialidade": "solos"
               },
               {
                 "id": "talho_int_parede_reta_1x1",
@@ -3707,7 +4021,8 @@
                   },
                   "bloqueia_movimento": true,
                   "bloqueia_visao": true
-                }
+                },
+                "especialidade": "arquitetura"
               },
               {
                 "id": "talho_int_parede_canto_1x1",
@@ -3769,7 +4084,8 @@
                   },
                   "bloqueia_movimento": true,
                   "bloqueia_visao": true
-                }
+                },
+                "especialidade": "arquitetura"
               },
               {
                 "id": "talho_int_parede_ruina_vazio_1x1",
@@ -3831,7 +4147,8 @@
                   },
                   "bloqueia_movimento": true,
                   "bloqueia_visao": true
-                }
+                },
+                "especialidade": "arquitetura"
               },
               {
                 "id": "talho_int_pilar_gotico_1x1",
@@ -3888,7 +4205,8 @@
                   "sockets": null,
                   "bloqueia_movimento": true,
                   "bloqueia_visao": false
-                }
+                },
+                "especialidade": "arquitetura"
               },
               {
                 "id": "talho_int_portal_arqueado_1x1",
@@ -3950,7 +4268,8 @@
                   },
                   "bloqueia_movimento": true,
                   "bloqueia_visao": true
-                }
+                },
+                "especialidade": "arquitetura"
               },
               {
                 "id": "talho_int_portas_duplas_madeira_ferro",
@@ -4012,7 +4331,8 @@
                   },
                   "bloqueia_movimento": true,
                   "bloqueia_visao": true
-                }
+                },
+                "especialidade": "arquitetura"
               }
             ],
             "CONQUISTA": [
@@ -4072,7 +4392,8 @@
                   "sockets": null,
                   "bloqueia_movimento": true,
                   "bloqueia_visao": false
-                }
+                },
+                "especialidade": "talho"
               },
               {
                 "id": "talho_disp_gaiola_vertical_humana_1x1",
@@ -4130,7 +4451,8 @@
                   "sockets": null,
                   "bloqueia_movimento": true,
                   "bloqueia_visao": false
-                }
+                },
+                "especialidade": "talho"
               },
               {
                 "id": "talho_disp_pedestal_evisceracao_1x1",
@@ -4189,7 +4511,8 @@
                   "sockets": null,
                   "bloqueia_movimento": true,
                   "bloqueia_visao": false
-                }
+                },
+                "especialidade": "talho"
               }
             ],
             "ADERECOS": [
@@ -4248,7 +4571,8 @@
                   "sockets": null,
                   "bloqueia_movimento": true,
                   "bloqueia_visao": false
-                }
+                },
+                "especialidade": "props"
               },
               {
                 "id": "talho_prop_candelabro_gotico_teto",
@@ -4311,7 +4635,8 @@
                   "sockets": null,
                   "bloqueia_movimento": false,
                   "bloqueia_visao": false
-                }
+                },
+                "especialidade": "props"
               },
               {
                 "id": "talho_prop_barril_sangue_1x1",
@@ -4370,7 +4695,8 @@
                   "sockets": null,
                   "bloqueia_movimento": true,
                   "bloqueia_visao": false
-                }
+                },
+                "especialidade": "props"
               },
               {
                 "id": "talho_prop_caixote_ossos_1x1",
@@ -4429,7 +4755,8 @@
                   "sockets": null,
                   "bloqueia_movimento": true,
                   "bloqueia_visao": false
-                }
+                },
+                "especialidade": "props"
               },
               {
                 "id": "talho_prop_estatua_guardiao_relevo_2x2",
@@ -4486,7 +4813,8 @@
                   "sockets": null,
                   "bloqueia_movimento": true,
                   "bloqueia_visao": false
-                }
+                },
+                "especialidade": "props"
               }
             ]
           }
