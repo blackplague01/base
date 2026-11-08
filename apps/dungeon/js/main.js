@@ -97,6 +97,7 @@ class DungeonEngine {
       speed: 0.12
     };
     this.keysPressed = {};
+    this.dynamicLightNodes = [];
 
     this.init();
   }
@@ -147,27 +148,28 @@ class DungeonEngine {
   }
 
   initLighting() {
-    const ambientLight = new THREE.AmbientLight(0x1a1c24, 1.8);
+    // 1. Luz Ambiente Sombria (Dark Fantasy Crypt · Penumbra com Contraste)
+    const ambientLight = new THREE.AmbientLight(0x0a0c16, 0.7);
     this.scene.add(ambientLight);
 
-    const dirLight = new THREE.DirectionalLight(0xe2e8f0, 2.2);
-    dirLight.position.set(200, 350, 150);
+    // 2. Luz Direcional Luar / Frestas Superiores (Luar Frio Isométrico com Sombras)
+    const dirLight = new THREE.DirectionalLight(0x94a3b8, 1.4);
+    dirLight.position.set(160, 320, 160);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 2048;
     dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.bias = -0.0005;
     dirLight.shadow.camera.near = 0.5;
-    dirLight.shadow.camera.far = 1000;
-    const d = 300;
+    dirLight.shadow.camera.far = 850;
+    const d = 260;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
     dirLight.shadow.camera.top = d;
     dirLight.shadow.camera.bottom = -d;
     this.scene.add(dirLight);
 
-    // Luz de tocha avermelhada (Gothic Blood Accent)
-    const torchLight = new THREE.PointLight(0xdc2626, 3.5, 400, 1.5);
-    torchLight.position.set(0, 40, 0);
-    this.scene.add(torchLight);
+    // 3. Névoa Criptográfica Volumétrica
+    this.scene.fog = new THREE.FogExp2(0x050508, 0.0022);
   }
 
   initGroundGrid() {
@@ -482,6 +484,59 @@ class DungeonEngine {
     });
   }
 
+  getPieceLightDefs(pieceId) {
+    const id = (pieceId || '').toLowerCase();
+    if (id.includes('candelabro')) {
+      return [{
+        tipo: 'OmniLight3D',
+        nome: 'Chama_Candelabro',
+        cor: 0xf59e0b,
+        energia: 3.2,
+        alcance: 16.0,
+        offset: [0, 8.0, 0],
+        flicker: true,
+        sombra: true
+      }];
+    }
+    if (id.includes('pedestal_evisceracao')) {
+      return [{
+        tipo: 'OmniLight3D',
+        nome: 'Brasa_Talho',
+        cor: 0xdc2626,
+        energia: 1.8,
+        alcance: 9.0,
+        offset: [0, 3.0, 0],
+        flicker: false,
+        sombra: false
+      }];
+    }
+    if (id.includes('ritual_torus')) {
+      return [{
+        tipo: 'OmniLight3D',
+        nome: 'Vortice_Torus',
+        cor: 0xa855f7,
+        energia: 3.5,
+        alcance: 20.0,
+        offset: [0, 2.5, 0],
+        flicker: true,
+        sombra: true
+      }];
+    }
+    if (id.includes('grimoires')) {
+      return [{
+        tipo: 'OmniLight3D',
+        nome: 'Vela_Grimorios',
+        cor: 0xfef08a,
+        energia: 1.4,
+        alcance: 7.0,
+        offset: [0, 4.5, 0],
+        flicker: true,
+        sombra: false
+      }];
+    }
+    return null;
+  }
+
   async colocarObjetoNaCelula(gx, gy, piece, rot) {
     if (gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) return;
 
@@ -506,6 +561,38 @@ class DungeonEngine {
     this.gridData[gx][gy].mesh = instance;
     this.gridData[gx][gy].rotacao = rot;
 
+    // Cria luzes dinâmicas associadas ao Bone (Estilo Godot 4 OmniLight3D / SpotLight3D)
+    const lightDefs = piece.luzes || this.getPieceLightDefs(piece.id);
+    if (lightDefs && lightDefs.length > 0) {
+      this.gridData[gx][gy].lights = [];
+      lightDefs.forEach(lDef => {
+        const color = new THREE.Color(lDef.cor || 0xf59e0b);
+        const energy = lDef.energia || 2.5;
+        const range = lDef.alcance || 14.0;
+        const [lx, ly, lz] = lDef.offset || [0, 4, 0];
+
+        const pointLight = new THREE.PointLight(color, energy, range * 2.2, 1.2);
+        pointLight.position.set(worldPos.x + offsetX + lx, ly, worldPos.z + offsetZ + lz);
+        pointLight.castShadow = Boolean(lDef.sombra);
+        if (pointLight.shadow) {
+          pointLight.shadow.bias = -0.001;
+          pointLight.shadow.mapSize.width = 1024;
+          pointLight.shadow.mapSize.height = 1024;
+        }
+
+        this.scene.add(pointLight);
+        this.gridData[gx][gy].lights.push(pointLight);
+
+        if (lDef.flicker) {
+          this.dynamicLightNodes.push({
+            light: pointLight,
+            baseIntensity: energy,
+            seed: Math.random() * 100
+          });
+        }
+      });
+    }
+
     this.atualizarContadorBones();
   }
 
@@ -517,6 +604,15 @@ class DungeonEngine {
       cell.mesh = null;
       cell.objetoId = null;
       cell.rotacao = 0;
+    }
+    // Remove e purifica os nós de luz da célula
+    if (cell.lights && cell.lights.length > 0) {
+      cell.lights.forEach(l => {
+        this.scene.remove(l);
+        if (l.dispose) l.dispose();
+        this.dynamicLightNodes = this.dynamicLightNodes.filter(d => d.light !== l);
+      });
+      cell.lights = [];
     }
     this.atualizarContadorBones();
   }
@@ -699,8 +795,8 @@ class DungeonEngine {
       if (cached) {
         const parsed = JSON.parse(cached);
         const isStaleDungeonCache =
-          parsed?.topologySolverVersion !== 2 &&
-          parsed?.generatorMeta?.topologySolverVersion !== 2;
+          parsed?.topologySolverVersion !== 3 &&
+          parsed?.generatorMeta?.topologySolverVersion !== 3;
         if (isStaleDungeonCache) {
           localStorage.removeItem(storageKey);
         } else if (parsed && (Array.isArray(parsed.nodes) || Array.isArray(parsed.pecas))) {
@@ -849,6 +945,15 @@ class DungeonEngine {
 
     if (this.isPlaytest) {
       this.updatePlayerMovement();
+    }
+
+    // Flicker Orgânico das Chamas das Tochas e Candelabros (Estilo Dark Fantasy)
+    if (this.dynamicLightNodes && this.dynamicLightNodes.length > 0) {
+      const time = performance.now() * 0.001;
+      this.dynamicLightNodes.forEach(item => {
+        const noise = Math.sin(time * 12.0 + item.seed) * 0.22 + Math.cos(time * 26.0 + item.seed) * 0.15;
+        item.light.intensity = Math.max(0.2, item.baseIntensity + noise);
+      });
     }
 
     this.renderer.render(this.scene, this.camera);

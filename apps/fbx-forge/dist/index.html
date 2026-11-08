@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BONE · Necro Asset Hub & 3D Studio</title>
   
-  <script type="module" crossorigin src="./assets/index-Dk8DpYgH.js"></script>
+  <script type="module" crossorigin src="./assets/index-CYogmHXt.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Dak-oq-v.css">
 </head>
 <body class="bone-studio">
@@ -74,26 +74,54 @@
   <!-- ================= 2. WORKSPACE CENTRAL (GRID DE 3 COLUNAS) ================= -->
   <main class="bone-workspace">
 
-    <!-- COLUNA ESQUERDA: ARQUIVO DE ALMAS (CÓDICE CANÔNICO & ORGANIZAÇÃO) -->
+    <!-- COLUNA ESQUERDA: DOCK DUAL SOBERANO (SCENE & FILESYSTEM · ESTILO GODOT 4) -->
     <aside class="bone-left-column" id="boneLeftColumn">
       <div class="bone-resizer bone-resizer-left" id="resizerLeft" title="Arrastar para redimensionar painel"></div>
 
-      <!-- PAINEL COMPLETO ESQUERDO: ARQUIVO DE ALMAS (LISTA DE MODELOS) -->
-      <div class="bone-assets-panel">
+      <!-- SELETOR DE PROJETO / CLIENTE (MULTI-JOGO) & TOGGLE -->
+      <div class="bone-project-selector-wrap" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; background: #0c0d14; border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <span style="font-size: 0.72rem; color: #fbbf24; font-family: 'Cinzel', serif; letter-spacing: 0.5px; font-weight: bold;">PROJETO:</span>
+          <select id="selectProjectClient" class="bone-dropdown-select" style="padding: 3px 8px; font-size: 0.75rem; font-weight: bold; background: #1a1d28; border: 1px solid #c9a227; color: #fbbf24; border-radius: 4px; cursor: pointer;">
+            <option value="necro">🏛️ necro (Colônia)</option>
+            <option value="dungeon" selected>🗝️ dungeon (Masmorras)</option>
+          </select>
+        </div>
+        <button id="btnToggleSidebar" class="bone-panel-toggle-btn" title="Recolher Painel Esquerdo" style="background: rgba(255,255,255,0.04); border: 1px solid #334155; color: #94a3b8; border-radius: 4px; width: 22px; height: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.7rem;">◀</button>
+      </div>
+
+      <!-- ABAS DO DOCK ESQUERDO ESTILO GODOT 4 (SCENE vs FILESYSTEM vs CATÁLOGO) -->
+      <div class="bone-dock-tabs" style="display: flex; background: #090a0f; border-bottom: 1px solid #1e2436; padding: 3px 4px 0 4px; gap: 3px;">
+        <button id="btnDockTabScene" class="bone-dock-tab active" data-dock="scene" style="flex: 1; padding: 6px 6px; font-size: 0.7rem; font-weight: bold; background: #131620; border: 1px solid #334155; border-bottom: none; color: #fbbf24; border-radius: 4px 4px 0 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
+          <span>🌲</span>
+          <span>Scene</span>
+          <span id="dockSceneNodeCount" style="font-size: 0.58rem; background: rgba(251,191,36,0.15); color: #fbbf24; padding: 1px 4px; border-radius: 2px;">0</span>
+        </button>
+        <button id="btnDockTabFileSystem" class="bone-dock-tab" data-dock="filesystem" style="flex: 1; padding: 6px 6px; font-size: 0.7rem; font-weight: bold; background: transparent; border: 1px solid transparent; color: #94a3b8; border-radius: 4px 4px 0 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
+          <span>📁</span>
+          <span>FileSystem</span>
+          <span id="dockFsFileCount" style="font-size: 0.58rem; background: rgba(56,189,248,0.15); color: #38bdf8; padding: 1px 4px; border-radius: 2px;">0</span>
+        </button>
+        <button id="btnDockTabCatalog" class="bone-dock-tab" data-dock="catalog" style="flex: 1; padding: 6px 6px; font-size: 0.7rem; font-weight: bold; background: transparent; border: 1px solid transparent; color: #64748b; border-radius: 4px 4px 0 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;" title="Ver Catálogo Canônico com Matriz de Filtros">
+          <span>🏛️</span>
+          <span>Catálogo</span>
+        </button>
+      </div>
+
+      <!-- DOCK 1: SCENE (ÁRVORE DE NÓS DA CENA ATIVA · SceneDockUI) -->
+      <div id="dockSceneContainer" class="bone-dock-panel" style="flex: 1; display: flex; flex-direction: column; overflow: hidden;">
+        <!-- Injetado dinamicamente via SceneDockUI.js -->
+      </div>
+
+      <!-- DOCK 2: FILESYSTEM (EXPLORADOR DE ARQUIVOS EM DISCO & UPLOAD · FileSystemUI) -->
+      <div id="dockFileSystemContainer" class="bone-dock-panel" style="flex: 1; display: none; flex-direction: column; overflow: hidden;">
+        <!-- Injetado dinamicamente via FileSystemUI.js -->
+      </div>
+
+      <!-- DOCK 3: CATÁLOGO CANÔNICO & FILTROS DE BIOMA (ModelListUI) -->
+      <div id="dockCatalogContainer" class="bone-dock-panel bone-assets-panel" style="flex: 1; display: none; flex-direction: column; overflow: hidden;">
         <!-- BUSCA & FILTROS HIERÁRQUICOS CANÔNICOS: ESPELHO 1:1 DO CÓDICE DO DOMÍNIO -->
         <div class="bone-search-container">
-          <!-- SELETOR DE PROJETO / CLIENTE (MULTI-JOGO) & TOGGLE -->
-          <div class="bone-project-selector-wrap" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.08);">
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <span style="font-size: 0.72rem; color: #fbbf24; font-family: 'Cinzel', serif; letter-spacing: 0.5px; font-weight: bold;">PROJETO:</span>
-              <select id="selectProjectClient" class="bone-dropdown-select" style="padding: 3px 8px; font-size: 0.75rem; font-weight: bold; background: #1a1d28; border: 1px solid #c9a227; color: #fbbf24; border-radius: 4px; cursor: pointer;">
-                <option value="necro" selected>🏛️ necro (Colônia)</option>
-                <option value="dungeon">🗝️ dungeon (Masmorras)</option>
-              </select>
-            </div>
-            <button id="btnToggleSidebar" class="bone-panel-toggle-btn" title="Recolher Painel Esquerdo" style="background: rgba(255,255,255,0.04); border: 1px solid #334155; color: #94a3b8; border-radius: 4px; width: 22px; height: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.7rem;">◀</button>
-          </div>
-
           <!-- LINHA 1: BUSCA DE TEXTO -->
           <div class="bone-search-input-wrap">
             <input type="text" id="searchInput" class="bone-search-input" placeholder="Buscar no Códice e Macbunto..." />
@@ -174,6 +202,8 @@
           <!-- Preenchido via ModelListUI.js -->
         </div>
       </div>
+
+    </aside>
 
     </aside>
 

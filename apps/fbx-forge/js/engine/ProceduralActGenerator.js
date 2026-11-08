@@ -313,7 +313,7 @@ export class ProceduralActGenerator {
         archetypeId,
         borderMode,
         density,
-        topologySolverVersion: 2
+        topologySolverVersion: 3
       },
       gridSpecs: {
         proporcao: '2:1',
@@ -326,107 +326,143 @@ export class ProceduralActGenerator {
   }
 
   /**
-   * Solver Topológico de Paredes e Quinas em L a partir de uma Máscara 2D de Câmara (isInside[x][y]).
+   * Solver Topológico de Paredes e Quinas em L Consciente (v3)
    * Garante:
-   * - Linhas horizontais estritas (y = const): todas as peças recebem rot = 90° (Norte) ou 270° (Sul);
-   * - Linhas verticais estritas (x = const): todas as peças recebem rot = 0° (Oeste) ou 180° (Leste);
-   * - Quinas em L (convexas ou côncavas): rot = 90° (NW: braços Leste+Sul), 0° (NE: braços Oeste+Sul),
-   *   270° (SE: braços Oeste+Norte) ou 180° (SW: braços Leste+Norte).
+   * 1. Detecção perimetral estritamente ortogonal (evita invasão de piso por checagem diagonal);
+   * 2. Quinas convexas (NW=90°, NE=0°, SE=270°, SW=180°) determinadas pelo quadrante de vazio externo;
+   * 3. Quinas côncavas (dobras internas em L: NW=90°, NE=0°, SE=270°, SW=180°) perfeitamente integradas;
+   * 4. Paredes horizontais (Norte=90°, Sul=270°) perfeitamente retas e contínuas sem quebra de rotação;
+   * 5. Paredes verticais (Oeste=0°, Leste=180°) perfeitamente retas e contínuas sem quebra de rotação.
    */
   static _solveWallTopologyFromMask({ gridSize, isInside, noise, placePiece, portalCoords }) {
     const isWall = Array.from({ length: gridSize }, () => Array(gridSize).fill(false));
 
-    // Um tile dentro da câmara é célula de parede perimetral se pelo menos um dos 8 vizinhos estiver fora da câmara
+    // 1. Identifica células de parede perimetral (que tocam exterior em pelo menos 1 direção ortogonal)
     for (let x = 0; x < gridSize; x++) {
       for (let y = 0; y < gridSize; y++) {
         if (!isInside[x][y]) continue;
-        let touchesExterior = false;
-        for (let dx = -1; dx <= 1; dx++) {
-          for (let dy = -1; dy <= 1; dy++) {
-            if (dx === 0 && dy === 0) continue;
-            const nx = x + dx;
-            const ny = y + dy;
-            if (nx < 0 || nx >= gridSize || ny < 0 || ny >= gridSize || !isInside[nx][ny]) {
-              touchesExterior = true;
-              break;
-            }
-          }
-          if (touchesExterior) break;
-        }
-        if (touchesExterior) {
+        const extN = (y === 0 || !isInside[x][y - 1]);
+        const extS = (y === gridSize - 1 || !isInside[x][y + 1]);
+        const extW = (x === 0 || !isInside[x - 1][y]);
+        const extE = (x === gridSize - 1 || !isInside[x + 1][y]);
+        if (extN || extS || extW || extE) {
           isWall[x][y] = true;
         }
       }
     }
 
-    const isInteriorFloor = (x, y) => x >= 0 && x < gridSize && y >= 0 && y < gridSize && isInside[x][y] && !isWall[x][y];
-
+    // 2. Identifica Quinas Côncavas (vértices internos em L que tocam exterior somente em diagonal)
+    const concaveCornerMap = new Map();
     for (let x = 0; x < gridSize; x++) {
       for (let y = 0; y < gridSize; y++) {
-        if (!isWall[x][y]) continue;
-
+        if (!isInside[x][y] || isWall[x][y]) continue;
         const wN = y > 0 && isWall[x][y - 1];
         const wS = y < gridSize - 1 && isWall[x][y + 1];
         const wW = x > 0 && isWall[x - 1][y];
         const wE = x < gridSize - 1 && isWall[x + 1][y];
 
-        // 1. Linha Horizontal Estrita (conecta Oeste e Leste: y = const)
-        if (wW && wE && !wN && !wS) {
-          const rot = isInteriorFloor(x, y - 1)
-            ? DUNGEON_WALL_ROTATIONS.WALL_SOUTH
-            : DUNGEON_WALL_ROTATIONS.WALL_NORTH;
+        if (wN && wW && (x === 0 || y === 0 || !isInside[x - 1][y - 1])) {
+          concaveCornerMap.set(`${x},${y}`, DUNGEON_WALL_ROTATIONS.CORNER_SE); // 270°
+          isWall[x][y] = true;
+        } else if (wN && wE && (x === gridSize - 1 || y === 0 || !isInside[x + 1][y - 1])) {
+          concaveCornerMap.set(`${x},${y}`, DUNGEON_WALL_ROTATIONS.CORNER_SW); // 180°
+          isWall[x][y] = true;
+        } else if (wS && wW && (x === 0 || y === gridSize - 1 || !isInside[x - 1][y + 1])) {
+          concaveCornerMap.set(`${x},${y}`, DUNGEON_WALL_ROTATIONS.CORNER_NE); // 0°
+          isWall[x][y] = true;
+        } else if (wS && wE && (x === gridSize - 1 || y === gridSize - 1 || !isInside[x + 1][y + 1])) {
+          concaveCornerMap.set(`${x},${y}`, DUNGEON_WALL_ROTATIONS.CORNER_NW); // 90°
+          isWall[x][y] = true;
+        }
+      }
+    }
 
-          const portalSpec = portalCoords.get(`${x},${y}`);
-          if (portalSpec) {
-            placePiece(x, y, portalSpec.modelId, rot, '1x1');
-          } else {
-            const nRuina = noise.noise2D(x * 0.35, y * 0.35);
-            const wallId = nRuina > 0.84 ? 'talho_int_parede_ruina_vazio_1x1' : 'talho_int_parede_reta_1x1';
-            placePiece(x, y, wallId, rot, '1x1');
-          }
+    // 3. Classifica cada célula perimetral com rotação e modelo consistentes
+    for (let x = 0; x < gridSize; x++) {
+      for (let y = 0; y < gridSize; y++) {
+        if (!isWall[x][y]) continue;
+
+        // Quina Côncava identificada na Fase 2
+        const concaveRot = concaveCornerMap.get(`${x},${y}`);
+        if (concaveRot !== undefined) {
+          placePiece(x, y, 'talho_int_parede_canto_1x1', concaveRot, '1x1');
           continue;
         }
 
-        // 2. Linha Vertical Estrita (conecta Norte e Sul: x = const)
-        if (wN && wS && !wW && !wE) {
-          const rot = isInteriorFloor(x - 1, y)
-            ? DUNGEON_WALL_ROTATIONS.WALL_EAST
-            : DUNGEON_WALL_ROTATIONS.WALL_WEST;
+        const extN = (y === 0 || !isInside[x][y - 1]);
+        const extS = (y === gridSize - 1 || !isInside[x][y + 1]);
+        const extW = (x === 0 || !isInside[x - 1][y]);
+        const extE = (x === gridSize - 1 || !isInside[x + 1][y]);
 
-          const portalSpec = portalCoords.get(`${x},${y}`);
-          if (portalSpec) {
-            placePiece(x, y, portalSpec.modelId, rot, '1x1');
-          } else {
-            const nRuina = noise.noise2D(x * 0.35, y * 0.35);
-            const wallId = nRuina > 0.84 ? 'talho_int_parede_ruina_vazio_1x1' : 'talho_int_parede_reta_1x1';
-            placePiece(x, y, wallId, rot, '1x1');
-          }
-          continue;
-        }
+        const portalSpec = portalCoords ? portalCoords.get(`${x},${y}`) : null;
 
-        // 3. Quinas em L (Exatamente 2 vizinhos ortogonais: tanto quinas convexas externas quanto quinas côncavas internas!)
-        if (wE && wS && !wW && !wN) {
-          // Braços para Leste (+X) e Sul (+Z) -> Quina Noroeste (NW = 90°)
+        // A. Quinas Convexas (Exatamente 2 exteriores ortogonais adjacentes)
+        if (extN && extW) {
           placePiece(x, y, 'talho_int_parede_canto_1x1', DUNGEON_WALL_ROTATIONS.CORNER_NW, '1x1');
           continue;
         }
-        if (wW && wS && !wE && !wN) {
-          // Braços para Oeste (-X) e Sul (+Z) -> Quina Nordeste (NE = 0°)
+        if (extN && extE) {
           placePiece(x, y, 'talho_int_parede_canto_1x1', DUNGEON_WALL_ROTATIONS.CORNER_NE, '1x1');
           continue;
         }
-        if (wW && wN && !wE && !wS) {
-          // Braços para Oeste (-X) e Norte (-Z) -> Quina Sudeste (SE = 270°)
-          placePiece(x, y, 'talho_int_parede_canto_1x1', DUNGEON_WALL_ROTATIONS.CORNER_SE, '1x1');
-          continue;
-        }
-        if (wE && wN && !wW && !wS) {
-          // Braços para Leste (+X) e Norte (-Z) -> Quina Sudoeste (SW = 180°)
+        if (extS && extW) {
           placePiece(x, y, 'talho_int_parede_canto_1x1', DUNGEON_WALL_ROTATIONS.CORNER_SW, '1x1');
           continue;
         }
+        if (extS && extE) {
+          placePiece(x, y, 'talho_int_parede_canto_1x1', DUNGEON_WALL_ROTATIONS.CORNER_SE, '1x1');
+          continue;
+        }
 
-        // 4. Junção em T ou Cruzamento (3 ou 4 vizinhos de parede)
+        // B. Paredes Horizontais Estritas (Toca exterior ao Norte ou Sul)
+        if (extN) {
+          const rot = DUNGEON_WALL_ROTATIONS.WALL_NORTH; // 90°
+          if (portalSpec) {
+            placePiece(x, y, portalSpec.modelId, rot, '1x1');
+          } else {
+            const nRuina = noise.noise2D(x * 0.35, y * 0.35);
+            const wallId = nRuina > 0.84 ? 'talho_int_parede_ruina_vazio_1x1' : 'talho_int_parede_reta_1x1';
+            placePiece(x, y, wallId, rot, '1x1');
+          }
+          continue;
+        }
+        if (extS) {
+          const rot = DUNGEON_WALL_ROTATIONS.WALL_SOUTH; // 270°
+          if (portalSpec) {
+            placePiece(x, y, portalSpec.modelId, rot, '1x1');
+          } else {
+            const nRuina = noise.noise2D(x * 0.35, y * 0.35);
+            const wallId = nRuina > 0.84 ? 'talho_int_parede_ruina_vazio_1x1' : 'talho_int_parede_reta_1x1';
+            placePiece(x, y, wallId, rot, '1x1');
+          }
+          continue;
+        }
+
+        // C. Paredes Verticais Estritas (Toca exterior a Oeste ou Leste)
+        if (extW) {
+          const rot = DUNGEON_WALL_ROTATIONS.WALL_WEST; // 0°
+          if (portalSpec) {
+            placePiece(x, y, portalSpec.modelId, rot, '1x1');
+          } else {
+            const nRuina = noise.noise2D(x * 0.35, y * 0.35);
+            const wallId = nRuina > 0.84 ? 'talho_int_parede_ruina_vazio_1x1' : 'talho_int_parede_reta_1x1';
+            placePiece(x, y, wallId, rot, '1x1');
+          }
+          continue;
+        }
+        if (extE) {
+          const rot = DUNGEON_WALL_ROTATIONS.WALL_EAST; // 180°
+          if (portalSpec) {
+            placePiece(x, y, portalSpec.modelId, rot, '1x1');
+          } else {
+            const nRuina = noise.noise2D(x * 0.35, y * 0.35);
+            const wallId = nRuina > 0.84 ? 'talho_int_parede_ruina_vazio_1x1' : 'talho_int_parede_reta_1x1';
+            placePiece(x, y, wallId, rot, '1x1');
+          }
+          continue;
+        }
+
+        // D. Fallback estrutural: Pilar Gótico de sustentação
         placePiece(x, y, 'talho_int_pilar_gotico_1x1', 0, '1x1');
       }
     }
