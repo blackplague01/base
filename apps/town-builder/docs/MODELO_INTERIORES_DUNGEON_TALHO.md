@@ -146,3 +146,29 @@ flowchart LR
 1. **No Bone Forge:** As peças aparecem **isoladas, uma a uma**, permitindo orbitar, verificar pivôs e texturas PBR individuais.
 2. **No Blueprint:** Não há polígonos. É uma lista estruturada de quem senta em cada coordenada $[x, y]$ e com qual rotação.
 3. **No Motor:** O `ThreeMapEngine` lê a receita do Blueprint e solicita ao `FBXModelManager` as peças unitárias forjadas pelo Bone Forge, montando o recinto 3D completo.
+
+
+---
+
+## 7. O Estúdio do Arquiteto (Dungeon Studio Module & Joaninha)
+
+Para permitir a montagem visual e interativa de masmorras diretamente no jogo sem duplicar o motor WebGL, foi desenvolvido o módulo soberano `DungeonStudioModule.js`:
+
+### 7.1. Arquitetura Modular (Vite & ES6 Puro)
+- **Localização:** `apps/town-builder/js/engine/DungeonStudioModule.js`.
+- **Desacoplamento:** Módulo singleton independente de frameworks reativos, comunicando com o `ThreeMapEngine` e a grade lógica `grid[x][y]`.
+- **Holograma 3D (Ghost Preview):** Um grupo de pré-visualização no Three.js que projeta em tempo real a malha âmbar translúcida da peça sob o cursor, respeitando a rotação euclidiana e o offset dos cantos ($\pm 7.625$).
+
+### 7.2. Pontos de Invocação & Atalhos
+1. **No Menu de Pausa (ESC):** Botão `[🏰 ESTÚDIO DO ARQUITETO]`.
+2. **Na Joaninha (Debug Nexus - F3 / D):** 4ª aba soberana `[🏰 Estúdio Masmorra]`.
+3. **Atalhos Globais:**
+   - `F4` ou `B`: Alterna (abre/fecha) o modo arquiteto.
+   - `R`: Rotaciona a peça em 90° em tempo real.
+   - `Del` ou `X`: Ativa a ferramenta de borracha/evisceração.
+   - `1`, `2`, `3`, `4`: Alterna modos de pincel (Unitário, Sala Retangular, Corredor, Inspetor).
+
+### 7.3. I/O de Blueprints & Exportação
+- **Exportação JSON 1-Click:** Serializa a masmorra completa para arquivo `.json` compatível com o Godot (`res://scenes/acts/`).
+- **Importação JSON:** Permite carregar plantas customizadas instantaneamente no canvas Three.js.
+- **Roundtrip Validado:** Testado com 100% de sucesso em `tests/dungeon_studio_module.test.mjs`.

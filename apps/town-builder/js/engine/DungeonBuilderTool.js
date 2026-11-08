@@ -375,6 +375,39 @@ export class DungeonBuilderToolClass {
     }
     return blueprint;
   }
+
+  /**
+   * Desserializa um Blueprint JSON estruturado de volta para a grade
+   */
+  importBlueprint(blueprint, grid) {
+    if (!blueprint || !Array.isArray(blueprint.pecas)) return false;
+    for (const item of blueprint.pecas) {
+      const { x, y, terreno, objeto, rotacao, nivel } = item;
+      if (grid[x] && grid[x][y]) {
+        if (terreno) grid[x][y].terreno = terreno;
+        grid[x][y].objeto = objeto || null;
+        grid[x][y].rotacao = typeof rotacao === 'number' ? rotacao : 0;
+        if (typeof nivel === 'number') grid[x][y].nivel = nivel;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Limpa a grade completa para um piso padrão de masmorra ou abismo
+   */
+  clearGrid(grid, floorType = 'dungeon_stone') {
+    for (let x = 0; x < grid.length; x++) {
+      for (let y = 0; y < grid[x].length; y++) {
+        if (grid[x] && grid[x][y]) {
+          grid[x][y].terreno = floorType;
+          grid[x][y].objeto = null;
+          grid[x][y].rotacao = 0;
+          grid[x][y].nivel = 1;
+        }
+      }
+    }
+  }
 }
 
 export const DungeonBuilderTool = new DungeonBuilderToolClass();

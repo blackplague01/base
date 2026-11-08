@@ -3235,3 +3235,275 @@
   50% { opacity: 1; }
 }
 
+
+/* ==========================================================================
+   ESTÚDIO DO ARQUITETO DO VAZIO (ATO II - TALHO)
+   Barra Flutuante Soberana de Construção, Paleta de Bones e Controles
+   ========================================================================== */
+
+.estudio-arquiteto-hud {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  width: 92%;
+  max-width: 980px;
+  background: rgba(12, 13, 19, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--gold);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.9), 0 0 24px rgba(245, 158, 11, 0.2);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  color: var(--bone);
+  animation: surgimentoEstudioHUD 0.25s ease-out;
+}
+
+@keyframes surgimentoEstudioHUD {
+  from { opacity: 0; transform: translate(-50%, 15px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.estudio-hud-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+  padding-bottom: 8px;
+}
+
+.estudio-hud-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--gold-bright);
+}
+
+.estudio-hud-icone {
+  font-size: 16px;
+}
+
+.estudio-hud-titulo .badge-fase {
+  font-family: var(--fonte-mono);
+  font-size: 9px;
+  background: rgba(220, 38, 38, 0.25);
+  border: 1px solid var(--blood);
+  color: #fca5a5;
+  padding: 2px 6px;
+  border-radius: 3px;
+  letter-spacing: 0.05em;
+}
+
+.btn-fechar-hud {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--ash);
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-fechar-hud:hover {
+  background: rgba(220, 38, 38, 0.4);
+  color: #fff;
+  border-color: var(--blood);
+}
+
+.estudio-hud-linha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hud-label {
+  font-family: var(--fonte-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  margin-right: 4px;
+}
+
+.btn-tool-hud {
+  background: rgba(20, 23, 34, 0.85);
+  border: 1px solid var(--panel-border);
+  color: var(--ash);
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-family: var(--fonte-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.btn-tool-hud:hover {
+  background: rgba(35, 40, 55, 0.95);
+  color: #fff;
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.btn-tool-hud.ativa {
+  background: rgba(245, 158, 11, 0.25);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+}
+
+.btn-tool-hud.perigo:hover,
+.btn-tool-hud.perigo.ativa {
+  background: rgba(220, 38, 38, 0.3);
+  border-color: var(--blood);
+  color: #fca5a5;
+}
+
+.estudio-palette-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 4px 2px;
+}
+
+.estudio-categoria-bloco {
+  background: rgba(16, 18, 26, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 4px;
+  padding: 6px;
+}
+
+.estudio-cat-titulo {
+  font-family: 'Cinzel', serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--gold-dim);
+  letter-spacing: 0.06em;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.estudio-itens-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+}
+
+.estudio-item-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(24, 28, 40, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  padding: 4px 6px;
+  color: var(--bone-dim);
+  font-family: var(--fonte-mono);
+  font-size: 8.5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.estudio-item-btn:hover {
+  background: rgba(40, 48, 68, 0.9);
+  color: #fff;
+  border-color: var(--gold-glow);
+}
+
+.estudio-item-btn.selecionado {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  font-weight: 700;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.3);
+}
+
+.item-btn-ico {
+  font-size: 11px;
+}
+
+.estudio-hud-rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 8px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hud-rotacao-controle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-rot-hud {
+  background: rgba(20, 23, 34, 0.9);
+  border: 1px solid var(--borda-gotica);
+  color: var(--ash);
+  padding: 4px 8px;
+  border-radius: 3px;
+  font-family: var(--fonte-mono);
+  font-size: 9px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-rot-hud:hover {
+  background: rgba(35, 40, 55, 0.95);
+  color: var(--gold-bright);
+  border-color: var(--gold);
+}
+
+.hud-rot-val {
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  min-width: 34px;
+  text-align: center;
+}
+
+.hud-acoes-blueprints {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-bp-hud {
+  background: rgba(14, 16, 24, 0.9);
+  border: 1px solid var(--borda-gotica);
+  color: var(--bone);
+  padding: 4px 9px;
+  border-radius: 3px;
+  font-family: var(--fonte-mono);
+  font-size: 9px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-bp-hud:hover {
+  background: rgba(28, 33, 48, 0.95);
+  color: var(--gold-bright);
+  border-color: var(--gold);
+}

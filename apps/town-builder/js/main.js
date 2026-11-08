@@ -56,6 +56,7 @@ import {
   runParticleBenchmark
 } from "./engine/ThreeParticleShaderSystem.js";
 import { DebugSystem } from "./engine/DebugSystem.js";
+import { DungeonStudioModule } from "./engine/DungeonStudioModule.js";
 import { AtlasCache } from "./engine/AtlasCache.js";
 import { BloodCupLoading } from "./ui/BloodCupLoading.js";
 import {
@@ -1571,6 +1572,16 @@ function configurarEventosDOM() {
     };
   }
 
+  const btnPausaArquiteto = document.getElementById("btnPausaArquiteto");
+  if (btnPausaArquiteto) {
+    btnPausaArquiteto.onclick = () => {
+      fecharMenuPausa();
+      if (DungeonStudioModule) {
+        DungeonStudioModule.toggle();
+      }
+    };
+  }
+
   const btnPausaMenuPrincipal = document.getElementById("btnPausaMenuPrincipal");
   if (btnPausaMenuPrincipal) {
     btnPausaMenuPrincipal.onclick = async () => {
@@ -2398,6 +2409,10 @@ export async function inicializar() {
       mouseGridX = gx;
       mouseGridY = gy;
       atualizarHud(gx, gy, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
+      if (DungeonStudioModule && DungeonStudioModule.ativo) {
+        const handled = DungeonStudioModule.handleTileClick(gx, gy, e);
+        if (handled) return;
+      }
       handleAplicarPincel(gx, gy);
       ThreeMapEngine.syncGrid(grid);
       atualizarCursorTresD(gx, gy);
@@ -2422,12 +2437,20 @@ export async function inicializar() {
       mouseGridX = gx;
       mouseGridY = gy;
       atualizarHud(gx, gy, camera, fps, ultimoTilesVisiveis, GRID_SIZE);
+      if (DungeonStudioModule && DungeonStudioModule.ativo) {
+        DungeonStudioModule.handleTileHover(gx, gy);
+      }
       atualizarCursorTresD(gx, gy);
     };
 
     // Sincroniza grade e criaturas com todos os modelos já em memória
     ThreeMapEngine.syncGrid(grid);
     ThreeMapEngine.syncCreatures(GameState.criaturas);
+
+    DungeonStudioModule.init(ThreeMapEngine, grid, CATALOGO, () => {
+      ThreeMapEngine.syncGrid(grid);
+    });
+    window.DungeonStudioModule = DungeonStudioModule;
 
     atualizarBotoesFerramentas(ferramentaAtual);
     montarCatalogoUI("infra", CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);
