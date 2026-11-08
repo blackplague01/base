@@ -3,18 +3,18 @@
  * O Arquiteto do Vazio · Regência dos Assets e Dissecador de Cenários 3D
  */
 
-import { FileStore } from './core/FileStore.js?v=2.4.2';
-import { AssetCatalog } from './core/AssetCatalog.js?v=2.4.2';
-import { FootprintValidator } from './core/FootprintValidator.js?v=2.4.2';
-import { ProjectGovernanceManager } from './core/ProjectGovernance.js?v=2.4.2';
-import { MapSerializer } from './core/MapSerializer.js?v=2.4.2';
-import { Viewer3D } from './engine/Viewer3D.js?v=2.4.2';
-import { DioramaComposer } from './engine/DioramaComposer.js?v=2.4.2';
-import { ProceduralActGenerator, BORDER_MODES, ACT_ARCHETYPES } from './engine/ProceduralActGenerator.js?v=2.4.2';
-import { ModelListUI } from './ui/ModelListUI.js?v=2.4.2';
-import { AnimationControls } from './ui/AnimationControls.js?v=2.4.2';
-import { SceneTreeUI } from './ui/SceneTreeUI.js?v=2.4.2';
-import { ModalUI } from './ui/ModalUI.js?v=2.4.2';
+import { FileStore } from './core/FileStore.js?v=2.4.3';
+import { AssetCatalog } from './core/AssetCatalog.js?v=2.4.3';
+import { FootprintValidator } from './core/FootprintValidator.js?v=2.4.3';
+import { ProjectGovernanceManager } from './core/ProjectGovernance.js?v=2.4.3';
+import { MapSerializer } from './core/MapSerializer.js?v=2.4.3';
+import { Viewer3D } from './engine/Viewer3D.js?v=2.4.3';
+import { DioramaComposer } from './engine/DioramaComposer.js?v=2.4.3';
+import { ProceduralActGenerator, BORDER_MODES, ACT_ARCHETYPES } from './engine/ProceduralActGenerator.js?v=2.4.3';
+import { ModelListUI } from './ui/ModelListUI.js?v=2.4.3';
+import { AnimationControls } from './ui/AnimationControls.js?v=2.4.3';
+import { SceneTreeUI } from './ui/SceneTreeUI.js?v=2.4.3';
+import { ModalUI } from './ui/ModalUI.js?v=2.4.3';
 
 class FBXForgeApp {
   constructor() {

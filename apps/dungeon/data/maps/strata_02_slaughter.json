@@ -5,12 +5,13 @@
   "sceneId": "estrato_2_abatedouro",
   "sceneName": "Estrato II — O Abatedouro de Sangue",
   "godotScenePath": "res://scenes/strata/strata_02_slaughter.tscn",
-  "updatedAt": "2026-11-08T18:43:11.859Z",
+  "updatedAt": "2026-11-08T18:52:57.117Z",
   "generatorMeta": {
     "seed": 202666,
     "archetypeId": "dungeon_slaughter",
     "borderMode": "clausura_dungeon",
-    "density": "balanced"
+    "density": "balanced",
+    "topologySolverVersion": 2
   },
   "gridSpecs": {
     "proporcao": "2:1",

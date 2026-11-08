@@ -299,7 +299,8 @@ export class ProceduralActGenerator {
         seed,
         archetypeId,
         borderMode,
-        density
+        density,
+        topologySolverVersion: 2
       },
       gridSpecs: {
         proporcao: '2:1',

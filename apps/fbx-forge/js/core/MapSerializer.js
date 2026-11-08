@@ -111,6 +111,7 @@ export class MapSerializer {
 
     const result = {
       schemaVersion: '3.1.0-persistent-map',
+      topologySolverVersion: 2,
       projectId: projectDesc?.id || 'dungeon',
       projectName: projectDesc?.nome || 'Gothic Dungeon Builder',
       sceneId: sceneDesc?.id || 'estrato_1_cripta',
@@ -220,7 +221,13 @@ export class MapSerializer {
         const cached = localStorage.getItem(key);
         if (cached) {
           const parsed = JSON.parse(cached);
-          if (parsed && Array.isArray(parsed.nodes) && parsed.nodes.length > 0) {
+          const isStaleDungeonCache =
+            projectId === 'dungeon' &&
+            parsed?.topologySolverVersion !== 2 &&
+            parsed?.generatorMeta?.topologySolverVersion !== 2;
+          if (isStaleDungeonCache) {
+            localStorage.removeItem(key);
+          } else if (parsed && Array.isArray(parsed.nodes) && parsed.nodes.length > 0) {
             return { source: 'local_storage', data: parsed };
           }
         }

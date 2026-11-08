@@ -5,12 +5,13 @@
   "sceneId": "estrato_1_cripta",
   "sceneName": "Estrato I — A Cripta dos Ossos",
   "godotScenePath": "res://scenes/strata/strata_01_crypt.tscn",
-  "updatedAt": "2026-11-08T18:43:11.855Z",
+  "updatedAt": "2026-11-08T18:52:57.107Z",
   "generatorMeta": {
     "seed": 101666,
     "archetypeId": "dungeon_crypt",
     "borderMode": "clausura_dungeon",
-    "density": "balanced"
+    "density": "balanced",
+    "topologySolverVersion": 2
   },
   "gridSpecs": {
     "proporcao": "2:1",

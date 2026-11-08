@@ -220,10 +220,10 @@ class DungeonEngine {
       return this.modelTemplates.get(piece.id);
     }
 
+    // Caminho canônico e soberano local ao próprio Dungeon
     const candidateUrls = [
       `assets/packs/ato2_talho/interiores/${piece.file}`,
-      `../town-builder/assets/packs/ato2_talho/interiores/${piece.file}`,
-      `/apps/town-builder/assets/packs/ato2_talho/interiores/${piece.file}`
+      `/apps/dungeon/assets/packs/ato2_talho/interiores/${piece.file}`
     ];
 
     for (const url of candidateUrls) {
@@ -698,7 +698,12 @@ class DungeonEngine {
       const cached = localStorage.getItem(storageKey);
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (parsed && (Array.isArray(parsed.nodes) || Array.isArray(parsed.pecas))) {
+        const isStaleDungeonCache =
+          parsed?.topologySolverVersion !== 2 &&
+          parsed?.generatorMeta?.topologySolverVersion !== 2;
+        if (isStaleDungeonCache) {
+          localStorage.removeItem(storageKey);
+        } else if (parsed && (Array.isArray(parsed.nodes) || Array.isArray(parsed.pecas))) {
           await this.aplicarBlueprint(parsed);
           return;
         }
