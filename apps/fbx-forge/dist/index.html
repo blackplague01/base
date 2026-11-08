@@ -5,64 +5,207 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BONE · Necro Asset Hub & 3D Studio</title>
   
-  <script type="module" crossorigin src="./assets/index-CYogmHXt.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Dak-oq-v.css">
+  <script type="module" crossorigin src="./assets/index-uPgH9pVE.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CY5RDXaN.css">
 </head>
 <body class="bone-studio">
 
-  <!-- ================= 1. CABEÇALHO DO BONE (BLENDER STUDIO / HUB CANÔNICO) ================= -->
+  <!-- ================= 1. CABEÇALHO DO BONE (ESTILO BLENDER 4 & GODOT 4 DCC) ================= -->
   <header class="bone-header">
+    <!-- ESQUERDA: IDENTIDADE, MENUS EM CASCATA & WORKSPACES -->
     <div class="bone-brand-group">
-      <span class="bone-logo-icon" title="BONE · O Arquivo Visceral">🦴</span>
+      <span class="bone-logo-icon" id="btnHeaderLogo" title="BONE · Abrir Launcher / Splash Screen">🦴</span>
       <strong style="color: #fff; font-family: 'Cinzel', serif; font-size: 0.95rem; letter-spacing: 1px;">BONE</strong>
-      
-      <!-- ABAS SUPERIORES ESTILO BLENDER -->
+
+      <!-- MENUS EM CASCATA GÓTICOS (ARQUIVO, PROJETO, ORQUESTRAÇÃO, VER) -->
+      <nav class="bone-header-menu-bar">
+        <!-- ARQUIVO -->
+        <div class="bone-header-menu-wrap">
+          <button class="bone-header-menu-trigger" id="triggerMenuFile">Arquivo <span class="arrow-down">▼</span></button>
+          <div class="bone-header-dropdown" id="dropdownMenuFile">
+            <div class="bone-header-menu-item" id="menuItemFileOpenFolder">
+              <span class="menu-label">📂 Abrir Pasta Local...</span>
+              <span class="menu-shortcut">Ctrl+O</span>
+            </div>
+            <div class="bone-header-menu-item" id="menuItemFileSaveManifest">
+              <span class="menu-label">💾 Salvar Manifesto JSON</span>
+              <span class="menu-shortcut">Ctrl+S</span>
+            </div>
+            <div class="bone-header-menu-divider"></div>
+            <div class="bone-header-menu-item" id="menuItemFilePurgeCache">
+              <span class="menu-label">🧹 Purificar Códice / Resetar Cache</span>
+            </div>
+            <div class="bone-header-menu-item" id="menuItemFileExportGLB">
+              <span class="menu-label">📤 Exportar GLB da Peça</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROJETO -->
+        <div class="bone-header-menu-wrap">
+          <button class="bone-header-menu-trigger" id="triggerMenuProject">Projeto <span class="arrow-down">▼</span></button>
+          <div class="bone-header-dropdown" id="dropdownMenuProject">
+            <div class="bone-header-menu-item" id="menuItemProjectSplash">
+              <span class="menu-label">🚀 Alternar Projeto (Launcher Splash)...</span>
+              <span class="menu-shortcut">F2</span>
+            </div>
+            <div class="bone-header-menu-item" id="menuItemProjectPreferences">
+              <span class="menu-label">⚙️ Preferências do Projeto...</span>
+              <span class="menu-shortcut">Ctrl+,</span>
+            </div>
+            <div class="bone-header-menu-divider"></div>
+            <div class="bone-header-menu-item" id="menuItemProjectReloadManifest">
+              <span class="menu-label">🔄 Recarregar Manifesto do Servidor</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ORQUESTRAÇÃO -->
+        <div class="bone-header-menu-wrap">
+          <button class="bone-header-menu-trigger" id="triggerMenuOrchestrate">Orquestração <span class="arrow-down">▼</span></button>
+          <div class="bone-header-dropdown" id="dropdownMenuOrchestrate">
+            <div class="bone-header-menu-item" id="menuItemOrchSeed">
+              <span class="menu-label">🎲 Gerar Ato por Semente (Seed Procedural)...</span>
+            </div>
+            <div class="bone-header-menu-item" id="menuItemOrchSaveMap">
+              <span class="menu-label">🗺️ Salvar Mapa Persistente (JSON)</span>
+            </div>
+            <div class="bone-header-menu-item" id="menuItemOrchExportTscn">
+              <span class="menu-label">🤖 Compilar Cena Godot 4.3+ (.TSCN)</span>
+            </div>
+            <div class="bone-header-menu-divider"></div>
+            <div class="bone-header-menu-item" id="menuItemOrchConsecrate">
+              <span class="menu-label" style="color: var(--bone-gold-bright);">✨ Consagrar Cápsula do Bioma</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- VER -->
+        <div class="bone-header-menu-wrap">
+          <button class="bone-header-menu-trigger" id="triggerMenuView">Ver <span class="arrow-down">▼</span></button>
+          <div class="bone-header-dropdown" id="dropdownMenuView">
+            <div class="bone-header-menu-item" id="menuItemViewIso">
+              <span class="menu-label">👁️ Câmera Isométrica 2:1</span>
+              <span class="menu-shortcut">I</span>
+            </div>
+            <div class="bone-header-menu-item" id="menuItemViewWireframe">
+              <span class="menu-label">🕸️ Alternar Wireframe</span>
+              <span class="menu-shortcut">Shift+W</span>
+            </div>
+            <div class="bone-header-menu-item" id="menuItemViewClay">
+              <span class="menu-label">🏺 Modo Escultura Clay</span>
+              <span class="menu-shortcut">C</span>
+            </div>
+            <div class="bone-header-menu-item" id="menuItemViewBones">
+              <span class="menu-label">🦴 Esqueleto & Sockets</span>
+              <span class="menu-shortcut">B</span>
+            </div>
+            <div class="bone-header-menu-item" id="menuItemViewGrid">
+              <span class="menu-label">📐 Grade Espacial</span>
+              <span class="menu-shortcut">G</span>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- ABAS DE AMBIENTE DE TRABALHO (WORKSPACES) -->
       <nav class="bone-nav-tabs">
         <button class="bone-nav-tab active" data-tab="tabSpecs">Assets</button>
         <button class="bone-nav-tab" data-tab="tabSceneTree">Shading</button>
         <button class="bone-nav-tab" id="btnHeaderPipeline">Pipeline</button>
-        <button class="bone-nav-tab" data-tab="tabLore">Lore Metadata</button>
+        <button class="bone-nav-tab" data-tab="tabLore">Lore & Ficha</button>
       </nav>
     </div>
 
-    <!-- CENTRO: BADGE DO PROJETO & TELEMETRIA SLIM -->
+    <!-- CENTRO: CONTEXTO SOBERANO UNIFICADO (PROJETO & CENA ATIVA SEM ESMAGAMENTO) -->
     <div class="bone-header-center">
-      <div class="bone-hub-badge" id="hubProjectBadge" style="letter-spacing: 1px; font-weight: bold;">PROJETO: NECRO</div>
+      <div class="bone-header-project-selector">
+        <!-- SELETOR NOBRE DO PROJETO -->
+        <div class="bone-menu-dropdown-wrap">
+          <button class="bone-project-pill" id="btnHeaderProjectPill" title="Alternar Projeto Soberano Ativo">
+            🏛️ <span id="headerProjectName">PROJETO: NECRO</span> <span class="bone-pill-arrow">▼</span>
+          </button>
+          <div class="bone-header-dropdown" id="dropdownHeaderProjectsList" style="min-width: 220px;">
+            <div class="bone-header-menu-item" data-switch-project="necro">
+              <span class="menu-label">🏛️ Necro Void (Colônia & Survival)</span>
+            </div>
+            <div class="bone-header-menu-item" data-switch-project="dungeon">
+              <span class="menu-label">🗝️ Dungeon Void (Masmorras & Talho)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SELETOR DE ATO / ESTRATO DA CENA -->
+        <div class="bone-menu-dropdown-wrap">
+          <button class="bone-scene-pill" id="btnHeaderScenePill" title="Alternar Ato / Estrato Ativo">
+            🎬 <span id="headerSceneName">Ato I: Floresta Negra</span> <span class="bone-pill-arrow">▼</span>
+          </button>
+          <div class="bone-header-dropdown" id="dropdownHeaderScenesList" style="min-width: 240px;"></div>
+        </div>
+      </div>
+
+      <!-- TELEMETRIA SLIM -->
       <div class="bone-telemetry-strip">
         <span>Bones:</span> <strong id="telemetryTotal">0</strong>
         <span>|</span>
-        <span>GLB/FBX:</span> <strong id="telemetryGLB">0</strong> / <strong id="telemetryFBX">0</strong>
-        <span>|</span>
         <span>Macbunto:</span> <span id="telemetryServer" style="color: #4ade80; font-weight: bold;">ONLINE</span>
+        <!-- Campos ocultos mantidos para compatibilidade de listeners -->
+        <strong id="telemetryGLB" style="display:none">0</strong>
+        <strong id="telemetryFBX" style="display:none">0</strong>
+        <div id="hubProjectBadge" style="display:none">PROJETO: NECRO</div>
       </div>
     </div>
 
-    <!-- DIREITA: SELETOR DUAL DE MODO & AÇÕES DO ORQUESTRADOR -->
+    <!-- DIREITA: MODO DUAL, PREFERÊNCIAS & CONSAGRAÇÃO -->
     <div class="bone-header-right">
       <!-- MODO DUAL: PEÇA SOLO vs CENA DO ATO -->
       <div class="bone-mode-segmented" style="display: flex; background: #0c0d14; border: 1px solid #334155; border-radius: 4px; padding: 2px; gap: 2px;">
-        <button id="btnViewModeSolo" class="bone-segmented-btn active" title="Modo Peça Isolada: Inspeção e dissecação solo" style="background: #1e293b; border: none; color: #fbbf24; font-size: 0.72rem; padding: 4px 10px; border-radius: 3px; cursor: pointer; font-family: 'Cinzel', serif; font-weight: bold;">
-          🔬 Peça Solo
+        <button id="btnViewModeSolo" class="bone-segmented-btn active" title="Modo Peça Isolada: Inspeção e dissecação solo" style="background: #1e293b; border: none; color: #fbbf24; font-size: 0.72rem; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-family: 'Cinzel', serif; font-weight: bold;">
+          🔬 Solo
         </button>
-        <button id="btnViewModeActScene" class="bone-segmented-btn" title="Modo Cena do Ato: Orquestrador da cena completa em 3D" style="background: transparent; border: none; color: #94a3b8; font-size: 0.72rem; padding: 4px 10px; border-radius: 3px; cursor: pointer; font-family: 'Cinzel', serif; font-weight: bold;">
-          🏛️ Cena do Ato
+        <button id="btnViewModeActScene" class="bone-segmented-btn" title="Modo Cena do Ato: Orquestrador da cena completa em 3D" style="background: transparent; border: none; color: #94a3b8; font-size: 0.72rem; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-family: 'Cinzel', serif; font-weight: bold;">
+          🏛️ Cena
         </button>
       </div>
 
+      <!-- BOTÃO PREFERÊNCIAS DO PROJETO (ESTILO GODOT PROJECT SETTINGS) -->
+      <button class="bone-icon-btn" id="btnHeaderPreferences" title="Preferências do Projeto & Engine (Godot, Colisão, Grade, Viewport)" style="color: #cbd5e1; border-color: rgba(255,255,255,0.15);">
+        ⚙️ Preferências
+      </button>
+
+      <!-- BOTÃO ORQUESTRAR (MENU RÁPIDO SEED/MAPA/TSCN) -->
+      <div class="bone-menu-dropdown-wrap">
+        <button class="bone-icon-btn" id="btnHeaderOrchestrateQuick" title="Orquestração Rápida (Seed, Mapa, Godot)" style="color: #c084fc; border-color: rgba(192, 132, 252, 0.45); font-weight: bold;">
+          ⚡ Orquestrar <span class="bone-pill-arrow">▼</span>
+        </button>
+        <div class="bone-header-dropdown" id="dropdownHeaderOrchestrateQuick" style="min-width: 220px; right: 0; left: auto;">
+          <div class="bone-header-menu-item" id="quickMenuSeed">
+            <span class="menu-label">🎲 Seed Procedural...</span>
+          </div>
+          <div class="bone-header-menu-item" id="quickMenuMap">
+            <span class="menu-label">🗺️ Salvar Mapa Persistente</span>
+          </div>
+          <div class="bone-header-menu-item" id="quickMenuTscn">
+            <span class="menu-label">🤖 Compilar Godot 4.3+ (.tscn)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTÃO SAGRADO: CONSAGRAR CÁPSULA DO BIOMA (OURO PBR) -->
       <button class="bone-btn-consecrate" id="btnConsagrarCapsula" title="Auditar e Consagrar Cápsula do Bioma ativo em manifesto_necro_void.json">
         ✨ Consagrar Cápsula
       </button>
 
-      <!-- PERSISTÊNCIA DE MAPA EDITÁVEL, GERADOR PROCEDURAL (SEED) & EXPORTAÇÃO GODOT (.TSCN) -->
-      <button class="bone-icon-btn" id="btnProceduralGenerator" title="Plugin Perlin & Dungeon Seed: Gerar Ato/Estrato Randomizado e Definir Bordas para Ambientação" style="color: #c084fc; border-color: rgba(192, 132, 252, 0.45); font-weight: bold;">🎲 Seed Ato</button>
-      <button class="bone-icon-btn" id="btnSaveSceneMap" title="Salvar Mapa Persistente do Estrato/Ato (JSON)" style="color: #38bdf8; border-color: rgba(56, 189, 248, 0.35);">🗺️ Mapa</button>
-      <button class="bone-icon-btn" id="btnExportGodotTscn" title="Exportar Cena para Godot 4.3+ (.tscn)" style="color: #4ade80; border-color: rgba(74, 222, 128, 0.35);">🤖 .TSCN</button>
-
-      <!-- AÇÕES SECUNDÁRIAS LIMPAS -->
-      <button class="bone-icon-btn" id="btnPurgeCache" title="Purificar Códice / Resetar Cache Local">🧹</button>
-      <button class="bone-icon-btn" id="btnOpenFolder" title="Abrir pasta local no disco">📂</button>
-      <button class="bone-icon-btn" id="btnSaveManifest" title="Salvar Manifesto JSON">💾</button>
-      <button class="bone-icon-btn" id="btnQuickIso" title="Alinhar à Isometria 2:1">👁️ 2:1</button>
+      <!-- BOTÕES ANTERIORES PRESERVADOS OCULTOS PARA COMPATIBILIDADE DE ATALHOS & SCRIPTS -->
+      <div style="display: none;">
+        <button id="btnProceduralGenerator"></button>
+        <button id="btnSaveSceneMap"></button>
+        <button id="btnExportGodotTscn"></button>
+        <button id="btnPurgeCache"></button>
+        <button id="btnOpenFolder"></button>
+        <button id="btnSaveManifest"></button>
+        <button id="btnQuickIso"></button>
+      </div>
 
       <!-- INPUTS OCULTOS DE FALLBACK -->
       <input type="file" id="inputFolderFallback" webkitdirectory directory multiple style="display:none" />

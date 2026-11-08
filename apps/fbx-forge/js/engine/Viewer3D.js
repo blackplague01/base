@@ -2126,6 +2126,17 @@ export class Viewer3D {
       this.boxHelper.update();
     }
 
+    // Atualização de Flicker Orgânico das Luzes Customizadas (Chamas e Tochas)
+    if (this.customLightObjects && this.customLightObjects.length > 0) {
+      const time = performance.now() * 0.001;
+      this.customLightObjects.forEach(obj => {
+        if (obj.def && obj.def.flicker && obj.light) {
+          const noise = Math.sin(time * 13.0) * 0.18 + Math.cos(time * 27.0) * 0.12;
+          obj.light.intensity = Math.max(0.1, obj.baseIntensity + noise);
+        }
+      });
+    }
+
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -2451,6 +2462,63 @@ export class Viewer3D {
       return { type: 'delete', node: action.node, desc: `Remoção refeita (${action.node.name || 'peça'})` };
     }
     return null;
+  }
+
+  setCustomLightNodes(lightDefs = []) {
+    if (!this.customLightGroup) {
+      this.customLightGroup = new THREE.Group();
+      this.customLightGroup.name = 'CustomLightNodesGroup';
+      this.scene.add(this.customLightGroup);
+    }
+
+    // Limpa luzes anteriores
+    while (this.customLightGroup.children.length > 0) {
+      const child = this.customLightGroup.children[0];
+      this.customLightGroup.remove(child);
+      if (child.dispose) child.dispose();
+    }
+
+    this.customLightObjects = [];
+
+    lightDefs.forEach(def => {
+      const isSpot = def.tipo === 'SpotLight3D';
+      const color = new THREE.Color(def.cor || (isSpot ? '#38bdf8' : '#f59e0b'));
+      const energy = typeof def.energia === 'number' ? def.energia : 2.5;
+      const range = typeof def.alcance === 'number' ? def.alcance : 12.0;
+      const [ox, oy, oz] = Array.isArray(def.offset) ? def.offset : [0, 3, 0];
+
+      let light;
+      if (isSpot) {
+        const angle = THREE.MathUtils.degToRad(def.spotAngle || 45);
+        const penumbra = typeof def.spotPenumbra === 'number' ? def.spotPenumbra : 0.4;
+        light = new THREE.SpotLight(color, energy, range, angle, penumbra, 1.2);
+        light.target.position.set(ox, 0, oz);
+        this.customLightGroup.add(light.target);
+      } else {
+        light = new THREE.PointLight(color, energy, range, 1.2);
+      }
+
+      light.position.set(ox, oy, oz);
+      light.castShadow = Boolean(def.sombra);
+      if (light.shadow) {
+        light.shadow.bias = -0.001;
+        light.shadow.mapSize.width = 1024;
+        light.shadow.mapSize.height = 1024;
+      }
+
+      // Visual Helper (Esfera luminosa representativa)
+      const gizmoGeo = new THREE.SphereGeometry(0.2, 8, 8);
+      const gizmoMat = new THREE.MeshBasicMaterial({ color: color, wireframe: true });
+      const gizmo = new THREE.Mesh(gizmoGeo, gizmoMat);
+      light.add(gizmo);
+
+      this.customLightGroup.add(light);
+      this.customLightObjects.push({
+        light,
+        def,
+        baseIntensity: energy
+      });
+    });
   }
 
   destroy() {

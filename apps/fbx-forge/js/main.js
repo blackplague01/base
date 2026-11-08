@@ -16,6 +16,10 @@ import { AnimationControls } from './ui/AnimationControls.js?v=2.4.5';
 import { SceneTreeUI } from './ui/SceneTreeUI.js?v=2.4.5';
 import { ModalUI } from './ui/ModalUI.js?v=2.4.5';
 import { LightLayersUI } from './ui/LightLayersUI.js?v=2.4.5';
+import { FileSystemUI } from './ui/FileSystemUI.js?v=2.5.0';
+import { SceneDockUI } from './ui/SceneDockUI.js?v=2.5.0';
+import { ProjectPreferencesUI } from './ui/ProjectPreferencesUI.js?v=2.5.0';
+import { SplashScreenUI } from './ui/SplashScreenUI.js?v=2.5.0';
 
 class FBXForgeApp {
   constructor() {
@@ -28,6 +32,11 @@ class FBXForgeApp {
     this.animControls = null;
     this.sceneTreeUI = null;
     this.lightLayersUI = null;
+    this.sceneDockUI = null;
+    this.fileSystemUI = null;
+    this.projectPreferencesUI = null;
+    this.splashScreenUI = null;
+    this.activeDockTab = 'scene';
     this.modal = null;
 
     this.activeCameraPreset = 'perspective';
@@ -45,6 +54,26 @@ class FBXForgeApp {
 
     // 2. Modais e Toasts
     this.modal = new ModalUI();
+
+    // 2.1 Preferências do Projeto & Engine (Estilo Godot Project Settings & Blender Preferences)
+    this.projectPreferencesUI = new ProjectPreferencesUI({
+      governance: this.projectGovernance,
+      viewer: this.viewer,
+      onSave: (projDesc) => {
+        this._updateTelemetry();
+        this._updateHeaderProjectPill();
+        this.modal.showToast(`⚙️ Preferências salvas para [${projDesc.nome}]`, 'gold');
+        this.logScanner(`Configurações de Engine gravadas: Target [${projDesc.engine_governance.engine_alvo}], Grid [${projDesc.engine_governance.grid_isometrica.tile_dimensao_m.join('x')}m]`, 'log-cyan');
+      }
+    });
+
+    // 2.2 Splash Screen & Project Manager Launcher (Estilo Godot Project Manager & Blender Splash)
+    this.splashScreenUI = new SplashScreenUI({
+      governance: this.projectGovernance,
+      onSelectProject: async (projectId) => {
+        await this.handleSwitchProject(projectId);
+      }
+    });
 
     // 3. Controles de Animação
     this.animControls = new AnimationControls({
@@ -137,6 +166,41 @@ class FBXForgeApp {
       modal: this.modal
     });
 
+    // 5.6 Painel de Cena & Árvore de Nós (Godot Scene Dock no Painel Esquerdo)
+    this.sceneDockUI = new SceneDockUI({
+      container: document.getElementById('dockSceneContainer'),
+      viewer: this.viewer,
+      catalog: this.catalog,
+      lightLayersUI: this.lightLayersUI,
+      sceneTreeUI: this.sceneTreeUI,
+      modal: this.modal,
+      onNodeSelected: (nodeId, type, nodeData) => {
+        if (type === 'mesh' && nodeData) {
+          this.viewer.selectNode(nodeData);
+        }
+      }
+    });
+
+    // 5.7 FileSystem Dock (Explorador Físico de Disco & Upload Direto no Macbunto)
+    this.fileSystemUI = new FileSystemUI({
+      container: document.getElementById('dockFileSystemContainer'),
+      projectSelect: document.getElementById('selectProjectClient'),
+      catalog: this.catalog,
+      modal: this.modal,
+      onSelectFile: (fileInfo) => {
+        this.logScanner(`📁 Arquivo selecionado no FileSystem: ${fileInfo.caminho}`, 'log-cyan');
+      },
+      onOpenFile: (fileInfo) => {
+        this._loadPhysicalFileIntoViewer(fileInfo);
+      },
+      onInstantiateFile: (fileInfo) => {
+        this._instantiatePhysicalFileIntoScene(fileInfo);
+      }
+    });
+
+    // 5.8 Alternância de Abas do Dock Esquerdo (Scene vs FileSystem vs Catálogo)
+    this._bindLeftDockTabs();
+
     // 6. Ligações dos Metadados do Modelo Carregado
     this.viewer.onModelLoaded = (metadata, animations) => {
       const activeItem = this.catalog.getSelectedItem();
@@ -151,6 +215,9 @@ class FBXForgeApp {
           this.sceneTreeUI.clearLayerSelection();
         }
         this.sceneTreeUI.render();
+        if (this.sceneDockUI) {
+          this.sceneDockUI.render();
+        }
         if (this.lightLayersUI) {
           this.lightLayersUI.setActiveItem(activeItem);
         }
@@ -232,15 +299,24 @@ class FBXForgeApp {
       }
     } catch (e) {}
 
+    // 8.1 Carregamento do Pipeline & Feedback na Splash Screen
+    this.splashScreenUI?.updatePipelineProgress(25, 'Carregando Manifesto Canônico do Domínio Void...');
     await this.catalog.loadVoidDomainPreset();
     if (this.catalog.canonicalManifest) {
       this.projectGovernance.syncFromManifest(this.catalog.canonicalManifest);
     }
+    this.splashScreenUI?.updatePipelineProgress(65, 'Indexando Bones Canônicos & Metadados de Engine...');
 
     // 9. Processamento de Modelo Solicitado via URL (Dissecador de Ficheiros do Hub)
     const urlParams = new URLSearchParams(window.location.search);
     const targetModel = urlParams.get('model') || urlParams.get('asset') || urlParams.get('path');
     const sourceApp = urlParams.get('app') || 'town-builder';
+
+    // Splash Screen Launcher: se não há modelo específico na URL e não está configurado para pular
+    const skipSplash = localStorage.getItem('bone_skip_splash') === 'true';
+    if (!targetModel && !skipSplash && this.splashScreenUI) {
+      this.splashScreenUI.open();
+    }
 
     let itemToLoad = null;
 
@@ -304,7 +380,9 @@ class FBXForgeApp {
 
     this.listUI.render();
     this._updateTelemetry();
+    this._updateHeaderProjectPill();
     this._syncBoneOutliner();
+    this.splashScreenUI?.updatePipelineProgress(100, 'Pipeline Concluído. Workspace Pronto.');
 
     if (!itemToLoad) {
       itemToLoad = this.catalog.getSelectedItem() || this.catalog.items[0];
@@ -812,6 +890,111 @@ class FBXForgeApp {
     });
   }
 
+  // ================= DOCK DUAL: SCENE vs FILESYSTEM vs CATÁLOGO =================
+
+  _bindLeftDockTabs() {
+    const tabScene = document.getElementById('btnDockTabScene');
+    const tabFs = document.getElementById('btnDockTabFileSystem');
+    const tabCat = document.getElementById('btnDockTabCatalog');
+
+    const dockScene = document.getElementById('dockSceneContainer');
+    const dockFs = document.getElementById('dockFileSystemContainer');
+    const dockCat = document.getElementById('dockCatalogContainer');
+
+    const setDockTab = (dockName) => {
+      this.activeDockTab = dockName;
+
+      [tabScene, tabFs, tabCat].forEach(t => {
+        if (!t) return;
+        const isActive = (t.dataset.dock === dockName);
+        t.classList.toggle('active', isActive);
+        if (isActive) {
+          t.style.background = '#131620';
+          t.style.borderColor = '#334155';
+          t.style.borderBottomColor = 'transparent';
+          t.style.color = (dockName === 'scene') ? '#fbbf24' : (dockName === 'filesystem' ? '#38bdf8' : '#4ade80');
+        } else {
+          t.style.background = 'transparent';
+          t.style.borderColor = 'transparent';
+          t.style.color = '#94a3b8';
+        }
+      });
+
+      if (dockScene) dockScene.style.display = (dockName === 'scene') ? 'flex' : 'none';
+      if (dockFs) dockFs.style.display = (dockName === 'filesystem') ? 'flex' : 'none';
+      if (dockCat) dockCat.style.display = (dockName === 'catalog') ? 'flex' : 'none';
+
+      if (dockName === 'scene' && this.sceneDockUI) {
+        this.sceneDockUI.render();
+      } else if (dockName === 'filesystem' && this.fileSystemUI) {
+        this.fileSystemUI.render();
+      } else if (dockName === 'catalog' && this.listUI) {
+        this.listUI.render();
+      }
+    };
+
+    if (tabScene) tabScene.addEventListener('click', () => setDockTab('scene'));
+    if (tabFs) tabFs.addEventListener('click', () => setDockTab('filesystem'));
+    if (tabCat) tabCat.addEventListener('click', () => setDockTab('catalog'));
+  }
+
+  _loadPhysicalFileIntoViewer(fileInfo) {
+    if (!fileInfo) return;
+    const cleanPath = fileInfo.caminho.replace(/^\//, '');
+    const modelId = fileInfo.nome.replace(/\.[^/.]+$/, '');
+    let existingItem = this.catalog.items.find(i => (i.path || '').endsWith(fileInfo.nome) || i.modelId === modelId || i.id === modelId);
+    if (!existingItem) {
+      existingItem = {
+        id: modelId,
+        name: modelId,
+        modelId: modelId,
+        path: cleanPath,
+        format: (fileInfo.ext || '.glb').replace('.', ''),
+        category: 'INFRA',
+        subpack: 'INFRA',
+        footprint: '1x1'
+      };
+      this.catalog.items.push(existingItem);
+    }
+    this.catalog.selectItem(existingItem.id);
+    this.loadModelIntoViewer(existingItem);
+    this.modal.showToast(`👁️ Carregado do FileSystem: ${fileInfo.nome}`, 'gold');
+
+    const tabScene = document.getElementById('btnDockTabScene');
+    if (tabScene) tabScene.click();
+  }
+
+  async _instantiatePhysicalFileIntoScene(fileInfo) {
+    if (!fileInfo) return;
+    if (this.orchestratorViewMode !== 'act_scene') {
+      const btnViewModeActScene = document.getElementById('btnViewModeActScene');
+      if (btnViewModeActScene) btnViewModeActScene.click();
+      await this.handleOrchestrateActScene();
+    }
+    const cleanPath = fileInfo.caminho.replace(/^\//, '');
+    const modelId = fileInfo.nome.replace(/\.[^/.]+$/, '');
+
+    try {
+      if (this.viewer && this.viewer.currentModel) {
+        const node = await this.viewer.loadModelFromUrl(cleanPath);
+        if (node) {
+          node.name = `${modelId}_${Date.now() % 10000}`;
+          node.userData = {
+            modelId: modelId,
+            gridObjectId: modelId
+          };
+          this.viewer.currentModel.add(node);
+          this.modal.showToast(`➕ Instanciado na Cena: ${fileInfo.nome}`, 'success');
+          if (this.sceneDockUI) this.sceneDockUI.render();
+          const tabScene = document.getElementById('btnDockTabScene');
+          if (tabScene) tabScene.click();
+        }
+      }
+    } catch (err) {
+      this.modal.showToast(`Falha ao instanciar: ${err.message}`, 'error');
+    }
+  }
+
   _setupPanelResizersAndToggles() {
     let savedSidebarW = 385;
     let savedInspectorW = 350;
@@ -828,20 +1011,7 @@ class FBXForgeApp {
     // 1. Alternância de Projeto / Cliente (necro / dungeon) via ProjectGovernance
     if (selProject) {
       selProject.addEventListener('change', async (e) => {
-        const newGame = e.target.value;
-        const projDesc = this.projectGovernance.selectProject(newGame);
-        this.catalog.selectGame(newGame);
-        if (this.listUI) this.listUI.render();
-        this._updateTelemetry();
-        const badge = document.getElementById('hubProjectBadge');
-        if (badge) badge.textContent = `PROJETO: ${newGame.toUpperCase()}`;
-        const sceneDesc = this.projectGovernance.getActiveSceneDescriptor();
-        this.modal.showToast(`🏛️ ${projDesc.nome} · Main: ${sceneDesc ? sceneDesc.nome : newGame}`, 'gold');
-        this.logScanner(`Governança comutada para [${newGame.toUpperCase()}] (${projDesc.engine_governance.engine_alvo}). Total: ${this.catalog.items.length} bones.`, 'log-cyan');
-
-        if (this.orchestratorViewMode === 'act_scene') {
-          await this.handleOrchestrateActScene();
-        }
+        await this.handleSwitchProject(e.target.value);
       });
     }
 
@@ -1061,10 +1231,82 @@ class FBXForgeApp {
     }
   }
 
-  // ================= AÇÕES DO CABEÇALHO =================
+  // ================= GOVERNANÇA & ALTERNÂNCIA DE PROJETOS =================
+
+  async handleSwitchProject(newGame) {
+    const projDesc = this.projectGovernance.selectProject(newGame);
+    this.catalog.selectGame(newGame);
+    if (this.listUI) this.listUI.render();
+    if (this.fileSystemUI) {
+      await this.fileSystemUI.syncFromProject(newGame, false);
+    }
+    this._updateTelemetry();
+    this._updateHeaderProjectPill();
+    const sceneDesc = this.projectGovernance.getActiveSceneDescriptor();
+    this.modal.showToast(`🏛️ ${projDesc.nome} · Main: ${sceneDesc ? sceneDesc.nome : newGame}`, 'gold');
+    this.logScanner(`Governança comutada para [${newGame.toUpperCase()}] (${projDesc.engine_governance.engine_alvo}). Total: ${this.catalog.items.length} bones.`, 'log-cyan');
+
+    if (this.orchestratorViewMode === 'act_scene') {
+      await this.handleOrchestrateActScene();
+    }
+  }
+
+  _updateHeaderProjectPill() {
+    const projDesc = this.projectGovernance.getActiveProjectDescriptor();
+    const sceneDesc = this.projectGovernance.getActiveSceneDescriptor();
+    const projId = this.projectGovernance.currentProjectId || 'necro';
+
+    const labelProj = document.getElementById('headerProjectName') || document.getElementById('labelHeaderActiveProject');
+    if (labelProj) {
+      labelProj.textContent = `PROJETO: ${projDesc?.nome ? projDesc.nome.toUpperCase() : projId.toUpperCase()}`;
+    }
+
+    const selProject = document.getElementById('selectProjectClient');
+    if (selProject && selProject.value !== projId) {
+      selProject.value = projId;
+    }
+
+    const badge = document.getElementById('hubProjectBadge');
+    if (badge) {
+      badge.textContent = `PROJETO: ${projId.toUpperCase()}`;
+    }
+
+    const labelScene = document.getElementById('headerSceneName') || document.getElementById('labelHeaderActiveScene');
+    if (labelScene) {
+      labelScene.textContent = sceneDesc ? sceneDesc.nome : (projId === 'dungeon' ? 'Estrato I: Catacumbas' : 'Ato I: Floresta');
+    }
+
+    const dropdownScenes = document.getElementById('dropdownHeaderScenesList') || document.getElementById('menuDropdownHeaderScenes');
+    if (dropdownScenes && projDesc?.cenas_disponiveis) {
+      dropdownScenes.innerHTML = '';
+      const headerTitle = document.createElement('div');
+      headerTitle.className = 'bone-dropdown-header';
+      headerTitle.textContent = `Cenas · ${projDesc.nome}`;
+      dropdownScenes.appendChild(headerTitle);
+
+      projDesc.cenas_disponiveis.forEach(sc => {
+        const btn = document.createElement('div');
+        btn.className = 'bone-header-menu-item' + (sc.id === this.projectGovernance.activeSceneId ? ' active' : '');
+        const icon = sc.tipo === 'dungeon' ? '🗝️' : '🌲';
+        btn.innerHTML = `<span class="menu-label">${icon} ${sc.nome}</span>`;
+        btn.addEventListener('click', async () => {
+          this.projectGovernance.selectScene(sc.id);
+          this._updateHeaderProjectPill();
+          dropdownScenes.classList.remove('open');
+          this.modal.showToast(`Cena ativada: ${sc.nome}`, 'gold');
+          if (this.orchestratorViewMode === 'act_scene') {
+            await this.handleOrchestrateActScene();
+          }
+        });
+        dropdownScenes.appendChild(btn);
+      });
+    }
+  }
+
+  // ================= AÇÕES DO CABEÇALHO & MENUS EM CASCATA =================
 
   _bindHeaderActions() {
-    // Seletor Dual de Modo: Peça Solo vs Cena do Ato (Orquestrador Master)
+    // 1. Seletor Dual de Modo: Peça Solo vs Cena do Ato (Orquestrador Master)
     const btnSolo = document.getElementById('btnViewModeSolo');
     const btnActScene = document.getElementById('btnViewModeActScene');
     this.orchestratorViewMode = 'solo';
@@ -1092,7 +1334,165 @@ class FBXForgeApp {
       btnActScene.addEventListener('click', () => this.setViewMode('act_scene'));
     }
 
-    // Botão Purificar Códice / Resetar Cache Local
+    // 2. Sistema de Dropdowns em Cascata estilo Blender 4 & Godot 4
+    const dropdownGroups = [
+      { triggerId: 'triggerMenuFile', menuId: 'menuDropdownFile' },
+      { triggerId: 'triggerMenuProject', menuId: 'menuDropdownProject' },
+      { triggerId: 'triggerMenuOrchestrate', menuId: 'menuDropdownOrchestrate' },
+      { triggerId: 'triggerMenuView', menuId: 'menuDropdownView' },
+      { triggerId: 'btnHeaderProjectPill', menuId: 'dropdownHeaderProjectsList' },
+      { triggerId: 'btnHeaderScenePill', menuId: 'dropdownHeaderScenesList' }
+    ];
+
+    const closeAllDropdowns = () => {
+      dropdownGroups.forEach(({ triggerId, menuId }) => {
+        document.getElementById(menuId)?.classList.remove('open');
+        document.getElementById(triggerId)?.classList.remove('active');
+      });
+      document.getElementById('menuDropdownHeaderProjects')?.classList.remove('open');
+      document.getElementById('menuDropdownHeaderScenes')?.classList.remove('open');
+    };
+
+    dropdownGroups.forEach(({ triggerId, menuId }) => {
+      const trigger = document.getElementById(triggerId);
+      const menu = document.getElementById(menuId);
+      if (!trigger || !menu) return;
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = menu.classList.contains('open');
+        closeAllDropdowns();
+        if (!isOpen) {
+          menu.classList.add('open');
+          trigger.classList.add('active');
+        }
+      });
+
+      menu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (e.target.closest('.bone-menu-item') || e.target.closest('.bone-header-menu-item')) {
+          closeAllDropdowns();
+        }
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.bone-header-menu-item') && !e.target.closest('.bone-menu-dropdown-wrap') && !e.target.closest('.bone-project-pill') && !e.target.closest('.bone-scene-pill')) {
+        closeAllDropdowns();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAllDropdowns();
+      }
+    });
+
+    // 3. Ações do Menu: ARQUIVO
+    document.getElementById('menuItemOpenFolder')?.addEventListener('click', () => {
+      document.getElementById('btnOpenFolder')?.click();
+    });
+    document.getElementById('menuItemImportFiles')?.addEventListener('click', () => {
+      document.getElementById('inputFilesFallback')?.click();
+    });
+    document.getElementById('menuItemSaveManifest')?.addEventListener('click', async () => {
+      await this.saveManifestJson();
+    });
+    document.getElementById('menuItemExportGLB')?.addEventListener('click', async () => {
+      await this._handleExportActiveBoneGLB();
+    });
+    document.getElementById('menuItemPurgeCache')?.addEventListener('click', () => {
+      document.getElementById('btnPurgeCache')?.click();
+    });
+
+    // 4. Ações do Menu: PROJETO
+    document.getElementById('menuItemProjectSplash')?.addEventListener('click', () => {
+      this.splashScreenUI?.open();
+    });
+    document.getElementById('menuItemProjectNecro')?.addEventListener('click', async () => {
+      await this.handleSwitchProject('necro');
+    });
+    document.getElementById('menuItemProjectDungeon')?.addEventListener('click', async () => {
+      await this.handleSwitchProject('dungeon');
+    });
+    document.getElementById('menuItemProjectPreferences')?.addEventListener('click', () => {
+      this.projectPreferencesUI?.open();
+    });
+
+    // Central Project Dropdown (botões com data-switch-project ou data-project-switch)
+    document.querySelectorAll('[data-switch-project], [data-project-switch]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const targetProj = btn.dataset.switchProject || btn.dataset.projectSwitch;
+        if (targetProj) {
+          await this.handleSwitchProject(targetProj);
+          closeAllDropdowns();
+        }
+      });
+    });
+
+    // 5. Ações do Menu: ORQUESTRAÇÃO
+    document.getElementById('menuItemOrchestrateGenerate')?.addEventListener('click', async () => {
+      await this.handleOpenProceduralGenerator();
+    });
+    document.getElementById('menuItemOrchestrateSaveMap')?.addEventListener('click', async () => {
+      await this.handleSaveSceneMap();
+    });
+    document.getElementById('menuItemOrchestrateExportTscn')?.addEventListener('click', async () => {
+      await this.handleExportGodotTscn();
+    });
+    document.getElementById('menuItemOrchestrateCapsule')?.addEventListener('click', async () => {
+      await this.handleConsagrarCapsula();
+    });
+
+    // 6. Ações do Menu: VER / CÂMERA
+    document.getElementById('menuItemCamPerspective')?.addEventListener('click', () => {
+      this.viewer.setCameraPreset('perspective');
+      this._updateActivePresetButton('btnCamPerspective');
+      this.modal.showToast('Câmera: Perspectiva Livre', 'info');
+    });
+    document.getElementById('menuItemCamIsometric')?.addEventListener('click', () => {
+      this.viewer.setCameraPreset('isometric');
+      this._updateActivePresetButton('btnCamIso');
+      this.modal.showToast('Câmera alinhada à Isometria 2:1 do Necro', 'gold');
+    });
+    document.getElementById('menuItemCamTop')?.addEventListener('click', () => {
+      this.viewer.setCameraPreset('top');
+      this._updateActivePresetButton('btnCamTop');
+      this.modal.showToast('Câmera: Topo / Planta Baixa', 'info');
+    });
+    document.getElementById('menuItemToggleWireframe')?.addEventListener('click', () => {
+      if (this.viewer && typeof this.viewer.toggleWireframe === 'function') {
+        this.viewer.toggleWireframe();
+        this.modal.showToast('Modo Wireframe alternado', 'gold');
+      }
+    });
+    document.getElementById('menuItemResetCam')?.addEventListener('click', () => {
+      if (this.viewer && typeof this.viewer.resetCamera === 'function') {
+        this.viewer.resetCamera();
+        this.modal.showToast('Câmera reinicializada', 'info');
+      }
+    });
+
+    // 7. Botões da Zona Direita (Acesso Rápido)
+    document.getElementById('btnHeaderPreferences')?.addEventListener('click', () => {
+      this.projectPreferencesUI?.open();
+    });
+    document.getElementById('btnHeaderQuickOrchestrate')?.addEventListener('click', async () => {
+      await this.handleOpenProceduralGenerator();
+    });
+    document.getElementById('btnHeaderLogo')?.addEventListener('click', () => {
+      this.splashScreenUI?.open();
+    });
+
+    // 8. Botão Sagrado: Consagrar Cápsula do Bioma (com Auditoria de Integridade)
+    const btnConsagrarCapsula = document.getElementById('btnConsagrarCapsula');
+    if (btnConsagrarCapsula) {
+      btnConsagrarCapsula.addEventListener('click', async () => {
+        await this.handleConsagrarCapsula();
+      });
+    }
+
+    // 9. Handlers para Elementos Legados (para backward compatibility com atalhos e testes)
     const btnPurgeCache = document.getElementById('btnPurgeCache');
     if (btnPurgeCache) {
       btnPurgeCache.addEventListener('click', async () => {
@@ -1116,7 +1516,6 @@ class FBXForgeApp {
       });
     }
 
-    // Botão Abrir Diretório
     const btnOpenFolder = document.getElementById('btnOpenFolder');
     if (btnOpenFolder) {
       btnOpenFolder.addEventListener('click', async () => {
@@ -1136,7 +1535,6 @@ class FBXForgeApp {
       });
     }
 
-    // Input Fallback de Diretório
     const inputFolderFallback = document.getElementById('inputFolderFallback');
     if (inputFolderFallback) {
       inputFolderFallback.addEventListener('change', (e) => {
@@ -1147,7 +1545,6 @@ class FBXForgeApp {
       });
     }
 
-    // Fallbacks para arquivos avulsos (se existirem)
     const btnLoadFiles = document.getElementById('btnLoadFiles');
     const inputFilesFallback = document.getElementById('inputFilesFallback');
     if (btnLoadFiles && inputFilesFallback) {
@@ -1162,7 +1559,6 @@ class FBXForgeApp {
       });
     }
 
-    // Botão Salvar Manifesto JSON diretamente no Disco
     const btnSaveManifest = document.getElementById('btnSaveManifest');
     if (btnSaveManifest) {
       btnSaveManifest.addEventListener('click', async () => {
@@ -1170,15 +1566,6 @@ class FBXForgeApp {
       });
     }
 
-    // Botão Sagrado: Consagrar Cápsula do Bioma (com Auditoria de Integridade)
-    const btnConsagrarCapsula = document.getElementById('btnConsagrarCapsula');
-    if (btnConsagrarCapsula) {
-      btnConsagrarCapsula.addEventListener('click', async () => {
-        await this.handleConsagrarCapsula();
-      });
-    }
-
-    // Botão Plugin Gerador Procedural de Ato & Bordas (Perlin / Dungeon Seed)
     const btnProceduralGenerator = document.getElementById('btnProceduralGenerator');
     if (btnProceduralGenerator) {
       btnProceduralGenerator.addEventListener('click', async () => {
@@ -1186,7 +1573,6 @@ class FBXForgeApp {
       });
     }
 
-    // Botão Salvar Mapa Persistente do Estrato/Ato (JSON)
     const btnSaveSceneMap = document.getElementById('btnSaveSceneMap');
     if (btnSaveSceneMap) {
       btnSaveSceneMap.addEventListener('click', async () => {
@@ -1194,7 +1580,6 @@ class FBXForgeApp {
       });
     }
 
-    // Botão Exportar Cena para Godot 4.3+ (.tscn)
     const btnExportGodotTscn = document.getElementById('btnExportGodotTscn');
     if (btnExportGodotTscn) {
       btnExportGodotTscn.addEventListener('click', async () => {
@@ -1202,7 +1587,6 @@ class FBXForgeApp {
       });
     }
 
-    // Botão Rápido Isometria 2:1
     const btnQuickIso = document.getElementById('btnQuickIso');
     if (btnQuickIso) {
       btnQuickIso.addEventListener('click', () => {
@@ -1210,6 +1594,30 @@ class FBXForgeApp {
         this._updateActivePresetButton('btnCamIso');
         this.modal.showToast('Câmera alinhada à Isometria 2:1 do Necro', 'gold');
       });
+    }
+  }
+
+  /**
+   * Exporta a malha ou cena ativa como arquivo GLB com download / gravação em disco
+   */
+  async _handleExportActiveBoneGLB() {
+    if (!this.viewer.currentModel) {
+      this.modal.showToast('Nenhuma malha ativa para exportar como GLB', 'blood');
+      return;
+    }
+    const item = this.catalog.getSelectedItem();
+    const baseName = item ? item.name.replace(/\.[^/.]+$/, '') : (this.viewer.currentModel.name || 'bone_export');
+    const finalName = `${baseName}.glb`;
+
+    this.modal.showToast(`Empacotando '${finalName}' em formato GLB binário...`, 'gold');
+    try {
+      const blob = await this.viewer.exportCurrentSceneToGLB(true);
+      await this.fileStore.saveGLBToDisk(blob, finalName, finalName);
+      this.modal.showToast(`'${finalName}' exportado com sucesso!`, 'gold');
+      this.logScanner(`Arquivo GLB exportado da viewport: ${finalName} (${this.catalog.formatBytes(blob.size)})`, 'log-cyan');
+    } catch (err) {
+      console.error('Falha na exportação GLB:', err);
+      this.modal.showToast(`Falha ao exportar GLB: ${err.message}`, 'blood');
     }
   }
 
@@ -3359,6 +3767,20 @@ class FBXForgeApp {
     const telGlb = document.getElementById('telemetryGLB'); if (telGlb) telGlb.textContent = stats.glbCount;
     const telFbx = document.getElementById('telemetryFBX'); if (telFbx) telFbx.textContent = stats.fbxCount;
     const telSiz = document.getElementById('telemetrySize'); if (telSiz) telSiz.textContent = this.catalog.formatBytes(stats.totalBytes);
+
+    const dockFsCount = document.getElementById('dockFsFileCount');
+    if (dockFsCount && this.fileSystemUI && this.fileSystemUI.filesData) {
+      dockFsCount.textContent = this.fileSystemUI.filesData.total_arquivos || this.fileSystemUI.filesData.itens?.length || 0;
+    }
+    const dockSceneCount = document.getElementById('dockSceneNodeCount');
+    if (dockSceneCount && this.viewer) {
+      let count = 0;
+      if (this.viewer.currentModel) {
+        count = 1;
+        this.viewer.currentModel.traverse(c => { if (c.isMesh) count++; });
+      }
+      dockSceneCount.textContent = count;
+    }
   }
 
   // ================= CONSAGRAÇÃO DE CÁPSULA & MANIFESTO =================

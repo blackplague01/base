@@ -63,6 +63,7 @@ export class MapSerializer {
 
       const resolvedModelId = catalogItem ? catalogItem.modelId : baseModelId;
       const gridObjectId = child.userData?.gridObjectId || resolvedModelId;
+      const nodeLights = catalogItem?.luzes || child.userData?.luzes || [];
 
       nodes.push({
         instanceId: `${baseModelId}_${idx}`,
@@ -74,6 +75,7 @@ export class MapSerializer {
         category: catalogItem ? catalogItem.category : 'INFRA',
         subpack: catalogItem ? catalogItem.subpack : 'INFRA',
         footprint: catalogItem ? catalogItem.footprint : '1x1',
+        luzes: nodeLights,
         transform: {
           position: [px, py, pz],
           rotation: [rx, ry, rz],
@@ -189,6 +191,43 @@ export class MapSerializer {
       lines.push(`transform = Transform3D(${cosY}, 0, ${sinY}, 0, ${sy}, 0, ${negSinY}, 0, ${cosZ}, ${px}, ${py}, ${pz})`);
       lines.push(`metadata/footprint = "${node.footprint || '1x1'}"`);
       lines.push(`metadata/model_id = "${node.modelId}"`);
+      lines.push('');
+
+      // Instanciação de Nós de Luz Filhos (OmniLight3D / SpotLight3D)
+      if (Array.isArray(node.luzes) && node.luzes.length > 0) {
+        node.luzes.forEach((luz, lIdx) => {
+          const lType = (luz.tipo === 'SpotLight3D') ? 'SpotLight3D' : 'OmniLight3D';
+          const lName = (luz.name || `Light_${lIdx + 1}`).replace(/[^a-zA-Z0-9_]/g, '_');
+          const [lx, ly, lz] = luz.offset || [0, 1.5, 0];
+          const rawHex = (luz.cor || '#fbbf24').replace('#', '');
+          const r = (parseInt(rawHex.substring(0, 2) || 'fb', 16) / 255).toFixed(3);
+          const g = (parseInt(rawHex.substring(2, 4) || 'bf', 16) / 255).toFixed(3);
+          const b = (parseInt(rawHex.substring(4, 6) || '24', 16) / 255).toFixed(3);
+          const energy = Number(luz.energia || 1.5).toFixed(2);
+          const range = Number(luz.alcance || 12).toFixed(1);
+
+          lines.push(`[node name="${lName}" type="${lType}" parent="${node.instanceId}"]`);
+          lines.push(`transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, ${lx}, ${ly}, ${lz})`);
+          lines.push(`light_color = Color(${r}, ${g}, ${b}, 1)`);
+          lines.push(`light_energy = ${energy}`);
+          if (lType === 'OmniLight3D') {
+            lines.push(`omni_range = ${range}`);
+          } else {
+            lines.push(`spot_range = ${range}`);
+            lines.push(`spot_angle = ${Number(luz.spotAngle || 45).toFixed(1)}`);
+          }
+          lines.push(`shadow_enabled = ${luz.sombras !== false ? 'true' : 'false'}`);
+          lines.push('');
+        });
+      }
+    }
+
+    // Instanciação de Marcador de Nascimento do Herói (PlayerSpawn)
+    if (mapData.playerSpawn) {
+      const [spx, spy, spz] = mapData.playerSpawn.position || [0, 0, 0];
+      lines.push('[node name="PlayerSpawn" type="Marker3D" parent="."]');
+      lines.push(`transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, ${spx}, ${spy}, ${spz})`);
+      lines.push('metadata/spawn_type = "player_hero"');
       lines.push('');
     }
 

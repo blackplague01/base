@@ -253,8 +253,9 @@ export class AssetCatalog {
       const cota = canon ? (canon.cota || null) : null;
       const custo = canon && canon.custo ? canon.custo : { madeira: 10, carneOssos: 0, essencia: 0 };
 
-      // Caminho físico canônico e URL no servidor Macbunto
-      let macbuntoPath = f.path.replace(/^\.\.\/town-builder\//, '').replace(/^\.\//, '');
+      // Caminho físico canônico e URL no servidor Macbunto de acordo com o jogo ativo
+      const appFolder = this.currentGame === 'dungeon' ? 'dungeon' : 'town-builder';
+      let macbuntoPath = f.path.replace(/^\.\.\/(town-builder|dungeon)\//, '').replace(/^\.\//, '');
       if (!macbuntoPath.startsWith('assets/')) {
         macbuntoPath = `assets/${macbuntoPath}`;
       }
@@ -265,7 +266,7 @@ export class AssetCatalog {
         canonId: rawBase,
         path: f.path,
         macbuntoPath,
-        macbuntoUrl: `http://192.168.15.42:8080/apps/town-builder/${macbuntoPath}`,
+        macbuntoUrl: `http://192.168.15.42:8080/apps/${appFolder}/${macbuntoPath}`,
         name: fileName,
         format: ext, // 'fbx' | 'glb' | 'gltf'
         size: f.size || 0,
@@ -456,7 +457,8 @@ export class AssetCatalog {
       for (const [subpackName, items] of Object.entries(subpacks)) {
         if (!Array.isArray(items)) continue;
         for (const itemDef of items) {
-          const fullPath = itemDef.caminho.startsWith('..') ? itemDef.caminho : `../town-builder/${itemDef.caminho}`;
+          const appTarget = this.currentGame === 'dungeon' ? '../dungeon' : '../town-builder';
+          const fullPath = itemDef.caminho.startsWith('..') ? itemDef.caminho : `${appTarget}/${itemDef.caminho}`;
           if (fileEntries.some(e => e.path === fullPath)) continue;
           fileEntries.push({
             path: fullPath,
@@ -569,7 +571,8 @@ export class AssetCatalog {
       const capacidade = def.capacidade || canon.capacidade || null;
       const conquistaVinculada = def.conquista_vinculada || (slotDef ? slotDef.conquista : (canon.conquista_vinculada || null));
 
-      let macbuntoPath = f.path.replace(/^\.\.\/town-builder\//, '').replace(/^\.\//, '');
+      const appFolder = this.currentGame === 'dungeon' ? 'dungeon' : 'town-builder';
+      let macbuntoPath = f.path.replace(/^\.\.\/(town-builder|dungeon)\//, '').replace(/^\.\//, '');
       if (!macbuntoPath.startsWith('assets/')) {
         macbuntoPath = `assets/${macbuntoPath}`;
       }
@@ -588,7 +591,7 @@ export class AssetCatalog {
         conquista_vinculada: conquistaVinculada,
         path: f.path,
         macbuntoPath,
-        macbuntoUrl: `http://192.168.15.42:8080/apps/town-builder/${macbuntoPath}`,
+        macbuntoUrl: `http://192.168.15.42:8080/apps/${appFolder}/${macbuntoPath}`,
         name: fileName,
         format: ext,
         size: f.size || 0,
