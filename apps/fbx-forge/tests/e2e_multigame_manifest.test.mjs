@@ -208,7 +208,15 @@ const genForest = ProceduralActGenerator.generateMapData({
 assert.ok(genForest.nodes.length >= 40, 'Floresta gerada via Perlin Seed deve conter estruturas centrais, falésias e bosques');
 assert.strictEqual(genForest.terrainGrid[0][0].terreno, 'void', 'Extremos da Costa Abissal devem cair no void');
 assert.strictEqual(genForest.terrainGrid[11][11].terreno, 'cobblestone', 'Centro senhorial deve ser pavimentado com cobblestone');
-console.log(`  ✓ Plugin Procedural (Floresta Costa Abissal): ${genForest.nodes.length} bones gerados com erosão costeira Perlin.`);
+const forgeRoot = path.resolve(__dirname, '..');
+for (const n of genForest.nodes) {
+  const cands = [
+    path.resolve(forgeRoot, n.path),
+    path.resolve(forgeRoot, '..', n.path.replace(/^\.\.\//, ''))
+  ];
+  assert.ok(cands.some(c => fs.existsSync(c)), `Caminho físico deve existir no disco para asset procedural '${n.modelId}': ${n.path}`);
+}
+console.log(`  ✓ Plugin Procedural (Floresta Costa Abissal): ${genForest.nodes.length} bones gerados com erosão costeira Perlin e 100% dos caminhos verificados em disco.`);
 
 console.log('\n==================================================================');
 console.log('🔥 PROVA E2E MULTI-JOGO & BONES CONCLUÍDA COM 100% DE SUCESSO!');

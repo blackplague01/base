@@ -249,15 +249,28 @@ export class ProceduralActGenerator {
     }
 
     // 3. Converte placements em nós canônicos 3.1.0-persistent-map
+    const CANONICAL_EXTERIOR_PATHS = {
+      sanctuary: { name: 'sanctuary.glb', path: '../town-builder/assets/packs/ato1_floresta/infra/sanctuary.glb', format: 'glb', category: 'INFRA' },
+      cabana_pioneira_floresta: { name: 'cabana_pioneira_floresta.glb', path: '../town-builder/assets/packs/ato1_floresta/infra/cabana_pioneira_floresta.glb', format: 'glb', category: 'INFRA' },
+      torre_vigia_floresta: { name: 'torre_vigia_floresta.glb', path: '../town-builder/assets/packs/ato1_floresta/infra/torre_vigia_floresta.glb', format: 'glb', category: 'INFRA' },
+      casa_enxaimel_floresta: { name: 'casa_enxaimel_floresta.glb', path: '../town-builder/assets/packs/ato1_floresta/infra/casa_enxaimel_floresta.glb', format: 'glb', category: 'INFRA' },
+      celeiro_graos_floresta: { name: 'celeiro_graos_floresta.glb', path: '../town-builder/assets/packs/ato1_floresta/infra/celeiro_graos_floresta.glb', format: 'glb', category: 'INFRA' },
+      shrine: { name: 'shrine.glb', path: '../town-builder/assets/packs/ato1_floresta/infra/shrine.glb', format: 'glb', category: 'INFRA' },
+      coffin: { name: 'coffin.fbx', path: '../town-builder/assets/packs/ato2_talho/aderecos/coffin.fbx', format: 'fbx', category: 'ADERECOS' },
+      rocks_deco: { name: 'rocks_deco.fbx', path: '../town-builder/assets/packs/ato1_floresta/aderecos/rocks_deco.fbx', format: 'fbx', category: 'ADERECOS' },
+      fence_gate: { name: 'fence_gate.fbx', path: '../town-builder/assets/packs/ato1_floresta/aderecos/fence_gate.fbx', format: 'fbx', category: 'ADERECOS' }
+    };
+
     const nodes = placements.map((p, idx) => {
       const catalogItem = catalog?.items?.find(
         i => (i.modelId || '').toLowerCase() === p.modelId.toLowerCase() ||
              (i.name || '').replace(/\.[^/.]+$/, '').toLowerCase() === p.modelId.toLowerCase()
       );
-      const fileName = catalogItem?.name || `${p.modelId}.glb`;
-      const defaultPack = p.modelId.startsWith('talho_')
+      const extFallback = CANONICAL_EXTERIOR_PATHS[p.modelId];
+      const fileName = catalogItem?.name || extFallback?.name || `${p.modelId}.glb`;
+      const defaultPack = extFallback?.path || (p.modelId.startsWith('talho_')
         ? `../town-builder/assets/packs/ato2_talho/interiores/${fileName}`
-        : `../town-builder/assets/packs/ato1_floresta/natureza/${fileName}`;
+        : `../town-builder/assets/packs/ato1_floresta/natureza/${fileName}`);
 
       const px = Number(((p.col - 11.5) * TILE_SIZE).toFixed(3));
       const pz = Number(((p.row - 11.5) * TILE_SIZE).toFixed(3));
@@ -268,9 +281,9 @@ export class ProceduralActGenerator {
         gridObjectId: p.gridObjectId || p.modelId,
         name: fileName,
         path: catalogItem?.path || defaultPack,
-        format: catalogItem?.format || 'glb',
-        category: catalogItem?.category || (p.modelId.startsWith('arvore_') ? 'NATUREZA' : 'INFRA'),
-        subpack: catalogItem?.subpack || (p.modelId.startsWith('arvore_') ? 'NATUREZA' : 'INFRA'),
+        format: catalogItem?.format || extFallback?.format || 'glb',
+        category: catalogItem?.category || extFallback?.category || (p.modelId.startsWith('arvore_') ? 'NATUREZA' : 'INFRA'),
+        subpack: catalogItem?.subpack || extFallback?.category || (p.modelId.startsWith('arvore_') ? 'NATUREZA' : 'INFRA'),
         footprint: catalogItem?.footprint || p.footprint || '1x1',
         transform: {
           position: [px, 0, pz],
@@ -596,21 +609,22 @@ export class ProceduralActGenerator {
       }
     }
 
-    // 3. Estruturas Canônicas Centrais
-    placePiece(11, 11, 'santuario_necro_estatuas', 0, '2x2', 'poi_nucleo_senhorial_era1_nv1');
+    // 3. Estruturas Canônicas Centrais (estritamente arquivos físicos homologados em disco)
+    placePiece(11, 11, 'sanctuary', 0, '2x2', 'poi_nucleo_senhorial_era1_nv1');
     placePiece(8, 11, 'cabana_pioneira_floresta', 0, '2x2', 'cottage');
     placePiece(14, 11, 'torre_vigia_floresta', 0, '2x2', 'worship_totem');
     placePiece(11, 8, 'casa_enxaimel_floresta', 0, '2x2', 'sawmill');
-    placePiece(11, 14, 'celeiro_madeira_floresta', 0, '2x2', 'stockpile');
-    placePiece(3, 3, 'lapide_pedra_musgo_01', 0, '1x1', 'poi_esquife_transicao_ato2');
+    placePiece(11, 14, 'celeiro_graos_floresta', 0, '2x2', 'stockpile');
+    placePiece(3, 3, 'coffin', 0, '1x1', 'poi_esquife_transicao_ato2');
 
-    // 4. Bordas de Contenção Física (Cinturão Florestal, Clausura ou Falésia Abissal)
+    // 4. Bordas de Contenção Física (apenas as 6 árvores sobreviventes 01, 02, 04, 06, 08, 10 — sem 03, 05, 07, 09!)
     const treeModels = [
-      'arvore_morta_sem_folhas',
-      'arvore_carvalho_sombrio_01',
-      'arvore_carvalho_sombrio_02',
-      'arvore_pinheiro_torto_01',
-      'arvore_pinheiro_torto_02'
+      'arvore_floresta_01',
+      'arvore_floresta_02',
+      'arvore_floresta_04',
+      'arvore_floresta_06',
+      'arvore_floresta_08',
+      'arvore_floresta_10'
     ];
 
     for (let x = 0; x < gridSize; x++) {
@@ -624,15 +638,15 @@ export class ProceduralActGenerator {
           (y < gridSize - 1 && terrainGrid[x][y + 1].terreno === 'void');
 
         if (borderMode === 'cinturao_florestal' && isOuterRing) {
-          const borderModel = (x + y) % 3 === 0 ? 'rocha_musgo_floresta_01' : treeModels[(x * 7 + y * 13) % treeModels.length];
-          placePiece(x, y, borderModel, ((x + y) % 4) * 90, '1x1', borderModel === 'rocha_musgo_floresta_01' ? 'rocks_deco' : 'tree');
+          const borderModel = (x + y) % 3 === 0 ? 'rocks_deco' : treeModels[(x * 7 + y * 13) % treeModels.length];
+          placePiece(x, y, borderModel, ((x + y) % 4) * 90, '1x1', borderModel === 'rocks_deco' ? 'rocks_deco' : borderModel);
         } else if (borderMode === 'costa_abissal' && isNearVoid && Math.hypot(x - 3, y - 3) > 2.2) {
           if ((x * 11 + y * 17) % 3 !== 0) {
-            const cliffModel = (x + y) % 2 === 0 ? 'rocha_musgo_floresta_01' : 'arvore_morta_sem_folhas';
-            placePiece(x, y, cliffModel, ((x * 3 + y) % 4) * 90, '1x1', cliffModel === 'rocha_musgo_floresta_01' ? 'rocks_deco' : 'tree');
+            const cliffModel = (x + y) % 2 === 0 ? 'rocks_deco' : treeModels[(x + y) % treeModels.length];
+            placePiece(x, y, cliffModel, ((x * 3 + y) % 4) * 90, '1x1', cliffModel === 'rocks_deco' ? 'rocks_deco' : cliffModel);
           }
         } else if (borderMode === 'clausura_dungeon' && isOuterRing && (x === 1 || x === gridSize - 2 || y === 1 || y === gridSize - 2)) {
-          placePiece(x, y, 'cerca_ferro_gotica_1x1', x === 1 || x === gridSize - 2 ? 0 : 90, '1x1', 'fence');
+          placePiece(x, y, 'fence_gate', x === 1 || x === gridSize - 2 ? 0 : 90, '1x1', 'fence_gate');
         }
       }
     }
@@ -650,9 +664,9 @@ export class ProceduralActGenerator {
           const idxTree = Math.abs(Math.floor(noise.noise2D(x * 0.9, y * 0.9) * 100)) % treeModels.length;
           const chosenTree = treeModels[idxTree] || treeModels[0];
           const rot = (Math.abs(Math.floor(noise.noise2D(y * 1.1, x * 1.1) * 4)) % 4) * 90;
-          placePiece(x, y, chosenTree, rot, '1x1', 'tree');
+          placePiece(x, y, chosenTree, rot, '1x1', chosenTree);
         } else if (nBosque > forestThreshold - 0.07 && (x * 19 + y * 37) % 5 === 0) {
-          placePiece(x, y, 'rocha_musgo_floresta_01', 0, '1x1', 'rocks_deco');
+          placePiece(x, y, 'rocks_deco', 0, '1x1', 'rocks_deco');
         }
       }
     }

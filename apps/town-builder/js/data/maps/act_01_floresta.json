@@ -404,11 +404,11 @@
       "instanceId": "coffin_12",
       "gridObjectId": "coffin",
       "modelId": "coffin",
-      "name": "coffin.glb",
-      "path": "../town-builder/assets/packs/ato1_floresta/infra/coffin.glb",
-      "format": "glb",
-      "category": "INFRA",
-      "subpack": "INFRA",
+      "name": "coffin.fbx",
+      "path": "../town-builder/assets/packs/ato2_talho/aderecos/coffin.fbx",
+      "format": "fbx",
+      "category": "ADERECOS",
+      "subpack": "ADERECOS",
       "footprint": "1x1",
       "transform": {
         "position": [

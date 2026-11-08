@@ -212,7 +212,7 @@ export class ForegroundLayerSystemClass {
     if (
       tileId === "arvore_floresta_01" ||
       tileId === "arvore_floresta_02" ||
-      tileId === "arvore_floresta_03" ||
+      tileId === "arvore_floresta_04" ||
       tileId === "nexus" ||
       tileId === "poi_nucleo_senhorial_era1_nv1" ||
       tileId.startsWith("poi_nexus_")

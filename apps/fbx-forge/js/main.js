@@ -3,18 +3,18 @@
  * O Arquiteto do Vazio · Regência dos Assets e Dissecador de Cenários 3D
  */
 
-import { FileStore } from './core/FileStore.js?v=2.4.3';
-import { AssetCatalog } from './core/AssetCatalog.js?v=2.4.3';
-import { FootprintValidator } from './core/FootprintValidator.js?v=2.4.3';
-import { ProjectGovernanceManager } from './core/ProjectGovernance.js?v=2.4.3';
-import { MapSerializer } from './core/MapSerializer.js?v=2.4.3';
-import { Viewer3D } from './engine/Viewer3D.js?v=2.4.3';
-import { DioramaComposer } from './engine/DioramaComposer.js?v=2.4.3';
-import { ProceduralActGenerator, BORDER_MODES, ACT_ARCHETYPES } from './engine/ProceduralActGenerator.js?v=2.4.3';
-import { ModelListUI } from './ui/ModelListUI.js?v=2.4.3';
-import { AnimationControls } from './ui/AnimationControls.js?v=2.4.3';
-import { SceneTreeUI } from './ui/SceneTreeUI.js?v=2.4.3';
-import { ModalUI } from './ui/ModalUI.js?v=2.4.3';
+import { FileStore } from './core/FileStore.js?v=2.4.4';
+import { AssetCatalog } from './core/AssetCatalog.js?v=2.4.4';
+import { FootprintValidator } from './core/FootprintValidator.js?v=2.4.4';
+import { ProjectGovernanceManager } from './core/ProjectGovernance.js?v=2.4.4';
+import { MapSerializer } from './core/MapSerializer.js?v=2.4.4';
+import { Viewer3D } from './engine/Viewer3D.js?v=2.4.4';
+import { DioramaComposer } from './engine/DioramaComposer.js?v=2.4.4';
+import { ProceduralActGenerator, BORDER_MODES, ACT_ARCHETYPES } from './engine/ProceduralActGenerator.js?v=2.4.4';
+import { ModelListUI } from './ui/ModelListUI.js?v=2.4.4';
+import { AnimationControls } from './ui/AnimationControls.js?v=2.4.4';
+import { SceneTreeUI } from './ui/SceneTreeUI.js?v=2.4.4';
+import { ModalUI } from './ui/ModalUI.js?v=2.4.4';
 
 class FBXForgeApp {
   constructor() {
@@ -1575,11 +1575,20 @@ class FBXForgeApp {
           const [rotX, rotY, rotZ] = nodeEntry.transform?.rotation || [0, 0, 0];
           const [sclX, sclY, sclZ] = nodeEntry.transform?.scale || [1, 1, 1];
 
+          // Sincroniza caminho, formato e nome com o Catálogo vivo (caso o usuário tenha substituído a casca por GLB ou PNG Billboard!)
+          const cleanNodeId = String(nodeEntry.modelId || nodeEntry.name || '').replace(/\.[^/.]+$/, '').toLowerCase();
+          const liveCatItem = this.catalog.items.find(
+            (it) => String(it.modelId || it.name || '').replace(/\.[^/.]+$/, '').toLowerCase() === cleanNodeId
+          );
+          const effectivePath = liveCatItem?.path || nodeEntry.path;
+          const effectiveFormat = liveCatItem?.format || nodeEntry.format || 'glb';
+          const effectiveName = liveCatItem?.name || nodeEntry.name;
+
           try {
-            let cachedEntry = templateCache.get(nodeEntry.path);
+            let cachedEntry = templateCache.get(effectivePath);
             if (!cachedEntry) {
-              const buffer = await this.fileStore.getModelArrayBuffer(nodeEntry.path);
-              const parsedObj = await this._parseModelBuffer(buffer, nodeEntry.format || 'glb', nodeEntry.name);
+              const buffer = await this.fileStore.getModelArrayBuffer(effectivePath);
+              const parsedObj = await this._parseModelBuffer(buffer, effectiveFormat, effectiveName);
               if (parsedObj) {
                 // Proteção anti-recursão: se um GLB em cache tiver herdado acidentalmente uma MasterScene ou Camada_Terrenos inteira, expurga-a
                 const nestedScenes = [];
@@ -1592,20 +1601,20 @@ class FBXForgeApp {
                   if (ns.parent) ns.parent.remove(ns);
                 }
 
-                const isGLTF = (nodeEntry.format || '').toLowerCase() === 'glb' || (nodeEntry.format || '').toLowerCase() === 'gltf' || (nodeEntry.name || '').toLowerCase().endsWith('.glb');
-                const meta = this.viewer.sanitizeAndEnhanceModel(parsedObj, nodeEntry.name || nodeEntry.path, isGLTF);
+                const isGLTF = (effectiveFormat || '').toLowerCase() === 'glb' || (effectiveFormat || '').toLowerCase() === 'gltf' || (effectiveName || '').toLowerCase().endsWith('.glb');
+                const meta = this.viewer.sanitizeAndEnhanceModel(parsedObj, effectiveName || effectivePath, isGLTF);
                 const centeredWrapper = new THREE.Group();
-                centeredWrapper.name = `centered_${nodeEntry.modelId || nodeEntry.name}`;
+                centeredWrapper.name = `centered_${nodeEntry.modelId || effectiveName}`;
                 centeredWrapper.add(parsedObj);
                 centeredWrapper.updateMatrixWorld(true);
                 cachedEntry = { templateNode: centeredWrapper, dimensions: meta.dimensions };
-                templateCache.set(nodeEntry.path, cachedEntry);
+                templateCache.set(effectivePath, cachedEntry);
               }
             }
 
             const subNode = cachedEntry ? cachedEntry.templateNode.clone(true) : null;
             if (subNode) {
-              subNode.name = nodeEntry.name || nodeEntry.modelId;
+              subNode.name = effectiveName || nodeEntry.modelId;
               const cleanId = String(nodeEntry.modelId || nodeEntry.name || '').toLowerCase().replace(/\.[^/.]+$/, '');
               const fpRaw = String(nodeEntry.footprint || '1x1').toLowerCase().replace(/×/g, 'x');
               const [fpW, fpH] = fpRaw.split('x').map(n => parseInt(n, 10) || 1);
@@ -1823,7 +1832,11 @@ class FBXForgeApp {
 
   async _parseModelBuffer(buffer, format, name) {
     if (!buffer || buffer.byteLength === 0) return null;
-    const ext = (format || (name || '').split('.').pop() || '').toLowerCase();
+    const detected = this.viewer?._detectFormatFromBuffer
+      ? this.viewer._detectFormatFromBuffer(buffer, name || `model.${format || 'glb'}`)
+      : (format || (name || '').split('.').pop() || '').toLowerCase();
+    const ext = (detected || format || (name || '').split('.').pop() || '').toLowerCase();
+
     if (ext === 'glb' || ext === 'gltf') {
       return new Promise((resolve, reject) => {
         const loader = new THREE.GLTFLoader();
@@ -1834,6 +1847,55 @@ class FBXForgeApp {
     } else if (ext === 'fbx') {
       const loader = new THREE.FBXLoader();
       return loader.parse(buffer, '');
+    } else if (ext === 'png' || ext === 'webp' || ext === 'jpg' || ext === 'jpeg') {
+      // Suporte nativo a 2.5D PNG Billboard dentro da Camada do Ato
+      return new Promise((resolve) => {
+        const mime = ext === 'webp' ? 'image/webp' : 'image/png';
+        const blobUrl = (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function')
+          ? URL.createObjectURL(new Blob([buffer], { type: mime }))
+          : name;
+        const texLoader = new THREE.TextureLoader();
+        texLoader.load(blobUrl, (texture) => {
+          if (blobUrl.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') {
+            URL.revokeObjectURL(blobUrl);
+          }
+          texture.encoding = THREE.sRGBEncoding;
+          const imgW = (texture.image && texture.image.width) || 256;
+          const imgH = (texture.image && texture.image.height) || 256;
+          const aspect = imgW / Math.max(1, imgH);
+          const alturaQuad = 4.2;
+          const larguraQuad = alturaQuad * aspect;
+
+          const geomA = new THREE.PlaneGeometry(larguraQuad, alturaQuad);
+          geomA.translate(0, alturaQuad / 2, 0);
+          const geomB = new THREE.PlaneGeometry(larguraQuad, alturaQuad);
+          geomB.translate(0, alturaQuad / 2, 0);
+          geomB.rotateY(Math.PI / 2);
+
+          const mat = new THREE.MeshStandardMaterial({
+            map: texture,
+            transparent: true,
+            alphaTest: 0.45,
+            side: THREE.DoubleSide,
+            roughness: 0.85,
+            metalness: 0.05
+          });
+
+          const group = new THREE.Group();
+          group.name = `billboard_25d_${(name || 'sprite').replace(/\.[^/.]+$/, '')}`;
+          const meshA = new THREE.Mesh(geomA, mat);
+          const meshB = new THREE.Mesh(geomB, mat);
+          meshA.castShadow = true;
+          meshA.receiveShadow = true;
+          meshB.castShadow = true;
+          meshB.receiveShadow = true;
+          meshA.userData = { isBillboard: true, isFlora: true };
+          meshB.userData = { isBillboard: true, isFlora: true };
+          group.add(meshA, meshB);
+          group.userData = { isBillboard: true, isFlora: true };
+          resolve(group);
+        }, undefined, () => resolve(null));
+      });
     }
     return null;
   }
@@ -2738,16 +2800,46 @@ class FBXForgeApp {
         }
       }
 
-      // Recarrega na viewport 3D com autodetecção de formato
-      await this.viewer.loadModelFromBuffer(buffer, newFile.name);
+      // Sincroniza os nós equivalentes no mapa persistente do Ato ativo (para que caminhos .glb / .png / .fbx não fiquem defasados)
+      const cleanModelId = item.name.replace(/\.[^/.]+$/, '').toLowerCase();
+      try {
+        const projectDesc = this.projectGovernance.getCurrentProject();
+        const sceneDesc = this.projectGovernance.getActiveScene();
+        if (projectDesc && sceneDesc) {
+          const savedMapRes = await MapSerializer.loadSavedMap(projectDesc.id, sceneDesc.id, sceneDesc.arquivo_mapa);
+          if (savedMapRes && savedMapRes.data && Array.isArray(savedMapRes.data.nodes)) {
+            let mapUpdated = false;
+            for (const n of savedMapRes.data.nodes) {
+              const nClean = String(n.modelId || n.name || '').replace(/\.[^/.]+$/, '').toLowerCase();
+              if (nClean === cleanModelId) {
+                n.path = item.path;
+                n.name = item.name;
+                n.format = item.format;
+                mapUpdated = true;
+              }
+            }
+            if (mapUpdated) {
+              MapSerializer.saveToLocalCache(savedMapRes.data);
+              this._hasUnsavedMapChanges = true;
+            }
+          }
+        }
+      } catch (e) {}
 
-      const metadata = this.viewer._extractMetadata(this.viewer.currentModel);
-      this.catalog.updateItemInspection(item.id, {
-        animations: this.viewer.currentAnimations,
-        meta: metadata
-      });
+      let metadata = { vertices: 0, triangles: 0, meshes: 1, materials: 1, dimensions: { x: 2, y: 2, z: 2 } };
+      if (this.orchestratorViewMode === 'act_scene' || this.orchestratorViewMode === 'scene_orchestrator') {
+        await this.handleOrchestrateActScene();
+      } else {
+        // Recarrega na viewport 3D individual com autodetecção de formato
+        await this.viewer.loadModelFromBuffer(buffer, newFile.name);
+        metadata = this.viewer._extractMetadata(this.viewer.currentModel);
+        this.catalog.updateItemInspection(item.id, {
+          animations: this.viewer.currentAnimations,
+          meta: metadata
+        });
+        this._updateInspectorUI(item, metadata, this.viewer.currentAnimations);
+      }
 
-      this._updateInspectorUI(item, metadata, this.viewer.currentAnimations);
       this.sceneTreeUI.render();
       this.listUI.render();
       this._updateTelemetry();
@@ -2755,7 +2847,6 @@ class FBXForgeApp {
 
       // Dispara sinal reativo explícito com evictModelId para purgar o cache Three.js do Town-Builder e Dungeon imediatamente
       try {
-        const cleanModelId = item.name.replace(/\.[^/.]+$/, '').toLowerCase();
         const channel = new BroadcastChannel('necro_void_sync');
         channel.postMessage({
           type: 'MANIFEST_UPDATED',
@@ -2768,11 +2859,6 @@ class FBXForgeApp {
           localStorage.setItem('necro_manifest_version', Date.now().toString());
         }
       } catch (e) {}
-
-      // Se estivermos no modo Cena do Ato, remonta a cena automaticamente com o novo asset substituído
-      if (this.orchestratorViewMode === 'act_scene') {
-        await this.handleOrchestrateActScene();
-      }
 
       if (serverSaved) {
         const urlSalva = (typeof serverSaved === 'object' && serverSaved.url) ? serverSaved.url : (item.macbuntoPath || item.path); this.modal.showToast(`✓ Geometria de '${item.name}' gravada com sucesso no Macbunto em: ${urlSalva}`, 'success');
