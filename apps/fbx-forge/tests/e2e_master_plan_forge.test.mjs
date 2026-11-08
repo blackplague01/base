@@ -138,7 +138,11 @@ console.log('  ✓ Autolinks de Blueprints do Ato I (cabana, casa_enxaimel, gran
 const catalog = new AssetCatalog();
 await catalog.loadVoidDomainPreset();
 
-assert.equal(catalog.items.length, 23, 'Catálogo do Bone Studio deve conter exatamente os 23 itens do Ato I');
+const ato1Items = catalog.items.filter(i => i.act === 'ATO_I');
+const ato2Items = catalog.items.filter(i => i.act === 'ATO_II');
+assert.equal(ato1Items.length, 23, 'Catálogo do Bone Studio deve conter exatamente os 23 itens do Ato I');
+assert.equal(ato2Items.length, 16, 'Catálogo do Bone Studio deve conter os 16 itens oficiais do Ato II');
+assert.equal(catalog.items.length, 39, 'Catálogo do Bone Studio consolidado com 39 itens totais (Atos I e II)');
 
 assert.ok(VERTICAIS_CONQUISTAS.VERTICAL_I, 'Vertical I (O Arquiteto da Matéria) deve existir');
 assert.ok(VERTICAIS_CONQUISTAS.VERTICAL_III, 'Vertical III (A Soberania da Legião) deve existir');

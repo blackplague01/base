@@ -41,7 +41,7 @@ persona da Raven; nunca a conversa. ==Não sai por HTTP==: o hub recusa tudo o q
 | **Hub** | `visor/servidor.py` (5 887 linhas) | lê os canais, publica **SSE** `/eventos`, serve `/api/*`, `/img`, `/studio`, `/atendimento`, `/api/evolucao` | `:8770` |
 | **Plugin** | `.opencode/plugin/visor_raven.ts` (2 189 linhas) + `canais.ts` · `sessoes.ts` · `governo.ts` · `falas.ts` · `espelho_corpo.ts` · `turno.ts` · `telemetria_turno.ts` · `canal_atividade.ts` · **`guarda.ts`** · **`olhos.ts`** | **o único escritor** de `canal_*.json`; traduz opencode → estação e injeta o espelho do corpo + evolução no prompt da Raven | — |
 | **Atendimento** | `consola/atendimento/` (sub-app, 4 246 linhas) + `visor/atendimento/` (Python + SQLite) | CRM do ofício — ==dados pessoais fora do git== | `#/agenda` |
-| **Forja (Apps)** | `apps/` · `~/raven/apps/` | micro-aplicações soberanas em Canvas/Isometria 2:1 (`town-builder` v3.5: Aba Reino Cyber-Gothic + Atos + Ato II Talho Dungeons 3D modulares) | `:8080/apps/*` |
+| **Forja (Apps)** | `apps/` · `~/raven/apps/` | micro-aplicações soberanas em Canvas/Isometria 2:1 (`town-builder` v3.6: DungeonStudioModule integrado + Ato II Oficial no `manifesto_necro_void.json` 39 slots consolidados) | `:8080/apps/*` |
 
 **Transporte:** SSE para `fala` · `fala_parcial` · `pensamento` · `atividade` · `memoria`.
 Polling para sessões (4 s), fio (3 s com cache por aba `fiosPorAba` e fila otimista `pendentesPorAba`), stats (4 s com cache `statsPorAba`), pergunta (1,5 s), governo (4 s), provider (4 s),

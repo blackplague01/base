@@ -3,7 +3,7 @@
   "jogo": "necro - void",
   "titulo": "necro - void · Manifesto Canônico de Atos, Biomas, Sub-Packs & Cápsulas 3D",
   "versao": "2.0.0-capsulas",
-  "data_homologacao": "2026-11-06",
+  "data_homologacao": "2026-11-08",
   "arquiteto": "O Arquiteto do Vazio",
   "paradigma": {
     "genero": "Tycoon Isométrico 2:1 / Gestão de Domínio Descentralizada",
@@ -1026,6 +1026,520 @@
               "bonusVelocidade": 0.15
             },
             "conquista_vinculada": null
+          }
+        ]
+      }
+    },
+    "ato_2": {
+      "id": "ato2_distrito_talho",
+      "nome": "Ato II · O Distrito do Talho",
+      "status": "homologado",
+      "ambiente": "Interior / Criptas (Processamento Biológico, Anatomia, Sangue & Masmorras)",
+      "descricao": "Território de refino visceral e engenharia de tecidos do Abismo. As câmaras e corredores de cantaria acolhem o ciclo de dissecação onde cadáveres de servos tombados são talhados em carne, ossos e essência primordial.",
+      "recurso_principal": {
+        "id": "carne_ossos",
+        "icone": "🥩",
+        "nome": "Carne & Ossadas"
+      },
+      "recurso_secundario": {
+        "id": "essencia",
+        "icone": "🔮",
+        "nome": "Essência de Almas"
+      },
+      "criatura_regente": {
+        "tier": 2,
+        "id": "tier2_ceifador_carnical",
+        "nome": "Carniçal Ceifador",
+        "icone": "🩸",
+        "funcao": "Transporte de cadáveres para a mesa de necropsia, corte de órgãos e abastecimento dos depósitos.",
+        "modelo": "assets/characters/models/tier2_ceifador_carnical.fbx",
+        "slot_id": "ATO2_LEG_01",
+        "papel": "acougueiro_eviscerador",
+        "role": "acougueiro_eviscerador",
+        "tags": [
+          "legiao",
+          "servo",
+          "talho",
+          "eviscerador"
+        ],
+        "capacidade": {
+          "coleta": "cadaveres",
+          "talho": true
+        },
+        "conquista_vinculada": "flesh_harvester"
+      },
+      "cotas_planejadas": {
+        "estruturas_infra": 8,
+        "dispositivos_talho": 3,
+        "aderecos_decoracao": 5
+      },
+      "subpacks": {
+        "INFRA": [
+          {
+            "id": "talho_int_piso_pedra_1x1",
+            "nome": "Ladrilho de Pedra de Cripta (1x1)",
+            "peca_kit": "Floor",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_int_piso_pedra_1x1.glb",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "dimensoes_reais": [
+              200,
+              10,
+              200
+            ],
+            "colisor": [
+              20,
+              1,
+              20
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 1,
+              "essencia": 0
+            },
+            "papel": "Piso modular base para assentamento da grade interna",
+            "triangulos": 20,
+            "ordem": "infra",
+            "slot_id": "ATO2_INF_1"
+          },
+          {
+            "id": "talho_int_piso_ritual_torus_4x4",
+            "nome": "Círculo Rúnico Concêntrico do Talho (4x4)",
+            "peca_kit": "Torus007 + Floor195",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_int_piso_ritual_torus_4x4.glb",
+            "criticidade": "conquista",
+            "footprint": "4x4",
+            "dimensoes_reais": [
+              871.9,
+              74.8,
+              871.9
+            ],
+            "colisor": [
+              80,
+              7.5,
+              80
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 50,
+              "essencia": 20
+            },
+            "papel": "Área central de rituais de consagração e drenagem de almas",
+            "triangulos": 1024,
+            "ordem": "infra",
+            "slot_id": "ATO2_INF_2"
+          },
+          {
+            "id": "talho_int_parede_reta_1x1",
+            "nome": "Parede de Alvenaria Gótica Reta (1x1)",
+            "peca_kit": "Wall_1",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "dimensoes_reais": [
+              95,
+              317.9,
+              200
+            ],
+            "colisor": [
+              9.5,
+              31.8,
+              20
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 4,
+              "essencia": 0
+            },
+            "papel": "Segmento linear de bloqueio perimetral de câmaras",
+            "triangulos": 624,
+            "ordem": "infra",
+            "slot_id": "ATO2_INF_3"
+          },
+          {
+            "id": "talho_int_parede_canto_1x1",
+            "nome": "Canto de Parede Reforçado em 90° (1x1)",
+            "peca_kit": "Wall_Corner",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_int_parede_canto_1x1.glb",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "dimensoes_reais": [
+              247.5,
+              317.9,
+              247.5
+            ],
+            "colisor": [
+              24.7,
+              31.8,
+              24.7
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 6,
+              "essencia": 0
+            },
+            "papel": "Fechamento perimetral em ângulo reto",
+            "triangulos": 1302,
+            "ordem": "infra",
+            "slot_id": "ATO2_INF_4"
+          },
+          {
+            "id": "talho_int_parede_ruina_vazio_1x1",
+            "nome": "Brecha do Abismo / Parede Destroçada (1x1)",
+            "peca_kit": "Broken_End",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_int_parede_ruina_vazio_1x1.glb",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "dimensoes_reais": [
+              95,
+              317.9,
+              244
+            ],
+            "colisor": [
+              9.5,
+              31.8,
+              24.4
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 2,
+              "essencia": 1
+            },
+            "papel": "Transição visual entre a câmara construída e a invasão do Vazio",
+            "triangulos": 1572,
+            "ordem": "infra",
+            "slot_id": "ATO2_INF_5"
+          },
+          {
+            "id": "talho_int_pilar_gotico_1x1",
+            "nome": "Pilar de Sustentação Abobadada (1x1)",
+            "peca_kit": "Pillar",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "dimensoes_reais": [
+              125.1,
+              295.2,
+              125.1
+            ],
+            "colisor": [
+              12.5,
+              29.5,
+              12.5
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 8,
+              "essencia": 0
+            },
+            "papel": "Coluna nos cruzamentos do grid interno para sustentação do teto",
+            "triangulos": 712,
+            "ordem": "infra",
+            "slot_id": "ATO2_INF_6"
+          },
+          {
+            "id": "talho_int_portal_arqueado_1x1",
+            "nome": "Portal Arqueado Monumental de Masmorra (1x1)",
+            "peca_kit": "Arch_Door_L",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_int_portal_arqueado_1x1.glb",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "dimensoes_reais": [
+              169.1,
+              317.9,
+              216.5
+            ],
+            "colisor": [
+              16.9,
+              31.8,
+              21.6
+            ],
+            "custo": {
+              "madeira": 5,
+              "carneOssos": 12,
+              "essencia": 2
+            },
+            "papel": "Moldura de passagem entre compartimentos internos",
+            "triangulos": 2407,
+            "ordem": "infra",
+            "slot_id": "ATO2_INF_7"
+          },
+          {
+            "id": "talho_int_portas_duplas_madeira_ferro",
+            "nome": "Portas Duplas Pesadas de Cárcere (Móveis)",
+            "peca_kit": "DoorL + DoorR",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_int_portas_duplas_madeira_ferro.glb",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "dimensoes_reais": [
+              23.7,
+              187.1,
+              156.3
+            ],
+            "colisor": [
+              2.4,
+              18.7,
+              15.6
+            ],
+            "custo": {
+              "madeira": 15,
+              "carneOssos": 6,
+              "essencia": 0
+            },
+            "papel": "Portas interativas com pivot nos batentes para scripts de abertura/tranca",
+            "triangulos": 20518,
+            "ordem": "infra",
+            "slot_id": "ATO2_INF_8"
+          }
+        ],
+        "CONQUISTA": [
+          {
+            "id": "talho_disp_gaiola_suspensa_2x2",
+            "nome": "Gaiola de Extração e Suspensão de Corpos (2x2)",
+            "peca_kit": "Cage + Chain + Cage_Door",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_disp_gaiola_suspensa_2x2.glb",
+            "criticidade": "vital",
+            "footprint": "2x2",
+            "dimensoes_reais": [
+              348,
+              480,
+              388.5
+            ],
+            "colisor": [
+              34.8,
+              48,
+              38.8
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 30,
+              "essencia": 15
+            },
+            "capacidade_corpos": 4,
+            "papel": "Receptáculo aéreo para armazenar carcaças e colher essência destilada",
+            "triangulos": 21868,
+            "ordem": "refino",
+            "slot_id": "ATO2_REF_1"
+          },
+          {
+            "id": "talho_disp_gaiola_vertical_humana_1x1",
+            "nome": "Cárcere Estreito de Suplício (1x1)",
+            "peca_kit": "Cage001 + Chain001 + Cage_Door001",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
+            "criticidade": "vital",
+            "footprint": "1x1",
+            "dimensoes_reais": [
+              194.7,
+              318.9,
+              204.5
+            ],
+            "colisor": [
+              19.5,
+              31.9,
+              20.5
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 18,
+              "essencia": 8
+            },
+            "capacidade_corpos": 1,
+            "papel": "Gaiola individual para conter servos rebeldes ou almas capturadas",
+            "triangulos": 11660,
+            "ordem": "refino",
+            "slot_id": "ATO2_REF_2"
+          },
+          {
+            "id": "talho_disp_pedestal_evisceracao_1x1",
+            "nome": "Pedestal / Altar de Talho Rápido (1x1)",
+            "peca_kit": "Pedestal",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_disp_pedestal_evisceracao_1x1.glb",
+            "criticidade": "conquista",
+            "footprint": "1x1",
+            "dimensoes_reais": [
+              85.3,
+              123.6,
+              85.3
+            ],
+            "colisor": [
+              8.5,
+              12.4,
+              8.5
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 20,
+              "essencia": 10
+            },
+            "vagas_operador": 1,
+            "taxa_producao": "1 Cadáver -> 4 Carne + 2 Ossos + 1 Essência",
+            "papel": "Mesa de dissecação sacrificial e consagradora",
+            "triangulos": 3118,
+            "ordem": "refino",
+            "slot_id": "ATO2_REF_3"
+          }
+        ],
+        "ADERECOS": [
+          {
+            "id": "talho_prop_estante_grimoires_1x1",
+            "nome": "Estante de Grimórios de Necromancia (1x1)",
+            "peca_kit": "BookCase",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "dimensoes_reais": [
+              47,
+              222.4,
+              113.6
+            ],
+            "colisor": [
+              4.7,
+              22.2,
+              11.4
+            ],
+            "custo": {
+              "madeira": 12,
+              "carneOssos": 5,
+              "essencia": 5
+            },
+            "papel": "Armazena códices, receitas de talho e aprimoramentos arcanos",
+            "triangulos": 14528,
+            "ordem": "aderecos",
+            "slot_id": "ATO2_DEC_1"
+          },
+          {
+            "id": "talho_prop_candelabro_gotico_teto",
+            "nome": "Candelabro Abissal Suspenso (Teto)",
+            "peca_kit": "Chandelier",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_prop_candelabro_gotico_teto.glb",
+            "criticidade": "cosmetico",
+            "footprint": "1x1",
+            "dimensoes_reais": [
+              204.2,
+              468.5,
+              204.2
+            ],
+            "colisor": [
+              0,
+              0,
+              0
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 8,
+              "essencia": 6
+            },
+            "iluminacao": {
+              "tipo": "point_light",
+              "cor": "#c9a227",
+              "raio": 35,
+              "flicker": true
+            },
+            "papel": "Iluminação suave e atmosférica suspensa no centro da abóbada",
+            "triangulos": 56636,
+            "ordem": "aderecos",
+            "slot_id": "ATO2_DEC_2"
+          },
+          {
+            "id": "talho_prop_barril_sangue_1x1",
+            "nome": "Barril de Sangue Coagulado e Órgãos (1x1)",
+            "peca_kit": "Barrel + Barell_Lid",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_prop_barril_sangue_1x1.glb",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "dimensoes_reais": [
+              66.4,
+              93.5,
+              66.4
+            ],
+            "colisor": [
+              6.6,
+              9.4,
+              6.6
+            ],
+            "custo": {
+              "madeira": 4,
+              "carneOssos": 2,
+              "essencia": 0
+            },
+            "capacidade_armazenamento": 100,
+            "tipo_recurso": "carne_ossos",
+            "papel": "Estoque local de vísceras para abastecer os artesãos do vazio",
+            "triangulos": 978,
+            "ordem": "aderecos",
+            "slot_id": "ATO2_DEC_3"
+          },
+          {
+            "id": "talho_prop_caixote_ossos_1x1",
+            "nome": "Caixote de Despojos e Esqueletos (1x1)",
+            "peca_kit": "Crate + Plank",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_prop_caixote_ossos_1x1.glb",
+            "criticidade": "recurso",
+            "footprint": "1x1",
+            "dimensoes_reais": [
+              52.1,
+              52,
+              52.1
+            ],
+            "colisor": [
+              5.2,
+              5.2,
+              5.2
+            ],
+            "custo": {
+              "madeira": 6,
+              "carneOssos": 0,
+              "essencia": 0
+            },
+            "capacidade_armazenamento": 75,
+            "tipo_recurso": "carne_ossos",
+            "papel": "Estoque de ossadas secas usadas para fortificação e munição",
+            "triangulos": 560,
+            "ordem": "aderecos",
+            "slot_id": "ATO2_DEC_4"
+          },
+          {
+            "id": "talho_prop_estatua_guardiao_relevo_2x2",
+            "nome": "Monólito do Guardião Ancestral das Criptas (2x2)",
+            "peca_kit": "Cube.094_Dwarf",
+            "formato": "glb",
+            "caminho": "assets/packs/ato2_talho/interiores/talho_prop_estatua_guardiao_relevo_2x2.glb",
+            "criticidade": "conquista",
+            "footprint": "2x2",
+            "dimensoes_reais": [
+              526.2,
+              615.5,
+              536.3
+            ],
+            "colisor": [
+              52.6,
+              61.6,
+              53.6
+            ],
+            "custo": {
+              "madeira": 0,
+              "carneOssos": 60,
+              "essencia": 25
+            },
+            "papel": "Guardião de pedra abençoado que reduz o consumo de Sede de Almas na câmara",
+            "triangulos": 41366,
+            "ordem": "aderecos",
+            "slot_id": "ATO2_DEC_5"
           }
         ]
       }

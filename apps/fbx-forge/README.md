@@ -1,7 +1,7 @@
-# FBX & GLB Forge · Orquestrador de Atos & Gatekeeper de Pré-Voo (v2.2.0-orchestrator)
+# FBX & GLB Forge · Orquestrador de Atos & Gatekeeper de Pré-Voo (v2.3.0-talho-orchestrator)
 
 > **O Orquestrador Ontológico, Gêmeo Digital do Jogo e Santuário de Cápsulas do Vazio.**  
-> Desenvolvido segundo os princípios do *Arquiteto do Vazio* para operar como o **Sidecar de Orquestração** acoplado ao `town-builder`. Governa a Matriz Canônica dos 23 Slots do Ato I, executa o **Gatekeeper de Pré-Voo** na Consagração de Cápsulas, gerencia a dissecação de nós 3D, isolamento de peças e sincronização atômica direta com o `manifesto_necro_void.json`.
+> Desenvolvido segundo os princípios do *Arquiteto do Vazio* para operar como o **Sidecar de Orquestração** acoplado ao `town-builder`. Governa a Matriz Canônica dos 23 Slots do Ato I e os 16 Slots Oficiais do Ato II (Cripta e Distrito do Talho), executa o **Gatekeeper de Pré-Voo** na Consagração de Cápsulas, gerencia a dissecação de nós 3D, isolamento de peças e sincronização atômica direta com o `manifesto_necro_void.json`.
 
 ---
 
