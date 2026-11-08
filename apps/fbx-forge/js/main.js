@@ -1219,8 +1219,7 @@ class FBXForgeApp {
     this.modal.showToast(`Consolidando ${meshCount} elementos e forjando '${finalFileName}'...`, 'gold');
 
     try {
-      const isProp = item && (item.category === 'ADERECOS' || item.cat === 'aderecos');
-      const blob = await this.viewer.exportCurrentSceneToGLB(true, recommendedFp, isProp);
+      const blob = await this.viewer.exportCurrentSceneToGLB(true);
 
       let targetPath = finalFileName;
       if (item.path) {
@@ -1518,8 +1517,7 @@ class FBXForgeApp {
           // 2. Fallback: Se o arquivo bruto não existe no armazém/disco mas há malha ativa na cena 3D, exporta diretamente da viewport como GLB!
           if (!blob && currentSceneModel) {
             this.logScanner(`Arquivo original não encontrado no cache local. Exportando malha ativa da viewport como GLB...`, 'log-system');
-            const isProp = item && (item.category === 'ADERECOS' || item.cat === 'aderecos');
-            blob = await this.viewer.exportCurrentSceneToGLB(true, item ? item.footprint : null, isProp);
+            blob = await this.viewer.exportCurrentSceneToGLB(true);
           }
 
           if (blob) {
@@ -1575,8 +1573,7 @@ class FBXForgeApp {
         this.modal.showToast(`A empacotar '${finalName}' com novos materiais...`, 'gold');
 
         try {
-          const isProp = item && (item.category === 'ADERECOS' || item.cat === 'aderecos');
-          const blob = await this.viewer.exportCurrentSceneToGLB(true, item ? item.footprint : null, isProp);
+          const blob = await this.viewer.exportCurrentSceneToGLB(true);
 
           let targetPath = finalName;
           if (item && item.path) {
@@ -2518,10 +2515,7 @@ class FBXForgeApp {
       if (this.viewer.currentModel && activeItem && this.viewer.undoStack && this.viewer.undoStack.length > 0) {
         try {
           this.logScanner(`Salvando geometria 3D alterada de '${activeItem.name}' antes de consagrar...`, 'log-cyan');
-          const metrics = FootprintValidator.analyze(this.viewer.currentModel);
-          const fp = metrics.recommendedFootprint || activeItem.footprint || '1x1';
-          const isProp = activeItem.category === 'ADERECOS' || activeItem.cat === 'aderecos';
-          const blob = await this.viewer.exportCurrentSceneToGLB(true, fp, isProp);
+          const blob = await this.viewer.exportCurrentSceneToGLB(true);
 
           let targetPath = activeItem.name;
           if (activeItem.path) {

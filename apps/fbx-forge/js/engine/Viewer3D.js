@@ -911,7 +911,7 @@ export class Viewer3D {
     return meshes;
   }
 
-  exportCurrentSceneToGLB(binary = true, footprintToBake = null, isProp = false) {
+  exportCurrentSceneToGLB(binary = true) {
     return new Promise((resolve, reject) => {
       if (!this.currentModel) {
         reject(new Error('Nenhum modelo carregado para exportar.'));
@@ -923,13 +923,24 @@ export class Viewer3D {
         return;
       }
 
-      // Se um footprint for fornecido, clona o modelo e assa a escala métrica canônica nos vértices
-      let modelToExport = this.currentModel;
-      if (footprintToBake && FootprintValidator && typeof FootprintValidator.bakeFootprintScale === 'function') {
-        const clone = this.currentModel.clone(true);
-        FootprintValidator.bakeFootprintScale(clone, footprintToBake, isProp);
-        modelToExport = clone;
+      // Dogma Arquitetural GLB = Bone = Nó:
+      // Nunca achatar/assar geometrias modulares ou zerar coordenadas relativas de peças compostas.
+      // Clona a árvore hierárquica preservando a integridade espacial de cada peça no palco 3D.
+      this.currentModel.updateMatrixWorld(true);
+      const clone = this.currentModel.clone(true);
+      clone.updateMatrixWorld(true);
+
+      // Ancoragem Soberana em Y=0: garante que a base do conjunto repouse exatamente no piso
+      const box = new THREE.Box3().setFromObject(clone);
+      const minY = box.min.y;
+      if (Math.abs(minY) > 0.001) {
+        clone.position.y -= minY;
+        clone.updateMatrixWorld(true);
       }
+
+      const exportRoot = new THREE.Group();
+      exportRoot.name = (this.currentModel.name || 'modelo_composto').trim();
+      exportRoot.add(clone);
 
       const exporter = new THREE.GLTFExporter();
       const options = {
@@ -941,7 +952,7 @@ export class Viewer3D {
 
       try {
         exporter.parse(
-          modelToExport,
+          exportRoot,
           (result) => {
             if (result instanceof ArrayBuffer) {
               const blob = new Blob([result], { type: 'model/gltf-binary' });
@@ -1855,6 +1866,16 @@ export class Viewer3D {
 
     // Clona o nó e sua geometria
     const clone = source.clone(true);
+    // Isola os materiais do clone para evitar contaminação de propriedades entre instâncias
+    clone.traverse((child) => {
+      if (child.isMesh && child.material) {
+        if (Array.isArray(child.material)) {
+          child.material = child.material.map(m => (m && typeof m.clone === 'function' ? m.clone() : m));
+        } else if (typeof child.material.clone === 'function') {
+          child.material = child.material.clone();
+        }
+      }
+    });
     const parent = source.parent || this.currentModel;
 
     // Nome da cópia
@@ -1935,6 +1956,16 @@ export class Viewer3D {
     if (!this.clipboardNode || !this.currentModel) return null;
 
     const clone = this.clipboardNode.clone(true);
+    // Isola os materiais do clone para evitar contaminação
+    clone.traverse((child) => {
+      if (child.isMesh && child.material) {
+        if (Array.isArray(child.material)) {
+          child.material = child.material.map(m => (m && typeof m.clone === 'function' ? m.clone() : m));
+        } else if (typeof child.material.clone === 'function') {
+          child.material = child.material.clone();
+        }
+      }
+    });
     const parent = this.selectedNode?.parent || this.currentModel;
 
     // Nome da peça colada
