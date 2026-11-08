@@ -209,6 +209,23 @@ input, textarea {
   margin: 4px 0;
 }
 
+.bone-dropdown-header {
+  padding: 6px 14px 4px 14px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: 'Cinzel', serif;
+}
+
+.bone-header-menu-item.active {
+  background: rgba(201, 162, 39, 0.25);
+  color: #fbbf24;
+  font-weight: 600;
+}
+
 /* WORKSPACES TABS */
 .bone-nav-tabs {
   display: flex;

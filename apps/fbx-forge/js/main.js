@@ -1276,20 +1276,24 @@ class FBXForgeApp {
       labelScene.textContent = sceneDesc ? sceneDesc.nome : (projId === 'dungeon' ? 'Estrato I: Catacumbas' : 'Ato I: Floresta');
     }
 
+    // Preenche dinamicamente o dropdown de cenas do projeto ativo
     const dropdownScenes = document.getElementById('dropdownHeaderScenesList') || document.getElementById('menuDropdownHeaderScenes');
-    if (dropdownScenes && projDesc?.cenas_disponiveis) {
+    const scenesList = this.projectGovernance.listScenesForActiveProject();
+    if (dropdownScenes && scenesList && scenesList.length > 0) {
       dropdownScenes.innerHTML = '';
       const headerTitle = document.createElement('div');
       headerTitle.className = 'bone-dropdown-header';
-      headerTitle.textContent = `Cenas · ${projDesc.nome}`;
+      headerTitle.textContent = `Cenas · ${projDesc?.nome || projId.toUpperCase()}`;
       dropdownScenes.appendChild(headerTitle);
 
-      projDesc.cenas_disponiveis.forEach(sc => {
+      scenesList.forEach(sc => {
         const btn = document.createElement('div');
-        btn.className = 'bone-header-menu-item' + (sc.id === this.projectGovernance.activeSceneId ? ' active' : '');
-        const icon = sc.tipo === 'dungeon' ? '🗝️' : '🌲';
+        btn.className = 'bone-header-menu-item' + (sc.id === this.projectGovernance.currentSceneId ? ' active' : '');
+        btn.dataset.sceneId = sc.id;
+        const icon = sc.icone || (sc.tipo === 'dungeon' ? '🗝️' : '🌲');
         btn.innerHTML = `<span class="menu-label">${icon} ${sc.nome}</span>`;
-        btn.addEventListener('click', async () => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
           this.projectGovernance.selectScene(sc.id);
           this._updateHeaderProjectPill();
           dropdownScenes.classList.remove('open');
@@ -1336,10 +1340,10 @@ class FBXForgeApp {
 
     // 2. Sistema de Dropdowns em Cascata estilo Blender 4 & Godot 4
     const dropdownGroups = [
-      { triggerId: 'triggerMenuFile', menuId: 'menuDropdownFile' },
-      { triggerId: 'triggerMenuProject', menuId: 'menuDropdownProject' },
-      { triggerId: 'triggerMenuOrchestrate', menuId: 'menuDropdownOrchestrate' },
-      { triggerId: 'triggerMenuView', menuId: 'menuDropdownView' },
+      { triggerId: 'triggerMenuFile', menuId: 'dropdownMenuFile' },
+      { triggerId: 'triggerMenuProject', menuId: 'dropdownMenuProject' },
+      { triggerId: 'triggerMenuOrchestrate', menuId: 'dropdownMenuOrchestrate' },
+      { triggerId: 'triggerMenuView', menuId: 'dropdownMenuView' },
       { triggerId: 'btnHeaderProjectPill', menuId: 'dropdownHeaderProjectsList' },
       { triggerId: 'btnHeaderScenePill', menuId: 'dropdownHeaderScenesList' }
     ];
@@ -1349,8 +1353,6 @@ class FBXForgeApp {
         document.getElementById(menuId)?.classList.remove('open');
         document.getElementById(triggerId)?.classList.remove('active');
       });
-      document.getElementById('menuDropdownHeaderProjects')?.classList.remove('open');
-      document.getElementById('menuDropdownHeaderScenes')?.classList.remove('open');
     };
 
     dropdownGroups.forEach(({ triggerId, menuId }) => {
@@ -1377,7 +1379,13 @@ class FBXForgeApp {
     });
 
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.bone-header-menu-item') && !e.target.closest('.bone-menu-dropdown-wrap') && !e.target.closest('.bone-project-pill') && !e.target.closest('.bone-scene-pill')) {
+      if (
+        !e.target.closest('.bone-header-menu-wrap') &&
+        !e.target.closest('.bone-menu-dropdown-wrap') &&
+        !e.target.closest('.bone-header-dropdown') &&
+        !e.target.closest('.bone-project-pill') &&
+        !e.target.closest('.bone-scene-pill')
+      ) {
         closeAllDropdowns();
       }
     });
@@ -1389,19 +1397,16 @@ class FBXForgeApp {
     });
 
     // 3. Ações do Menu: ARQUIVO
-    document.getElementById('menuItemOpenFolder')?.addEventListener('click', () => {
+    document.getElementById('menuItemFileOpenFolder')?.addEventListener('click', () => {
       document.getElementById('btnOpenFolder')?.click();
     });
-    document.getElementById('menuItemImportFiles')?.addEventListener('click', () => {
-      document.getElementById('inputFilesFallback')?.click();
-    });
-    document.getElementById('menuItemSaveManifest')?.addEventListener('click', async () => {
+    document.getElementById('menuItemFileSaveManifest')?.addEventListener('click', async () => {
       await this.saveManifestJson();
     });
-    document.getElementById('menuItemExportGLB')?.addEventListener('click', async () => {
+    document.getElementById('menuItemFileExportGLB')?.addEventListener('click', async () => {
       await this._handleExportActiveBoneGLB();
     });
-    document.getElementById('menuItemPurgeCache')?.addEventListener('click', () => {
+    document.getElementById('menuItemFilePurgeCache')?.addEventListener('click', () => {
       document.getElementById('btnPurgeCache')?.click();
     });
 
@@ -1418,6 +1423,13 @@ class FBXForgeApp {
     document.getElementById('menuItemProjectPreferences')?.addEventListener('click', () => {
       this.projectPreferencesUI?.open();
     });
+    document.getElementById('menuItemProjectReloadManifest')?.addEventListener('click', async () => {
+      this.logScanner('Recarregando manifesto do domínio Void...', 'log-cyan');
+      await this.catalog.loadVoidDomainPreset();
+      this.listUI.render();
+      this._updateTelemetry();
+      this.modal.showToast('Manifesto recarregado com sucesso!', 'gold');
+    });
 
     // Central Project Dropdown (botões com data-switch-project ou data-project-switch)
     document.querySelectorAll('[data-switch-project], [data-project-switch]').forEach(btn => {
@@ -1431,45 +1443,47 @@ class FBXForgeApp {
     });
 
     // 5. Ações do Menu: ORQUESTRAÇÃO
-    document.getElementById('menuItemOrchestrateGenerate')?.addEventListener('click', async () => {
+    document.getElementById('menuItemOrchSeed')?.addEventListener('click', async () => {
       await this.handleOpenProceduralGenerator();
     });
-    document.getElementById('menuItemOrchestrateSaveMap')?.addEventListener('click', async () => {
+    document.getElementById('menuItemOrchSaveMap')?.addEventListener('click', async () => {
       await this.handleSaveSceneMap();
     });
-    document.getElementById('menuItemOrchestrateExportTscn')?.addEventListener('click', async () => {
+    document.getElementById('menuItemOrchExportTscn')?.addEventListener('click', async () => {
       await this.handleExportGodotTscn();
     });
-    document.getElementById('menuItemOrchestrateCapsule')?.addEventListener('click', async () => {
+    document.getElementById('menuItemOrchConsecrate')?.addEventListener('click', async () => {
       await this.handleConsagrarCapsula();
     });
 
     // 6. Ações do Menu: VER / CÂMERA
-    document.getElementById('menuItemCamPerspective')?.addEventListener('click', () => {
-      this.viewer.setCameraPreset('perspective');
-      this._updateActivePresetButton('btnCamPerspective');
-      this.modal.showToast('Câmera: Perspectiva Livre', 'info');
-    });
-    document.getElementById('menuItemCamIsometric')?.addEventListener('click', () => {
+    document.getElementById('menuItemViewIso')?.addEventListener('click', () => {
       this.viewer.setCameraPreset('isometric');
       this._updateActivePresetButton('btnCamIso');
       this.modal.showToast('Câmera alinhada à Isometria 2:1 do Necro', 'gold');
     });
-    document.getElementById('menuItemCamTop')?.addEventListener('click', () => {
-      this.viewer.setCameraPreset('top');
-      this._updateActivePresetButton('btnCamTop');
-      this.modal.showToast('Câmera: Topo / Planta Baixa', 'info');
-    });
-    document.getElementById('menuItemToggleWireframe')?.addEventListener('click', () => {
+    document.getElementById('menuItemViewWireframe')?.addEventListener('click', () => {
       if (this.viewer && typeof this.viewer.toggleWireframe === 'function') {
         this.viewer.toggleWireframe();
         this.modal.showToast('Modo Wireframe alternado', 'gold');
       }
     });
-    document.getElementById('menuItemResetCam')?.addEventListener('click', () => {
-      if (this.viewer && typeof this.viewer.resetCamera === 'function') {
-        this.viewer.resetCamera();
-        this.modal.showToast('Câmera reinicializada', 'info');
+    document.getElementById('menuItemViewClay')?.addEventListener('click', () => {
+      if (this.viewer && typeof this.viewer.setLightingPreset === 'function') {
+        this.viewer.setLightingPreset('studio');
+        this.modal.showToast('Modo Escultura Clay / Estúdio ativado', 'info');
+      }
+    });
+    document.getElementById('menuItemViewBones')?.addEventListener('click', () => {
+      if (this.viewer && typeof this.viewer.toggleSkeleton === 'function') {
+        this.viewer.toggleSkeleton();
+        this.modal.showToast('Esqueleto e Sockets alternados', 'info');
+      }
+    });
+    document.getElementById('menuItemViewGrid')?.addEventListener('click', () => {
+      if (this.viewer && typeof this.viewer.toggleGrid === 'function') {
+        this.viewer.toggleGrid();
+        this.modal.showToast('Grade espacial alternada', 'info');
       }
     });
 
