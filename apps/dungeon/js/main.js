@@ -76,6 +76,7 @@ class DungeonEngine {
     this.gltfLoader = new THREE.GLTFLoader();
 
     // Ferramentas e Modos
+    this.currentStratumId = 'estrato_1_cripta';
     this.activeMode = 'unit'; // 'unit' | 'box' | 'erase' | 'floor'
     this.activePiece = PALETTE_CATEGORIES[0].itens[0];
     this.currentRotation = 90; // 0, 90, 180, 270
@@ -392,6 +393,14 @@ class DungeonEngine {
     document.getElementById('btnImport').addEventListener('click', () => this.abrirImportModal());
     document.getElementById('btnPlaytest').addEventListener('click', () => this.togglePlaytest());
 
+    const selStratum = document.getElementById('selectDungeonStratum');
+    if (selStratum) {
+      selStratum.addEventListener('change', async (e) => {
+        this.currentStratumId = e.target.value || 'estrato_1_cripta';
+        await this.carregarBlueprintPadrao();
+      });
+    }
+
     document.getElementById('btnCloseModal').addEventListener('click', () => {
       document.getElementById('blueprintModal').style.display = 'none';
     });
@@ -468,7 +477,12 @@ class DungeonEngine {
     const instance = template.clone();
     const worldPos = this.gridToWorld(gx, gy);
 
-    instance.position.set(worldPos.x, 0, worldPos.z);
+    const fpRaw = String(piece.footprint || '1x1').toLowerCase().replace(/×/g, 'x');
+    const [fpW, fpH] = fpRaw.split('x').map(n => parseInt(n, 10) || 1);
+    const offsetX = (fpW - 1) * (TILE_SIZE / 2);
+    const offsetZ = (fpH - 1) * (TILE_SIZE / 2);
+
+    instance.position.set(worldPos.x + offsetX, 0, worldPos.z + offsetZ);
     instance.rotation.y = THREE.MathUtils.degToRad(rot);
 
     this.scene.add(instance);
@@ -590,9 +604,16 @@ class DungeonEngine {
 
   async aplicarBlueprint(bp) {
     if (!bp) return;
+    const hasTerrainGrid = Array.isArray(bp.terrainGrid) && bp.terrainGrid.length > 0;
     for (let x = 0; x < GRID_SIZE; x++) {
       for (let y = 0; y < GRID_SIZE; y++) {
         this.removerObjetoDaCelula(x, y);
+        const savedCell = hasTerrainGrid ? bp.terrainGrid[x]?.[y] : null;
+        const tType = savedCell?.terreno || 'dungeon_stone';
+        this.gridData[x][y].terreno = tType;
+        if (this.gridData[x][y].floorMesh) {
+          this.gridData[x][y].floorMesh.visible = (tType !== 'void');
+        }
       }
     }
 
@@ -605,8 +626,12 @@ class DungeonEngine {
         if (piece) {
           const rawPx = n.transform?.position?.[0] ?? 0;
           const rawPz = n.transform?.position?.[2] ?? 0;
-          const gx = Math.max(0, Math.min(GRID_SIZE - 1, Math.round(rawPx / 2.0 + 12)));
-          const gy = Math.max(0, Math.min(GRID_SIZE - 1, Math.round(rawPz / 2.0 + 12)));
+          const gx = typeof n.gridCoords?.col === 'number'
+            ? Math.max(0, Math.min(GRID_SIZE - 1, n.gridCoords.col))
+            : Math.max(0, Math.min(GRID_SIZE - 1, Math.round((rawPx + 46.0) / 4.0)));
+          const gy = typeof n.gridCoords?.row === 'number'
+            ? Math.max(0, Math.min(GRID_SIZE - 1, n.gridCoords.row))
+            : Math.max(0, Math.min(GRID_SIZE - 1, Math.round((rawPz + 46.0) / 4.0)));
           const rotDeg = Math.round(((n.transform?.rotation?.[1] || 0) * 180) / Math.PI);
           await this.colocarObjetoNaCelula(gx, gy, piece, rotDeg);
         }
@@ -626,6 +651,12 @@ class DungeonEngine {
   }
 
   async carregarBlueprintPadrao() {
+    const stratumId = this.currentStratumId || 'estrato_1_cripta';
+    const mapFile = stratumId === 'estrato_2_abatedouro'
+      ? './data/maps/strata_02_slaughter.json'
+      : './data/maps/strata_01_crypt.json';
+    const storageKey = `fbx_forge_map_dungeon_${stratumId}`;
+
     // 0. Conecta escuta em tempo real (Live Sync) com o Orquestrador FBX Forge
     if (!this._liveSyncBound) {
       this._liveSyncBound = true;
@@ -633,6 +664,11 @@ class DungeonEngine {
         this._syncChannel = new BroadcastChannel('necro_void_sync');
         this._syncChannel.onmessage = async (evt) => {
           if (evt.data && evt.data.type === 'MAP_UPDATED' && evt.data.projectId === 'dungeon' && evt.data.mapData) {
+            if (evt.data.sceneId && evt.data.sceneId !== this.currentStratumId) {
+              this.currentStratumId = evt.data.sceneId;
+              const sel = document.getElementById('selectDungeonStratum');
+              if (sel) sel.value = this.currentStratumId;
+            }
             await this.aplicarBlueprint(evt.data.mapData);
           } else if (evt.data && evt.data.type === 'MANIFEST_UPDATED') {
             this.modelTemplates.clear();
@@ -644,7 +680,7 @@ class DungeonEngine {
 
     // 1. Verifica se há mapa editado salvo pelo Orquestrador FBX Forge no cache persistente
     try {
-      const cached = localStorage.getItem('fbx_forge_map_dungeon_estrato_1_cripta');
+      const cached = localStorage.getItem(storageKey);
       if (cached) {
         const parsed = JSON.parse(cached);
         if (parsed && (Array.isArray(parsed.nodes) || Array.isArray(parsed.pecas))) {
@@ -654,9 +690,10 @@ class DungeonEngine {
       }
     } catch (e) {}
 
-    // 2. Carrega o mapa persistente canônico do Estrato I (strata_01_crypt.json)
+    // 2. Carrega o mapa persistente canônico do Estrato ativo (strata_01_crypt.json ou strata_02_slaughter.json)
     try {
-      const respStrata = await fetch('./data/maps/strata_01_crypt.json');
+      const cacheVer = (typeof localStorage !== 'undefined' && localStorage.getItem('necro_map_version')) || Date.now();
+      const respStrata = await fetch(`${mapFile}?v=${cacheVer}`, { cache: 'no-cache' });
       if (respStrata.ok) {
         const jsonStrata = await respStrata.json();
         await this.aplicarBlueprint(jsonStrata);

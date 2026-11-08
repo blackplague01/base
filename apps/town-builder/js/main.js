@@ -2405,12 +2405,30 @@ export async function inicializar() {
           grid[x][y] = { terreno: "dark_grass", objeto: null, elevacao: 0, faseAnim: Math.random() * Math.PI * 2, nivel: 1 };
         }
       }
-      aplicarPreset("dark_forest", grid, GRID_SIZE, {
-        salvarHistorico: () => {
-          historico = [JSON.stringify(grid)];
-          salvarNoStorage(grid, STORAGE_KEY);
+      let loadedPersistentAct1 = false;
+      try {
+        const cacheVer = (typeof localStorage !== "undefined" && localStorage.getItem("necro_map_version")) || "2.4.2";
+        const respMap = await fetch(`./js/data/maps/act_01_floresta.json?v=${cacheVer}`, { cache: "no-cache" });
+        if (respMap.ok) {
+          const serverMap = await respMap.json();
+          if (serverMap && Array.isArray(serverMap.nodes) && serverMap.nodes.length > 0) {
+            loadedPersistentAct1 = aplicarMapaPersistenteNoGrid(serverMap, grid, GRID_SIZE);
+            if (loadedPersistentAct1) {
+              historico = [JSON.stringify(grid)];
+              salvarNoStorage(grid, STORAGE_KEY);
+            }
+          }
         }
-      });
+      } catch (e) {}
+
+      if (!loadedPersistentAct1) {
+        aplicarPreset("dark_forest", grid, GRID_SIZE, {
+          salvarHistorico: () => {
+            historico = [JSON.stringify(grid)];
+            salvarNoStorage(grid, STORAGE_KEY);
+          }
+        });
+      }
     }
 
     PathfinderSystem.initEasyStar(grid);

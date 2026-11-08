@@ -178,7 +178,7 @@ export class AssetCatalog {
     if (!gameId) return;
     this.currentGame = gameId;
     if (gameId === 'dungeon') {
-      this.actFilter = 'all';
+      this.actFilter = 'estrato_1_cripta';
     } else {
       this.actFilter = 'ATO_I';
     }
@@ -186,7 +186,27 @@ export class AssetCatalog {
       this._populateFromCanonicalManifest(this.canonicalManifest);
       if (typeof document !== 'undefined') {
         const actSelect = document.getElementById('filterActSelect');
-        if (actSelect) actSelect.value = this.actFilter;
+        const actLabel = document.querySelector('label[for="filterActSelect"]');
+        if (actSelect) {
+          if (gameId === 'dungeon') {
+            if (actLabel) actLabel.textContent = 'Estrato / Câmara';
+            actSelect.innerHTML = `
+              <option value="all">🏛️ Todos os Estratos</option>
+              <option value="estrato_1_cripta" selected>🧱 Estrato I · Cripta dos Ossos</option>
+              <option value="estrato_2_abatedouro">🩸 Estrato II · Abatedouro de Sangue</option>
+            `;
+          } else {
+            if (actLabel) actLabel.textContent = 'Ato / Bioma';
+            actSelect.innerHTML = `
+              <option value="all">🏛️ Todos os Atos</option>
+              <option value="ATO_I" selected>🌲 Ato I · Floresta</option>
+              <option value="ATO_II">🩸 Ato II · Talho</option>
+              <option value="ATO_III">✨ Ato III · Vazio</option>
+              <option value="SEM_ATO">📦 Sem Ato (Geral)</option>
+            `;
+          }
+          actSelect.value = this.actFilter;
+        }
       }
       this.notify('catalogo_atualizado', { total: this.items.length, game: this.currentGame });
     }
@@ -1198,9 +1218,12 @@ export class AssetCatalog {
         }
       }
 
-      // 2. Filtro de Ato / Bioma
-      if (this.actFilter !== 'all' && item.act !== this.actFilter) {
-        return false;
+      // 2. Filtro de Ato / Bioma / Estrato
+      if (this.actFilter !== 'all') {
+        const isDungeonStratum = this.currentGame === 'dungeon' && (this.actFilter === 'estrato_1_cripta' || this.actFilter === 'estrato_2_abatedouro');
+        if (!isDungeonStratum && item.act !== this.actFilter) {
+          return false;
+        }
       }
 
       // 3. Filtro de Sub-Pack

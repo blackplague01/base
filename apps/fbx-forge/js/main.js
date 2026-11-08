@@ -3,17 +3,18 @@
  * O Arquiteto do Vazio · Regência dos Assets e Dissecador de Cenários 3D
  */
 
-import { FileStore } from './core/FileStore.js?v=2.4.1';
-import { AssetCatalog } from './core/AssetCatalog.js?v=2.4.1';
-import { FootprintValidator } from './core/FootprintValidator.js?v=2.4.1';
-import { ProjectGovernanceManager } from './core/ProjectGovernance.js?v=2.4.1';
-import { MapSerializer } from './core/MapSerializer.js?v=2.4.1';
-import { Viewer3D } from './engine/Viewer3D.js?v=2.4.1';
-import { DioramaComposer } from './engine/DioramaComposer.js?v=2.4.1';
-import { ModelListUI } from './ui/ModelListUI.js?v=2.4.1';
-import { AnimationControls } from './ui/AnimationControls.js?v=2.4.1';
-import { SceneTreeUI } from './ui/SceneTreeUI.js?v=2.4.1';
-import { ModalUI } from './ui/ModalUI.js?v=2.4.1';
+import { FileStore } from './core/FileStore.js?v=2.4.2';
+import { AssetCatalog } from './core/AssetCatalog.js?v=2.4.2';
+import { FootprintValidator } from './core/FootprintValidator.js?v=2.4.2';
+import { ProjectGovernanceManager } from './core/ProjectGovernance.js?v=2.4.2';
+import { MapSerializer } from './core/MapSerializer.js?v=2.4.2';
+import { Viewer3D } from './engine/Viewer3D.js?v=2.4.2';
+import { DioramaComposer } from './engine/DioramaComposer.js?v=2.4.2';
+import { ProceduralActGenerator, BORDER_MODES, ACT_ARCHETYPES } from './engine/ProceduralActGenerator.js?v=2.4.2';
+import { ModelListUI } from './ui/ModelListUI.js?v=2.4.2';
+import { AnimationControls } from './ui/AnimationControls.js?v=2.4.2';
+import { SceneTreeUI } from './ui/SceneTreeUI.js?v=2.4.2';
+import { ModalUI } from './ui/ModalUI.js?v=2.4.2';
 
 class FBXForgeApp {
   constructor() {
@@ -1165,6 +1166,14 @@ class FBXForgeApp {
       });
     }
 
+    // Botão Plugin Gerador Procedural de Ato & Bordas (Perlin / Dungeon Seed)
+    const btnProceduralGenerator = document.getElementById('btnProceduralGenerator');
+    if (btnProceduralGenerator) {
+      btnProceduralGenerator.addEventListener('click', async () => {
+        await this.handleOpenProceduralGenerator();
+      });
+    }
+
     // Botão Salvar Mapa Persistente do Estrato/Ato (JSON)
     const btnSaveSceneMap = document.getElementById('btnSaveSceneMap');
     if (btnSaveSceneMap) {
@@ -1310,24 +1319,141 @@ class FBXForgeApp {
   }
 
   /**
+   * Plugin Gerador Procedural de Ato & Bordas (Perlin Noise 2D + Câmaras Modulares de Dungeon)
+   * Permite sortear uma Seed, definir o estilo de Borda do Ato e gerar a estrutura base
+   * diretamente no visor 3D do BONE para ambientação autoral antes de Consagrar a Cápsula.
+   */
+  async handleOpenProceduralGenerator() {
+    const game = this.catalog.currentGame || 'necro';
+    const sceneDesc = this.projectGovernance.getActiveSceneDescriptor();
+    const defaultArchetype = game === 'dungeon'
+      ? (sceneDesc?.id === 'estrato_2_abatedouro' ? 'dungeon_slaughter' : 'dungeon_crypt')
+      : (sceneDesc?.id === 'ato_2_talho' ? 'necro_butcher_district' : 'necro_dark_forest');
+    const defaultBorder = ACT_ARCHETYPES[defaultArchetype]?.defaultBorder || 'costa_abissal';
+    const randomSeed = Math.floor(100000 + Math.random() * 899999);
+
+    const archetypeOptionsHtml = Object.values(ACT_ARCHETYPES).map(a =>
+      `<option value="${a.id}" ${a.id === defaultArchetype ? 'selected' : ''}>${a.nome}</option>`
+    ).join('');
+
+    const borderOptionsHtml = Object.values(BORDER_MODES).map(b =>
+      `<option value="${b.id}" ${b.id === defaultBorder ? 'selected' : ''}>${b.nome}</option>`
+    ).join('');
+
+    const confirmed = await this.modal.confirm({
+      title: `🎲 Forja Procedural de Ato & Bordas (${sceneDesc?.nome || game.toUpperCase()})`,
+      message: `
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.75rem; color: #cbd5e1;">
+          <p style="margin: 0; color: #94a3b8; line-height: 1.4;">
+            Gere um layout base via <strong>Perlin Noise FBM & Regras de Borda</strong> diretamente no palco 3D do BONE. Após gerar, mova, adicione ou remova bones para criar a ambientação e clique em <strong>✨ Consagrar Cápsula</strong> para gravar no servidor.
+          </p>
+
+          <div>
+            <label style="display: block; color: #fbbf24; font-weight: bold; margin-bottom: 4px;">1. Semente Procedural (Seed Determinística):</label>
+            <div style="display: flex; gap: 6px;">
+              <input type="number" id="procGenSeedInput" class="bone-field-input" value="${randomSeed}" style="flex: 1; font-family: monospace; font-size: 0.82rem; color: #38bdf8;" />
+              <button type="button" id="btnRollRandomSeed" class="bone-icon-btn" style="padding: 4px 10px; color: #c084fc; border-color: rgba(192,132,252,0.4);" onclick="document.getElementById('procGenSeedInput').value = Math.floor(100000 + Math.random() * 899999)">🎲 Sortear</button>
+            </div>
+          </div>
+
+          <div>
+            <label style="display: block; color: #fbbf24; font-weight: bold; margin-bottom: 4px;">2. Arquétipo do Bioma / Masmorra:</label>
+            <select id="procGenArchetypeSelect" class="bone-field-select" style="width: 100%;">
+              ${archetypeOptionsHtml}
+            </select>
+          </div>
+
+          <div>
+            <label style="display: block; color: #fbbf24; font-weight: bold; margin-bottom: 4px;">3. Regra de Contenção & Bordas do Ato:</label>
+            <select id="procGenBorderSelect" class="bone-field-select" style="width: 100%;">
+              ${borderOptionsHtml}
+            </select>
+            <div style="font-size: 0.66rem; color: #94a3b8; margin-top: 3px;">
+              • <strong>Clausura Gótica:</strong> Paredes + Cantos 90° + Portais cercando a câmara, exterior em <code>void</code>.<br/>
+              • <strong>Costa Abissal:</strong> Recorte orgânico Perlin suspenso no Vazio com falésias e árvores nas margens.
+            </div>
+          </div>
+
+          <div>
+            <label style="display: block; color: #fbbf24; font-weight: bold; margin-bottom: 4px;">4. Densidade de Bosques / Mobiliário Gótico:</label>
+            <select id="procGenDensitySelect" class="bone-field-select" style="width: 100%;">
+              <option value="sparse">🌿 Esparsa (Mais clareiras / amplo espaço livre)</option>
+              <option value="balanced" selected>⚖️ Equilibrada (Padrão Canônico)</option>
+              <option value="dense">🌑 Densa (Mata fechada / câmara repleta)</option>
+            </select>
+          </div>
+        </div>
+      `,
+      confirmText: '🎲 Gerar Ato no Visor 3D',
+      cancelText: 'Cancelar'
+    });
+
+    if (!confirmed) return;
+
+    const seedEl = document.getElementById('procGenSeedInput');
+    const archEl = document.getElementById('procGenArchetypeSelect');
+    const borderEl = document.getElementById('procGenBorderSelect');
+    const densityEl = document.getElementById('procGenDensitySelect');
+
+    const chosenSeed = Number(seedEl?.value) || randomSeed;
+    const chosenArchetype = archEl?.value || defaultArchetype;
+    const chosenBorder = borderEl?.value || defaultBorder;
+    const chosenDensity = densityEl?.value || 'balanced';
+
+    const projDesc = this.projectGovernance.getActiveProjectDescriptor();
+    const activeSceneDesc = this.projectGovernance.getActiveSceneDescriptor();
+
+    const generatedMapData = ProceduralActGenerator.generateMapData({
+      seed: chosenSeed,
+      archetypeId: chosenArchetype,
+      borderMode: chosenBorder,
+      density: chosenDensity,
+      projectDesc: projDesc,
+      sceneDesc: activeSceneDesc,
+      catalog: this.catalog
+    });
+
+    this.orchestratorViewMode = 'act_scene';
+    const btnSolo = document.getElementById('btnViewModeSolo');
+    const btnActScene = document.getElementById('btnViewModeActScene');
+    if (btnSolo && btnActScene) {
+      btnActScene.classList.add('active');
+      btnActScene.style.background = '#1e293b';
+      btnActScene.style.color = '#fbbf24';
+      btnSolo.classList.remove('active');
+      btnSolo.style.background = 'transparent';
+      btnSolo.style.color = '#94a3b8';
+    }
+
+    await this.handleOrchestrateActScene(generatedMapData);
+    this._hasUnsavedMapChanges = true;
+    this.modal.showToast(`🎲 Ato gerado (Seed #${chosenSeed}, Borda: ${chosenBorder})! Edite a ambientação e clique em '✨ Consagrar Cápsula' para salvar.`, 'gold');
+    this.logScanner(`[Plugin Perlin Seed] Ato gerado com sucesso (Seed: ${chosenSeed}, Arquétipo: ${chosenArchetype}, Borda: ${chosenBorder}, ${generatedMapData.nodeCount} bones).`, 'log-gold');
+  }
+
+  /**
    * Orquestra e monta a cena viva completa do Ato/Estrato em 3D (Mapa Persistente + Master Graph)
    */
-  async handleOrchestrateActScene() {
+  async handleOrchestrateActScene(overrideMapData = null) {
     const runId = ++this._orchestrateRunId;
     const game = this.catalog.currentGame || 'necro';
     if (this.projectGovernance.currentProjectId !== game) {
       this.projectGovernance.selectProject(game);
     }
 
-    // Sincroniza a cena ativa com o filtro de Ato selecionado no catálogo (Ato I vs Ato II vs Legião)
+    // Sincroniza a cena ativa com o filtro de Ato/Estrato selecionado no catálogo
     const actFilter = this.catalog.actFilter || 'ATO_I';
     if (game === 'dungeon') {
-      this.projectGovernance.selectScene('estrato_1_cripta');
+      if (actFilter === 'estrato_2_abatedouro' || actFilter === 'ESTRATO_II') {
+        this.projectGovernance.selectScene('estrato_2_abatedouro');
+      } else {
+        this.projectGovernance.selectScene('estrato_1_cripta');
+      }
     } else if (actFilter === 'ATO_II' || actFilter === 'ato_2') {
       this.projectGovernance.selectScene('ato_2_talho');
     } else if (actFilter === 'LEGIAO' || actFilter === 'legiao') {
       this.projectGovernance.selectScene('legiao_soberana');
-    } else if (!this.projectGovernance.currentSceneId || this.projectGovernance.currentSceneId === 'estrato_1_cripta' || actFilter === 'ATO_I' || actFilter === 'ato_1') {
+    } else if (!this.projectGovernance.currentSceneId || this.projectGovernance.currentSceneId.startsWith('estrato_') || actFilter === 'ATO_I' || actFilter === 'ato_1') {
       this.projectGovernance.selectScene('ato_1_floresta');
     }
 
@@ -1346,12 +1472,14 @@ class FBXForgeApp {
         sceneId: sceneDesc?.id || 'main'
       };
 
-      // 1. Verifica se existe um Mapa Persistente salvo (localStorage ou arquivo em disco)
-      const savedMapResult = await MapSerializer.loadSavedMap(
-        game,
-        sceneDesc?.id || 'estrato_1_cripta',
-        sceneDesc?.arquivo_mapa
-      );
+      // 1. Usa overrideMapData (se vindo do Gerador Procedural Seed) ou carrega o Mapa Persistente salvo
+      const savedMapResult = overrideMapData
+        ? { source: `seed:${overrideMapData.generatorMeta?.seed || 'custom'}`, data: overrideMapData }
+        : await MapSerializer.loadSavedMap(
+            game,
+            sceneDesc?.id || 'estrato_1_cripta',
+            sceneDesc?.arquivo_mapa
+          );
 
       if (savedMapResult && savedMapResult.data && Array.isArray(savedMapResult.data.nodes) && savedMapResult.data.nodes.length > 0) {
         const mapNodes = savedMapResult.data.nodes;
@@ -1377,7 +1505,7 @@ class FBXForgeApp {
           fence_broken: 0.85
         };
 
-        // 1.A Camada de Terrenos / Solo Base do Mapa (listada no Códex da Criação e visível sob os prédios)
+        // 1.A Camada de Terrenos / Solo Base e Bordas do Mapa (respeita recorte 'void' nas bordas do Ato/Masmorra)
         if (Array.isArray(savedMapResult.data.terrainGrid)) {
           const terrainLayerGroup = new THREE.Group();
           terrainLayerGroup.name = `Camada_Terrenos_${sceneDesc?.id || 'bioma'}`;
@@ -1401,10 +1529,17 @@ class FBXForgeApp {
             for (let gy = 0; gy < colArr.length; gy++) {
               const cell = colArr[gy];
               const tType = cell?.terreno || 'dark_grass';
+              // Células 'void' representam o Abismo fora das bordas do Ato/Masmorra: jamais instanciam piso!
+              if (tType === 'void') continue;
+
               const assetInfo = terrainTypeToAsset[tType] || terrainTypeToAsset.dark_grass;
-              // Instancia os tiles especiais (estradas/pedras) individualmente e amostra a grama base (a cada 2 células nas bordas ou onde há estrada adjacente) para manter alta performance e árvore limpa
+              const isAdjacentToVoid =
+                tGrid[gx - 1]?.[gy]?.terreno === 'void' ||
+                tGrid[gx + 1]?.[gy]?.terreno === 'void' ||
+                tGrid[gx]?.[gy - 1]?.terreno === 'void' ||
+                tGrid[gx]?.[gy + 1]?.terreno === 'void';
               const isSpecialTile = tType !== 'dark_grass';
-              const isSampledGrass = (gx % 4 === 0 && gy % 4 === 0);
+              const isSampledGrass = (gx % 2 === 0 && gy % 2 === 0) || isAdjacentToVoid;
               if (!isSpecialTile && !isSampledGrass) continue;
 
               if (!matByType[tType]) {
@@ -1503,12 +1638,9 @@ class FBXForgeApp {
               let escalaCalculada = Math.min(scaleX, scaleZ) * fatorOrg;
 
               if (cleanId.startsWith('talho_')) {
-                // Cripta Modular do Talho: normaliza 200u (se em cm) ou mantém proporção para caber nos tiles da cena
-                if (Math.max(dims.x, dims.z) > 25) {
-                  escalaCalculada = (TILE_SIZE * Math.max(fpW, fpH)) / Math.max(dims.x, dims.z);
-                } else {
-                  escalaCalculada = 1.0;
-                }
+                // Cripta Modular do Talho: escala exatamente para o tile de 4.0m da grade 24x24 do BONE (paredes contíguas sem frestas)
+                const targetSpan = TILE_SIZE * Math.max(fpW, fpH) * 0.96;
+                escalaCalculada = targetSpan / Math.max(0.001, dims.x, dims.z);
               }
 
               // Teto Estético de Altura para Flora (proporcional ao ThreeMapEngine: 34u / 5 = 6.8m em TILE_SIZE=4)
@@ -1519,8 +1651,8 @@ class FBXForgeApp {
                 }
               }
 
-              const offsetX = (game === 'necro') ? (fpW - 1) * (TILE_SIZE / 2) : 0;
-              const offsetZ = (game === 'necro') ? (fpH - 1) * (TILE_SIZE / 2) : 0;
+              const offsetX = (fpW - 1) * (TILE_SIZE / 2);
+              const offsetZ = (fpH - 1) * (TILE_SIZE / 2);
 
               subNode.userData = {
                 modelId: nodeEntry.modelId,

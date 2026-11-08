@@ -123,7 +123,22 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
   }
 
   if (nome === "dark_forest") {
-    // ATO I: FLORESTA NEGRA (Mapa Persistente & Semente Determinística Canônica: 420666)
+    // 0. Caminho Rápido Soberano: se já existe Mapa Persistente completo (terrainGrid + nodes) consagrado pelo BONE, hidrata direto sem rodar Perlin!
+    try {
+      if (typeof localStorage !== "undefined") {
+        const cachedMap = localStorage.getItem("fbx_forge_map_necro_ato_1_floresta");
+        if (cachedMap) {
+          const parsedMap = JSON.parse(cachedMap);
+          if (parsedMap && Array.isArray(parsedMap.nodes) && parsedMap.nodes.length > 0 && Array.isArray(parsedMap.terrainGrid)) {
+            aplicarMapaPersistenteNoGrid(parsedMap, grid, gridSize);
+            if (salvarHistorico) salvarHistorico();
+            return;
+          }
+        }
+      }
+    } catch (e) {}
+
+    // ATO I: FLORESTA NEGRA (Fallback Determinístico Canônico: 420666)
     const seed = 420666;
     const noiseGen = new PerlinNoiseClass(seed);
 

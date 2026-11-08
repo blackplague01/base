@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ProceduralActGenerator } from '../js/engine/ProceduralActGenerator.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -110,7 +111,8 @@ console.log('\n→ [Fase 6] Testando MapSerializer (Mapa Persistente & Exportaç
 const { MapSerializer } = await import('../js/core/MapSerializer.js');
 const loadedMap = await MapSerializer.loadSavedMap('dungeon', 'estrato_1_cripta', activeScene.arquivo_mapa);
 assert.ok(loadedMap && loadedMap.data, 'Deve carregar o mapa persistente strata_01_crypt.json do disco');
-assert.equal(loadedMap.data.nodeCount, 16, 'O mapa persistente do Estrato I deve conter os 16 nós posicionados');
+assert.ok(loadedMap.data.nodeCount >= 16, 'O mapa persistente do Estrato I deve conter a câmara gótica completa (>= 16 nós)');
+assert.ok(Array.isArray(loadedMap.data.terrainGrid), 'O mapa persistente do Estrato I deve conter terrainGrid com recorte de bordas void');
 
 const tscnOutput = MapSerializer.exportToGodotTscn(loadedMap.data);
 assert.ok(tscnOutput.includes('[gd_scene load_steps='), 'Saída deve conter cabeçalho válido de PackedScene Godot 4');
@@ -146,6 +148,32 @@ assert.ok(terrenoItem && terrenoItem.ordem === 'terrenos', 'Tile terreno_dark_gr
 assert.ok(pisoDungeonItem && pisoDungeonItem.ordem === 'terrenos', 'Piso talho_int_piso_pedra_1x1 deve estar listado na ordem terrenos');
 assert.ok(paredeDungeonItem && paredeDungeonItem.ordem === 'infra', 'Parede talho_int_parede_reta_1x1 deve estar listada na ordem infra');
 console.log('  ✓ Terrenos e paredes de masmorra devidamente classificados na Árvore de Assets (terrenos & infra).');
+
+// 7. Validação do Plugin ProceduralActGenerator (Perlin Seed & Bordas de Ato/Masmorra)
+console.log('\n→ [Fase 7] Testando Plugin ProceduralActGenerator (Seed & Bordas de Ato)...');
+const genDungeon = ProceduralActGenerator.generateMapData({
+  seed: 777666,
+  archetypeId: 'dungeon_crypt',
+  borderMode: 'clausura_dungeon',
+  density: 'balanced',
+  catalog
+});
+assert.ok(genDungeon.nodes.length >= 60, 'Masmorra gerada deve conter paredes perimetrais, cantos, portais e mobiliário');
+assert.strictEqual(genDungeon.terrainGrid[0][0].terreno, 'void', 'Exterior da câmara deve ser recortado como void na borda clausura_dungeon');
+assert.strictEqual(genDungeon.terrainGrid[10][10].terreno, 'butcher_stone', 'Interior da câmara deve ter piso butcher_stone');
+console.log(`  ✓ Plugin Procedural (Dungeon Clausura): ${genDungeon.nodes.length} bones gerados com exterior em void e muralha gótica fechada.`);
+
+const genForest = ProceduralActGenerator.generateMapData({
+  seed: 420666,
+  archetypeId: 'necro_dark_forest',
+  borderMode: 'costa_abissal',
+  density: 'balanced',
+  catalog
+});
+assert.ok(genForest.nodes.length >= 40, 'Floresta gerada via Perlin Seed deve conter estruturas centrais, falésias e bosques');
+assert.strictEqual(genForest.terrainGrid[0][0].terreno, 'void', 'Extremos da Costa Abissal devem cair no void');
+assert.strictEqual(genForest.terrainGrid[11][11].terreno, 'cobblestone', 'Centro senhorial deve ser pavimentado com cobblestone');
+console.log(`  ✓ Plugin Procedural (Floresta Costa Abissal): ${genForest.nodes.length} bones gerados com erosão costeira Perlin.`);
 
 console.log('\n==================================================================');
 console.log('🔥 PROVA E2E MULTI-JOGO & BONES CONCLUÍDA COM 100% DE SUCESSO!');

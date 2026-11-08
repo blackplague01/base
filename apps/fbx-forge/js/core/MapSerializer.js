@@ -56,18 +56,10 @@ export class MapSerializer {
       const sy = Number(((child.scale?.y ?? 1) / (calibScale || 1)).toFixed(3));
       const sz = Number(((child.scale?.z ?? 1) / (calibScale || 1)).toFixed(3));
 
-      let col, row, px, pz;
-      if (isNecro) {
-        col = Math.max(0, Math.min(23, Math.round((rawPx + 46.0) / 4.0)));
-        row = Math.max(0, Math.min(23, Math.round((rawPz + 46.0) / 4.0)));
-        px = Number(((col - 11.5) * 4.0).toFixed(3));
-        pz = Number(((row - 11.5) * 4.0).toFixed(3));
-      } else {
-        col = Math.round(rawPx / 2.0);
-        row = Math.round(rawPz / 2.0);
-        px = rawPx;
-        pz = rawPz;
-      }
+      const col = Math.max(0, Math.min(23, Math.round((rawPx + 46.0) / 4.0)));
+      const row = Math.max(0, Math.min(23, Math.round((rawPz + 46.0) / 4.0)));
+      const px = Number(((col - 11.5) * 4.0).toFixed(3));
+      const pz = Number(((row - 11.5) * 4.0).toFixed(3));
 
       const resolvedModelId = catalogItem ? catalogItem.modelId : baseModelId;
       const gridObjectId = child.userData?.gridObjectId || resolvedModelId;
@@ -97,11 +89,12 @@ export class MapSerializer {
 
     // Preserva e sincroniza a malha de terreno 24x24 (terrainGrid) com as novas coordenadas dos nós
     let terrainGrid = undefined;
-    if (isNecro && Array.isArray(sceneGroup.userData?.terrainGrid)) {
+    if (Array.isArray(sceneGroup.userData?.terrainGrid)) {
+      const defaultFloor = isNecro ? 'dark_grass' : 'butcher_stone';
       terrainGrid = sceneGroup.userData.terrainGrid.map(colArr =>
         Array.isArray(colArr)
           ? colArr.map(cell => ({
-              terreno: cell?.terreno || 'dark_grass',
+              terreno: cell?.terreno || defaultFloor,
               elevacao: cell?.elevacao || 0,
               objeto: null
             }))
