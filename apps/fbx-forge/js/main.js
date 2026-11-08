@@ -1174,8 +1174,29 @@ class FBXForgeApp {
         ? sceneDesc.arquivo_mapa.split('/').pop()
         : `${projDesc.id}_${sceneDesc?.id || 'main'}_map.json`;
 
-      const blob = new Blob([JSON.stringify(mapData, null, 2)], { type: 'application/json' });
-      this.fileStore.downloadBlob(blob, fileName);
+      const jsonStr = JSON.stringify(mapData, null, 2);
+
+      // Persiste diretamente no disco físico do servidor Macbunto (HTTP PUT) se arquivo_mapa definido
+      let serverSaved = false;
+      if (sceneDesc?.arquivo_mapa) {
+        try {
+          const targetServerUrl = '/' + sceneDesc.arquivo_mapa.replace(/^\/+/, '');
+          const resp = await fetch(targetServerUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: jsonStr
+          });
+          if (resp.ok) {
+            serverSaved = true;
+            this.logScanner(`✓ Mapa persistente gravado diretamente no servidor Macbunto: ${targetServerUrl}`, 'log-cyan');
+          }
+        } catch (e) {}
+      }
+
+      if (!serverSaved) {
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        this.fileStore.downloadBlob(blob, fileName);
+      }
 
       this.logScanner(`🗺️ Mapa Persistente '${fileName}' salvo com ${mapData.nodeCount} bones posicionados!`, 'log-success');
       this.modal.showToast(`🗺️ Mapa salvo com sucesso (${mapData.nodeCount} nós)!`, 'gold');
@@ -1253,6 +1274,21 @@ class FBXForgeApp {
         this.logScanner(`🗺️ Mapa Persistente carregado (${savedMapResult.source}): ${mapNodes.length} bones posicionados.`, 'log-gold');
 
         const templateCache = new Map();
+        const TILE_SIZE = 4.0;
+        const ESCALAS_ADERECOS_INDIVIDUAIS = {
+          pumpkin_orange_jackolantern: 0.38,
+          pumpkin_orange: 0.38,
+          bench: 0.58,
+          bench_decorated: 0.58,
+          flowers: 0.52,
+          stump: 0.50,
+          post_lantern: 0.42,
+          post: 0.35,
+          rocks_deco: 0.65,
+          fence_gate: 0.85,
+          fence: 0.85,
+          fence_broken: 0.85
+        };
 
         for (const nodeEntry of mapNodes) {
           const [posX, posY, posZ] = nodeEntry.transform?.position || [0, 0, 0];
@@ -1260,24 +1296,85 @@ class FBXForgeApp {
           const [sclX, sclY, sclZ] = nodeEntry.transform?.scale || [1, 1, 1];
 
           try {
-            let templateNode = templateCache.get(nodeEntry.path);
-            if (!templateNode) {
+            let cachedEntry = templateCache.get(nodeEntry.path);
+            if (!cachedEntry) {
               const buffer = await this.fileStore.getModelArrayBuffer(nodeEntry.path);
-              templateNode = await this._parseModelBuffer(buffer, nodeEntry.format || 'glb', nodeEntry.name);
-              if (templateNode) {
-                templateCache.set(nodeEntry.path, templateNode);
+              const parsedObj = await this._parseModelBuffer(buffer, nodeEntry.format || 'glb', nodeEntry.name);
+              if (parsedObj) {
+                const isGLTF = (nodeEntry.format || '').toLowerCase() === 'glb' || (nodeEntry.format || '').toLowerCase() === 'gltf' || (nodeEntry.name || '').toLowerCase().endsWith('.glb');
+                const meta = this.viewer.sanitizeAndEnhanceModel(parsedObj, nodeEntry.name || nodeEntry.path, isGLTF);
+                const centeredWrapper = new THREE.Group();
+                centeredWrapper.name = `centered_${nodeEntry.modelId || nodeEntry.name}`;
+                centeredWrapper.add(parsedObj);
+                centeredWrapper.updateMatrixWorld(true);
+                cachedEntry = { templateNode: centeredWrapper, dimensions: meta.dimensions };
+                templateCache.set(nodeEntry.path, cachedEntry);
               }
             }
 
-            const subNode = templateNode ? templateNode.clone(true) : null;
+            const subNode = cachedEntry ? cachedEntry.templateNode.clone(true) : null;
             if (subNode) {
               subNode.name = nodeEntry.name || nodeEntry.modelId;
+              const cleanId = String(nodeEntry.modelId || nodeEntry.name || '').toLowerCase().replace(/\.[^/.]+$/, '');
+              const fpRaw = String(nodeEntry.footprint || '1x1').toLowerCase().replace(/×/g, 'x');
+              const [fpW, fpH] = fpRaw.split('x').map(n => parseInt(n, 10) || 1);
+
+              const isFlora =
+                (nodeEntry.category === 'NATUREZA' || nodeEntry.subpack === 'NATUREZA') ||
+                cleanId.startsWith('arvore_') ||
+                cleanId.startsWith('flora_') ||
+                ['tree', 'pine', 'oak', 'flowers', 'stump'].includes(cleanId);
+
+              const ehAdereco =
+                (nodeEntry.category === 'ADERECOS' || nodeEntry.subpack === 'ADERECOS') ||
+                Object.prototype.hasOwnProperty.call(ESCALAS_ADERECOS_INDIVIDUAIS, cleanId);
+
+              let targetRatio = (fpW > 1 || fpH > 1) ? 0.88 : 0.86;
+              if (ehAdereco) {
+                targetRatio = ESCALAS_ADERECOS_INDIVIDUAIS[cleanId] || 0.55;
+              }
+
+              const dims = cachedEntry.dimensions || { x: 2, y: 2, z: 2 };
+              const targetWidth = TILE_SIZE * fpW * targetRatio;
+              const targetDepth = TILE_SIZE * fpH * targetRatio;
+              const scaleX = targetWidth / Math.max(0.001, dims.x);
+              const scaleZ = targetDepth / Math.max(0.001, dims.z);
+
+              const gx = nodeEntry.gridCoords?.col ?? Math.round((posX + 46) / 4);
+              const gy = nodeEntry.gridCoords?.row ?? Math.round((posZ + 46) / 4);
+              const fatorOrg = isFlora ? (0.91 + ((gx * 19 + gy * 43) % 18) * 0.01) : 1.0;
+
+              let escalaCalculada = Math.min(scaleX, scaleZ) * fatorOrg;
+
+              if (cleanId.startsWith('talho_')) {
+                // Cripta Modular do Talho: normaliza 200u (se em cm) ou mantém proporção para caber nos tiles da cena
+                if (Math.max(dims.x, dims.z) > 25) {
+                  escalaCalculada = (TILE_SIZE * Math.max(fpW, fpH)) / Math.max(dims.x, dims.z);
+                } else {
+                  escalaCalculada = 1.0;
+                }
+              }
+
+              // Teto Estético de Altura para Flora (proporcional ao ThreeMapEngine: 34u / 5 = 6.8m em TILE_SIZE=4)
+              if (isFlora && dims.y > 0) {
+                const maxAlturaFlora = (fpW >= 4 || fpH >= 4) ? 6.8 : ((fpW >= 2 || fpH >= 2) ? 5.6 : 5.0);
+                if (dims.y * escalaCalculada > maxAlturaFlora) {
+                  escalaCalculada = (maxAlturaFlora / dims.y) * fatorOrg;
+                }
+              }
+
+              const offsetX = (game === 'necro') ? (fpW - 1) * (TILE_SIZE / 2) : 0;
+              const offsetZ = (game === 'necro') ? (fpH - 1) * (TILE_SIZE / 2) : 0;
+
               subNode.userData = {
                 modelId: nodeEntry.modelId,
                 instanceId: nodeEntry.instanceId,
                 footprint: nodeEntry.footprint,
-                gridCoords: nodeEntry.gridCoords
+                gridCoords: nodeEntry.gridCoords,
+                calibOffset: [offsetX, 0, offsetZ],
+                calibScale: escalaCalculada
               };
+
               subNode.traverse((child) => {
                 if (child.isMesh) {
                   child.castShadow = true;
@@ -1288,24 +1385,14 @@ class FBXForgeApp {
                 }
               });
 
-              // Normaliza escala proporcional ao footprint se for FBX em centímetros
-              const fp = nodeEntry.footprint || '1x1';
-              const targetSpan = fp === '4x4' ? 8.5 : (fp === '2x2' ? 4.8 : 2.4);
-              const rawBox = new THREE.Box3().setFromObject(subNode);
-              const rawSize = rawBox.getSize(new THREE.Vector3());
-              const maxHoriz = Math.max(rawSize.x, rawSize.z);
-              if (maxHoriz > targetSpan * 2.5 || ((nodeEntry.format === 'fbx' || (nodeEntry.name || '').endsWith('.fbx')) && maxHoriz > targetSpan * 1.4)) {
-                const normFactor = targetSpan / (maxHoriz || 1);
-                subNode.scale.set(sclX * normFactor, sclY * normFactor, sclZ * normFactor);
-              } else {
-                subNode.scale.set(sclX, sclY, sclZ);
-              }
-              subNode.updateMatrixWorld(true);
-
-              const bbox = new THREE.Box3().setFromObject(subNode);
-              const shiftY = Number.isFinite(bbox.min.y) ? -bbox.min.y : 0;
-              subNode.position.set(posX, posY + shiftY, posZ);
+              subNode.scale.set(
+                sclX * escalaCalculada,
+                sclY * escalaCalculada,
+                sclZ * escalaCalculada
+              );
+              subNode.position.set(posX + offsetX, posY, posZ + offsetZ);
               subNode.rotation.set(rotX, rotY, rotZ);
+              subNode.updateMatrixWorld(true);
               sceneGroup.add(subNode);
             }
           } catch (e) {
@@ -1357,24 +1444,20 @@ class FBXForgeApp {
 
           try {
             const buffer = await this.fileStore.getModelArrayBuffer(item.path);
-            let subNode = await this._parseModelBuffer(buffer, item.format, item.name);
-            if (subNode) {
+            const parsedObj = await this._parseModelBuffer(buffer, item.format, item.name);
+            if (parsedObj) {
+              const isGLTF = (item.format || '').toLowerCase() === 'glb' || (item.format || '').toLowerCase() === 'gltf';
+              this.viewer.sanitizeAndEnhanceModel(parsedObj, item.name || item.path, isGLTF);
+              const subNode = new THREE.Group();
               subNode.name = item.name || item.modelId || item.id;
+              subNode.add(parsedObj);
               subNode.userData = {
                 modelId: item.modelId,
                 instanceId: `${item.modelId}_${idx}`,
                 footprint: item.footprint
               };
-              subNode.traverse((child) => {
-                if (child.isMesh) {
-                  child.castShadow = true;
-                  child.receiveShadow = true;
-                }
-              });
-              const bbox = new THREE.Box3().setFromObject(subNode);
-              const minY = bbox.min.y;
-              const shiftY = Number.isFinite(minY) ? -minY : 0;
-              subNode.position.set(posX, shiftY, posZ);
+              subNode.position.set(posX, 0, posZ);
+              subNode.updateMatrixWorld(true);
               sceneGroup.add(subNode);
             }
           } catch (e) {
@@ -2354,6 +2437,27 @@ class FBXForgeApp {
       this._updateTelemetry();
       await this.saveManifestJson(true);
 
+      // Dispara sinal reativo explícito com evictModelId para purgar o cache Three.js do Town-Builder e Dungeon imediatamente
+      try {
+        const cleanModelId = item.name.replace(/\.[^/.]+$/, '').toLowerCase();
+        const channel = new BroadcastChannel('necro_void_sync');
+        channel.postMessage({
+          type: 'MANIFEST_UPDATED',
+          evictModelId: cleanModelId,
+          replacedPath: item.path,
+          timestamp: Date.now()
+        });
+        channel.close();
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('necro_manifest_version', Date.now().toString());
+        }
+      } catch (e) {}
+
+      // Se estivermos no modo Cena do Ato, remonta a cena automaticamente com o novo asset substituído
+      if (this.orchestratorViewMode === 'act_scene') {
+        await this.handleOrchestrateActScene();
+      }
+
       if (serverSaved) {
         const urlSalva = (typeof serverSaved === 'object' && serverSaved.url) ? serverSaved.url : (item.macbuntoPath || item.path); this.modal.showToast(`✓ Geometria de '${item.name}' gravada com sucesso no Macbunto em: ${urlSalva}`, 'success');
       } else {
@@ -2379,18 +2483,11 @@ class FBXForgeApp {
         item.size = buffer.byteLength;
       }
 
-      // Limpa qualquer textura externa de modelos anteriores para não vazar
+      // Limpa qualquer textura externa manual de modelos anteriores
       this.viewer.clearExternalTexture();
 
-      // Aplica textura atlas canônica automática caso seja FBX do ecossistema Town-Builder
-      if (item.format === 'fbx' && (item.canonico || item.path.includes('town-builder') || item.path.includes('assets/'))) {
-        if (item.path.includes('characters') || item.name.includes('tier')) {
-          this.viewer.applyTexture('../town-builder/assets/characters/textures/WBA_GradientAtlas_Halloween_v1.png');
-        } else if (item.path.includes('kaykit') || item.name.includes('crypt') || item.name.includes('wall') || item.name.includes('floor') || item.name.includes('coffin')) {
-          this.viewer.applyTexture('../town-builder/assets/packs/kaykit/textures/halloweenbits_texture.png');
-        }
-      } else if (item.format === 'fbx' && this.fileStore.textureBlobs && this.fileStore.textureBlobs.size > 0) {
-        // Para FBX externo com pasta de texturas (ex: mordecai ou pacote importado)
+      // Para FBX externo com pasta de texturas importadas pelo usuário
+      if (item.format === 'fbx' && this.fileStore.textureBlobs && this.fileStore.textureBlobs.size > 0) {
         const baseName = item.name.replace(/\.[^/.]+$/, '').toLowerCase();
         let matchedFile = null;
         for (const [texName, file] of this.fileStore.textureBlobs.entries()) {

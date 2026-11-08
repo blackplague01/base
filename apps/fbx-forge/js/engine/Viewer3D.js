@@ -62,8 +62,10 @@ export class Viewer3D {
     this.isClayMode = false;
     this.originalMaterials = new Map();
 
-    // Textura Externa Complementar
+    // Textura Externa Complementar & Atlas Canônicos do Vazio
     this.externalTexture = null;
+    this.kaykitAtlasTexture = null;
+    this.characterAtlasTexture = null;
 
     // Iluminação PBR Balanceada
     this.lights = {
@@ -180,6 +182,9 @@ export class Viewer3D {
     // 6. Sistema de Iluminação Balanceado
     this._setupLighting();
 
+    // 6.5 Atlas de Texturas Canônicos (KayKit Halloween + Personagens WBA)
+    this._initCanonicalAtlases();
+
     // 7. Raycaster para Seleção
     this._bindRaycaster();
 
@@ -238,6 +243,283 @@ export class Viewer3D {
     this.scene.add(this.lights.rim);
 
     this.setLightingPreset('natural');
+  }
+
+  /**
+   * Pré-carrega os Atlas de Textura Canônicos (KayKit Halloween Bits e WBA Character Gradient)
+   * garantindo paridade visual de 100% com o FBXModelManager do Town-Builder.
+   */
+  _initCanonicalAtlases() {
+    if (typeof THREE === 'undefined' || !THREE.TextureLoader) return;
+    const texLoader = new THREE.TextureLoader();
+
+    const kaykitUrls = [
+      '../town-builder/assets/packs/ato1_floresta/texturas/halloweenbits_texture.png',
+      '../town-builder/assets/packs/ato1_floresta/aderecos/halloweenbits_texture.png',
+      '/apps/town-builder/assets/packs/ato1_floresta/texturas/halloweenbits_texture.png'
+    ];
+
+    const charUrls = [
+      '../town-builder/assets/characters/textures/WBA_GradientAtlas_Halloween_v1.png',
+      '/apps/town-builder/assets/characters/textures/WBA_GradientAtlas_Halloween_v1.png'
+    ];
+
+    const loadFirstAvailable = (urls, onLoaded) => {
+      let idx = 0;
+      const tryNext = () => {
+        if (idx >= urls.length) return;
+        const url = urls[idx++];
+        texLoader.load(
+          url,
+          (tex) => {
+            tex.encoding = THREE.sRGBEncoding;
+            tex.needsUpdate = true;
+            onLoaded(tex);
+          },
+          undefined,
+          () => tryNext()
+        );
+      };
+      tryNext();
+    };
+
+    loadFirstAvailable(kaykitUrls, (tex) => {
+      this.kaykitAtlasTexture = tex;
+      if (this.currentModel) {
+        this._reapplyAtlasesToCurrentModel();
+      }
+    });
+
+    loadFirstAvailable(charUrls, (tex) => {
+      this.characterAtlasTexture = tex;
+      if (this.currentModel) {
+        this._reapplyAtlasesToCurrentModel();
+      }
+    });
+  }
+
+  _reapplyAtlasesToCurrentModel() {
+    if (!this.currentModel || this.isClayMode) return;
+    this.currentModel.traverse((child) => {
+      if (child.isMesh && child.userData?.needsAtlasType) {
+        const type = child.userData.needsAtlasType;
+        const tex = type === 'kaykit' ? this.kaykitAtlasTexture : (type === 'character' ? this.characterAtlasTexture : null);
+        if (tex && child.material) {
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach((m) => {
+            if (m && !m.map) {
+              m.map = tex;
+              if (m.color) m.color.setHex(0xffffff);
+              m.needsUpdate = true;
+            }
+          });
+        }
+      }
+    });
+  }
+
+  /**
+   * Sanitiza planos de chão/sombra fakes exportados do Blender e aplica os shaders e paletas
+   * PBR Dark Fantasy canônicos idênticos ao FBXModelManager do Town-Builder.
+   */
+  sanitizeAndEnhanceModel(object, fileName = '', isGLTF = false) {
+    if (!object) return { dimensions: { x: 2, y: 2, z: 2 } };
+
+    // 1. Extirpa planos de sombra/chão fakes (malhas achatadas com y < 0.12 e largura/profundidade > 4.5)
+    const discardMeshes = [];
+    object.traverse((child) => {
+      if (child.isMesh) {
+        if (child.userData && child.userData.isBillboard) return;
+        const b = new THREE.Box3().setFromObject(child);
+        const s = b.getSize(new THREE.Vector3());
+        const meshName = (child.name || '').toLowerCase();
+        if ((s.y < 0.12 && (s.x > 4.5 || s.z > 4.5)) || meshName.includes('shadow_plane') || meshName.includes('backdrop')) {
+          discardMeshes.push(child);
+        }
+      }
+    });
+    for (const dm of discardMeshes) {
+      if (dm.parent) dm.parent.remove(dm);
+    }
+
+    const fileLower = (fileName || object.name || '').toLowerCase();
+    const cleanId = fileLower.split('/').pop().replace(/\.[^/.]+$/, '');
+
+    const isKayKitProp =
+      fileLower.includes('kaykit') ||
+      ['bench', 'bench_decorated', 'fence_gate', 'fence', 'fence_broken', 'flowers', 'post_lantern', 'lantern', 'post', 'pumpkin_orange_jackolantern', 'pumpkin_orange', 'rocks_deco', 'stump', 'coffin', 'crypt', 'grave'].some(k => cleanId.includes(k));
+
+    const isCharacterModel =
+      fileLower.includes('character') ||
+      cleanId.includes('tier') ||
+      cleanId.includes('mordecai') ||
+      cleanId.includes('cria_') ||
+      cleanId.includes('ceifador') ||
+      cleanId.includes('guardiao');
+
+    // 2. Sanitização e enriquecimento PBR de materiais
+    object.traverse((child) => {
+      if (!child.isMesh) return;
+      child.castShadow = true;
+      child.receiveShadow = true;
+
+      if (!child.material) return;
+      const isArray = Array.isArray(child.material);
+      let materials = isArray ? child.material : [child.material];
+
+      // Substitui extensões legadas KHR_materials_pbrSpecularGlossiness por MeshStandardMaterial íntegro
+      materials = materials.map((mat) => {
+        if (!mat) return mat;
+        if (mat.isGLTFSpecularGlossinessMaterial || (mat.defines && (mat.defines.USE_SPECULARMAP !== undefined || mat.defines.USE_GLOSSINESSMAP !== undefined))) {
+          const cleanMat = new THREE.MeshStandardMaterial({
+            color: mat.color ? mat.color.clone() : new THREE.Color(0xffffff),
+            map: mat.map || null,
+            roughness: mat.roughness != null ? mat.roughness : 0.8,
+            metalness: 0.05,
+            side: THREE.DoubleSide
+          });
+          cleanMat.name = mat.name;
+          return cleanMat;
+        }
+        return mat;
+      });
+
+      child.material = isArray ? materials : materials[0];
+
+      materials.forEach((mat) => {
+        if (!mat) return;
+        mat.side = THREE.DoubleSide;
+
+        const matName = (mat.name || '').toLowerCase();
+        const nodeName = (child.name || '').toLowerCase();
+
+        if (mat.metalness > 0.3 && !matName.includes('metal') && !matName.includes('iron')) {
+          mat.metalness = 0.05;
+        }
+
+        // Injeção automática de Atlas para FBX KayKit ou Personagens
+        if (!mat.map) {
+          if (this.externalTexture && !isGLTF) {
+            mat.map = this.externalTexture;
+            mat.map.encoding = THREE.sRGBEncoding;
+            if (mat.color) mat.color.setHex(0xffffff);
+            mat.needsUpdate = true;
+          } else if (isKayKitProp) {
+            child.userData.needsAtlasType = 'kaykit';
+            if (this.kaykitAtlasTexture) {
+              mat.map = this.kaykitAtlasTexture;
+              if (mat.color) mat.color.setHex(0xffffff);
+              mat.needsUpdate = true;
+            }
+          } else if (isCharacterModel) {
+            child.userData.needsAtlasType = 'character';
+            if (this.characterAtlasTexture) {
+              mat.map = this.characterAtlasTexture;
+              if (mat.color) mat.color.setHex(0xffffff);
+              mat.needsUpdate = true;
+            }
+          }
+        }
+
+        // Se já possui mapa de textura válido, garante sRGB e alphaTest para folhagens
+        if (mat.map) {
+          if (mat.map.encoding !== THREE.sRGBEncoding) {
+            mat.map.encoding = THREE.sRGBEncoding;
+            mat.map.needsUpdate = true;
+          }
+          if (mat.color) {
+            mat.color.setHex(0xffffff);
+          }
+          if (mat.metalness > 0.2 && !matName.includes('metal')) {
+            mat.metalness = 0.05;
+          }
+          mat.roughness = mat.roughness != null ? mat.roughness : 0.75;
+
+          const isBillboardOrLeaf =
+            nodeName.includes('billboard') ||
+            nodeName.includes('quad') ||
+            matName.includes('leaf') ||
+            matName.includes('foliage') ||
+            fileLower.includes('flora') ||
+            fileLower.includes('arvore') ||
+            (child.userData && child.userData.isBillboard);
+
+          if (isBillboardOrLeaf || mat.transparent || (mat.alphaTest != null && mat.alphaTest > 0)) {
+            mat.alphaTest = (mat.alphaTest && mat.alphaTest > 0) ? mat.alphaTest : 0.25;
+            mat.depthWrite = true;
+            mat.side = THREE.DoubleSide;
+          }
+          mat.needsUpdate = true;
+          return;
+        }
+
+        // Fallback canônico Dark Fantasy PBR quando o modelo não possui textura PNG embutida
+        if (matName.includes('wood') || nodeName.includes('wood') || matName.includes('timber') || matName.includes('tronco') || matName.includes('bark') || nodeName.includes('bark') || cleanId.includes('arvore_floresta_06') || cleanId.includes('arvore_floresta_10') || cleanId.includes('stump') || cleanId.includes('bench') || cleanId.includes('fence')) {
+          mat.color = new THREE.Color(cleanId.includes('arvore_floresta_06') || cleanId.includes('arvore_floresta_10') ? 0x4a3728 : 0x5c3a21);
+          mat.roughness = 0.85;
+          mat.metalness = 0.05;
+        } else if (matName.includes('leaf') || matName.includes('foliage') || nodeName.includes('leaf') || fileLower.includes('flora') || fileLower.includes('arvore')) {
+          if (cleanId.includes('04') || cleanId.includes('08')) {
+            mat.color = new THREE.Color(0x1c4738);
+            if (mat.emissive) mat.emissive.setHex(0x091d17);
+          } else {
+            mat.color = new THREE.Color(0x2a5c38);
+            if (mat.emissive) mat.emissive.setHex(0x0d2618);
+          }
+          if (mat.emissiveIntensity !== undefined) mat.emissiveIntensity = 0.22;
+          mat.roughness = 0.58;
+        } else if (matName.includes('roof') || nodeName.includes('roof') || matName.includes('telhado')) {
+          mat.color = new THREE.Color(0x6b2121);
+          mat.roughness = 0.72;
+        } else if (matName.includes('stone') || nodeName.includes('stone') || matName.includes('rock') || matName.includes('wall') || cleanId.includes('torre_vigia') || cleanId.includes('rocks_deco') || cleanId.includes('talho_')) {
+          mat.color = new THREE.Color(cleanId.includes('torre_vigia') ? 0x525866 : 0x575c66);
+          mat.roughness = 0.84;
+          mat.metalness = 0.08;
+        } else if (cleanId.includes('pumpkin')) {
+          mat.color = new THREE.Color(0xd97706);
+          mat.roughness = 0.55;
+        } else if (cleanId.includes('lantern') || cleanId.includes('post')) {
+          mat.color = new THREE.Color(0x272a30);
+          mat.roughness = 0.45;
+          mat.metalness = 0.4;
+        } else if (matName.includes('bone') || nodeName.includes('bone') || matName.includes('skull')) {
+          mat.color = new THREE.Color(0xd6d3d1);
+          mat.roughness = 0.52;
+        } else if (mat.color) {
+          // Se era branco estourado (> 0.92 sem mapa) ou preto absoluto (< 0.08 sem mapa), aplica ardósia gótica
+          if ((mat.color.r > 0.92 && mat.color.g > 0.92 && mat.color.b > 0.92) ||
+              (mat.color.r < 0.08 && mat.color.g < 0.08 && mat.color.b < 0.08)) {
+            mat.color.setHex(0x64748b);
+            mat.roughness = 0.76;
+            mat.metalness = 0.05;
+          }
+        }
+        mat.needsUpdate = true;
+      });
+
+      this.originalMaterials.set(child, Array.isArray(child.material) ? [...child.material] : child.material);
+    });
+
+    // 3. Centraliza geometria limpa na origem XZ e pousa a base em Y = 0
+    object.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(object);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+
+    if (Number.isFinite(center.x) && Number.isFinite(box.min.y) && Number.isFinite(center.z)) {
+      object.position.x -= center.x;
+      object.position.y -= box.min.y;
+      object.position.z -= center.z;
+      object.updateMatrixWorld(true);
+    }
+
+    return {
+      dimensions: {
+        x: Math.max(0.001, size.x),
+        y: Math.max(0.001, size.y),
+        z: Math.max(0.001, size.z)
+      }
+    };
   }
 
   setLightingPreset(preset) {
@@ -524,62 +806,9 @@ export class Viewer3D {
     this.hiddenByIsolation.clear();
     this._removeSelectionBox();
 
-    // 1. Centralização do modelo
-    const box = new THREE.Box3().setFromObject(object);
-    const size = box.getSize(new THREE.Vector3());
-    const center = box.getCenter(new THREE.Vector3());
-    const maxDim = Math.max(size.x, size.y, size.z) || 50;
-
-    object.position.x -= center.x;
-    object.position.y -= box.min.y;
-    object.position.z -= center.z;
-
-    // 2. Preservação Fiel de Materiais (Sem corromper texturas do GLB)
-    object.traverse((child) => {
-      if (child.isMesh) {
-        child.castShadow = true;
-        child.receiveShadow = true;
-
-        if (child.material) {
-          const materials = Array.isArray(child.material) ? child.material : [child.material];
-          this.originalMaterials.set(child, Array.isArray(child.material) ? [...child.material] : child.material);
-
-          materials.forEach((mat) => {
-            mat.side = THREE.DoubleSide;
-
-            // Se for GLTF/GLB com textura: preserva 100% a textura embutida e garante albedo neutro
-            if (isGLTF) {
-              if (mat.map) {
-                mat.map.encoding = THREE.sRGBEncoding;
-                mat.map.needsUpdate = true;
-                // Assegura que a cor base branca/neutra revele a textura nativa em sua fidelidade plena
-                if (mat.color && (mat.color.r < 0.95 || mat.color.g < 0.95 || mat.color.b < 0.95)) {
-                  mat.color.setHex(0xffffff);
-                }
-                mat.needsUpdate = true;
-              }
-            } else {
-              // Para FBX:
-              if (!mat.map) {
-                // Apenas aplica externalTexture se não houver textura e ela foi explicitamente fornecida
-                if (this.externalTexture) {
-                  mat.map = this.externalTexture;
-                  mat.map.encoding = THREE.sRGBEncoding;
-                  mat.needsUpdate = true;
-                } else if (mat.color && (mat.color.r < 0.08 && mat.color.g < 0.08 && mat.color.b < 0.08)) {
-                  mat.color.setHex(0xd0d5dd);
-                }
-                if (mat.roughness !== undefined) mat.roughness = 0.55;
-                if (mat.metalness !== undefined) mat.metalness = 0.1;
-              } else {
-                mat.map.encoding = THREE.sRGBEncoding;
-                mat.needsUpdate = true;
-              }
-            }
-          });
-        }
-      }
-    });
+    // 1. Sanitização de planos fakes, materiais PBR Dark Fantasy, Atlas KayKit/WBA e centralização
+    const { dimensions } = this.sanitizeAndEnhanceModel(object, fileName, isGLTF);
+    const maxDim = Math.max(dimensions.x, dimensions.y, dimensions.z) || 50;
 
     this.scene.add(object);
 
@@ -1470,12 +1699,6 @@ export class Viewer3D {
       this.boxHelper = null;
     }
 
-    if (this.footprintHelper) {
-      this.scene.remove(this.footprintHelper);
-      if (this.footprintHelper.geometry) this.footprintHelper.geometry.dispose();
-      if (this.footprintHelper.material) this.footprintHelper.material.dispose();
-      this.footprintHelper = null;
-    }
     if (this.footprintHelper) {
       this.scene.remove(this.footprintHelper);
       if (this.footprintHelper.geometry) this.footprintHelper.geometry.dispose();

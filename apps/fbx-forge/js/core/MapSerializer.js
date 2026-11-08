@@ -29,15 +29,18 @@ export class MapSerializer {
              i.id === rawName
       );
 
-      const px = Number((child.position?.x ?? 0).toFixed(3));
-      const py = Number((child.position?.y ?? 0).toFixed(3));
-      const pz = Number((child.position?.z ?? 0).toFixed(3));
+      const [offX, offY, offZ] = child.userData?.calibOffset || [0, 0, 0];
+      const calibScale = child.userData?.calibScale || 1.0;
+
+      const px = Number(((child.position?.x ?? 0) - offX).toFixed(3));
+      const py = Number(((child.position?.y ?? 0) - offY).toFixed(3));
+      const pz = Number(((child.position?.z ?? 0) - offZ).toFixed(3));
       const rx = Number((child.rotation?.x ?? 0).toFixed(4));
       const ry = Number((child.rotation?.y ?? 0).toFixed(4));
       const rz = Number((child.rotation?.z ?? 0).toFixed(4));
-      const sx = Number((child.scale?.x ?? 1).toFixed(3));
-      const sy = Number((child.scale?.y ?? 1).toFixed(3));
-      const sz = Number((child.scale?.z ?? 1).toFixed(3));
+      const sx = Number(((child.scale?.x ?? 1) / (calibScale || 1)).toFixed(3));
+      const sy = Number(((child.scale?.y ?? 1) / (calibScale || 1)).toFixed(3));
+      const sz = Number(((child.scale?.z ?? 1) / (calibScale || 1)).toFixed(3));
 
       nodes.push({
         instanceId: `${baseModelId}_${idx}`,
