@@ -44,7 +44,24 @@ export const AVAILABLE_FBX_MODELS = [
   "characters/models/tier1_cria_cadaverica.fbx",
   "characters/models/tier1_arrastador_mordecai.fbx",
   "characters/models/tier2_ceifador_carnical.fbx",
-  "characters/models/tier3_guardiao_ascenso.fbx"
+  "characters/models/tier3_guardiao_ascenso.fbx",
+
+  // Interiores do Talho - Ato II (15 GLB)
+  "packs/ato2_talho/interiores/talho_int_piso_pedra_1x1.glb",
+  "packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+  "packs/ato2_talho/interiores/talho_int_parede_canto_1x1.glb",
+  "packs/ato2_talho/interiores/talho_int_parede_ruina_vazio_1x1.glb",
+  "packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
+  "packs/ato2_talho/interiores/talho_int_portal_arqueado_1x1.glb",
+  "packs/ato2_talho/interiores/talho_int_portas_duplas_madeira_ferro.glb",
+  "packs/ato2_talho/interiores/talho_disp_gaiola_suspensa_2x2.glb",
+  "packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
+  "packs/ato2_talho/interiores/talho_disp_pedestal_evisceracao_1x1.glb",
+  "packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
+  "packs/ato2_talho/interiores/talho_prop_candelabro_gotico_teto.glb",
+  "packs/ato2_talho/interiores/talho_prop_barril_sangue_1x1.glb",
+  "packs/ato2_talho/interiores/talho_prop_caixote_ossos_1x1.glb",
+  "packs/ato2_talho/interiores/talho_prop_estatua_guardiao_relevo_2x2.glb"
 ];
 
 // Dicionário de Sinônimos Semânticos para mapeamento de conceitos aos 23 itens canônicos do Ato 1
@@ -209,7 +226,24 @@ class FBXModelManagerClass {
       "tier1_cria_cadaverica": "characters/models/tier1_cria_cadaverica.fbx",
       "tier1_arrastador_mordecai": "characters/models/tier1_arrastador_mordecai.fbx",
       "tier2_ceifador_carnical": "characters/models/tier2_ceifador_carnical.fbx",
-      "tier3_guardiao_ascenso": "characters/models/tier3_guardiao_ascenso.fbx"
+      "tier3_guardiao_ascenso": "characters/models/tier3_guardiao_ascenso.fbx",
+
+      // 6. Interiores do Talho (Ato II - Modular GLB Real)
+      "talho_int_piso_pedra_1x1": "packs/ato2_talho/interiores/talho_int_piso_pedra_1x1.glb",
+      "talho_int_parede_reta_1x1": "packs/ato2_talho/interiores/talho_int_parede_reta_1x1.glb",
+      "talho_int_parede_canto_1x1": "packs/ato2_talho/interiores/talho_int_parede_canto_1x1.glb",
+      "talho_int_parede_ruina_vazio_1x1": "packs/ato2_talho/interiores/talho_int_parede_ruina_vazio_1x1.glb",
+      "talho_int_pilar_gotico_1x1": "packs/ato2_talho/interiores/talho_int_pilar_gotico_1x1.glb",
+      "talho_int_portal_arqueado_1x1": "packs/ato2_talho/interiores/talho_int_portal_arqueado_1x1.glb",
+      "talho_int_portas_duplas_madeira_ferro": "packs/ato2_talho/interiores/talho_int_portas_duplas_madeira_ferro.glb",
+      "talho_disp_gaiola_suspensa_2x2": "packs/ato2_talho/interiores/talho_disp_gaiola_suspensa_2x2.glb",
+      "talho_disp_gaiola_vertical_humana_1x1": "packs/ato2_talho/interiores/talho_disp_gaiola_vertical_humana_1x1.glb",
+      "talho_disp_pedestal_evisceracao_1x1": "packs/ato2_talho/interiores/talho_disp_pedestal_evisceracao_1x1.glb",
+      "talho_prop_estante_grimoires_1x1": "packs/ato2_talho/interiores/talho_prop_estante_grimoires_1x1.glb",
+      "talho_prop_candelabro_gotico_teto": "packs/ato2_talho/interiores/talho_prop_candelabro_gotico_teto.glb",
+      "talho_prop_barril_sangue_1x1": "packs/ato2_talho/interiores/talho_prop_barril_sangue_1x1.glb",
+      "talho_prop_caixote_ossos_1x1": "packs/ato2_talho/interiores/talho_prop_caixote_ossos_1x1.glb",
+      "talho_prop_estatua_guardiao_relevo_2x2": "packs/ato2_talho/interiores/talho_prop_estatua_guardiao_relevo_2x2.glb"
     };
 
     this.kaykitAtlasTexture = null;
@@ -581,6 +615,7 @@ class FBXModelManagerClass {
         const baseName = fileName.split('/').pop().replace(/\.[^/.]+$/, '');
 
         const packCandidates = [
+          `./assets/packs/ato2_talho/interiores/${baseName}.glb`,
           `./assets/packs/ato1_floresta/infra/${baseName}.glb`,
           `./assets/packs/ato1_floresta/infra/${baseName}.fbx`,
           `./assets/packs/ato1_floresta/natureza/${baseName}.glb`,

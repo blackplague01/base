@@ -1296,6 +1296,12 @@ export class ThreeMapEngineClass {
       const fatorOrg = isFlora ? (0.91 + ((gx * 19 + gy * 43) % 18) * 0.01) : 1.0;
       escalaCalculada = Math.min(scaleX, scaleZ) * fatorOrg;
 
+      // 🏰 Dogma Modular dos Interiores do Talho (Ato II - Cripta Modular 200u = 1 tile):
+      // Preserva proporções euclidianas idênticas entre paredes, pilares, arcos e pedestais.
+      if (cleanId.startsWith('talho_')) {
+        escalaCalculada = (this.TILE_SIZE / 200.0);
+      }
+
       // 🌲 Teto Estético de Altura para Flora (Equilíbrio Isométrico 2:1):
       // Árvores e micro-cenas multi-tile (2x2 ou 4x4) representam clareiras/bosques orgânicos e não monólitos colossais.
       // Limitamos o teto vertical a uma proporção harmoniosa com os colonos e construções:
@@ -1309,6 +1315,27 @@ export class ThreeMapEngineClass {
 
       obj3D.scale.set(escalaCalculada, escalaCalculada, escalaCalculada);
       obj3D.position.set(wpos.x + offsetX, wpos.y, wpos.z + offsetZ);
+
+      // 🏰 Calibração de Encaixe dos Cantos Modulares do Talho:
+      // Alinha os braços de alvenaria do canto na mesma linha contínua das paredes retas (elimina recuo/degrau)
+      if (cleanId === 'talho_int_parede_canto_1x1') {
+        const rotNorm = ((Math.round(rotacao || 0) % 360) + 360) % 360;
+        const off = 7.625;
+        if (rotNorm === 90) {
+          obj3D.position.x += off;
+          obj3D.position.z += off;
+        } else if (rotNorm === 0) {
+          obj3D.position.x -= off;
+          obj3D.position.z += off;
+        } else if (rotNorm === 270) {
+          obj3D.position.x -= off;
+          obj3D.position.z -= off;
+        } else if (rotNorm === 180) {
+          obj3D.position.x += off;
+          obj3D.position.z -= off;
+        }
+      }
+
       if (obj3D.rotation) {
         if (isFlora) {
           if (obj3D.userData && obj3D.userData.isBillboard) {

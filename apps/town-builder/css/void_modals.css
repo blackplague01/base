@@ -536,32 +536,195 @@
 }
 
 .altar-biomas-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 10px;
 }
 
 .altar-bioma-card {
-  background: rgba(15, 19, 30, 0.9);
-  border: 1px solid var(--borda-gotica);
+  background: linear-gradient(135deg, rgba(14, 17, 26, 0.96) 0%, rgba(8, 10, 16, 0.98) 100%);
+  border: 1px solid rgba(201, 162, 39, 0.2);
+  border-left: 3px solid rgba(201, 162, 39, 0.5);
   border-radius: 6px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   gap: 8px;
-  transition: all 0.16s ease;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  position: relative;
+  overflow: hidden;
 }
 
-.altar-bioma-card.liberado:hover {
+.altar-bioma-card:hover {
   border-color: var(--gold);
+  border-left-color: var(--gold);
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 12px rgba(201, 162, 39, 0.2);
+}
+
+.altar-bioma-card.ativo {
+  border-color: var(--gold);
+  border-left: 4px solid #eab308;
+  background: linear-gradient(135deg, rgba(28, 24, 14, 0.96) 0%, rgba(12, 11, 8, 0.98) 100%);
+  box-shadow: 0 0 18px rgba(234, 179, 8, 0.25), inset 0 0 20px rgba(234, 179, 8, 0.05);
 }
 
 .altar-bioma-card.bloqueado {
-  opacity: 0.58;
-  background: rgba(9, 10, 15, 0.85);
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: rgba(255, 255, 255, 0.08);
+  border-left-color: #ef4444;
+  background: rgba(8, 9, 14, 0.85);
+}
+
+.altar-bioma-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.altar-bioma-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.altar-bioma-icone {
+  font-size: 1.4rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+}
+
+.altar-bioma-header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.altar-bioma-nome {
+  font-family: 'Cinzel', serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  letter-spacing: 0.5px;
+}
+
+.altar-bioma-card.ativo .altar-bioma-nome {
+  color: #fef08a;
+  text-shadow: 0 0 10px rgba(234, 179, 8, 0.4);
+}
+
+.altar-bioma-ato {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  font-style: italic;
+  letter-spacing: 0.3px;
+}
+
+.altar-bioma-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.altar-bioma-tag {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 3px;
+  letter-spacing: 0.5px;
+}
+
+.altar-bioma-tag.tag-surface {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.altar-bioma-tag.tag-dungeon {
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.2);
+}
+
+.altar-bioma-status {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+
+.altar-bioma-status.ativo {
+  background: rgba(234, 179, 8, 0.2);
+  color: #fef08a;
+  border: 1px solid rgba(234, 179, 8, 0.6);
+}
+
+.altar-bioma-status.liberado {
+  background: rgba(16, 185, 129, 0.15);
+  color: #4ade80;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.altar-bioma-status.trancado {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.altar-bioma-desc {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+  padding-left: 2px;
+}
+
+.altar-bioma-req {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.72rem;
+}
+
+.altar-bioma-req-text {
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.altar-bioma-cta {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+  transition: all 0.15s ease;
+}
+
+.altar-bioma-cta.cta-liberado {
+  color: var(--gold);
+}
+
+.altar-bioma-cta.cta-ativo {
+  color: #fef08a;
+}
+
+.altar-bioma-cta.cta-trancado {
+  color: #64748b;
+}
+
+.altar-bioma-card:hover .altar-bioma-cta.cta-liberado {
+  color: #fff;
+  transform: translateX(3px);
 }
 
 /* ══════════════════════════════════════════════════════════════════════

@@ -4,10 +4,10 @@
 > opencode + o Atendimento. ==A consola **renderiza**; o hub **serve**; o plugin **escreve os
 > canais**. Nenhum deles pensa — quem pensa é o agente.==
 >
-> **Estado a 2026-10-28:** ativa. `npm test` **188/188** · plugin (um comando,
+> **Estado a 2026-11-02:** ativa. `npm test` **245/245** · plugin (um comando,
 > `node .opencode/testes_plugin/correr.mjs`) **112/112** ·
 > hub `test_parsear_fala.py` **48/48** + `test_evolucao.py` **90/90** · `tsc -b` + `vite build` verdes ·
-> hub `/health` **200**.
+> hub `/health` **200** · macbunto `:8080/status` **200** (LAN + Tailnet).
 
 **Cura QDSAA (28/10).** O plano que manda é `00 - Plano Master (QDSAA).md` (raiz da casa). O que ele já
 mediu: **70** rotas (68 vivas, **0 mortas**), **106/106** módulos no fecho de importações (**0 órfãos**),
@@ -41,6 +41,7 @@ persona da Raven; nunca a conversa. ==Não sai por HTTP==: o hub recusa tudo o q
 | **Hub** | `visor/servidor.py` (5 887 linhas) | lê os canais, publica **SSE** `/eventos`, serve `/api/*`, `/img`, `/studio`, `/atendimento`, `/api/evolucao` | `:8770` |
 | **Plugin** | `.opencode/plugin/visor_raven.ts` (2 189 linhas) + `canais.ts` · `sessoes.ts` · `governo.ts` · `falas.ts` · `espelho_corpo.ts` · `turno.ts` · `telemetria_turno.ts` · `canal_atividade.ts` · **`guarda.ts`** · **`olhos.ts`** | **o único escritor** de `canal_*.json`; traduz opencode → estação e injeta o espelho do corpo + evolução no prompt da Raven | — |
 | **Atendimento** | `consola/atendimento/` (sub-app, 4 246 linhas) + `visor/atendimento/` (Python + SQLite) | CRM do ofício — ==dados pessoais fora do git== | `#/agenda` |
+| **Forja (Apps)** | `apps/` · `~/raven/apps/` | micro-aplicações soberanas em Canvas/Isometria 2:1 (`town-builder` v3.5: Aba Reino Cyber-Gothic + Atos + Ato II Talho Dungeons 3D modulares) | `:8080/apps/*` |
 
 **Transporte:** SSE para `fala` · `fala_parcial` · `pensamento` · `atividade` · `memoria`.
 Polling para sessões (4 s), fio (3 s com cache por aba `fiosPorAba` e fila otimista `pendentesPorAba`), stats (4 s com cache `statsPorAba`), pergunta (1,5 s), governo (4 s), provider (4 s),
@@ -89,6 +90,15 @@ python "04 - Estacao/visor/test_evolucao.py"      # 90/90
 | **6. O monolito do plugin partido em quatro, com prova** | `visor_raven.ts`: **2 625 → 2 155 linhas** em quatro degraus, cada um com teste antes de mexer. `canais.ts` (escritor atómico + 5 publicadores, **9 testes**) · `sessoes.ts` (`extrairConversa` puro — fio e stats, **9 testes**) · `governo.ts` (tabela acção → rota real, **18 testes**) · `falas.ts` (o drenador da voz, **10 testes** + `fumo_falas.test.ts`, a prova ponta a ponta com visor real e cliente falso). ==Apanhado um defeito de produção ao extrair:== todos os cadeados de fala eram apagados a cada 300 ms, e um turno lento podia entregar a mesma fala duas vezes. Corrigido e preso por teste. |
 | **5. R4 — A mesa dos trabalhos abertos com evidência** | §9 do plano: os quatro trabalhos parados desde 25/10 ganharam **evidência medida hoje** — Bezier = 1 resultado e é CSS · *liveness* = 1 comentário · F4 do atendimento = decisão, não trabalho · F5.a = 11 sessões vivas no `canal_sessoes.json`. Template de §8 com coluna de evidência, data e comando. |
 
+## Evoluções concluídas a 2026-11-02 (`plano-gaveta-fria-macbunto-2026-11-02.md`)
+
+| Fase | Entrega provada |
+| :--- | :--- |
+| **1. A Mão no Macbunto (Segundo Corpo)** | Mac mini 2010 (Xubuntu 26.10, Core 2 Duo, 8 GB RAM, 200+ GB livres) como nó 24/7. SSH só por chave ed25519 (passwords fechadas). Acesso duplo por LAN (`192.168.15.42`) e Tailnet (`100.81.143.32`). Espelho noturno diário às 03:00 via `espelho_palacio.ps1` com verificação SHA256 e poda a 30 dias. Serviço `raven-mao` em `:8080` com pulso vivo no Admin da consola (`.mao-ponto.fresco`). |
+| **2. A Gaveta Fria (Caixa de Entrada Assíncrona)** | Caminho para a memória entrar sem passar pela secretária: serviço em `:8080` com `/gaveta` (web mobile em dark theme para telemóvel com captura de fotos da câmara em base64 e cookie de 30 dias) e `/entrada` (token `gaveta.token` modo 0600, teto de 12 MB e 200 pendentes). |
+| **3. Coletor da Estação (`gaveta_puxar.ps1`)** | Tarefa agendada `Raven - Gaveta` a cada 15 min (`StartWhenAvailable`). Puxa itens novos por LAN/Tailnet, grava pastas `01 - Raven/memoria/entrada/AAAA-MM-DD/<id>/` (`meta.json` + `anexo.*`), compõe o `INDICE.md` diário e só então marca `lido` no Macbunto via `POST /entrada/consumir`. Provado com notas de texto e foto JPEG. |
+| **4. Painel «GAVETA FRIA» na Consola (`Admin.tsx`)** | Secção dedicada no Admin mostrando contagem de itens por abrir, idade da última entrada e lista dos 5 itens mais recentes com etiquetas de estado (`novo`/`lido`), tipo e texto. Bateria de testes da consola em **245/245 pass** e `vite build` limpo (10.38s). |
+
 ## Fragilidades conhecidas (ditas, não escondidas)
 
 | Ferida | Detalhe |
@@ -108,7 +118,7 @@ python "04 - Estacao/visor/test_evolucao.py"      # 90/90
 
 ## Onde estão os planos
 
-- `01-planos/Estacao/` — 19 planos (incluindo `plano-evolucao-consola-2026-10-26.md`, executado e provado, e `plano-instrumentos-e-diagnostico-2026-10-28.md`, em execução por fases).
+- `01-planos/Estacao/` — 21 planos (incluindo `plano-storage-drive-macbunto-2026-11-02.md` e `plano-forge-staging-builds-macbunto-2026-11-02.md`, divididos para o ecossistema do Macbunto; `plano-evolucao-consola-2026-10-26.md`, executado e provado, e `plano-instrumentos-e-diagnostico-2026-10-28.md`, em execução por fases).
 - `01-planos/00 - TRIAGEM-PLANOS-E-ARQUITETURA.md` — o registo da divisão por dono (76 documentos).
 - `01-planos/plano-limites-e-organizacao-2026-10-23.md` — fronteiras, legado, fases com prova.
 - `02-arquitetura/Estacao/` — como é feito (mapa funcional, constituição, voz, avatar).

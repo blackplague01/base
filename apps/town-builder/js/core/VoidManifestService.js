@@ -370,6 +370,23 @@ class VoidManifestService {
     const cached = this.footprintsCache.get(cleanId);
     if (cached) return cached;
 
+    // Resolução por Sufixo Numérico Canônico de Footprint (_4x4, _3x3, _2x2, _1x1)
+    if (cleanId.includes('_4x4')) {
+      const fp = { w: 4, h: 4, raw: '4x4' };
+      this.footprintsCache.set(cleanId, fp);
+      return fp;
+    }
+    if (cleanId.includes('_3x3')) {
+      const fp = { w: 3, h: 3, raw: '3x3' };
+      this.footprintsCache.set(cleanId, fp);
+      return fp;
+    }
+    if (cleanId.includes('_2x2')) {
+      const fp = { w: 2, h: 2, raw: '2x2' };
+      this.footprintsCache.set(cleanId, fp);
+      return fp;
+    }
+
     // Resolução direta para as 6 Árvores Soberanas da Floresta
     if (cleanId === 'arvore_floresta_01' || cleanId === 'arvore_floresta_02') {
       const fp = { w: 4, h: 4, raw: '4x4' };

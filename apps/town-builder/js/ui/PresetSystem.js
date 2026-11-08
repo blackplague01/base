@@ -10,6 +10,7 @@ export const PRESET_IDS = {
   CLEAR: "clear",
   DARK_FOREST: "dark_forest",
   BUTCHER_DISTRICT: "butcher_district",
+  TALHO_DUNGEON: "talho_dungeon",
   SWAMP_PEST: "swamp_pest",
   WASTELAND_DEAD: "wasteland_dead",
   LIVING_VILLAGE: "living_village"
@@ -366,6 +367,85 @@ export function aplicarPreset(nome, grid, gridSize = 24, callbacks = {}) {
     grid[15][10].objeto = "prop_barril_visceral";
     grid[11][8].objeto = "lantern";
     grid[12][15].objeto = "lantern";
+  } else if (nome === "talho_dungeon" || nome === "talho_interior") {
+    // CAMARA INTERNA DO TALHO (Ato II - Cripta Modular Dissecada do dungeon_essential_kit)
+    // Pavimentação Total da Cripta: Chão de pedra de cantaria (Cobblestone PBR) em 100% da dungeon
+    for (let x = 0; x < gridSize; x++) {
+      for (let y = 0; y < gridSize; y++) {
+        grid[x][y].terreno = "cobblestone";
+        grid[x][y].objeto = null;
+        grid[x][y].elevacao = 0;
+      }
+    }
+    // Paredes Perimetrais Orientadas (Alinhamento Euclidiano Rigoroso)
+    // Parede Norte (y=6): corre ao longo de X (interior em +Z) -> rotação 90°
+    for (let x = 6; x <= 17; x++) {
+      grid[x][6].objeto = "talho_int_parede_reta_1x1";
+      grid[x][6].rotacao = 90;
+    }
+    // Parede Sul (y=17): corre ao longo de X (interior em -Z) -> rotação 270°
+    for (let x = 6; x <= 17; x++) {
+      grid[x][17].objeto = "talho_int_parede_reta_1x1";
+      grid[x][17].rotacao = 270;
+    }
+    // Parede Oeste (x=6): corre ao longo de Z (interior em +X) -> rotação 0°
+    for (let y = 6; y <= 17; y++) {
+      grid[6][y].objeto = "talho_int_parede_reta_1x1";
+      grid[6][y].rotacao = 0;
+    }
+    // Parede Leste (x=17): corre ao longo de Z (interior em -X) -> rotação 180°
+    for (let y = 6; y <= 17; y++) {
+      grid[17][y].objeto = "talho_int_parede_reta_1x1";
+      grid[17][y].rotacao = 180;
+    }
+
+    // Cantos Reforçados em 90° (Orientação Voltada para Dentro do Recinto)
+    grid[6][6].objeto = "talho_int_parede_canto_1x1";
+    grid[6][6].rotacao = 90;  // NW (Invertido para dentro)
+    grid[17][6].objeto = "talho_int_parede_canto_1x1";
+    grid[17][6].rotacao = 0;   // NE (Invertido para dentro)
+    grid[17][17].objeto = "talho_int_parede_canto_1x1";
+    grid[17][17].rotacao = 270; // SE (Invertido para dentro)
+    grid[6][17].objeto = "talho_int_parede_canto_1x1";
+    grid[6][17].rotacao = 180;  // SW (Invertido para dentro)
+
+    // Brecha de Ruína do Abismo (Infiltração do Vazio no Norte)
+    grid[8][6].objeto = "talho_int_parede_ruina_vazio_1x1";
+    grid[8][6].rotacao = 90;
+
+    // Portal Monumental de Acesso ao Sul + Parede de Fechamento ao Lado
+    grid[11][17].objeto = "talho_int_portal_arqueado_1x1";
+    grid[11][17].rotacao = 270;
+    grid[12][17].objeto = "talho_int_parede_reta_1x1"; // Parede ao lado da porta
+    grid[12][17].rotacao = 270;
+
+    // Eixo Central: Altar de Evisceração + Gaiola Suspensa + Candelabro
+    grid[11][11].objeto = "talho_disp_pedestal_evisceracao_1x1";
+    grid[12][11].objeto = "talho_disp_gaiola_suspensa_2x2";
+    grid[11][12].objeto = "talho_prop_candelabro_gotico_teto";
+
+    // Norte: Monólito Ancestral do Guardião
+    grid[11][8].objeto = "talho_prop_estatua_guardiao_relevo_2x2";
+
+    // Oeste: Cárceres e Grimórios
+    grid[8][9].objeto = "talho_disp_gaiola_vertical_humana_1x1";
+    grid[8][13].objeto = "talho_disp_gaiola_vertical_humana_1x1";
+    grid[8][11].objeto = "talho_prop_estante_grimoires_1x1";
+
+    // Leste: Depósitos de Sangue e Ossos
+    grid[15][9].objeto = "talho_prop_barril_sangue_1x1";
+    grid[15][10].objeto = "talho_prop_barril_sangue_1x1";
+    grid[15][13].objeto = "talho_prop_caixote_ossos_1x1";
+
+    // Pilares Góticos de Sustentação da Abóbada
+    grid[9][9].objeto = "talho_int_pilar_gotico_1x1";
+    grid[14][9].objeto = "talho_int_pilar_gotico_1x1";
+    grid[9][14].objeto = "talho_int_pilar_gotico_1x1";
+    grid[14][14].objeto = "talho_int_pilar_gotico_1x1";
+
+    if (dispararSussurro) {
+      dispararSussurro("As correntes do Talho retinem no abismo. O sangue e os ossos foram consagrados às câmaras de pedra.");
+    }
   } else if (nome === "swamp_pest") {
     // ATO III: PÂNTANO DA PESTE (Canais Estígios e Destilação de Essência)
     for (let x = 0; x < gridSize; x++) {

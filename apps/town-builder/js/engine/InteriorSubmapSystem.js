@@ -89,6 +89,30 @@ export const CORE_PORTAL_AUTOLINKS = {
       { id: "int_arrastador_1", nome: "Arrastador do Talho #2", tier: 1, papelEspecial: "arrastador", dx: 1, dy: 1 }
     ]
   },
+  talho_camara_principal: {
+    target: "talho_camara_blueprint",
+    name: "Câmara Soberana do Talho & Evisceração",
+    floorTerrain: "cobblestone",
+    borderTerrain: "corrupted_soil",
+    centerPiece: "talho_disp_pedestal_evisceracao_1x1",
+    props: [
+      { dx: 0, dy: -1, id: "talho_disp_gaiola_suspensa_2x2" },
+      { dx: -3, dy: -2, id: "talho_disp_gaiola_vertical_humana_1x1" },
+      { dx: -3, dy: 1, id: "talho_prop_estante_grimoires_1x1" },
+      { dx: 3, dy: -2, id: "talho_prop_barril_sangue_1x1" },
+      { dx: 3, dy: 1, id: "talho_prop_caixote_ossos_1x1" },
+      { dx: 0, dy: -4, id: "talho_prop_estatua_guardiao_relevo_2x2" },
+      { dx: -2, dy: -2, id: "talho_int_pilar_gotico_1x1" },
+      { dx: 2, dy: -2, id: "talho_int_pilar_gotico_1x1" },
+      { dx: -2, dy: 2, id: "talho_int_pilar_gotico_1x1" },
+      { dx: 2, dy: 2, id: "talho_int_pilar_gotico_1x1" },
+      { dx: 0, dy: 5, id: "talho_int_portal_arqueado_1x1" }
+    ],
+    servants: [
+      { id: "servo_esfolador_chefe", nome: "Mestre Esfolador Kaelen", tier: 2, papelEspecial: "esfolador", dx: -1, dy: 0 },
+      { id: "servo_arrastador_corpos", nome: "Arrastador Mordecai", tier: 1, papelEspecial: "arrastador", dx: 0, dy: 2 }
+    ]
+  },
   cowking: {
     target: "talho_blueprint",
     name: "Distrito Subterrâneo do Talho",

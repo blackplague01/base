@@ -742,30 +742,46 @@ function renderizarAltarBiomas() {
     container.innerHTML = "";
     for (const bioma of BIOMAS_INICIAIS) {
       const liberado = biomaInicialDesbloqueado(bioma, GameState);
+      const isAtivo = (GameState.biomaAtivo === bioma.id);
       const card = document.createElement("div");
-      card.className = `altar-bioma-card ${liberado ? "" : "bloqueado"}`;
+      card.className = `altar-bioma-card ${isAtivo ? "ativo" : (liberado ? "liberado" : "bloqueado")}`;
+
+      const reqInfo = bioma.requisitoTexto || bioma.reqTexto || "Liberado desde a Origem";
+      const subtituloInfo = bioma.subtitulo || bioma.ato || "Domínio do Vazio";
+      const tipoTag = bioma.tipo || (bioma.id.includes("dungeon") ? "MASMORRA 3D" : "SUPERFÍCIE");
+
       card.innerHTML = `
         <div class="altar-bioma-topo">
           <div class="altar-bioma-titulo">
             <span class="altar-bioma-icone">${bioma.icone}</span>
-            <div>
+            <div class="altar-bioma-header-text">
               <div class="altar-bioma-nome">${bioma.nome}</div>
-              <div class="altar-bioma-ato">${bioma.ato}</div>
+              <div class="altar-bioma-ato">${subtituloInfo}</div>
             </div>
           </div>
-          <span class="altar-bioma-status ${liberado ? "liberado" : "trancado"}">
-            ${liberado ? "✓ LIBERADO" : "🔒 BLOQUEADO"}
-          </span>
+          <div class="altar-bioma-badges">
+            <span class="altar-bioma-tag ${tipoTag === 'MASMORRA 3D' ? 'tag-dungeon' : 'tag-surface'}">${tipoTag}</span>
+            <span class="altar-bioma-status ${isAtivo ? "ativo" : (liberado ? "liberado" : "trancado")}">
+              ${isAtivo ? "★ ATIVO" : (liberado ? "✓ DISPONÍVEL" : "🔒 BLOQUEADO")}
+            </span>
+          </div>
         </div>
         <div class="altar-bioma-desc">${bioma.desc}</div>
         <div class="altar-bioma-req">
-          <span>📜 ${bioma.reqTexto}</span>
-          <span>${liberado ? "Toque para Inovar →" : "Conquista Pendente"}</span>
+          <span class="altar-bioma-req-text">📜 ${reqInfo}</span>
+          <span class="altar-bioma-cta ${isAtivo ? "cta-ativo" : (liberado ? "cta-liberado" : "cta-trancado")}">
+            ${isAtivo ? "★ No Mapa" : (liberado ? (tipoTag === 'MASMORRA 3D' ? "Adentrar Masmorra →" : "Viajar ao Domínio →") : "Conquista Pendente")}
+          </span>
         </div>
       `;
       card.onclick = () => {
         if (!liberado) {
-          dispararSussurro(`Bioma selado! Requisito: ${bioma.reqTexto}.`);
+          dispararSussurro(`Bioma selado! Requisito: ${reqInfo}.`);
+          return;
+        }
+        if (isAtivo) {
+          dispararSussurro(`Você já está governando este domínio: ${bioma.nome}.`);
+          if (fecharAoEscolher && typeof fecharDrawer === "function") fecharDrawer();
           return;
         }
         iniciarBiomaSelecionado(bioma.id, fecharAoEscolher);
@@ -795,7 +811,7 @@ function iniciarBiomaSelecionado(biomaId, fecharModais = true) {
 
   SoundSystem.playTomo();
   GameState.biomaAtivo = biomaId;
-  GameState.atoAtual = biomaId === "butcher_district" ? 2 : (biomaId === "swamp_pest" || biomaId === "wasteland_dead") ? 3 : 1;
+  GameState.atoAtual = (biomaId === "butcher_district" || biomaId === "talho_dungeon") ? 2 : (biomaId === "swamp_pest" || biomaId === "wasteland_dead") ? 3 : 1;
 
   // Regra Soberana: Se entrar no Ato II, começa SEM NPCs! O jogador adquire Esfoladores quando disponível
   if (GameState.atoAtual === 2) {
