@@ -942,6 +942,24 @@ export class Viewer3D {
       exportRoot.name = (this.currentModel.name || 'modelo_composto').trim();
       exportRoot.add(clone);
 
+      // Garante recorte transparente estrito (alphaMode: MASK) para texturas PNG embutidas
+      exportRoot.traverse((child) => {
+        if (child.isMesh && child.material) {
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach((m) => {
+            const isCutout = (m.alphaTest && m.alphaTest > 0) ||
+                             (child.name && (child.name.includes('billboard') || child.name.includes('quad'))) ||
+                             (child.userData && (child.userData.isBillboard || child.userData.isFlora));
+            if (isCutout || (m.map && m.transparent)) {
+              m.alphaTest = (m.alphaTest && m.alphaTest > 0) ? m.alphaTest : 0.5;
+              m.transparent = false; // Força GLTFExporter a emitir alphaMode = 'MASK' e alphaCutoff
+              m.side = THREE.DoubleSide;
+              m.needsUpdate = true;
+            }
+          });
+        }
+      });
+
       const exporter = new THREE.GLTFExporter();
       const options = {
         binary: binary,

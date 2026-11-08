@@ -1346,10 +1346,24 @@ export class ThreeMapEngineClass {
                   delete m.defines.USE_GLOSSINESSMAP;
                 }
               }
-              // Early-Z Fast Rejection: materiais opacos permanecem com transparent = false
-              const temAlpha = (m.opacity != null && m.opacity < 0.99);
+              // Early-Z Fast Rejection: materiais opacos permanecem com transparent = false,
+              // mas billboards PNG, folhagens e cutouts preservam alphaTest para eliminar a caixa preta
+              const isBillboardOuQuad = isBB || childName.includes('billboard') || childName.includes('quad') ||
+                                        (child.userData && child.userData.isBillboard) ||
+                                        (m.userData && m.userData.origAlphaTest !== undefined);
+              const temAlpha = (m.opacity != null && m.opacity < 0.99) || m.transparent === true || (m.alphaTest != null && m.alphaTest > 0) || isBillboardOuQuad;
               m.transparent = temAlpha;
               m.depthWrite = true;
+              if (isBillboardOuQuad || (isFlora && m.map)) {
+                if (!m.alphaTest || m.alphaTest === 0) {
+                  m.alphaTest = 0.25;
+                }
+                m.side = THREE.DoubleSide;
+                if (!m.userData) m.userData = {};
+                if (m.userData.origAlphaTest === undefined) {
+                  m.userData.origAlphaTest = m.alphaTest;
+                }
+              }
               this._aplicarShaderHeightFog(m);
               return m;
             };

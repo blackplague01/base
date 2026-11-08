@@ -1144,6 +1144,20 @@ class FBXModelManagerClass {
           mat.metalness = 0.05;
         }
         mat.roughness = mat.roughness != null ? mat.roughness : 0.75;
+
+        // Se for folhagem, billboard quad ou textura com canal alpha, assegura alphaTest e recorte estrito do fundo preto
+        const isBillboardOrLeaf = nodeName.includes('billboard') || nodeName.includes('quad') ||
+                                  matName.includes('leaf') || matName.includes('foliage') ||
+                                  fileLower.includes('flora') || fileLower.includes('arvore') || idLower.includes('arvore') ||
+                                  (child.userData && child.userData.isBillboard);
+        if (isBillboardOrLeaf || mat.transparent || (mat.alphaTest != null && mat.alphaTest > 0)) {
+          mat.alphaTest = (mat.alphaTest && mat.alphaTest > 0) ? mat.alphaTest : 0.25;
+          mat.depthWrite = true;
+          mat.side = THREE.DoubleSide;
+          if (!mat.userData) mat.userData = {};
+          mat.userData.origAlphaTest = mat.alphaTest;
+          child.userData.isBillboard = true;
+        }
         return;
       }
 
