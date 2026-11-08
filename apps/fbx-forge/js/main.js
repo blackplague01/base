@@ -3,18 +3,19 @@
  * O Arquiteto do Vazio · Regência dos Assets e Dissecador de Cenários 3D
  */
 
-import { FileStore } from './core/FileStore.js?v=2.4.4';
-import { AssetCatalog } from './core/AssetCatalog.js?v=2.4.4';
-import { FootprintValidator } from './core/FootprintValidator.js?v=2.4.4';
-import { ProjectGovernanceManager } from './core/ProjectGovernance.js?v=2.4.4';
-import { MapSerializer } from './core/MapSerializer.js?v=2.4.4';
-import { Viewer3D } from './engine/Viewer3D.js?v=2.4.4';
-import { DioramaComposer } from './engine/DioramaComposer.js?v=2.4.4';
-import { ProceduralActGenerator, BORDER_MODES, ACT_ARCHETYPES } from './engine/ProceduralActGenerator.js?v=2.4.4';
-import { ModelListUI } from './ui/ModelListUI.js?v=2.4.4';
-import { AnimationControls } from './ui/AnimationControls.js?v=2.4.4';
-import { SceneTreeUI } from './ui/SceneTreeUI.js?v=2.4.4';
-import { ModalUI } from './ui/ModalUI.js?v=2.4.4';
+import { FileStore } from './core/FileStore.js?v=2.4.5';
+import { AssetCatalog } from './core/AssetCatalog.js?v=2.4.5';
+import { FootprintValidator } from './core/FootprintValidator.js?v=2.4.5';
+import { ProjectGovernanceManager } from './core/ProjectGovernance.js?v=2.4.5';
+import { MapSerializer } from './core/MapSerializer.js?v=2.4.5';
+import { Viewer3D } from './engine/Viewer3D.js?v=2.4.5';
+import { DioramaComposer } from './engine/DioramaComposer.js?v=2.4.5';
+import { ProceduralActGenerator, BORDER_MODES, ACT_ARCHETYPES } from './engine/ProceduralActGenerator.js?v=2.4.5';
+import { ModelListUI } from './ui/ModelListUI.js?v=2.4.5';
+import { AnimationControls } from './ui/AnimationControls.js?v=2.4.5';
+import { SceneTreeUI } from './ui/SceneTreeUI.js?v=2.4.5';
+import { ModalUI } from './ui/ModalUI.js?v=2.4.5';
+import { LightLayersUI } from './ui/LightLayersUI.js?v=2.4.5';
 
 class FBXForgeApp {
   constructor() {
@@ -26,6 +27,7 @@ class FBXForgeApp {
     this.listUI = null;
     this.animControls = null;
     this.sceneTreeUI = null;
+    this.lightLayersUI = null;
     this.modal = null;
 
     this.activeCameraPreset = 'perspective';
@@ -128,6 +130,13 @@ class FBXForgeApp {
       onAssetForged: (finalName, blob) => this._onAssetForged(finalName, blob)
     });
 
+    // 5.5 Gestor de Camadas e Nós de Iluminação (Estilo Godot 4)
+    this.lightLayersUI = new LightLayersUI({
+      viewer: this.viewer,
+      catalog: this.catalog,
+      modal: this.modal
+    });
+
     // 6. Ligações dos Metadados do Modelo Carregado
     this.viewer.onModelLoaded = (metadata, animations) => {
       const activeItem = this.catalog.getSelectedItem();
@@ -142,6 +151,9 @@ class FBXForgeApp {
           this.sceneTreeUI.clearLayerSelection();
         }
         this.sceneTreeUI.render();
+        if (this.lightLayersUI) {
+          this.lightLayersUI.setActiveItem(activeItem);
+        }
         this._updateTelemetry();
         this.listUI.render();
 
@@ -2908,6 +2920,9 @@ class FBXForgeApp {
       }
 
       await this.viewer.loadModelFromBuffer(buffer, item.name);
+      if (this.lightLayersUI) {
+        this.lightLayersUI.setActiveItem(item);
+      }
     } catch (err) {
       console.error('Falha ao renderizar modelo no Viewer3D:', err);
       this.modal.showToast(`Erro ao carregar '${item.name}': ${err.message}`, 'blood');
