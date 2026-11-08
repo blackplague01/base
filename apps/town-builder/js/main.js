@@ -2323,7 +2323,35 @@ export async function inicializar() {
     manifestService.setupLiveSync(
       CATALOGO,
       FBXModelManager,
-      () => {
+      (syncPayload) => {
+        if (syncPayload && Array.isArray(syncPayload.deletedModelIds) && syncPayload.deletedModelIds.length > 0) {
+          const delSet = new Set(syncPayload.deletedModelIds.map(id => String(id).toLowerCase()));
+          const anchorsRemoved = [];
+          for (let x = 0; x < GRID_SIZE; x++) {
+            for (let y = 0; y < GRID_SIZE; y++) {
+              const obj = grid[x]?.[y]?.objeto;
+              if (obj && delSet.has(String(obj).toLowerCase())) {
+                grid[x][y].objeto = null;
+                grid[x][y].bloqueado = false;
+                grid[x][y].ancora = null;
+                anchorsRemoved.push(`${x},${y}`);
+              }
+            }
+          }
+          if (anchorsRemoved.length > 0) {
+            const anchorSet = new Set(anchorsRemoved);
+            for (let x = 0; x < GRID_SIZE; x++) {
+              for (let y = 0; y < GRID_SIZE; y++) {
+                const anc = grid[x]?.[y]?.ancora;
+                if (anc && anchorSet.has(`${anc.x},${anc.y}`)) {
+                  grid[x][y].bloqueado = false;
+                  grid[x][y].ancora = null;
+                }
+              }
+            }
+            salvarNoStorage(grid, STORAGE_KEY);
+          }
+        }
         montarCatalogoUI(categoriaAtual, CATALOGO, ORDENS, TOMOS, GameState, tileSelecionado, handleSelecionarTile, desenharTileTerrenoVetorial, desenharObjetoVetorial);
         if (ThreeMapEngine && typeof ThreeMapEngine.syncGrid === "function") {
           ThreeMapEngine.syncGrid(grid);

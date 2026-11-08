@@ -23,6 +23,17 @@ export class MapSerializer {
 
     for (const child of sceneGroup.children) {
       if (child.userData?.isTerrainLayer) continue;
+      if (child.visible === false) continue;
+
+      let hasVisibleMesh = false;
+      if (typeof child.traverse === 'function') {
+        child.traverse((c) => {
+          if (c.isMesh && c.visible !== false) hasVisibleMesh = true;
+        });
+      } else {
+        hasVisibleMesh = true;
+      }
+      if (!hasVisibleMesh) continue;
 
       const rawName = child.name || `node_${idx}`;
       const baseModelId = rawName.replace(/\.[^/.]+$/, '').toLowerCase();
@@ -273,5 +284,49 @@ export class MapSerializer {
     }
 
     return null;
+  }
+
+  /**
+   * Purga todas as instâncias de um conjunto de modelIds do mapa persistente do Ato/Estrato,
+   * atualizando o terrainGrid, localStorage e retornando o mapa purificado.
+   */
+  static async purgeModelsFromSavedMap(projectId, sceneId, diskPath, deletedModelIds = []) {
+    if (!deletedModelIds || deletedModelIds.length === 0) return null;
+    const lowerSet = new Set(deletedModelIds.map(id => String(id).replace(/\.[^/.]+$/, '').toLowerCase()));
+    const loaded = await MapSerializer.loadSavedMap(projectId, sceneId, diskPath);
+    if (!loaded || !loaded.data || !Array.isArray(loaded.data.nodes)) return null;
+
+    const mapData = loaded.data;
+    const beforeCount = mapData.nodes.length;
+    mapData.nodes = mapData.nodes.filter((n) => {
+      const mId = String(n.modelId || '').replace(/\.[^/.]+$/, '').toLowerCase();
+      const gId = String(n.gridObjectId || '').replace(/\.[^/.]+$/, '').toLowerCase();
+      const nName = String(n.name || '').replace(/\.[^/.]+$/, '').toLowerCase();
+      return !lowerSet.has(mId) && !lowerSet.has(gId) && !lowerSet.has(nName);
+    });
+    mapData.nodeCount = mapData.nodes.length;
+    mapData.updatedAt = new Date().toISOString();
+
+    if (Array.isArray(mapData.terrainGrid)) {
+      for (let gx = 0; gx < mapData.terrainGrid.length; gx++) {
+        const col = mapData.terrainGrid[gx];
+        if (!Array.isArray(col)) continue;
+        for (let gy = 0; gy < col.length; gy++) {
+          if (col[gy]) col[gy].objeto = null;
+        }
+      }
+      for (const n of mapData.nodes) {
+        const c = n.gridCoords?.col;
+        const r = n.gridCoords?.row;
+        if (c >= 0 && c < 24 && r >= 0 && r < 24 && mapData.terrainGrid[c]?.[r]) {
+          mapData.terrainGrid[c][r].objeto = n.gridObjectId || n.modelId;
+        }
+      }
+    }
+
+    if (mapData.nodes.length !== beforeCount) {
+      MapSerializer.saveToLocalCache(mapData);
+    }
+    return mapData;
   }
 }

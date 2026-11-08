@@ -486,6 +486,16 @@ class FBXForgeApp {
       triggerLiveMapSyncIfMasterScene();
     };
 
+    // Ouve deleções, duplicações, colagens e undo/redo na Cena Master para sincronizar em tempo real com o jogo
+    const prevOnSceneModified = this.viewer.onSceneModified;
+    this.viewer.onSceneModified = (meta) => {
+      if (typeof prevOnSceneModified === 'function') {
+        prevOnSceneModified(meta);
+      }
+      this._syncBoneOutliner();
+      triggerLiveMapSyncIfMasterScene();
+    };
+
     // 6. Botão Pipeline no Header: Alterna Console
     const btnHeaderPipeline = document.getElementById('btnHeaderPipeline');
     if (btnHeaderPipeline) {
@@ -3321,6 +3331,86 @@ class FBXForgeApp {
 
   // ================= EXCLUSÃO REAL NO DISCO =================
 
+  /**
+   * Purga todas as instâncias de assets excluídos tanto da Cena Master 3D ativa quanto do Mapa Persistente em disco/localStorage
+   * e transmite o sinal em tempo real (BroadcastChannel) para que o Town-Builder / Dungeon apague as árvores/objetos sincronamente.
+   */
+  async _syncDeletedModelsWithMapAndGame(deletedItems = []) {
+    if (!deletedItems || deletedItems.length === 0) return;
+    const deletedModelIds = deletedItems.map(item =>
+      (item.modelId || item.name || '').replace(/\.[^/.]+$/, '').toLowerCase()
+    ).filter(Boolean);
+    const lowerSet = new Set(deletedModelIds);
+
+    // 1. Se a Cena Master estiver aberta no visor 3D, extirpa imediatamente todos os nós daquele asset
+    if (this.viewer.currentModel?.userData?.isMasterScene) {
+      const toRemove = this.viewer.currentModel.children.filter(ch => {
+        if (ch.userData?.isTerrainLayer) return false;
+        const mId = String(ch.userData?.modelId || ch.name || '').replace(/\.[^/.]+$/, '').toLowerCase();
+        const gId = String(ch.userData?.gridObjectId || '').replace(/\.[^/.]+$/, '').toLowerCase();
+        return lowerSet.has(mId) || lowerSet.has(gId);
+      });
+      for (const node of toRemove) {
+        if (this.viewer.selectedNode === node) this.viewer.deselectNode();
+        this.viewer.currentModel.remove(node);
+      }
+      if (this.sceneTreeUI) this.sceneTreeUI.render();
+      this._syncBoneOutliner();
+      await this.handleSaveSceneMap(true);
+    } else {
+      // 2. Se estiver em modo Peça Única, purga diretamente do Mapa Persistente salvo e sincroniza com o servidor e jogo vivo
+      const projDesc = this.projectGovernance.getActiveProjectDescriptor();
+      const sceneDesc = this.projectGovernance.getActiveSceneDescriptor();
+      const purgedMap = await MapSerializer.purgeModelsFromSavedMap(
+        projDesc.id,
+        sceneDesc?.id || 'ato_1_floresta',
+        sceneDesc?.arquivo_mapa,
+        deletedModelIds
+      );
+      if (purgedMap) {
+        if (sceneDesc?.arquivo_mapa) {
+          try {
+            const targetServerUrl = '/' + sceneDesc.arquivo_mapa.replace(/^\/+/, '');
+            await fetch(targetServerUrl, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(purgedMap, null, 2)
+            });
+          } catch (e) {}
+        }
+        try {
+          const channel = new BroadcastChannel('necro_void_sync');
+          channel.postMessage({
+            type: 'MAP_UPDATED',
+            projectId: projDesc.id,
+            sceneId: sceneDesc?.id || 'ato_1_floresta',
+            mapData: purgedMap,
+            deletedModelIds,
+            timestamp: Date.now()
+          });
+          channel.close();
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem('necro_map_version', Date.now().toString());
+          }
+        } catch (e) {}
+      }
+    }
+
+    // 3. Emite MANIFEST_UPDATED com deletedModelIds para purgar da grade viva e do catálogo do jogo
+    try {
+      const channel = new BroadcastChannel('necro_void_sync');
+      channel.postMessage({
+        type: 'MANIFEST_UPDATED',
+        deletedModelIds,
+        timestamp: Date.now()
+      });
+      channel.close();
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('necro_manifest_version', Date.now().toString());
+      }
+    } catch (e) {}
+  }
+
   async handleDeleteModel(item) {
     const isNativeDisk = Boolean(this.fileStore.directoryHandle && this.fileStore.fileHandles.has(item.path));
     const dangerPrompt = isNativeDisk
@@ -3350,12 +3440,15 @@ class FBXForgeApp {
       this.listUI.render();
       this._updateTelemetry();
       await this.saveManifestJson(true);
+      await this._syncDeletedModelsWithMapAndGame([item]);
 
-      const nextItem = this.catalog.getSelectedItem();
-      if (nextItem) {
-        this.loadModelIntoViewer(nextItem);
-      } else {
-        this.viewer.clearModel();
+      if (this.orchestratorViewMode !== 'act_scene') {
+        const nextItem = this.catalog.getSelectedItem();
+        if (nextItem) {
+          this.loadModelIntoViewer(nextItem);
+        } else {
+          this.viewer.clearModel();
+        }
       }
 
       this.modal.showToast(isNativeDisk ? `Arquivo '${item.name}' eliminado do disco.` : `'${item.name}' desvinculado do catálogo.`, 'gold');
@@ -3400,12 +3493,15 @@ class FBXForgeApp {
     this.listUI.render();
     this._updateTelemetry();
     await this.saveManifestJson(true);
+    await this._syncDeletedModelsWithMapAndGame(items);
 
-    const nextItem = this.catalog.getSelectedItem();
-    if (nextItem) {
-      this.loadModelIntoViewer(nextItem);
-    } else {
-      this.viewer.clearModel();
+    if (this.orchestratorViewMode !== 'act_scene') {
+      const nextItem = this.catalog.getSelectedItem();
+      if (nextItem) {
+        this.loadModelIntoViewer(nextItem);
+      } else {
+        this.viewer.clearModel();
+      }
     }
 
     this.modal.showToast(`${deletedCount} assets removidos com sucesso.`, 'gold');

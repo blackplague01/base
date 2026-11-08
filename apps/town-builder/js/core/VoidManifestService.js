@@ -891,7 +891,7 @@ class VoidManifestService {
             FBXModelManager.evictModel(evt.data.evictModelId);
           }
           if (typeof onCatalogChanged === 'function') {
-            onCatalogChanged();
+            onCatalogChanged(evt.data);
           }
         } else if (evt.data && evt.data.type === 'MAP_UPDATED') {
           console.log(`[VoidManifestService] Mapa Persistente atualizado em tempo real (${evt.data.sceneId}):`, evt.data.mapData?.nodeCount, 'nós.');
