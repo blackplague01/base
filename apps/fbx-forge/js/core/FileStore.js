@@ -141,7 +141,10 @@ export class FileStore {
     try {
       const resp = await fetch(urlToFetch);
       if (resp.ok) {
-        return await resp.arrayBuffer();
+        const cType = resp.headers.get('content-type') || '';
+        if (!cType.includes('text/html')) {
+          return await resp.arrayBuffer();
+        }
       }
     } catch (e) {}
 
@@ -149,6 +152,7 @@ export class FileStore {
     if (filePath.includes('.fbx') || filePath.includes('.glb') || filePath.includes('.gltf') || filePath.includes('.png') || filePath.includes('.webp')) {
       const baseName = filePath.split('/').pop();
       const possibleFallbackPaths = [
+        `../town-builder/assets/packs/ato2_talho/interiores/${baseName}`,
         `../town-builder/assets/packs/ato1_floresta/infra/${baseName}`,
         `../town-builder/assets/packs/ato1_floresta/natureza/${baseName}`,
         `../town-builder/assets/packs/ato1_floresta/aderecos/${baseName}`,
@@ -162,7 +166,12 @@ export class FileStore {
       for (const cand of possibleFallbackPaths) {
         try {
           const fallbackResp = await fetch(cand);
-          if (fallbackResp.ok) return await fallbackResp.arrayBuffer();
+          if (fallbackResp.ok) {
+            const cType = fallbackResp.headers.get('content-type') || '';
+            if (!cType.includes('text/html')) {
+              return await fallbackResp.arrayBuffer();
+            }
+          }
         } catch (e) {}
       }
     }

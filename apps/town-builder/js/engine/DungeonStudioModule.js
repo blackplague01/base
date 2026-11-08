@@ -7,7 +7,7 @@
  * 2. Manipulação Direta: Rotação euclidiana (0°, 90°, 180°, 270°) com Tecla 'R' e offset coplanar de cantos (±7.625u).
  * 3. Modos de Pincel: Unitário, Caixa / Sala Retangular com auto-tiling, Corredor e Borracha / Demolir.
  * 4. Ghost Preview 3D: Holograma translúcido sob o cursor em tempo real.
- * 5. I/O de Blueprints: Exportação e Importação de JSON compatíveis com o Godot.
+ * 5. I/O de Blueprints: Exportação e Importação de JSON compatíveis com o Godot e o jogo.
  * 6. Dualidade Estrita: DOM para controles, WebGL puro para visualização 3D.
  */
 
@@ -98,6 +98,7 @@ class DungeonStudioClass {
     this.onRequestSync = onRequestSync || (() => {
       if (this.threeEngine && typeof this.threeEngine.syncGrid === "function") {
         this.threeEngine.syncGrid(this.grid);
+        this.threeEngine.markDirty(300);
       }
     });
 
@@ -181,28 +182,40 @@ class DungeonStudioClass {
   }
 
   /**
-   * Abre o estúdio, exibe o HUD e prepara o cursor
+   * Abre o estúdio, desativa modo câmera livre (para permitir pintura direta) e exibe HUD
    */
   abrir() {
     this.ativo = true;
     if (this.hudEl) this.hudEl.style.display = "flex";
     if (this.ghostGroup) this.ghostGroup.visible = true;
+
+    // Libera cliques do mouse para colocação direta no mapa
+    if (this.threeEngine && typeof this.threeEngine.setModoCameraLivre === "function") {
+      this.threeEngine.setModoCameraLivre(false);
+    }
+
     this.atualizarGhostMesh();
     this.atualizarUI();
     if (SoundSystem && typeof SoundSystem.playToolSwitch === "function") {
       SoundSystem.playToolSwitch();
     }
-    console.log("[DungeonStudio] Modo Arquiteto ATIVADO.");
+    console.log("[DungeonStudio] Modo Arquiteto ATIVADO. Cliques diretos habilitados na grade.");
   }
 
   /**
-   * Fecha o estúdio e remove o preview 3D
+   * Fecha o estúdio, restaura modo de navegação de câmera livre e remove preview 3D
    */
   fechar() {
     this.ativo = false;
     this.dragStart = null;
     if (this.hudEl) this.hudEl.style.display = "none";
     if (this.ghostGroup) this.ghostGroup.visible = false;
+
+    // Restaura pan de câmera padrão ao fechar
+    if (this.threeEngine && typeof this.threeEngine.setModoCameraLivre === "function") {
+      this.threeEngine.setModoCameraLivre(true);
+    }
+
     console.log("[DungeonStudio] Modo Arquiteto DESATIVADO.");
   }
 
@@ -220,6 +233,9 @@ class DungeonStudioClass {
       if (this.grid[gx] && this.grid[gx][gy] && this.grid[gx][gy].objeto) {
         this.grid[gx][gy].rotacao = this.rotacaoAtual;
         this.onRequestSync();
+        if (this.threeEngine && typeof this.threeEngine.markDirty === "function") {
+          this.threeEngine.markDirty(300);
+        }
       }
     }
 
@@ -242,6 +258,8 @@ class DungeonStudioClass {
         }
       }
     }
+
+    if (!item) return;
 
     if (item.isTerrain) {
       this.boneSelecionado = item.id;
@@ -309,11 +327,6 @@ class DungeonStudioClass {
 
     this.ghostGroup.position.set(wpos.x + offsetX, wpos.y, wpos.z + offsetZ);
     this.ghostGroup.rotation.y = (this.rotacaoAtual || 0) * (Math.PI / 180);
-
-    // Se estiver no modo caixa/sala e já começou o clique de arrasto
-    if (this.ferramenta === "box" && this.dragStart) {
-      this._atualizarIndicadorBox(this.dragStart.gx, this.dragStart.gy, gx, gy);
-    }
   }
 
   /**
@@ -398,6 +411,9 @@ class DungeonStudioClass {
       cell.objeto = null;
       cell.rotacao = 0;
       this.onRequestSync();
+      if (this.threeEngine && typeof this.threeEngine.markDirty === "function") {
+        this.threeEngine.markDirty(300);
+      }
       if (SoundSystem && typeof SoundSystem.playDemolish === "function") SoundSystem.playDemolish();
       return true;
     }
@@ -415,6 +431,9 @@ class DungeonStudioClass {
         }
       }
       this.onRequestSync();
+      if (this.threeEngine && typeof this.threeEngine.markDirty === "function") {
+        this.threeEngine.markDirty(300);
+      }
       if (SoundSystem && typeof SoundSystem.playBuild === "function") SoundSystem.playBuild();
       return true;
     }
@@ -443,6 +462,9 @@ class DungeonStudioClass {
 
       this.dragStart = null;
       this.onRequestSync();
+      if (this.threeEngine && typeof this.threeEngine.markDirty === "function") {
+        this.threeEngine.markDirty(300);
+      }
       if (SoundSystem && typeof SoundSystem.playBuild === "function") SoundSystem.playBuild();
       this.atualizarUI();
       return true;
@@ -468,6 +490,9 @@ class DungeonStudioClass {
 
       this.dragStart = null;
       this.onRequestSync();
+      if (this.threeEngine && typeof this.threeEngine.markDirty === "function") {
+        this.threeEngine.markDirty(300);
+      }
       if (SoundSystem && typeof SoundSystem.playBuild === "function") SoundSystem.playBuild();
       this.atualizarUI();
       return true;
@@ -476,15 +501,11 @@ class DungeonStudioClass {
     return false;
   }
 
-  _atualizarIndicadorBox(x1, y1, x2, y2) {
-    // Pode renderizar linhas ou aramado mostrando o retângulo projetado
-  }
-
   /**
    * Exporta o Blueprint do mapa atual em formato JSON para download
    */
   exportarBlueprintJSON() {
-    if (!this.grid) return;
+    if (!this.grid || typeof document === "undefined") return;
     const blueprint = DungeonBuilderTool.exportBlueprint(this.grid, 'mapa_talho_personalizado');
     const jsonStr = JSON.stringify(blueprint, null, 2);
     const blob = new Blob([jsonStr], { type: "application/json" });
@@ -513,6 +534,9 @@ class DungeonStudioClass {
         const ok = DungeonBuilderTool.importBlueprint(blueprint, this.grid);
         if (ok) {
           this.onRequestSync();
+          if (this.threeEngine && typeof this.threeEngine.markDirty === "function") {
+            this.threeEngine.markDirty(300);
+          }
           console.log("[DungeonStudio] Blueprint importado com sucesso:", blueprint.nome);
         }
       } catch (err) {
@@ -529,6 +553,9 @@ class DungeonStudioClass {
     if (!confirm("Deseja purificar o mapa e zerar todas as paredes da masmorra?")) return;
     DungeonBuilderTool.clearGrid(this.grid, 'dungeon_stone');
     this.onRequestSync();
+    if (this.threeEngine && typeof this.threeEngine.markDirty === "function") {
+      this.threeEngine.markDirty(300);
+    }
   }
 
   /**
@@ -537,6 +564,9 @@ class DungeonStudioClass {
   carregarPresetTalho() {
     DungeonBuilderTool.generateGrandDungeon(this.grid, this.grid.length);
     this.onRequestSync();
+    if (this.threeEngine && typeof this.threeEngine.markDirty === "function") {
+      this.threeEngine.markDirty(300);
+    }
   }
 
   /**
@@ -632,7 +662,10 @@ class DungeonStudioClass {
           <strong>ESTÚDIO DO ARQUITETO</strong>
           <span class="badge-fase">ATO II · TALHO</span>
         </div>
-        <button class="btn-fechar-hud" id="btnFecharEstudioHUD" title="Fechar Estúdio (F4 / B)">✕</button>
+        <div style="display: flex; gap: 6px; align-items: center;">
+          <span class="hud-status-banner" id="hudStatusBanner" style="font-family: var(--fonte-mono); font-size: 9px; color: #fbbf24; background: rgba(0,0,0,0.5); padding: 2px 8px; border-radius: 3px; border: 1px solid rgba(251, 191, 36, 0.3);">Pincel Unitário Ativo</span>
+          <button class="btn-fechar-hud" id="btnFecharEstudioHUD" title="Fechar Estúdio (F4 / B)">✕</button>
+        </div>
       </div>
 
       <!-- MODOS DE PINCEL -->
@@ -681,6 +714,18 @@ class DungeonStudioClass {
     const container = document.getElementById("estudioPaletteContainer");
     if (!container) return;
 
+    const botoesExistentes = container.querySelectorAll('.estudio-item-btn');
+    if (botoesExistentes.length > 0) {
+      botoesExistentes.forEach((btn) => {
+        if (btn.dataset.boneId === this.boneSelecionado) {
+          btn.classList.add("selecionado");
+        } else {
+          btn.classList.remove("selecionado");
+        }
+      });
+      return;
+    }
+
     container.innerHTML = "";
 
     STUDIO_PALETTE.forEach((cat) => {
@@ -698,9 +743,13 @@ class DungeonStudioClass {
       cat.itens.forEach((item) => {
         const btn = document.createElement("button");
         btn.className = "estudio-item-btn";
+        btn.dataset.boneId = item.id;
         if (this.boneSelecionado === item.id) btn.classList.add("selecionado");
         btn.innerHTML = `<span class="item-btn-ico">${item.icone}</span> <span class="item-btn-txt">${item.nome}</span>`;
-        btn.onclick = () => this.selecionarBone(item);
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          this.selecionarBone(item);
+        };
         gridDiv.appendChild(btn);
       });
 
@@ -714,6 +763,12 @@ class DungeonStudioClass {
    */
   _bindEventosHUD() {
     if (!this.hudEl) return;
+
+    // Impede que cliques na barra de ferramentas atravessem para o mapa 3D
+    const pararPropagacao = (e) => e.stopPropagation();
+    this.hudEl.addEventListener('pointerdown', pararPropagacao);
+    this.hudEl.addEventListener('mousedown', pararPropagacao);
+    this.hudEl.addEventListener('click', pararPropagacao);
 
     // Fechar
     const btnFechar = this.hudEl.querySelector("#btnFecharEstudioHUD");
@@ -753,7 +808,7 @@ class DungeonStudioClass {
   }
 
   /**
-   * Sincroniza classes ativas e rótulos do HUD
+   * Sincroniza classes ativas, status banner e rótulos do HUD
    */
   atualizarUI() {
     if (!this.hudEl) return;
@@ -771,10 +826,38 @@ class DungeonStudioClass {
     const rotVal = this.hudEl.querySelector("#hudRotVal");
     if (rotVal) rotVal.innerText = `${this.rotacaoAtual}°`;
 
+    // Atualiza banner de instrução
+    const banner = this.hudEl.querySelector("#hudStatusBanner");
+    if (banner) {
+      if (this.ferramenta === "tile") {
+        banner.innerText = `Pincel: Clique na grade para posicionar (Roda/R para girar)`;
+        banner.style.color = "#fbbf24";
+      } else if (this.ferramenta === "box") {
+        if (!this.dragStart) {
+          banner.innerText = `Sala: Clique no 1º canto da câmara...`;
+          banner.style.color = "#38bdf8";
+        } else {
+          banner.innerText = `Canto inicial em (${this.dragStart.gx}, ${this.dragStart.gy}). Clique no canto oposto!`;
+          banner.style.color = "#a855f7";
+        }
+      } else if (this.ferramenta === "corridor") {
+        if (!this.dragStart) {
+          banner.innerText = `Corredor: Clique no ponto de partida...`;
+          banner.style.color = "#38bdf8";
+        } else {
+          banner.innerText = `Início em (${this.dragStart.gx}, ${this.dragStart.gy}). Clique no término!`;
+          banner.style.color = "#a855f7";
+        }
+      } else if (this.ferramenta === "eraser") {
+        banner.innerText = `Borracha: Clique no bloco para eviscerar/demolir`;
+        banner.style.color = "#f87171";
+      } else if (this.ferramenta === "inspect") {
+        banner.innerText = `Inspetor: Clique na célula para ler metadados`;
+        banner.style.color = "#e2e8f0";
+      }
+    }
+
     // Atualiza seleção na paleta
-    this.hudEl.querySelectorAll(".estudio-item-btn").forEach((btn) => {
-      btn.classList.remove("selecionado");
-    });
     this.renderPaletteItems();
   }
 
