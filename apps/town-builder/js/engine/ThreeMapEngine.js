@@ -548,6 +548,8 @@ export class ThreeMapEngineClass {
       'dirt',
       'sand',
       'cobblestone',
+      'dungeon_stone',
+      'dungeon_ritual',
       'snow',
       'rock',
       'water_deep',
@@ -561,9 +563,26 @@ export class ThreeMapEngineClass {
         bumpMap: pbr.bumpMap,
         bumpScale: pbr.bumpScale || 0.45,
         roughnessMap: pbr.roughnessMap || null,
-        roughness: tipo === 'cobblestone' ? 0.68 : (tipo.startsWith('water') ? 0.10 : 0.84),
-        metalness: tipo.startsWith('water') ? 0.25 : 0.06
+        roughness: tipo === 'cobblestone' ? 0.68 : (tipo === 'dungeon_stone' ? 0.52 : (tipo.startsWith('water') ? 0.10 : 0.84)),
+        metalness: tipo.startsWith('water') ? 0.25 : (tipo.startsWith('dungeon') ? 0.12 : 0.06)
       });
+
+      // Vincula textura PBR física extraída diretamente do dungeon_essential_kit
+      if (tipo === 'dungeon_stone' || tipo === 'dungeon_ritual') {
+        try {
+          const texUrl = tipo === 'dungeon_ritual'
+            ? './assets/packs/ato2_talho/textures/talho_piso_ritual_diffuse.png'
+            : './assets/packs/ato2_talho/textures/talho_piso_pedra_diffuse.png';
+          new THREE.TextureLoader().load(texUrl, (tex) => {
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            mat.map = tex;
+            mat.needsUpdate = true;
+          });
+        } catch (e) {
+          console.warn('[ThreeMapEngine] Textura real do piso de masmorra:', e);
+        }
+      }
 
       if (tipo === 'dark_grass') {
         mat.emissive = new THREE.Color(0x05140b);
@@ -574,6 +593,9 @@ export class ThreeMapEngineClass {
       } else if (tipo === 'water_deep') {
         mat.emissive = new THREE.Color(0x041326);
         mat.emissiveIntensity = 0.22;
+      } else if (tipo === 'dungeon_ritual') {
+        mat.emissive = new THREE.Color(0x180928);
+        mat.emissiveIntensity = 0.25;
       }
 
       this._aplicarShaderHeightFog(mat);

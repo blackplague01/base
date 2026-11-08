@@ -1,176 +1,4617 @@
 {
   "id": "mapa_camara_talho_blueprint",
-  "nome": "Câmara Soberana do Talho e Evisceração",
+  "nome": "Grande Laboratório e Complexo de Masmorras do Talho",
   "bioma": "ato_2_talho_interiores",
-  "versao": "1.0.0-experimental",
-  "grid_dimensao": 11,
-  "centro_grid": [5, 5],
-  "piso_padrao": "cobblestone",
-  "borda_padrao": "corrupted_soil",
-  "estrutura_perimetral": {
-    "parede_reta": "talho_int_parede_reta_1x1",
-    "canto": "talho_int_parede_canto_1x1",
-    "brecha_vazio": "talho_int_parede_ruina_vazio_1x1",
-    "portal_entrada": "talho_int_portal_arqueado_1x1"
-  },
-  "pecas_posicionadas": [
+  "versao": "2.0.0-laboratorio-masmorra",
+  "grid_dimensao": 24,
+  "pecas": [
     {
-      "pos": [5, 5],
-      "id": "talho_disp_pedestal_evisceracao_1x1",
-      "nome": "Altar Central de Evisceração",
-      "categoria": "DISPOSITIVOS_TALHO",
-      "rotacao_y": 0,
-      "papel": "Mesa de Talho Principal"
+      "x": 0,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "pos": [5, 4],
-      "id": "talho_disp_gaiola_suspensa_2x2",
-      "nome": "Gaiola Suspensa Central de Carcaças",
-      "categoria": "DISPOSITIVOS_TALHO",
-      "rotacao_y": 0,
-      "papel": "Armazenamento aéreo de corpos sobre o altar"
+      "x": 0,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "pos": [5, 5],
-      "id": "talho_prop_candelabro_gotico_teto",
-      "nome": "Candelabro Abissal Suspenso (Teto)",
-      "categoria": "DEPOSITOS_E_ADERECOS",
-      "rotacao_y": 0,
-      "papel": "Ponto de Luz Central com Chama Bruxuleante"
+      "x": 0,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "pos": [5, 1],
-      "id": "talho_prop_estatua_guardiao_relevo_2x2",
-      "nome": "Monólito Ancestral do Guardião das Criptas",
-      "categoria": "DEPOSITOS_E_ADERECOS",
-      "rotacao_y": 0,
-      "papel": "Santuário Protetor Norte contra Sede de Almas"
+      "x": 0,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "pos": [2, 3],
-      "id": "talho_disp_gaiola_vertical_humana_1x1",
-      "nome": "Cárcere Vertical de Suplício #1",
-      "categoria": "DISPOSITIVOS_TALHO",
-      "rotacao_y": 0,
-      "papel": "Cela de contenção oeste"
+      "x": 0,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "pos": [2, 7],
-      "id": "talho_disp_gaiola_vertical_humana_1x1",
-      "nome": "Cárcere Vertical de Suplício #2",
-      "categoria": "DISPOSITIVOS_TALHO",
-      "rotacao_y": 0,
-      "papel": "Cela de contenção oeste"
+      "x": 0,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "pos": [2, 5],
-      "id": "talho_prop_estante_grimoires_1x1",
-      "nome": "Estante de Grimórios e Necro-Códices",
-      "categoria": "DEPOSITOS_E_ADERECOS",
-      "rotacao_y": 1.57,
-      "papel": "Acervo de fórmulas e rituais do Talho"
+      "x": 0,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "pos": [8, 3],
-      "id": "talho_prop_barril_sangue_1x1",
-      "nome": "Barril de Sangue Coagulado e Vísceras #1",
-      "categoria": "DEPOSITOS_E_ADERECOS",
-      "rotacao_y": 0,
-      "papel": "Depósito de vísceras leste"
+      "x": 0,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "pos": [8, 4],
-      "id": "talho_prop_barril_sangue_1x1",
-      "nome": "Barril de Sangue Coagulado e Vísceras #2",
-      "categoria": "DEPOSITOS_E_ADERECOS",
-      "rotacao_y": 0.5,
-      "papel": "Depósito de vísceras leste"
+      "x": 0,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "pos": [8, 7],
-      "id": "talho_prop_caixote_ossos_1x1",
-      "nome": "Caixote de Ossadas Secas e Crânios",
-      "categoria": "DEPOSITOS_E_ADERECOS",
-      "rotacao_y": 0,
-      "papel": "Depósito de ossos leste"
+      "x": 0,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "pos": [3, 3],
-      "id": "talho_int_pilar_gotico_1x1",
-      "nome": "Pilar de Sustentação Noroeste",
-      "categoria": "ESTRUTURA_INTERNA",
-      "rotacao_y": 0,
-      "papel": "Coluna estrutural do teto"
+      "x": 0,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "pos": [7, 3],
-      "id": "talho_int_pilar_gotico_1x1",
-      "nome": "Pilar de Sustentação Nordeste",
-      "categoria": "ESTRUTURA_INTERNA",
-      "rotacao_y": 0,
-      "papel": "Coluna estrutural do teto"
+      "x": 0,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "pos": [3, 7],
-      "id": "talho_int_pilar_gotico_1x1",
-      "nome": "Pilar de Sustentação Sudoeste",
-      "categoria": "ESTRUTURA_INTERNA",
-      "rotacao_y": 0,
-      "papel": "Coluna estrutural do teto"
+      "x": 0,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "pos": [7, 7],
-      "id": "talho_int_pilar_gotico_1x1",
-      "nome": "Pilar de Sustentação Sudeste",
-      "categoria": "ESTRUTURA_INTERNA",
-      "rotacao_y": 0,
-      "papel": "Coluna estrutural do teto"
+      "x": 0,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "pos": [5, 10],
-      "id": "talho_int_portal_arqueado_1x1",
-      "nome": "Portal Arqueado Monumental de Acesso Sul",
-      "categoria": "PORTAIS_E_ACESSOS",
-      "rotacao_y": 0,
-      "papel": "Ponto de Entrada e Saída da Câmara"
+      "x": 0,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "pos": [1, 2],
-      "id": "talho_int_parede_ruina_vazio_1x1",
-      "nome": "Brecha do Abismo (Infiltração do Vazio)",
-      "categoria": "ESTRUTURA_INTERNA",
-      "rotacao_y": 0,
-      "papel": "Ponto de erosão da realidade no canto noroeste"
-    }
-  ],
-  "servos_alocados": [
-    {
-      "id": "servo_esfolador_chefe",
-      "nome": "Kaelen — O Mestre Esfolador",
-      "tier": 2,
-      "papel": "esfolador",
-      "pos": [4, 5]
+      "x": 0,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "id": "servo_esfolador_auxiliar",
-      "nome": "Cria Evisceradora #1",
-      "tier": 1,
-      "papel": "esfolador",
-      "pos": [6, 5]
+      "x": 0,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "id": "servo_arrastador_corpos_1",
-      "nome": "Mordecai — O Arrastador de Cadáveres",
-      "tier": 1,
-      "papel": "arrastador",
-      "pos": [5, 8]
+      "x": 0,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     },
     {
-      "id": "servo_coletor_essencia",
-      "nome": "Drenador de Almas #1",
-      "tier": 2,
-      "papel": "destilador",
-      "pos": [5, 2]
+      "x": 0,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 0,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 0,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 0,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 0,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 0,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 1,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_disp_gaiola_vertical_humana_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_prop_estante_grimoires_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_disp_gaiola_vertical_humana_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 2,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 3,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 4,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_portal_arqueado_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 5,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 6,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 7,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 1,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 2,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 3,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 4,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 5,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 6,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 7,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_pilar_gotico_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_pilar_gotico_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 8,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 1,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 2,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 3,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 4,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 5,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 6,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 7,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 9,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 1,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_ruina_vazio_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 2,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 3,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 4,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 5,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 6,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 7,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 11,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 12,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 13,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 14,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_pilar_gotico_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 10,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 1,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 2,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 3,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_prop_estatua_guardiao_relevo_2x2",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 4,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 5,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 6,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 7,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_portal_arqueado_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 11,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 12,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_disp_pedestal_evisceracao_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 13,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_prop_candelabro_gotico_teto",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 14,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_portal_arqueado_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_portal_arqueado_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 11,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 1,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 2,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 3,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 4,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_prop_candelabro_gotico_teto",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 5,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 6,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 7,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_portal_arqueado_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 11,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 12,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_disp_gaiola_suspensa_2x2",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 13,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 14,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_portal_arqueado_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_portal_arqueado_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 12,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 1,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 2,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 3,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 4,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 5,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 6,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 7,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 11,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 12,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 13,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 14,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_pilar_gotico_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 13,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 1,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 2,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 3,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 4,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 5,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 6,
+      "terreno": "dungeon_ritual",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 7,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 14,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 1,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 2,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 3,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 4,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 5,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 6,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 7,
+      "terreno": "dungeon_ritual",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_pilar_gotico_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_pilar_gotico_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 15,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 16,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 17,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_portal_arqueado_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 18,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 19,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_prop_barril_sangue_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_prop_barril_sangue_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_prop_caixote_ossos_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 20,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 90,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_prop_barril_sangue_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_prop_caixote_ossos_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 21,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_reta_1x1",
+      "rotacao": 180,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": "talho_int_parede_canto_1x1",
+      "rotacao": 270,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 22,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 0,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 1,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 2,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 3,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 4,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 5,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 6,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 7,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 8,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 9,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 10,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 11,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 12,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 13,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 14,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 15,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 16,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 17,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 18,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 19,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 20,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 21,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 22,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
+    },
+    {
+      "x": 23,
+      "y": 23,
+      "terreno": "dungeon_stone",
+      "objeto": null,
+      "rotacao": 0,
+      "nivel": 1
     }
   ]
 }

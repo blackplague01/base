@@ -54,6 +54,12 @@ class TerrainTextureGeneratorClass {
       case 'cobblestone':
         this._desenharCobblestone(dctx, bctx, rctx, size);
         break;
+      case 'dungeon_stone':
+        this._desenharDungeonStone(dctx, bctx, rctx, size);
+        break;
+      case 'dungeon_ritual':
+        this._desenharDungeonRitual(dctx, bctx, rctx, size);
+        break;
       case 'dark_grass':
         this._desenharDarkGrass(dctx, bctx, rctx, size);
         break;
@@ -222,6 +228,93 @@ class TerrainTextureGeneratorClass {
     this._aplicarRuido(dctx, size, 0.08, true);
     this._aplicarRuido(bctx, size, 0.12, false);
     this._aplicarRuido(rctx, size, 0.08, false);
+  }
+
+  /**
+   * 1.B LAJES DE PEDRA DE MASMORRA & CRIPTA (DUNGEON STONE)
+   * Pavimento de grandes lajes retangulares polidas pelo sangue com sulcos profundos e bisel escuro
+   */
+  _desenharDungeonStone(dctx, bctx, rctx, size) {
+    dctx.fillStyle = '#14171d';
+    dctx.fillRect(0, 0, size, size);
+    bctx.fillStyle = '#0a0a0a';
+    bctx.fillRect(0, 0, size, size);
+    rctx.fillStyle = '#333333';
+    rctx.fillRect(0, 0, size, size);
+
+    // 2x2 Grandes Lajes de Cantaria Pesada por Tile (Padrão 200u Modular)
+    const cols = 2;
+    const rows = 2;
+    const cw = size / cols;
+    const ch = size / rows;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = c * cw + 2;
+        const y = r * ch + 2;
+        const w = cw - 4;
+        const h = ch - 4;
+
+        // Gradiente de relevo e reflexo de pedra úmida
+        const g = dctx.createLinearGradient(x, y, x + w, y + h);
+        g.addColorStop(0, '#2b303a');
+        g.addColorStop(0.5, '#20242c');
+        g.addColorStop(1, '#181b22');
+        dctx.fillStyle = g;
+        dctx.fillRect(x, y, w, h);
+
+        // Bisel de luz e sombra
+        dctx.fillStyle = 'rgba(200, 215, 230, 0.15)';
+        dctx.fillRect(x, y, w, 2);
+        dctx.fillRect(x, y, 2, h);
+        dctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+        dctx.fillRect(x, y + h - 2, w, 2);
+        dctx.fillRect(x + w - 2, y, 2, h);
+
+        // Bump
+        bctx.fillStyle = '#7a7a7a';
+        bctx.fillRect(x, y, w, h);
+        bctx.fillStyle = '#ffffff';
+        bctx.fillRect(x, y, w, 2);
+        bctx.fillStyle = '#000000';
+        bctx.fillRect(x, y + h - 2, w, 2);
+
+        // Roughness (superfície polida nos centros das lajes)
+        rctx.fillStyle = '#555555';
+        rctx.fillRect(x, y, w, h);
+      }
+    }
+
+    this._aplicarRuido(dctx, size, 0.05, true);
+    this._aplicarRuido(bctx, size, 0.08, false);
+    this._aplicarRuido(rctx, size, 0.05, false);
+  }
+
+  /**
+   * 1.C PISO RITUAL CONCÊNTRICO DO ABISMO (DUNGEON RITUAL)
+   * Círculos rúnicos e inscrições de sacrifício sob alvenaria circular
+   */
+  _desenharDungeonRitual(dctx, bctx, rctx, size) {
+    this._desenharDungeonStone(dctx, bctx, rctx, size);
+    const mid = size / 2;
+
+    dctx.strokeStyle = 'rgba(168, 85, 247, 0.45)';
+    dctx.lineWidth = 3;
+    dctx.beginPath();
+    dctx.arc(mid, mid, size * 0.42, 0, Math.PI * 2);
+    dctx.stroke();
+
+    dctx.strokeStyle = 'rgba(201, 162, 39, 0.55)';
+    dctx.lineWidth = 1.5;
+    dctx.beginPath();
+    dctx.arc(mid, mid, size * 0.28, 0, Math.PI * 2);
+    dctx.stroke();
+
+    // Glifo central
+    dctx.fillStyle = 'rgba(239, 68, 68, 0.4)';
+    dctx.beginPath();
+    dctx.arc(mid, mid, 6, 0, Math.PI * 2);
+    dctx.fill();
   }
 
   /**
