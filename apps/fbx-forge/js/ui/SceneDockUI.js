@@ -1,13 +1,23 @@
 /**
- * SceneDockUI.js · Painel de Cena & Árvore de Nós Soberana (Estilo Godot 4)
+ * SceneDockUI.js · Painel de Cena & Grafo Hierárquico de Nós (Estilo Godot 4)
  * 
- * Posicionado no painel lateral esquerdo (Dock Scene), exibe a árvore canônica
- * de nós da cena em edição (Peça Solo ou Cena do Ato):
- * - Nó Raiz (Cena do Ato ou Objeto Mestre Bone)
- * - MeshInstance3D (Sub-malhas com toggle de visibilidade e tintura)
- * - Light3D (OmniLight3D e SpotLight3D com indicador de cor e flicker)
- * - CollisionShape3D (Colisor e Footprint da grade)
- * - PlayerSpawn (Marcador 3D de nascimento do jogador)
+ * Posicionado no painel lateral esquerdo (Dock Scene), exibe o verdadeiro grafo
+ * de nós (Scene Graph) com suporte a agrupamento Pai/Filho, camadas de luz,
+ * colisores, chamadas/scripts de ação e marcador PlayerSpawn:
+ * 
+ * - MODO CENA DO ATO:
+ *   • Nó Raiz: 🏛️ Nome da Cena Ativa (ex: Estrato I · Cripta dos Ossos)
+ *   • 📁 Iluminação & Frestas (Luar Direcional, Luz Ambiente)
+ *   • 📁 Pavimentação & Terreno (Agrupador colapsável dos blocos de piso)
+ *   • 📁 Estrutura & Paredes (Paredes, cantos e portais instanciados no mapa)
+ *   • 📁 Dispositivos & Mobiliário (Entidades com nós filhos de Mesh, Luz e Ações)
+ *   • ⚔️ PlayerSpawn (Marker3D de nascimento do jogador)
+ * 
+ * - MODO PEÇA SOLO (DISSECAÇÃO):
+ *   • Nó Raiz: 🦴 Bone Master (Nome do modelo inspecionado)
+ *   • 🔹 MeshInstance3D (Sub-malhas individuais com visibilidade e vértices)
+ *   • 💡 Light3D (OmniLight3D / SpotLight3D anexadas)
+ *   • 🛡️ CollisionShape3D (Footprint do grid)
  */
 
 export class SceneDockUI {
@@ -15,22 +25,31 @@ export class SceneDockUI {
     container,
     viewer,
     catalog,
-    lightLayersUI,
-    sceneTreeUI,
-    modal,
+    projectGovernance = null,
+    lightLayersUI = null,
+    sceneTreeUI = null,
+    modal = null,
+    getViewMode = null,
     onNodeSelected = null
   }) {
     this.container = container;
     this.viewer = viewer;
     this.catalog = catalog;
+    this.projectGovernance = projectGovernance;
     this.lightLayersUI = lightLayersUI;
     this.sceneTreeUI = sceneTreeUI;
     this.modal = modal;
+    this.getViewMode = getViewMode;
     this.onNodeSelected = onNodeSelected;
 
     this.selectedNodeId = null;
-    this.selectedNodeType = null; // 'root' | 'mesh' | 'light' | 'collision' | 'spawn'
+    this.selectedNodeType = null; // 'root' | 'group' | 'object' | 'mesh' | 'light' | 'collision' | 'spawn'
     this.searchQuery = '';
+    
+    // Grupos colapsáveis por padrão na Cena
+    this.expandedFolders = new Set(['group_props', 'group_structure', 'group_lights']);
+    this.expandedObjects = new Set();
+
     this._eventListeners = [];
 
     this._init();
@@ -55,7 +74,7 @@ export class SceneDockUI {
         
         <!-- BARRA DE FERRAMENTAS DO SCENE DOCK -->
         <div class="bone-scene-toolbar" style="display: flex; gap: 4px; padding: 6px; background: #131620; border-bottom: 1px solid #1e2436; align-items: center; flex-wrap: wrap;">
-          <!-- BOTÃO ADICIONAR NÓ (DROPDOWN) -->
+          <!-- BOTÃO ADICIONAR NÓ (DROPDOWN ESTILO GODOT) -->
           <div class="bone-add-node-wrap" style="position: relative;">
             <button id="btnSceneAddNode" class="bone-icon-btn" title="Adicionar Nó à Cena (Godot)" style="font-size: 0.72rem; padding: 3px 8px; color: #4ade80; border-color: rgba(74, 222, 128, 0.4); font-weight: bold;">
               + Nó ▾
@@ -212,12 +231,16 @@ export class SceneDockUI {
   handleFocusSelectedNode() {
     if (!this.selectedNodeId || !this.viewer) return;
 
-    if (this.selectedNodeType === 'mesh' && this.viewer.currentModel) {
-      this.viewer.currentModel.traverse((child) => {
-        if (child.uuid === this.selectedNodeId && typeof this.viewer.focusOnMesh === 'function') {
-          this.viewer.focusOnMesh(child);
-        }
-      });
+    if (this.selectedNodeType === 'object' || this.selectedNodeType === 'mesh') {
+      if (this.viewer.selectedNode && typeof this.viewer.focusOnMesh === 'function') {
+        this.viewer.focusOnMesh(this.viewer.selectedNode);
+      } else if (this.viewer.currentModel) {
+        this.viewer.currentModel.traverse((child) => {
+          if (child.uuid === this.selectedNodeId || child.name === this.selectedNodeId) {
+            this.viewer.focusOnMesh(child);
+          }
+        });
+      }
     } else if (typeof this.viewer.resetCamera === 'function') {
       this.viewer.resetCamera();
     }
@@ -241,6 +264,20 @@ export class SceneDockUI {
         this.render();
         if (this.modal) this.modal.showToast('Marcador PlayerSpawn removido.', 'gold');
       }
+    } else if (this.selectedNodeType === 'object') {
+      // Remove objeto instanciado na cena
+      if (this.viewer && this.viewer.currentModel) {
+        const toRemove = this.viewer.currentModel.children.find(
+          c => c.uuid === this.selectedNodeId || c.name === this.selectedNodeId
+        );
+        if (toRemove) {
+          this.viewer.currentModel.remove(toRemove);
+          if (this.viewer.selectedNode === toRemove) this.viewer.selectNode(null);
+          this.selectedNodeId = null;
+          this.render();
+          if (this.modal) this.modal.showToast(`Nó '${toRemove.name}' removido da cena.`, 'blood');
+        }
+      }
     } else if (this.selectedNodeType === 'mesh' && this.sceneTreeUI) {
       if (typeof this.sceneTreeUI.handleDeleteSelectedNode === 'function') {
         this.sceneTreeUI.handleDeleteSelectedNode();
@@ -255,25 +292,334 @@ export class SceneDockUI {
     const badge = this.container.querySelector('#sceneTotalNodesBadge');
     if (!scrollArea) return;
 
-    const activeItem = this.catalog ? this.catalog.getSelectedItem() : null;
     const currentModel = this.viewer ? this.viewer.currentModel : null;
+    const isActScene = Boolean(
+      (this.getViewMode && this.getViewMode() === 'act_scene') ||
+      (currentModel && (currentModel.userData?.isMasterScene || (currentModel.name || '').startsWith('MasterScene_')))
+    );
 
-    if (!activeItem && !currentModel) {
-      scrollArea.innerHTML = `
-        <div style="padding: 24px; text-align: center; color: #64748b; font-size: 0.7rem;">
-          Nenhum modelo ou cena carregada.<br/>
-          <span style="font-size: 0.65rem; color: #475569;">Selecione um asset no FileSystem ou gere uma Cena do Ato.</span>
-        </div>
+    if (isActScene && currentModel) {
+      this._renderActSceneTree(scrollArea, badge, currentModel);
+    } else {
+      this._renderSoloPieceTree(scrollArea, badge, currentModel);
+    }
+  }
+
+  /**
+   * MODO CENA DO ATO · HIERARQUIA CANÔNICA DE NÓS (ESTILO GODOT 4)
+   * Organiza o grafo por grupos lógicos: Ambiente/Luzes, Terreno, Paredes e Objetos/Dispositivos
+   */
+  _renderActSceneTree(scrollArea, badge, masterScene) {
+    scrollArea.innerHTML = '';
+
+    const sceneDesc = this.projectGovernance ? this.projectGovernance.getActiveSceneDescriptor() : null;
+    const game = this.catalog ? this.catalog.currentGame : 'dungeon';
+    const sceneName = sceneDesc?.nome || `${game.toUpperCase()} · Cena Principal`;
+
+    // 1. NÓ RAIZ DA CENA (PackedScene / Node3D)
+    const isRootSelected = (this.selectedNodeId === 'scene_root');
+    const rootEl = document.createElement('div');
+    rootEl.className = `bone-scene-node-row ${isRootSelected ? 'selected' : ''}`;
+    rootEl.style.cssText = `
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.72rem;
+      color: ${isRootSelected ? '#fbbf24' : '#f8fafc'};
+      background: ${isRootSelected ? 'rgba(251, 191, 36, 0.18)' : 'rgba(255, 255, 255, 0.04)'};
+      border-left: ${isRootSelected ? '3px solid #fbbf24' : '3px solid transparent'};
+      font-weight: bold;
+    `;
+    rootEl.innerHTML = `
+      <span style="font-size: 0.65rem; color: #fbbf24;">▼</span>
+      <span style="font-size: 0.9rem;">🏛️</span>
+      <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">${sceneName}</span>
+      <span style="font-size: 0.58rem; color: #fbbf24; background: rgba(251,191,36,0.15); padding: 1px 5px; border-radius: 2px;">Cena Godot</span>
+    `;
+    rootEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.selectNode('scene_root', 'root', sceneName, masterScene);
+    });
+    scrollArea.appendChild(rootEl);
+
+    // Contêiner de Nós da Cena
+    const sceneNodesWrapper = document.createElement('div');
+    sceneNodesWrapper.style.cssText = 'display: flex; flex-direction: column; gap: 2px; margin-left: 10px; border-left: 1px dashed rgba(255,255,255,0.08); padding-left: 6px; margin-top: 3px;';
+
+    // Separação em Grupos Ontológicos
+    const groupTerrainNodes = [];
+    const groupStructureNodes = [];
+    const groupPropsNodes = [];
+    let lightCount = 0;
+
+    for (const child of masterScene.children) {
+      if (child.userData?.isTerrainLayer || (child.name || '').startsWith('Camada_Terrenos_')) {
+        groupTerrainNodes.push(child);
+        continue;
+      }
+
+      const cleanId = String(child.userData?.modelId || child.name || '').toLowerCase().replace(/\.[^/.]+$/, '');
+      const isWallOrStructure = (
+        cleanId.includes('parede') ||
+        cleanId.includes('portal') ||
+        cleanId.includes('porta') ||
+        cleanId.includes('pilar') ||
+        cleanId.includes('muro') ||
+        cleanId.includes('canto')
+      );
+
+      if (isWallOrStructure) {
+        groupStructureNodes.push(child);
+      } else {
+        groupPropsNodes.push(child);
+      }
+    }
+
+    let totalNodesCount = 1 + masterScene.children.length;
+
+    // 2. PASTA 1: ILUMINAÇÃO & AMBIENTE (Luar, DirectionalLight, Ambient)
+    this._renderFolderGroup(sceneNodesWrapper, {
+      id: 'group_lights',
+      icon: '💡',
+      title: 'Iluminação & Ambiente',
+      countLabel: '3 nós de luz',
+      color: '#fbbf24',
+      renderChildren: (container) => {
+        this._renderSubItemRow(container, {
+          icon: '☀️',
+          title: 'DirectionalLight3D (Luar Isométrico)',
+          badge: 'Sombra PCF',
+          color: '#cbd5e1',
+          onClick: () => this.selectNode('light_moon', 'light', 'DirectionalLight3D Luar')
+        });
+        this._renderSubItemRow(container, {
+          icon: '🕯️',
+          title: 'AmbientLight (Penumbra Cripta)',
+          badge: '0.75x',
+          color: '#94a3b8',
+          onClick: () => this.selectNode('light_ambient', 'light', 'AmbientLight Penumbra')
+        });
+      }
+    });
+
+    // 3. PASTA 2: PAVIMENTAÇÃO & TERRENO (Agrupador colapsável dos blocos de piso)
+    if (groupTerrainNodes.length > 0) {
+      const terrainLayer = groupTerrainNodes[0];
+      const tileCount = terrainLayer.children ? terrainLayer.children.length : 0;
+      this._renderFolderGroup(sceneNodesWrapper, {
+        id: 'group_terrain',
+        icon: '🪨',
+        title: 'Pavimentação & Terreno',
+        countLabel: `${tileCount} tiles`,
+        color: '#94a3b8',
+        renderChildren: (container) => {
+          this._renderSubItemRow(container, {
+            icon: '🏁',
+            title: 'Grid 24×24 (96m² Solo de Cantaria)',
+            badge: '4.0m tile',
+            color: '#64748b',
+            onClick: () => this.selectNode(terrainLayer.uuid, 'group', 'Camada de Terrenos', terrainLayer)
+          });
+        }
+      });
+    }
+
+    // 4. PASTA 3: ESTRUTURAS & PAREDES (Paredes, cantos e abóbadas)
+    if (groupStructureNodes.length > 0) {
+      this._renderFolderGroup(sceneNodesWrapper, {
+        id: 'group_structure',
+        icon: '🧱',
+        title: 'Estruturas & Paredes',
+        countLabel: `${groupStructureNodes.length} nós`,
+        color: '#38bdf8',
+        renderChildren: (container) => {
+          for (const wallNode of groupStructureNodes) {
+            this._renderSceneEntityNode(container, wallNode, '🧱');
+          }
+        }
+      });
+    }
+
+    // 5. PASTA 4: DISPOSITIVOS & MOBILIÁRIO (Candelabros, gaiolas, pedestais, grimórios)
+    if (groupPropsNodes.length > 0) {
+      this._renderFolderGroup(sceneNodesWrapper, {
+        id: 'group_props',
+        icon: '📦',
+        title: 'Dispositivos & Mobiliário',
+        countLabel: `${groupPropsNodes.length} entidades`,
+        color: '#c084fc',
+        renderChildren: (container) => {
+          for (const propNode of groupPropsNodes) {
+            this._renderSceneEntityNode(container, propNode, '📦');
+          }
+        }
+      });
+    }
+
+    // 6. NÓ DE PLAYER SPAWN (Marker3D de entrada)
+    const spawnNode = masterScene.userData?.playerSpawn || (this.catalog && this.catalog.getSelectedItem()?.playerSpawn);
+    if (spawnNode || true) {
+      totalNodesCount++;
+      const isSpawnSelected = (this.selectedNodeId === 'scene_spawn');
+      const spawnEl = document.createElement('div');
+      spawnEl.className = `bone-scene-node-row ${isSpawnSelected ? 'selected' : ''}`;
+      spawnEl.style.cssText = `
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 6px;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 0.68rem;
+        color: ${isSpawnSelected ? '#f43f5e' : '#cbd5e1'};
+        background: ${isSpawnSelected ? 'rgba(244, 63, 94, 0.15)' : 'transparent'};
+        border-left: ${isSpawnSelected ? '2px solid #f43f5e' : '2px solid transparent'};
       `;
-      if (badge) badge.textContent = '0 nós';
+      spawnEl.innerHTML = `
+        <span style="font-size: 0.75rem; color: #f43f5e;">⚔️</span>
+        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">PlayerSpawn (Entrada do Herói)</span>
+        <span style="font-size: 0.58rem; color: #f43f5e; background: rgba(244,63,94,0.15); padding: 1px 4px; border-radius: 2px;">Marker3D</span>
+      `;
+      spawnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.selectNode('scene_spawn', 'spawn', 'PlayerSpawn (Marker3D)');
+      });
+      sceneNodesWrapper.appendChild(spawnEl);
+    }
+
+    scrollArea.appendChild(sceneNodesWrapper);
+
+    if (badge) {
+      badge.textContent = `${totalNodesCount} nós`;
+    }
+  }
+
+  /**
+   * Renderiza uma Entidade de Cena (Node3D com nós filhos de Malha, Luz e Colisão)
+   */
+  _renderSceneEntityNode(parentContainer, object3D, defaultIcon = '📦') {
+    const rawName = object3D.name || 'Entidade_Node3D';
+    if (this.searchQuery && !rawName.toLowerCase().includes(this.searchQuery)) {
       return;
     }
 
-    scrollArea.innerHTML = '';
-    let totalNodesCount = 1; // Nó Raiz
+    const isSelected = (this.selectedNodeId === object3D.uuid || this.selectedNodeId === rawName);
+    const isExpanded = this.expandedObjects.has(object3D.uuid);
+    const cleanLabel = rawName.replace(/\.[^/.]+$/, '');
 
-    // 1. NÓ RAIZ (Node3D / Bone Master)
-    const rootName = activeItem ? (activeItem.name || activeItem.id || 'Cena') : 'MasterScene';
+    // Detecta nós filhos acoplados (Luzes, Colisores, Meshes)
+    const childLights = [];
+    const childMeshes = [];
+    object3D.traverse((c) => {
+      if (c.isLight) childLights.push(c);
+      if (c.isMesh) childMeshes.push(c);
+    });
+
+    const hasChildren = (childLights.length > 0 || childMeshes.length > 0 || object3D.userData?.luzes);
+
+    const row = document.createElement('div');
+    row.className = `bone-scene-node-row ${isSelected ? 'selected' : ''}`;
+    row.setAttribute('data-node-id', object3D.uuid);
+    row.style.cssText = `
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 6px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 0.68rem;
+      color: ${isSelected ? '#38bdf8' : '#e2e8f0'};
+      background: ${isSelected ? 'rgba(56, 189, 248, 0.15)' : 'transparent'};
+      border-left: ${isSelected ? '2px solid #38bdf8' : '2px solid transparent'};
+    `;
+
+    const arrowIcon = hasChildren ? (isExpanded ? '▼' : '▶') : '•';
+
+    let lightBadge = '';
+    if (childLights.length > 0) {
+      lightBadge = `<span style="font-size: 0.6rem; color: #fbbf24;" title="Contém ${childLights.length} nó(s) de luz acoplado(s)">💡</span>`;
+    }
+
+    row.innerHTML = `
+      <span class="tree-arrow-toggle" style="font-size: 0.58rem; color: #64748b; width: 10px; text-align: center;">${arrowIcon}</span>
+      <span style="font-size: 0.75rem;">${defaultIcon}</span>
+      <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;" title="${rawName}">${cleanLabel}</span>
+      ${lightBadge}
+      <span style="font-size: 0.56rem; color: #64748b; background: rgba(0,0,0,0.3); padding: 1px 4px; border-radius: 2px;">Node3D</span>
+    `;
+
+    const arrowBtn = row.querySelector('.tree-arrow-toggle');
+    if (arrowBtn && hasChildren) {
+      arrowBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isExpanded) this.expandedObjects.delete(object3D.uuid);
+        else this.expandedObjects.add(object3D.uuid);
+        this.render();
+      });
+    }
+
+    row.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.selectNode(object3D.uuid, 'object', cleanLabel, object3D);
+    });
+
+    parentContainer.appendChild(row);
+
+    // Se o nó estiver expandido, exibe seus componentes filhos (Mesh, Luz, Colisor)
+    if (hasChildren && isExpanded) {
+      const subGroup = document.createElement('div');
+      subGroup.style.cssText = 'display: flex; flex-direction: column; gap: 2px; margin-left: 14px; border-left: 1px dashed rgba(56, 189, 248, 0.2); padding-left: 6px; margin-top: 2px;';
+
+      // 1. Componente Geométrico (MeshInstance3D)
+      if (childMeshes.length > 0) {
+        this._renderSubItemRow(subGroup, {
+          icon: '🔹',
+          title: `MeshInstance3D (${childMeshes.length} malhas)`,
+          badge: 'Visual 3D',
+          color: '#94a3b8',
+          onClick: () => this.selectNode(childMeshes[0].uuid, 'mesh', 'MeshInstance3D', childMeshes[0])
+        });
+      }
+
+      // 2. Componentes de Luz Filhos (OmniLight3D / SpotLight3D)
+      childLights.forEach((light, lIdx) => {
+        const isOmni = light.isPointLight || light.type === 'PointLight';
+        const lIcon = isOmni ? '💡' : '🔦';
+        const hexColor = '#' + (light.color ? light.color.getHexString() : 'fbbf24');
+        this._renderSubItemRow(subGroup, {
+          icon: lIcon,
+          title: `Light3D_${lIdx + 1} (${light.intensity?.toFixed(1) || '1.8'}x)`,
+          badge: isOmni ? 'OmniLight3D' : 'SpotLight3D',
+          color: hexColor,
+          onClick: () => this.selectNode(`light_${lIdx}`, 'light', `Light3D_${lIdx + 1}`, light)
+        });
+      });
+
+      // 3. Colisor Rúnico (CollisionShape3D)
+      const fp = object3D.userData?.footprint || '1x1';
+      this._renderSubItemRow(subGroup, {
+        icon: '🛡️',
+        title: `CollisionShape3D (${fp})`,
+        badge: 'Física',
+        color: '#a3e635',
+        onClick: () => this.selectNode(`col_${object3D.uuid}`, 'collision', `CollisionShape3D (${fp})`, object3D)
+      });
+
+      parentContainer.appendChild(subGroup);
+    }
+  }
+
+  /**
+   * MODO PEÇA SOLO (DISSECAÇÃO CIRÚRGICA DE BONE)
+   */
+  _renderSoloPieceTree(scrollArea, badge, currentModel) {
+    scrollArea.innerHTML = '';
+
+    const activeItem = this.catalog ? this.catalog.getSelectedItem() : null;
+    const rootName = activeItem ? (activeItem.name || activeItem.id || 'Peça Solo') : 'Bone Master';
     const isRootSelected = (this.selectedNodeId === 'root');
 
     const rootEl = document.createElement('div');
@@ -282,32 +628,33 @@ export class SceneDockUI {
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 6px;
-      border-radius: 3px;
+      padding: 5px 8px;
+      border-radius: 4px;
       cursor: pointer;
       font-size: 0.72rem;
       color: ${isRootSelected ? '#fbbf24' : '#f8fafc'};
-      background: ${isRootSelected ? 'rgba(251, 191, 36, 0.15)' : 'rgba(255, 255, 255, 0.03)'};
-      border-left: ${isRootSelected ? '2px solid #fbbf24' : '2px solid transparent'};
+      background: ${isRootSelected ? 'rgba(251, 191, 36, 0.18)' : 'rgba(255, 255, 255, 0.04)'};
+      border-left: ${isRootSelected ? '3px solid #fbbf24' : '3px solid transparent'};
       font-weight: bold;
     `;
     rootEl.innerHTML = `
-      <span style="font-size: 0.65rem; color: #94a3b8;">▼</span>
-      <span style="font-size: 0.85rem;">🏛️</span>
+      <span style="font-size: 0.65rem; color: #fbbf24;">▼</span>
+      <span style="font-size: 0.9rem;">🦴</span>
       <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">${rootName}</span>
-      <span style="font-size: 0.58rem; color: #64748b; background: rgba(0,0,0,0.3); padding: 1px 4px; border-radius: 2px;">Node3D</span>
+      <span style="font-size: 0.58rem; color: #fbbf24; background: rgba(251,191,36,0.15); padding: 1px 5px; border-radius: 2px;">Bone Master</span>
     `;
     rootEl.addEventListener('click', (e) => {
       e.stopPropagation();
-      this.selectNode('root', 'root', rootName);
+      this.selectNode('root', 'root', rootName, currentModel);
     });
     scrollArea.appendChild(rootEl);
 
-    // CONTAINER DE FILHOS
     const childrenContainer = document.createElement('div');
-    childrenContainer.style.cssText = 'display: flex; flex-direction: column; gap: 2px; margin-left: 14px; border-left: 1px dashed rgba(255,255,255,0.08); padding-left: 6px; margin-top: 2px;';
+    childrenContainer.style.cssText = 'display: flex; flex-direction: column; gap: 2px; margin-left: 10px; border-left: 1px dashed rgba(255,255,255,0.08); padding-left: 6px; margin-top: 3px;';
 
-    // 2. NÓS DE SUB-MALHAS (MeshInstance3D)
+    let totalNodesCount = 1;
+
+    // Sub-malhas geométricas (MeshInstance3D)
     if (currentModel) {
       const meshes = [];
       currentModel.traverse((child) => {
@@ -316,13 +663,12 @@ export class SceneDockUI {
 
       for (const mesh of meshes) {
         const meshName = mesh.name || 'MeshInstance3D';
-        if (this.searchQuery && !meshName.toLowerCase().includes(this.searchQuery)) {
-          continue;
-        }
+        if (this.searchQuery && !meshName.toLowerCase().includes(this.searchQuery)) continue;
 
         totalNodesCount++;
         const isSelected = (this.selectedNodeId === mesh.uuid);
         const isVisible = (mesh.visible !== false);
+        const triCount = mesh.geometry?.index ? (mesh.geometry.index.count / 3) : (mesh.geometry?.attributes?.position?.count / 3 || 0);
 
         const meshRow = document.createElement('div');
         meshRow.className = `bone-scene-node-row ${isSelected ? 'selected' : ''}`;
@@ -338,8 +684,6 @@ export class SceneDockUI {
           background: ${isSelected ? 'rgba(56, 189, 248, 0.15)' : 'transparent'};
           border-left: ${isSelected ? '2px solid #38bdf8' : '2px solid transparent'};
         `;
-
-        const triCount = mesh.geometry?.index ? (mesh.geometry.index.count / 3) : (mesh.geometry?.attributes?.position?.count / 3 || 0);
 
         meshRow.innerHTML = `
           <button class="node-vis-toggle" style="background: none; border: none; cursor: pointer; font-size: 0.7rem; padding: 0; color: ${isVisible ? '#94a3b8' : '#475569'};" title="Alternar Visibilidade">
@@ -366,7 +710,7 @@ export class SceneDockUI {
       }
     }
 
-    // 3. NÓS DE LUZ (OmniLight3D / SpotLight3D)
+    // Camadas de Luz Anexadas ao Bone
     const lights = this.lightLayersUI ? this.lightLayersUI.activeLights : (activeItem?.luzes || []);
     if (Array.isArray(lights)) {
       lights.forEach((light, idx) => {
@@ -374,13 +718,8 @@ export class SceneDockUI {
         const isSelected = (this.selectedNodeId === lightId);
         const lightName = light.name || `Light_${idx + 1}`;
         const isOmni = (light.tipo === 'OmniLight3D' || !light.tipo);
-        const icon = isOmni ? '💡' : '🔦';
-
-        if (this.searchQuery && !lightName.toLowerCase().includes(this.searchQuery)) {
-          return;
-        }
-
         totalNodesCount++;
+
         const lightRow = document.createElement('div');
         lightRow.className = `bone-scene-node-row ${isSelected ? 'selected' : ''}`;
         lightRow.style.cssText = `
@@ -395,93 +734,98 @@ export class SceneDockUI {
           background: ${isSelected ? 'rgba(251, 191, 36, 0.15)' : 'transparent'};
           border-left: ${isSelected ? '2px solid #fbbf24' : '2px solid transparent'};
         `;
-
         lightRow.innerHTML = `
-          <span style="font-size: 0.75rem;">${icon}</span>
+          <span style="font-size: 0.75rem;">${isOmni ? '💡' : '🔦'}</span>
           <span style="width: 8px; height: 8px; border-radius: 50%; background: ${light.cor || '#fbbf24'}; display: inline-block;"></span>
           <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">${lightName}</span>
           <span style="font-size: 0.58rem; color: #fbbf24;">${light.energia ?? 1.5}x</span>
           <span style="font-size: 0.58rem; color: #64748b;">${light.tipo || 'OmniLight3D'}</span>
         `;
-
         lightRow.addEventListener('click', (e) => {
           e.stopPropagation();
           this.selectNode(lightId, 'light', lightName, light);
         });
-
         childrenContainer.appendChild(lightRow);
       });
     }
 
-    // 4. NÓ DE COLISÃO (CollisionShape3D)
-    if (activeItem && activeItem.footprint) {
-      const colId = 'collision_node';
-      const isSelected = (this.selectedNodeId === colId);
-      totalNodesCount++;
-
-      const colRow = document.createElement('div');
-      colRow.className = `bone-scene-node-row ${isSelected ? 'selected' : ''}`;
-      colRow.style.cssText = `
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 3px 6px;
-        border-radius: 3px;
-        cursor: pointer;
-        font-size: 0.68rem;
-        color: ${isSelected ? '#a3e635' : '#cbd5e1'};
-        background: ${isSelected ? 'rgba(163, 230, 53, 0.15)' : 'transparent'};
-        border-left: ${isSelected ? '2px solid #a3e635' : '2px solid transparent'};
-      `;
-      colRow.innerHTML = `
-        <span style="font-size: 0.75rem; color: #a3e635;">🛡️</span>
-        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">CollisionShape3D</span>
-        <span style="font-size: 0.58rem; color: #4ade80;">${activeItem.footprint}</span>
-      `;
-      colRow.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.selectNode(colId, 'collision', `CollisionShape3D (${activeItem.footprint})`, activeItem);
-      });
-      childrenContainer.appendChild(colRow);
-    }
-
-    // 5. NÓ DE PLAYER SPAWN (Marker3D / PlayerSpawn)
-    if (activeItem && activeItem.playerSpawn) {
-      const spawnId = 'spawn_node';
-      const isSelected = (this.selectedNodeId === spawnId);
-      totalNodesCount++;
-
-      const spawnRow = document.createElement('div');
-      spawnRow.className = `bone-scene-node-row ${isSelected ? 'selected' : ''}`;
-      spawnRow.style.cssText = `
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 3px 6px;
-        border-radius: 3px;
-        cursor: pointer;
-        font-size: 0.68rem;
-        color: ${isSelected ? '#f43f5e' : '#cbd5e1'};
-        background: ${isSelected ? 'rgba(244, 63, 94, 0.15)' : 'transparent'};
-        border-left: ${isSelected ? '2px solid #f43f5e' : '2px solid transparent'};
-      `;
-      spawnRow.innerHTML = `
-        <span style="font-size: 0.75rem; color: #f43f5e;">⚔️</span>
-        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">PlayerSpawn</span>
-        <span style="font-size: 0.58rem; color: #f43f5e;">Marker3D</span>
-      `;
-      spawnRow.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.selectNode(spawnId, 'spawn', 'PlayerSpawn', activeItem.playerSpawn);
-      });
-      childrenContainer.appendChild(spawnRow);
-    }
-
     scrollArea.appendChild(childrenContainer);
+    if (badge) badge.textContent = `${totalNodesCount} nós`;
+  }
 
-    if (badge) {
-      badge.textContent = `${totalNodesCount} nós`;
+  /**
+   * Helper para renderizar pastas retráteis de grupo (Pastas Lógicas de Cena)
+   */
+  _renderFolderGroup(parentEl, { id, icon, title, countLabel, color, renderChildren }) {
+    const isExpanded = this.expandedFolders.has(id);
+
+    const folderRow = document.createElement('div');
+    folderRow.style.cssText = `
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 6px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 0.68rem;
+      color: ${color || '#cbd5e1'};
+      background: rgba(255, 255, 255, 0.02);
+      font-weight: 600;
+      user-select: none;
+    `;
+    folderRow.innerHTML = `
+      <span style="font-size: 0.58rem; color: #64748b; width: 10px; text-align: center;">${isExpanded ? '▼' : '▶'}</span>
+      <span style="font-size: 0.8rem;">${icon}</span>
+      <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">${title}</span>
+      <span style="font-size: 0.58rem; color: #64748b; margin-left: auto;">${countLabel || ''}</span>
+    `;
+
+    folderRow.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isExpanded) this.expandedFolders.delete(id);
+      else this.expandedFolders.add(id);
+      this.render();
+    });
+
+    parentEl.appendChild(folderRow);
+
+    if (isExpanded) {
+      const subContainer = document.createElement('div');
+      subContainer.style.cssText = 'display: flex; flex-direction: column; gap: 2px; margin-left: 12px; border-left: 1px dashed rgba(255,255,255,0.08); padding-left: 6px; margin-top: 2px;';
+      if (typeof renderChildren === 'function') {
+        renderChildren(subContainer);
+      }
+      parentEl.appendChild(subContainer);
     }
+  }
+
+  /**
+   * Helper para renderizar linhas simples de componentes filhos
+   */
+  _renderSubItemRow(parentEl, { icon, title, badge, color, onClick }) {
+    const row = document.createElement('div');
+    row.style.cssText = `
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 4px;
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 0.65rem;
+      color: ${color || '#cbd5e1'};
+    `;
+    row.innerHTML = `
+      <span style="font-size: 0.72rem;">${icon}</span>
+      <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">${title}</span>
+      <span style="font-size: 0.55rem; color: #64748b; background: rgba(0,0,0,0.25); padding: 1px 4px; border-radius: 2px;">${badge}</span>
+    `;
+    if (typeof onClick === 'function') {
+      row.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onClick();
+      });
+    }
+    parentEl.appendChild(row);
   }
 
   selectNode(nodeId, type, nodeName, nodeData = null) {
@@ -497,19 +841,21 @@ export class SceneDockUI {
     if (footerType) footerType.textContent = type.toUpperCase();
 
     let icon = '🌲';
-    if (type === 'mesh') icon = '🔹';
+    if (type === 'object') icon = '📦';
+    else if (type === 'mesh') icon = '🔹';
     else if (type === 'light') icon = '💡';
     else if (type === 'collision') icon = '🛡️';
     else if (type === 'spawn') icon = '⚔️';
+    else if (type === 'group') icon = '📁';
     if (footerIcon) footerIcon.textContent = icon;
 
     if (btnDelete) {
-      btnDelete.disabled = (type === 'root');
+      btnDelete.disabled = (type === 'root' || type === 'group');
     }
 
     this.render();
 
-    // Sincroniza com inspetor direito
+    // Sincroniza com o inspetor direito
     this._syncInspectorWithNode(type, nodeData);
 
     if (typeof this.onNodeSelected === 'function') {
@@ -519,14 +865,10 @@ export class SceneDockUI {
 
   _syncInspectorWithNode(type, nodeData) {
     if (type === 'light') {
-      // Abre e destaca o acordeão de luzes
       const secLight = document.getElementById('secLightNodes');
-      if (secLight && !secLight.classList.contains('open')) {
-        secLight.classList.add('open');
-      }
+      if (secLight && !secLight.classList.contains('open')) secLight.classList.add('open');
       secLight?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    } else if (type === 'mesh') {
-      // Abre e destaca o transform e dissector
+    } else if (type === 'object' || type === 'mesh') {
       const secTransform = document.getElementById('secTransform');
       const secDissector = document.getElementById('secDissector');
       if (secTransform && !secTransform.classList.contains('open')) secTransform.classList.add('open');
@@ -537,6 +879,59 @@ export class SceneDockUI {
     } else if (type === 'root') {
       const secLore = document.getElementById('secLore');
       if (secLore && !secLore.classList.contains('open')) secLore.classList.add('open');
+    }
+  }
+
+  syncSelectionFrom3D(node) {
+    if (!node) return;
+    const currentModel = this.viewer ? this.viewer.currentModel : null;
+    if (!currentModel) return;
+
+    const isActScene = Boolean(
+      (this.getViewMode && this.getViewMode() === 'act_scene') ||
+      (currentModel.userData?.isMasterScene || (currentModel.name || '').startsWith('MasterScene_'))
+    );
+
+    if (isActScene) {
+      // Procura se o nó é um filho direto da masterScene ou um descendente
+      let targetEntity = node;
+      while (targetEntity && targetEntity.parent && targetEntity.parent !== currentModel) {
+        targetEntity = targetEntity.parent;
+      }
+      if (targetEntity && targetEntity.parent === currentModel) {
+        this.selectedNodeId = targetEntity.uuid;
+        this.selectedNodeType = 'object';
+        const cleanId = String(targetEntity.userData?.modelId || targetEntity.name || '').toLowerCase();
+        const isWall = (
+          cleanId.includes('parede') ||
+          cleanId.includes('portal') ||
+          cleanId.includes('porta') ||
+          cleanId.includes('pilar') ||
+          cleanId.includes('muro') ||
+          cleanId.includes('canto')
+        );
+        if (isWall) this.expandedFolders.add('group_structure');
+        else this.expandedFolders.add('group_props');
+
+        this.render();
+
+        setTimeout(() => {
+          const row = this.container ? this.container.querySelector(`.bone-scene-node-row[data-node-id="${targetEntity.uuid}"]`) : null;
+          if (row) {
+            row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }, 40);
+      }
+    } else {
+      this.selectedNodeId = node.uuid;
+      this.selectedNodeType = node.isMesh ? 'mesh' : (node.isLight ? 'light' : 'object');
+      this.render();
+      setTimeout(() => {
+        const row = this.container ? this.container.querySelector(`.bone-scene-node-row[data-node-id="${node.uuid}"]`) : null;
+        if (row) {
+          row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }, 40);
     }
   }
 

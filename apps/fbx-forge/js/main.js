@@ -171,11 +171,13 @@ class FBXForgeApp {
       container: document.getElementById('dockSceneContainer'),
       viewer: this.viewer,
       catalog: this.catalog,
+      projectGovernance: this.projectGovernance,
+      getViewMode: () => this.orchestratorViewMode,
       lightLayersUI: this.lightLayersUI,
       sceneTreeUI: this.sceneTreeUI,
       modal: this.modal,
       onNodeSelected: (nodeId, type, nodeData) => {
-        if (type === 'mesh' && nodeData) {
+        if ((type === 'mesh' || type === 'object' || type === 'group') && nodeData) {
           this.viewer.selectNode(nodeData);
         }
       }
@@ -238,6 +240,9 @@ class FBXForgeApp {
         existingOnNodeSelected(node);
       }
       this._syncTransformInputs(node);
+      if (this.sceneDockUI && node) {
+        this.sceneDockUI.syncSelectionFrom3D(node);
+      }
       if (node) {
         const nodeName = node.name || 'Malha Sem Nome';
         const vertCount = (node.geometry && node.geometry.attributes && node.geometry.attributes.position) ? node.geometry.attributes.position.count : 0;
@@ -574,6 +579,9 @@ class FBXForgeApp {
     // Ouve transformações do Gizmo 3D (estagiadas no cliente até clicar em Consagrar Cápsula ou Salvar Mapa)
     this.viewer.onTransformChange = (node) => {
       this._syncTransformInputs(node);
+      if (this.sceneDockUI && node) {
+        this.sceneDockUI.syncSelectionFrom3D(node);
+      }
       markStagedMapChange();
     };
 
@@ -1249,6 +1257,9 @@ class FBXForgeApp {
     if (this.orchestratorViewMode === 'act_scene') {
       await this.handleOrchestrateActScene();
     }
+    if (this.sceneDockUI) {
+      this.sceneDockUI.render();
+    }
   }
 
   _updateHeaderProjectPill() {
@@ -1328,6 +1339,9 @@ class FBXForgeApp {
         }
       } else {
         await this.handleOrchestrateActScene();
+      }
+      if (this.sceneDockUI) {
+        this.sceneDockUI.render();
       }
     };
 
@@ -1429,6 +1443,14 @@ class FBXForgeApp {
       this.listUI.render();
       this._updateTelemetry();
       this.modal.showToast('Manifesto recarregado com sucesso!', 'gold');
+    });
+    document.getElementById('menuItemProjectPipeline')?.addEventListener('click', () => {
+      const dock = document.getElementById('boneScannerDock');
+      if (dock) {
+        dock.classList.toggle('collapsed');
+        const isCollapsed = dock.classList.contains('collapsed');
+        this.modal.showToast(isCollapsed ? '📟 Painel Pipeline/Scanner recolhido' : '📟 Painel Pipeline/Scanner expandido', 'gold');
+      }
     });
 
     // Central Project Dropdown (botões com data-switch-project ou data-project-switch)
@@ -2237,6 +2259,7 @@ class FBXForgeApp {
 
       this._syncBoneOutliner();
       if (this.sceneTreeUI) this.sceneTreeUI.render();
+      if (this.sceneDockUI) this.sceneDockUI.render();
 
       this.logScanner(`Cena Master '${sceneDesc?.nome || game.toUpperCase()}' montada com ${sceneGroup.children.length} bones interativos! Clique em qualquer peça no visor para editar.`, 'log-success');
       this.modal.showToast(`Cena montada (${sceneGroup.children.length} bones editáveis)!`, 'gold');

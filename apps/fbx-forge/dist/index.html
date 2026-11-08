@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BONE · Necro Asset Hub & 3D Studio</title>
   
-  <script type="module" crossorigin src="./assets/index-Bo2FFSCe.js"></script>
+  <script type="module" crossorigin src="./assets/index-0in8Noza.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-DMk-uIpq.css">
 </head>
 <body class="bone-studio">
@@ -64,6 +64,11 @@
             <div class="bone-header-menu-item" id="menuItemProjectReloadManifest">
               <span class="menu-label">🔄 Recarregar Manifesto do Servidor</span>
             </div>
+            <div class="bone-header-menu-divider"></div>
+            <div class="bone-header-menu-item" id="menuItemProjectPipeline">
+              <span class="menu-label">📟 Scanner & Pipeline do Projeto</span>
+              <span class="menu-shortcut">F12</span>
+            </div>
           </div>
         </div>
 
@@ -113,14 +118,6 @@
             </div>
           </div>
         </div>
-      </nav>
-
-      <!-- ABAS DE AMBIENTE DE TRABALHO (WORKSPACES) -->
-      <nav class="bone-nav-tabs">
-        <button class="bone-nav-tab active" data-tab="tabSpecs">Assets</button>
-        <button class="bone-nav-tab" data-tab="tabSceneTree">Shading</button>
-        <button class="bone-nav-tab" id="btnHeaderPipeline">Pipeline</button>
-        <button class="bone-nav-tab" data-tab="tabLore">Lore & Ficha</button>
       </nav>
     </div>
 
@@ -212,6 +209,7 @@
         <button id="btnOpenFolder"></button>
         <button id="btnSaveManifest"></button>
         <button id="btnQuickIso"></button>
+        <button id="btnHeaderPipeline"></button>
       </div>
 
       <!-- INPUTS OCULTOS DE FALLBACK -->
