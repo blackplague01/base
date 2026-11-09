@@ -22,7 +22,9 @@ const DARK_TERRAIN = {
   faixa:            { color: 0x786024, roughness: 0.65, metalness: 0.05, emissive: 0x120d02 },
   oleo:             { color: 0x090b10, roughness: 0.12, metalness: 0.85 },
   bueiro:           { color: 0x1f2530, roughness: 0.50, metalness: 0.60 },
-  sangue:           { color: 0x450a14, roughness: 0.28, metalness: 0.10, emissive: 0x140205 }
+  sangue:           { color: 0x450a14, roughness: 0.28, metalness: 0.10, emissive: 0x140205 },
+  grama:            { color: 0x243e22, roughness: 0.95, metalness: 0.02 },
+  grama_parque:     { color: 0x2d5427, roughness: 0.92, metalness: 0.02 }
 };
 
 // Névoa de Guerra (GDD p.1 §2.3)

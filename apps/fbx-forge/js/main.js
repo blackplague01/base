@@ -2071,8 +2071,11 @@ class FBXForgeApp {
         // Malice (dark) é métrico e WYSIWYG: grelha 2m, sem auto-escala por footprint, nome de instância preservado.
         const isMetricProject = game === 'dark';
         const gridGovLoad = projDesc?.engine_governance?.grid_isometrica || {};
-        const TILE_SIZE = Number(gridGovLoad.tile_bone_m) || (isMetricProject ? 2.0 : 4.0);
-        const GRID_HALF = ((Number(gridGovLoad.grid_size) || 24) - 1) / 2;
+        const TILE_SIZE = Number(savedMapResult.data?.gridSpecs?.tile_bone_m || gridGovLoad.tile_bone_m) || (isMetricProject ? 2.0 : 4.0);
+        const mapGridSize = (Array.isArray(savedMapResult.data?.terrainGrid) && savedMapResult.data.terrainGrid.length > 0)
+          ? savedMapResult.data.terrainGrid.length
+          : (Number(savedMapResult.data?.gridSpecs?.grid_size) || Number(gridGovLoad.grid_size) || 24);
+        const GRID_HALF = (mapGridSize - 1) / 2;
         const ESCALAS_ADERECOS_INDIVIDUAIS = {
           pumpkin_orange_jackolantern: 0.38,
           pumpkin_orange: 0.38,
@@ -2110,7 +2113,9 @@ class FBXForgeApp {
             faixa: { modelId: 'dark_faixa_pedestre_1x1', color: 0x524118 },
             oleo: { modelId: 'dark_poca_oleo_1x1', color: 0x050609 },
             bueiro: { modelId: 'dark_bueiro_1x1', color: 0x151921 },
-            sangue: { modelId: 'dark_mancha_sangue_1x1', color: 0x2b040c }
+            sangue: { modelId: 'dark_mancha_sangue_1x1', color: 0x2b040c },
+            grama: { modelId: 'dark_grama_urbana_1x1', color: 0x243e22 },
+            grama_parque: { modelId: 'dark_grama_parque_1x1', color: 0x2d5427 }
           };
           const defaultTerrain = gridGovLoad.terreno_padrao || (isMetricProject ? 'asfalto' : 'dark_grass');
 
@@ -3753,8 +3758,19 @@ class FBXForgeApp {
 
         try {
           this.modal.showToast(`A infundir clipe '${animName}.fbx' no esqueleto...`, 'gold');
-          const animUrl = `../town-builder/assets/characters/animations/${animName}.fbx`;
-          const buffer = await this.fileStore.getModelArrayBuffer(animUrl);
+          const animCandidates = [
+            `/apps/shared/assets/animations/${animName}.fbx`,
+            `./assets/characters/animations/${animName}.fbx`,
+            `../town-builder/assets/characters/animations/${animName}.fbx`
+          ];
+          let buffer = null;
+          for (const cand of animCandidates) {
+            try {
+              buffer = await this.fileStore.getModelArrayBuffer(cand);
+              if (buffer) break;
+            } catch (_) {}
+          }
+          if (!buffer) throw new Error(`Clipe não encontrado: ${animName}.fbx`);
 
           const loader = new THREE.FBXLoader();
           const animObj = loader.parse(buffer, '');
