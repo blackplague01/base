@@ -2211,9 +2211,12 @@ class FBXForgeApp {
           const sclZ = Array.isArray(scl) ? Number(scl[2] || 1) : (typeof scl === 'number' ? scl : Number(scl.z || 1));
 
           try {
-                        let cachedEntry = templateCache.get(effectivePath || cleanNodeId);
+            let cachedEntry = templateCache.get(cleanNodeId);
+            if (!cachedEntry && !cleanNodeId.startsWith('town_') && !cleanNodeId.startsWith('dark_town_') && liveCatItem?.sourceGlb !== 'low_poly_small_town.glb') {
+              cachedEntry = templateCache.get(effectivePath);
+            }
 
-            // Suporte Canonico para extracao modular do pacote low_poly_small_town.glb
+            // Suporte Canônico para extração modular atômica do pacote low_poly_small_town.glb
             if (!cachedEntry && (cleanNodeId.startsWith('town_') || cleanNodeId.startsWith('dark_town_') || liveCatItem?.sourceGlb === 'low_poly_small_town.glb')) {
               let townGltfParsed = templateCache.get('__town_master_parsed__');
               if (!townGltfParsed) {
@@ -2246,9 +2249,9 @@ class FBXForgeApp {
                   town_generator_01: 'generator01_1_90',
                   town_watertank_01: 'watertank01_1_84',
                   town_utilitybox_01: 'utilitybox01_1_92',
-                  town_fence_01: 'fence01_1_115',
-                  town_fence_02: 'fence02_1_133',
-                  town_street_lamp: 'Object_21',
+                  town_fence_01: 'fence01_1_134',
+                  town_fence_02: 'fence02_1_136',
+                  town_street_lamp: 'StreetLamps_217',
                   town_pylon_pole: 'pole_8_174',
                   town_bench_01: 'bench01_1_176',
                   town_sign_01: 'sign01_1_188',
@@ -2256,7 +2259,10 @@ class FBXForgeApp {
                   town_tree_02: 'Object_17'
                 };
 
-                const targetSrc = liveCatItem?.sourceNode || modelToSourceNode[cleanNodeId] || cleanNodeId;
+                const targetSrc = liveCatItem?.sourceNode ||
+                                  modelToSourceNode[cleanNodeId] ||
+                                  modelToSourceNode[cleanNodeId.replace(/^dark_/, '')] ||
+                                  cleanNodeId;
                 const cleanKey = targetSrc.replace(/^dark_town_/, '').replace(/^town_/, '').toLowerCase();
 
                 let targetSubNode = null;
@@ -2309,28 +2315,38 @@ class FBXForgeApp {
             }
 
             if (!cachedEntry && effectivePath) {
-              const buffer = await this.fileStore.getModelArrayBuffer(effectivePath);
-              const parsedObj = await this._parseModelBuffer(buffer, effectiveFormat, effectiveName);
-              if (parsedObj) {
-                // Proteção anti-recursão: se um GLB em cache tiver herdado acidentalmente uma MasterScene ou Camada_Terrenos inteira, expurga-a
-                const nestedScenes = [];
-                parsedObj.traverse((c) => {
-                  if (c !== parsedObj && ((c.name || '').startsWith('MasterScene_') || (c.name || '').startsWith('Camada_Terrenos_'))) {
-                    nestedScenes.push(c);
+              const isTownPack = cleanNodeId.startsWith('town_') || cleanNodeId.startsWith('dark_town_') ||
+                                 liveCatItem?.sourceGlb === 'low_poly_small_town.glb' ||
+                                 effectivePath.includes('low_poly_small_town');
+              if (isTownPack) {
+                console.warn(`[Orchestrator] Peça '${cleanNodeId}' do pacote low_poly_small_town não mapeada. Criando placeholder isolado para evitar duplicação do pack.`);
+                const fallbackMesh = this._createProceduralPlaceholder(effectiveName || cleanNodeId, posX, posZ);
+                cachedEntry = { templateNode: fallbackMesh, dimensions: { x: 2, y: 2, z: 2 } };
+                templateCache.set(cleanNodeId, cachedEntry);
+              } else {
+                const buffer = await this.fileStore.getModelArrayBuffer(effectivePath);
+                const parsedObj = await this._parseModelBuffer(buffer, effectiveFormat, effectiveName);
+                if (parsedObj) {
+                  // Proteção anti-recursão: se um GLB em cache tiver herdado acidentalmente uma MasterScene ou Camada_Terrenos inteira, expurga-a
+                  const nestedScenes = [];
+                  parsedObj.traverse((c) => {
+                    if (c !== parsedObj && ((c.name || '').startsWith('MasterScene_') || (c.name || '').startsWith('Camada_Terrenos_'))) {
+                      nestedScenes.push(c);
+                    }
+                  });
+                  for (const ns of nestedScenes) {
+                    if (ns.parent) ns.parent.remove(ns);
                   }
-                });
-                for (const ns of nestedScenes) {
-                  if (ns.parent) ns.parent.remove(ns);
-                }
 
-                const isGLTF = (effectiveFormat || '').toLowerCase() === 'glb' || (effectiveFormat || '').toLowerCase() === 'gltf' || (effectiveName || '').toLowerCase().endsWith('.glb');
-                const meta = this.viewer.sanitizeAndEnhanceModel(parsedObj, effectiveName || effectivePath, isGLTF);
-                const centeredWrapper = new THREE.Group();
-                centeredWrapper.name = `centered_${nodeEntry.modelId || effectiveName}`;
-                centeredWrapper.add(parsedObj);
-                centeredWrapper.updateMatrixWorld(true);
-                cachedEntry = { templateNode: centeredWrapper, dimensions: meta.dimensions };
-                templateCache.set(effectivePath, cachedEntry);
+                  const isGLTF = (effectiveFormat || '').toLowerCase() === 'glb' || (effectiveFormat || '').toLowerCase() === 'gltf' || (effectiveName || '').toLowerCase().endsWith('.glb');
+                  const meta = this.viewer.sanitizeAndEnhanceModel(parsedObj, effectiveName || effectivePath, isGLTF);
+                  const centeredWrapper = new THREE.Group();
+                  centeredWrapper.name = `centered_${nodeEntry.modelId || effectiveName}`;
+                  centeredWrapper.add(parsedObj);
+                  centeredWrapper.updateMatrixWorld(true);
+                  cachedEntry = { templateNode: centeredWrapper, dimensions: meta.dimensions };
+                  templateCache.set(effectivePath, cachedEntry);
+                }
               }
             }
 

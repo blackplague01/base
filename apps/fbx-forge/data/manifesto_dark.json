@@ -845,7 +845,7 @@
       "subpack": "CIDADE_MODULAR",
       "footprint": "2x1",
       "sourceGlb": "low_poly_small_town.glb",
-      "sourceNode": "fence01_1_115",
+      "sourceNode": "fence01_1_134",
       "colisor": "box_2x1",
       "role": "barreira_perimetro"
     },
@@ -857,7 +857,7 @@
       "subpack": "CIDADE_MODULAR",
       "footprint": "2x1",
       "sourceGlb": "low_poly_small_town.glb",
-      "sourceNode": "fence02_1_133",
+      "sourceNode": "fence02_1_136",
       "colisor": "box_2x1",
       "role": "barreira_perimetro"
     },
