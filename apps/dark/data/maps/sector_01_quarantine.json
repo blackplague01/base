@@ -1,0 +1,7462 @@
+{
+  "schemaVersion": "3.4.0-clean-architecture",
+  "projectId": "dark",
+  "projectName": "CÓLERA / MALICE",
+  "sceneId": "setor_01_quarentena",
+  "sceneName": "Setor 01: Quarentena Modular Urbana",
+  "godotScenePath": "res://scenes/sector_01_quarantine.tscn",
+  "generatorMeta": {
+    "architecture": "modular_bone_assembly",
+    "sourceGlb": "low_poly_small_town.glb",
+    "grid": "isometric_2_1",
+    "chunking": "frustum_culled"
+  },
+  "gridSpecs": {
+    "proporcao": "2:1",
+    "tile_dimensao_m": [
+      2,
+      2
+    ],
+    "grid_size": 48,
+    "tile_bone_m": 2,
+    "snap_nodes": false,
+    "terreno_padrao": "asfalto"
+  },
+  "playerConfig": {
+    "name": "Dr_Plague",
+    "speed": 6.5,
+    "position": [
+      0,
+      0,
+      -9.2
+    ],
+    "model": {
+      "file": "dr_plague.glb",
+      "format": "glb"
+    },
+    "light": {
+      "range": 38,
+      "energy": 14,
+      "color": "#fff8ee",
+      "shadow": true
+    }
+  },
+  "nodes": [
+    {
+      "instanceId": "casa_residencial_noroeste",
+      "modelId": "town_house_01",
+      "name": "casa_residencial_noroeste",
+      "category": "EDIFICACOES",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "6x6",
+      "transform": {
+        "position": [
+          -15,
+          0,
+          -14
+        ],
+        "rotation": [
+          0,
+          1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "instanceId": "casa_residencial_oeste_02",
+      "modelId": "town_house_02",
+      "name": "casa_residencial_oeste_02",
+      "category": "EDIFICACOES",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "6x6",
+      "transform": {
+        "position": [
+          -16.5,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "instanceId": "residencia_quarentena_sudoeste",
+      "modelId": "town_house_03",
+      "name": "residencia_quarentena_sudoeste",
+      "category": "EDIFICACOES",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "8x8",
+      "transform": {
+        "position": [
+          -15.5,
+          0,
+          16
+        ],
+        "rotation": [
+          0,
+          1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "instanceId": "casa_colonial_sul",
+      "modelId": "town_house_01",
+      "name": "casa_colonial_sul",
+      "category": "EDIFICACOES",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "6x6",
+      "transform": {
+        "position": [
+          -15,
+          0,
+          30
+        ],
+        "rotation": [
+          0,
+          1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "instanceId": "alojamento_militar_norte",
+      "modelId": "town_barrack_01",
+      "name": "alojamento_militar_norte",
+      "category": "EDIFICACOES",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "8x4",
+      "transform": {
+        "position": [
+          16,
+          0,
+          -12
+        ],
+        "rotation": [
+          0,
+          -1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "instanceId": "posto_triagem_leste",
+      "modelId": "town_barrack_04",
+      "name": "posto_triagem_leste",
+      "category": "EDIFICACOES",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "8x4",
+      "transform": {
+        "position": [
+          16,
+          0,
+          2
+        ],
+        "rotation": [
+          0,
+          -1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "instanceId": "galpao_logistica_sudeste",
+      "modelId": "town_barn_01",
+      "name": "galpao_logistica_sudeste",
+      "category": "EDIFICACOES",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "8x6",
+      "transform": {
+        "position": [
+          18,
+          0,
+          18
+        ],
+        "rotation": [
+          0,
+          -1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "instanceId": "armazem_rural_extremo_leste",
+      "modelId": "town_barn_03",
+      "name": "armazem_rural_extremo_leste",
+      "category": "EDIFICACOES",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "8x6",
+      "transform": {
+        "position": [
+          20,
+          0,
+          32
+        ],
+        "rotation": [
+          0,
+          -1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "instanceId": "container_militar_alpha",
+      "modelId": "town_container_01",
+      "name": "container_militar_alpha",
+      "category": "LOOT_GUNPOWDER",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "4x2",
+      "transform": {
+        "position": [
+          14,
+          0,
+          -22
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "lootType": "gunpowder"
+    },
+    {
+      "instanceId": "container_carga_beta",
+      "modelId": "town_container_02",
+      "name": "container_carga_beta",
+      "category": "LOOT_SCRAP",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "4x2",
+      "transform": {
+        "position": [
+          20,
+          0,
+          -22
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "lootType": "scrap"
+    },
+    {
+      "instanceId": "container_arsenal_gamma",
+      "modelId": "town_container_03",
+      "name": "container_arsenal_gamma",
+      "category": "LOOT_AMMO",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "4x2",
+      "transform": {
+        "position": [
+          17,
+          0,
+          -26
+        ],
+        "rotation": [
+          0,
+          1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "lootType": "ammo"
+    },
+    {
+      "instanceId": "tanque_reserva_nordeste",
+      "modelId": "town_watertank_01",
+      "name": "tanque_reserva_nordeste",
+      "category": "ADERECOS",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "3x3",
+      "transform": {
+        "position": [
+          24,
+          0,
+          -16
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "instanceId": "ambulancia_resgate_oeste",
+      "modelId": "town_van_ambulance",
+      "name": "ambulancia_resgate_oeste",
+      "category": "LOOT_MEDS",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "3x2",
+      "transform": {
+        "position": [
+          -22,
+          0,
+          4
+        ],
+        "rotation": [
+          0,
+          0.4,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "lootType": "medical"
+    },
+    {
+      "instanceId": "furgao_carga_avenida",
+      "modelId": "town_van_cargo",
+      "name": "furgao_carga_avenida",
+      "category": "LOOT_SCRAP",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "3x2",
+      "transform": {
+        "position": [
+          -6,
+          0,
+          4
+        ],
+        "rotation": [
+          0,
+          -0.2,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "lootType": "scrap"
+    },
+    {
+      "instanceId": "caminhao_bloqueio_norte",
+      "modelId": "town_truck_01",
+      "name": "caminhao_bloqueio_norte",
+      "category": "LOOT_GUNPOWDER",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "5x3",
+      "transform": {
+        "position": [
+          -8,
+          0,
+          -24
+        ],
+        "rotation": [
+          0,
+          0.8,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "lootType": "gunpowder"
+    },
+    {
+      "instanceId": "trailer_evacuacao_sul",
+      "modelId": "town_trailer_01",
+      "name": "trailer_evacuacao_sul",
+      "category": "LOOT_SCRAP",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "4x2",
+      "transform": {
+        "position": [
+          6,
+          0,
+          26
+        ],
+        "rotation": [
+          0,
+          1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "lootType": "scrap"
+    },
+    {
+      "instanceId": "gerador_diesel_posto",
+      "modelId": "town_generator_01",
+      "name": "gerador_diesel_posto",
+      "category": "LOOT_ELECTRONICS",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "2x2",
+      "transform": {
+        "position": [
+          -5.5,
+          0,
+          -4
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "lootType": "electronics"
+    },
+    {
+      "instanceId": "painel_eletrico_quarteirao",
+      "modelId": "town_utilitybox_01",
+      "name": "painel_eletrico_quarteirao",
+      "category": "LOOT_ELECTRONICS",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -6.2,
+          0,
+          10
+        ],
+        "rotation": [
+          0,
+          1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "lootType": "electronics"
+    },
+    {
+      "instanceId": "cadaver_soldado_emboscado",
+      "modelId": "dark_cadaver_soldado_1x1",
+      "name": "cadaver_soldado_emboscado",
+      "category": "LOOT_BODY",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -2,
+          0,
+          -2
+        ],
+        "rotation": [
+          0,
+          0.5,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "lootType": "body"
+    },
+    {
+      "instanceId": "caixa_municao_avenida",
+      "modelId": "dark_caixa_municao_militar_1x1",
+      "name": "caixa_municao_avenida",
+      "category": "LOOT_AMMO",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          3.5,
+          0,
+          -5.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "lootType": "ammo"
+    },
+    {
+      "instanceId": "cacamba_sucata_leste",
+      "modelId": "dark_lixeira_conteiner_2x1",
+      "name": "cacamba_sucata_leste",
+      "category": "LOOT_SCRAP",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "2x1",
+      "transform": {
+        "position": [
+          7,
+          0,
+          6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "lootType": "scrap"
+    },
+    {
+      "instanceId": "poste_luz_norte_oeste",
+      "modelId": "dark_poste_vapor_sodio_1x1",
+      "name": "poste_luz_norte_oeste",
+      "category": "INFRA",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -5.2,
+          0,
+          -16
+        ],
+        "rotation": [
+          0,
+          1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "extraLights": [
+        {
+          "tipo": "spot",
+          "cor": "#f59e0b",
+          "energia": 5.5,
+          "alcance": 24,
+          "spotAngle": 52,
+          "offset": [
+            0,
+            5.2,
+            0
+          ],
+          "sombras": true
+        }
+      ],
+      "path": "assets/models/dark_poste_vapor_sodio_1x1.glb"
+    },
+    {
+      "instanceId": "poste_luz_centro_oeste",
+      "modelId": "dark_poste_vapor_sodio_1x1",
+      "name": "poste_luz_centro_oeste",
+      "category": "INFRA",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -5.2,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "extraLights": [
+        {
+          "tipo": "spot",
+          "cor": "#f59e0b",
+          "energia": 5.5,
+          "alcance": 24,
+          "spotAngle": 52,
+          "offset": [
+            0,
+            5.2,
+            0
+          ],
+          "sombras": true
+        }
+      ],
+      "path": "assets/models/dark_poste_vapor_sodio_1x1.glb"
+    },
+    {
+      "instanceId": "poste_luz_sul_oeste",
+      "modelId": "dark_poste_vapor_sodio_1x1",
+      "name": "poste_luz_sul_oeste",
+      "category": "INFRA",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -5.2,
+          0,
+          16
+        ],
+        "rotation": [
+          0,
+          1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "extraLights": [
+        {
+          "tipo": "spot",
+          "cor": "#f59e0b",
+          "energia": 5.5,
+          "alcance": 24,
+          "spotAngle": 52,
+          "offset": [
+            0,
+            5.2,
+            0
+          ],
+          "sombras": true
+        }
+      ],
+      "path": "assets/models/dark_poste_vapor_sodio_1x1.glb"
+    },
+    {
+      "instanceId": "poste_luz_norte_leste",
+      "modelId": "dark_poste_vapor_sodio_1x1",
+      "name": "poste_luz_norte_leste",
+      "category": "INFRA",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          5.2,
+          0,
+          -16
+        ],
+        "rotation": [
+          0,
+          -1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "extraLights": [
+        {
+          "tipo": "spot",
+          "cor": "#f59e0b",
+          "energia": 5.5,
+          "alcance": 24,
+          "spotAngle": 52,
+          "offset": [
+            0,
+            5.2,
+            0
+          ],
+          "sombras": true
+        }
+      ],
+      "path": "assets/models/dark_poste_vapor_sodio_1x1.glb"
+    },
+    {
+      "instanceId": "poste_luz_centro_leste",
+      "modelId": "dark_poste_vapor_sodio_1x1",
+      "name": "poste_luz_centro_leste",
+      "category": "INFRA",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          5.2,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          -1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "extraLights": [
+        {
+          "tipo": "spot",
+          "cor": "#f59e0b",
+          "energia": 5.5,
+          "alcance": 24,
+          "spotAngle": 52,
+          "offset": [
+            0,
+            5.2,
+            0
+          ],
+          "sombras": true
+        }
+      ],
+      "path": "assets/models/dark_poste_vapor_sodio_1x1.glb"
+    },
+    {
+      "instanceId": "poste_luz_sul_leste",
+      "modelId": "dark_poste_vapor_sodio_1x1",
+      "name": "poste_luz_sul_leste",
+      "category": "INFRA",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          5.2,
+          0,
+          16
+        ],
+        "rotation": [
+          0,
+          -1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "extraLights": [
+        {
+          "tipo": "spot",
+          "cor": "#f59e0b",
+          "energia": 5.5,
+          "alcance": 24,
+          "spotAngle": 52,
+          "offset": [
+            0,
+            5.2,
+            0
+          ],
+          "sombras": true
+        }
+      ],
+      "path": "assets/models/dark_poste_vapor_sodio_1x1.glb"
+    },
+    {
+      "instanceId": "banco_praca_01",
+      "modelId": "town_bench_01",
+      "name": "banco_praca_01",
+      "category": "ADERECOS",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -5.5,
+          0,
+          8
+        ],
+        "rotation": [
+          0,
+          1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "instanceId": "banco_praca_02",
+      "modelId": "town_bench_01",
+      "name": "banco_praca_02",
+      "category": "ADERECOS",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          5.5,
+          0,
+          8
+        ],
+        "rotation": [
+          0,
+          -1.57,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "instanceId": "grade_seguranca_avenida",
+      "modelId": "town_fence_01",
+      "name": "grade_seguranca_avenida",
+      "category": "INFRA",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "2x1",
+      "transform": {
+        "position": [
+          -2.5,
+          0,
+          -12
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "instanceId": "placa_aviso_perigo",
+      "modelId": "town_sign_01",
+      "name": "placa_aviso_perigo",
+      "category": "ADERECOS",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          3,
+          0,
+          -11
+        ],
+        "rotation": [
+          0,
+          0.3,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "instanceId": "tambor_combustao_cruzamento",
+      "modelId": "dark_tambor_combustao_1x1",
+      "name": "tambor_combustao_cruzamento",
+      "category": "HAZARD",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          4.5,
+          0,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "instanceId": "tambor_combustao_sul",
+      "modelId": "dark_tambor_combustao_1x1",
+      "name": "tambor_combustao_sul",
+      "category": "HAZARD",
+      "subpack": "CIDADE_MODULAR",
+      "footprint": "1x1",
+      "transform": {
+        "position": [
+          -3,
+          0,
+          18
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "terrainGrid": [
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      },
+      {
+        "terreno": "calcada",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "asfalto",
+        "elevacao": 0
+      },
+      {
+        "terreno": "terra",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      }
+    ],
+    [
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      },
+      {
+        "terreno": "void",
+        "elevacao": 0
+      }
+    ]
+  ],
+  "nodeCount": 33
+}

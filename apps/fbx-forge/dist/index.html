@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BONE · Necro Asset Hub & 3D Studio</title>
   
-  <script type="module" crossorigin src="./assets/index-0in8Noza.js"></script>
+  <script type="module" crossorigin src="./assets/index-BRzwpoIY.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-DMk-uIpq.css">
 </head>
 <body class="bone-studio">
@@ -55,6 +55,9 @@
             </div>
             <div class="bone-header-menu-item" id="menuItemProjectDungeon" data-switch-project="dungeon">
               <span class="menu-label">🗝️ Dungeon Void (Masmorras & Talho)</span>
+            </div>
+            <div class="bone-header-menu-item" id="menuItemProjectDark" data-switch-project="dark">
+              <span class="menu-label">🩸 Cólera / Malice (Dark Survival Horror)</span>
             </div>
             <div class="bone-header-menu-divider"></div>
             <div class="bone-header-menu-item" id="menuItemProjectPreferences">
@@ -127,7 +130,7 @@
         <!-- SELETOR NOBRE DO PROJETO -->
         <div class="bone-menu-dropdown-wrap">
           <button class="bone-project-pill" id="btnHeaderProjectPill" title="Alternar Projeto Soberano Ativo">
-            🏛️ <span id="headerProjectName">PROJETO: NECRO</span> <span class="bone-pill-arrow">▼</span>
+            <span id="headerProjectName">🗝️ Dungeon</span> <span class="bone-pill-arrow">▼</span>
           </button>
           <div class="bone-header-dropdown" id="dropdownHeaderProjectsList" style="min-width: 220px;">
             <div class="bone-header-menu-item" data-switch-project="necro">
@@ -135,6 +138,9 @@
             </div>
             <div class="bone-header-menu-item" data-switch-project="dungeon">
               <span class="menu-label">🗝️ Dungeon Void (Masmorras & Talho)</span>
+            </div>
+            <div class="bone-header-menu-item" data-switch-project="dark">
+              <span class="menu-label">🩸 Cólera / Malice (Dark Survival Horror)</span>
             </div>
           </div>
         </div>
@@ -226,34 +232,30 @@
     <aside class="bone-left-column" id="boneLeftColumn">
       <div class="bone-resizer bone-resizer-left" id="resizerLeft" title="Arrastar para redimensionar painel"></div>
 
-      <!-- SELETOR DE PROJETO / CLIENTE (MULTI-JOGO) & TOGGLE -->
-      <div class="bone-project-selector-wrap" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; background: #0c0d14; border-bottom: 1px solid rgba(255,255,255,0.08);">
-        <div style="display: flex; align-items: center; gap: 6px;">
-          <span style="font-size: 0.72rem; color: #fbbf24; font-family: 'Cinzel', serif; letter-spacing: 0.5px; font-weight: bold;">PROJETO:</span>
-          <select id="selectProjectClient" class="bone-dropdown-select" style="padding: 3px 8px; font-size: 0.75rem; font-weight: bold; background: #1a1d28; border: 1px solid #c9a227; color: #fbbf24; border-radius: 4px; cursor: pointer;">
-            <option value="necro">🏛️ necro (Colônia)</option>
-            <option value="dungeon" selected>🗝️ dungeon (Masmorras)</option>
-          </select>
-        </div>
-        <button id="btnToggleSidebar" class="bone-panel-toggle-btn" title="Recolher Painel Esquerdo" style="background: rgba(255,255,255,0.04); border: 1px solid #334155; color: #94a3b8; border-radius: 4px; width: 22px; height: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.7rem;">◀</button>
-      </div>
+      <!-- SELETOR DE PROJETO OCULTO PARA COMPATIBILIDADE DE GOVERNANÇA -->
+      <select id="selectProjectClient" style="display: none;">
+        <option value="necro">🏛️ necro (Colônia)</option>
+        <option value="dungeon" selected>🗝️ dungeon (Masmorras)</option>
+        <option value="dark">🩸 dark (Cólera / Malice)</option>
+      </select>
 
       <!-- ABAS DO DOCK ESQUERDO ESTILO GODOT 4 (SCENE vs FILESYSTEM vs CATÁLOGO) -->
-      <div class="bone-dock-tabs" style="display: flex; background: #090a0f; border-bottom: 1px solid #1e2436; padding: 3px 4px 0 4px; gap: 3px;">
-        <button id="btnDockTabScene" class="bone-dock-tab active" data-dock="scene" style="flex: 1; padding: 6px 6px; font-size: 0.7rem; font-weight: bold; background: #131620; border: 1px solid #334155; border-bottom: none; color: #fbbf24; border-radius: 4px 4px 0 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
+      <div class="bone-dock-tabs" style="display: flex; align-items: center; background: #090a0f; border-bottom: 1px solid #1e2436; padding: 4px 6px 0 6px; gap: 3px;">
+        <button id="btnDockTabScene" class="bone-dock-tab active" data-dock="scene" style="flex: 1; padding: 6px 4px; font-size: 0.7rem; font-weight: bold; background: #131620; border: 1px solid #334155; border-bottom: none; color: #fbbf24; border-radius: 4px 4px 0 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
           <span>🌲</span>
           <span>Scene</span>
           <span id="dockSceneNodeCount" style="font-size: 0.58rem; background: rgba(251,191,36,0.15); color: #fbbf24; padding: 1px 4px; border-radius: 2px;">0</span>
         </button>
-        <button id="btnDockTabFileSystem" class="bone-dock-tab" data-dock="filesystem" style="flex: 1; padding: 6px 6px; font-size: 0.7rem; font-weight: bold; background: transparent; border: 1px solid transparent; color: #94a3b8; border-radius: 4px 4px 0 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
+        <button id="btnDockTabFileSystem" class="bone-dock-tab" data-dock="filesystem" style="flex: 1; padding: 6px 4px; font-size: 0.7rem; font-weight: bold; background: transparent; border: 1px solid transparent; color: #94a3b8; border-radius: 4px 4px 0 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
           <span>📁</span>
           <span>FileSystem</span>
           <span id="dockFsFileCount" style="font-size: 0.58rem; background: rgba(56,189,248,0.15); color: #38bdf8; padding: 1px 4px; border-radius: 2px;">0</span>
         </button>
-        <button id="btnDockTabCatalog" class="bone-dock-tab" data-dock="catalog" style="flex: 1; padding: 6px 6px; font-size: 0.7rem; font-weight: bold; background: transparent; border: 1px solid transparent; color: #64748b; border-radius: 4px 4px 0 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;" title="Ver Catálogo Canônico com Matriz de Filtros">
+        <button id="btnDockTabCatalog" class="bone-dock-tab" data-dock="catalog" style="flex: 1; padding: 6px 4px; font-size: 0.7rem; font-weight: bold; background: transparent; border: 1px solid transparent; color: #64748b; border-radius: 4px 4px 0 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;" title="Ver Catálogo Canônico com Matriz de Filtros">
           <span>🏛️</span>
           <span>Catálogo</span>
         </button>
+        <button id="btnToggleSidebar" class="bone-panel-toggle-btn" title="Recolher Painel Esquerdo" style="background: rgba(255,255,255,0.04); border: 1px solid #334155; color: #94a3b8; border-radius: 4px; width: 22px; height: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; margin-bottom: 2px; margin-left: 2px;">◀</button>
       </div>
 
       <!-- DOCK 1: SCENE (ÁRVORE DE NÓS DA CENA ATIVA · SceneDockUI) -->
@@ -364,6 +366,10 @@
           <select class="bone-mode-select" id="selectWorkMode" title="Alternar Modo de Trabalho da Viewport">
             <option value="object">📦 Modo Objeto</option>
             <option value="edit">🛠️ Modo Edição (Gizmo 3D)</option>
+            <option value="collider">🛡️ Modo Colisores (Física & Hull)</option>
+            <option value="shader_fx">🔮 Modo Shaders & FX (TSL/GLSL)</option>
+            <option value="ambience">🕯️ Modo Ambiência & Pós-FX</option>
+            <option value="optimizer">⚡ Modo Otimizador Web</option>
             <option value="socket">🎭 Modo Ancoragem (Bones)</option>
           </select>
 
@@ -426,6 +432,8 @@
             <button class="bone-tool-btn" id="btnToolRotate" data-tool="rotate" title="Girar / Rotação nos Eixos (E)">↻</button>
             <button class="bone-tool-btn" id="btnToolScale" data-tool="scale" title="Escalar nos Eixos (R)">⤢</button>
             <button class="bone-tool-btn" id="btnToolDuplicate" data-tool="duplicate" title="Duplicar Peça Selecionada (Ctrl+D)" style="color: var(--bone-cyan);">📋</button>
+            <button class="bone-tool-btn" id="btnToolUndo" data-tool="undo" title="Desfazer Última Transformação (Ctrl+Z)" style="color: var(--bone-gold);">↩️</button>
+            <button class="bone-tool-btn" id="btnToolRedo" data-tool="redo" title="Refazer Ação (Ctrl+Y)" style="color: #94a3b8;">↪️</button>
           </div>
         </div>
 
@@ -455,6 +463,10 @@
           <div style="width: 12px; height: 12px; background: rgba(255,255,255,0.25); border-radius: 50%;"></div>
         </div>
 
+        <!-- Barra Flutuante de Modos Cirúrgicos (Colisores, Shaders TSL, Ambiência & Otimizador) -->
+        <div id="surgicalModeHud" style="display: none; position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 30; background: rgba(12, 13, 20, 0.92); border: 1px solid #334155; border-radius: 999px; padding: 5px 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.85); backdrop-filter: blur(8px); align-items: center; gap: 6px; font-size: 0.72rem; color: #e2e8f0; white-space: nowrap;">
+        </div>
+
         <!-- CANVAS THREE.JS -->
         <canvas id="canvas3d"></canvas>
 
@@ -465,10 +477,12 @@
           <button class="bone-shading-btn" id="btnClay" title="Modo Argila (Solid)">Solid</button>
           <button class="bone-shading-btn active" id="btnShadingMaterial" title="Texturas e Materiais Originais">Material</button>
           <button class="bone-shading-btn" id="btnShadingRendered" title="Iluminação Dark Fantasy Completa">Rendered</button>
+          <button class="bone-shading-btn" id="btnShaderFX" title="Modo Shaders & FX (TSL / GLSL)" style="color: #c084fc;">🔮 Shaders</button>
 
           <span style="width: 1px; height: 12px; background: rgba(255,255,255,0.15); margin: 0 4px;"></span>
           <button class="bone-shading-btn" id="btnGrid" title="Grade Rúnica do Solo">Grade</button>
           <button class="bone-shading-btn" id="btnBBox" title="Bounding Box Ciano">BBox</button>
+          <button class="bone-shading-btn" id="btnColliders" title="Colisores Físicos Godot 4 (CollisionShape3D)" style="color: #a3e635;">🛡️ Colisores</button>
           <button class="bone-shading-btn" id="btnBones" title="Esqueleto">Ossos</button>
         </div>
 
@@ -524,6 +538,22 @@
           <button class="tab-btn active" data-tab="tabSpecs"></button>
           <button class="tab-btn" data-tab="tabSceneTree"></button>
           <button class="tab-btn" data-tab="tabLore"></button>
+        </div>
+
+        <!-- ACORDEÃO GODOT 4: INSPETOR DE NÓ & PROPRIEDADES VIVAS -->
+        <div class="bone-accordion-section open" id="secNodeInspector" style="border: 1px solid rgba(251, 191, 36, 0.35); background: rgba(14, 17, 26, 0.95); margin-bottom: 6px;">
+          <div class="bone-accordion-header" style="background: rgba(251, 191, 36, 0.1); border-bottom: 1px solid rgba(251, 191, 36, 0.2);">
+            <div class="bone-accordion-header-left">
+              <span class="bone-accordion-arrow">▼</span>
+              <span style="color: #fbbf24; font-weight: bold;" id="nodeInspectorHeaderTitle">🔍 INSPETOR DE NÓ (GODOT 4)</span>
+            </div>
+            <span style="font-size: 0.6rem; color: #38bdf8; background: rgba(56, 189, 248, 0.15); padding: 1px 5px; border-radius: 2px;" id="nodeInspectorHeaderBadge">CharacterBody3D</span>
+          </div>
+          <div class="bone-accordion-body" id="nodeInspectorBody" style="padding: 8px;">
+            <div style="color: #64748b; font-size: 0.68rem; text-align: center; padding: 12px 6px;">
+              Selecione um nó na Árvore da Cena (Scene Tree) para editar suas propriedades ao vivo no motor.
+            </div>
+          </div>
         </div>
 
         <!-- ACORDEÃO 1: TRANSFORM (POSIÇÃO, DIMENSÕES) -->

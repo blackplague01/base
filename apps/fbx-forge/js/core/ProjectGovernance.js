@@ -102,6 +102,58 @@ export const DEFAULT_PROJECTS_GOVERNANCE = {
         status: 'editavel'
       }
     }
+  },
+  dark: {
+    id: 'dark',
+    nome: 'Cólera / Malice · Survival Horror Isométrico',
+    versao: '0.1.0-alpha',
+    engine_governance: {
+      // Cliente final = Malice Runtime (Three.js). O Godot é o *padrão mental* (cena/nó/recurso), não o destino.
+      engine_alvo: 'Malice Runtime (Three.js) · padrão de nós Godot',
+      cena_principal: 'setor_01_quarentena',
+      tipo_divisao: 'setores',
+      rotulo_divisao: 'SETOR / ZONA',
+      grid_isometrica: {
+        proporcao: '2:1',
+        tile_dimensao_m: [2.0, 2.0],
+        elevacao_parede_m: 4.0,
+        // Contrato BONE ↔ Malice: grelha 24x24 de células 2m centrada na origem (±24m).
+        // snap_nodes=false → o BONE NÃO arrasta props para o centro da célula; só calcula gridCoords.
+        grid_size: 24,
+        tile_bone_m: 2.0,
+        snap_nodes: false,
+        terreno_padrao: 'asfalto'
+      },
+      collision_layers: {
+        1: 'Asfalto_e_Calcadas',
+        2: 'Paredes_Brutalistas',
+        3: 'Barricadas_e_Tambores',
+        4: 'Infectados_e_Alvos',
+        5: 'Sobrevivente'
+      }
+    },
+    cenas_do_projeto: {
+      setor_00_casa: {
+        id: 'setor_00_casa',
+        actKey: 'SETOR_00',
+        nome: '🏠 Mapa 00: Casa do Protagonista (Refúgio Modular)',
+        icone: '🏠',
+        subpacks_filtro: ['INFRA', 'ADERECOS', 'CONQUISTA', 'TERRENOS'],
+        arquivo_mapa: 'apps/dark/data/maps/sector_00_safehouse.json',
+        cena_godot: 'res://scenes/sector_00_safehouse.tscn',
+        status: 'editavel'
+      },
+      setor_01_quarentena: {
+        id: 'setor_01_quarentena',
+        actKey: 'SETOR_01',
+        nome: '🩸 Setor 01: Zona de Quarentena (Noir)',
+        icone: '🩸',
+        subpacks_filtro: ['INFRA', 'ADERECOS', 'CONQUISTA', 'LEGIAO', 'TERRENOS'],
+        arquivo_mapa: 'apps/dark/data/maps/sector_01_quarantine.json',
+        cena_godot: 'res://scenes/sector_01_quarantine.tscn',
+        status: 'editavel'
+      }
+    }
   }
 };
 

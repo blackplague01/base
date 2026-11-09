@@ -151,10 +151,20 @@ export class FileStore {
       }
     } catch (e) {}
 
-    // Fallback especial para pacotes de Bioma (Ato 1 e Ato 2), Props e Personagens caso o path seja relativo simples
+    // Fallback especial para pacotes de Bioma (Ato 1 e Ato 2), Props, Cidades e Personagens caso o path seja relativo simples
     if (filePath.includes('.fbx') || filePath.includes('.glb') || filePath.includes('.gltf') || filePath.includes('.png') || filePath.includes('.webp')) {
       const baseName = filePath.split('/').pop();
       const possibleFallbackPaths = [
+        `./data/${baseName}`,
+        `data/${baseName}`,
+        `/apps/fbx-forge/data/${baseName}`,
+        `../dark/assets/models/${baseName}`,
+        `/apps/dark/assets/models/${baseName}`,
+        `apps/dark/assets/models/${baseName}`,
+        `./assets/models/${baseName}`,
+        `assets/models/${baseName}`,
+        `../dungeon/assets/models/${baseName}`,
+        `/apps/dungeon/assets/models/${baseName}`,
         `../town-builder/assets/packs/ato2_talho/interiores/${baseName}`,
         `/apps/town-builder/assets/packs/ato2_talho/interiores/${baseName}`,
         `http://192.168.15.42:8080/apps/town-builder/assets/packs/ato2_talho/interiores/${baseName}`,

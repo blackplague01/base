@@ -1,6 +1,32 @@
 {
-  "atualizado_em": "2026-11-07T03:55:00Z",
+  "atualizado_em": "2026-11-08T19:20:00Z",
   "apps": [
+    {
+      "id": "dark",
+      "nome": "Cólera / Malice · Survival Horror Isométrico",
+      "descricao": "Protótipo de Survival Horror Isométrico e Twin-Stick Shooter inspirado em Project Zomboid e Hatred. Estética noir/grayscale com alto contraste de sangue, gestão diegética de ruído, iluminação de lanterna, ciclo dia/noite e ergonomia mobile.",
+      "icone": "🩸",
+      "versao": "0.1.0-alpha",
+      "autor": "Marcus e Raven",
+      "status": "consagrado",
+      "tags": [
+        "survival-horror",
+        "twin-stick",
+        "project-zomboid",
+        "hatred",
+        "isometria-2-1",
+        "three-js",
+        "ruido-diegetico",
+        "biometria",
+        "bpm",
+        "lanterna",
+        "mobile-touch",
+        "void-os",
+        "vite"
+      ],
+      "rota": "/apps/dark/",
+      "url": "/apps/dark/"
+    },
     {
       "id": "fbx-forge",
       "nome": "FBX & GLB Forge · Orquestrador de Atos & Gatekeeper de Pré-Voo",

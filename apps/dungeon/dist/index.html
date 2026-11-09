@@ -3,106 +3,300 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DUNGEON VOID · Gothic Map Builder & Crawler</title>
+  <title>DUNGEON · Runtime do Abismo (F5 Godot)</title>
   
   
-  <!-- Vendor Dependencies (Three.js PBR Isométrico) -->
+  <!-- Vendor Dependencies (Three.js PBR Isométrico & Dexie DB) -->
+  <script src="./vendor/dexie.min.js"></script>
   <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/fflate.min.js"></script>
+  <script src="./vendor/FBXLoader.js"></script>
   <script src="./vendor/GLTFLoader.js"></script>
+  <script src="./vendor/SkeletonUtils.js"></script>
   <script src="./vendor/OrbitControls.js"></script>
-  <script type="module" crossorigin src="./assets/index-bheKhbp3.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CAI847K-.css">
+  <script type="module" crossorigin src="./assets/index-CeGq1LzB.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BCuoSm6g.css">
 </head>
 <body>
 
-  <!-- CABEÇALHO SOBERANO -->
+  <!-- TELA DE LOADING INICIAL GÓTICA -->
+  <div id="dungeonLoadingOverlay" class="dungeon-loading-overlay">
+    <div class="loading-crest">🗝️</div>
+    <div class="loading-title">DUNGEON VOID · CRIPTA DOS OSSOS</div>
+    <div class="loading-subtitle">ESTRATO I · MOTOR ISOMÉTRICO 2:1 & SHADERS TSL</div>
+    <div class="loading-bar-frame">
+      <div id="loadingBarFill" class="loading-bar-fill"></div>
+    </div>
+    <div id="loadingStatusText" class="loading-status-text">Ancorando geometrias do Vazio...</div>
+    <button id="btnStartIncursion" class="btn-start-incursion hidden" title="Mergulhar na Cripta com Tween de Câmera até o Jogador [Atalho: Enter]">
+      ⚔️ INICIAR INCURSÃO
+    </button>
+    <div class="loading-lore-tip">
+      💡 <strong>Ciclo Visceral:</strong> Abata as Ondas 1–4 ➔ Colete 💀 Cadáveres ➔ Transmute no Altar [<strong>E</strong>] ➔ Pressione [<strong>TAB</strong>] para evoluir seus Golpes e Milestones.
+    </div>
+  </div>
+
+  <!-- MODAL DE TRANSIÇÃO HEROICA (ESTRATO I -> ESTRATO II) -->
+  <div id="ascensionModalOverlay" class="ascension-modal-overlay hidden">
+    <div class="ascension-modal-card">
+      <button id="btnCloseAscensionModal" class="ascension-close-btn" title="Fechar e permanecer no Estrato I">✕</button>
+      <div class="ascension-header">
+        <div class="ascension-crest">👑</div>
+        <h2 class="ascension-title">ESTRATO I PURIFICADO · ESCOLHA SEU DESTINO HEROICO</h2>
+        <p class="ascension-subtitle">O Vazio cedeu à sua vontade. Escolha seu Arquétipo de Combate para adentrar o Estrato II (Abatedouro Perlin).</p>
+      </div>
+
+      <div class="ascension-classes-grid">
+        <!-- CLASSE 1: CAVALEIRO NEGRO -->
+        <div class="ascension-class-card" data-archetype="cavaleiro_negro">
+          <div class="class-card-badge">COLOSSO / TANK</div>
+          <div class="class-card-icon">🛡️</div>
+          <div class="class-card-name">Cavaleiro Negro</div>
+          <div class="class-card-desc">Armadura de ferro abissal pesada. Golpes que abalam a terra e repelem hordas com ondas sísmicas de stagger.</div>
+          <ul class="class-card-perks">
+            <li>❤️ <strong>Vida Máxima: 240 HP</strong></li>
+            <li>⚔️ <strong>Dano: 65</strong> (Golpe Esmagador)</li>
+            <li>🌊 <strong>Stagger em Área Sísmica</strong></li>
+            <li>🚶‍♂️ Velocidade Moderada</li>
+          </ul>
+          <button class="btn-select-class">Assumir Vontade</button>
+        </div>
+
+        <!-- CLASSE 2: DOUTOR DA PESTE (MAGO) -->
+        <div class="ascension-class-card" data-archetype="dr_peste">
+          <div class="class-card-badge">MAGO ARCANO / MIASMA</div>
+          <div class="class-card-icon">🧪</div>
+          <div class="class-card-name">Doutor da Peste</div>
+          <div class="class-card-desc">Sacerdote da decomposição. Lança orbes arcanos de essência à distância com vampirismo visceral nos abates.</div>
+          <ul class="class-card-perks">
+            <li>🎯 <strong>Alcance: 5.2m</strong> (Projétil Arcano)</li>
+            <li>🩸 <strong>Vampirismo: +12 HP/Abate</strong></li>
+            <li>⚔️ <strong>Dano: 48</strong></li>
+            <li>❤️ Vida Máxima: 140 HP</li>
+          </ul>
+          <button class="btn-select-class">Assumir Vontade</button>
+        </div>
+
+        <!-- CLASSE 3: PROFANADOR (LADRÃO DE TUMBAS) -->
+        <div class="ascension-class-card" data-archetype="profanador">
+          <div class="class-card-badge">LADRÃO DE TUMBAS / VELOCIDADE</div>
+          <div class="class-card-icon">🗡️</div>
+          <div class="class-card-name">Profanador</div>
+          <div class="class-card-desc">Saqueador ágil dos ossários. Golpes duplos em velocidade frenética, com chance de cortes críticos fatais.</div>
+          <ul class="class-card-perks">
+            <li>⚡ <strong>Cadência de Ataque +60%</strong></li>
+            <li>💥 <strong>35% Chance de Crítico (2.5x)</strong></li>
+            <li>🧲 <strong>Ímã de Cadáveres: 6.5m</strong></li>
+            <li>🏃‍♂️ Velocidade: +35%</li>
+          </ul>
+          <button class="btn-select-class">Assumir Vontade</button>
+        </div>
+      </div>
+
+      <div class="ascension-footer">
+        <div id="ascensionSelectedNotice" class="ascension-selected-notice">Selecione uma das 3 classes heroicas acima para consagrar a transição.</div>
+        <button id="btnConfirmAscension" class="btn-confirm-ascension">
+          🩸 ASSUMIR VONTADE NO ABATEDOURO (ESTRATO II)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CABEÇALHO DO RUNTIME (MODO JOGO / F5 GODOT) -->
   <header class="dungeon-header">
     <div class="dungeon-brand">
       <span class="dungeon-logo">🗝️</span>
-      <span class="dungeon-title">DUNGEON VOID</span>
-      <select id="selectDungeonStratum" class="btn-header" style="margin-left: 8px; font-weight: bold; color: #fbbf24; background: #14161f; border: 1px solid #c9a227; padding: 3px 8px; border-radius: 4px; cursor: pointer;">
-        <option value="estrato_1_cripta" selected>🧱 Estrato I · Cripta dos Ossos</option>
-        <option value="estrato_2_abatedouro">🩸 Estrato II · Abatedouro de Sangue</option>
+      <span class="dungeon-title">DUNGEON</span>
+      <select id="selectDungeonStratum" class="btn-header" style="margin-left: 4px; font-weight: bold; color: #fbbf24; background: #14161f; border: 1px solid #c9a227; padding: 3px 6px; font-size: 0.68rem; border-radius: 4px; cursor: pointer;">
+        <option value="estrato_1_cripta" selected>🧱 Estrato I · Cripta</option>
+        <option value="estrato_2_abatedouro">🩸 Estrato II · Abatedouro</option>
       </select>
+      <div id="heroCombatHUD" style="display: flex; align-items: center; gap: 6px; font-size: 0.66rem; color: #f3f4f6; margin-left: 4px; background: rgba(5, 5, 8, 0.78); padding: 3px 7px; border-radius: 4px; border: 1px solid #374151; white-space: nowrap;">
+        <span id="hudHeroClassBadge" style="color: #fbbf24; font-weight: bold; background: rgba(201, 162, 39, 0.15); border: 1px solid #c9a227; border-radius: 3px; padding: 1px 5px;">👤 Sobrevivente</span>
+        <span>❤️ <strong id="hudPlayerHp" style="color: #4ade80;">100</strong>/<span id="hudPlayerMaxHp">100</span></span>
+        <span>⚔️ <strong id="hudStrikeTierName" style="color: #f87171;">Tier I: Corte</strong> (<strong id="hudPlayerDmg" style="color: #fbbf24;">28</strong>)</span>
+        <span>💀 <strong id="hudPlayerCorpos" style="color: #fca5a5;">0</strong></span>
+        <span>🥩 <strong id="hudResCarne" style="color: #f87171;">0</strong></span>
+        <span>🦴 <strong id="hudResOssos" style="color: #e2e8f0;">0</strong></span>
+        <span>✨ <strong id="hudResEssencia" style="color: #67e8f9;">0</strong></span>
+      </div>
+      <div id="hudWaveBanner" style="display: flex; align-items: center; gap: 6px; font-size: 0.66rem; color: #f3f4f6; margin-left: 4px; background: rgba(30, 27, 40, 0.88); padding: 3px 7px; border-radius: 4px; border: 1px solid #c9a227; white-space: nowrap;">
+        <span>🌊 Onda: <strong id="hudWaveNum" style="color: #fbbf24;">1</strong>/<span style="color:#c084fc;">∞</span></span>
+        <span>👾 Vivos: <strong id="hudEnemiesAlive" style="color: #f87171;">1</strong></span>
+        <span>☠️ Mortos: <strong id="hudTotalKills" style="color: #e2e8f0;">0</strong></span>
+        <span>🏆 Score: <strong id="hudTotalScore" style="color: #fbbf24;">0</strong> / <strong id="hudTargetScore" style="color: #4ade80;" title="Ao atingir esta pontuação, o Gerador Perlin cria um novo mapa procedural do Estrato II (Abatedouro)!">3200</strong></span>
+      </div>
     </div>
 
     <div class="dungeon-header-tools">
-      <button class="btn-header" id="btnRotate" title="Girar Peça 90° (Tecla R)">
-        🔄 Rotação: <strong id="lblRotation">90°</strong>
+      <button class="btn-header primary" id="btnToggleEconomy" title="Abrir/Fechar Ciclo Visceral & Milestones [Atalho: Tecla TAB]">
+        🏛️ Milestones (TAB)
       </button>
-      <button class="btn-header" id="btnClear" title="Limpar Grade do Abismo">
-        🧹 Limpar
+      <button class="btn-header" id="btnToggleColliders" title="Abrir Painel Debug de Colisores Físicos & Hitboxes [Atalho: Tecla C]" style="color: #94a3b8; border-color: #334155;">
+        🛠️ Debug (C)
       </button>
-      <button class="btn-header" id="btnExport" title="Exportar Blueprint JSON compatível com o Godot">
-        💾 Exportar
+      <button class="btn-header" id="btnToggleAudio" title="Alternar Efeitos Sonoros Web Audio API">
+        🔊 Som: ON
       </button>
-      <button class="btn-header" id="btnImport" title="Importar Blueprint JSON">
-        📂 Importar
+      <button class="btn-header" id="btnTogglePCD" title="Alternar Pós-Processamento PCD (Nuvem de Pontos Espectral) [Atalho: Tecla P]">
+        ✨ Pós PCD: OFF
       </button>
-      <button class="btn-header primary" id="btnPlaytest" title="Alternar Modo Construtor / Explorar com Avatar">
-        ⚔️ Modo Explorador
+      <button class="btn-header" id="btnReloadMap" title="Recarregar Cena do Disco (F5)">
+        🔄 Recarregar
+      </button>
+      <button class="btn-header" id="btnResetCam" title="Alinhar Câmera Isométrica 2:1">
+        👁️ Iso 2:1
       </button>
     </div>
   </header>
 
-  <!-- PALETA DO ARQUITETO (MAP BUILDER) -->
-  <aside class="dungeon-palette" id="dungeonPalette">
-    <div class="palette-header">
-      <span>PALETA DE CRIPTA</span>
-      <span style="font-size: 0.65rem; color: var(--ash);">ATO II</span>
+  <!-- CAMADA FLUTUANTE DE DANO & RECURSOS -->
+  <div id="dungeonFloatingLayer"></div>
+
+  <!-- DOCK ESQUERDO (TOGGLE VIA TAB): FICHA DO PERSONAGEM & MILESTONES DO ESTRATO -->
+  <aside id="economyMilestoneDock" class="economy-milestone-dock collapsed">
+    <div class="econ-dock-header">
+      <span class="econ-dock-title">👤 PERSONAGEM & CICLO VISCERAL [TAB]</span>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span id="econMilestoneProgressBadge" style="font-size: 0.72rem; color: #4ade80; font-weight: bold;">0 / 4</span>
+        <button id="btnCloseEconomyDock" title="Fechar Painel [TAB]" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.9rem; font-weight: bold;">✕</button>
+      </div>
     </div>
 
-    <!-- Modos de Pincel -->
-    <div class="palette-modes">
-      <button class="btn-mode active" data-mode="unit" id="modeUnit" title="Assentar peça única">
-        📐 Unitário
-      </button>
-      <button class="btn-mode" data-mode="box" id="modeBox" title="Desenhar sala retangular com auto-tiling de cantos">
-        🔲 Sala / Caixa
-      </button>
-      <button class="btn-mode" data-mode="erase" id="modeErase" title="Demolir estrutura">
-        💥 Borracha
-      </button>
-      <button class="btn-mode" data-mode="floor" id="modeFloor" title="Pintura direta de pavimento">
-        🪨 Piso
-      </button>
+    <!-- FICHA DE INFORMAÇÃO DO PERSONAGEM (SOBREVIVENTE -> CLASSE HEROICA) -->
+    <div id="characterSheetContainer" class="character-sheet-card">
+      <div class="char-header-row">
+        <div class="char-avatar-crest" id="charSheetIcon">👤</div>
+        <div class="char-meta">
+          <div class="char-name" id="charSheetName">Sobrevivente do Vazio</div>
+          <div class="char-title" id="charSheetTitle">Cativo dos Sepulcros · Nível 1</div>
+        </div>
+      </div>
+      <div class="char-lore-text" id="charSheetLore">
+        Um renegado sem nome desperto na cripta gélida. Sobreviva às hordas, talhe cadáveres no Altar e atinja 3.200 PTS para consagrar sua Classe Heroica definitiva.
+      </div>
+      <div class="char-passive-box" id="charSheetPassive">
+        ✨ <strong>Passiva:</strong> Instinto de Sobrevivência (Esquiva e resistência desesperada)
+      </div>
+      <div class="char-stats-mini-grid">
+        <span title="Pontos de Vida Máximos">❤️ HP: <strong id="charStatHp">100</strong></span>
+        <span title="Dano Base">⚔️ Dano: <strong id="charStatDmg">28</strong></span>
+        <span title="Alcance de Ataque">🎯 Alcance: <strong id="charStatRange">2.9m</strong></span>
+        <span title="Velocidade de Movimento">🏃 Vel: <strong id="charStatSpeed">100%</strong></span>
+        <span title="Chance de Crítico">💥 Crítico: <strong id="charStatCrit">5%</strong></span>
+        <span title="Vampirismo / Cura por Abate">🩸 Dreno: <strong id="charStatVamp">0</strong></span>
+      </div>
     </div>
 
-    <!-- Lista Categorizada de Bones / Peças -->
-    <div class="palette-items-list" id="paletteList">
-      <!-- Injetado dinamicamente via JS a partir do Manifesto Canônico -->
+    <div style="display: flex; justify-content: space-between; padding: 5px 12px; background: rgba(15, 17, 26, 0.95); border-bottom: 1px solid #1e293b; font-size: 0.65rem;">
+      <span>☠️ Abates: <strong id="dockTotalKills" style="color:#f87171;">0</strong></span>
+      <span>🏆 Score: <strong id="dockTotalScore" style="color:#fbbf24;">0</strong>/<span id="dockTargetScore" style="color:#4ade80;">3200</span></span>
+      <span>⚔️ <strong id="dockStrikeTier" style="color:#c084fc;">Golpe Tier I</strong></span>
+    </div>
+    <div class="econ-resources-grid">
+      <div class="econ-res-box">
+        <span class="econ-res-icon">💀</span>
+        <span class="econ-res-val" id="dockResCorpos">0</span>
+        <span class="econ-res-label">Corpos</span>
+      </div>
+      <div class="econ-res-box">
+        <span class="econ-res-icon">🥩</span>
+        <span class="econ-res-val" id="dockResCarne" style="color: #f87171;">0</span>
+        <span class="econ-res-label">Carne</span>
+      </div>
+      <div class="econ-res-box">
+        <span class="econ-res-icon">🦴</span>
+        <span class="econ-res-val" id="dockResOssos" style="color: #e2e8f0;">0</span>
+        <span class="econ-res-label">Ossos</span>
+      </div>
+      <div class="econ-res-box">
+        <span class="econ-res-icon">✨</span>
+        <span class="econ-res-val" id="dockResEssencia" style="color: #67e8f9;">0</span>
+        <span class="econ-res-label">Essência</span>
+      </div>
+    </div>
+    <div class="econ-cycle-hint">
+      Abata monstros ➔ Colete 💀 ➔ Transmute no Altar [E] em 🥩/🦴/✨ ➔ Forje Milestones:
+    </div>
+    <div id="milestoneListContainer" class="milestone-list"></div>
+  </aside>
+
+  <!-- PAINEL DIREITO RECOLHÍVEL: DEBUG DE COLISORES & MOTOR -->
+  <aside id="dungeonDebugPanel" class="dungeon-debug-panel hidden">
+    <div class="debug-panel-title">
+      <span>🛠️ PAINEL DEBUG · MOTOR 3D</span>
+      <button id="btnCloseDebugPanel" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:0.85rem;">✕</button>
+    </div>
+    <label class="debug-toggle-row">
+      <span>🛡️ Colisores Físicos (Herói/Inimigos/Altar)</span>
+      <input type="checkbox" id="chkDebugColliders" />
+    </label>
+    <label class="debug-toggle-row">
+      <span>⚔️ Anel de Alcance Auto-Attack</span>
+      <input type="checkbox" id="chkDebugAttackRing" />
+    </label>
+    <label class="debug-toggle-row">
+      <span>🤖 Auto-Ataque por Aproximação</span>
+      <input type="checkbox" id="chkDebugAutoAttack" checked />
+    </label>
+    <label class="debug-toggle-row">
+      <span>✨ Aura Shader TSL no Altar</span>
+      <input type="checkbox" id="chkDebugAltarShader" checked />
+    </label>
+    <div class="debug-quick-actions">
+      <button class="btn-debug-quick" id="btnDbgAddBodies">💀 +3 Cadáveres</button>
+      <button class="btn-debug-quick" id="btnDbgTransmuteNow">🩸 Refinar no Altar</button>
+      <button class="btn-debug-quick" id="btnDbgHealHero">❤️ Curar 100%</button>
+      <button class="btn-debug-quick" id="btnDbgNextWave">🌊 Forçar Onda</button>
+      <button class="btn-debug-quick" id="btnDbgPerlinStratum2" style="grid-column: span 2; border-color: #c9a227; color: #fbbf24;">🌀 Meta Score &➔ Gerar Estrato II (Perlin)</button>
     </div>
   </aside>
 
-  <!-- RODAPÉ DE TELEMETRIA -->
+  <!-- NOTIFICAÇÃO CENTRAL DE ONDAS -->
+  <div id="waveNotificationBanner" class="wave-notification-banner hidden">
+    <div id="waveNotificationText" class="wave-notification-text">🌊 ONDA 1 INICIADA</div>
+  </div>
+
+  <!-- BANNER INTERATIVO DO ALTAR TORUS 4X4 -->
+  <div id="altarPromptBanner" class="altar-prompt-banner hidden">
+    <div class="altar-prompt-header">
+      <span class="altar-prompt-icon">🩸</span>
+      <span class="altar-prompt-title">ALTAR DE REFINO DO TALHO [4x4]</span>
+    </div>
+    <div class="altar-prompt-stats">
+      <div class="altar-stat-item">
+        <span class="altar-stat-label">Corpos no Altar:</span>
+        <strong id="hudAltarCorpos" class="altar-stat-value val-corpos">0 / 3</strong>
+      </div>
+      <div class="altar-stat-item">
+        <span class="altar-stat-label">Rendimentos:</span>
+        <strong id="hudAltarEssencia" class="altar-stat-value val-essencia">+Carne / +Ossos / +Essência</strong>
+      </div>
+    </div>
+    <div class="altar-prompt-actions">
+      <button id="btnSacrificarCorpo" class="btn-altar-action" title="Talhar e Refinar 1 cadáver imediatamente (+3 Carne, +4 Ossos, +10 Essência)">
+        🩸 Talhar 1 Corpo (<strong>E</strong>)
+      </button>
+      <button id="btnLoteCorpos" class="btn-altar-action-sub" title="Refinar lote de 3 cadáveres com bônus ritual (+12 Carne, +15 Ossos, +35 Essência)">
+        ⚡ Ritual Lote (3x)
+      </button>
+    </div>
+  </div>
+
+  <!-- RODAPÉ DE TELEMETRIA & CONTROLES DO JOGADOR -->
   <footer class="dungeon-footer">
-    <div>Coord: <strong id="telemetryCoord">-- , --</strong></div>
-    <div>Peça Ativa: <strong id="telemetryActivePiece">Parede Reta</strong></div>
-    <div>Bones na Masmorra: <strong id="telemetryObjectCount">0</strong></div>
-    <div>Câmera: <strong>Isométrica 2:1</strong></div>
+    <div>Posição: <strong id="telemetryCoord">12 , 12</strong></div>
+    <div>Peças / Bones: <strong id="telemetryObjectCount">0</strong></div>
+    <div>Luzes Vivas: <strong id="telemetryLightsCount">0</strong></div>
+    <div>Combate: <strong style="color:#4ade80;">Auto-Attack por Aproximação</strong></div>
+    <div style="margin-left: auto; color: #fbbf24; font-size: 0.7rem;">
+      🎮 <strong>WASD</strong>: Mover | <strong>Auto / Espaço</strong>: Golpear (Raios/Rodopio) | <strong>SHIFT</strong>: Dash (Saqueador) | <strong>E</strong>: Altar | <strong>TAB</strong>: Milestones
+    </div>
   </footer>
 
   <!-- CANVAS 3D THREE.JS CONTAINER -->
   <div id="canvas-container"></div>
 
-  <!-- MODAL DE BLUEPRINT (IMPORT / EXPORT) -->
-  <div class="modal-overlay" id="blueprintModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-title" id="modalTitle">Blueprint da Masmorra</h3>
-        <button class="btn-header" id="btnCloseModal">✕ Fechar</button>
-      </div>
-      <p style="font-size: 0.75rem; color: var(--ash);">
-        Estrutura de dados canônica compatível com o cliente web e as cenas do Godot.
-      </p>
-      <textarea class="modal-textarea" id="txtBlueprint" spellcheck="false"></textarea>
-      <div style="display: flex; justify-content: flex-end; gap: 8px;">
-        <button class="btn-header" id="btnCopyJson">📋 Copiar</button>
-        <button class="btn-header primary" id="btnApplyJson" style="display: none;">📥 Carregar na Grade</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Script Principal do Motor -->
+  <!-- SCRIPT PRINCIPAL DO MOTOR RUNTIME -->
 </body>
 </html>

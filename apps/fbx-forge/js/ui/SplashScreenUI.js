@@ -101,6 +101,32 @@ export class SplashScreenUI {
                 ⚡ ABRIR DUNGEON VOID
               </button>
             </div>
+
+            <!-- CARD 3: CÓLERA / MALICE -->
+            <div class="splash-project-card" data-project="dark" id="cardProjectDark">
+              <div class="card-badge-top" style="background: rgba(220, 38, 38, 0.25); color: #ef4444; border-color: rgba(220, 38, 38, 0.4);">SETOR 01 · NOIR BRUTALISTA 90s</div>
+              <div class="card-header">
+                <span class="card-icon">🩸</span>
+                <div>
+                  <h3 class="card-title">Cólera / Malice</h3>
+                  <span class="card-subtitle">Survival Horror Isométrico & Twin-Stick</span>
+                </div>
+              </div>
+              <p class="card-desc">
+                Nihilismo urbano dos anos 90, asfalto, barricadas brutalistas e infectados silenciosos no escuro.
+                Mecânica de BPM cardíaco, anel diegético de ruído e visão volumétrica de lanterna.
+              </p>
+              <div class="card-meta">
+                <span><strong>Setor 01</strong> Quarentena</span>
+                <span>•</span>
+                <span><strong>Twin-Stick</strong> 2:1</span>
+                <span>•</span>
+                <span><strong>Three.js / Godot</strong></span>
+              </div>
+              <button class="splash-open-btn secondary" data-project="dark" style="border-color: #dc2626; color: #f87171;">
+                ⚡ ABRIR CÓLERA / MALICE
+              </button>
+            </div>
           </div>
 
           <!-- STATUS & PROGRESSO DO PIPELINE -->

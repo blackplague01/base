@@ -174,15 +174,41 @@ export class AssetCatalog {
   /**
    * Alterna a instância do jogo ativo (ex: 'necro' ou 'dungeon') e repopula o catálogo
    */
-  selectGame(gameId) {
+  async selectGame(gameId) {
     if (!gameId) return;
     this.currentGame = gameId;
     if (gameId === 'dungeon') {
       this.actFilter = 'estrato_1_cripta';
+    } else if (gameId === 'dark') {
+      this.actFilter = 'setor_01_quarentena';
     } else {
       this.actFilter = 'ATO_I';
     }
-    if (this.canonicalManifest) {
+
+    if (gameId === 'dark') {
+      try {
+        const candidateUrls = [
+          './data/manifesto_dark.json',
+          '../dark/data/manifesto_dark.json',
+          '/apps/dark/data/manifesto_dark.json'
+        ];
+        let darkManifest = null;
+        for (const u of candidateUrls) {
+          try {
+            const res = await fetch(u);
+            if (res.ok) {
+              darkManifest = await res.json();
+              break;
+            }
+          } catch (e) {}
+        }
+        if (darkManifest) {
+          this._populateFromCanonicalManifest(darkManifest);
+        }
+      } catch (err) {
+        console.warn('[AssetCatalog] Falha ao carregar manifesto_dark.json:', err);
+      }
+    } else if (this.canonicalManifest) {
       this._populateFromCanonicalManifest(this.canonicalManifest);
       if (typeof document !== 'undefined') {
         const actSelect = document.getElementById('filterActSelect');
@@ -234,18 +260,23 @@ export class AssetCatalog {
       const rawBase = fileName.replace(/\.[^/.]+$/, '').toLowerCase();
       const canon = DICIONARIO_CANONICO[rawBase];
 
-      const category = canon ? canon.cat : this._inferCategory(fileName, f.path);
-      const act = canon ? canon.ato : this._inferAct(fileName, f.path);
-      const subpack = canon ? (canon.subpack || category) : category;
-      const especialidade = canon && canon.especialidade ? canon.especialidade : this._inferSpecialty({ name: fileName, subpack, category });
-      const ordem = (canon && canon.ordem) || this._inferOrdem({ name: fileName, category, subpack, especialidade, act });
-      const criticidade = canon ? (canon.criticidade || 'cosmetico') : 'cosmetico';
-      const itemTipo = canon ? canon.tipo : this._inferTipoGenerico(category, act);
-      const itemPapel = canon ? canon.papel : fileName;
+      const resolvedId = f.defOverride?.id || f.defOverride?.modelId || f.path;
+      const resolvedModelId = f.defOverride?.modelId || f.defOverride?.id || rawBase;
+      const resolvedName = f.defOverride?.name || fileName || rawBase;
+      const resolvedFormat = f.defOverride?.format || (canon ? canon.formato : ext) || ext;
+
+      const category = f.defOverride?.cat || f.defOverride?.category || (canon ? canon.cat : this._inferCategory(fileName, f.path));
+      const act = f.defOverride?.act || (canon ? canon.ato : this._inferAct(fileName, f.path));
+      const subpack = f.defOverride?.subpack || (canon ? (canon.subpack || category) : category);
+      const especialidade = f.defOverride?.especialidade || (canon && canon.especialidade ? canon.especialidade : this._inferSpecialty({ name: resolvedName, subpack, category }));
+      const ordem = f.defOverride?.ordem || (canon && canon.ordem) || this._inferOrdem({ name: resolvedName, category, subpack, especialidade, act });
+      const criticidade = f.defOverride?.criticidade || (canon ? (canon.criticidade || 'cosmetico') : 'cosmetico');
+      const itemTipo = f.defOverride?.tipo || f.defOverride?.role || (canon ? canon.tipo : this._inferTipoGenerico(category, act));
+      const itemPapel = f.defOverride?.papel || f.defOverride?.role || (canon ? canon.papel : resolvedName);
 
       const lootTipo = canon ? (canon.lootTipo || 'madeira') : this._inferLootTipo(category, act);
       const lootQtd = canon ? (canon.lootQtd || 1) : 1;
-      const footprint = canon ? (canon.footprint || '1x1') : '1x1';
+      const footprint = f.defOverride?.footprint || (canon ? (canon.footprint || '1x1') : '1x1');
       const aptoTalho = canon ? (canon.aptoTalho || false) : (act === 'ATO_II');
       const degradacaoPara = canon ? (canon.degradacaoPara || '') : '';
       const sagaGoal = canon ? (canon.sagaGoal || '') : '';
@@ -254,29 +285,32 @@ export class AssetCatalog {
       const custo = canon && canon.custo ? canon.custo : { madeira: 10, carneOssos: 0, essencia: 0 };
 
       // Caminho físico canônico e URL no servidor Macbunto de acordo com o jogo ativo
-      const appFolder = this.currentGame === 'dungeon' ? 'dungeon' : 'town-builder';
-      let macbuntoPath = f.path.replace(/^\.\.\/(town-builder|dungeon)\//, '').replace(/^\.\//, '');
+      const appFolder = this.currentGame === 'dungeon' ? 'dungeon' : (this.currentGame === 'dark' ? 'dark' : 'town-builder');
+      let macbuntoPath = f.path.replace(/^\.\.\/(town-builder|dungeon|dark)\//, '').replace(/^\.\//, '').replace(/^apps\/dark\//, '');
       if (!macbuntoPath.startsWith('assets/')) {
         macbuntoPath = `assets/${macbuntoPath}`;
       }
+      if (f.defOverride?.sourceNode) {
+        macbuntoPath = `${macbuntoPath} [${f.defOverride.sourceNode}]`;
+      }
 
       return {
-        id: f.path,
-        modelId: rawBase,
-        canonId: rawBase,
+        id: resolvedId,
+        modelId: resolvedModelId,
+        canonId: resolvedModelId,
         path: f.path,
         macbuntoPath,
         macbuntoUrl: `http://192.168.15.42:8080/apps/${appFolder}/${macbuntoPath}`,
-        name: fileName,
-        format: ext, // 'fbx' | 'glb' | 'gltf'
+        name: resolvedName,
+        format: resolvedFormat, // 'fbx' | 'glb' | 'gltf'
         size: f.size || 0,
         ordem, // 'infra' | 'refino' | 'magic' | 'legiao' | 'natureza' | 'aguas' | 'terrenos' | 'aderecos'
-        category, // 'INFRA' | 'NATUREZA' | 'TALHO' | 'ADERECOS' | 'CRIATURAS'
+        category, // 'INFRA' | 'NATUREZA' | 'TALHO' | 'ADERECOS' | 'CRIATURAS' | 'LEGIAO'
         subpack, // 'INFRA' | 'NATUREZA' | 'CONQUISTA' | 'ADERECOS' | 'LEGIAO'
         especialidade, // 'habitacao' | 'estoque' | 'defesa' | 'vias' | 'refino' | 'arvores' | etc.
-        criticidade, // 'vital' | 'conquista' | 'recurso' | 'cosmetico'
-        act, // 'ATO_I' | 'ATO_II' | 'ATO_III' | 'LEGIAO'
-        actLabel: act === 'ATO_I' ? '🌲 Ato I: Floresta' : (act === 'ATO_II' ? '🩸 Ato II: Talho' : (act === 'LEGIAO' ? '👥 Legião / Criaturas' : '✨ Ato III: Terras Mortas')),
+        criticidade, // 'vital' | 'conquista' | 'recurso' | 'cosmetico' | 'inimigo'
+        act, // 'ATO_I' | 'ATO_II' | 'ATO_III' | 'LEGIAO' | 'SETOR_00' | 'SETOR_01'
+        actLabel: act === 'ATO_I' ? '🌲 Ato I: Floresta' : (act === 'ATO_II' ? '🩸 Ato II: Talho' : (act === 'LEGIAO' ? '👥 Legião / Criaturas' : (act === 'SETOR_00' ? '🏠 Setor 0: Residência' : (act === 'SETOR_01' ? '🩸 Setor 1: Quarentena' : '✨ Ato III: Terras Mortas')))),
         tipo: itemTipo,
         papel: itemPapel,
         lootTipo,
@@ -289,9 +323,14 @@ export class AssetCatalog {
         cota,
         custo,
         canonico: !!canon,
+        sourceGlb: f.defOverride?.sourceGlb || null,
+        sourceNode: f.defOverride?.sourceNode || null,
+        subMesh: f.defOverride?.subMesh || null,
+        luzes: f.defOverride?.luzes || [],
+        colisor: f.defOverride?.colisor || null,
         collider: null,
         footprintValidation: null,
-        tags: [category.toLowerCase(), act.toLowerCase(), subpack.toLowerCase(), criticidade, ext],
+        tags: [category.toLowerCase(), act.toLowerCase(), subpack.toLowerCase(), criticidade, resolvedFormat],
         theme: 'necro - void',
         hasAnimations: false,
         animationsCount: 0,
@@ -304,7 +343,7 @@ export class AssetCatalog {
       };
     });
 
-    this.items.sort((a, b) => a.name.localeCompare(b.name));
+    this.items.sort((a, b) => String(a.name || a.id || '').localeCompare(String(b.name || b.id || '')));
     this.selectedId = this.items.length > 0 ? this.items[0].id : null;
     this.notify('catalogo_atualizado', { total: this.items.length });
   }
@@ -444,6 +483,56 @@ export class AssetCatalog {
   _populateFromCanonicalManifest(manifest) {
     const fileEntries = [];
 
+    // Suporte ao Manifesto Próprio de Cólera / Malice (dark)
+    if (this.currentGame === 'dark' || (manifest && manifest.id === 'dark' && Array.isArray(manifest.items))) {
+      for (const itemDef of (manifest.items || [])) {
+        let rawPath = itemDef.path;
+        if (!rawPath) {
+          if (itemDef.sourceGlb) {
+            rawPath = `apps/dark/assets/models/${itemDef.sourceGlb}`;
+          } else {
+            rawPath = `apps/dark/assets/models/${itemDef.id}.glb`;
+          }
+        }
+        const cleanRel = String(rawPath).replace(/^apps\/dark\//, '').replace(/^\.\//, '');
+        const fullPath = cleanRel.startsWith('..') ? cleanRel : `../dark/${cleanRel}`;
+        const isLegiao = (itemDef.category === 'LEGIAO' || itemDef.subpack === 'LEGIAO' || itemDef.criticidade === 'inimigo');
+        fileEntries.push({
+          path: fullPath,
+          size: itemDef.format === 'fbx' ? 2950000 : 32000,
+          defOverride: {
+            ...itemDef,
+            id: itemDef.id,
+            nome: itemDef.name || itemDef.nome,
+            name: itemDef.name || itemDef.nome,
+            act: isLegiao ? 'LEGIAO' : (itemDef.act || 'SETOR_01'),
+            subpack: itemDef.subpack || (isLegiao ? 'LEGIAO' : 'INFRA'),
+            cat: itemDef.category || (isLegiao ? 'LEGIAO' : 'INFRA'),
+            ordem: isLegiao ? 'legiao' : (itemDef.subpack?.toLowerCase() || 'infra'),
+            luzes: itemDef.luzes || []
+          }
+        });
+      }
+      this.setFiles(fileEntries);
+      if (typeof document !== 'undefined') {
+        const actSelect = document.getElementById('filterActSelect');
+        const actLabel = document.querySelector('label[for="filterActSelect"]');
+        if (actSelect && actLabel) {
+          actLabel.textContent = 'Setor / Zona';
+          actSelect.innerHTML = `
+            <option value="all" selected>🩸 Todos os Setores & Legião</option>
+            <option value="SETOR_00">🏠 Mapa 00 · Casa do Protagonista</option>
+            <option value="SETOR_01">🩸 Setor 01 · Quarentena (Noir)</option>
+            <option value="LEGIAO">🧟 Legião & Inimigos Hostis</option>
+          `;
+          actSelect.value = 'all';
+          this.actFilter = 'all';
+        }
+      }
+      this.notify('catalogo_atualizado', { total: this.items.length, game: this.currentGame });
+      return;
+    }
+
     const gameData = (manifest.jogos && manifest.jogos[this.currentGame])
       ? manifest.jogos[this.currentGame]
       : manifest;
@@ -495,7 +584,7 @@ export class AssetCatalog {
     }
 
     // 3. Reconciliação Soberana (exclusiva para o projeto Necro): Garante que todos os itens canônicos essenciais estejam ancorados no bioma correto
-    if (this.currentGame !== 'dungeon') {
+    if (this.currentGame !== 'dungeon' && this.currentGame !== 'dark') {
       const aliasIgnore = new Set(['servical', 'arrastador', 'esfolador', 'ascenso']);
       for (const [key, canonDef] of Object.entries(DICIONARIO_CANONICO)) {
         if (aliasIgnore.has(key)) continue;
@@ -571,16 +660,20 @@ export class AssetCatalog {
       const capacidade = def.capacidade || canon.capacidade || null;
       const conquistaVinculada = def.conquista_vinculada || (slotDef ? slotDef.conquista : (canon.conquista_vinculada || null));
 
-      const appFolder = this.currentGame === 'dungeon' ? 'dungeon' : 'town-builder';
-      let macbuntoPath = f.path.replace(/^\.\.\/(town-builder|dungeon)\//, '').replace(/^\.\//, '');
+      const appFolder = this.currentGame === 'dungeon' ? 'dungeon' : (this.currentGame === 'dark' ? 'dark' : 'town-builder');
+      let macbuntoPath = f.path.replace(/^\.\.\/(town-builder|dungeon|dark)\//, '').replace(/^\.\//, '');
       if (!macbuntoPath.startsWith('assets/')) {
         macbuntoPath = `assets/${macbuntoPath}`;
       }
 
+      const resolvedModelId = def.id || rawBase;
+      const displayName = def.name || def.nome || canon.papel || fileName;
+      const resolvedName = fileName || displayName;
+
       return {
-        id: f.path,
-        modelId: rawBase,
-        canonId: rawBase,
+        id: def.id || f.path,
+        modelId: resolvedModelId,
+        canonId: resolvedModelId,
         slotId,
         slot_id: slotId,
         papelOntologico,
@@ -592,7 +685,9 @@ export class AssetCatalog {
         path: f.path,
         macbuntoPath,
         macbuntoUrl: `http://192.168.15.42:8080/apps/${appFolder}/${macbuntoPath}`,
-        name: fileName,
+        name: resolvedName,
+        displayName: displayName,
+        label: displayName,
         format: ext,
         size: f.size || 0,
         ordem, // 'infra' | 'refino' | 'magic' | 'legiao' | 'natureza' | 'aguas' | 'terrenos' | 'aderecos'
@@ -601,7 +696,9 @@ export class AssetCatalog {
         especialidade,
         criticidade,
         act,
-        actLabel: act === 'ATO_I' ? '🌲 Ato I: Floresta' : (act === 'ATO_II' ? '🩸 Ato II: Talho' : (act === 'LEGIAO' ? '👥 Legião / Criaturas' : '✨ Ato III: Terras Mortas')),
+        actLabel: this.currentGame === 'dark'
+          ? (act === 'SETOR_00' ? '🏠 Setor 00: Residência' : (act === 'LEGIAO' ? '🧟 Legião Hostil' : '🩸 Setor 01: Quarentena'))
+          : (act === 'ATO_I' ? '🌲 Ato I: Floresta' : (act === 'ATO_II' ? '🩸 Ato II: Talho' : (act === 'LEGIAO' ? '👥 Legião / Criaturas' : '✨ Ato III: Terras Mortas'))),
         tipo,
         papel,
         lootTipo: def.recurso_colheita || def.recurso_foco || canon.lootTipo || 'madeira',
@@ -639,7 +736,7 @@ export class AssetCatalog {
       };
     });
 
-    this.items.sort((a, b) => a.name.localeCompare(b.name));
+    this.items.sort((a, b) => String(a.name || a.id || '').localeCompare(String(b.name || b.id || '')));
     this.selectedId = this.items.length > 0 ? this.items[0].id : null;
   }
 

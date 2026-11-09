@@ -148,6 +148,20 @@ export const ACT_ARCHETYPES = {
     nome: '🥩 Distrito do Talho (Pátio de Cantaria & Forjas)',
     defaultBorder: 'costa_abissal',
     baseTerrain: 'dirt'
+  },
+  dark_safehouse_modular: {
+    id: 'dark_safehouse_modular',
+    projectId: 'dark',
+    nome: '🏠 Casa Modular do Protagonista (modular_pack + Jardim Perlin & Rua Noir)',
+    defaultBorder: 'clausura_dungeon',
+    baseTerrain: 'assoalho_madeira'
+  },
+  dark_quarantine_city_blocks: {
+    id: 'dark_quarantine_city_blocks',
+    projectId: 'dark',
+    nome: '🏙️ Quarteirões da Quarentena (low_poly_small_town + Avenidas, Casas & Postos Militares)',
+    defaultBorder: 'muro_concreto_perimetro',
+    baseTerrain: 'asfalto'
   }
 };
 
@@ -158,10 +172,13 @@ export class ProceduralActGenerator {
    */
   static generateMapData(options = {}) {
     const gridSize = 24;
-    const TILE_SIZE = 4.0;
     const seed = Number(options.seed) || Math.floor(100000 + Math.random() * 899999);
-    const archetypeId = options.archetypeId || (options.projectDesc?.id === 'dungeon' ? 'dungeon_crypt' : 'necro_dark_forest');
+    const defaultArch = options.projectDesc?.id === 'dark'
+      ? 'dark_safehouse_modular'
+      : (options.projectDesc?.id === 'dungeon' ? 'dungeon_crypt' : 'necro_dark_forest');
+    const archetypeId = options.archetypeId || defaultArch;
     const archetype = ACT_ARCHETYPES[archetypeId] || ACT_ARCHETYPES.necro_dark_forest;
+    const TILE_SIZE = archetype.projectId === 'dark' ? 2.0 : 4.0;
     const borderMode = options.borderMode || archetype.defaultBorder || 'costa_abissal';
     const density = options.density || 'balanced'; // 'sparse' | 'balanced' | 'dense'
     const catalog = options.catalog;
@@ -177,7 +194,7 @@ export class ProceduralActGenerator {
       }))
     );
 
-    const placements = []; // { col, row, modelId, gridObjectId, rotY, footprint, category, subpack, path }
+    const placements = []; // { col, row, modelId, gridObjectId, rotY, footprint, category, subpack, path, customPos, customName, luzes }
     const occupied = Array.from({ length: gridSize }, () => Array(gridSize).fill(false));
 
     const markOccupied = (gx, gy, fp = '1x1') => {
@@ -203,9 +220,9 @@ export class ProceduralActGenerator {
       return true;
     };
 
-    const placePiece = (gx, gy, modelId, rotDeg = 0, fp = '1x1', gridObjectId = null) => {
-      if (!canFit(gx, gy, fp)) return false;
-      markOccupied(gx, gy, fp);
+    const placePiece = (gx, gy, modelId, rotDeg = 0, fp = '1x1', gridObjectId = null, extra = null) => {
+      if (!extra?.ignoreFit && !canFit(gx, gy, fp)) return false;
+      if (!extra?.ignoreOccupy) markOccupied(gx, gy, fp);
       const normalizedDeg = ((rotDeg % 360) + 360) % 360;
       const rotRad = Number(((normalizedDeg * Math.PI) / 180).toFixed(4));
       placements.push({
@@ -215,14 +232,37 @@ export class ProceduralActGenerator {
         gridObjectId: gridObjectId || modelId,
         rotY: rotRad,
         rotDeg: normalizedDeg,
-        footprint: fp
+        footprint: fp,
+        ...(extra || {})
       });
-      terrainGrid[gx][gy].objeto = gridObjectId || modelId;
+      if (gx >= 0 && gx < gridSize && gy >= 0 && gy < gridSize) {
+        terrainGrid[gx][gy].objeto = gridObjectId || modelId;
+      }
       return true;
     };
 
     // 2. GERAÇÃO POR ARQUÉTIPO + DEFINIÇÃO DE BORDAS
-    if (archetypeId === 'dungeon_crypt' || archetypeId === 'dungeon_slaughter') {
+    if (archetypeId === 'dark_safehouse_modular') {
+      this._buildDarkSafehouseModular({
+        gridSize,
+        seed,
+        noise,
+        borderMode,
+        density,
+        terrainGrid,
+        placePiece
+      });
+    } else if (archetypeId === 'dark_quarantine_city_blocks') {
+      this._buildDarkQuarantineCityBlocks({
+        gridSize,
+        seed,
+        noise,
+        borderMode,
+        density,
+        terrainGrid,
+        placePiece
+      });
+    } else if (archetypeId === 'dungeon_crypt' || archetypeId === 'dungeon_slaughter') {
       this._buildDungeonStratum({
         gridSize,
         seed,
@@ -267,33 +307,37 @@ export class ProceduralActGenerator {
              (i.name || '').replace(/\.[^/.]+$/, '').toLowerCase() === p.modelId.toLowerCase()
       );
       const extFallback = CANONICAL_EXTERIOR_PATHS[p.modelId];
-      const fileName = catalogItem?.name || extFallback?.name || `${p.modelId}.glb`;
-      const defaultPack = extFallback?.path || (p.modelId.startsWith('talho_')
-        ? `../town-builder/assets/packs/ato2_talho/interiores/${fileName}`
-        : `../town-builder/assets/packs/ato1_floresta/natureza/${fileName}`);
+      const fileName = p.customName || catalogItem?.name || extFallback?.name || `${p.modelId}.glb`;
+      const defaultPack = p.path || extFallback?.path || (p.modelId.startsWith('dark_')
+        ? `./assets/models/${p.modelId}.glb`
+        : (p.modelId.startsWith('talho_')
+          ? `../town-builder/assets/packs/ato2_talho/interiores/${fileName}`
+          : `../town-builder/assets/packs/ato1_floresta/natureza/${fileName}`));
 
-      const px = Number(((p.col - 11.5) * TILE_SIZE).toFixed(3));
-      const pz = Number(((p.row - 11.5) * TILE_SIZE).toFixed(3));
+      const px = Array.isArray(p.customPos) ? p.customPos[0] : Number(((p.col - 11.5) * TILE_SIZE).toFixed(3));
+      const py = Array.isArray(p.customPos) ? p.customPos[1] : 0;
+      const pz = Array.isArray(p.customPos) ? p.customPos[2] : Number(((p.row - 11.5) * TILE_SIZE).toFixed(3));
 
       return {
-        instanceId: `${p.modelId}_${idx}`,
+        instanceId: p.instanceId || `${p.modelId}_${idx}`,
         modelId: catalogItem?.modelId || p.modelId,
         gridObjectId: p.gridObjectId || p.modelId,
         name: fileName,
         path: catalogItem?.path || defaultPack,
         format: catalogItem?.format || extFallback?.format || 'glb',
-        category: catalogItem?.category || extFallback?.category || (p.modelId.startsWith('arvore_') ? 'NATUREZA' : 'INFRA'),
-        subpack: catalogItem?.subpack || extFallback?.category || (p.modelId.startsWith('arvore_') ? 'NATUREZA' : 'INFRA'),
+        category: p.category || catalogItem?.category || extFallback?.category || (p.modelId.startsWith('arvore_') ? 'NATUREZA' : 'INFRA'),
+        subpack: p.subpack || catalogItem?.subpack || extFallback?.category || (p.modelId.startsWith('arvore_') ? 'NATUREZA' : 'INFRA'),
         footprint: catalogItem?.footprint || p.footprint || '1x1',
         transform: {
-          position: [px, 0, pz],
+          position: [px, py, pz],
           rotation: [0, p.rotY || 0, 0],
           scale: [1, 1, 1]
         },
         gridCoords: {
           col: p.col,
           row: p.row
-        }
+        },
+        ...(Array.isArray(p.luzes) && p.luzes.length ? { luzes: p.luzes } : {})
       };
     });
 
@@ -706,5 +750,328 @@ export class ProceduralActGenerator {
         }
       }
     }
+  }
+
+  /**
+   * Constrói o Mapa 00: A Casa Modular do Protagonista (Malice / Dark)
+   * Usa as peças arquitetônicas extraídas de modular_pack.glb (paredes de reboco, quinas em L,
+   * janelas com vidraça, porta arqueada de madeira, varanda de madeira e chaminé de tijolos)
+   * combinadas com Perlin Noise 2D para esculpir o solo interior/exterior e a rua frontal.
+   */
+  static _buildDarkSafehouseModular({ gridSize, seed, noise, borderMode, density, terrainGrid, placePiece }) {
+    // 1. Esculpe o Solo Híbrido 24x24 (Interior Residencial x=7..14, y=7..14 + Quintal Perlin + Calçada + Rua Sul)
+    for (let x = 0; x < gridSize; x++) {
+      for (let y = 0; y < gridSize; y++) {
+        const isHouseInterior = (x >= 7 && x <= 14 && y >= 7 && y <= 14);
+        if (isHouseInterior) {
+          if (x >= 9 && x <= 11 && y >= 9 && y <= 11) {
+            terrainGrid[x][y].terreno = 'tapete_gasto';
+          } else if (x <= 9 && y >= 12) {
+            terrainGrid[x][y].terreno = 'ladrilho_frio';
+          } else if (x >= 12 && y <= 9) {
+            terrainGrid[x][y].terreno = 'concreto_interno';
+          } else {
+            terrainGrid[x][y].terreno = 'assoalho_madeira';
+          }
+          terrainGrid[x][y].elevacao = 0;
+          continue;
+        }
+
+        // Passeio frontal e caminho até a rua
+        if (y === 15 || y === 16 || (x >= 10 && x <= 12 && y >= 14 && y <= 17)) {
+          terrainGrid[x][y].terreno = 'calcada';
+          terrainGrid[x][y].elevacao = 0;
+          continue;
+        }
+
+        // Rua de Quarentena ao Sul (y >= 17) com variações Perlin (faixa, óleo, sangue)
+        if (y >= 17) {
+          const nStreet = noise.fbm2D((x + (seed % 71)) * 0.25, (y + (seed % 43)) * 0.25, 2, 2.0, 0.5);
+          if (y === 19 && x % 3 !== 0) {
+            terrainGrid[x][y].terreno = 'faixa';
+          } else if (nStreet > 0.74) {
+            terrainGrid[x][y].terreno = 'oleo';
+          } else if (nStreet < 0.24) {
+            terrainGrid[x][y].terreno = 'sangue';
+          } else {
+            terrainGrid[x][y].terreno = 'asfalto';
+          }
+          terrainGrid[x][y].elevacao = 0;
+          continue;
+        }
+
+        // Pátio / Entorno Norte-Oeste-Leste com erosão Perlin
+        const distCenter = Math.hypot(x - 11.0, y - 11.5);
+        const nYard = noise.fbm2D((x + 19.3) * 0.18, (y + 47.1) * 0.18, 3, 2.0, 0.5);
+        if (borderMode === 'costa_abissal' && distCenter > 10.8 + (nYard - 0.5) * 2.5) {
+          terrainGrid[x][y].terreno = 'void';
+        } else if (nYard > 0.62) {
+          terrainGrid[x][y].terreno = 'calcada';
+        } else if (nYard < 0.28) {
+          terrainGrid[x][y].terreno = 'oleo';
+        } else {
+          terrainGrid[x][y].terreno = 'asfalto';
+        }
+        terrainGrid[x][y].elevacao = 0;
+      }
+    }
+
+    const addCustomNode = (col, row, modelId, rotDeg, fp, instanceId, customName, customPos, category = 'INFRA', luzes = null) => {
+      placePiece(col, row, modelId, rotDeg, fp, instanceId, {
+        ignoreFit: true,
+        ignoreOccupy: false,
+        instanceId,
+        customName,
+        customPos,
+        category,
+        subpack: category,
+        luzes
+      });
+    };
+
+    // 2. CASCA ARQUITETÔNICA MODULAR DA CASA (Extraída de modular_pack.glb · Perímetro Convexo 16m x 14m)
+    // Quinas em L (dark_casa_quina_reboco_2x2): NW=270° (West+North), NE=180° (East+North), SW=0° (West+South), SE=90° (East+South)
+    addCustomNode(7, 8, 'dark_casa_quina_reboco_2x2', 270, '2x2', 'casa_quina_nw', 'Casa_Quina_Reboco_NW', [-7.0, 0, -6.0], 'INFRA');
+    addCustomNode(14, 8, 'dark_casa_quina_reboco_2x2', 180, '2x2', 'casa_quina_ne', 'Casa_Quina_Reboco_NE', [5.0, 0, -6.0], 'INFRA');
+    addCustomNode(7, 14, 'dark_casa_quina_reboco_2x2', 0, '2x2', 'casa_quina_sw', 'Casa_Quina_Reboco_SW', [-7.0, 0, 4.0], 'INFRA');
+    addCustomNode(14, 14, 'dark_casa_quina_reboco_2x2', 90, '2x2', 'casa_quina_se', 'Casa_Quina_Reboco_SE', [5.0, 0, 4.0], 'INFRA');
+
+    // Parede Norte (z = -8.0, x de -5.0 a +3.0) + Janela Norte com Vidraça + Chaminé de Tijolos Externa
+    addCustomNode(9, 7, 'dark_casa_parede_reboco_2x1', 0, '2x1', 'casa_parede_norte_01', 'Casa_Parede_Norte_Oeste', [-3.0, 0, -8.0], 'INFRA');
+    addCustomNode(10, 7, 'dark_casa_janela_vidro_1x1', 0, '1x1', 'casa_janela_norte', 'Casa_Janela_Vidro_Norte', [-0.2, 0, -8.0], 'INFRA');
+    addCustomNode(12, 7, 'dark_casa_parede_reboco_2x1', 0, '2x1', 'casa_parede_norte_02', 'Casa_Parede_Norte_Leste', [1.8, 0, -8.0], 'INFRA');
+    addCustomNode(8, 6, 'dark_casa_chamine_tijolo_1x1', 0, '1x1', 'casa_chamine_norte', 'Casa_Chamine_Tijolos_Lareira', [-5.2, 0, -8.5], 'ADERECOS', [
+      {
+        name: 'Brasa_Lareira_Casa',
+        tipo: 'OmniLight3D',
+        cor: '#f97316',
+        energia: 2.4,
+        alcance: 12.0,
+        offset: [0, 1.4, 1.2],
+        sombras: true
+      }
+    ]);
+
+    // Parede Oeste (x = -9.0, z de -4.0 a +2.0) + Janela Lateral
+    addCustomNode(6, 10, 'dark_casa_parede_reboco_2x1', 90, '2x1', 'casa_parede_oeste_01', 'Casa_Parede_Oeste_Centro', [-9.0, 0, -2.0], 'INFRA');
+    addCustomNode(6, 12, 'dark_casa_janela_vidro_1x1', 90, '1x1', 'casa_janela_oeste', 'Casa_Janela_Vidro_Oeste', [-9.0, 0, 1.1], 'INFRA');
+
+    // Parede Leste (x = +7.0, z de -4.0 a +2.0 · Cutaway Automático quando o jogador está no interior)
+    addCustomNode(15, 10, 'dark_casa_parede_reboco_2x1', 270, '2x1', 'casa_parede_leste_01', 'Casa_Parede_Leste_Centro', [7.0, 0, -2.0], 'INFRA');
+    addCustomNode(15, 12, 'dark_casa_janela_vidro_1x1', 270, '1x1', 'casa_janela_leste', 'Casa_Janela_Vidro_Leste', [7.0, 0, 1.1], 'INFRA');
+
+    // Fachada Sul (z = +6.0, x de -5.0 a +3.0 · Cutaway Automático) + Porta Arqueada de Madeira + Varanda de Madeira
+    addCustomNode(9, 15, 'dark_casa_parede_reboco_2x1', 0, '2x1', 'casa_parede_sul_oeste', 'Casa_Fachada_Sul_Oeste', [-3.0, 0, 6.0], 'INFRA');
+    addCustomNode(11, 15, 'dark_casa_porta_madeira_1x1', 0, '1x1', 'portal_porta_rua', 'Porta_Saida_Para_Rua', [-0.2, 0, 6.0], 'INFRA', [
+      {
+        name: 'Luz_Saida_Rua',
+        tipo: 'OmniLight3D',
+        cor: '#38bdf8',
+        energia: 1.9,
+        alcance: 8.5,
+        offset: [0, 2.2, -0.6],
+        sombras: false
+      }
+    ]);
+    addCustomNode(12, 15, 'dark_casa_janela_vidro_1x1', 0, '1x1', 'casa_janela_sul_leste', 'Casa_Janela_Sul_Leste', [1.8, 0, 6.0], 'INFRA');
+    addCustomNode(9, 16, 'dark_casa_varanda_madeira_2x1', 0, '2x1', 'casa_varanda_frontal', 'Casa_Varanda_Madeira_Frontal', [-3.0, 0, 6.7], 'INFRA');
+
+    // 3. ESTAÇÕES INTERATIVAS INTERNAS DA CASA DO PROTAGONISTA (Ciclo Zombonk)
+    addCustomNode(13, 9, 'dark_caixa_municao_militar_1x1', 0, '1x1', 'estacao_cofre_arsenal', 'Estacao_Cofre_e_Arsenal', [3.2, 0, -4.8], 'CONQUISTA', [
+      {
+        name: 'Luz_Bancada_Arsenal',
+        tipo: 'OmniLight3D',
+        cor: '#f59e0b',
+        energia: 2.3,
+        alcance: 10.0,
+        offset: [0, 2.2, 0],
+        sombras: true
+      }
+    ]);
+    addCustomNode(8, 12, 'dark_armario_medico_parede_1x1', 90, '1x1', 'estacao_bancada_talho', 'Estacao_Bancada_Talho_e_Quimica', [-5.8, 0, 1.5], 'CONQUISTA');
+    addCustomNode(8, 9, 'dark_barricada_sacos_areia_2x1', 45, '2x1', 'estacao_radio_cama', 'Estacao_Colchao_e_Radio', [-5.2, 0, -4.8], 'ADERECOS');
+
+    // 4. EXTERIOR PROCEDURAL PERLIN (Poste de Vapor de Sódio, Tambor Explosivo, Carro Abandonado e Barricadas)
+    addCustomNode(13, 17, 'dark_poste_vapor_sodio_1x1', 0, '1x1', 'poste_calcada_casa', 'Poste_Luz_Frente_Casa', [3.8, 0, 9.5], 'ADERECOS', [
+      {
+        name: 'Luz_Poste_Casa',
+        tipo: 'SpotLight3D',
+        cor: '#f59e0b',
+        energia: 3.2,
+        alcance: 18.0,
+        spotAngle: 52.0,
+        offset: [0, 5.0, 0],
+        sombras: true
+      }
+    ]);
+
+    const barrelX = Number(((noise.noise2D(seed * 0.01, 4.2) - 0.5) * 6.0 + 4.5).toFixed(2));
+    addCustomNode(14, 18, 'dark_tambor_combustao_1x1', 0, '1x1', 'tambor_rua_casa_01', 'Tambor_Combustao_Calçada', [barrelX, 0, 11.2], 'ADERECOS', [
+      {
+        name: 'Luz_Tambor_Casa',
+        tipo: 'OmniLight3D',
+        cor: '#ef4444',
+        energia: 2.2,
+        alcance: 10.0,
+        offset: [0, 1.2, 0],
+        sombras: false
+      }
+    ]);
+
+    const carX = Number(((noise.noise2D(seed * 0.02, 9.1) - 0.5) * 5.0 - 5.5).toFixed(2));
+    addCustomNode(8, 19, 'dark_carro_abandonado_2x2', 18, '2x2', 'carro_rua_casa', 'Sedan_Abandonado_Rua_Sul', [carX, 0, 12.8], 'ADERECOS');
+  }
+
+  /**
+   * Constrói Quarteirões da Quarentena em Grade Urbana Perlin (low_poly_small_town suite)
+   * Integra malha viária ortogonal (avenidas e cruzamentos) com calçadas em desnível,
+   * alojamentos militares, postos de contenção com contêineres e postes de iluminação noturna.
+   */
+  static _buildDarkQuarantineCityBlocks({ gridSize, seed, noise, borderMode, density, terrainGrid, placePiece }) {
+    // 1. Esculpe a Malha Viária em Cruz (Avenidas Central e Periférica) + Calçadas
+    for (let x = 0; x < gridSize; x++) {
+      for (let y = 0; y < gridSize; y++) {
+        const isRoadX = (x >= 10 && x <= 13);
+        const isRoadY = (y >= 10 && y <= 13);
+        const isSidewalk = (
+          (x === 9 || x === 14) && (y <= 9 || y >= 14) ||
+          (y === 9 || y === 14) && (x <= 9 || x >= 14)
+        );
+
+        if (isRoadX || isRoadY) {
+          const isCenterLine = (x === 11 || x === 12 || y === 11 || y === 12);
+          const nNoise = noise.fbm2D((x + 7.3) * 0.22, (y + 13.9) * 0.22, 2, 2.0, 0.5);
+          if (isCenterLine && (x % 3 !== 0 && y % 3 !== 0)) {
+            terrainGrid[x][y].terreno = 'faixa';
+          } else if (nNoise > 0.72) {
+            terrainGrid[x][y].terreno = 'oleo';
+          } else if (nNoise < 0.22) {
+            terrainGrid[x][y].terreno = 'sangue';
+          } else {
+            terrainGrid[x][y].terreno = 'asfalto';
+          }
+          terrainGrid[x][y].elevacao = 0;
+          continue;
+        }
+
+        if (isSidewalk) {
+          terrainGrid[x][y].terreno = 'calcada';
+          terrainGrid[x][y].elevacao = 0;
+          continue;
+        }
+
+        // Lotes Urbanos (Quadras Internas)
+        const nLot = noise.fbm2D((x + 31.7) * 0.15, (y + 53.1) * 0.15, 2, 2.0, 0.5);
+        if (nLot > 0.6) {
+          terrainGrid[x][y].terreno = 'calcada';
+        } else if (nLot < 0.3) {
+          terrainGrid[x][y].terreno = 'concreto_interno';
+        } else {
+          terrainGrid[x][y].terreno = 'asfalto';
+        }
+        terrainGrid[x][y].elevacao = 0;
+      }
+    }
+
+    // 2. Lotes Estruturais com Ativos de low_poly_small_town
+    // Setor Noroeste: Alojamento Militar & Gerador de Alta Voltagem
+    placePiece(4, 4, 'dark_town_barrack_01', 0, '4x2', 'barrack_noroeste_01', {
+      customName: 'Alojamento_Militar_Noroeste',
+      category: 'INFRA'
+    });
+    placePiece(8, 4, 'dark_town_generator_01', 90, '2x1', 'gerador_noroeste', {
+      customName: 'Gerador_Diesel_Noroeste',
+      category: 'ADERECOS'
+    });
+
+    // Setor Nordeste: Checkpoint de Bloqueio com Contêineres Militares
+    placePiece(16, 4, 'dark_town_container_01', 0, '3x1', 'conteiner_bloqueio_ne1', {
+      customName: 'Conteiner_Militar_Verde_NE',
+      category: 'INFRA'
+    });
+    placePiece(16, 6, 'dark_town_container_02', 90, '3x1', 'conteiner_bloqueio_ne2', {
+      customName: 'Conteiner_Industrial_Laranja_NE',
+      category: 'INFRA'
+    });
+    placePiece(20, 5, 'dark_barricada_sacos_areia_2x1', 0, '2x1', 'sacos_areia_ne', {
+      customName: 'Barricada_Sacos_NE',
+      category: 'INFRA'
+    });
+
+    // Setor Sudoeste: Posto de Triagem e Ambulância Abandonada
+    placePiece(4, 16, 'dark_town_trailer_01', 0, '4x2', 'trailer_triagem_sw', {
+      customName: 'Trailer_Triagem_Medica_SW',
+      category: 'INFRA'
+    });
+    placePiece(4, 19, 'dark_town_van_01', 45, '3x2', 'van_resgate_sw', {
+      customName: 'Van_Resgate_Acidentada_SW',
+      category: 'ADERECOS'
+    });
+
+    // Setor Sudeste: Pátio Logístico Militar com Caminhão de Carga
+    placePiece(16, 16, 'dark_town_truck_01', 0, '4x2', 'caminhao_carga_se', {
+      customName: 'Caminhao_Militar_SE',
+      category: 'ADERECOS'
+    });
+    placePiece(21, 16, 'dark_town_watertank_01', 0, '2x2', 'caixa_agua_se', {
+      customName: 'Reservatorio_Agua_SE',
+      category: 'ADERECOS'
+    });
+
+    // 3. Postes de Iluminação Noturna ao longo das Calçadas
+    const lampPositions = [
+      [9, 5], [9, 18], [14, 5], [14, 18],
+      [5, 9], [18, 9], [5, 14], [18, 14]
+    ];
+    lampPositions.forEach(([lx, ly], idx) => {
+      placePiece(lx, ly, 'dark_poste_vapor_sodio_1x1', 0, '1x1', `poste_iluminacao_${idx}`, {
+        customName: `Poste_Vapor_Sodio_${idx}`,
+        category: 'ADERECOS',
+        luzes: [
+          {
+            name: `Luz_Poste_${idx}`,
+            tipo: 'SpotLight3D',
+            cor: '#f59e0b',
+            energia: 3.5,
+            alcance: 16.0,
+            spotAngle: 48.0,
+            offset: [0, 4.8, 0],
+            sombras: true
+          }
+        ]
+      });
+    });
+
+    // 4. Tambores de Fogo Táticos na Rua
+    placePiece(11, 8, 'dark_tambor_combustao_1x1', 0, '1x1', 'tambor_cruzamento_norte', {
+      customName: 'Tambor_Combustao_Norte',
+      category: 'ADERECOS',
+      luzes: [
+        {
+          name: 'Luz_Fogo_Norte',
+          tipo: 'OmniLight3D',
+          cor: '#ef4444',
+          energia: 2.8,
+          alcance: 12.0,
+          offset: [0, 1.2, 0],
+          sombras: false
+        }
+      ]
+    });
+    placePiece(12, 15, 'dark_tambor_combustao_1x1', 0, '1x1', 'tambor_cruzamento_sul', {
+      customName: 'Tambor_Combustao_Sul',
+      category: 'ADERECOS',
+      luzes: [
+        {
+          name: 'Luz_Fogo_Sul',
+          tipo: 'OmniLight3D',
+          cor: '#ef4444',
+          energia: 2.8,
+          alcance: 12.0,
+          offset: [0, 1.2, 0],
+          sombras: false
+        }
+      ]
+    });
   }
 }

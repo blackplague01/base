@@ -7,8 +7,8 @@ import { FileStore } from './core/FileStore.js?v=2.4.5';
 import { AssetCatalog } from './core/AssetCatalog.js?v=2.4.5';
 import { FootprintValidator } from './core/FootprintValidator.js?v=2.4.5';
 import { ProjectGovernanceManager } from './core/ProjectGovernance.js?v=2.4.5';
-import { MapSerializer } from './core/MapSerializer.js?v=2.4.5';
-import { Viewer3D } from './engine/Viewer3D.js?v=2.4.5';
+import { MapSerializer } from './core/MapSerializer.js?v=2.6.0_surgical_modes';
+import { Viewer3D } from './engine/Viewer3D.js?v=2.6.0_surgical_modes';
 import { DioramaComposer } from './engine/DioramaComposer.js?v=2.4.5';
 import { ProceduralActGenerator, BORDER_MODES, ACT_ARCHETYPES } from './engine/ProceduralActGenerator.js?v=2.4.5';
 import { ModelListUI } from './ui/ModelListUI.js?v=2.4.5';
@@ -17,7 +17,7 @@ import { SceneTreeUI } from './ui/SceneTreeUI.js?v=2.4.5';
 import { ModalUI } from './ui/ModalUI.js?v=2.4.5';
 import { LightLayersUI } from './ui/LightLayersUI.js?v=2.4.5';
 import { FileSystemUI } from './ui/FileSystemUI.js?v=2.5.0';
-import { SceneDockUI } from './ui/SceneDockUI.js?v=2.5.0';
+import { SceneDockUI } from './ui/SceneDockUI.js?v=2.5.2_player_col';
 import { ProjectPreferencesUI } from './ui/ProjectPreferencesUI.js?v=2.5.0';
 import { SplashScreenUI } from './ui/SplashScreenUI.js?v=2.5.0';
 
@@ -175,10 +175,21 @@ class FBXForgeApp {
       getViewMode: () => this.orchestratorViewMode,
       lightLayersUI: this.lightLayersUI,
       sceneTreeUI: this.sceneTreeUI,
+      listUI: this.listUI,
       modal: this.modal,
       onNodeSelected: (nodeId, type, nodeData) => {
         if ((type === 'mesh' || type === 'object' || type === 'group') && nodeData) {
           this.viewer.selectNode(nodeData);
+        } else if (type === 'player_hero' || type.startsWith('player_')) {
+          if (typeof this.viewer.selectPlayerHero === 'function') {
+            this.viewer.selectPlayerHero(type);
+          }
+        }
+      },
+      onNodeDoubleClicked: (nodeData, catalogItem) => {
+        if (catalogItem) {
+          const nodeMeta = this.viewer._extractMetadata(nodeData);
+          this._updateInspectorUI(catalogItem, nodeMeta, []);
         }
       }
     });
@@ -390,10 +401,11 @@ class FBXForgeApp {
     this.splashScreenUI?.updatePipelineProgress(100, 'Pipeline Concluído. Workspace Pronto.');
 
     if (!itemToLoad) {
-      itemToLoad = this.catalog.getSelectedItem() || this.catalog.items[0];
+      itemToLoad = this.catalog.items.find(i => i.modelId === 'dr_plague') || this.catalog.getSelectedItem() || this.catalog.items[0];
     }
 
     if (itemToLoad) {
+      this.catalog.selectItem(itemToLoad.id);
       this.loadModelIntoViewer(itemToLoad);
       this.listUI.scrollToActive();
     }
@@ -515,18 +527,73 @@ class FBXForgeApp {
       });
     });
 
-    // 5. Seletor de Modo de Trabalho (Objeto, Edição com Gizmo 3D, Ancoragem com Bones)
+    // 5. Seletor de Modo de Trabalho (Objeto, Edição, Colisores, Shaders FX, Ambiência, Otimizador, Ancoragem)
     const modeSelect = document.getElementById('selectWorkMode') || document.querySelector('.bone-mode-select');
     if (modeSelect) {
       modeSelect.addEventListener('change', (e) => {
         const val = e.target.value;
         this.viewer.setWorkMode(val);
+        this._renderSurgicalModeHud(val);
 
         if (val === 'edit') {
           this._activateToolButton('btnToolTranslate');
           this.viewer.setTransformMode('translate');
           this.modal.showToast('🛠️ Modo Edição Ativo: Gizmo 3D nos eixos X, Y e Z habilitado!', 'gold');
           this.logScanner('Modo Edição ativado: manipulação de translação/rotação habilitada.', 'log-cyan');
+        
+      // Vincula cliques diretos na barra de ferramentas Gizmo 3D (Select, Translate, Rotate, Scale, Duplicate)
+      const bindToolBtn = (id, mode) => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this._activateToolButton(id);
+            if (mode === 'select') {
+              const modeSel = document.getElementById('selectWorkMode') || document.querySelector('.bone-mode-select');
+              if (modeSel) {
+                modeSel.value = 'object';
+                this.viewer.setWorkMode('object');
+              }
+            } else if (mode === 'duplicate') {
+              this.handleDuplicatePiece();
+            } else {
+              const modeSel = document.getElementById('selectWorkMode') || document.querySelector('.bone-mode-select');
+              if (modeSel && modeSel.value !== 'edit') {
+                modeSel.value = 'edit';
+                this.viewer.setWorkMode('edit');
+              }
+              this.viewer.setTransformMode(mode);
+            }
+          });
+        }
+      };
+      bindToolBtn('btnToolSelect', 'select');
+      bindToolBtn('btnToolTranslate', 'translate');
+      bindToolBtn('btnToolRotate', 'rotate');
+      bindToolBtn('btnToolScale', 'scale');
+      bindToolBtn('btnToolDuplicate', 'duplicate');
+      document.getElementById('btnToolUndo')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.handleUndo();
+      });
+      document.getElementById('btnToolRedo')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.handleRedo();
+      });
+} else if (val === 'collider') {
+          document.getElementById('btnColliders')?.classList.add('active');
+          this.modal.showToast('🛡️ Modo Colisores Ativo: Volumes Físicos Godot 4 (CollisionShape3D) gerados!', 'success');
+          this.logScanner('🛡️ Modo Colisores ativado: cascas físicas verdes geradas para a cena ativa.', 'log-success');
+        } else if (val === 'shader_fx') {
+          document.getElementById('btnShaderFX')?.classList.add('active');
+          this.modal.showToast('🔮 Modo Shaders & FX Ativo: Oráculo Three.js TSL / GLSL pronto!', 'gold');
+          this.logScanner('🔮 Modo Shaders & FX ativado: selecione um preset visceral na barra superior do palco.', 'log-gold');
+        } else if (val === 'ambience') {
+          this.modal.showToast('🕯️ Modo Ambiência & Pós-FX Ativo: Calibração de Cripta e Bloom!', 'gold');
+          this.logScanner('🕯️ Modo Ambiência ativado: controle de névoa abissal, lua de sangue e film grain.', 'log-cyan');
+        } else if (val === 'optimizer') {
+          this.modal.showToast('⚡ Modo Otimizador Web Mobile Ativo: Auditoria de Draw Calls e Malhas!', 'gold');
+          this.logScanner('⚡ Modo Otimizador ativado: análise de performance 60 FPS Mobile iniciada.', 'log-gold');
         } else if (val === 'socket') {
           this.modal.showToast('🎭 Modo Ancoragem: Esqueleto revelado para acoplar armas/machados a ossos!', 'gold');
           this.logScanner('Modo Ancoragem ativado: hierarquia de ossos revelada.', 'log-gold');
@@ -578,6 +645,20 @@ class FBXForgeApp {
 
     // Ouve transformações do Gizmo 3D (estagiadas no cliente até clicar em Consagrar Cápsula ou Salvar Mapa)
     this.viewer.onTransformChange = (node) => {
+      if (node && (node.userData?.isPlayerHero || node === this.viewer.playerHeroGroup)) {
+        const pCfg = this.sceneDockUI ? this.sceneDockUI._getPlayerConfig() : (this.viewer.currentModel?.userData?.playerConfig || {});
+        pCfg.position = [
+          Number(node.position.x.toFixed(2)),
+          Number(node.position.y.toFixed(2)),
+          Number(node.position.z.toFixed(2))
+        ];
+        const inX = document.getElementById('inspPlayerPosX');
+        const inY = document.getElementById('inspPlayerPosY');
+        const inZ = document.getElementById('inspPlayerPosZ');
+        if (inX) inX.value = pCfg.position[0];
+        if (inY) inY.value = pCfg.position[1];
+        if (inZ) inZ.value = pCfg.position[2];
+      }
       this._syncTransformInputs(node);
       if (this.sceneDockUI && node) {
         this.sceneDockUI.syncSelectionFrom3D(node);
@@ -950,6 +1031,7 @@ class FBXForgeApp {
     if (!fileInfo) return;
     const cleanPath = fileInfo.caminho.replace(/^\//, '');
     const modelId = fileInfo.nome.replace(/\.[^/.]+$/, '');
+    const isMonster = modelId.includes('monstro') || modelId.includes('tier') || modelId.includes('infectado') || modelId.includes('mordecai') || modelId.includes('ceifador') || modelId.includes('guardiao') || modelId.includes('cria');
     let existingItem = this.catalog.items.find(i => (i.path || '').endsWith(fileInfo.nome) || i.modelId === modelId || i.id === modelId);
     if (!existingItem) {
       existingItem = {
@@ -958,8 +1040,8 @@ class FBXForgeApp {
         modelId: modelId,
         path: cleanPath,
         format: (fileInfo.ext || '.glb').replace('.', ''),
-        category: 'INFRA',
-        subpack: 'INFRA',
+        category: isMonster ? 'LEGIAO' : 'INFRA',
+        subpack: isMonster ? 'LEGIAO' : 'INFRA',
         footprint: '1x1'
       };
       this.catalog.items.push(existingItem);
@@ -981,15 +1063,21 @@ class FBXForgeApp {
     }
     const cleanPath = fileInfo.caminho.replace(/^\//, '');
     const modelId = fileInfo.nome.replace(/\.[^/.]+$/, '');
+    const isMonster = modelId.includes('monstro') || modelId.includes('tier') || modelId.includes('infectado') || modelId.includes('mordecai') || modelId.includes('ceifador') || modelId.includes('guardiao') || modelId.includes('cria');
 
     try {
       if (this.viewer && this.viewer.currentModel) {
-        const node = await this.viewer.loadModelFromUrl(cleanPath);
+        const buffer = await this.fileStore.getModelArrayBuffer(cleanPath);
+        const format = (fileInfo.ext || '.glb').replace('.', '').toLowerCase();
+        const node = await this._parseModelBuffer(buffer, format, fileInfo.nome);
         if (node) {
+          const isGLTF = (format === 'glb' || format === 'gltf');
+          this.viewer.sanitizeAndEnhanceModel(node, fileInfo.nome, isGLTF);
           node.name = `${modelId}_${Date.now() % 10000}`;
           node.userData = {
             modelId: modelId,
-            gridObjectId: modelId
+            gridObjectId: modelId,
+            category: isMonster ? 'LEGIAO' : 'INFRA'
           };
           this.viewer.currentModel.add(node);
           this.modal.showToast(`➕ Instanciado na Cena: ${fileInfo.nome}`, 'success');
@@ -1243,7 +1331,7 @@ class FBXForgeApp {
 
   async handleSwitchProject(newGame) {
     const projDesc = this.projectGovernance.selectProject(newGame);
-    this.catalog.selectGame(newGame);
+    await this.catalog.selectGame(newGame);
     if (this.listUI) this.listUI.render();
     if (this.fileSystemUI) {
       await this.fileSystemUI.syncFromProject(newGame, false);
@@ -1267,9 +1355,12 @@ class FBXForgeApp {
     const sceneDesc = this.projectGovernance.getActiveSceneDescriptor();
     const projId = this.projectGovernance.currentProjectId || 'necro';
 
+    const shortProjName = (projId === 'dungeon')
+      ? '🗝️ Dungeon'
+      : (projId === 'dark' ? '🩸 Malice' : '🏛️ Necro');
     const labelProj = document.getElementById('headerProjectName') || document.getElementById('labelHeaderActiveProject');
     if (labelProj) {
-      labelProj.textContent = `PROJETO: ${projDesc?.nome ? projDesc.nome.toUpperCase() : projId.toUpperCase()}`;
+      labelProj.textContent = shortProjName;
     }
 
     const selProject = document.getElementById('selectProjectClient');
@@ -1284,7 +1375,11 @@ class FBXForgeApp {
 
     const labelScene = document.getElementById('headerSceneName') || document.getElementById('labelHeaderActiveScene');
     if (labelScene) {
-      labelScene.textContent = sceneDesc ? sceneDesc.nome : (projId === 'dungeon' ? 'Estrato I: Catacumbas' : 'Ato I: Floresta');
+      const defaultFallback = (projId === 'dungeon')
+        ? 'Estrato I: Cripta'
+        : (projId === 'dark' ? 'Setor 01: Quarentena' : 'Ato I: Floresta');
+      const cleanSceneName = sceneDesc ? sceneDesc.nome.replace(/\s*\(Main\)$/, '') : defaultFallback;
+      labelScene.textContent = cleanSceneName;
     }
 
     // Preenche dinamicamente o dropdown de cenas do projeto ativo
@@ -1433,6 +1528,9 @@ class FBXForgeApp {
     });
     document.getElementById('menuItemProjectDungeon')?.addEventListener('click', async () => {
       await this.handleSwitchProject('dungeon');
+    });
+    document.getElementById('menuItemProjectDark')?.addEventListener('click', async () => {
+      await this.handleSwitchProject('dark');
     });
     document.getElementById('menuItemProjectPreferences')?.addEventListener('click', () => {
       this.projectPreferencesUI?.open();
@@ -1782,9 +1880,11 @@ class FBXForgeApp {
   async handleOpenProceduralGenerator() {
     const game = this.catalog.currentGame || 'necro';
     const sceneDesc = this.projectGovernance.getActiveSceneDescriptor();
-    const defaultArchetype = game === 'dungeon'
-      ? (sceneDesc?.id === 'estrato_2_abatedouro' ? 'dungeon_slaughter' : 'dungeon_crypt')
-      : (sceneDesc?.id === 'ato_2_talho' ? 'necro_butcher_district' : 'necro_dark_forest');
+    const defaultArchetype = game === 'dark'
+      ? 'dark_safehouse_modular'
+      : (game === 'dungeon'
+        ? (sceneDesc?.id === 'estrato_2_abatedouro' ? 'dungeon_slaughter' : 'dungeon_crypt')
+        : (sceneDesc?.id === 'ato_2_talho' ? 'necro_butcher_district' : 'necro_dark_forest'));
     const defaultBorder = ACT_ARCHETYPES[defaultArchetype]?.defaultBorder || 'costa_abissal';
     const randomSeed = Math.floor(100000 + Math.random() * 899999);
 
@@ -1899,7 +1999,11 @@ class FBXForgeApp {
 
     // Sincroniza a cena ativa com o filtro de Ato/Estrato selecionado no catálogo
     const actFilter = this.catalog.actFilter || 'ATO_I';
-    if (game === 'dungeon') {
+    if (game === 'dark') {
+      // Malice: cena única por setor; o filtro de Ato do necro não se aplica.
+      const darkScene = this.projectGovernance.currentSceneId;
+      this.projectGovernance.selectScene(darkScene && darkScene.startsWith('setor_') ? darkScene : 'setor_01_quarentena');
+    } else if (game === 'dungeon') {
       if (actFilter === 'estrato_2_abatedouro' || actFilter === 'ESTRATO_II') {
         this.projectGovernance.selectScene('estrato_2_abatedouro');
       } else {
@@ -1939,13 +2043,36 @@ class FBXForgeApp {
 
       if (savedMapResult && savedMapResult.data && Array.isArray(savedMapResult.data.nodes) && savedMapResult.data.nodes.length > 0) {
         const mapNodes = savedMapResult.data.nodes;
+
+        // Calibração de Luz do Visualizador BONE para Malice (Noir Urbano Equilibrado)
+        if (this.viewer && this.viewer.lights && game === 'dark') {
+          if (this.viewer.lights.ambient) {
+            this.viewer.lights.ambient.color.set(0x161c28);
+            this.viewer.lights.ambient.intensity = 0.55;
+          }
+          if (this.viewer.lights.key) {
+            this.viewer.lights.key.color.set(0x64748b);
+            this.viewer.lights.key.intensity = 0.85;
+          }
+        }
         if (Array.isArray(savedMapResult.data.terrainGrid)) {
           sceneGroup.userData.terrainGrid = savedMapResult.data.terrainGrid;
+        }
+        // Preserva o contrato do cliente final (playerConfig, generatorMeta) para o round-trip BONE → Malice
+        if (savedMapResult.data.playerConfig) {
+          sceneGroup.userData.playerConfig = savedMapResult.data.playerConfig;
+        }
+        if (savedMapResult.data.generatorMeta) {
+          sceneGroup.userData.generatorMeta = savedMapResult.data.generatorMeta;
         }
         this.logScanner(`🗺️ Mapa Persistente carregado (${savedMapResult.source}): ${mapNodes.length} bones posicionados.`, 'log-gold');
 
         const templateCache = new Map();
-        const TILE_SIZE = 4.0;
+        // Malice (dark) é métrico e WYSIWYG: grelha 2m, sem auto-escala por footprint, nome de instância preservado.
+        const isMetricProject = game === 'dark';
+        const gridGovLoad = projDesc?.engine_governance?.grid_isometrica || {};
+        const TILE_SIZE = Number(gridGovLoad.tile_bone_m) || (isMetricProject ? 2.0 : 4.0);
+        const GRID_HALF = ((Number(gridGovLoad.grid_size) || 24) - 1) / 2;
         const ESCALAS_ADERECOS_INDIVIDUAIS = {
           pumpkin_orange_jackolantern: 0.38,
           pumpkin_orange: 0.38,
@@ -1972,8 +2099,20 @@ class FBXForgeApp {
             dirt: { modelId: 'terreno_dirt', name: 'terreno_dirt.glb', path: '../town-builder/assets/packs/ato1_floresta/vias/terreno_dirt.glb', color: 0x261d16 },
             cobblestone: { modelId: 'terreno_cobblestone', name: 'terreno_cobblestone.glb', path: '../town-builder/assets/packs/ato1_floresta/vias/terreno_cobblestone.glb', color: 0x24262c },
             corrupted_soil: { modelId: 'terreno_corrupted_soil', name: 'terreno_corrupted_soil.glb', path: '../town-builder/assets/packs/ato1_floresta/vias/terreno_corrupted_soil.glb', color: 0x221529 },
-            butcher_stone: { modelId: 'talho_int_piso_pedra_1x1', name: 'talho_int_piso_pedra_1x1.glb', path: '../town-builder/assets/packs/ato2_talho/interiores/talho_int_piso_pedra_1x1.glb', color: 0x1e2028 }
+            butcher_stone: { modelId: 'talho_int_piso_pedra_1x1', name: 'talho_int_piso_pedra_1x1.glb', path: '../town-builder/assets/packs/ato2_talho/interiores/talho_int_piso_pedra_1x1.glb', color: 0x1e2028 },
+            // Malice (dark) · paleta urbana e residencial — espelha DARK_TERRAIN em apps/dark/js/main.js
+            assoalho_madeira: { modelId: 'dark_assoalho_madeira_1x1', color: 0x2b1e16 },
+            ladrilho_frio: { modelId: 'dark_ladrilho_frio_1x1', color: 0x222a33 },
+            tapete_gasto: { modelId: 'dark_tapete_gasto_1x1', color: 0x3b171e },
+            concreto_interno: { modelId: 'dark_concreto_interno_1x1', color: 0x1e232b },
+            asfalto: { modelId: 'dark_asfalto_rachado_1x1', color: 0x0f1116 },
+            calcada: { modelId: 'dark_calcada_meiofio_1x1', color: 0x1b2029 },
+            faixa: { modelId: 'dark_faixa_pedestre_1x1', color: 0x524118 },
+            oleo: { modelId: 'dark_poca_oleo_1x1', color: 0x050609 },
+            bueiro: { modelId: 'dark_bueiro_1x1', color: 0x151921 },
+            sangue: { modelId: 'dark_mancha_sangue_1x1', color: 0x2b040c }
           };
+          const defaultTerrain = gridGovLoad.terreno_padrao || (isMetricProject ? 'asfalto' : 'dark_grass');
 
           const tGrid = savedMapResult.data.terrainGrid;
           const tileGeom = new THREE.BoxGeometry(TILE_SIZE * 0.98, 0.14, TILE_SIZE * 0.98);
@@ -1984,11 +2123,11 @@ class FBXForgeApp {
             if (!Array.isArray(colArr)) continue;
             for (let gy = 0; gy < colArr.length; gy++) {
               const cell = colArr[gy];
-              const tType = cell?.terreno || 'dark_grass';
+              const tType = cell?.terreno || defaultTerrain;
               // Células 'void' representam o Abismo fora das bordas do Ato/Masmorra: jamais instanciam piso!
               if (tType === 'void') continue;
 
-              const assetInfo = terrainTypeToAsset[tType] || terrainTypeToAsset.dark_grass;
+              const assetInfo = terrainTypeToAsset[tType] || terrainTypeToAsset[defaultTerrain] || terrainTypeToAsset.dark_grass;
               const isAdjacentToVoid =
                 tGrid[gx - 1]?.[gy]?.terreno === 'void' ||
                 tGrid[gx + 1]?.[gy]?.terreno === 'void' ||
@@ -1996,20 +2135,21 @@ class FBXForgeApp {
                 tGrid[gx]?.[gy + 1]?.terreno === 'void';
               const isSpecialTile = tType !== 'dark_grass';
               const isSampledGrass = (gx % 2 === 0 && gy % 2 === 0) || isAdjacentToVoid;
-              if (!isSpecialTile && !isSampledGrass) continue;
+              if (!isMetricProject && !isSpecialTile && !isSampledGrass) continue;
 
               if (!matByType[tType]) {
                 matByType[tType] = new THREE.MeshStandardMaterial({
                   color: assetInfo.color,
-                  roughness: 0.92,
-                  metalness: 0.06
+                  roughness: tType === 'oleo' ? 0.25 : 0.92,
+                  metalness: tType === 'oleo' ? 0.4 : 0.06
                 });
               }
               const tileMesh = new THREE.Mesh(tileGeom, matByType[tType]);
               tileMesh.name = `${assetInfo.modelId}_${gx}_${gy}`;
-              const wx = (gx - 11.5) * TILE_SIZE;
-              const wz = (gy - 11.5) * TILE_SIZE;
-              tileMesh.position.set(wx, -0.07, wz);
+              const wx = (gx - GRID_HALF) * TILE_SIZE;
+              const wz = (gy - GRID_HALF) * TILE_SIZE;
+              const elev = Number(cell?.elevacao) || 0;
+              tileMesh.position.set(wx, -0.07 + elev, wz);
               tileMesh.receiveShadow = true;
               tileMesh.userData = {
                 isTerrainTile: true,
@@ -2027,22 +2167,132 @@ class FBXForgeApp {
         }
 
         for (const nodeEntry of mapNodes) {
-          const [posX, posY, posZ] = nodeEntry.transform?.position || [0, 0, 0];
-          const [rotX, rotY, rotZ] = nodeEntry.transform?.rotation || [0, 0, 0];
-          const [sclX, sclY, sclZ] = nodeEntry.transform?.scale || [1, 1, 1];
+          if (nodeEntry.category === 'HERO' || nodeEntry.instanceId === 'player_hero_spawner') {
+            continue; // PlayerHero é renderizado de forma canônica e interativa por this.viewer.renderPlayerHero()
+          }
 
-          // Sincroniza caminho, formato e nome com o Catálogo vivo (caso o usuário tenha substituído a casca por GLB ou PNG Billboard!)
+          // Inimigos são entidades dinâmicas geradas e duplicadas via código (spawnDynamicInfected em apps/dark/js/main.js),
+          // nunca estátuas estáticas embutidas no mapa de arquitetura e cenário.
           const cleanNodeId = String(nodeEntry.modelId || nodeEntry.name || '').replace(/\.[^/.]+$/, '').toLowerCase();
+          if (game === 'dark' && (
+            nodeEntry.category === 'INIMIGO' ||
+            nodeEntry.category === 'LEGIAO' ||
+            nodeEntry.category === 'INIMIGOS' ||
+            cleanNodeId.includes('infectado') ||
+            cleanNodeId.includes('monstro')
+          )) {
+            continue;
+          }
           const liveCatItem = this.catalog.items.find(
             (it) => String(it.modelId || it.name || '').replace(/\.[^/.]+$/, '').toLowerCase() === cleanNodeId
           );
-          const effectivePath = liveCatItem?.path || nodeEntry.path;
-          const effectiveFormat = liveCatItem?.format || nodeEntry.format || 'glb';
-          const effectiveName = liveCatItem?.name || nodeEntry.name;
+          let effectivePath = liveCatItem?.path || nodeEntry.path;
+          let effectiveFormat = liveCatItem?.format || nodeEntry.format || 'glb';
+          let effectiveName = liveCatItem?.name || nodeEntry.name;
+          if (!effectivePath && cleanNodeId === 'cavaleiro_negro') {
+            effectivePath = './assets/models/cavaleiro_negro.glb';
+            effectiveFormat = 'glb';
+          }
 
           try {
-            let cachedEntry = templateCache.get(effectivePath);
-            if (!cachedEntry) {
+                        let cachedEntry = templateCache.get(effectivePath || cleanNodeId);
+
+            // Suporte Canonico para extracao modular do pacote low_poly_small_town.glb
+            if (!cachedEntry && (cleanNodeId.startsWith('town_') || cleanNodeId.startsWith('dark_town_') || liveCatItem?.sourceGlb === 'low_poly_small_town.glb')) {
+              let townGltfParsed = templateCache.get('__town_master_parsed__');
+              if (!townGltfParsed) {
+                const buffer = await this.fileStore.getModelArrayBuffer('data/low_poly_small_town.glb');
+                if (buffer) {
+                  townGltfParsed = await this._parseModelBuffer(buffer, 'glb', 'low_poly_small_town.glb');
+                  templateCache.set('__town_master_parsed__', townGltfParsed);
+                }
+              }
+
+              if (townGltfParsed) {
+                const modelToSourceNode = {
+                  town_house_01: 'house01_1_3',
+                  town_house_02: 'house02_1_18',
+                  town_house_03: 'house03_1_7',
+                  town_barrack_01: 'barrack01_1_47',
+                  town_barrack_02: 'barrack02_1_49',
+                  town_barrack_03: 'barrack03_1_51',
+                  town_barrack_04: 'barrack04_1_20',
+                  town_barn_01: 'barn01_1_16',
+                  town_barn_02: 'barn01_2_39',
+                  town_barn_03: 'barn03_1_9',
+                  town_van_ambulance: 'van_1_200',
+                  town_van_cargo: 'van_2_202',
+                  town_truck_01: 'truck01_1_88',
+                  town_trailer_01: 'trailer01_1_96',
+                  town_container_01: 'container01_1_86',
+                  town_container_02: 'container02_1_105',
+                  town_container_03: 'container03_1_94',
+                  town_generator_01: 'generator01_1_90',
+                  town_watertank_01: 'watertank01_1_84',
+                  town_utilitybox_01: 'utilitybox01_1_92',
+                  town_fence_01: 'fence01_1_115',
+                  town_fence_02: 'fence02_1_133',
+                  town_street_lamp: 'Object_21',
+                  town_pylon_pole: 'pole_8_174',
+                  town_bench_01: 'bench01_1_176',
+                  town_sign_01: 'sign01_1_188',
+                  town_tree_01: 'Object_16',
+                  town_tree_02: 'Object_17'
+                };
+
+                const targetSrc = liveCatItem?.sourceNode || modelToSourceNode[cleanNodeId] || cleanNodeId;
+                const cleanKey = targetSrc.replace(/^dark_town_/, '').replace(/^town_/, '').toLowerCase();
+
+                let targetSubNode = null;
+                townGltfParsed.traverse(n => {
+                  if (targetSubNode || !n.name) return;
+                  const nn = n.name.toLowerCase();
+                  if (nn === cleanKey || nn === targetSrc.toLowerCase()) {
+                    targetSubNode = n;
+                  }
+                });
+
+                if (!targetSubNode) {
+                  townGltfParsed.traverse(n => {
+                    if (targetSubNode || !n.name) return;
+                    const nn = n.name.toLowerCase();
+                    if (nn.startsWith(cleanKey) || nn.includes(`_${cleanKey}`)) {
+                      targetSubNode = n;
+                    }
+                  });
+                }
+
+                if (targetSubNode) {
+                  const clonedSub = targetSubNode.clone(true);
+                  clonedSub.position.set(0, 0, 0);
+                  clonedSub.rotation.set(0, 0, 0);
+                  clonedSub.scale.set(1, 1, 1);
+                  clonedSub.updateMatrixWorld(true);
+
+                  const bbox = new THREE.Box3().setFromObject(clonedSub);
+                  const center = bbox.getCenter(new THREE.Vector3());
+                  const minY = bbox.min.y;
+
+                  const wrapper = new THREE.Group();
+                  wrapper.name = cleanNodeId;
+                  clonedSub.position.x = -center.x;
+                  clonedSub.position.z = -center.z;
+                  clonedSub.position.y = -minY;
+                  wrapper.add(clonedSub);
+
+                  const dims = {
+                    x: Math.max(0.1, bbox.max.x - bbox.min.x),
+                    y: Math.max(0.1, bbox.max.y - bbox.min.y),
+                    z: Math.max(0.1, bbox.max.z - bbox.min.z)
+                  };
+
+                  cachedEntry = { templateNode: wrapper, dimensions: dims };
+                  templateCache.set(cleanNodeId, cachedEntry);
+                }
+              }
+            }
+
+            if (!cachedEntry && effectivePath) {
               const buffer = await this.fileStore.getModelArrayBuffer(effectivePath);
               const parsedObj = await this._parseModelBuffer(buffer, effectiveFormat, effectiveName);
               if (parsedObj) {
@@ -2123,8 +2373,25 @@ class FBXForgeApp {
                 }
               }
 
-              const offsetX = (fpW - 1) * (TILE_SIZE / 2);
-              const offsetZ = (fpH - 1) * (TILE_SIZE / 2);
+              const offsetX = isMetricProject ? 0 : (fpW - 1) * (TILE_SIZE / 2);
+              const offsetZ = isMetricProject ? 0 : (fpH - 1) * (TILE_SIZE / 2);
+              if (isMetricProject) {
+                // GLBs do Malice já são métricos: o BONE mostra exatamente o que o runtime desenhará.
+                escalaCalculada = 1.0;
+
+                // CORRECAO CRITICA: Personagens FBX (ex: monstro_01, arrastador, ceifador) vêm do Mixamo em centimetros (~180 unidades)
+                // Se a malha for FBX ou tiver altura superior a 15 metros, normaliza para estatura humana padrao (2.1m)!
+                const isFBXCharacter = (effectiveFormat === 'fbx') ||
+                  cleanId.includes('monstro') || cleanId.includes('arrastador') || cleanId.includes('ceifador') ||
+                  (dims.y > 15 && (nodeEntry.category === 'INIMIGO' || nodeEntry.category === 'LEGIAO'));
+
+                if (isFBXCharacter) {
+                  // Mixamo/Synty FBX em centímetros (~144u): fator métrico uniforme canônico 0.0095
+                  // Evita que zumbis rastejantes (dims.y pequeno) explodam para 8 metros de comprimento!
+                  escalaCalculada = 0.0095;
+                }
+                subNode.name = nodeEntry.name || nodeEntry.instanceId || nodeEntry.modelId;
+              }
 
               subNode.userData = {
                 modelId: nodeEntry.modelId,
@@ -2133,7 +2400,8 @@ class FBXForgeApp {
                 footprint: nodeEntry.footprint,
                 gridCoords: nodeEntry.gridCoords,
                 calibOffset: [offsetX, 0, offsetZ],
-                calibScale: escalaCalculada
+                calibScale: escalaCalculada,
+                ...(Array.isArray(nodeEntry.luzes) && nodeEntry.luzes.length ? { luzes: nodeEntry.luzes } : {})
               };
 
               subNode.traverse((child) => {
@@ -2153,6 +2421,27 @@ class FBXForgeApp {
               );
               subNode.position.set(posX + offsetX, posY, posZ + offsetZ);
               subNode.rotation.set(rotX, rotY, rotZ);
+
+              // Instancia luzes PBR do nó no BONE (ex: poste de sódio, tambor de fogo)
+              if (Array.isArray(nodeEntry.luzes)) {
+                nodeEntry.luzes.forEach(l => {
+                  const [ox, oy, oz] = l.offset || [0, 2.0, 0];
+                  if (l.tipo === 'SpotLight3D') {
+                    const spot = new THREE.SpotLight(new THREE.Color(l.cor || 0xf59e0b), l.energia || 3.0, l.alcance || 18.0, ((l.spotAngle || 45) * Math.PI) / 180, 0.4, 1.2);
+                    spot.position.set(ox, oy, oz);
+                    spot.target.position.set(ox, 0, oz);
+                    spot.castShadow = l.sombras !== false;
+                    subNode.add(spot);
+                    subNode.add(spot.target);
+                  } else {
+                    const omni = new THREE.PointLight(new THREE.Color(l.cor || 0xef4444), l.energia || 2.5, l.alcance || 12.0);
+                    omni.position.set(ox, oy, oz);
+                    omni.castShadow = l.sombras !== false;
+                    subNode.add(omni);
+                  }
+                });
+              }
+
               subNode.updateMatrixWorld(true);
               sceneGroup.add(subNode);
             }
@@ -2238,11 +2527,30 @@ class FBXForgeApp {
         throw new Error('Nenhum nó pôde ser instanciado.');
       }
 
-      // Garante que nenhuma MasterScene anterior permaneça duplicada na cena Three.js
+      // Garante que nenhuma MasterScene ou modelo solo anterior permaneça duplicado ou órfão na cena Three.js
       this.viewer.clearModel();
-      const staleScenes = this.viewer.scene.children.filter(c => (c.name || '').startsWith('MasterScene_') || c.userData?.isMasterScene);
-      for (const stale of staleScenes) {
-        this.viewer.scene.remove(stale);
+      const orphanMeshes = this.viewer.scene.children.filter(c => {
+        if (!c) return false;
+        if (c.isCamera || c.isLight || c.isGridHelper || c.name === 'CustomLightNodesGroup' || c === this.viewer.transformControls) return false;
+        return true;
+      });
+      for (const orphan of orphanMeshes) {
+        orphan.traverse((child) => {
+          if (child.isMesh) {
+            if (child.geometry) child.geometry.dispose();
+            if (child.material) {
+              const mats = Array.isArray(child.material) ? child.material : [child.material];
+              mats.forEach(m => {
+                if (m.map) m.map.dispose();
+                m.dispose();
+              });
+            }
+          }
+          if (child.isLight && typeof child.dispose === 'function') {
+            child.dispose();
+          }
+        });
+        this.viewer.scene.remove(orphan);
       }
 
       this.viewer.currentModel = sceneGroup;
@@ -2254,12 +2562,46 @@ class FBXForgeApp {
       this.viewer.scene.add(sceneGroup);
       this.viewer.fitCameraToModel(sceneGroup);
 
+      // Instancia a representação física canônica do PlayerHero no Santuário/Cena Master
+      if (typeof this.viewer.renderPlayerHero === 'function') {
+        const pCfg = this.sceneDockUI ? this.sceneDockUI._getPlayerConfig() : (sceneGroup.userData.playerConfig || {});
+        pCfg.game = game;
+        this.viewer.renderPlayerHero(pCfg);
+      }
+
       const dropzone = document.getElementById('dropzoneOverlay');
       if (dropzone) dropzone.style.display = 'none';
 
       this._syncBoneOutliner();
       if (this.sceneTreeUI) this.sceneTreeUI.render();
-      if (this.sceneDockUI) this.sceneDockUI.render();
+      if (this.sceneDockUI) {
+        this.sceneDockUI.selectedNodeId = null;
+        this.sceneDockUI.selectedNodeType = null;
+        this.sceneDockUI.render();
+      }
+
+      // Limpa os resíduos da ficha do modelo solo anterior no Inspetor Direito
+      const titleInsp = document.getElementById('nodeInspectorHeaderTitle');
+      const badgeInsp = document.getElementById('nodeInspectorHeaderBadge');
+      const bodyInsp = document.getElementById('nodeInspectorBody');
+      const specFileName = document.getElementById('specFileName');
+      const specFileSize = document.getElementById('specFileSize');
+
+      if (titleInsp) titleInsp.textContent = `🏛️ ${sceneDesc?.nome || game.toUpperCase()}`;
+      if (badgeInsp) {
+        badgeInsp.textContent = 'Cena Godot 4';
+        badgeInsp.style.color = '#fbbf24';
+      }
+      if (bodyInsp) {
+        bodyInsp.innerHTML = `
+          <div style="color: #64748b; font-size: 0.68rem; text-align: center; padding: 12px 6px;">
+            Cena Master <strong>${sceneDesc?.nome || game.toUpperCase()}</strong> ativa.<br/>
+            Selecione um nó na Árvore da Cena (Scene Tree) para editar suas propriedades ao vivo no motor.
+          </div>
+        `;
+      }
+      if (specFileName) specFileName.textContent = sceneDesc?.arquivo_mapa || `${game}_scene.json`;
+      if (specFileSize) specFileSize.textContent = `${sceneGroup.children.length} nós vivos`;
 
       this.logScanner(`Cena Master '${sceneDesc?.nome || game.toUpperCase()}' montada com ${sceneGroup.children.length} bones interativos! Clique em qualquer peça no visor para editar.`, 'log-success');
       this.modal.showToast(`Cena montada (${sceneGroup.children.length} bones editáveis)!`, 'gold');
@@ -2452,6 +2794,44 @@ class FBXForgeApp {
       });
     }
 
+    const btnColliders = document.getElementById('btnColliders');
+    if (btnColliders) {
+      btnColliders.addEventListener('click', () => {
+        const count = this.viewer.toggleSceneColliders();
+        const isActive = this.viewer.showColliders;
+        btnColliders.classList.toggle('active', isActive);
+        const modeSel = document.getElementById('selectWorkMode');
+        if (isActive) {
+          if (modeSel) modeSel.value = 'collider';
+          this._renderSurgicalModeHud('collider');
+          this.modal.showToast(`🛡️ Colisores Físicos Ativos (${count} CollisionShape3D)`, 'success');
+        } else {
+          if (modeSel && modeSel.value === 'collider') modeSel.value = 'object';
+          this._renderSurgicalModeHud('object');
+          this.modal.showToast('🛡️ Colisores Físicos ocultados', 'gold');
+        }
+      });
+    }
+
+    const btnShaderFX = document.getElementById('btnShaderFX');
+    if (btnShaderFX) {
+      btnShaderFX.addEventListener('click', () => {
+        const modeSel = document.getElementById('selectWorkMode');
+        const isGoingShader = !btnShaderFX.classList.contains('active');
+        btnShaderFX.classList.toggle('active', isGoingShader);
+        if (isGoingShader) {
+          if (modeSel) modeSel.value = 'shader_fx';
+          this._renderSurgicalModeHud('shader_fx');
+          this.modal.showToast('🔮 Modo Shaders & FX (TSL / GLSL) Ativo', 'gold');
+        } else {
+          this.viewer.applyHorrorShaderPreset('none');
+          if (modeSel && modeSel.value === 'shader_fx') modeSel.value = 'object';
+          this._renderSurgicalModeHud('object');
+          this.modal.showToast('Materiais PBR originais restaurados', 'gold');
+        }
+      });
+    }
+
     const lightSelect = document.getElementById('lightSelect');
     if (lightSelect) {
       lightSelect.addEventListener('change', (e) => {
@@ -2465,6 +2845,152 @@ class FBXForgeApp {
       lightIntensitySelect.addEventListener('change', (e) => {
         this.viewer.setLightIntensity(e.target.value);
         this.modal.showToast(`Intensidade da Luz: ${e.target.options[e.target.selectedIndex].text}`, 'gold');
+      });
+    }
+  }
+
+  _clearSurgicalHudListeners() {
+    if (Array.isArray(this._surgicalHudListeners)) {
+      for (const { el, ev, fn } of this._surgicalHudListeners) {
+        if (el) el.removeEventListener(ev, fn);
+      }
+    }
+    this._surgicalHudListeners = [];
+  }
+
+  _addSurgicalHudListener(el, ev, fn) {
+    if (!el) return;
+    if (!Array.isArray(this._surgicalHudListeners)) this._surgicalHudListeners = [];
+    el.addEventListener(ev, fn);
+    this._surgicalHudListeners.push({ el, ev, fn });
+  }
+
+  /**
+   * Renderiza a barra flutuante cirúrgica para os modos Collider, Shader FX, Ambience e Optimizer
+   */
+  _renderSurgicalModeHud(mode) {
+    const hud = document.getElementById('surgicalModeHud');
+    if (!hud) return;
+
+    this._clearSurgicalHudListeners();
+
+    if (!['collider', 'shader_fx', 'ambience', 'optimizer'].includes(mode)) {
+      hud.style.display = 'none';
+      hud.innerHTML = '';
+      return;
+    }
+
+    hud.style.display = 'flex';
+    const btnStyle = 'padding: 3px 9px; font-size: 0.68rem; border-radius: 999px; border: 1px solid #334155; background: #151926; color: #e2e8f0; cursor: pointer; font-weight: 600;';
+
+    if (mode === 'collider') {
+      const count = this.viewer.generateSceneColliders(this.viewer.activeColliderShapeMode || 'auto');
+      hud.innerHTML = `
+        <span style="color: #a3e635; font-weight: bold;">🛡️ Colisores (${count}):</span>
+        <button data-col-shape="auto" style="${btnStyle} border-color: #a3e635; color: #a3e635;">⚡ Auto Hull</button>
+        <button data-col-shape="capsule" style="${btnStyle}">💊 Cápsula</button>
+        <button data-col-shape="cylinder" style="${btnStyle}">🛢️ Cilindro</button>
+        <button data-col-shape="box" style="${btnStyle}">📦 Caixa AABB</button>
+        <button data-col-shape="convex" style="${btnStyle}">💎 Convex Hull</button>
+        <button id="btnHudHideColliders" style="${btnStyle} color: #f87171;">✕ Ocultar</button>
+      `;
+
+      hud.querySelectorAll('[data-col-shape]').forEach(btn => {
+        this._addSurgicalHudListener(btn, 'click', () => {
+          const shape = btn.getAttribute('data-col-shape');
+          const c = this.viewer.generateSceneColliders(shape);
+          this.modal.showToast(`🛡️ ${c} colisores regenerados no formato '${shape.toUpperCase()}'`, 'success');
+          this.logScanner(`[Modo Colisores] ${c} CollisionShape3D gerados (${shape}).`, 'log-success');
+          this._renderSurgicalModeHud('collider');
+        });
+      });
+
+      const btnHide = hud.querySelector('#btnHudHideColliders');
+      this._addSurgicalHudListener(btnHide, 'click', () => {
+        this.viewer.toggleSceneColliders(false);
+        document.getElementById('btnColliders')?.classList.remove('active');
+        const modeSel = document.getElementById('selectWorkMode');
+        if (modeSel) modeSel.value = 'object';
+        this._renderSurgicalModeHud('object');
+      });
+
+    } else if (mode === 'shader_fx') {
+      hud.innerHTML = `
+        <span style="color: #c084fc; font-weight: bold;">🔮 Shaders TSL:</span>
+        <button data-shader-preset="void_dissolve" style="${btnStyle} border-color: #f43f5e; color: #fda4af;">🔥 Dissolvência Abissal</button>
+        <button data-shader-preset="spectral_runes" style="${btnStyle} border-color: #38bdf8; color: #7dd3fc;">💠 Runas Espectrais</button>
+        <button data-shader-preset="blood_pulse" style="${btnStyle} border-color: #dc2626; color: #fca5a5;">🩸 Pulsação Visceral</button>
+        <button data-shader-preset="psx_grim" style="${btnStyle}">📺 PSX Grim</button>
+        <button id="btnHudInspectTSL" style="${btnStyle} border-color: #fbbf24; color: #fbbf24;">📜 Código TSL</button>
+        <button data-shader-preset="none" style="${btnStyle} color: #94a3b8;">↺ PBR Original</button>
+      `;
+
+      hud.querySelectorAll('[data-shader-preset]').forEach(btn => {
+        this._addSurgicalHudListener(btn, 'click', () => {
+          const preset = btn.getAttribute('data-shader-preset');
+          const tslCode = this.viewer.applyHorrorShaderPreset(preset);
+          if (preset === 'none') {
+            this.modal.showToast('Materiais PBR originais restaurados', 'gold');
+          } else {
+            this.modal.showToast(`🔮 Shader '${preset}' compilado e ativo!`, 'gold');
+            this.logScanner(`[Shader & FX Forge] Preset '${preset}' ativo. Clique em '📜 Código TSL' para inspecionar o módulo WebGPU.`, 'log-gold');
+          }
+        });
+      });
+
+      const btnTSL = hud.querySelector('#btnHudInspectTSL');
+      this._addSurgicalHudListener(btnTSL, 'click', () => {
+        const preset = this.viewer.activeShaderPreset || 'void_dissolve';
+        const code = this.viewer.getTSLCodeForPreset(preset);
+        const dock = document.getElementById('boneScannerDock');
+        if (dock) dock.classList.remove('collapsed');
+        this.logScanner(`=== [ORÁCULO THREE.JS MCP · TSL MODULE (${preset.toUpperCase()})] ===\n${code}`, 'log-cyan');
+        this.modal.showToast('📜 Módulo TSL (three/tsl) impresso no Pipeline Scanner!', 'success');
+      });
+
+    } else if (mode === 'ambience') {
+      hud.innerHTML = `
+        <span style="color: #fbbf24; font-weight: bold;">🕯️ Ambiência & Pós-FX:</span>
+        <button data-amb-preset="crypt_abyss" style="${btnStyle}">🌑 Cripta Abissal</button>
+        <button data-amb-preset="blood_moon" style="${btnStyle} color: #fca5a5;">🩸 Lua de Sangue</button>
+        <button data-amb-preset="dense_mist" style="${btnStyle} color: #7dd3fc;">🌫️ Névoa Densa</button>
+        <button data-amb-preset="soul_bloom" style="${btnStyle} border-color: #38bdf8; color: #38bdf8;">✨ Bloom de Almas</button>
+        <button data-amb-preset="film_grain" style="${btnStyle} border-color: #fbbf24; color: #fbbf24;">🎞️ Film Grain Lo-Fi</button>
+      `;
+
+      hud.querySelectorAll('[data-amb-preset]').forEach(btn => {
+        this._addSurgicalHudListener(btn, 'click', () => {
+          const preset = btn.getAttribute('data-amb-preset');
+          this.viewer.applyAmbiencePreset(preset);
+          this.modal.showToast(`🕯️ Ambiência '${preset}' aplicada ao Santuário!`, 'gold');
+          this.logScanner(`[Modo Ambiência] Preset atmosférico '${preset}' aplicado.`, 'log-cyan');
+        });
+      });
+
+    } else if (mode === 'optimizer') {
+      const stats = this.viewer.auditAndOptimizeScene(false);
+      hud.innerHTML = `
+        <span style="color: #4ade80; font-weight: bold;">⚡ Otimizador Web (${stats.meshes} malhas · ${stats.triangles.toLocaleString()} Δ):</span>
+        <button id="btnHudRunOptimize" style="${btnStyle} border-color: #4ade80; color: #4ade80;">🗜️ Dedup & Otimizar Draw Calls</button>
+        <button id="btnHudReportMobile" style="${btnStyle} border-color: #38bdf8; color: #38bdf8;">📊 Relatório 60 FPS Mobile</button>
+      `;
+
+      const btnOpt = hud.querySelector('#btnHudRunOptimize');
+      this._addSurgicalHudListener(btnOpt, 'click', () => {
+        const res = this.viewer.auditAndOptimizeScene(true);
+        this.modal.showToast(`⚡ Cena otimizada! Draw calls estimados: ${res.drawCallsBefore} ➔ ${res.drawCallsAfter} (${res.uniqueMaterials} materiais únicos)`, 'success');
+        this.logScanner(`[Otimizador Web] Frustum Culling + BoundingSpheres + Material Dedup concluídos: Draw Calls ${res.drawCallsBefore} ➔ ${res.drawCallsAfter}.`, 'log-success');
+        this._renderSurgicalModeHud('optimizer');
+      });
+
+      const btnRep = hud.querySelector('#btnHudReportMobile');
+      this._addSurgicalHudListener(btnRep, 'click', () => {
+        const res = this.viewer.auditAndOptimizeScene(false);
+        const dock = document.getElementById('boneScannerDock');
+        if (dock) dock.classList.remove('collapsed');
+        const statusText = res.mobileReady ? '✅ APROVADO PARA 60 FPS MOBILE' : '⚠️ ATENÇÃO: RECOMENDADO LOD / DRACO';
+        this.logScanner(`[AUDITORIA MOBILE] ${statusText} | Malhas: ${res.meshes} | Vértices: ${res.vertices.toLocaleString()} | Triângulos: ${res.triangles.toLocaleString()} | Candidatos a InstancedMesh: ${res.instancingCandidates}`, 'log-gold');
+        this.modal.showToast(statusText, res.mobileReady ? 'success' : 'gold');
       });
     }
   }
@@ -2508,6 +3034,73 @@ class FBXForgeApp {
     if (inputZ) {
       inputZ.disabled = false;
       inputZ.value = node.position.z.toFixed(2);
+    }
+
+    // Sincroniza campos do Inspetor Lateral Godot 4
+    const isPlayer = (node === this.viewer?.playerHeroGroup);
+    if (isPlayer) {
+      const pX = document.getElementById('inspPlayerPosX');
+      const pY = document.getElementById('inspPlayerPosY');
+      const pZ = document.getElementById('inspPlayerPosZ');
+      if (pX) pX.value = node.position.x.toFixed(2);
+      if (pY) pY.value = node.position.y.toFixed(2);
+      if (pZ) pZ.value = node.position.z.toFixed(2);
+      if (this.viewer?.playerConfig) {
+        this.viewer.playerConfig.position = [
+          Number(node.position.x.toFixed(2)),
+          Number(node.position.y.toFixed(2)),
+          Number(node.position.z.toFixed(2))
+        ];
+      }
+    } else {
+      const eX = document.getElementById('inspEntityPosX');
+      const eY = document.getElementById('inspEntityPosY');
+      const eZ = document.getElementById('inspEntityPosZ');
+      if (eX) eX.value = node.position.x.toFixed(2);
+      if (eY) eY.value = node.position.y.toFixed(2);
+      if (eZ) eZ.value = node.position.z.toFixed(2);
+    }
+
+    const rotDeg = Math.round(((node.rotation?.y || 0) * 180) / Math.PI);
+    const rotInput = document.getElementById('inspEntityRotY');
+    const rotVal = document.getElementById('valEntityRotY');
+    if (rotInput) rotInput.value = rotDeg;
+    if (rotVal) rotVal.textContent = `${rotDeg}°`;
+
+    const sX = document.getElementById('inspEntityScaleX');
+    const sY = document.getElementById('inspEntityScaleY');
+    const sZ = document.getElementById('inspEntityScaleZ');
+    if (sX) sX.value = (node.scale?.x || 1.0).toFixed(4);
+    if (sY) sY.value = (node.scale?.y || 1.0).toFixed(4);
+    if (sZ) sZ.value = (node.scale?.z || 1.0).toFixed(4);
+  }
+
+  handleFocusSelected() {
+    let target = this.viewer?.selectedNode;
+
+    if (!target && this.sceneDockUI && this.sceneDockUI.selectedNodeId) {
+      if (this.sceneDockUI.selectedNodeType === 'root') {
+        target = this.viewer.currentModel;
+      } else if (this.viewer.currentModel) {
+        this.viewer.currentModel.traverse(child => {
+          if (!target && (child.uuid === this.sceneDockUI.selectedNodeId || child.name === this.sceneDockUI.selectedNodeId)) {
+            target = child;
+          }
+        });
+      }
+    }
+
+    if (!target) {
+      target = this.viewer?.currentModel;
+    }
+
+    if (target && this.viewer) {
+      this.viewer.fitCameraToModel(target);
+      const name = target.name || (this.orchestratorViewMode === 'act_scene' ? 'Cena Ativa' : 'Modelo');
+      this.modal.showToast(`🎯 Câmera focada em: ${name} [F]`, 'gold');
+      this.logScanner(`🎯 Foco ajustado na peça: ${name} [F]`, 'log-cyan');
+    } else {
+      this.modal.showToast('Nenhum objeto na cena para focar.', 'ash');
     }
   }
 
@@ -2682,9 +3275,23 @@ class FBXForgeApp {
     const res = this.viewer.undo();
     if (res) {
       this.modal.showToast(`↶ ${res.desc}`, 'gold');
-      this.sceneTreeUI.render();
+      if (this.sceneTreeUI) this.sceneTreeUI.render();
+      if (this.sceneDockUI) {
+        this.sceneDockUI.render();
+        const sel = this.viewer.selectedNode;
+        if (sel) {
+          const isPlayer = (sel === this.viewer.playerHeroGroup);
+          this.sceneDockUI._renderNodeInspector(
+            isPlayer ? 'player_hero_node' : sel.name,
+            isPlayer ? 'player_hero' : 'object',
+            sel.name,
+            sel
+          );
+        }
+      }
       this._syncTransformInputs(this.viewer.selectedNode);
       this._updateTelemetry();
+      this._hasUnsavedMapChanges = true;
     } else {
       this.modal.showToast('Nada para desfazer no histórico [Ctrl+Z].', 'default');
     }
@@ -2694,9 +3301,23 @@ class FBXForgeApp {
     const res = this.viewer.redo();
     if (res) {
       this.modal.showToast(`↷ ${res.desc}`, 'gold');
-      this.sceneTreeUI.render();
+      if (this.sceneTreeUI) this.sceneTreeUI.render();
+      if (this.sceneDockUI) {
+        this.sceneDockUI.render();
+        const sel = this.viewer.selectedNode;
+        if (sel) {
+          const isPlayer = (sel === this.viewer.playerHeroGroup);
+          this.sceneDockUI._renderNodeInspector(
+            isPlayer ? 'player_hero_node' : sel.name,
+            isPlayer ? 'player_hero' : 'object',
+            sel.name,
+            sel
+          );
+        }
+      }
       this._syncTransformInputs(this.viewer.selectedNode);
       this._updateTelemetry();
+      this._hasUnsavedMapChanges = true;
     } else {
       this.modal.showToast('Nada para refazer no histórico [Ctrl+Y].', 'default');
     }
@@ -4381,7 +5002,10 @@ class FBXForgeApp {
   _bindKeyboardShortcuts() {
     window.addEventListener('keydown', (e) => {
       if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT' || document.activeElement.tagName === 'TEXTAREA')) {
-        return;
+        const isHistoryKey = (e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y');
+        if (!isHistoryKey) {
+          return;
+        }
       }
 
       // Atalhos de Histórico e Área de Transferência 3D (Ctrl+Z, Ctrl+Y, Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+D)
@@ -4496,6 +5120,11 @@ class FBXForgeApp {
             this._activateToolButton('btnToolSelect');
             this.modal.showToast('Modo Objeto: Seleção Ativa [Q]', 'gold');
           }
+          break;
+
+        case 'KeyF':
+          e.preventDefault();
+          this.handleFocusSelected();
           break;
 
         case 'ArrowDown':

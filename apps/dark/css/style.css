@@ -1,0 +1,1364 @@
+/* ==========================================================================
+   CÓLERA / MALICE · SURVIVAL HORROR ISOMÉTRICO (ESTILO PROJECT ZOMBOID + HATRED)
+   Paleta Monocromática de Asfalto e Ferrugem com Alto Contraste Carmesim
+   ========================================================================== */
+
+:root {
+  --noir-bg: #07080a;
+  --noir-surface: #101216;
+  --noir-surface-card: #161920;
+  --noir-border: #262b35;
+  --noir-text-primary: #e2e8f0;
+  --noir-text-muted: #64748b;
+  --blood-red: #ef4444;
+  --blood-dark: #7f1d1d;
+  --blood-pure: #dc2626;
+  --laser-red: #f43f5e;
+  --toxic-green: #84cc16;
+  --amber-warning: #f59e0b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--noir-bg);
+  color: var(--noir-text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Courier New", monospace;
+}
+
+#canvasContainer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* ================= VINHETA DE PÂNICO E PULSO CARDÍACO ================= */
+#vignetteOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+  box-shadow: inset 0 0 65px rgba(0, 0, 0, 0.55);
+  transition: box-shadow 0.3s ease;
+}
+
+#vignetteOverlay.panic {
+  box-shadow: inset 0 0 85px rgba(220, 38, 38, 0.4);
+  animation: pulsePanic 1.2s infinite alternate;
+}
+
+@keyframes pulsePanic {
+  0% { box-shadow: inset 0 0 70px rgba(220, 38, 38, 0.3); }
+  100% { box-shadow: inset 0 0 100px rgba(220, 38, 38, 0.5); }
+}
+
+/* ================= HUD DE TOPO (BIOMETRIA & TEMPO) ================= */
+.dark-top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, rgba(7, 8, 10, 0.95) 0%, rgba(7, 8, 10, 0.6) 80%, transparent 100%);
+  pointer-events: auto;
+}
+
+.dark-clock-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dark-day-text {
+  font-family: 'Cinzel', monospace, serif;
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #f8fafc;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+}
+
+.dark-weather-text {
+  font-size: 0.65rem;
+  color: var(--noir-text-muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.dark-biometrics-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dark-bpm-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: rgba(16, 18, 22, 0.9);
+  border: 1px solid var(--noir-border);
+  border-radius: 4px;
+}
+
+.dark-bpm-heart {
+  color: var(--blood-red);
+  font-size: 0.85rem;
+  animation: beat 1s infinite;
+}
+
+@keyframes beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+
+.dark-bpm-val {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #f8fafc;
+  min-width: 30px;
+  text-align: right;
+}
+
+.dark-bpm-label {
+  font-size: 0.58rem;
+  color: var(--noir-text-muted);
+}
+
+.dark-status-pills {
+  display: flex;
+  gap: 6px;
+}
+
+.status-pill {
+  font-size: 0.62rem;
+  font-weight: bold;
+  padding: 3px 7px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.status-pill.bleeding {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid var(--blood-red);
+  color: var(--blood-red);
+  animation: blink 1.2s infinite;
+}
+
+.status-pill.exhaustion {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid var(--amber-warning);
+  color: var(--amber-warning);
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ================= CONTROLES TWIN-STICK (MOBILE & DESKTOP) ================= */
+.touch-zone-left {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 50%;
+  height: 60%;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.touch-zone-right {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 50%;
+  height: 60%;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.virtual-joystick {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0.4) 100%);
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: none;
+  z-index: 15;
+}
+
+.joystick-thumb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+}
+
+.virtual-joystick.aim {
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.virtual-joystick.aim .joystick-thumb {
+  background: rgba(239, 68, 68, 0.35);
+  border-color: var(--blood-red);
+}
+
+/* ================= BOTÕES DE AÇÃO CONTEXTUAL & DISPARO ================= */
+.action-cluster-right {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 20;
+  pointer-events: auto;
+}
+
+.dark-btn-round {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(16, 18, 22, 0.88);
+  border: 1px solid #334155;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
+}
+
+.dark-btn-round:active {
+  transform: scale(0.92);
+}
+
+.dark-btn-round.fire {
+  width: 68px;
+  height: 68px;
+  border-color: var(--blood-red);
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.25) 0%, rgba(16, 18, 22, 0.95) 100%);
+  color: var(--blood-red);
+  font-size: 0.75rem;
+}
+
+.dark-btn-round.action-context {
+  border-color: #38bdf8;
+  color: #38bdf8;
+  transition: all 0.25s ease;
+}
+
+.dark-btn-round.action-context.active-loot {
+  border-color: #f59e0b;
+  color: #f59e0b;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.55);
+  animation: pulse-loot 0.9s infinite alternate;
+}
+
+@keyframes pulse-loot {
+  from { transform: scale(1.0); }
+  to { transform: scale(1.08); }
+}
+
+.context-prompt-toast {
+  position: absolute;
+  bottom: 140px;
+  right: 20px;
+  padding: 6px 14px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid #f59e0b;
+  color: #fbbf24;
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  border-radius: 4px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 25;
+  white-space: nowrap;
+}
+
+/* ================= GAVETA DE INVENTÁRIO RÁPIDO (BOTTOM-LEFT) ================= */
+.quick-drawer {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  display: flex;
+  gap: 8px;
+  z-index: 20;
+  pointer-events: auto;
+}
+
+.quick-slot {
+  width: 52px;
+  height: 52px;
+  background: rgba(16, 18, 22, 0.85);
+  border: 1px solid var(--noir-border);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.62rem;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.quick-slot:active {
+  border-color: #f8fafc;
+}
+
+.quick-slot-count {
+  font-size: 0.58rem;
+  color: var(--amber-warning);
+  font-weight: bold;
+}
+
+/* ================= TELEMETRIA DE RUÍDO & SOBREVIVÊNCIA ================= */
+.noise-indicator-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(7, 8, 10, 0.85);
+  padding: 4px 12px;
+  border: 1px solid var(--noir-border);
+  border-radius: 20px;
+  z-index: 20;
+}
+
+.noise-meter-fill {
+  width: 80px;
+  height: 6px;
+  background: #1e2433;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.noise-meter-val {
+  height: 100%;
+  width: 15%;
+  background: #cbd5e1;
+  transition: width 0.1s ease, background-color 0.2s;
+}
+
+.noise-meter-val.loud {
+  background: var(--blood-red);
+}
+
+/* ================= BANNER DE MISSÃO / EXTRAÇÃO (ESTILO ZOMBONK) ================= */
+.dark-mission-ticker {
+  position: absolute;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(13, 16, 23, 0.92);
+  border: 1px solid #334155;
+  border-left: 3px solid #f59e0b;
+  padding: 5px 14px;
+  border-radius: 4px;
+  z-index: 25;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.ticker-hazard-tag {
+  background: repeating-linear-gradient(
+    -45deg,
+    #f59e0b,
+    #f59e0b 6px,
+    #181a20 6px,
+    #181a20 12px
+  );
+  color: #07080a;
+  font-weight: 900;
+  font-size: 0.58rem;
+  letter-spacing: 1px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  text-shadow: none;
+}
+
+.ticker-text {
+  font-size: 0.68rem;
+  color: #e2e8f0;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+}
+
+/* ================= MODAL DE INVENTÁRIO TÁTICO EXPANDIDO (ESTILO ZOMBONK MILITAR) ================= */
+.dark-inventory-modal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(4, 6, 9, 0.85);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.inv-panel-frame {
+  width: 92%;
+  max-width: 820px;
+  height: 82%;
+  max-height: 540px;
+  background: #11141c;
+  border: 1px solid #2e384d;
+  border-radius: 6px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.inv-hazard-header {
+  height: 38px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #2a3346,
+    #2a3346 12px,
+    #181e2b 12px,
+    #181e2b 24px
+  );
+  border-bottom: 2px solid #07090e;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 14px;
+}
+
+.inv-header-title {
+  font-family: 'Cinzel', monospace, serif;
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #f1f5f9;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.inv-close-btn {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  transition: all 0.15s;
+}
+
+.inv-close-btn:hover {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.inv-tabs-bar {
+  display: flex;
+  background: #0d1017;
+  border-bottom: 1px solid #1e2533;
+  padding: 4px 10px 0 10px;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.inv-tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #94a3b8;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.inv-tab-btn:hover {
+  color: #e2e8f0;
+}
+
+.inv-tab-btn.active {
+  color: #f59e0b;
+  border-bottom-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.inv-body-grid {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.inv-inspect-column {
+  width: 260px;
+  background: #0b0e14;
+  border-right: 1px solid #1e2533;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inspect-icon-wrap {
+  width: 64px;
+  height: 64px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid #283347;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  margin: 0 auto 4px auto;
+}
+
+.inspect-item-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f8fafc;
+  text-align: center;
+  margin: 0;
+}
+
+.inspect-item-badge {
+  font-size: 0.58rem;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  padding: 2px 6px;
+  border-radius: 3px;
+  align-self: center;
+  letter-spacing: 0.5px;
+}
+
+.inspect-divider {
+  height: 1px;
+  background: #1e2533;
+  margin: 6px 0;
+}
+
+.inspect-item-desc {
+  font-size: 0.68rem;
+  color: #94a3b8;
+  line-height: 1.4;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.inspect-stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.64rem;
+  color: #64748b;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+
+.inspect-stat-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.inv-use-btn {
+  background: #2563eb;
+  border: 1px solid #3b82f6;
+  color: #ffffff;
+  padding: 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 4px;
+}
+
+.inv-use-btn:hover {
+  background: #1d4ed8;
+}
+
+.inv-slots-column {
+  flex: 1;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  grid-auto-rows: 78px;
+  gap: 10px;
+  overflow-y: auto;
+  align-content: start;
+}
+
+.inv-slot-card {
+  background: rgba(18, 22, 31, 0.95);
+  border: 1px solid #252e40;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.15s;
+}
+
+.inv-slot-card:hover {
+  border-color: #38bdf8;
+  background: #1a2233;
+}
+
+.inv-slot-card.selected {
+  border-color: #f59e0b;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+}
+
+.inv-slot-icon {
+  font-size: 1.6rem;
+}
+
+.inv-slot-count-badge {
+  position: absolute;
+  bottom: 4px;
+  right: 6px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: #f59e0b;
+}
+
+.inv-slot-label {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 0.52rem;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+/* ================= COMBATE EVOLUÍDO & CÂMERA ORBITAL (ZOMBONK ENGINE) ================= */
+#floatingCombatLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 30;
+}
+
+.floating-dmg-tag {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  font-family: 'Cinzel', monospace, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #f8fafc;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: float-up-dmg 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.floating-dmg-tag.crit {
+  color: #fbbf24;
+  font-size: 0.98rem;
+  text-shadow: 0 0 10px rgba(245, 158, 11, 0.8), 0 2px 6px #000;
+}
+
+.floating-dmg-tag.melee {
+  color: #38bdf8;
+  font-size: 0.86rem;
+}
+
+.floating-dmg-tag.kill {
+  color: #ef4444;
+  font-size: 1.02rem;
+  letter-spacing: 1px;
+}
+
+@keyframes float-up-dmg {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -60%) scale(0.85);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-50%, -130%) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -220%) scale(0.95);
+  }
+}
+
+.camera-rig-bar {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(9, 12, 18, 0.78);
+  border: 1px solid rgba(51, 65, 85, 0.65);
+  padding: 3px 12px;
+  border-radius: 14px;
+  font-size: 0.58rem;
+  color: #94a3b8;
+  z-index: 22;
+  pointer-events: auto;
+}
+
+.camera-rig-bar strong {
+  color: #f59e0b;
+}
+
+.cam-mini-btn {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid #475569;
+  color: #e2e8f0;
+  font-size: 0.56rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.cam-mini-btn:hover {
+  border-color: #f59e0b;
+  color: #fbbf24;
+}
+
+.dark-btn-round.melee-btn {
+  border-color: #f59e0b;
+  color: #fbbf24;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, rgba(16, 18, 22, 0.95) 100%);
+}
+
+.quick-slot.auto-active {
+  border-color: #84cc16;
+  box-shadow: 0 0 10px rgba(132, 204, 22, 0.35);
+}
+
+/* ================= MODAL DE CARTAS DE EVOLUÇÃO 1-DE-3 (ZOMBONK LEVEL-UP) & EXTRAÇÃO ================= */
+.dark-overlay-modal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(5, 7, 11, 0.86);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  z-index: 110;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.upgrade-modal-title {
+  font-family: 'Cinzel', serif;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #f59e0b;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+  text-shadow: 0 2px 10px rgba(245, 158, 11, 0.45);
+}
+
+.upgrade-modal-sub {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  margin-bottom: 18px;
+}
+
+.upgrade-cards-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 780px;
+}
+
+.upgrade-card {
+  width: 215px;
+  background: linear-gradient(180deg, #161b26 0%, #0d1017 100%);
+  border: 1px solid #334155;
+  border-top: 3px solid #f59e0b;
+  border-radius: 6px;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+}
+
+.upgrade-card:hover {
+  transform: translateY(-4px);
+  border-color: #fbbf24;
+  box-shadow: 0 14px 32px rgba(245, 158, 11, 0.25);
+}
+
+.upgrade-card-icon {
+  font-size: 2.1rem;
+  margin-bottom: 8px;
+}
+
+.upgrade-card-title {
+  font-family: 'Cinzel', serif;
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #f8fafc;
+  margin-bottom: 6px;
+}
+
+.upgrade-card-desc {
+  font-size: 0.66rem;
+  color: #94a3b8;
+  line-height: 1.4;
+  margin-bottom: 12px;
+  flex: 1;
+}
+
+.upgrade-card-tag {
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: #090c12;
+  background: #f59e0b;
+  padding: 3px 10px;
+  border-radius: 3px;
+  letter-spacing: 0.8px;
+}
+
+.extract-report-box {
+  width: 90%;
+  max-width: 440px;
+  background: #11151f;
+  border: 1px solid #334155;
+  border-top: 4px solid #84cc16;
+  border-radius: 6px;
+  padding: 20px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.extract-stat-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 12px;
+  border-radius: 4px;
+  border: 1px solid #1e293b;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+}
+
+.extract-stat-line {
+  display: flex;
+  justify-content: space-between;
+}
+
+.extract-stat-line strong {
+  color: #f59e0b;
+}
+
+.ticker-portal-btn {
+  pointer-events: auto;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid #f59e0b;
+  color: #fbbf24;
+  font-size: 0.58rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  margin-left: 6px;
+  transition: all 0.15s;
+}
+
+.ticker-portal-btn:hover {
+  background: #f59e0b;
+  color: #090c12;
+}
+
+/* ==========================================================================
+   TELA DE CARREGAMENTO & TRANSIÇÃO VISCERAL (PADRÕES NECRO VOID)
+   Prevenção Absoluta de Piscadas, Pop-in e Fricção de Pipeline WebGL
+   ========================================================================== */
+
+.necro-loading-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle at 50% 45%, #131722 0%, #070a0f 65%, #030406 100%);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: all;
+  opacity: 1;
+  transition: opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.necro-loading-screen.fade-out {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden;
+  transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.45s;
+}
+
+.necro-scanlines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.22) 0px,
+    rgba(0, 0, 0, 0.22) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.necro-loading-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  max-width: 520px;
+}
+
+/* Sigil Rúnico Rotativo do Vazio */
+.necro-sigil-wrap {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.necro-sigil-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px dashed rgba(201, 162, 39, 0.65);
+  box-shadow: 0 0 16px rgba(201, 162, 39, 0.28), inset 0 0 12px rgba(201, 162, 39, 0.15);
+  animation: necroSpinOuter 10s linear infinite;
+}
+
+.necro-sigil-inner {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(220, 38, 38, 0.75);
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  box-shadow: 0 0 14px rgba(220, 38, 38, 0.35);
+  animation: necroSpinInner 5s cubic-bezier(0.55, 0.1, 0.45, 0.9) infinite reverse;
+}
+
+.necro-sigil-core {
+  font-family: 'Cinzel', serif;
+  font-size: 1.5rem;
+  color: #c9a227;
+  text-shadow: 0 0 12px #c9a227, 0 0 24px #dc2626;
+  animation: necroPulseCore 2.4s ease-in-out infinite;
+}
+
+@keyframes necroSpinOuter {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes necroSpinInner {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes necroPulseCore {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.85;
+    text-shadow: 0 0 8px #c9a227;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+    text-shadow: 0 0 18px #c9a227, 0 0 30px #dc2626;
+  }
+}
+
+/* Tipografia Gótica Cinzel */
+.necro-title {
+  font-family: 'Cinzel', serif;
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: 5px;
+  color: #c9a227;
+  text-shadow: 0 0 16px rgba(201, 162, 39, 0.45), 0 2px 4px #000;
+  margin-bottom: 4px;
+}
+
+.necro-subtitle {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+/* Barra de Progresso Gothic-Futurista */
+.necro-bar-frame {
+  width: 360px;
+  max-width: 82vw;
+  height: 6px;
+  background: rgba(10, 14, 22, 0.85);
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 0 14px rgba(0, 0, 0, 0.8), inset 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.necro-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #7f1d1d 0%, #dc2626 50%, #c9a227 100%);
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.8);
+  border-radius: 1px;
+  transition: width 0.25s ease-out;
+}
+
+/* Telemetria e Lore */
+.necro-telemetry-row {
+  width: 360px;
+  max-width: 82vw;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 0.65rem;
+  font-family: monospace;
+}
+
+.necro-status-txt {
+  color: #cbd5e1;
+  text-align: left;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 80%;
+}
+
+.necro-percent-txt {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  color: #c9a227;
+  letter-spacing: 1px;
+}
+
+.necro-lore-quote {
+  font-family: 'Cinzel', serif;
+  font-style: italic;
+  font-size: 0.68rem;
+  color: #64748b;
+  margin-top: 26px;
+  max-width: 440px;
+  line-height: 1.5;
+  letter-spacing: 0.8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 12px;
+}
+
+/* ==========================================================================
+   ADAPTAÇÃO SOMÁTICA (STATE OF DECAY PROGRESSION) & RECURSOS TÁTICOS
+   ========================================================================== */
+
+.dark-somatic-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 4px;
+  padding: 4px 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.somatic-tag {
+  font-family: 'Cinzel', serif;
+  font-size: 0.58rem;
+  font-weight: 900;
+  color: #c9a227;
+  letter-spacing: 1px;
+}
+
+.somatic-bar-bg {
+  width: 90px;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.65);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.somatic-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ca8a04, #eab308, #fef08a);
+  box-shadow: 0 0 6px rgba(234, 179, 8, 0.7);
+  transition: width 0.3s ease;
+}
+
+.somatic-xp-num {
+  font-size: 0.52rem;
+  color: #94a3b8;
+  font-family: monospace;
+}
+
+.dark-materials-ribbon {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.mat-badge {
+  background: rgba(18, 24, 38, 0.82);
+  border: 1px solid #334155;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 0.65rem;
+  font-family: monospace;
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mat-badge span {
+  font-weight: 700;
+  color: #f59e0b;
+}
+
+.status-pill.panic-state {
+  background: #dc2626;
+  color: #fff;
+  font-weight: 900;
+  animation: pulsePanicPill 0.6s infinite alternate;
+}
+
+@keyframes pulsePanicPill {
+  from { opacity: 0.7; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1.05); }
+}
+
+/* ==========================================================================
+   BANCADA DE TRABALHO & ARMEIRO DO REFÚGIO (MODIFICAÇÕES E FABRICAÇÃO)
+   ========================================================================== */
+
+.workbench-frame {
+  background: rgba(12, 15, 22, 0.96);
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 6px;
+  width: 680px;
+  max-width: 92vw;
+  max-height: 85vh;
+  padding: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95), 0 0 30px rgba(201, 162, 39, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.workbench-sub {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  font-style: italic;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 8px;
+}
+
+.workbench-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 640px) {
+  .workbench-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.workbench-card {
+  background: rgba(18, 22, 32, 0.7);
+  border: 1px solid #1e293b;
+  border-radius: 4px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wb-card-title {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #c9a227;
+  letter-spacing: 1px;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.25);
+  padding-bottom: 4px;
+}
+
+.wb-mod-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(10, 13, 20, 0.6);
+  border: 1px solid #1e293b;
+  border-radius: 4px;
+  padding: 8px;
+  transition: border-color 0.15s;
+}
+
+.wb-mod-item:hover {
+  border-color: rgba(201, 162, 39, 0.4);
+}
+
+.wb-mod-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 72%;
+}
+
+.wb-mod-info strong {
+  font-size: 0.70rem;
+  color: #f1f5f9;
+}
+
+.wb-mod-info small {
+  font-size: 0.58rem;
+  color: #94a3b8;
+  line-height: 1.25;
+}
+
+.wb-cost {
+  font-size: 0.58rem;
+  color: #f59e0b;
+  font-family: monospace;
+  margin-top: 2px;
+}
+
+.wb-craft-btn {
+  background: rgba(201, 162, 39, 0.18);
+  border: 1px solid #c9a227;
+  color: #facc15;
+  font-family: 'Cinzel', serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.wb-craft-btn:hover:not(:disabled) {
+  background: #c9a227;
+  color: #0c0f16;
+  box-shadow: 0 0 10px rgba(201, 162, 39, 0.6);
+}
+
+.wb-craft-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: #475569;
+  color: #64748b;
+  background: rgba(30, 41, 59, 0.3);
+}
+
+.wb-craft-btn.installed {
+  background: #166534;
+  border-color: #22c55e;
+  color: #86efac;
+  cursor: default;
+}
+
+
+

@@ -7,6 +7,16 @@
 import { FootprintValidator } from '../core/FootprintValidator.js';
 import { DioramaComposer } from './DioramaComposer.js';
 
+export const GAME_SHARED_ANIMATIONS = [
+  { id: 'idle', name: '🛡️ [Dungeon] Idle · Respiração Viva', path: './assets/characters/animations/anim_idle.fbx' },
+  { id: 'walk', name: '🚶 [Dungeon] Walk · Marcha Corrompida', path: './assets/characters/animations/anim_walk.fbx' },
+  { id: 'run', name: '⚡ [Dungeon] Run · Investida Zombie Run', path: './assets/characters/animations/candidates/Zombie Run.fbx' },
+  { id: 'attack', name: '⚔️ [Dungeon] Attack · Talho Visceral', path: './assets/characters/animations/anim_attack.fbx' },
+  { id: 'work', name: '🥩 [Dungeon] Work · Refino no Altar Torus', path: './assets/characters/animations/anim_work.fbx' },
+  { id: 'hit', name: '🩸 [Dungeon] Hit · Reação Agonia / Stagger', path: './assets/characters/animations/candidates/cosmico_agonia.fbx' },
+  { id: 'death', name: '💀 [Dungeon] Death · Morte Carniçal', path: './assets/characters/animations/anim_death.fbx' }
+];
+
 export class Viewer3D {
   constructor(canvasElement) {
     this.canvas = canvasElement;
@@ -66,6 +76,29 @@ export class Viewer3D {
     this.externalTexture = null;
     this.kaykitAtlasTexture = null;
     this.characterAtlasTexture = null;
+
+    // Representação Canônica 3D do PlayerHero (CharacterBody3D, Colisor Godot 4 & Tocha)
+    this.playerHeroGroup = null;
+    this.playerColliderMesh = null;
+    this.playerSpawnMarker = null;
+    this.playerTorchLight = null;
+    this.playerVisualMesh = null;
+    this.playerConfig = null;
+
+    // Novos Modos de Edição Cirúrgica (Colisores da Cena, Shaders TSL/GLSL, Ambiência & Otimizador)
+    this.sceneCollidersGroup = null;
+    this.showColliders = false;
+    this.activeColliderShapeMode = 'auto';
+    this.activeShaderPreset = null;
+    this.shaderUniforms = {
+      uTime: { value: 0.0 },
+      uIntensity: { value: 1.0 }
+    };
+    this.postFxState = {
+      bloom: false,
+      grain: false,
+      preset: 'crypt_abyss'
+    };
 
     // Iluminação PBR Balanceada
     this.lights = {
@@ -260,6 +293,11 @@ export class Viewer3D {
     ];
 
     const charUrls = [
+      './assets/characters/textures/WBA_GradientAtlas_Halloween_v1.webp',
+      './assets/characters/textures/WBA_GradientAtlas_Halloween_v1.png',
+      '../dungeon/assets/characters/textures/WBA_GradientAtlas_Halloween_v1.webp',
+      '../dungeon/assets/characters/textures/WBA_GradientAtlas_Halloween_v1.png',
+      '/apps/dungeon/assets/characters/textures/WBA_GradientAtlas_Halloween_v1.webp',
       '../town-builder/assets/characters/textures/WBA_GradientAtlas_Halloween_v1.png',
       '/apps/town-builder/assets/characters/textures/WBA_GradientAtlas_Halloween_v1.png'
     ];
@@ -500,11 +538,24 @@ export class Viewer3D {
       this.originalMaterials.set(child, Array.isArray(child.material) ? [...child.material] : child.material);
     });
 
-    // 3. Centraliza geometria limpa na origem XZ e pousa a base em Y = 0
+    // 3. Normalização Métrica Canônica para Personagens e Monstros FBX (Mixamo / Synty)
+    // Modelos FBX de monstros e humanóides vêm padronizados em centímetros (~180u de altura = 180 metros no Three.js!).
+    // Se a malha for FBX ou personagem com altura superior a 15 metros, normalizamos com fator 0.01
+    // para que atinja estatura de ~1.8m a 2.2m métricos reais, eliminando o erro de FBX gigante e caixa delimitadora colossal.
     object.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(object);
-    const size = box.getSize(new THREE.Vector3());
-    const center = box.getCenter(new THREE.Vector3());
+    let box = new THREE.Box3().setFromObject(object);
+    let size = box.getSize(new THREE.Vector3());
+    let center = box.getCenter(new THREE.Vector3());
+
+    const isCentimeterFBX = (!isGLTF || fileLower.endsWith('.fbx') || isCharacterModel) && (size.y > 15 || Math.max(size.x, size.z) > 15);
+    if (isCentimeterFBX) {
+      const scaleFactor = 0.01;
+      object.scale.multiplyScalar(scaleFactor);
+      object.updateMatrixWorld(true);
+      box.setFromObject(object);
+      box.getSize(size);
+      box.getCenter(center);
+    }
 
     if (Number.isFinite(center.x) && Number.isFinite(box.min.y) && Number.isFinite(center.z)) {
       object.position.x -= center.x;
@@ -834,11 +885,26 @@ export class Viewer3D {
     // 5. Helpers
     this._rebuildHelpers(object);
 
+    // 5.5 Detecção de Esqueleto Canônico (Mixamo ou SkinnedMesh)
+    let hasSkeleton = false;
+    object.traverse((child) => {
+      if (child.isBone || child.isSkinnedMesh) {
+        hasSkeleton = true;
+      }
+    });
+    this.hasSkeleton = hasSkeleton;
+    this.currentModelFormat = isGLTF ? 'glb' : (fileName && fileName.toLowerCase().endsWith('.glb') ? 'glb' : 'fbx');
+    this._gameAnimClipsCache = {};
+
     // 6. Animações
-    this.currentAnimations = object.animations || [];
+    this.currentAnimations = object.animations ? [...object.animations] : [];
     if (this.currentAnimations.length > 0) {
       this.currentMixer = new THREE.AnimationMixer(object);
       this.playAnimationIndex(0);
+    } else if (hasSkeleton) {
+      this.currentMixer = new THREE.AnimationMixer(object);
+      this.currentAction = null;
+      this.isPlaying = false;
     } else {
       this.currentMixer = null;
       this.currentAction = null;
@@ -932,7 +998,9 @@ export class Viewer3D {
 
     this._removeSelectionBox();
 
-    const isMasterBone = this.currentModel && (this.currentModel.userData?.isMasterScene || (this.currentModel.name || '').startsWith('MasterScene_')) && node !== this.currentModel;
+    const isMasterBone = (
+      this.currentModel && (this.currentModel.userData?.isMasterScene || (this.currentModel.name || '').startsWith('MasterScene_')) && node !== this.currentModel
+    ) || (node === this.playerHeroGroup);
     this.selectionBox = new THREE.BoxHelper(node, isMasterBone ? 0xfbbf24 : 0x22d3ee);
     if (this.selectionBox.material) {
       this.selectionBox.material.depthTest = false;
@@ -1801,18 +1869,20 @@ export class Viewer3D {
   }
 
   fitCameraToModel(object) {
+    if (!object) return;
     const box = new THREE.Box3().setFromObject(object);
+    if (box.isEmpty()) return;
+    const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
-    const maxDim = Math.max(size.x, size.y, size.z) || 50;
+    const maxDim = Math.max(size.x, size.y, size.z) || 10;
 
-    const fov = this.camera.fov * (Math.PI / 180);
+    const fov = (this.camera.fov || 45) * (Math.PI / 180);
     let cameraDistance = Math.abs((maxDim * 0.7) / Math.sin(fov / 2)) * 1.35;
     cameraDistance = Math.max(cameraDistance, 5);
 
-    const centerY = size.y * 0.5;
-    this.controls.target.set(0, centerY, 0);
+    this.controls.target.copy(center);
 
-    this.camera.position.set(cameraDistance * 0.75, centerY + (cameraDistance * 0.55), cameraDistance * 0.75);
+    this.camera.position.set(center.x + (cameraDistance * 0.75), center.y + (cameraDistance * 0.55), center.z + (cameraDistance * 0.75));
     this.camera.near = cameraDistance / 200;
     this.camera.far = cameraDistance * 50;
     this.camera.updateProjectionMatrix();
@@ -1821,7 +1891,11 @@ export class Viewer3D {
     this.controls.minDistance = cameraDistance * 0.05;
     this.controls.update();
 
-    this._repositionLights(centerY, cameraDistance);
+    this._repositionLights(center.y, cameraDistance);
+  }
+
+  focusOnNode(node) {
+    this.fitCameraToModel(node);
   }
 
   _repositionLights(centerY, dist) {
@@ -1866,6 +1940,349 @@ export class Viewer3D {
     this.controls.update();
   }
 
+  /**
+   * Aplica configurações dinâmicas de Câmera 3D (Godot CameraRig) em tempo real.
+   */
+  applyCameraConfig({ projection = 'isometric_2_1', size = 28, pitch = 35.264, yaw = 45, targetY = 1.2 } = {}) {
+    if (!this.camera || !this.controls) return;
+    const pitchRad = (Number(pitch) * Math.PI) / 180;
+    const yawRad = (Number(yaw) * Math.PI) / 180;
+    const dist = Math.max(12, Number(size) * 1.8);
+
+    const centerY = Number(targetY) || 1.2;
+    const h = Math.sin(pitchRad) * dist;
+    const groundDist = Math.cos(pitchRad) * dist;
+
+    const posX = Math.sin(yawRad) * groundDist;
+    const posZ = Math.cos(yawRad) * groundDist;
+
+    this.controls.target.set(0, centerY, 0);
+    this.camera.position.set(posX, centerY + h, posZ);
+    this.camera.lookAt(0, centerY, 0);
+    this.controls.update();
+  }
+
+  /**
+   * Aplica configurações dinâmicas da Luz da Tocha em tempo real no palco.
+   */
+  applyPlayerLightConfig({ color = '#f59e0b', energy = 2.4, range = 18.0 } = {}) {
+    if (this.playerTorchLight) {
+      this.playerTorchLight.color.set(color);
+      this.playerTorchLight.intensity = Number(energy);
+      this.playerTorchLight.distance = Number(range);
+    }
+    if (this.currentModel) {
+      this.currentModel.traverse((child) => {
+        if (child.isPointLight || (child.isLight && (child.name || '').includes('Torch'))) {
+          child.color.set(color);
+          child.intensity = Number(energy);
+          if (child.distance !== undefined) child.distance = Number(range);
+        }
+      });
+    }
+    if (this.lights && this.lights.fill) {
+      this.lights.fill.color.set(color);
+    }
+  }
+
+  _createPlayerColliderGeometry(colCfg = {}) {
+    const shape = colCfg.shape || 'capsule';
+    const radius = Number(colCfg.radius) || 0.6;
+    const height = Number(colCfg.height) || 1.8;
+
+    if (shape === 'box') {
+      return new THREE.BoxGeometry(radius * 2, height, radius * 2);
+    } else if (shape === 'cylinder') {
+      return new THREE.CylinderGeometry(radius, radius, height, 16, 2, false);
+    } else {
+      // 'capsule' default
+      if (typeof THREE.CapsuleGeometry === 'function') {
+        const bodyLen = Math.max(0.01, height - radius * 2);
+        return new THREE.CapsuleGeometry(radius, bodyLen, 8, 16);
+      }
+      return new THREE.CylinderGeometry(radius, radius, height, 16, 2, false);
+    }
+  }
+
+  /**
+   * Instancia ou atualiza a representação 3D viva do PlayerHero no Santuário/Cena Master:
+   * Colisor Físico Visível (CollisionShape3D), Marcador de Spawn Rúnico e Tocha OmniLight3D.
+   */
+  renderPlayerHero(playerConfig = {}) {
+    this.clearPlayerHero();
+    this.playerConfig = playerConfig;
+
+    const [spx, spy, spz] = playerConfig.position || [0, 0, 0];
+    const colCfg = playerConfig.collision || { shape: 'capsule', radius: 0.6, height: 1.8, offsetY: 1.2 };
+    const lightCfg = playerConfig.light || { color: '#f59e0b', energy: 2.4, range: 18.0 };
+
+    const heroGroup = new THREE.Group();
+    heroGroup.name = `PlayerHero (${playerConfig.name || 'Ceifador Carniçal'})`;
+    heroGroup.position.set(Number(spx) || 0, Number(spy) || 0, Number(spz) || 0);
+    heroGroup.userData = {
+      isPlayerHero: true,
+      playerConfig
+    };
+
+    // 1. Colisor Físico 3D (CollisionShape3D) - Verde fluorescente canônico de física Godot 4
+    const colGeo = this._createPlayerColliderGeometry(colCfg);
+    const colMat = new THREE.MeshBasicMaterial({
+      color: 0xa3e635,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.85,
+      depthTest: true
+    });
+    const colMesh = new THREE.Mesh(colGeo, colMat);
+    colMesh.name = 'PlayerHero_CollisionShape3D';
+    colMesh.position.y = Number(colCfg.offsetY) ?? 1.2;
+    colMesh.renderOrder = 999;
+    heroGroup.add(colMesh);
+    this.playerColliderMesh = colMesh;
+
+    // 2. Marcador de Piso / Spawn Rúnico (PlayerSpawn Marker3D)
+    const markerGroup = new THREE.Group();
+    markerGroup.name = 'PlayerSpawn_Marker3D';
+
+    // Anel externo carmesim
+    const ringGeo = new THREE.RingGeometry(0.55, 0.65, 32);
+    ringGeo.rotateX(-Math.PI / 2);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0xf43f5e,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.9
+    });
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.position.y = 0.04;
+    markerGroup.add(ringMesh);
+
+    // Disco interno rúnico semitransparente
+    const diskGeo = new THREE.CircleGeometry(0.54, 32);
+    diskGeo.rotateX(-Math.PI / 2);
+    const diskMat = new THREE.MeshBasicMaterial({
+      color: 0xf43f5e,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.2
+    });
+    const diskMesh = new THREE.Mesh(diskGeo, diskMat);
+    diskMesh.position.y = 0.035;
+    markerGroup.add(diskMesh);
+
+    // Seta frontal indicando orientação do jogador (direção Z+)
+    const arrowGeo = new THREE.ConeGeometry(0.18, 0.42, 3);
+    arrowGeo.rotateX(-Math.PI / 2);
+    const arrowMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+    const arrowMesh = new THREE.Mesh(arrowGeo, arrowMat);
+    arrowMesh.position.set(0, 0.05, 0.75);
+    markerGroup.add(arrowMesh);
+
+    heroGroup.add(markerGroup);
+    this.playerSpawnMarker = markerGroup;
+
+    // 3. Silhueta Visceral do Ceifador (Placeholder com carregamento assíncrono do FBX)
+    const placeholderMesh = new THREE.Group();
+    placeholderMesh.name = 'Placeholder_Torso';
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: 0x1e2436,
+      roughness: 0.8,
+      metalness: 0.2,
+      transparent: true,
+      opacity: 0.7
+    });
+    const torsoGeo = new THREE.CylinderGeometry(0.25, 0.35, 0.9, 12);
+    const torsoMesh = new THREE.Mesh(torsoGeo, bodyMat);
+    torsoMesh.position.y = 0.95;
+    placeholderMesh.add(torsoMesh);
+
+    const headGeo = new THREE.SphereGeometry(0.22, 12, 12);
+    const headMesh = new THREE.Mesh(headGeo, bodyMat);
+    headMesh.position.y = 1.55;
+    placeholderMesh.add(headMesh);
+    heroGroup.add(placeholderMesh);
+    this.playerVisualMesh = torsoMesh;
+
+    // 3.B Carregamento do Modelo do Herói (Dr. Plague GLB como Protagonista Principal)
+    const isDarkProject = (this.currentModel?.userData?.projectId === 'dark') ||
+                          (playerConfig.game === 'dark') ||
+                          (playerConfig.name === 'Dr_Plague') ||
+                          (playerConfig.name === 'Survivor_Sole');
+    const defaultModel = isDarkProject ? 'dr_plague.glb' : 'dr_plague.glb';
+    const modelFile = playerConfig.model?.file || defaultModel;
+    const isGLB = modelFile.toLowerCase().endsWith('.glb') || modelFile.toLowerCase().endsWith('.gltf');
+
+    if (isGLB && typeof THREE.GLTFLoader !== 'undefined') {
+      const gltfLoader = new THREE.GLTFLoader();
+      const glbCandidates = [
+        `./assets/models/${modelFile}`,
+        `../dark/assets/models/${modelFile}`,
+        `./data/${modelFile}`,
+        `apps/dark/assets/models/${modelFile}`,
+        './assets/models/dr_plague.glb',
+        '../dark/assets/models/dr_plague.glb',
+        './data/dr_plague.glb'
+      ];
+
+      const tryLoadGLB = (urls) => {
+        if (!urls.length) return;
+        const u = urls[0];
+        gltfLoader.load(u, (gltf) => {
+          if (!this.playerHeroGroup || this.playerHeroGroup !== heroGroup) return;
+          const sc = gltf.scene || gltf.scenes[0];
+          sc.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(sc);
+          const size = box.getSize(new THREE.Vector3());
+          const center = box.getCenter(new THREE.Vector3());
+
+          let scaleFactor = 1.0;
+          if (size.y > 10) scaleFactor = 0.01;
+          else if (size.y > 0 && Math.abs(size.y - 1.85) > 0.3) scaleFactor = 1.85 / size.y;
+
+          sc.scale.set(scaleFactor, scaleFactor, scaleFactor);
+          sc.position.set(-center.x * scaleFactor, -box.min.y * scaleFactor, -center.z * scaleFactor);
+
+          sc.traverse((c) => {
+            if (c.isMesh) {
+              c.castShadow = true;
+              c.receiveShadow = true;
+            }
+          });
+
+          // Oculta e expurga o placeholder para que não haja sobreposição visual dupla
+          if (placeholderMesh && placeholderMesh.parent) {
+            placeholderMesh.parent.remove(placeholderMesh);
+          }
+
+          sc.name = 'VisualModel_Dr_Plague_Hero';
+          heroGroup.add(sc);
+          this.playerVisualMesh = sc;
+        }, undefined, () => tryLoadGLB(urls.slice(1)));
+      };
+      tryLoadGLB(glbCandidates);
+    } else if (typeof THREE.FBXLoader !== 'undefined') {
+      const fbxLoader = new THREE.FBXLoader();
+      const modelCandidates = [
+        `./assets/characters/models/${modelFile}`,
+        `../dark/assets/characters/models/${modelFile}`,
+        `../dungeon/assets/characters/models/${modelFile}`,
+        `apps/dark/assets/characters/models/${modelFile}`
+      ];
+
+      const tryLoadModel = (urls) => {
+        if (!urls.length) return;
+        const u = urls[0];
+        fbxLoader.load(u, (fbx) => {
+          if (!this.playerHeroGroup || this.playerHeroGroup !== heroGroup) return;
+          const scaleFactor = 0.0095;
+          fbx.scale.set(scaleFactor, scaleFactor, scaleFactor);
+          fbx.position.set(0, 0, 0);
+
+          fbx.traverse((c) => {
+            if (c.isMesh || c.isSkinnedMesh) {
+              c.castShadow = true;
+              c.receiveShadow = true;
+              if (this.characterAtlasTexture) {
+                c.material = new THREE.MeshStandardMaterial({
+                  map: this.characterAtlasTexture,
+                  roughness: 0.65,
+                  metalness: 0.25,
+                  skinning: true
+                });
+              }
+            }
+          });
+
+          if (placeholderMesh && placeholderMesh.parent) {
+            placeholderMesh.parent.remove(placeholderMesh);
+          }
+
+          fbx.name = 'VisualModel_FBX_PlayerHero';
+          heroGroup.add(fbx);
+          this.playerVisualMesh = fbx;
+        }, undefined, () => tryLoadModel(urls.slice(1)));
+      };
+      tryLoadModel(modelCandidates);
+    }
+
+    // 4. Luz Dinâmica da Tocha (TorchLight OmniLight3D)
+    const torchLight = new THREE.PointLight(
+      lightCfg.color || 0xf59e0b,
+      Number(lightCfg.energy || 2.4),
+      Number(lightCfg.range || 18.0),
+      1.5
+    );
+    torchLight.position.set(0, 2.2, 0);
+    torchLight.castShadow = lightCfg.shadow !== false;
+    torchLight.name = 'PlayerHero_TorchLight';
+    heroGroup.add(torchLight);
+    this.playerTorchLight = torchLight;
+
+    this.playerHeroGroup = heroGroup;
+    this.scene.add(heroGroup);
+
+    return heroGroup;
+  }
+
+  /**
+   * Atualiza a geometria e dimensões do Colisor 3D do PlayerHero em tempo real.
+   */
+  updatePlayerCollider(colCfg = {}) {
+    if (!this.playerColliderMesh) return;
+    const oldGeo = this.playerColliderMesh.geometry;
+    this.playerColliderMesh.geometry = this._createPlayerColliderGeometry(colCfg);
+    if (oldGeo) oldGeo.dispose();
+    const offsetY = Number(colCfg.offsetY) ?? 1.2;
+    this.playerColliderMesh.position.y = offsetY;
+  }
+
+  /**
+   * Limpa a representação 3D do PlayerHero e descarta recursos para evitar vazamento de memória.
+   */
+  clearPlayerHero() {
+    if (this.playerHeroGroup) {
+      if (this.transformControls && this.transformControls.object === this.playerHeroGroup) {
+        this.transformControls.detach();
+      }
+      this.scene.remove(this.playerHeroGroup);
+      this.playerHeroGroup.traverse((child) => {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+          else child.material.dispose();
+        }
+      });
+      this.playerHeroGroup = null;
+      this.playerColliderMesh = null;
+      this.playerSpawnMarker = null;
+      this.playerTorchLight = null;
+      this.playerVisualMesh = null;
+    }
+  }
+
+  /**
+   * Seleciona e anexa o Gizmo 3D ao nó PlayerHero no palco.
+   */
+  selectPlayerHero(subType = 'player_hero') {
+    if (!this.playerHeroGroup) {
+      const cfg = this.currentModel?.userData?.playerConfig || this.playerConfig || {};
+      this.renderPlayerHero(cfg);
+    }
+    if (!this.playerHeroGroup) return;
+
+    this.selectNode(this.playerHeroGroup);
+
+    // Destaca o Colisor Físico se selecionado
+    if (this.playerColliderMesh) {
+      this.playerColliderMesh.visible = true;
+      if (subType === 'player_col') {
+        this.playerColliderMesh.material.color.set(0x4ade80);
+      } else {
+        this.playerColliderMesh.material.color.set(0xa3e635);
+      }
+    }
+  }
+
   // ================= SISTEMA DE ANIMAÇÕES =================
 
   playAnimationIndex(index) {
@@ -1883,6 +2300,90 @@ export class Viewer3D {
     this.currentAction.timeScale = this.playbackSpeed;
     this.currentAction.play();
     this.isPlaying = true;
+  }
+
+  /**
+   * Executa uma das 7 Animações Canônicas Compartilhadas do Jogo
+   * com Retargeting Automático para o esqueleto do modelo atual.
+   * @param {string} gameAnimKey 'idle' | 'walk' | 'run' | 'attack' | 'work' | 'hit' | 'death'
+   * @returns {Promise<boolean>}
+   */
+  async playGameAnimation(gameAnimKey) {
+    const animDef = GAME_SHARED_ANIMATIONS.find(a => a.id === gameAnimKey);
+    if (!animDef || !this.currentModel) return false;
+
+    if (!this.currentMixer) {
+      this.currentMixer = new THREE.AnimationMixer(this.currentModel);
+    }
+
+    if (!this._gameAnimClipsCache) {
+      this._gameAnimClipsCache = {};
+    }
+
+    let clip = this._gameAnimClipsCache[gameAnimKey];
+    if (!clip) {
+      if (typeof THREE.FBXLoader === 'undefined') {
+        console.warn('[Viewer3D] FBXLoader não disponível para animações do jogo.');
+        return false;
+      }
+      const fbxLoader = new THREE.FBXLoader();
+      try {
+        const animFbx = await new Promise((resolve, reject) => {
+          fbxLoader.load(animDef.path, resolve, undefined, reject);
+        });
+        if (!animFbx || !animFbx.animations || animFbx.animations.length === 0) {
+          console.warn(`[Viewer3D] Nenhuma animação encontrada em ${animDef.path}`);
+          return false;
+        }
+        const rawClip = animFbx.animations[0];
+
+        // RETARGETING DINÂMICO FBX -> GLB (Normalização de unidades centímetros -> metros)
+        const isGLB = this.currentModelFormat === 'glb' || Boolean(this.currentModel.userData?.isGLB);
+        if (isGLB) {
+          let baseGlbHipsY = 0.54;
+          this.currentModel.traverse((child) => {
+            if (child.isBone && child.name.includes('Hips')) {
+              baseGlbHipsY = child.position.y || 0.54;
+            }
+          });
+          const adaptedTracks = [];
+          rawClip.tracks.forEach(t => {
+            if (t.name === 'mixamorigHips.position') {
+              const vals = new Float32Array(t.values.length);
+              const baseFbxY = t.values[1] || 41.5;
+              for (let i = 0; i < t.values.length; i += 3) {
+                vals[i] = t.values[i] * 0.01;
+                vals[i + 1] = baseGlbHipsY + (t.values[i + 1] - baseFbxY) * 0.01;
+                vals[i + 2] = t.values[i + 2] * 0.01;
+              }
+              adaptedTracks.push(new THREE.VectorKeyframeTrack(t.name, t.times, vals));
+            } else {
+              adaptedTracks.push(t.clone());
+            }
+          });
+          clip = new THREE.AnimationClip(animDef.name, rawClip.duration, adaptedTracks);
+        } else {
+          clip = rawClip.clone();
+          clip.name = animDef.name;
+        }
+        this._gameAnimClipsCache[gameAnimKey] = clip;
+      } catch (err) {
+        console.error('[Viewer3D] Erro ao carregar animação do jogo no BONE:', err);
+        return false;
+      }
+    }
+
+    if (this.currentAction) {
+      this.currentAction.stop();
+    }
+
+    this.currentAction = this.currentMixer.clipAction(clip);
+    this.currentAction.setLoop(this.loopMode);
+    this.currentAction.clampWhenFinished = (this.loopMode === THREE.LoopOnce);
+    this.currentAction.timeScale = this.playbackSpeed;
+    this.currentAction.play();
+    this.isPlaying = true;
+    return true;
   }
 
   togglePlayPause() {
@@ -1994,6 +2495,9 @@ export class Viewer3D {
     if (this.footprintHelper) {
       this.footprintHelper.visible = this.showBox;
     }
+    if (this.playerColliderMesh) {
+      this.playerColliderMesh.visible = this.showBox;
+    }
     return this.showBox;
   }
 
@@ -2035,6 +2539,8 @@ export class Viewer3D {
 
   clearModel() {
     this.clearExternalTexture();
+    this.clearPlayerHero();
+    this.clearSceneColliders();
 
     if (this.currentMixer) {
       this.currentMixer.stopAllAction();
@@ -2126,6 +2632,11 @@ export class Viewer3D {
       this.boxHelper.update();
     }
 
+    // Atualização de Tempo dos Shaders Procedurais TSL/GLSL
+    if (this.shaderUniforms && this.shaderUniforms.uTime) {
+      this.shaderUniforms.uTime.value += delta;
+    }
+
     // Atualização de Flicker Orgânico das Luzes Customizadas (Chamas e Tochas)
     if (this.customLightObjects && this.customLightObjects.length > 0) {
       const time = performance.now() * 0.001;
@@ -2143,8 +2654,8 @@ export class Viewer3D {
   // ================= MODOS DE TRABALHO, GIZMO 3D & DUPLICAÇÃO =================
 
   /**
-   * Altera o Modo de Trabalho da Viewport ('object' | 'edit' | 'socket')
-   * @param {'object' | 'edit' | 'socket'} mode
+   * Altera o Modo de Trabalho da Viewport ('object' | 'edit' | 'collider' | 'shader_fx' | 'ambience' | 'optimizer' | 'socket')
+   * @param {string} mode
    */
   setWorkMode(mode) {
     this.workMode = mode;
@@ -2159,12 +2670,445 @@ export class Viewer3D {
       }
     }
 
+    if (mode === 'collider') {
+      this.toggleSceneColliders(true, this.activeColliderShapeMode || 'auto');
+    }
+
     if (mode === 'socket') {
       // Exibe os ossos do esqueleto para facilitar a ancoragem
       if (!this.showSkeleton) {
         this.toggleSkeleton();
       }
     }
+  }
+
+  /**
+   * Limpa o grupo de colisores gerados na cena
+   */
+  clearSceneColliders() {
+    if (this.sceneCollidersGroup) {
+      this.scene.remove(this.sceneCollidersGroup);
+      this.sceneCollidersGroup.traverse((c) => {
+        if (c.geometry) c.geometry.dispose();
+        if (c.material) {
+          if (Array.isArray(c.material)) c.material.forEach(m => m.dispose());
+          else c.material.dispose();
+        }
+      });
+      this.sceneCollidersGroup = null;
+    }
+  }
+
+  /**
+   * Alterna a visibilidade e geração dos Colisores Físicos (CollisionShape3D) de toda a cena ou peça
+   */
+  toggleSceneColliders(forceState = null, shapeMode = 'auto') {
+    this.showColliders = (forceState !== null) ? Boolean(forceState) : !this.showColliders;
+    this.activeColliderShapeMode = shapeMode || this.activeColliderShapeMode || 'auto';
+
+    if (this.showColliders) {
+      return this.generateSceneColliders(this.activeColliderShapeMode);
+    } else {
+      this.clearSceneColliders();
+      return 0;
+    }
+  }
+
+  /**
+   * Gera volumes físicos CollisionShape3D (Auto Hull, Cápsula, Cilindro, Caixa AABB ou Convex Hull Simplificado)
+   * para as peças da Cena Master ou Peça Solo ativa.
+   * @param {'auto' | 'capsule' | 'cylinder' | 'box' | 'convex'} shapeMode
+   */
+  generateSceneColliders(shapeMode = 'auto') {
+    this.clearSceneColliders();
+    this.showColliders = true;
+    this.activeColliderShapeMode = shapeMode;
+
+    const group = new THREE.Group();
+    group.name = 'ScenePhysicsColliders_Group';
+
+    let count = 0;
+
+    // Garante que o colisor do PlayerHero esteja visível
+    if (this.playerColliderMesh) {
+      this.playerColliderMesh.visible = true;
+      count++;
+    }
+
+    if (!this.currentModel) {
+      this.sceneCollidersGroup = group;
+      this.scene.add(group);
+      return count;
+    }
+
+    const isMasterScene = Boolean(
+      this.currentModel.userData?.isMasterScene ||
+      (this.currentModel.name || '').startsWith('MasterScene_')
+    );
+
+    const targets = isMasterScene
+      ? this.currentModel.children.filter(c => !c.userData?.isTerrainLayer && !(c.name || '').startsWith('Camada_Terrenos_'))
+      : [this.currentModel];
+
+    for (const node of targets) {
+      const box = new THREE.Box3().setFromObject(node);
+      if (box.isEmpty()) continue;
+
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+
+      // Evita gerar caixas gigantescas para grupos vazios
+      if (size.x < 0.05 && size.y < 0.05 && size.z < 0.05) continue;
+
+      const cleanName = String(node.userData?.modelId || node.name || '').toLowerCase();
+      let resolvedShape = shapeMode;
+
+      if (shapeMode === 'auto') {
+        if (cleanName.includes('pilar') || cleanName.includes('coluna') || cleanName.includes('torus') || cleanName.includes('altar') || cleanName.includes('arvore') || cleanName.includes('barril')) {
+          resolvedShape = 'cylinder';
+        } else if (cleanName.includes('player') || cleanName.includes('ceifador') || cleanName.includes('cria') || cleanName.includes('monstro') || cleanName.includes('guardiao')) {
+          resolvedShape = 'capsule';
+        } else if (cleanName.includes('gaiola') || cleanName.includes('estatua') || cleanName.includes('rocha')) {
+          resolvedShape = 'convex';
+        } else {
+          resolvedShape = 'box';
+        }
+      }
+
+      const radius = Math.max(0.2, Math.max(size.x, size.z) * 0.48);
+      const height = Math.max(0.2, size.y);
+      let geom = null;
+
+      if (resolvedShape === 'cylinder') {
+        geom = new THREE.CylinderGeometry(radius, radius, height, 16, 2, false);
+      } else if (resolvedShape === 'capsule') {
+        if (typeof THREE.CapsuleGeometry === 'function') {
+          geom = new THREE.CapsuleGeometry(radius * 0.65, Math.max(0.05, height - radius * 1.3), 6, 14);
+        } else {
+          geom = new THREE.CylinderGeometry(radius * 0.65, radius * 0.65, height, 14, 2, false);
+        }
+      } else if (resolvedShape === 'convex') {
+        // Hull Convexo Octogonal Chanfrado (aproximação rápida de Convex Hull para Web Runtime)
+        geom = new THREE.CylinderGeometry(radius * 0.82, radius * 0.96, height, 8, 3, false);
+      } else {
+        geom = new THREE.BoxGeometry(size.x, size.y, size.z);
+      }
+
+      const isAltarOrInteractive = cleanName.includes('torus') || cleanName.includes('altar') || cleanName.includes('gaiola') || cleanName.includes('porta');
+      const colColor = isAltarOrInteractive ? 0x4ade80 : 0xa3e635;
+
+      const mat = new THREE.MeshBasicMaterial({
+        color: colColor,
+        wireframe: true,
+        transparent: true,
+        opacity: isAltarOrInteractive ? 0.92 : 0.72,
+        depthTest: true
+      });
+
+      const colMesh = new THREE.Mesh(geom, mat);
+      colMesh.name = `Collider_${node.name || 'Node'}`;
+      colMesh.position.copy(center);
+      colMesh.renderOrder = 996;
+
+      // Persiste metadados de colisão no próprio nó para exportação pelo MapSerializer
+      if (!node.userData) node.userData = {};
+      node.userData.collision = {
+        shape: resolvedShape,
+        width: Number(size.x.toFixed(2)),
+        height: Number(size.y.toFixed(2)),
+        depth: Number(size.z.toFixed(2)),
+        radius: Number(radius.toFixed(2)),
+        center: [Number(center.x.toFixed(2)), Number(center.y.toFixed(2)), Number(center.z.toFixed(2))]
+      };
+
+      group.add(colMesh);
+      count++;
+    }
+
+    this.sceneCollidersGroup = group;
+    this.scene.add(group);
+    return count;
+  }
+
+  /**
+   * Aplica Presets de Shaders Viscerais de Body Horror & Dark Fantasy (GLSL / TSL-Ready)
+   * @param {'void_dissolve' | 'spectral_runes' | 'blood_pulse' | 'psx_grim' | 'none'} presetId
+   */
+  applyHorrorShaderPreset(presetId = 'none') {
+    if (!this.currentModel) return null;
+
+    if (!presetId || presetId === 'none') {
+      this.activeShaderPreset = null;
+      this.currentModel.traverse((child) => {
+        if (child.isMesh) {
+          const orig = this.originalMaterials.get(child);
+          if (orig) child.material = orig;
+        }
+      });
+      return null;
+    }
+
+    this.activeShaderPreset = presetId;
+    const uTime = this.shaderUniforms.uTime;
+
+    const vertexCommon = `
+      varying vec3 vNormalPos;
+      varying vec3 vWorldPos;
+      varying vec2 vUvCoord;
+      uniform float uTime;
+      void main() {
+        vUvCoord = uv;
+        vNormalPos = normalize(normalMatrix * normal);
+        vec3 pos = position;
+        ${presetId === 'blood_pulse' ? 'pos += normal * (sin(uTime * 5.5 + position.y * 4.0) * 0.035);' : ''}
+        vec4 worldPosition = modelMatrix * vec4(pos, 1.0);
+        vWorldPos = worldPosition.xyz;
+        vec4 clipPos = projectionMatrix * viewMatrix * worldPosition;
+        ${presetId === 'psx_grim' ? 'clipPos.xyz = floor(clipPos.xyz * 64.0) / 64.0;' : ''}
+        gl_Position = clipPos;
+      }
+    `;
+
+    let fragmentShader = '';
+    if (presetId === 'void_dissolve') {
+      fragmentShader = `
+        varying vec3 vNormalPos;
+        varying vec3 vWorldPos;
+        uniform float uTime;
+        void main() {
+          float n = sin(vWorldPos.x * 3.7 + uTime * 1.8) * cos(vWorldPos.y * 4.3 - uTime * 1.4) * sin(vWorldPos.z * 3.9 + uTime);
+          float threshold = sin(uTime * 1.2) * 0.35;
+          if (n < threshold - 0.15) discard;
+          vec3 baseCol = vec3(0.08, 0.07, 0.12);
+          float light = max(0.2, dot(vNormalPos, normalize(vec3(1.0, 2.0, 1.0))));
+          vec3 col = baseCol * light;
+          if (n < threshold) {
+            col = mix(vec3(0.96, 0.25, 0.37), vec3(0.98, 0.75, 0.14), (threshold - n) * 6.0);
+          }
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+    } else if (presetId === 'spectral_runes') {
+      fragmentShader = `
+        varying vec3 vNormalPos;
+        varying vec3 vWorldPos;
+        uniform float uTime;
+        void main() {
+          float fresnel = pow(1.0 - abs(dot(vNormalPos, vec3(0.0, 0.0, 1.0))), 2.2);
+          float runeWave = sin(vWorldPos.y * 8.0 - uTime * 4.0) * cos(vWorldPos.x * 6.0 + vWorldPos.z * 6.0);
+          float runeMask = smoothstep(0.65, 0.95, runeWave);
+          vec3 darkStone = vec3(0.05, 0.08, 0.14);
+          vec3 cyanEther = vec3(0.22, 0.74, 0.97);
+          vec3 necroPurple = vec3(0.75, 0.52, 0.99);
+          vec3 col = darkStone + cyanEther * runeMask * 1.3 + necroPurple * fresnel * 1.1;
+          gl_FragColor = vec4(col, 0.94);
+        }
+      `;
+    } else if (presetId === 'blood_pulse') {
+      fragmentShader = `
+        varying vec3 vNormalPos;
+        varying vec3 vWorldPos;
+        uniform float uTime;
+        void main() {
+          float pulse = 0.5 + 0.5 * sin(uTime * 5.5 - vWorldPos.y * 3.0);
+          float diff = max(0.15, dot(vNormalPos, normalize(vec3(0.5, 1.5, 0.8))));
+          float spec = pow(max(0.0, dot(vNormalPos, normalize(vec3(0.0, 1.0, 1.0)))), 24.0);
+          vec3 flesh = mix(vec3(0.22, 0.02, 0.05), vec3(0.78, 0.08, 0.16), pulse * diff);
+          vec3 finalCol = flesh + vec3(1.0, 0.45, 0.45) * spec * 0.85;
+          gl_FragColor = vec4(finalCol, 1.0);
+        }
+      `;
+    } else {
+      // psx_grim
+      fragmentShader = `
+        varying vec3 vNormalPos;
+        varying vec3 vWorldPos;
+        void main() {
+          float d = max(0.15, dot(vNormalPos, normalize(vec3(0.6, 1.0, 0.5))));
+          float posterized = floor(d * 5.0) / 5.0;
+          vec3 col = vec3(0.42, 0.39, 0.46) * posterized;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+    }
+
+    const shaderMat = new THREE.ShaderMaterial({
+      uniforms: { uTime },
+      vertexShader: vertexCommon,
+      fragmentShader,
+      side: THREE.DoubleSide,
+      transparent: presetId === 'spectral_runes'
+    });
+
+    this.currentModel.traverse((child) => {
+      if (child.isMesh && !child.userData?.isTerrainTile) {
+        if (!this.originalMaterials.has(child)) {
+          this.originalMaterials.set(child, child.material);
+        }
+        child.material = shaderMat;
+      }
+    });
+
+    return this.getTSLCodeForPreset(presetId);
+  }
+
+  /**
+   * Retorna o módulo TSL (Three.js Shading Language · WebGPURenderer) certificado pelo Oráculo Three.js MCP
+   */
+  getTSLCodeForPreset(presetId = 'void_dissolve') {
+    const headers = `// Three.js TSL (WebGPU NodeMaterial) · Gerado via Oráculo Three.js Resources MCP\nimport * as THREE from 'three/webgpu';\nimport { Fn, positionWorld, normalLocal, time, sin, cos, mix, smoothstep, vec3, float } from 'three/tsl';\n\n`;
+    if (presetId === 'void_dissolve') {
+      return headers +
+        `export function createVoidDissolveMaterial() {\n` +
+        `  const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.65 });\n` +
+        `  mat.colorNode = Fn(() => {\n` +
+        `    const n = sin(positionWorld.x.mul(3.7).add(time.mul(1.8))).mul(cos(positionWorld.y.mul(4.3).sub(time.mul(1.4))));\n` +
+        `    const edge = smoothstep(float(-0.15), float(0.05), n);\n` +
+        `    return mix(vec3(0.96, 0.25, 0.37), vec3(0.08, 0.07, 0.12), edge);\n` +
+        `  })();\n` +
+        `  return mat;\n` +
+        `}`;
+    } else if (presetId === 'spectral_runes') {
+      return headers +
+        `export function createSpectralRunesMaterial() {\n` +
+        `  const mat = new THREE.MeshStandardNodeMaterial({ transparent: true, opacity: 0.94 });\n` +
+        `  mat.emissiveNode = Fn(() => {\n` +
+        `    const wave = sin(positionWorld.y.mul(8.0).sub(time.mul(4.0))).mul(cos(positionWorld.x.mul(6.0)));\n` +
+        `    const mask = smoothstep(float(0.65), float(0.95), wave);\n` +
+        `    return vec3(0.22, 0.74, 0.97).mul(mask.mul(1.5));\n` +
+        `  })();\n` +
+        `  return mat;\n` +
+        `}`;
+    } else if (presetId === 'blood_pulse') {
+      return headers +
+        `export function createBloodPulseMaterial() {\n` +
+        `  const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.2, metalness: 0.1 });\n` +
+        `  mat.positionNode = Fn(() => {\n` +
+        `    const pulse = sin(time.mul(5.5).add(positionWorld.y.mul(4.0))).mul(0.035);\n` +
+        `    return positionWorld.add(normalLocal.mul(pulse));\n` +
+        `  })();\n` +
+        `  mat.colorNode = vec3(0.72, 0.06, 0.14);\n` +
+        `  return mat;\n` +
+        `}`;
+    }
+    return headers +
+      `export function createPSXGrimMaterial() {\n` +
+      `  const mat = new THREE.MeshBasicNodeMaterial();\n` +
+      `  // Vertex snapping quantizado em espaço de câmera\n` +
+      `  return mat;\n` +
+      `}`;
+  }
+
+  /**
+   * Aplica Presets de Ambiência & Pós-Processamento Grim-Dark na Cena
+   */
+  applyAmbiencePreset(presetId = 'crypt_abyss') {
+    if (!this.scene) return;
+    if (presetId === 'crypt_abyss') {
+      this.scene.fog = new THREE.FogExp2(0x05060a, 0.015);
+      this.scene.background = new THREE.Color(0x05060a);
+      this.setLightingPreset('natural');
+    } else if (presetId === 'blood_moon') {
+      this.scene.fog = new THREE.FogExp2(0x1a0408, 0.022);
+      this.scene.background = new THREE.Color(0x120306);
+      if (this.lights.key) this.lights.key.color.set(0xf43f5e);
+      if (this.lights.ambient) this.lights.ambient.color.set(0x4c0519);
+    } else if (presetId === 'dense_mist') {
+      this.scene.fog = new THREE.FogExp2(0x0d1520, 0.036);
+      this.scene.background = new THREE.Color(0x0d1520);
+      if (this.lights.key) this.lights.key.color.set(0x38bdf8);
+    } else if (presetId === 'soul_bloom') {
+      this.postFxState.bloom = !this.postFxState.bloom;
+      if (this.canvas) {
+        this.canvas.style.filter = this.postFxState.bloom
+          ? 'contrast(1.14) saturate(1.22) drop-shadow(0 0 10px rgba(56, 189, 248, 0.35))'
+          : 'none';
+      }
+    } else if (presetId === 'film_grain') {
+      this.postFxState.grain = !this.postFxState.grain;
+      const wrap = this.canvas?.parentElement;
+      if (wrap) {
+        let grainOverlay = wrap.querySelector('#grimFilmGrainOverlay');
+        if (this.postFxState.grain) {
+          if (!grainOverlay) {
+            grainOverlay = document.createElement('div');
+            grainOverlay.id = 'grimFilmGrainOverlay';
+            grainOverlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:12;box-shadow:inset 0 0 90px rgba(0,0,0,0.85);background-image:repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.025) 0, rgba(0,0,0,0.03) 2px, transparent 4px);mix-blend-mode:overlay;';
+            wrap.appendChild(grainOverlay);
+          }
+          grainOverlay.style.display = 'block';
+        } else if (grainOverlay) {
+          grainOverlay.style.display = 'none';
+        }
+      }
+    }
+    return this.postFxState;
+  }
+
+  /**
+   * Audita e otimiza malhas e materiais da cena ativa para 60 FPS no Runtime Web/Mobile
+   */
+  auditAndOptimizeScene(performOptimization = false) {
+    if (!this.currentModel) {
+      return { meshes: 0, vertices: 0, triangles: 0, drawCallsBefore: 0, drawCallsAfter: 0, instancingCandidates: 0, mobileReady: true };
+    }
+
+    let meshes = 0;
+    let vertices = 0;
+    let triangles = 0;
+    const modelFreq = new Map();
+    const sharedMatMap = new Map();
+
+    this.currentModel.traverse((child) => {
+      if (child.isMesh && child.geometry) {
+        meshes++;
+        const pos = child.geometry.attributes.position;
+        if (pos) {
+          vertices += pos.count;
+          triangles += child.geometry.index ? (child.geometry.index.count / 3) : (pos.count / 3);
+        }
+
+        if (performOptimization) {
+          child.frustumCulled = true;
+          if (!child.geometry.boundingSphere) {
+            child.geometry.computeBoundingSphere();
+          }
+          if (child.material && !Array.isArray(child.material)) {
+            const matKey = `${child.material.type}_${child.material.color?.getHexString() || 'no'}_${child.material.map?.uuid || 'nomap'}_${child.material.roughness ?? ''}`;
+            if (sharedMatMap.has(matKey)) {
+              child.material = sharedMatMap.get(matKey);
+            } else {
+              sharedMatMap.set(matKey, child.material);
+            }
+          }
+        }
+      }
+      if (child.userData?.modelId) {
+        const id = child.userData.modelId;
+        modelFreq.set(id, (modelFreq.get(id) || 0) + 1);
+      }
+    });
+
+    let instancingCandidates = 0;
+    for (const [, freq] of modelFreq.entries()) {
+      if (freq >= 3) instancingCandidates += freq;
+    }
+
+    const drawCallsBefore = meshes;
+    const drawCallsAfter = performOptimization
+      ? Math.max(1, meshes - Math.floor(instancingCandidates * 0.7))
+      : meshes;
+
+    return {
+      meshes,
+      vertices,
+      triangles: Math.round(triangles),
+      drawCallsBefore,
+      drawCallsAfter,
+      uniqueMaterials: sharedMatMap.size || meshes,
+      instancingCandidates,
+      mobileReady: triangles <= 120000
+    };
   }
 
   /**

@@ -18,6 +18,13 @@ export class MapSerializer {
     }
 
     const isNecro = (projectDesc?.id === 'necro');
+    const isDark = (projectDesc?.id === 'dark');
+    const gridGov = projectDesc?.engine_governance?.grid_isometrica || {};
+    // Contrato de grelha: necro/dungeon herdam 4m com snap (legado BONE); dark usa 2m sem snap (props livres).
+    const GRID_N = Number(gridGov.grid_size) || 24;
+    const TILE = Number(gridGov.tile_bone_m) || (isDark ? 2.0 : 4.0);
+    const SNAP = gridGov.snap_nodes !== undefined ? gridGov.snap_nodes !== false : !isDark;
+    const HALF_SPAN = (GRID_N / 2) * TILE;
     const nodes = [];
     let idx = 0;
 
@@ -36,11 +43,15 @@ export class MapSerializer {
       if (!hasVisibleMesh) continue;
 
       const rawName = child.name || `node_${idx}`;
-      const baseModelId = rawName.replace(/\.[^/.]+$/, '').toLowerCase();
+      // Âncora Inviolável: o modelId representa o arquivo 3D físico (.glb/.fbx), desacoplado do rótulo da instância (rawName)
+      const sourceAssetId = child.userData?.modelId || rawName;
+      const baseModelId = String(sourceAssetId).replace(/\.[^/.]+$/, '').replace(/_\d+$/, '').toLowerCase();
       const catalogItem = catalog?.items?.find(
         i => (i.modelId || '').toLowerCase() === baseModelId ||
-             (i.name || '').toLowerCase() === rawName.toLowerCase() ||
-             i.id === rawName
+             (i.name || '').toLowerCase() === baseModelId ||
+             i.id === baseModelId ||
+             (i.modelId || '').toLowerCase() === String(sourceAssetId).toLowerCase() ||
+             (i.name || '').toLowerCase() === rawName.toLowerCase()
       );
 
       const [offX, offY, offZ] = child.userData?.calibOffset || [0, 0, 0];
@@ -56,26 +67,49 @@ export class MapSerializer {
       const sy = Number(((child.scale?.y ?? 1) / (calibScale || 1)).toFixed(3));
       const sz = Number(((child.scale?.z ?? 1) / (calibScale || 1)).toFixed(3));
 
-      const col = Math.max(0, Math.min(23, Math.round((rawPx + 46.0) / 4.0)));
-      const row = Math.max(0, Math.min(23, Math.round((rawPz + 46.0) / 4.0)));
-      const px = Number(((col - 11.5) * 4.0).toFixed(3));
-      const pz = Number(((row - 11.5) * 4.0).toFixed(3));
+      let col, row, px, pz;
+      if (SNAP) {
+        col = Math.max(0, Math.min(GRID_N - 1, Math.round((rawPx + HALF_SPAN - TILE / 2) / TILE)));
+        row = Math.max(0, Math.min(GRID_N - 1, Math.round((rawPz + HALF_SPAN - TILE / 2) / TILE)));
+        px = Number(((col - (GRID_N - 1) / 2) * TILE).toFixed(3));
+        pz = Number(((row - (GRID_N - 1) / 2) * TILE).toFixed(3));
+      } else {
+        // Posição livre preservada ao milímetro; gridCoords = célula que contém o pivô.
+        col = Math.max(0, Math.min(GRID_N - 1, Math.floor((rawPx + HALF_SPAN) / TILE)));
+        row = Math.max(0, Math.min(GRID_N - 1, Math.floor((rawPz + HALF_SPAN) / TILE)));
+        px = rawPx;
+        pz = rawPz;
+      }
 
-      const resolvedModelId = catalogItem ? catalogItem.modelId : baseModelId;
+      const resolvedModelId = child.userData?.modelId || (catalogItem ? catalogItem.modelId : baseModelId);
       const gridObjectId = child.userData?.gridObjectId || resolvedModelId;
-      const nodeLights = catalogItem?.luzes || child.userData?.luzes || [];
+      // Override por instância (vindo do mapa) vence o default do catálogo
+      const nodeLights = child.userData?.luzes || catalogItem?.luzes || [];
+      const cleanInstanceName = rawName.replace(/[^a-zA-Z0-9_]/g, '_');
+
+      // Ancoragem em memória: garante que renomeações futuras na UI nunca percam o modelId original
+      if (!child.userData) child.userData = {};
+      child.userData.modelId = resolvedModelId;
+
+      const fallbackPackPath = isNecro
+        ? `assets/models/${resolvedModelId}.glb`
+        : isDark
+          ? `apps/dark/assets/models/${resolvedModelId}.glb`
+          : `assets/packs/ato2_talho/interiores/${resolvedModelId}.glb`;
+      const resolvedPath = catalogItem?.path ? catalogItem.path : fallbackPackPath;
 
       nodes.push({
-        instanceId: `${baseModelId}_${idx}`,
+        instanceId: `${cleanInstanceName}_${idx}`,
         modelId: resolvedModelId,
         gridObjectId,
         name: rawName,
-        path: catalogItem ? catalogItem.path : `assets/packs/ato2_talho/interiores/${rawName}`,
+        path: resolvedPath,
         format: catalogItem ? catalogItem.format : 'glb',
         category: catalogItem ? catalogItem.category : 'INFRA',
         subpack: catalogItem ? catalogItem.subpack : 'INFRA',
         footprint: catalogItem ? catalogItem.footprint : '1x1',
         luzes: nodeLights,
+        ...(child.userData?.collision ? { collision: child.userData.collision } : {}),
         transform: {
           position: [px, py, pz],
           rotation: [rx, ry, rz],
@@ -92,7 +126,7 @@ export class MapSerializer {
     // Preserva e sincroniza a malha de terreno 24x24 (terrainGrid) com as novas coordenadas dos nós
     let terrainGrid = undefined;
     if (Array.isArray(sceneGroup.userData?.terrainGrid)) {
-      const defaultFloor = isNecro ? 'dark_grass' : 'butcher_stone';
+      const defaultFloor = gridGov.terreno_padrao || (isNecro ? 'dark_grass' : isDark ? 'asfalto' : 'butcher_stone');
       terrainGrid = sceneGroup.userData.terrainGrid.map(colArr =>
         Array.isArray(colArr)
           ? colArr.map(cell => ({
@@ -105,7 +139,7 @@ export class MapSerializer {
       for (const n of nodes) {
         const c = n.gridCoords?.col;
         const r = n.gridCoords?.row;
-        if (c >= 0 && c < 24 && r >= 0 && r < 24 && terrainGrid[c]?.[r]) {
+        if (c >= 0 && c < GRID_N && r >= 0 && r < GRID_N && terrainGrid[c]?.[r]) {
           terrainGrid[c][r].objeto = n.gridObjectId || n.modelId;
         }
       }
@@ -129,6 +163,12 @@ export class MapSerializer {
     };
     if (terrainGrid) {
       result.terrainGrid = terrainGrid;
+    }
+    if (sceneGroup.userData?.playerConfig) {
+      result.playerConfig = sceneGroup.userData.playerConfig;
+    }
+    if (sceneGroup.userData?.generatorMeta) {
+      result.generatorMeta = sceneGroup.userData.generatorMeta;
     }
     return result;
   }
@@ -220,14 +260,71 @@ export class MapSerializer {
           lines.push('');
         });
       }
+
+      if (node.collision) {
+        const col = node.collision;
+        const cy = Number((col.height || 1.0) * 0.5).toFixed(2);
+        lines.push(`[node name="CollisionShape3D" type="CollisionShape3D" parent="${node.instanceId}"]`);
+        lines.push(`transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, ${cy}, 0)`);
+        lines.push(`metadata/shape = "${col.shape || 'box'}"`);
+        lines.push(`metadata/width = ${col.width || 2.0}`);
+        lines.push(`metadata/height = ${col.height || 2.0}`);
+        lines.push(`metadata/depth = ${col.depth || 2.0}`);
+        lines.push(`metadata/radius = ${col.radius || 1.0}`);
+        lines.push('');
+      }
     }
 
-    // Instanciação de Marcador de Nascimento do Herói (PlayerSpawn)
-    if (mapData.playerSpawn) {
-      const [spx, spy, spz] = mapData.playerSpawn.position || [0, 0, 0];
+    // Instanciação Canônica do Herói (Marker3D de Spawn e CharacterBody3D com Tocha e Camera3D Filha)
+    if (mapData.playerSpawn || mapData.playerConfig) {
+      const cfg = mapData.playerConfig || {};
+      const heroName = (cfg.name || 'PlayerHero').replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '');
+      const [spx, spy, spz] = cfg.position || mapData.playerSpawn?.position || [0, 0, 0];
+      const modelFile = cfg.model?.file || 'tier2_ceifador_carnical.fbx';
+      const lightCol = cfg.light?.color || '#f59e0b';
+      const lightEnergy = Number(cfg.light?.energy || 2.4).toFixed(2);
+      const omniRange = Number(cfg.light?.range || 18.0).toFixed(1);
+      const isShadow = cfg.light?.shadow !== false;
+      const camSize = Number(cfg.camera?.size || 28.0).toFixed(1);
+      const camProj = (cfg.camera?.projection === 'perspective') ? 0 : 1;
+      const colRadius = Number(cfg.collision?.radius || 0.6).toFixed(2);
+      const colHeight = Number(cfg.collision?.height || 1.8).toFixed(2);
+      const colOffsetY = Number(cfg.collision?.offsetY || 1.2).toFixed(2);
+
+      const r = (parseInt(lightCol.slice(1, 3), 16) / 255).toFixed(2);
+      const g = (parseInt(lightCol.slice(3, 5), 16) / 255).toFixed(2);
+      const b = (parseInt(lightCol.slice(5, 7), 16) / 255).toFixed(2);
+
       lines.push('[node name="PlayerSpawn" type="Marker3D" parent="."]');
       lines.push(`transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, ${spx}, ${spy}, ${spz})`);
       lines.push('metadata/spawn_type = "player_hero"');
+      lines.push('');
+
+      lines.push(`[node name="${heroName}" type="CharacterBody3D" parent="."]`);
+      lines.push(`transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, ${spx}, ${spy}, ${spz})`);
+      lines.push(`metadata/avatar_tier = "${modelFile}"`);
+      lines.push(`metadata/speed = ${cfg.speed || 6.0}`);
+      lines.push('');
+
+      lines.push(`[node name="CollisionShape3D" type="CollisionShape3D" parent="${heroName}"]`);
+      lines.push(`transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, ${colOffsetY}, 0)`);
+      lines.push(`metadata/shape = "${cfg.collision?.shape || 'capsule'}"`);
+      lines.push(`metadata/radius = ${colRadius}`);
+      lines.push(`metadata/height = ${colHeight}`);
+      lines.push('');
+
+      lines.push(`[node name="TorchLight" type="OmniLight3D" parent="${heroName}"]`);
+      lines.push('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)');
+      lines.push(`light_color = Color(${r}, ${g}, ${b}, 1.0)`);
+      lines.push(`light_energy = ${lightEnergy}`);
+      lines.push(`omni_range = ${omniRange}`);
+      lines.push(`shadow_enabled = ${isShadow}`);
+      lines.push('');
+
+      lines.push(`[node name="Camera3D" type="Camera3D" parent="${heroName}"]`);
+      lines.push('transform = Transform3D(0.707107, -0.408248, 0.57735, 0, 0.816497, 0.57735, -0.707107, -0.408248, 0.57735, 24, 28, 24)');
+      lines.push(`projection = ${camProj}`);
+      lines.push(`size = ${camSize}`);
       lines.push('');
     }
 
@@ -264,22 +361,39 @@ export class MapSerializer {
             projectId === 'dungeon' &&
             parsed?.topologySolverVersion !== 2 &&
             parsed?.generatorMeta?.topologySolverVersion !== 2;
-          if (isStaleDungeonCache) {
+          const isStaleDarkCache =
+            projectId === 'dark' &&
+            (parsed?.schemaVersion !== '3.4.0-clean-architecture' ||
+             parsed?.nodes?.some(n => n.category === 'INIMIGO' || n.category === 'LEGIAO' || n.category === 'INIMIGOS' || String(n.modelId || '').toLowerCase().includes('infectado')));
+
+          if (isStaleDungeonCache || isStaleDarkCache) {
             localStorage.removeItem(key);
           } else if (parsed && Array.isArray(parsed.nodes) && parsed.nodes.length > 0) {
+            if (projectId === 'dark') {
+              parsed.nodes = parsed.nodes.filter(n =>
+                n.category !== 'INIMIGO' &&
+                n.category !== 'LEGIAO' &&
+                n.category !== 'INIMIGOS' &&
+                !String(n.modelId || '').toLowerCase().includes('infectado')
+              );
+              parsed.nodeCount = parsed.nodes.length;
+            }
             return { source: 'local_storage', data: parsed };
           }
         }
       }
     } catch (e) {}
 
+    let res = null;
     if (diskPath) {
       const fileName = diskPath.split('/').pop();
       const candidateUrls = [
         diskPath,
         `/${diskPath.replace(/^\/+/, '')}`,
+        `../dark/data/maps/${fileName}`,
         `../dungeon/data/maps/${fileName}`,
         `../town-builder/js/data/maps/${fileName}`,
+        `/apps/dark/data/maps/${fileName}`,
         `/apps/dungeon/data/maps/${fileName}`,
         `/apps/town-builder/js/data/maps/${fileName}`,
         `./data/maps/${fileName}`
@@ -294,7 +408,8 @@ export class MapSerializer {
               if (!cType.includes('text/html')) {
                 const json = await resp.json();
                 if (json && Array.isArray(json.nodes)) {
-                  return { source: 'disk_url', data: json };
+                  res = { source: 'disk_url', data: json };
+                  break;
                 }
               }
             }
@@ -303,7 +418,7 @@ export class MapSerializer {
       }
 
       // Ambiente Node.js para testes E2E
-      if (typeof process !== 'undefined' && process.versions?.node) {
+      if (!res && typeof process !== 'undefined' && process.versions?.node) {
         try {
           const fs = await import('node:fs');
           const path = await import('node:path');
@@ -315,14 +430,25 @@ export class MapSerializer {
           for (const resolved of fsCandidates) {
             if (fs.existsSync(resolved)) {
               const raw = fs.readFileSync(resolved, 'utf8');
-              return { source: 'node_fs', data: JSON.parse(raw) };
+              res = { source: 'node_fs', data: JSON.parse(raw) };
+              break;
             }
           }
         } catch (e) {}
       }
     }
 
-    return null;
+    if (res && res.data && Array.isArray(res.data.nodes) && projectId === 'dark') {
+      res.data.nodes = res.data.nodes.filter(n =>
+        n.category !== 'INIMIGO' &&
+        n.category !== 'LEGIAO' &&
+        n.category !== 'INIMIGOS' &&
+        !String(n.modelId || '').toLowerCase().includes('infectado')
+      );
+      res.data.nodeCount = res.data.nodes.length;
+    }
+
+    return res;
   }
 
   /**

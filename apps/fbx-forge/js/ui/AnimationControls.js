@@ -3,6 +3,8 @@
  * Controla a reprodução, scrubbing, velocidade e loop de animações FBX.
  */
 
+import { GAME_SHARED_ANIMATIONS } from '../engine/Viewer3D.js';
+
 export class AnimationControls {
   constructor({
     barElement,
@@ -47,11 +49,18 @@ export class AnimationControls {
       this._updateTimeDisplay(0, this.viewer.getClipDuration());
     });
 
-    // 3. Seletor de Clipe de Animação
-    this.select.addEventListener('change', (e) => {
-      const idx = parseInt(e.target.value, 10);
-      this.viewer.playAnimationIndex(idx);
-      this.updatePlayState(true);
+    // 3. Seletor de Clipe de Animação (Embutidas & Animações do Jogo)
+    this.select.addEventListener('change', async (e) => {
+      const val = e.target.value;
+      if (val.startsWith('game_')) {
+        const gameKey = val.replace('game_', '');
+        await this.viewer.playGameAnimation(gameKey);
+        this.updatePlayState(true);
+      } else {
+        const idx = parseInt(val, 10);
+        this.viewer.playAnimationIndex(idx);
+        this.updatePlayState(true);
+      }
     });
 
     // 4. Scrubber / Linha do Tempo
@@ -119,9 +128,13 @@ export class AnimationControls {
 
   /**
    * Atualiza a barra de animação quando um novo modelo é carregado
+   * Exibe clipes embutidos e clipes canônicos do jogo (Dungeon / Necro) para esqueletos.
    */
   updateForModel(animations) {
-    if (!animations || animations.length === 0) {
+    const hasNative = Array.isArray(animations) && animations.length > 0;
+    const hasSkeleton = Boolean(this.viewer.hasSkeleton);
+
+    if (!hasNative && !hasSkeleton) {
       this.bar.classList.remove('visible');
       this.select.innerHTML = '';
       return;
@@ -131,19 +144,46 @@ export class AnimationControls {
     this.bar.classList.add('visible');
     this.select.innerHTML = '';
 
-    animations.forEach((clip, index) => {
-      const opt = document.createElement('option');
-      opt.value = index;
-      const durStr = clip.duration.toFixed(2);
-      opt.textContent = `${clip.name || `Clip #${index + 1}`} (${durStr}s)`;
-      this.select.appendChild(opt);
-    });
+    // 1. Clipes Nativos Embutidos no Arquivo 3D
+    if (hasNative) {
+      const nativeGroup = document.createElement('optgroup');
+      nativeGroup.label = '📁 Animações Embutidas no Arquivo';
+      animations.forEach((clip, index) => {
+        const opt = document.createElement('option');
+        opt.value = String(index);
+        const durStr = clip.duration.toFixed(2);
+        opt.textContent = `${clip.name || `Clip #${index + 1}`} (${durStr}s)`;
+        nativeGroup.appendChild(opt);
+      });
+      this.select.appendChild(nativeGroup);
+    }
 
-    this.select.value = 0;
-    this.scrubber.value = 0;
-    this.scrubber.max = animations[0].duration || 1;
-    this.updatePlayState(true);
-    this._updateTimeDisplay(0, animations[0].duration, 0);
+    // 2. Animações Compartilhadas Canônicas do Jogo (Dungeon / Necro) se tiver esqueleto
+    if (hasSkeleton) {
+      const gameGroup = document.createElement('optgroup');
+      gameGroup.label = '⚔️ Animações Canônicas do Jogo (Dungeon / Necro)';
+      GAME_SHARED_ANIMATIONS.forEach(ga => {
+        const opt = document.createElement('option');
+        opt.value = `game_${ga.id}`;
+        opt.textContent = ga.name;
+        gameGroup.appendChild(opt);
+      });
+      this.select.appendChild(gameGroup);
+    }
+
+    if (hasNative) {
+      this.select.value = '0';
+      this.scrubber.value = 0;
+      this.scrubber.max = animations[0].duration || 1;
+      this.updatePlayState(true);
+      this._updateTimeDisplay(0, animations[0].duration, 0);
+    } else if (hasSkeleton) {
+      this.select.value = 'game_idle';
+      this.scrubber.value = 0;
+      this.scrubber.max = 2.93;
+      this.updatePlayState(true);
+      this._updateTimeDisplay(0, 2.93, 0);
+    }
   }
 
   updatePlayState(isPlaying) {

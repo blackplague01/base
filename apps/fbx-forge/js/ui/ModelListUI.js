@@ -291,15 +291,22 @@ export class ModelListUI {
 
     if (actSelect) {
       const isDungeon = this.catalog.currentGame === 'dungeon';
+      const isDark = this.catalog.currentGame === 'dark';
       const actLabelEl = document.querySelector('label[for="filterActSelect"]');
       if (actLabelEl) {
-        actLabelEl.textContent = isDungeon ? 'Estrato / Câmara' : 'Ato / Bioma';
+        actLabelEl.textContent = isDungeon ? 'Estrato / Câmara' : (isDark ? 'Setor / Zona' : 'Ato / Bioma');
       }
       const actLabels = isDungeon ? {
         all: `🗝️ Todos os Estratos (${actCounts.all})`,
-        ATO_I: `🌲 Superfície (${actCounts.ATO_I})`,
-        ATO_II: `🧱 Estrato I · Cripta & Talho (${actCounts.ATO_II})`,
-        ATO_III: `✨ Estrato Profundo (${actCounts.ATO_III})`,
+        ATO_I: `🧱 Estrato I · Cripta (${actCounts.ATO_I})`,
+        ATO_II: `🩸 Estrato II · Abatedouro (${actCounts.ATO_II})`,
+        ATO_III: `✨ Estrato III · Catacumbas (${actCounts.ATO_III})`,
+        SEM_ATO: `📦 Geral (${actCounts.SEM_ATO})`
+      } : (isDark ? {
+        all: `🩸 Todos os Setores (${actCounts.all})`,
+        SETOR_00: `🏠 Setor 00 · Refúgio (${actCounts.SETOR_00 || 0})`,
+        SETOR_01: `🩸 Setor 01 · Quarentena (${actCounts.SETOR_01 || 0})`,
+        SETOR_02: `☣️ Setor 02 · Esgotos (${actCounts.SETOR_02 || 0})`,
         SEM_ATO: `📦 Geral (${actCounts.SEM_ATO})`
       } : {
         all: `🏛️ Todos os Atos (${actCounts.all})`,
@@ -307,14 +314,36 @@ export class ModelListUI {
         ATO_II: `🩸 Ato II · Talho (${actCounts.ATO_II})`,
         ATO_III: `✨ Ato III · Vazio (${actCounts.ATO_III})`,
         SEM_ATO: `📦 Sem Ato (Geral) (${actCounts.SEM_ATO})`
-      };
+      });
       Array.from(actSelect.options).forEach(opt => {
         if (actLabels[opt.value]) opt.textContent = actLabels[opt.value];
       });
     }
 
     if (ordemSelect) {
-      const ordemLabels = {
+      const isDungeon = this.catalog.currentGame === 'dungeon';
+      const isDark = this.catalog.currentGame === 'dark';
+      const ordemLabels = isDungeon ? {
+        all: `Todas as Ordens (${ordemCounts.all})`,
+        natureza: `🌿 Cavernas & Natureza (${ordemCounts.natureza})`,
+        aderecos: `🪔 Adereços & Criptas (${ordemCounts.aderecos})`,
+        infra: `⚙️ Arquitetura Gótica (${ordemCounts.infra})`,
+        refino: `🩸 Refino & Talho (${ordemCounts.refino})`,
+        magic: `🔮 Liturgia & Altar (${ordemCounts.magic})`,
+        legiao: `💀 Bestiário & Heróis (${ordemCounts.legiao})`,
+        terrenos: `⛰️ Pisos & Lajes (${ordemCounts.terrenos})`,
+        outros: `📦 Outros (${ordemCounts.outros})`
+      } : (isDark ? {
+        all: `Todas as Ordens (${ordemCounts.all})`,
+        natureza: `🌿 Vegetação Urbana (${ordemCounts.natureza})`,
+        aderecos: `🪔 Barricadas & Adereços (${ordemCounts.aderecos})`,
+        infra: `⚙️ Infra Brutalista (${ordemCounts.infra})`,
+        refino: `🩸 Refino & Armas (${ordemCounts.refino})`,
+        magic: `🔮 Miasma & Contágio (${ordemCounts.magic})`,
+        legiao: `🧟 Infectados & Alvos (${ordemCounts.legiao})`,
+        terrenos: `⛰️ Asfalto & Calçadas (${ordemCounts.terrenos})`,
+        outros: `📦 Outros (${ordemCounts.outros})`
+      } : {
         all: `Todas as Ordens (${ordemCounts.all})`,
         natureza: `🌿 Natureza (${ordemCounts.natureza})`,
         aderecos: `🪔 Adereços (${ordemCounts.aderecos})`,
@@ -324,7 +353,7 @@ export class ModelListUI {
         legiao: `💀 Legião / NPCs (${ordemCounts.legiao})`,
         terrenos: `⛰️ Terrenos & Vias (${ordemCounts.terrenos})`,
         outros: `📦 Outros / Extras (${ordemCounts.outros})`
-      };
+      });
       Array.from(ordemSelect.options).forEach(opt => {
         if (ordemLabels[opt.value]) opt.textContent = ordemLabels[opt.value];
       });
@@ -623,7 +652,7 @@ export class ModelListUI {
     titleGroup.appendChild(check);
 
     const modelId = item.modelId || item.canonId || (item.name ? item.name.replace(/\.[^/.]+$/, '').toLowerCase() : item.id);
-    const modelName = item.name;
+    const modelName = item.displayName || item.name;
 
     // 1. Exibição explícita do NOME DO ID (Requisito Canônico do Arquiteto)
     const idBadge = document.createElement('span');
@@ -663,10 +692,32 @@ export class ModelListUI {
     ordemBadge.textContent = ordemLabels[ordem] || ordem.toUpperCase();
     topBadges.appendChild(ordemBadge);
 
-    // 2. Badge de Ato Canônico (Nível 2)
+    // 2. Badge de Divisão Espacial Dinâmica (Estrato / Setor / Ato)
+    const isDungeon = this.catalog.currentGame === 'dungeon';
+    const isDark = this.catalog.currentGame === 'dark';
     const actBadge = document.createElement('span');
     actBadge.className = `act-badge act-${(item.act || 'ato_i').toLowerCase()}`;
-    actBadge.textContent = item.act === 'ATO_I' ? '🌲 Ato I' : (item.act === 'ATO_II' ? '🩸 Ato II' : (item.act === 'LEGIAO' ? '👥 Legião' : '✨ Ato III'));
+    let actBadgeLabel = '✨ Geral';
+
+    if (isDungeon) {
+      if (item.act === 'ATO_I') actBadgeLabel = '🧱 Estrato I';
+      else if (item.act === 'ATO_II') actBadgeLabel = '🩸 Estrato II';
+      else if (item.act === 'ATO_III') actBadgeLabel = '✨ Estrato III';
+      else if (item.act === 'LEGIAO') actBadgeLabel = '💀 Bestiário';
+      else actBadgeLabel = '📦 Geral';
+    } else if (isDark) {
+      if (item.act === 'SETOR_00') actBadgeLabel = '🏠 Setor 00';
+      else if (item.act === 'SETOR_01') actBadgeLabel = '🩸 Setor 01';
+      else if (item.act === 'SETOR_02') actBadgeLabel = '☣️ Setor 02';
+      else if (item.act === 'LEGIAO') actBadgeLabel = '🧟 Infectados';
+      else actBadgeLabel = '📦 Geral';
+    } else {
+      if (item.act === 'ATO_I') actBadgeLabel = '🌲 Ato I';
+      else if (item.act === 'ATO_II') actBadgeLabel = '🩸 Ato II';
+      else if (item.act === 'LEGIAO') actBadgeLabel = '🧟 Legião';
+      else if (item.act === 'ATO_III') actBadgeLabel = '✨ Ato III';
+    }
+    actBadge.textContent = actBadgeLabel;
     topBadges.appendChild(actBadge);
 
     // 3. Badge de Formato

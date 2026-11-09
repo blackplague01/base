@@ -25,6 +25,29 @@
 
 ---
 
+## ⚔️ 2. Arquitetura de Runtime Web & Combate Visceral
+
+1. **O Nó Pai `PlayerCharacterBody3D` (Three.js Group):**
+   - A raiz lógica governa posição de grade 2:1, velocidade ($4.2\text{ m/s}$), colisão estrita contra sólidos e tocha âmbar (`OmniLight3D`).
+   - A casca visual (`VisualModel_Tier2_Ceifador`) é injetada como nó filho carregado via `FBXLoader` com rig Mixamo e atlas de textura PBR.
+2. **Ciclo de Combate & Sistema de Ondas (1 a 4):**
+   - **Monstro 01 (`monstro_01.fbx`):** Cria Cadavérica patrulhando em FSM com alcance de aggro ($14\text{ m}$), golpe corpo a corpo e animação de morte com congelamento estático e expurgo de loop de ataque.
+   - **Recuo & Repulsão Mútua:** Knockback direcional ao sofrer impacto ($0.85\text{ m}$) e proibição de transpassar o corpo do monstro vivo (`canStandOnMonster: false`).
+   - **Ondas Contínuas:** Eliminar os monstros de uma onda engatilha automaticamente a onda subsequente (Ondas 1 a 4) com intervalo ritual de $3.2\text{ s}$.
+3. **Altar de Refino Torus 4x4 (`talho_int_piso_ritual_torus_4x4`):**
+   - Célula central de ritual com Billboard 3D flutuante exibindo contadores em tempo real de Cadáveres Coletados e Essência do Vazio Refinada.
+   - Interação via tecla `[ E ]` ao adentrar o raio sagrado ($4\times4$ tiles).
+
+---
+
+## 🔮 3. Alavanca com o Oráculo Three.js MCP (`threejsresources.com`)
+
+O runtime do Dungeon evolui em sintonia com o servidor MCP remoto:
+- **Transpilação TSL:** Shaders de poça de sangue e névoa espectral convertidos de GLSL para nós TSL prontos para WebGPU.
+- **Pós-Processamento Otimizado:** Passes de vinheta gótica e bloom calibrados por snippets certificados para manter 60 FPS estáveis no mobile.
+
+---
+
 ## 🚀 Execução e Comandos
 
 ```bash

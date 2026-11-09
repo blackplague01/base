@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CÓLERA / MALICE · Survival Horror Isométrico (Protótipo Dark)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="./assets/index-KN-TJWZ2.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C8R8BDlu.css">
+</head>
+<body>
+
+  <!-- ================= TELA DE CARREGAMENTO & TRANSIÇÃO VISCERAL (PADRÃO NECRO VOID) ================= -->
+  <div id="loadingScreenOverlay" class="necro-loading-screen">
+    <div class="necro-scanlines"></div>
+    <div class="necro-loading-content">
+      <div class="necro-sigil-wrap">
+        <div class="necro-sigil-outer"></div>
+        <div class="necro-sigil-inner"></div>
+        <div class="necro-sigil-core">✦</div>
+      </div>
+      <h1 class="necro-title" id="loadingTitle">CÓLERA // MALICE</h1>
+      <h2 class="necro-subtitle" id="loadingSubtitle">ANCIENT SURVIVAL PROTOCOL</h2>
+      
+      <div class="necro-bar-frame">
+        <div class="necro-bar-fill" id="loadingBarFill" style="width: 15%;"></div>
+      </div>
+      
+      <div class="necro-telemetry-row">
+        <span class="necro-status-txt" id="loadingStatusText">Ancorando a geometria somática contra a entropia do Vazio...</span>
+        <span class="necro-percent-txt" id="loadingPercentText">15%</span>
+      </div>
+
+      <div class="necro-lore-quote" id="loadingLoreQuote">
+        "O asfalto bebeu o sangue dos primeiros; as cinzas não deixam pegadas."
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CANVAS 3D DO THREE.JS ================= -->
+  <div id="canvasContainer"></div>
+
+  <!-- ================= CAMADA DE TELEMETRIA FLUTUANTE DE COMBATE (3D -> DOM) ================= -->
+  <div id="floatingCombatLayer"></div>
+
+  <!-- ================= VINHETA DE PÂNICO CARDÍACO ================= -->
+  <div id="vignetteOverlay"></div>
+
+  <!-- ================= HUD DE TOPO: BIOMETRIA, EVOLUÇÃO SOMÁTICA & TEMPO ================= -->
+  <header class="dark-top-bar">
+    <div class="dark-clock-badge">
+      <span class="dark-day-text" id="hudDayCount">DIA 01 — 22:15</span>
+      <span class="dark-weather-text" id="hudLocationBadge">🏠 REFÚGIO: CASA DO PROTAGONISTA</span>
+    </div>
+
+    <!-- Adaptação Somática (State of Decay XP) -->
+    <div class="dark-somatic-wrap" id="hudSomaticWrap" title="Adaptação Somática / Evolução em Campo">
+      <span class="somatic-tag" id="hudSomaticLevel">ADAPTAÇÃO NV. 1</span>
+      <div class="somatic-bar-bg">
+        <div class="somatic-bar-fill" id="hudSomaticXpFill" style="width: 0%;"></div>
+      </div>
+      <span class="somatic-xp-num" id="hudSomaticXpNum">0 / 120 XP</span>
+    </div>
+
+    <!-- Recursos Táticos Coletáveis na Cidade (Para Modificar e Forjar Armas) -->
+    <div class="dark-materials-ribbon" id="hudMaterialsRibbon">
+      <div class="mat-badge" title="Sucata de Metal">🔩 <span id="valScrap">4</span></div>
+      <div class="mat-badge" title="Componentes Eletrônicos & Fios">🔌 <span id="valElectronics">2</span></div>
+      <div class="mat-badge" title="Pólvora Militar & Cápsulas">💥 <span id="valGunpowder">3</span></div>
+      <div class="mat-badge" title="Carne & Ossos de Infectados">🥩 <span id="valFlesh">2</span></div>
+    </div>
+
+    <div class="dark-biometrics-panel">
+      <div class="dark-bpm-wrap">
+        <span class="dark-bpm-heart">♥</span>
+        <span class="dark-bpm-val" id="hudBpmValue">65</span>
+        <span class="dark-bpm-label">BPM</span>
+      </div>
+
+      <div class="dark-status-pills">
+        <span class="status-pill bleeding" id="pillBleeding">Sangria</span>
+        <span class="status-pill panic-state" id="pillPanicAlert" style="display: none;">PÂNICO!</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= BANNER TÁTICO DE MISSÃO / EXTRAÇÃO (ZOMBONK STYLE) ================= -->
+  <div class="dark-mission-ticker" id="missionTicker">
+    <span class="ticker-hazard-tag" id="missionHazardTag">REFÚGIO</span>
+    <span class="ticker-text" id="missionTickerText">Prepare seu equipamento no Cofre/Bancada e vá até a Porta Sul [E] para sair à Rua</span>
+    <button class="ticker-portal-btn" id="btnPortalQuick" title="Transição Rápida Casa <-> Rua">🚪 SAIR P/ RUA</button>
+  </div>
+
+  <!-- ================= BARRA DE RIG ORBITAL DA CÂMERA (ZOMBONK ORBIT + LOOK-AHEAD) ================= -->
+  <div class="camera-rig-bar">
+    <button class="cam-mini-btn" id="btnCamRotLeft" title="Girar Câmera Esquerda [Q]">⟲ Q</button>
+    <span>🎥 Rig: <strong id="hudCamTelemetry">45° · Pitch 48° · 16.5m</strong></span>
+    <button class="cam-mini-btn" id="btnCamRotRight" title="Girar Câmera Direita [C]">C ⟳</button>
+    <button class="cam-mini-btn" id="btnCamReset" title="Resetar Ângulo Canônico">Reset</button>
+    <span style="opacity: 0.75;">(Botão Direito: Orbitar · Scroll: Zoom)</span>
+  </div>
+
+  <!-- ================= CONTROLES TWIN-STICK TOUCH (MOBILE) ================= -->
+  <div class="touch-zone-left" id="touchZoneLeft">
+    <div class="virtual-joystick" id="joystickLeft">
+      <div class="joystick-thumb" id="thumbLeft"></div>
+    </div>
+  </div>
+
+  <div class="touch-zone-right" id="touchZoneRight">
+    <div class="virtual-joystick aim" id="joystickRight">
+      <div class="joystick-thumb" id="thumbRight"></div>
+    </div>
+  </div>
+
+  <!-- ================= BOTÕES DE AÇÃO CONTEXTUAL, MELEE & DISPARO ================= -->
+  <div class="action-cluster-right">
+    <div id="contextPromptToast" class="context-prompt-toast" style="display: none;"></div>
+
+    <button class="dark-btn-round action-context" id="btnContextAction" title="Ação Contextual [E] (Saquear / Talhar / Usar Estação)">
+      <span id="btnContextIcon">⚡</span>
+      <span id="btnContextLabel" style="font-size: 0.52rem; margin-top: 2px;">AÇÃO</span>
+    </button>
+
+    <button class="dark-btn-round melee-btn" id="btnMeleeAction" title="Golpe de Aproximação / Repulsão [ESPAÇO]">
+      <span>🪓</span>
+      <span style="font-size: 0.50rem; margin-top: 2px;">GOLPE</span>
+    </button>
+
+    <button class="dark-btn-round fire" id="btnFireAction" title="Disparo Balístico [Clique Esq]">
+      <span>💥</span>
+      <span style="font-size: 0.55rem; margin-top: 2px;">TIRO</span>
+    </button>
+  </div>
+
+  <!-- ================= GAVETA DE INVENTÁRIO RÁPIDO ================= -->
+  <div class="quick-drawer">
+    <div class="quick-slot" id="slotWeapon" title="Pistola 9mm [R: Recarregar]">
+      <span>🔫</span>
+      <span class="quick-slot-count" id="slotAmmoCount">7 / 14</span>
+    </div>
+    <div class="quick-slot" id="slotBandage" title="Bandagem Rápida">
+      <span>🩹</span>
+      <span class="quick-slot-count" id="slotBandageCount">x2</span>
+    </div>
+    <div class="quick-slot" id="slotFlashlight" title="Lanterna Tática [F: Alternar]">
+      <span>🔦</span>
+      <span style="font-size: 0.55rem; color: #84cc16;" id="slotFlashlightStatus">ON</span>
+    </div>
+    <div class="quick-slot auto-active" id="slotAutoCombat" title="Combate por Aproximação & Mira Assistida [V: Alternar]">
+      <span>🎯</span>
+      <span class="quick-slot-count" id="slotAutoStatus" style="color: #84cc16;">AUTO</span>
+    </div>
+    <div class="quick-slot" id="slotBackpack" title="Inventário Tático [TAB / I]">
+      <span>🎒</span>
+      <span class="quick-slot-count" style="color: #38bdf8;">TAB</span>
+    </div>
+  </div>
+
+  <!-- ================= MEDIDOR DE RUÍDO DIEGÉTICO ================= -->
+  <div class="noise-indicator-bar">
+    <span style="font-size: 0.65rem;">🔊 Ruído:</span>
+    <div class="noise-meter-fill">
+      <div class="noise-meter-val" id="noiseMeterVal"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DE INVENTÁRIO TÁTICO EXPANDIDO (ZOMBONK) ================= -->
+  <div id="tacticalInventoryModal" class="dark-inventory-modal" style="display: none;">
+    <div class="inv-panel-frame">
+      <div class="inv-hazard-header">
+        <div class="inv-header-title">
+          <span>🎒</span>
+          <span id="invModalHeaderTitle">INVENTÁRIO TÁTICO & COFRE DO REFÚGIO</span>
+        </div>
+        <button class="inv-close-btn" id="btnCloseInventory" title="Fechar [TAB / ESC]">×</button>
+      </div>
+
+      <div class="inv-tabs-bar" id="invTabsBar">
+        <button class="inv-tab-btn active" data-cat="ALL">TODOS</button>
+        <button class="inv-tab-btn" data-cat="WEAPON">ARMAS</button>
+        <button class="inv-tab-btn" data-cat="AMMO">MUNIÇÃO</button>
+        <button class="inv-tab-btn" data-cat="CONSUMABLE">CONSUMÍVEIS</button>
+        <button class="inv-tab-btn" data-cat="VISCERAL">TALHO / CORPO</button>
+        <button class="inv-tab-btn" data-cat="EQUIPMENT">EQUIPAMENTO</button>
+      </div>
+
+      <div class="inv-body-grid">
+        <div class="inv-inspect-column" id="invInspectPanel">
+          <div class="inspect-icon-wrap" id="inspectIcon">🔫</div>
+          <h3 class="inspect-item-name" id="inspectName">Pistola Tática 9mm</h3>
+          <span class="inspect-item-badge" id="inspectBadge">ARMA DE FOGO</span>
+          <div class="inspect-divider"></div>
+          <p class="inspect-item-desc" id="inspectDesc">
+            Pistola semiautomática de serviço militar recuperada no bloqueio. Alto estampido acústico no breu; letal a curta e média distância.
+          </p>
+          <div class="inspect-stats-list" id="inspectStats">
+            <div class="inspect-stat-row"><span>Calibre:</span><strong>9x19mm Parabellum</strong></div>
+            <div class="inspect-stat-row"><span>Ruído Balístico:</span><strong>24.0m (Crítico)</strong></div>
+            <div class="inspect-stat-row"><span>Estado:</span><strong>Operacional</strong></div>
+          </div>
+          <button class="inv-use-btn" id="btnInspectUse">RECARREGAR ARMA [R]</button>
+        </div>
+
+        <div class="inv-slots-column" id="invSlotsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DE EVOLUÇÃO 1-DE-3 EM CAMPO (ZOMBONK LEVEL-UP) ================= -->
+  <div id="upgradeCardsModal" class="dark-overlay-modal" style="display: none;">
+    <div class="upgrade-modal-title">⚡ ADAPTAÇÃO SOMÁTICA DE CAMPO</div>
+    <div class="upgrade-modal-sub">Escolha 1 aprimoramento tático para esta incursão:</div>
+    <div class="upgrade-cards-row" id="upgradeCardsContainer"></div>
+  </div>
+
+  <!-- ================= MODAL DE RELATÓRIO DE EXTRAÇÃO (ZOMBONK RUN REPORT) ================= -->
+  <div id="extractionReportModal" class="dark-overlay-modal" style="display: none;">
+    <div class="extract-report-box">
+      <div class="upgrade-modal-title" style="color: #84cc16; margin: 0;">🏃 EXTRAÇÃO CONCLUÍDA · RETORNO À CASA</div>
+      <div style="font-size: 0.68rem; color: #94a3b8;">Você cruzou a porta blindada de volta ao seu refúgio com o saque assegurado.</div>
+      <div class="extract-stat-grid" id="extractStatsGrid"></div>
+      <button class="inv-use-btn" id="btnConfirmExtract" style="background: #16a34a; border-color: #22c55e;">
+        ENTRAR NA CASA DO PROTAGONISTA
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DA BANCADA DO ARMEIRO & MODIFICAÇÕES (CASA DO PROTAGONISTA) ================= -->
+  <div id="workbenchModal" class="dark-overlay-modal" style="display: none;">
+    <div class="workbench-frame">
+      <div class="inv-hazard-header">
+        <div class="inv-header-title">
+          <span>🛠️</span>
+          <span>BANCADA DE TRABALHO & MODIFICAÇÃO DE ARMAS DO REFÚGIO</span>
+        </div>
+        <button class="inv-close-btn" id="btnCloseWorkbench" title="Fechar [ESC]">×</button>
+      </div>
+
+      <div class="workbench-sub">Modifique suas armas e forje munições usando recursos saqueados da cidade:</div>
+
+      <div class="workbench-grid">
+        <!-- Coluna 1: Modificações da Pistola 9mm -->
+        <div class="workbench-card">
+          <div class="wb-card-title">🔫 MODIFICAÇÕES DA PISTOLA 9mm</div>
+          
+          <div class="wb-mod-item" id="modSilencerRow">
+            <div class="wb-mod-info">
+              <strong>Silenciador de Titânio</strong>
+              <small>Reduz o ruído balístico do tiro de 24m para 6m (Disparos Quase Silenciosos).</small>
+              <span class="wb-cost">Custo: 4 Sucata 🔩 + 2 Eletrônicos 🔌</span>
+            </div>
+            <button class="wb-craft-btn" id="btnCraftSilencer">INSTALAR</button>
+          </div>
+
+          <div class="wb-mod-item" id="modMagRow">
+            <div class="wb-mod-info">
+              <strong>Carregador Tático Estendido</strong>
+              <small>Dobra a capacidade do pente da pistola de 7 para 14 tiros.</small>
+              <span class="wb-cost">Custo: 4 Sucata 🔩 + 2 Pólvora 💥</span>
+            </div>
+            <button class="wb-craft-btn" id="btnCraftExtendedMag">INSTALAR</button>
+          </div>
+
+          <div class="wb-mod-item" id="modLaserRow">
+            <div class="wb-mod-info">
+              <strong>Mira Laser Colimada</strong>
+              <small>Aumenta alcance tático de 11.5m para 18m e adiciona +1 dano crítico.</small>
+              <span class="wb-cost">Custo: 3 Eletrônicos 🔌 + 1 Essência ✨</span>
+            </div>
+            <button class="wb-craft-btn" id="btnCraftLaserSight">INSTALAR</button>
+          </div>
+
+          <div class="wb-mod-item" id="modBayonetRow">
+            <div class="wb-mod-info">
+              <strong>Baioneta Serrada de Talho</strong>
+              <small>+1 dano na varredura de aproximação [ESPAÇO] e empurrão violento.</small>
+              <span class="wb-cost">Custo: 3 Sucata 🔩 + 2 Ossos 🦴</span>
+            </div>
+            <button class="wb-craft-btn" id="btnCraftBayonet">INSTALAR</button>
+          </div>
+        </div>
+
+        <!-- Coluna 2: Fabricação de Suprimentos & Armas de Rua -->
+        <div class="workbench-card">
+          <div class="wb-card-title">🔨 FABRICAÇÃO DE BALÍSTICA & MEDICINA</div>
+
+          <div class="wb-mod-item">
+            <div class="wb-mod-info">
+              <strong>Pacote de 7 Balas 9mm</strong>
+              <small>Munição estocada para a próxima incursão à Quarentena.</small>
+              <span class="wb-cost">Custo: 1 Sucata 🔩 + 1 Pólvora 💥</span>
+            </div>
+            <button class="wb-craft-btn" id="btnCraftAmmo">FORJAR (+7)</button>
+          </div>
+
+          <div class="wb-mod-item">
+            <div class="wb-mod-info">
+              <strong>Injeção Sedativa (Calmante BPM)</strong>
+              <small>Reduz imediatamente -45 BPM e interrompe pânico cardíaco.</small>
+              <span class="wb-cost">Custo: 1 Meds/Bandagem 🩹 + 1 Essência ✨</span>
+            </div>
+            <button class="wb-craft-btn" id="btnCraftSedative">SINTETIZAR</button>
+          </div>
+
+          <div class="wb-mod-item">
+            <div class="wb-mod-info">
+              <strong>Coquetel Molotov Tático</strong>
+              <small>Granada incendiária de rua que cria zona de fogo contínuo.</small>
+              <span class="wb-cost">Custo: 2 Sucata 🔩 + 2 Pólvora 💥</span>
+            </div>
+            <button class="wb-craft-btn" id="btnCraftMolotov">CONSTRUIR</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VENDOR DEPENDENCIES ================= -->
+  <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/fflate.min.js"></script>
+  <script src="./vendor/GLTFLoader.js"></script>
+  <script src="./vendor/FBXLoader.js"></script>
+  <script src="./vendor/SkeletonUtils.js"></script>
+
+  <!-- ================= MOTOR PRINCIPAL DO PROTÓTIPO DARK ================= -->
+</body>
+</html>
