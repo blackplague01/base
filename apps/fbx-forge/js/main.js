@@ -2194,6 +2194,22 @@ class FBXForgeApp {
             effectiveFormat = 'glb';
           }
 
+          const pos = nodeEntry.transform?.position || nodeEntry.position || [0, 0, 0];
+          const rot = nodeEntry.transform?.rotation || nodeEntry.rotation || [0, 0, 0];
+          const scl = nodeEntry.transform?.scale || nodeEntry.scale || [1, 1, 1];
+
+          const posX = Array.isArray(pos) ? Number(pos[0] || 0) : Number(pos.x || 0);
+          const posY = Array.isArray(pos) ? Number(pos[1] || 0) : Number(pos.y || 0);
+          const posZ = Array.isArray(pos) ? Number(pos[2] || 0) : Number(pos.z || 0);
+
+          const rotX = Array.isArray(rot) ? Number(rot[0] || 0) : Number(rot.x || 0);
+          const rotY = Array.isArray(rot) ? Number(rot[1] || 0) : Number(rot.y || 0);
+          const rotZ = Array.isArray(rot) ? Number(rot[2] || 0) : Number(rot.z || 0);
+
+          const sclX = Array.isArray(scl) ? Number(scl[0] || 1) : (typeof scl === 'number' ? scl : Number(scl.x || 1));
+          const sclY = Array.isArray(scl) ? Number(scl[1] || 1) : (typeof scl === 'number' ? scl : Number(scl.y || 1));
+          const sclZ = Array.isArray(scl) ? Number(scl[2] || 1) : (typeof scl === 'number' ? scl : Number(scl.z || 1));
+
           try {
                         let cachedEntry = templateCache.get(effectivePath || cleanNodeId);
 
