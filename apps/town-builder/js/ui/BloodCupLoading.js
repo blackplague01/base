@@ -802,7 +802,7 @@ export const BloodCupLoading = {
   drenarESumir(onComplete) {
     if (this.modo === "DRENANDO" || this.modo === "MORTO") return;
     this.modo = "DRENANDO";
-    this.taxaDrenagem = 1.4;
+    this.taxaDrenagem = 2.5;
 
     // Dispara retorno tátil (vibração móvel)
     if (typeof navigator !== "undefined" && navigator.vibrate) {
@@ -814,13 +814,25 @@ export const BloodCupLoading = {
       this.elMenu.classList.add("drenando-saida");
     }
 
+    let executou = false;
+    const concluirDrenagem = () => {
+      if (executou) return;
+      executou = true;
+      this.destruir();
+      if (typeof onComplete === "function") {
+        onComplete();
+      }
+    };
+
+    // Trava de segurança soberana: nunca deixa a drenagem presa no limbo
+    const safetyTimer = setTimeout(concluirDrenagem, 1000);
+
     // Aguarda o líquido esvaziar por completo (drenagem acelerada)
     const checarDrenado = () => {
+      if (executou) return;
       if (this.progressoAtual <= 2.0) {
-        this.destruir();
-        if (typeof onComplete === "function") {
-          onComplete();
-        }
+        clearTimeout(safetyTimer);
+        concluirDrenagem();
       } else {
         requestAnimationFrame(checarDrenado);
       }

@@ -176,6 +176,7 @@ let pausaPorPerdaFoco = false;
 let despertou = false;
 let jogoIniciado = false;
 let carregamentoConcluido = false;
+let emTransicaoMapa = false;
 
 // REGISTRO DE SUBSISTEMAS NO ENGINEREGISTRY
 EngineRegistry.register("World", WorldSystem);
@@ -209,6 +210,12 @@ EngineRegistry.register("AbyssalVeins", AbyssalVeinsGenerator);
 EngineRegistry.register("abyssalVeins", AbyssalVeinsGenerator);
 EngineRegistry.register("InteriorSubmap", InteriorSubmapSystem);
 EngineRegistry.register("interiorSubmap", InteriorSubmapSystem);
+EngineRegistry.register("PauseManager", {
+  isPausado: () => jogoPausado || emTransicaoMapa || !despertou,
+  isJogoPausado: () => jogoPausado,
+  isEmTransicao: () => emTransicaoMapa,
+  isDespertou: () => despertou
+});
 
 // SETUP DO CANVAS
 const canvas = typeof document !== "undefined" ? document.getElementById("isometricCanvas") : null;
@@ -810,6 +817,17 @@ function iniciarBiomaSelecionado(biomaId, fecharModais = true) {
     return;
   }
 
+  // Se o jogo já despertou e está em gameplay ativo, faz a transição cerimonial com cortina e suspensão temporal
+  if (despertou) {
+    executarTransicaoBiomaComPausa(biomaId, bDef, fecharModais);
+    return;
+  }
+
+  // Se ainda estiver no preloader / menu inicial (antes do despertar), aplica silenciosamente
+  aplicarTrocaBiomaImediata(biomaId, bDef, fecharModais);
+}
+
+function aplicarTrocaBiomaImediata(biomaId, bDef = null, fecharModais = true) {
   SoundSystem.playTomo();
   GameState.biomaAtivo = biomaId;
   GameState.atoAtual = (biomaId === "butcher_district" || biomaId === "talho_dungeon") ? 2 : (biomaId === "swamp_pest" || biomaId === "wasteland_dead") ? 3 : 1;
@@ -847,6 +865,9 @@ function iniciarBiomaSelecionado(biomaId, fecharModais = true) {
   renderizarAltarBiomas();
 
   if (ThreeMapEngine.isInitialized) {
+    if (CharacterSystem3D && typeof CharacterSystem3D.limpar === "function") {
+      CharacterSystem3D.limpar();
+    }
     ThreeMapEngine.syncGrid(grid);
     centralizarCamera(true);
   }
@@ -855,6 +876,100 @@ function iniciarBiomaSelecionado(biomaId, fecharModais = true) {
     fecharAltarInicio();
     fecharDrawer();
   }
+}
+
+function executarTransicaoBiomaComPausa(biomaId, bDef = null, fecharModais = true) {
+  // 1. SUSPENSÃO TEMPORAL IMEDIATA: A simulação congela neste exato milissegundo
+  emTransicaoMapa = true;
+  console.log(`[Transicao] Iniciando suspensão temporal para bioma: ${biomaId}`);
+
+  if (fecharModais) {
+    fecharAltarInicio();
+    fecharDrawer();
+  }
+
+  const elCortina = document.getElementById("cortinaTransicaoDominio");
+  const elTitulo = document.getElementById("cortinaTransicaoTitulo");
+  const elSubtitulo = document.getElementById("cortinaTransicaoSubtitulo");
+  const elBarra = document.getElementById("cortinaTransicaoBarra");
+  const nomeBioma = bDef?.nome || biomaId;
+
+  if (elTitulo) elTitulo.textContent = "TRANSMIGRAÇÃO DO VAZIO";
+  if (elSubtitulo) elSubtitulo.textContent = `Consagrando o território: ${nomeBioma}...`;
+  if (elBarra) {
+    elBarra.style.transition = "none";
+    elBarra.style.width = "0%";
+  }
+
+  if (elCortina) {
+    elCortina.classList.remove("desvanecer");
+    elCortina.style.display = "flex";
+    void elCortina.offsetHeight; // Força reflow limpo
+    elCortina.style.opacity = "1";
+  }
+
+  // Toca o eco cerimonial do tomo
+  try {
+    SoundSystem.playTomo();
+  } catch (e) {}
+
+  if (typeof navigator !== "undefined" && navigator.vibrate && SoundSystem.hapticAtivo !== false) {
+    navigator.vibrate([30, 50, 90]);
+  }
+
+  // Passo A: Anima a barra de transição até 65%
+  setTimeout(() => {
+    console.log("[Transicao] Passo A: barra 65%");
+    if (elBarra) {
+      elBarra.style.transition = "width 0.25s ease";
+      elBarra.style.width = "65%";
+    }
+  }, 40);
+
+  // Passo B: Executa a troca de bioma sob o manto da cortina
+  setTimeout(() => {
+    console.log("[Transicao] Passo B: aplicando troca de bioma");
+    try {
+      aplicarTrocaBiomaImediata(biomaId, bDef, false);
+    } catch (errTroca) {
+      console.warn("[Transicao] Alerta ao aplicar troca de bioma:", errTroca);
+    }
+
+    if (elBarra) {
+      elBarra.style.width = "100%";
+    }
+
+    // Passo C: Força o ThreeMapEngine a pré-renderizar a cena do novo bioma
+    if (ThreeMapEngine.isInitialized) {
+      ThreeMapEngine.markDirty(3000);
+      try { ThreeMapEngine.render(0, modoNoite, opacidadeNoiteAtual); } catch (e) {}
+    }
+
+    // Passo D: Inicia o desvanecimento da cortina após os dados assentarem
+    setTimeout(() => {
+      console.log("[Transicao] Passo D: desvanecendo cortina");
+      if (elCortina) {
+        elCortina.classList.add("desvanecer");
+      }
+
+      // Passo E: Quando a cortina terminar de desvanecer por completo e o mapa estiver 100% visível
+      setTimeout(() => {
+        console.log("[Transicao] Passo E: cortina fechada e simulação despausada");
+        if (elCortina) {
+          elCortina.style.display = "none";
+          elCortina.classList.remove("desvanecer");
+        }
+        // Zera o relógio para evitar salto de dt no despertar do novo mapa
+        ultimoTempo = typeof performance !== "undefined" ? performance.now() : 0;
+        emTransicaoMapa = false; // DESPAUSA A SIMULAÇÃO!
+        dispararSussurro(`Domínio estabelecido: ${nomeBioma}`);
+      }, 450); // coincide com a duração do transition CSS (0.45s)
+    }, 200);
+  }, 240);
+}
+
+if (typeof window !== "undefined") {
+  window.iniciarBiomaSelecionado = iniciarBiomaSelecionado;
 }
 
 function apagarSaveReino(confirmar = true) {
@@ -920,6 +1035,60 @@ async function limparCacheAplicacao(recarregar = true) {
     url.searchParams.set("cb", String(Date.now()));
     window.location.replace(url.toString());
   }
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// DETERMINAÇÃO SOBERANA DE GAMEPLAY
+// Retorna true APENAS quando o mundo 3D está 100% visível, sem preloader,
+// sem menu de início, sem lore e sem cortina de transição de mapa.
+// ══════════════════════════════════════════════════════════════════════
+function estaEmGameplay() {
+  // 1. Se a transição de mapa estiver em curso, NÃO é gameplay
+  if (emTransicaoMapa) {
+    return false;
+  }
+  const cortina = document.getElementById("cortinaTransicaoDominio");
+  if (cortina && cortina.style.display !== "none" && !cortina.classList.contains("desvanecer")) {
+    return false;
+  }
+
+  // 2. Se ainda não despertou do preloader/menu inicial, NÃO é gameplay
+  if (!despertou) {
+    return false;
+  }
+
+  // 3. Se a tela de carregamento estiver aberta, NÃO é gameplay
+  const telaLoading = document.getElementById("telaCarregamentoVazio");
+  if (telaLoading && telaLoading.style.display !== "none" && !telaLoading.classList.contains("ocultar")) {
+    return false;
+  }
+  // 4. Se o Menu do Trono estiver visível com a classe ativo, NÃO é gameplay
+  const menuPrincipal = document.getElementById("menuPrincipalVazio");
+  if (menuPrincipal && menuPrincipal.style.display !== "none" && menuPrincipal.classList.contains("ativo")) {
+    return false;
+  }
+  // 5. Se a tela de Campanha estiver visível, NÃO é gameplay
+  const telaCamp = document.getElementById("telaDetalhesCampanha");
+  if (telaCamp && telaCamp.style.display !== "none" && telaCamp.classList.contains("ativo")) {
+    return false;
+  }
+  // 6. Se o modal de preferências de áudio estiver visível, NÃO é gameplay
+  const modalAudio = document.getElementById("modalPreferenciasAudio");
+  if (modalAudio && modalAudio.style.display !== "none" && modalAudio.classList.contains("ativo")) {
+    return false;
+  }
+  // 7. Se o diálogo de Lore estiver visível, NÃO é gameplay
+  const modalLore = document.getElementById("modalLoreNovoJogo");
+  if (modalLore && modalLore.style.display !== "none" && modalLore.classList.contains("ativo")) {
+    return false;
+  }
+
+  // 8. Se o carregamento terminou, o jogo despertou e o motor 3D está inicializado
+  if (carregamentoConcluido && ThreeMapEngine.isInitialized) {
+    jogoIniciado = true;
+    return true;
+  }
+  return false;
 }
 
 // SETUP DE EVENTOS DOM E TOUCH
@@ -1418,42 +1587,6 @@ function configurarEventosDOM() {
   // ══════════════════════════════════════════════════════════════════════
   // SISTEMA DO NEXUS DE PAUSA (TECLA ESC / SUSPENSÃO DE FOCO)
   // ══════════════════════════════════════════════════════════════════════
-  const estaEmGameplay = () => {
-    // 1. Prioridade Absoluta: se já foi formalmente iniciado pelo clique em iniciar, É GAMEPLAY!
-    if (jogoIniciado) {
-      return true;
-    }
-
-    // 2. Se a tela de carregamento estiver aberta, NÃO é gameplay
-    const telaLoading = document.getElementById("telaCarregamentoVazio");
-    if (telaLoading && telaLoading.style.display !== "none" && !telaLoading.classList.contains("ocultar")) {
-      return false;
-    }
-    // 3. Se o Menu do Trono estiver visível com a classe ativo, NÃO é gameplay
-    const menuPrincipal = document.getElementById("menuPrincipalVazio");
-    if (menuPrincipal && menuPrincipal.style.display !== "none" && menuPrincipal.classList.contains("ativo")) {
-      return false;
-    }
-    // 4. Se a tela de Campanha estiver visível, NÃO é gameplay
-    const telaCamp = document.getElementById("telaDetalhesCampanha");
-    if (telaCamp && telaCamp.style.display !== "none" && telaCamp.classList.contains("ativo")) {
-      return false;
-    }
-    // 5. Se o diálogo de Lore estiver visível, NÃO é gameplay
-    const modalLore = document.getElementById("modalLoreNovoJogo");
-    if (modalLore && modalLore.style.display !== "none" && modalLore.classList.contains("ativo")) {
-      return false;
-    }
-
-    // 6. Se o carregamento já terminou e o mapa Three.js está em execução no canvas sem menus
-    if (carregamentoConcluido && ThreeMapEngine.isInitialized) {
-      jogoIniciado = true;
-      despertou = true;
-      return true;
-    }
-    return false;
-  };
-
   const abrirMenuPausa = (motivo = "manual") => {
     // SOBERANIA DE ESTADO: O Menu de Pausa só ocorre DEPOIS que clicamos em iniciar o jogo!
     // Não bloqueia nem pausa durante o carregamento nem nos menus pré-jogo.
@@ -1949,6 +2082,29 @@ function render(tempoAtual) {
 
   const dt = Math.min((tempoAtual - ultimoTempo) / 1000, 0.1);
   ultimoTempo = tempoAtual;
+
+  // VERIFICAÇÃO SOBERANA DE SUSPENSÃO TEMPORAL (LOADING OU MUDANÇA DE MAPA)
+  // Se o jogo está no preloader/loading do cálice, no menu do trono, na tela de campanha ou em
+  // transição cerimonial de mapa, a simulação do mundo fica rigorosamente congelada.
+  const podeSimularMundo = despertou && carregamentoConcluido && !emTransicaoMapa && estaEmGameplay();
+
+  if (!podeSimularMundo) {
+    // Mantém o Three.js vivo e sincronizado, mas congelado (dt = 0) para que
+    // shaders compilem e a cena permaneça estática sob a cortina sem avançar a vida do reino.
+    if (ThreeMapEngine.isInitialized) {
+      ThreeMapEngine.animacoesAtivas = animacoesAtivas;
+      ThreeMapEngine.syncCreatures(GameState.criaturas);
+      ThreeMapEngine.render(0, modoNoite, opacidadeNoiteAtual);
+      if (ForegroundLayerSystem && typeof ForegroundLayerSystem.renderOverlayFrame === "function") {
+        ForegroundLayerSystem.renderOverlayFrame(camera);
+      }
+      DebugSystem.update(0, grid, GameState.criaturas, CATALOGO, GameState);
+    }
+    requestAnimationFrame(render);
+    return;
+  }
+
+  // A PARTIR DAQUI: GAMEPLAY ATIVO A 60 FPS COM O MAPA VISÍVEL AOS OLHOS DO JOGADOR
   tempoGlobal += dt;
 
   contagemQuadros++;
@@ -2135,6 +2291,10 @@ export async function inicializar() {
     if (elCamp) { elCamp.style.display = "none"; elCamp.classList.remove("ativo"); }
     const elLore = document.getElementById("modalLoreNovoJogo");
     if (elLore) { elLore.style.display = "none"; elLore.classList.remove("ativo"); }
+
+    // Reseta o relógio para o tempo atual exato, evitando salto ou acúmulo de dt da fase de carregamento
+    ultimoTempo = typeof performance !== "undefined" ? performance.now() : 0;
+    ultimoTempoFps = ultimoTempo;
 
     // Dispara eco sonoro e tátil do despertar
     try {
