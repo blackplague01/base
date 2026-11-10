@@ -34,7 +34,7 @@ export const CharacterRegistry = {
         damage: 28,
         attackRange: 2.95,
         attackRate: 0.80,
-        speed: 0.17,
+        speed: 0.052,
         vampirism: 0,
         critChance: 0.05,
         critMultiplier: 1.5,
@@ -106,6 +106,25 @@ export const CharacterRegistry = {
             runtime.combatStats.damage += 20;
             runtime.combatStats.strikeTier = 2;
           }
+        },
+        {
+          id: 'ms_sob_imortalidade',
+          nome: '❤️ V. Cálice da Alma Imortal (Lendário)',
+          desc: 'Forja um receptáculo de alma profunda (+1 Vida Máxima e recupera 1 Alma).',
+          parentId: 'ms_sob_fera',
+          reqFor: 13,
+          reqDes: 12,
+          reqVit: 14,
+          isChildHidden: false,
+          cost: { carne: 16, ossos: 20, essencia: 32 },
+          bonusScore: 300,
+          unlocked: false,
+          apply(runtime) {
+            runtime.playerMaxLives = (runtime.playerMaxLives || 3) + 1;
+            runtime.playerLives = Math.min(runtime.playerMaxLives, (runtime.playerLives || 3) + 1);
+            runtime.updateCombatHUD();
+            runtime.showWaveNotification('❤️ PACTO DOS CORAÇÕES: +1 VIDA MÁXIMA DESPERTADA!');
+          }
         }
       ]
     },
@@ -137,7 +156,7 @@ export const CharacterRegistry = {
         damage: 65,
         attackRange: 3.8,
         attackRate: 0.95,
-        speed: 0.15,
+        speed: 0.045,
         vampirism: 0,
         critChance: 0.08,
         critMultiplier: 1.6,
@@ -209,6 +228,25 @@ export const CharacterRegistry = {
           apply(runtime) {
             runtime.hasAuraSlow = true;
           }
+        },
+        {
+          id: 'ms_cav_imortalidade',
+          nome: '❤️ V. Bastião das Almas Imortais (Lendário)',
+          desc: 'Ancora a armadura na própria carne (+1 Vida Máxima e restaura 1 Alma).',
+          parentId: 'ms_cn_aura',
+          reqFor: 22,
+          reqDes: 12,
+          reqVit: 20,
+          isChildHidden: false,
+          cost: { carne: 16, ossos: 20, essencia: 32 },
+          bonusScore: 300,
+          unlocked: false,
+          apply(runtime) {
+            runtime.playerMaxLives = (runtime.playerMaxLives || 3) + 1;
+            runtime.playerLives = Math.min(runtime.playerMaxLives, (runtime.playerLives || 3) + 1);
+            runtime.updateCombatHUD();
+            runtime.showWaveNotification('❤️ BASTIÃO IMORTAL: +1 VIDA MÁXIMA DESPERTADA!');
+          }
         }
       ]
     },
@@ -240,7 +278,7 @@ export const CharacterRegistry = {
         damage: 48,
         attackRange: 5.2,
         attackRate: 0.65,
-        speed: 0.17,
+        speed: 0.050,
         vampirism: 12,
         critChance: 0.12,
         critMultiplier: 1.8,
@@ -310,6 +348,25 @@ export const CharacterRegistry = {
           apply(runtime) {
             runtime.poisonMiasmaExplosion = true;
           }
+        },
+        {
+          id: 'ms_dp_imortalidade',
+          nome: '❤️ V. Elixir da Vida Eterna (Lendário)',
+          desc: 'Destila o sangue primordial (+1 Vida Máxima e recupera 1 Alma).',
+          parentId: 'ms_dp_praga',
+          reqFor: 12,
+          reqDes: 20,
+          reqVit: 18,
+          isChildHidden: false,
+          cost: { carne: 16, ossos: 20, essencia: 32 },
+          bonusScore: 300,
+          unlocked: false,
+          apply(runtime) {
+            runtime.playerMaxLives = (runtime.playerMaxLives || 3) + 1;
+            runtime.playerLives = Math.min(runtime.playerMaxLives, (runtime.playerLives || 3) + 1);
+            runtime.updateCombatHUD();
+            runtime.showWaveNotification('❤️ ELIXIR ETERNO: +1 VIDA MÁXIMA DESPERTADA!');
+          }
         }
       ]
     },
@@ -341,7 +398,7 @@ export const CharacterRegistry = {
         damage: 38,
         attackRange: 3.3,
         attackRate: 0.42,
-        speed: 0.22,
+        speed: 0.062,
         vampirism: 4,
         critChance: 0.35,
         critMultiplier: 2.5,
@@ -411,6 +468,25 @@ export const CharacterRegistry = {
           unlocked: false,
           apply(runtime) {
             runtime.hasKillResetDash = true;
+          }
+        },
+        {
+          id: 'ms_pro_imortalidade',
+          nome: '❤️ V. Pacto das Nove Almas (Lendário)',
+          desc: 'Engana a foice da morte (+1 Vida Máxima e recupera 1 Alma).',
+          parentId: 'ms_pro_frenesi',
+          reqFor: 15,
+          reqDes: 24,
+          reqVit: 16,
+          isChildHidden: false,
+          cost: { carne: 16, ossos: 20, essencia: 32 },
+          bonusScore: 300,
+          unlocked: false,
+          apply(runtime) {
+            runtime.playerMaxLives = (runtime.playerMaxLives || 3) + 1;
+            runtime.playerLives = Math.min(runtime.playerMaxLives, (runtime.playerLives || 3) + 1);
+            runtime.updateCombatHUD();
+            runtime.showWaveNotification('❤️ PACTO DAS NOVE ALMAS: +1 VIDA MÁXIMA DESPERTADA!');
           }
         }
       ]

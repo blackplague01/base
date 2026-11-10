@@ -10,7 +10,14 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 
-import { analisarCache, diagnosticar, estadoGeral, type Sinais } from "./diagnostico.ts"
+import {
+  analisarCache,
+  diagnosticar,
+  estadoGeral,
+  type FalaOrfa,
+  type ResumoCache,
+  type Sinais,
+} from "./diagnostico.ts"
 
 const SAUDAVEL: Sinais = {
   hub: true,
@@ -127,7 +134,13 @@ test("analisarCache: conta falas, conversas e falas sem dono", () => {
     { quem: "raven", texto: "C", hora: "12:02", sessao: "ses_2" },
     { quem: "raven", texto: "Órfã", hora: "12:03" },
   ])
-  assert.deepEqual(r, { total: 4, repetidas: 0, semSessao: 1, conversas: 2 })
+  assert.deepEqual(r, {
+    total: 4,
+    repetidas: 0,
+    semSessao: 1,
+    conversas: 2,
+    orfas: [{ quem: "raven", hora: "12:03", trecho: "Órfã" }],
+  })
 })
 
 test("analisarCache: a mesma fala no mesmo instante é uma repetição", () => {
@@ -148,13 +161,36 @@ test("analisarCache: a mesma frase noutro instante não é repetição", () => {
 })
 
 test("sinal da cache: repetida é falha, sem sessão é aviso, limpa é ok", () => {
-  const cheia = (r: { total: number; repetidas: number; semSessao: number; conversas: number }) =>
-    porId(diagnosticar({ ...SAUDAVEL, cache: r }), "cache")
+  const cheia = (r: ResumoCache) => porId(diagnosticar({ ...SAUDAVEL, cache: r }), "cache")
+  const semOrfas: FalaOrfa[] = []
 
-  assert.equal(cheia({ total: 10, repetidas: 2, semSessao: 0, conversas: 1 }).estado, "falha")
-  assert.equal(cheia({ total: 10, repetidas: 0, semSessao: 3, conversas: 1 }).estado, "aviso")
-  assert.equal(cheia({ total: 10, repetidas: 0, semSessao: 0, conversas: 2 }).estado, "ok")
-  assert.match(cheia({ total: 10, repetidas: 2, semSessao: 0, conversas: 1 }).detalhe, /2 repetida/)
+  assert.equal(
+    cheia({ total: 10, repetidas: 2, semSessao: 0, conversas: 1, orfas: semOrfas }).estado,
+    "falha",
+  )
+  assert.equal(
+    cheia({ total: 10, repetidas: 0, semSessao: 3, conversas: 1, orfas: semOrfas }).estado,
+    "aviso",
+  )
+  assert.equal(
+    cheia({ total: 10, repetidas: 0, semSessao: 0, conversas: 2, orfas: semOrfas }).estado,
+    "ok",
+  )
+  assert.match(
+    cheia({ total: 10, repetidas: 2, semSessao: 0, conversas: 1, orfas: semOrfas }).detalhe,
+    /2 repetida/,
+  )
+  // O aviso deixa de ser cego: nomeia quem escreveu a órfã.
+  assert.match(
+    cheia({
+      total: 10,
+      repetidas: 0,
+      semSessao: 1,
+      conversas: 1,
+      orfas: [{ quem: "raven", hora: "12:03", trecho: "Órfã" }],
+    }).acao,
+    /raven 12:03 «Órfã»/,
+  )
 })
 
 test("sinal da cache: sem medida é desconhecido, nunca ok", () => {

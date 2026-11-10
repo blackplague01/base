@@ -343,4 +343,17 @@ export class SoundFXEngine {
     osc.start(t);
     osc.stop(t + 0.15);
   }
+
+  setVolume(vol) {
+    if (!this.ctx) this.init();
+    if (this.masterGain && this.ctx) {
+      const clamped = Math.max(0, Math.min(1, Number(vol) || 0));
+      this.masterGain.gain.setValueAtTime(clamped * 0.45, this.ctx.currentTime);
+    }
+  }
+
+  toggle() {
+    this.enabled = !this.enabled;
+    return this.enabled;
+  }
 }

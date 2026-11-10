@@ -144,15 +144,25 @@
     <div class="dungeon-brand">
       <span class="dungeon-logo">🗝️</span>
       <span class="dungeon-title">DUNGEON</span>
-      <select id="selectDungeonStratum" class="btn-header" style="margin-left: 4px; font-weight: bold; color: #fbbf24; background: #14161f; border: 1px solid #c9a227; padding: 3px 6px; font-size: 0.68rem; border-radius: 4px; cursor: pointer;">
-        <option value="estrato_1_cripta" selected>🧱 Estrato I · Cripta</option>
-        <option value="estrato_2_abatedouro">🩸 Estrato II · Abatedouro</option>
-        <option value="estrato_3_catacumbas">💀 Estrato III · Catacumbas das Câmaras</option>
-      </select>
       <div id="heroCombatHUD" style="display: flex; align-items: center; gap: 6px; font-size: 0.66rem; color: #f3f4f6; margin-left: 4px; background: rgba(5, 5, 8, 0.78); padding: 3px 7px; border-radius: 4px; border: 1px solid #374151; white-space: nowrap;">
         <span id="hudHeroClassBadge" style="color: #fbbf24; font-weight: bold; background: rgba(201, 162, 39, 0.15); border: 1px solid #c9a227; border-radius: 3px; padding: 1px 5px; cursor: pointer;" title="Abrir Ficha de Personagem e Mochila">👤 Sobrevivente</span>
+        <span id="hudLivesContainer" title="Almas / Vidas Restantes do Pacto" style="display: flex; align-items: center; gap: 3px; background: rgba(220, 38, 38, 0.2); border: 1px solid #ef4444; padding: 1px 6px; border-radius: 3px;">
+          <span style="font-size: 0.65rem; color: #fca5a5; font-weight: bold;">ALMAS:</span>
+          <span id="hudLivesIcons">❤️❤️❤️</span>
+        </span>
         <span id="hudChamberBadge" style="color: #cbd5e1; font-weight: bold; background: rgba(30, 41, 59, 0.7); border: 1px solid #475569; border-radius: 3px; padding: 1px 6px;">📍 Átrio</span>
-        <span>❤️ <strong id="hudPlayerHp" style="color: #4ade80;">100</strong>/<span id="hudPlayerMaxHp">100</span></span>
+        
+        <!-- BARRA SOBERANA DE VIDA & DANO DO JOGADOR -->
+        <div class="hud-hp-bar-widget" title="Pontos de Vida & Dano Sofrido">
+          <div class="hud-hp-track">
+            <div id="hudPlayerHpDamageBar" class="hud-hp-damage-trail"></div>
+            <div id="hudPlayerHpFill" class="hud-hp-fill"></div>
+          </div>
+          <div class="hud-hp-text-overlay">
+            ❤️ <span id="hudPlayerHp">100</span> / <span id="hudPlayerMaxHp">100</span>
+          </div>
+        </div>
+
         <span>⚡ <strong id="hudPlayerBurstVal" style="color: #38bdf8;">100</strong>/<span id="hudPlayerBurstMax">100</span> <small id="hudPlayerBurstHint" style="color: #93c5fd; font-size: 0.58rem;">[F/Shift]</small></span>
         <span>🛡️ <strong id="hudPlayerArmadura" style="color: #a78bfa;">5%</strong></span>
         <span>⚔️ <strong id="hudStrikeTierName" style="color: #f87171;">Tier I: Corte</strong> (<strong id="hudPlayerDmg" style="color: #fbbf24;">28</strong>)</span>
@@ -194,6 +204,80 @@
   <!-- CAMADA FLUTUANTE DE DANO & RECURSOS -->
   <div id="dungeonFloatingLayer"></div>
 
+  <!-- HUD MOBILE-FIRST: ATALHOS TÁTEIS RÁPIDOS (BOTÃO REDONDO TAB & PAUSA) -->
+  <div id="mobileHudOverlay" class="mobile-hud-overlay">
+    <button id="btnMobileHeroTab" class="btn-mobile-fab" title="Grimório, Ficha de Personagem & Mochila [TAB]">
+      <span class="fab-icon" id="fabHeroIcon">👤</span>
+      <span class="fab-badge hidden" id="fabHeroBadge">!</span>
+    </button>
+    <button id="btnMobilePause" class="btn-mobile-fab btn-fab-pause" title="Pausar Incursão [ESC]">
+      <span class="fab-icon">⏸️</span>
+    </button>
+  </div>
+
+  <!-- MODAL DE PAUSA UNIVERSAL GÓTICA (ESC / MOBILE) -->
+  <div id="dungeonPauseModalOverlay" class="dungeon-pause-overlay hidden">
+    <div class="pause-card">
+      <div class="pause-crest">⏸️</div>
+      <h2 class="pause-title">DOMÍNIO PAUSADO</h2>
+      <div class="pause-subtitle">A entropia do Vazio congelou no tempo</div>
+      
+      <div class="pause-audio-section">
+        <div class="pause-setting-row">
+          <span>🔊 Volume Efeitos (SFX)</span>
+          <input type="range" id="pauseSliderSfx" min="0" max="1" step="0.05" value="0.8" class="pause-slider">
+        </div>
+        <div class="pause-setting-row">
+          <span>🎵 Volume Música do Abismo</span>
+          <input type="range" id="pauseSliderMusic" min="0" max="1" step="0.05" value="0.6" class="pause-slider">
+        </div>
+      </div>
+
+      <div class="pause-actions-list">
+        <button id="btnResumeGame" class="btn-pause-primary">⚔️ Continuar Incursão [ESC]</button>
+        <button id="btnPauseRestart" class="btn-pause-secondary">🔄 Reiniciar Estrato</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE GAME OVER TOTAL DO VAZIO (3 VIDAS ESGOTADAS) -->
+  <div id="dungeonGameOverModalOverlay" class="dungeon-game-over-overlay hidden">
+    <div class="game-over-card">
+      <div class="game-over-crest">💀</div>
+      <h2 class="game-over-title">A ALMA FOI DEVORADA PELO VAZIO</h2>
+      <div class="game-over-subtitle">Suas vidas se extinguiram na entropia do abismo</div>
+
+      <div class="game-over-stats-grid">
+        <div class="go-stat-item">
+          <span class="go-stat-label">Estrato Alcançado:</span>
+          <strong id="goStatStratum" class="go-stat-val">Cripta dos Ossos</strong>
+        </div>
+        <div class="go-stat-item">
+          <span class="go-stat-label">Onda Suportada:</span>
+          <strong id="goStatWave" class="go-stat-val">Onda 1</strong>
+        </div>
+        <div class="go-stat-item">
+          <span class="go-stat-label">Inimigos Abatidos:</span>
+          <strong id="goStatKills" class="go-stat-val">0</strong>
+        </div>
+        <div class="go-stat-item">
+          <span class="go-stat-label">Cadáveres Sacrificados:</span>
+          <strong id="goStatSacrifices" class="go-stat-val">0</strong>
+        </div>
+        <div class="go-stat-item full-width">
+          <span class="go-stat-label">Pontuação Litúrgica Final:</span>
+          <strong id="goStatScore" class="go-stat-val highlight">0</strong>
+        </div>
+      </div>
+
+      <div class="game-over-actions">
+        <button id="btnRestartIncursionAfterGameOver" class="btn-game-over-action">
+          🩸 RENASCER NO ALTAR (NOVA INCURSÃO)
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- DOCK ESQUERDO (TOGGLE VIA TAB/I): GRIMÓRIO, INVENTÁRIO & MILESTONES -->
   <aside id="economyMilestoneDock" class="economy-milestone-dock collapsed">
     <div class="econ-dock-header">
@@ -223,12 +307,6 @@
             <div class="char-meta">
               <div class="char-name" id="charSheetName">Sobrevivente do Vazio</div>
               <div class="char-title" id="charSheetTitle">Cativo dos Sepulcros · Nível 1</div>
-              <div class="char-archetype-pills" style="display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap;">
-                <button class="btn-class-pill" data-class="sobrevivente" style="background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-size: 0.6rem; padding: 2px 6px; border-radius: 3px; cursor: pointer;" title="Assumir Sobrevivente do Vazio">👤 Sobrevivente</button>
-                <button class="btn-class-pill" data-class="cavaleiro_negro" style="background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-size: 0.6rem; padding: 2px 6px; border-radius: 3px; cursor: pointer;" title="Assumir Cavaleiro Negro (Colosso GLB)">🛡️ Cavaleiro Negro</button>
-                <button class="btn-class-pill" data-class="dr_peste" style="background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-size: 0.6rem; padding: 2px 6px; border-radius: 3px; cursor: pointer;" title="Assumir Doutor da Peste (Mago GLB)">🧪 Dr. Peste</button>
-                <button class="btn-class-pill" data-class="profanador" style="background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-size: 0.6rem; padding: 2px 6px; border-radius: 3px; cursor: pointer;" title="Assumir Profanador (Ladrão de Tumbas)">🗡️ Profanador</button>
-              </div>
             </div>
           </div>
           <div class="char-passive-box" id="charSheetPassive">
@@ -381,6 +459,27 @@
       <button class="btn-debug-quick" id="btnDbgNextWave">🌊 Forçar Onda</button>
       <button class="btn-debug-quick" id="btnDbgPerlinStratum2" style="grid-column: span 2; border-color: #c9a227; color: #fbbf24;">🌀 Meta Score &➔ Gerar Estrato II (Perlin)</button>
     </div>
+
+    <!-- SELETOR DE ESTRATO DO VAZIO (DEBUG ONLY) -->
+    <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid #334155;">
+      <div style="font-size: 0.68rem; color: #38bdf8; font-weight: bold; margin-bottom: 4px;">🗺️ Estrato do Abismo (Debug):</div>
+      <select id="selectDungeonStratum" class="btn-header" style="width: 100%; font-weight: bold; color: #fbbf24; background: #14161f; border: 1px solid #c9a227; padding: 4px 6px; font-size: 0.7rem; border-radius: 4px; cursor: pointer;">
+        <option value="estrato_1_cripta" selected>🧱 Estrato I · Cripta dos Ossos</option>
+        <option value="estrato_2_abatedouro">🩸 Estrato II · Abatedouro de Sangue</option>
+        <option value="estrato_3_catacumbas">💀 Estrato III · Catacumbas das Câmaras</option>
+      </select>
+    </div>
+
+    <!-- PÍLULAS DE LINHAGEM HEROICA (DEBUG ONLY) -->
+    <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid #334155;">
+      <div style="font-size: 0.68rem; color: #fbbf24; font-weight: bold; margin-bottom: 4px;">🧪 Troca de Linhagem Heroica (Debug Only):</div>
+      <div class="debug-class-pills" style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
+        <button class="btn-class-pill" data-class="sobrevivente" style="background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-size: 0.65rem; padding: 4px 6px; border-radius: 4px; cursor: pointer;">👤 Sobrevivente</button>
+        <button class="btn-class-pill" data-class="cavaleiro_negro" style="background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-size: 0.65rem; padding: 4px 6px; border-radius: 4px; cursor: pointer;">🛡️ Cavaleiro</button>
+        <button class="btn-class-pill" data-class="dr_peste" style="background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-size: 0.65rem; padding: 4px 6px; border-radius: 4px; cursor: pointer;">🧪 Dr. Peste</button>
+        <button class="btn-class-pill" data-class="profanador" style="background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-size: 0.65rem; padding: 4px 6px; border-radius: 4px; cursor: pointer;">🗡️ Profanador</button>
+      </div>
+    </div>
   </aside>
 
   <!-- NOTIFICAÇÃO CENTRAL DE ONDAS -->
@@ -388,8 +487,18 @@
     <div id="waveNotificationText" class="wave-notification-text">🌊 ONDA 1 INICIADA</div>
   </div>
 
-  <!-- BANNER INTERATIVO DO ALTAR TORUS 4X4 -->
-  <div id="altarPromptBanner" class="altar-prompt-banner hidden">
+  <!-- BANNER TRIUNFAL DE COLHEITA DE ESSÊNCIA DO TALHO (COM MOVIMENTO E DESTAQUE) -->
+  <div id="altarHarvestToast" class="altar-harvest-toast hidden">
+    <div class="harvest-toast-glow"></div>
+    <div class="harvest-toast-crest">✨</div>
+    <div class="harvest-toast-body">
+      <div class="harvest-toast-title">TALHO CONSAGRADO NO ALTAR</div>
+      <div id="harvestToastDetails" class="harvest-toast-details">+26 ✨ ESSÊNCIA PURA · +10 🥩 CARNE · +12 🦴 OSSOS</div>
+    </div>
+  </div>
+
+  <!-- BANNER INTERATIVO DO ALTAR TORUS 4X4 (OCULTO - DIEGÉTICO NO CHÃO) -->
+  <div id="altarPromptBanner" class="altar-prompt-banner hidden" style="display: none !important;">
     <div class="altar-prompt-header">
       <span class="altar-prompt-icon">🩸</span>
       <span class="altar-prompt-title">ALTAR DE REFINO DO TALHO [4x4]</span>

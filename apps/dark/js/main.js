@@ -53,7 +53,8 @@ class DarkEngine {
     this.clock = new THREE.Clock();
 
     // Cena Atual: Inicia na Casa do Protagonista ('sector_00_safehouse')
-    this.currentMapId = 'sector_00_safehouse';
+    const urlParams = (typeof window !== 'undefined' && window.location) ? new URLSearchParams(window.location.search) : null;
+    this.currentMapId = urlParams?.get('map') || 'sector_01_quarantine';
     this.sceneNodesGroup = null;
 
     // Estado de Sobrevivência & Persistência (Salvo entre incursões)
@@ -807,9 +808,9 @@ class DarkEngine {
     try {
       const gltfLoader = new THREE.GLTFLoader();
       const modelCandidates = [
-        './assets/models/dr_plague.glb',
-        '../dark/assets/models/dr_plague.glb',
-        'apps/dark/assets/models/dr_plague.glb'
+        './assets/models/survivor.glb',
+        '../dark/assets/models/survivor.glb',
+        'apps/dark/assets/models/survivor.glb'
       ];
       let gltf = null;
       for (const mUrl of modelCandidates) {
@@ -864,11 +865,11 @@ class DarkEngine {
         placeholderGroup.parent.remove(placeholderGroup);
       }
 
-      model.name = 'VisualModel_Dr_Plague';
+      model.name = 'VisualModel_Survivor';
       playerGroup.add(model);
-      console.log('⚔️ [DarkEngine] Protagonista Dr. Plague acoplado com sucesso ao jogador!');
+      console.log('⚔️ [DarkEngine] Protagonista Sobrevivente Niilista acoplado com sucesso ao jogador!');
     } catch (e) {
-      console.warn('[DarkEngine] Falha ao carregar Dr. Plague:', e);
+      console.warn('[DarkEngine] Falha ao carregar Sobrevivente:', e);
     }
   }
 
@@ -1214,17 +1215,17 @@ class DarkEngine {
           // Spawn programado e duplicado a partir dos 2 arquétipos canônicos (Shambler e Runner)
           if (this.targets.length === 0) {
             const patrolPoints = [
-              [-7.0, -3.0, false],
-              [14.0, -8.0, true],
-              [18.0, -24.0, true],
-              [-20.0, 6.0, false],
-              [0.0, 14.0, false],
-              [-12.0, 18.0, false],
-              [15.0, 20.0, true],
-              [2.0, 28.0, true]
+              [-7.0, -3.0, 'cavaleiro', false],
+              [14.0, -8.0, 'dr_peste', true],
+              [18.0, -24.0, 'cavaleiro', true],
+              [-20.0, 6.0, 'dr_peste', false],
+              [0.0, 14.0, 'cavaleiro', false],
+              [-12.0, 18.0, 'dr_peste', true],
+              [15.0, 20.0, 'cavaleiro', true],
+              [2.0, 28.0, 'dr_peste', false]
             ];
-            patrolPoints.forEach(([px, pz, isRunner]) => {
-              this.spawnDynamicInfected(px, pz, isRunner);
+            patrolPoints.forEach(([px, pz, enemyType, isRunner]) => {
+              this.spawnDynamicInfected(px, pz, enemyType, isRunner);
             });
           }
         }
@@ -2812,6 +2813,16 @@ class DarkEngine {
     this.combat.fireCooldown = this.combat.fireRate;
     this.survival.ammo--;
     this.updateInventoryUI();
+
+    if (this.player.actions && this.player.actions.shoot) {
+      this.player.actions.shoot.reset().fadeIn(0.04).play();
+      setTimeout(() => {
+        if (this.player.actions && this.player.actions.shoot) {
+          this.player.actions.shoot.fadeOut(0.12);
+        }
+      }, 260);
+    }
+
     this.playGunshotFX();
     this.addCameraShake(hasSilencer ? 0.12 : 0.32);
 
@@ -2888,6 +2899,14 @@ class DarkEngine {
     });
 
     if (nearest) {
+      if (this.player.actions && this.player.actions.harvest) {
+        this.player.actions.harvest.reset().fadeIn(0.06).play();
+        setTimeout(() => {
+          if (this.player.actions && this.player.actions.harvest) {
+            this.player.actions.harvest.fadeOut(0.15);
+          }
+        }, 550);
+      }
       this.playMeleeSwingFX(true);
       this.spawnBloodSplatter(nearest.mesh.position);
       this.survival.targetBpm = Math.max(65, this.survival.bpm - 35);
@@ -3461,7 +3480,52 @@ class DarkEngine {
     }
   }
 
-  // ================= 10.1 SPAWN DINÂMICO DE HORDA & TAQUICARDIA =================
+  // ================= 10.1 MODELOS DE INIMIGOS (CAVALEIRO NECRO & DR. PESTE) =================
+  getDrPlagueTemplate() {
+    if (this._drPlagueTemplate) return Promise.resolve(this._drPlagueTemplate);
+    if (this._drPlagueLoadingPromise) return this._drPlagueLoadingPromise;
+    this._drPlagueLoadingPromise = new Promise((resolve) => {
+      if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined') {
+        resolve(null);
+        return;
+      }
+      const loader = new THREE.GLTFLoader();
+      const urls = [
+        './assets/models/dr_plague.glb',
+        '../dark/assets/models/dr_plague.glb',
+        'apps/dark/assets/models/dr_plague.glb'
+      ];
+      const tryLoad = (idx) => {
+        if (idx >= urls.length) { resolve(null); return; }
+        loader.load(urls[idx], (gltf) => {
+          const sc = gltf.scene || gltf.scenes[0];
+          sc.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(sc);
+          const size = box.getSize(new THREE.Vector3());
+          const center = box.getCenter(new THREE.Vector3());
+          let scaleFactor = 1.0;
+          if (size.y > 10) scaleFactor = 0.01;
+          else if (size.y > 0 && Math.abs(size.y - 1.82) > 0.3) scaleFactor = 1.82 / size.y;
+          sc.scale.set(scaleFactor, scaleFactor, scaleFactor);
+          sc.position.set(-center.x * scaleFactor, -box.min.y * scaleFactor, -center.z * scaleFactor);
+          sc.traverse((c) => {
+            if (c.isMesh) {
+              c.castShadow = true;
+              c.receiveShadow = true;
+            }
+          });
+          const wrapper = new THREE.Group();
+          wrapper.add(sc);
+          wrapper.userData = { animations: gltf.animations || [] };
+          this._drPlagueTemplate = wrapper;
+          resolve(wrapper);
+        }, undefined, () => tryLoad(idx + 1));
+      };
+      tryLoad(0);
+    });
+    return this._drPlagueLoadingPromise;
+  }
+
   getCavaleiroNegroTemplate() {
     if (this._cavaleiroNegroTemplate) return Promise.resolve(this._cavaleiroNegroTemplate);
     if (this._cavaleiroLoadingPromise) return this._cavaleiroLoadingPromise;
@@ -3507,22 +3571,31 @@ class DarkEngine {
     return this._cavaleiroLoadingPromise;
   }
 
-  spawnDynamicInfected(x, z, isRunner = false) {
+  spawnDynamicInfected(x, z, enemyType = 'cavaleiro', isRunner = false) {
     const group = new THREE.Group();
     group.position.set(x, 0, z);
     this.sceneNodesGroup.add(group);
 
-    this.getCavaleiroNegroTemplate().then((tmpl) => {
+    const isPlague = enemyType === 'dr_peste' || enemyType === 'plague';
+    const hpVal = isPlague ? (isRunner ? 6 : 10) : (isRunner ? 4 : 7);
+    const speedVal = isPlague ? (isRunner ? 4.6 : 3.0) : (isRunner ? 4.2 : 2.6);
+    const enemyName = isPlague 
+      ? (isRunner ? '☣️ Dr. Peste Fanático' : '☣️ Dr. Peste Cirurgião do Vazio')
+      : (isRunner ? '🗡️ Cavaleiro Necro Ágil' : '🛡️ Cavaleiro Necro Brutalista');
+
+    const loaderPromise = isPlague ? this.getDrPlagueTemplate() : this.getCavaleiroNegroTemplate();
+
+    loaderPromise.then((tmpl) => {
       if (tmpl) {
         const cloned = tmpl.clone(true);
         if (isRunner) {
           cloned.traverse((c) => {
             if (c.isMesh && c.material) {
               c.material = c.material.clone();
-              c.material.color.setHex(0xa82020);
+              c.material.color.setHex(isPlague ? 0x22c55e : 0xa82020);
             }
           });
-          cloned.scale.multiplyScalar(0.92);
+          cloned.scale.multiplyScalar(0.94);
         }
         group.add(cloned);
       }
@@ -3530,15 +3603,16 @@ class DarkEngine {
 
     const targetObj = {
       mesh: group,
-      hp: isRunner ? 4 : 7,
-      maxHp: isRunner ? 4 : 7,
+      hp: hpVal,
+      maxHp: hpVal,
       alive: true,
-      instanceId: `cavaleiro_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
-      modelId: 'cavaleiro_negro',
-      name: isRunner ? 'Cavaleiro Negro Ágil' : 'Cavaleiro Negro Guarda',
+      instanceId: `${isPlague ? 'dr_peste' : 'cavaleiro'}_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
+      modelId: isPlague ? 'dr_plague' : 'cavaleiro_negro',
+      name: enemyName,
+      enemyType: isPlague ? 'dr_peste' : 'cavaleiro',
       seen: true,
       state: 'PURSUIT',
-      speed: isRunner ? 4.2 : 2.6,
+      speed: speedVal,
       attackCooldown: 0,
       spawnPos: new THREE.Vector3(x, 0, z),
       investigatePos: this.player.position.clone(),
@@ -3565,7 +3639,8 @@ class DarkEngine {
       const sx = this.player.position.x + Math.sin(angle) * dist;
       const sz = this.player.position.z + Math.cos(angle) * dist;
       const isRunner = i === 0 || Math.random() < 0.45;
-      this.spawnDynamicInfected(sx, sz, isRunner);
+      const enemyType = Math.random() < 0.5 ? 'dr_peste' : 'cavaleiro';
+      this.spawnDynamicInfected(sx, sz, enemyType, isRunner);
     }
   }
 

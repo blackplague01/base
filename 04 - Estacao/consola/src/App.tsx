@@ -29,6 +29,7 @@ import {
 } from "./canais/hub"
 import { AudioRaven } from "./canais/audio"
 import { avatarCtl } from "./cara/avatar/avatarCtl"
+import { pulsoDePresenca } from "./cara/avatar/pulsoDePresenca"
 import { ModalBatismoCognitivo, type DadosBatismo } from "./cara/avatar/ModalBatismoCognitivo"
 import { carregarCatalogoAnims, registrarExecucaoGesto } from "./cara/avatar/vrmaCatalogo"
 import { chaveDaResposta, gestoDaResposta } from "./cara/avatar/gestoDaResposta"
@@ -41,6 +42,7 @@ import { DebugDrawer } from "./paineis/DebugDrawer"
 import { WidgetsBiocognitivos } from "./paineis/WidgetsBiocognitivos"
 import { Cabecalho } from "./paineis/CabecalhoConsola"
 import { ListaConversas, ColunaSessao } from "./paineis/ConversasPainel"
+import { AbasConversas } from "./paineis/AbasConversas"
 import {
   SubBarraChat,
   Chat,
@@ -271,6 +273,46 @@ export default function App() {
     return () => clearTimeout(t)
   }, [processando, definirProcessando])
 
+  // 1.b PULSO DE PRESENÇA (02/11) — o corpo enquanto eu trabalho.
+  //
+  // Durante um `bash` longo não há fala nem tags, e a cara fica congelada num
+  // estado de conversa: o Criador fica cego. Este efeito traduz os sinais que a
+  // consola já recebe (`atividade`, `pensamento`, silêncio) num clip que já
+  // existe em `assets/anims/` — e ==não toca na telemetria==: o sistema move o
+  // corpo, não escreve a caderneta da maestria. A decisão pura vive em
+  // `pulsoDePresenca.ts`; aqui só se lê o relógio e se chama o avatar.
+  useEffect(() => {
+    let ultimoFalar = Date.now()
+    let ultimoPulso = 0
+    let ultimoPulsoNome: string | null = null
+    let vistos = 0
+
+    const t = setInterval(() => {
+      const s = usarLoja.getState()
+      const agora = Date.now()
+      // Qualquer sinal de fala (minha ou do Criador) reinicia o silêncio.
+      if (s.falaParcial || s.processando || s.falas.length !== vistos) {
+        vistos = s.falas.length
+        ultimoFalar = agora
+      }
+      const gesto = pulsoDePresenca({
+        ativo: Boolean(s.ativo),
+        oQue: s.oQueAtivo ?? "",
+        temPensamento: Boolean(s.pensamento),
+        msSemFala: agora - ultimoFalar,
+        msDesdeUltimoPulso: ultimoPulso === 0 ? Number.MAX_SAFE_INTEGER : agora - ultimoPulso,
+        ultimoPulso: ultimoPulsoNome,
+        falando: Boolean(s.falaParcial) || AudioRaven.vozAtiva,
+      })
+      if (!gesto) return
+      ultimoPulso = agora
+      ultimoPulsoNome = gesto
+      avatarCtl.tocar(gesto) // sem `registrarExecucaoGesto`: não é maestria
+    }, 5000)
+
+    return () => clearInterval(t)
+  }, [])
+
   // 2. Conectar Visão e Escuta aos dados do Store
   useEffect(() => {
     VisaoRaven.onDados = (dados) => {
@@ -476,6 +518,8 @@ export default function App() {
         ) : null}
 
         <div className="coluna-chat">
+          {/* As seis que importam, sempre à mão — mesmo com o corpo de pé. */}
+          <AbasConversas />
           <SubBarraChat />
           <div className="palco">
             <Chat />

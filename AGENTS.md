@@ -12,6 +12,7 @@
 | **Ofício** | ArtOfBlackPlague | — | `C:\Users\marcu\Raven\02 - ArtOfBlackPlague\` |
 | **Raven Copilot** (addon Godot) | **Produto 1 (SDK/Cliente)** | `C:\Users\marcu\Documents\abismo\addons\raven_copilot\` | `C:\Users\marcu\Raven\05 - Raven-Addon\` |
 | **Abismo / Whisper of Ink** | **Produto 2 (Jogo Godot)** | `C:\Users\marcu\Documents\abismo\` (`main.tscn`, `scenes/`, `scripts/`, `core/`, `assets/`) | `C:\Users\marcu\Documents\abismo\Docs_abismo\` |
+| **Forja (Apps Soberanas)** | Micro-aplicações & Prototipagem | `apps/` · `~/raven/apps/` | `.opencode/skills/forja/` · `apps/town-builder/README.md` |
 
 Um ficheiro tem **um** dono. Um sistema tem **uma** responsabilidade. Uma decisão tem **um** documento.
 
@@ -28,10 +29,12 @@ Um ficheiro tem **um** dono. Um sistema tem **uma** responsabilidade. Uma decis�
 
 | Sistema | Comando | Verde quando |
 | :--- | :--- | :--- |
-| Consola | `cd "C:\Users\marcu\Raven\04 - Estacao\consola"; npm test` · `npm run build` | `126/126` e build limpo |
+| Consola | `cd "C:\Users\marcu\Raven\04 - Estacao\consola"; npm test` · `npm run build` | `245/245` e build limpo |
 | Hub | `python "C:\Users\marcu\Raven\04 - Estacao\visor\servidor.py"` → `GET /health` | 200 |
 | Addon | `cd "C:\Users\marcu\Documents\abismo"; godot --headless -s res://addons/raven_copilot/tools/raven_ctl.gd testar` | exit 0 |
 | Jogo | `cd "C:\Users\marcu\Documents\abismo"; godot --headless -s res://tests/_probe_main_health.gd` | `PASS` sem `SCRIPT ERROR` |
+| Macbunto | `ssh -i "$env:USERPROFILE\.ssh\raven_node_ed25519" desktop@192.168.15.42 "systemctl is-active raven-mao ssh"` | `active` duas vezes · detalhe em `01 - Raven/memoria/raven_mao_macbunto.md` |
+| Forja / Apps | `curl.exe -s -o NUL -w "%{http_code}\n" http://192.168.15.42:8080/apps/town-builder/` | 200 |
 
 ## Não fazer
 
@@ -40,3 +43,5 @@ Um ficheiro tem **um** dono. Um sistema tem **uma** responsabilidade. Uma decis�
 - **Decidir por omissão** — se um plano tem decisões abertas (§8), pergunta antes de executar.
 - **Versionar dados de clientes fora da regra** — há uma excepção declarada (e datada) em `02 - ArtOfBlackPlague/00 - ESTADO.md`; fora dela, PII não entra em repositórios remotos.
 - **Confundir «ocioso» com «avariado»** — o addon está **desligado** no `project.godot` em pousio; ver `05 - Raven-Addon/00 - ESTADO.md`.
+- **Confundir o macbunto com um cérebro** — é **mão**: guarda, serve e obedece. O CPU é x86-64-v1, sem AVX: `opencode` morre com `SIGILL` e o Ollama não arranca. Detalhe em `01 - Raven/memoria/raven_mao_macbunto.md`.
+- **Publicar pelo Funil o que tem valor de mercado** — o Funil (`macbunto.tail05a46b.ts.net`) serve **só** a Gaveta (texto e fotos de referência). ROMs, filmes e afins ficam atrás da tailnet ou em casa; nunca num endereço público.

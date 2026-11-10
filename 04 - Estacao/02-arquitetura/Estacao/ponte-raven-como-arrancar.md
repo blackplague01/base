@@ -175,4 +175,4 @@ Verificado em 2026-10-04: `ponte_auto.ps1` corrigido; os outros 3 `.ps1` do proj
 - [[plano-ponte-raven-finalizacao]] — plano original (Fase A)
 - [[plano-ponte-paridade-evolucao]] — paridade de evolução
 - [audit-2026-09-23-ponte.md](../../../auditorias/audit-2026-09-23-ponte.md) — auditoria que apanhou o "badge sem ponte"
-- [GUIA_DE_INSTALACAO_NOVO_PROJETO.md](../../GUIA_DE_INSTALACAO_NOVO_PROJETO.md) — secção *Ponte de Difusão* (os 4 canais de ficheiro)
+- [GUIA_DE_INSTALACAO_NOVO_PROJETO.md](GUIA_DE_INSTALACAO_NOVO_PROJETO.md) — secção *Ponte de Difusão* (os 4 canais de ficheiro)

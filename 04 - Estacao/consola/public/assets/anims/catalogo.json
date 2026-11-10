@@ -7,9 +7,9 @@
     "intencao": "Postura padrão e presença elegante no Vazio",
     "gatilhos": "presença, padrão, elegante",
     "ts": "2026-10-23T13:06:34",
-    "usos": 3,
-    "maestria": 1,
-    "ultimo_uso": "2026-10-23T13:53:38"
+    "usos": 8,
+    "maestria": 2,
+    "ultimo_uso": "2026-11-02T21:14:37"
   },
   "bracos_cruzados": {
     "url": "/assets/anims/pose_bracos_cruzados.vrma",
@@ -31,9 +31,9 @@
     "intencao": "Gesto de Apontar (Indicando direção, aviso ou foco)",
     "gatilhos": "apontar, veja, olhe, ali, direcao",
     "ts": "2026-10-23T02:06:00",
-    "usos": 5,
+    "usos": 6,
     "maestria": 2,
-    "ultimo_uso": "2026-10-28T15:36:37"
+    "ultimo_uso": "2026-11-02T16:23:10"
   },
   "apresentacao": {
     "url": "/assets/anims/apresentacao.vrma",
@@ -55,9 +55,9 @@
     "intencao": "Saudação e Boas-Vindas (Greeting)",
     "gatilhos": "ola, bem_vindo, saudacao, cumprimento",
     "ts": "2026-10-23T00:53:08",
-    "usos": 8,
+    "usos": 10,
     "maestria": 2,
-    "ultimo_uso": "2026-10-28T11:14:51"
+    "ultimo_uso": "2026-11-02T20:45:29"
   },
   "paz": {
     "url": "/assets/anims/paz.vrma",
@@ -67,9 +67,9 @@
     "intencao": "Sinal de Paz e Vitória (Peace sign)",
     "gatilhos": "paz, vitoria, alegria, foto",
     "ts": "2026-10-23T00:53:21",
-    "usos": 2,
-    "maestria": 1,
-    "ultimo_uso": "2026-10-28T13:18:38"
+    "usos": 124,
+    "maestria": 4,
+    "ultimo_uso": "2026-11-03T04:21:29"
   },
   "mira": {
     "url": "/assets/anims/mira.vrma",
@@ -79,9 +79,9 @@
     "intencao": "Disparo e Mira de Precisão (Shoot)",
     "gatilhos": "disparo, tiro, mira, foco, acao, na mosca",
     "ts": "2026-10-23T00:53:58",
-    "usos": 0,
-    "maestria": 1,
-    "ultimo_uso": null
+    "usos": 19,
+    "maestria": 3,
+    "ultimo_uso": "2026-11-03T00:46:11"
   },
   "festa": {
     "url": "/assets/anims/festa.vrma",
@@ -91,9 +91,9 @@
     "intencao": "Coreografia Expressiva OBF (Movimentos fluidos e ritmo)",
     "gatilhos": "danca, festa, coreografia, ritmo, expressao, musica, obf",
     "ts": "2026-10-23T02:00:51",
-    "usos": 0,
-    "maestria": 1,
-    "ultimo_uso": null
+    "usos": 45,
+    "maestria": 4,
+    "ultimo_uso": "2026-11-03T01:03:46"
   },
   "muita_duvida": {
     "url": "/assets/anims/muita_duvida.vrma",
@@ -103,9 +103,9 @@
     "intencao": "Coreografia Dinâmica ANSWER (Dança e ritmo envolvente)",
     "gatilhos": "danca, answer, resposta, ritmo, coreografia, animacao",
     "ts": "2026-10-23T02:19:53",
-    "usos": 0,
-    "maestria": 1,
-    "ultimo_uso": null
+    "usos": 16,
+    "maestria": 3,
+    "ultimo_uso": "2026-11-03T00:30:01"
   },
   "guitarra": {
     "url": "/assets/anims/guitarra.vrma",
@@ -115,9 +115,9 @@
     "intencao": "guiatarra imaginaria",
     "gatilhos": "guitarra imaginaria",
     "ts": "2026-10-24T18:56:36",
-    "usos": 0,
-    "maestria": 1,
-    "ultimo_uso": null
+    "usos": 6,
+    "maestria": 2,
+    "ultimo_uso": "2026-11-03T14:08:24"
   },
   "forca": {
     "url": "/assets/anims/forca.vrma",
@@ -127,9 +127,9 @@
     "intencao": "sinal de forca",
     "gatilhos": "forca , poder",
     "ts": "2026-10-24T19:37:29",
-    "usos": 3,
-    "maestria": 1,
-    "ultimo_uso": "2026-10-26T21:35:12"
+    "usos": 39,
+    "maestria": 4,
+    "ultimo_uso": "2026-11-03T00:35:22"
   },
   "stand_pose": {
     "url": "/assets/anims/stand_pose.vrma",

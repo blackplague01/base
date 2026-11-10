@@ -78,9 +78,16 @@
 		"Fcl_EYE_Natural": 0.2
 	},
 	"Curiosidade": {
-		"Fcl_MTH_Fun": 0.2,
+		"Fcl_MTH_Fun": 0.3,
 		"Fcl_EYE_Surprised": 0.3,
-		"Fcl_BRW_Fun": 0.45
+		"Fcl_BRW_Fun": 0.45,
+		"Fcl_EYE_Close": 0.25,
+		"Fcl_EYE_Angry": 0.0,
+		"Fcl_EYE_Joy": 0.0,
+		"Fcl_MTH_Joy": 0.2,
+		"Fcl_MTH_Up": 0.0,
+		"Fcl_MTH_Down": 0.2,
+		"Fcl_MTH_Small": 0.3
 	},
 	"Sussurro": {
 		"Fcl_MTH_Close": 0.4,

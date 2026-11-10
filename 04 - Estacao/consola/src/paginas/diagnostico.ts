@@ -50,11 +50,19 @@ export type Sinais = {
  * verdade estava aqui — 119 falas numa gaveta única, 11 repetidas, nenhuma com
  * sessão. Uma cache doente tem de ser tão visível como uma RAM cheia.
  */
+export type FalaOrfa = {
+  quem: string
+  hora: string
+  trecho: string
+}
+
 export type ResumoCache = {
   total: number
   repetidas: number
   semSessao: number
   conversas: number
+  /** As primeiras órfãs, para o alerta dizer QUEM as escreveu sem `ses`. */
+  orfas: FalaOrfa[]
 }
 
 export function analisarCache(
@@ -63,22 +71,44 @@ export function analisarCache(
   const lista = Array.isArray(falas) ? falas : []
   const vistas = new Set<string>()
   const conversas = new Set<string>()
+  const orfas: FalaOrfa[] = []
   let repetidas = 0
   let semSessao = 0
   for (const f of lista) {
     // `""` não é uma conversa: é uma fala que nasceu sem dono.
     const sessao = typeof f?.sessao === "string" && f.sessao.trim() ? f.sessao : null
-    if (sessao === null) semSessao++
-    else conversas.add(sessao)
+    if (sessao === null) {
+      semSessao++
+      // Guarda as primeiras para o diagnóstico: o alerta deixa de dizer
+      // «6 sem sessão» e passa a dizer quem as escreveu e quando.
+      if (orfas.length < 5) {
+        orfas.push({
+          quem: String(f?.quem ?? "?"),
+          hora: String(f?.hora ?? "?"),
+          trecho: (f?.texto ?? "").replace(/\s+/g, " ").trim().slice(0, 60),
+        })
+      }
+    } else conversas.add(sessao)
     const chave = `${sessao ?? "?"}|${f?.quem ?? ""}|${f?.hora ?? ""}|${(f?.texto ?? "").trim()}`
     if (vistas.has(chave)) repetidas++
     else vistas.add(chave)
   }
-  return { total: lista.length, repetidas, semSessao, conversas: conversas.size }
+  return { total: lista.length, repetidas, semSessao, conversas: conversas.size, orfas }
+}
+
+/**
+ * «quem» escreveu as órfãs, sem inventar. Se não houver amostra (cache antiga
+ * já migrada), o texto volta ao conselho genérico em vez de mentir vazio.
+ */
+function descreverOrfas(orfas: FalaOrfa[]): string {
+  if (!orfas || orfas.length === 0) return "ver quem a escreveu sem `ses`"
+  return (
+    "quem a escreveu sem `ses`: " +
+    orfas.map((o) => `${o.quem} ${o.hora} «${o.trecho}»`).join(" · ")
+  )
 }
 
 const PESO: Record<EstadoSinal, number> = { ok: 0, desconhecido: 1, aviso: 2, falha: 3 }
-
 /** O estado da casa é o do pior sinal: uma falha esconde-se mal. */
 export function estadoGeral(linhas: Linha[]): EstadoSinal {
   return linhas.reduce<EstadoSinal>(
@@ -306,7 +336,7 @@ export function diagnosticar(s: Sinais): Linha[] {
         cache.repetidas > 0
           ? "a repetição tem de ser explicada antes de se limpar: ver a hora das duas entradas e o evento que as trouxe"
           : cache.semSessao > 0
-            ? "uma fala sem sessão não aparece em aba nenhuma; ver quem a escreveu sem `ses`"
+            ? `uma fala sem sessão não aparece em aba nenhuma; ${descreverOrfas(cache.orfas)}`
             : "",
     })
   }

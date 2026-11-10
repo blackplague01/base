@@ -68,7 +68,7 @@ export class DungeonRuntime {
       z: 12,
       targetX: 12,
       targetZ: 12,
-      speed: 0.16
+      speed: 0.052
     };
     this.lastFrameTime = performance.now();
 
@@ -151,6 +151,9 @@ export class DungeonRuntime {
     this.playerCorposBag = 0;
     this.playerHp = 100;
     this.playerMaxHp = 100;
+    // Sistema de Almas e Vidas do Abismo (Inicia com 3 Vidas, Expansível via Milestones Lendários)
+    this.playerLives = 3;
+    this.playerMaxLives = 3;
 
     this.combatStats = {
       autoAttack: true,
@@ -839,6 +842,7 @@ export class DungeonRuntime {
         loadAnim('idle', './assets/characters/animations/anim_idle.fbx'),
         loadAnim('walk', './assets/characters/animations/anim_walk.fbx'),
         loadAnim('attack', './assets/characters/animations/anim_attack.fbx'),
+        loadAnim('attack_raios', './assets/characters/animations/anim_attack_raios.fbx'),
         loadAnim('work', './assets/characters/animations/anim_work.fbx'),
         loadAnim('death', './assets/characters/animations/anim_death.fbx')
       ]);
@@ -846,6 +850,11 @@ export class DungeonRuntime {
       if (this.player.actions.attack) {
         this.player.actions.attack.setLoop(THREE.LoopOnce, 1);
         this.player.actions.attack.clampWhenFinished = true;
+      }
+
+      if (this.player.actions.attack_raios) {
+        this.player.actions.attack_raios.setLoop(THREE.LoopOnce, 1);
+        this.player.actions.attack_raios.clampWhenFinished = true;
       }
 
       if (this.player.actions.death) {
@@ -1261,73 +1270,50 @@ export class DungeonRuntime {
   createAltarTileCounter(wx, wy, wz, parentMesh) {
     this.altarPosition = new THREE.Vector3(wx, wy, wz);
 
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 240;
-    this.altarCanvas = canvas;
-    this.altarCtx = canvas.getContext('2d');
+    // Superfície Diegética Quadrada do Próprio Tile Vermelho do Altar 4x4 (8.0m x 8.0m)
+    // Encaixa milimetricamente sobre a face superior do piso ritual sem inclinação z
+    const groundCanvas = document.createElement('canvas');
+    groundCanvas.width = 1024;
+    groundCanvas.height = 1024;
+    this.altarGroundCanvas = groundCanvas;
+    this.altarGroundCtx = groundCanvas.getContext('2d');
 
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.minFilter = THREE.LinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    this.altarTexture = texture;
+    const groundTex = new THREE.CanvasTexture(groundCanvas);
+    groundTex.minFilter = THREE.LinearFilter;
+    groundTex.magFilter = THREE.LinearFilter;
+    this.altarGroundTexture = groundTex;
 
-    const mat = new THREE.SpriteMaterial({
-      map: texture,
-      transparent: true,
-      depthTest: false,
-      depthWrite: false
-    });
-
-    const sprite = new THREE.Sprite(mat);
-    sprite.renderOrder = 999;
-    sprite.scale.set(8.5, 4.0, 1.0);
-    sprite.position.set(wx, wy + 4.2, wz);
-    this.mapGroup.add(sprite);
-    this.altarSprite = sprite;
-
-    // Aura de Shader Rúnico TSL/GLSL sobre o Torus 4x4 (Pulsa com Sangue e Essência)
-    const auraGeo = new THREE.RingGeometry(1.6, 3.8, 48);
-    auraGeo.rotateX(-Math.PI / 2);
-    const auraMat = new THREE.ShaderMaterial({
-      uniforms: {
-        uTime: this.shaderUniforms.uTime,
-        uRefining: this.shaderUniforms.uRefining
-      },
-      vertexShader: `
-        varying vec2 vUv;
-        void main() {
-          vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: `
-        varying vec2 vUv;
-        uniform float uTime;
-        uniform float uRefining;
-        void main() {
-          vec2 centered = vUv - vec2(0.5);
-          float r = length(centered) * 2.0;
-          float angle = atan(centered.y, centered.x);
-          float speed = mix(2.2, 8.5, uRefining);
-          float runes = sin(angle * 12.0 + uTime * speed) * cos(r * 18.0 - uTime * speed);
-          float mask = smoothstep(0.3, 0.9, runes);
-          vec3 bloodCol = vec3(0.86, 0.15, 0.15);
-          vec3 goldCol = vec3(0.98, 0.75, 0.14);
-          vec3 activeCol = mix(bloodCol, goldCol, uRefining * 0.7 + mask * 0.3);
-          float alpha = (0.18 + mask * 0.45) * (1.0 - smoothstep(0.85, 1.0, r));
-          gl_FragColor = vec4(activeCol, alpha);
-        }
-      `,
+    // Dimensão exata do bloco 4x4 (8m x 8m)
+    const groundGeo = new THREE.PlaneGeometry(7.90, 7.90);
+    groundGeo.rotateX(-Math.PI / 2); // 100% horizontal sobre o plano XZ do chão
+    const groundMat = new THREE.MeshBasicMaterial({
+      map: groundTex,
       transparent: true,
       depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
       side: THREE.DoubleSide
     });
-    const auraDisc = new THREE.Mesh(auraGeo, auraMat);
-    auraDisc.name = 'AltarRitualShaderAura_TSL';
-    auraDisc.position.set(wx, wy + 0.08, wz);
-    this.mapGroup.add(auraDisc);
-    this.altarShaderDisc = auraDisc;
+    const groundTile = new THREE.Mesh(groundGeo, groundMat);
+    groundTile.name = 'AltarGroundDiegeticTile';
+    groundTile.renderOrder = 30;
+    groundTile.position.set(wx, wy + 0.31, wz);
+    groundTile.rotation.set(0, 0, 0); // Sem rotação z (elimina a rampa diagonal cortando o piso)
+    this.mapGroup.add(groundTile);
+    this.altarGroundDisc = groundTile;
+
+    this.altarCanvas = groundCanvas;
+    this.altarCtx = this.altarGroundCtx;
+    this.altarTexture = groundTex;
+
+    // Desativa billboards flutuantes e auras legadas
+    if (this.altarSprite) {
+      this.altarSprite.visible = false;
+    }
+    if (this.altarShaderDisc) {
+      this.altarShaderDisc.visible = false;
+    }
 
     // Colisor Cilíndrico Area3D do AltarRefinoCorpos (Torus 4x4)
     const altarColGeo = new THREE.CylinderGeometry(3.8, 3.8, 1.2, 24, 1, true);
@@ -1349,100 +1335,174 @@ export class DungeonRuntime {
   }
 
   drawAltarCanvas() {
-    if (!this.altarCtx || !this.altarCanvas) return;
-    const ctx = this.altarCtx;
-    const w = this.altarCanvas.width;
-    const h = this.altarCanvas.height;
+    if (!this.altarGroundCtx || !this.altarGroundCanvas) return;
+    const ctx = this.altarGroundCtx;
+    const w = 1024;
+    const h = 1024;
+    const cx = 512;
+    const cy = 512;
 
     ctx.clearRect(0, 0, w, h);
 
-    // 1. Fundo do Painel Rúnico Gótico
-    const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, 'rgba(18, 12, 16, 0.95)');
-    grad.addColorStop(1, 'rgba(8, 8, 12, 0.98)');
+    const isRefining = Boolean(this.altarState?.emRefino);
+    const bodies = this.altarState?.corpos || 0;
+    const maxBodies = 3;
+    const isNear = this.isPlayerNearAltar();
 
-    ctx.fillStyle = grad;
+    // 1. Base do Tile Vermelho (O Próprio Altar como Botão)
+    const baseGrad = ctx.createLinearGradient(0, 0, w, h);
+    if (isRefining) {
+      baseGrad.addColorStop(0, '#581c87');
+      baseGrad.addColorStop(0.5, '#7f1d1d');
+      baseGrad.addColorStop(1, '#3b0764');
+    } else {
+      baseGrad.addColorStop(0, '#7f1d1d');
+      baseGrad.addColorStop(0.5, '#991b1b');
+      baseGrad.addColorStop(1, '#450a0a');
+    }
+    ctx.fillStyle = baseGrad;
     ctx.beginPath();
-    ctx.roundRect(10, 10, w - 20, h - 20, 16);
+    ctx.roundRect(16, 16, w - 32, h - 32, 28);
     ctx.fill();
 
-    // 2. Borda Gótica Carmesim com Glow
-    ctx.strokeStyle = this.altarState.emRefino ? '#f59e0b' : '#991b1b';
-    ctx.lineWidth = 3;
-    ctx.shadowColor = this.altarState.emRefino ? 'rgba(245, 158, 11, 0.8)' : 'rgba(220, 38, 38, 0.7)';
-    ctx.shadowBlur = 14;
-    ctx.stroke();
-    ctx.shadowBlur = 0;
+    // 2. Efeito de Loading / Preenchimento no Próprio Tile (Como um Botão Preenchendo!)
+    if (isRefining) {
+      const maxT = this.altarState?.tempoRefinoMax || 1.85;
+      const currT = Math.max(0, this.altarState?.tempoRefino || 0);
+      const ratio = Math.max(0, Math.min(1, 1 - (currT / maxT)));
 
-    // 3. Moldura Interna Dourada Sutil
-    ctx.strokeStyle = '#c9a227';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.roundRect(16, 16, w - 32, h - 32, 12);
-    ctx.stroke();
+      // O nível de energia líquida/sangue sobe cobrindo o tile da borda inferior para a superior
+      const fillHeight = (h - 32) * ratio;
+      const fillY = (h - 16) - fillHeight;
 
-    // 4. Cabeçalho / Título
-    ctx.font = 'bold 20px "Cinzel", Georgia, serif';
-    ctx.fillStyle = '#fbbf24';
-    ctx.textAlign = 'center';
-    ctx.fillText('🩸 ALTAR DE REFINO · TALHO [4x4]', w / 2, 48);
-
-    // 5. Linha Divisória
-    ctx.strokeStyle = 'rgba(201, 162, 39, 0.4)';
-    ctx.beginPath();
-    ctx.moveTo(35, 60);
-    ctx.lineTo(w - 35, 60);
-    ctx.stroke();
-
-    // 6. Contador Principal: Cadáveres & Essência
-    ctx.textAlign = 'left';
-    ctx.font = 'bold 22px "Consolas", monospace';
-    ctx.fillStyle = '#fca5a5';
-    ctx.fillText(`💀 CADÁVERES: ${this.altarState.corpos} / 3`, 38, 102);
-
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#7dd3fc';
-    ctx.fillText(`✨ ESSÊNCIA: ${this.altarState.essencia}`, w - 38, 102);
-
-    // 7. Visualizador de Slots de Sacrifício (3 Slots de Corpos)
-    const slotW = 130;
-    const slotH = 24;
-    const startX = (w - (slotW * 3 + 20)) / 2;
-    const slotY = 120;
-
-    for (let i = 0; i < 3; i++) {
-      const sx = startX + i * (slotW + 10);
-      const preenchido = this.altarState.corpos > i;
-
-      ctx.fillStyle = preenchido ? (this.altarState.emRefino ? '#f59e0b' : '#dc2626') : 'rgba(30, 41, 59, 0.8)';
+      ctx.save();
       ctx.beginPath();
-      ctx.roundRect(sx, slotY, slotW, slotH, 6);
-      ctx.fill();
+      ctx.roundRect(16, fillY, w - 32, fillHeight, [0, 0, 28, 28]);
+      ctx.clip();
 
-      ctx.strokeStyle = preenchido ? '#fca5a5' : '#475569';
-      ctx.lineWidth = 1.5;
+      const liquidGrad = ctx.createLinearGradient(0, fillY, 0, h);
+      liquidGrad.addColorStop(0, 'rgba(251, 191, 36, 0.95)');
+      liquidGrad.addColorStop(0.3, 'rgba(245, 158, 11, 0.9)');
+      liquidGrad.addColorStop(1, 'rgba(220, 38, 38, 0.95)');
+
+      ctx.fillStyle = liquidGrad;
+      ctx.fillRect(16, fillY, w - 32, fillHeight);
+
+      // Linha de crista incandescente da transmutação
+      ctx.strokeStyle = '#fef08a';
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 24;
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(16, fillY);
+      ctx.lineTo(w - 16, fillY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. Moldura Gótica de Ouro & Chanfros
+    ctx.save();
+    ctx.strokeStyle = isRefining ? '#fde047' : (isNear ? '#fbbf24' : '#c9a227');
+    ctx.lineWidth = isRefining ? 12 : 8;
+    ctx.shadowColor = isRefining ? 'rgba(250, 204, 21, 0.9)' : (isNear ? 'rgba(251, 191, 36, 0.6)' : 'rgba(0,0,0,0.5)');
+    ctx.shadowBlur = isRefining ? 24 : 12;
+    ctx.beginPath();
+    ctx.roundRect(24, 24, w - 48, h - 48, 24);
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. Marcadores de Canto
+    const corners = [
+      [52, 52], [w - 52, 52], [52, h - 52], [w - 52, h - 52]
+    ];
+    ctx.fillStyle = '#fbbf24';
+    corners.forEach(([cxp, cyp]) => {
+      ctx.beginPath();
+      ctx.arc(cxp, cyp, 12, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // 5. Os Crânios Físicos de Sacrifício sobre a Superfície (Como no Esboço do Usuário)
+    const skullPositions = [
+      { x: cx - 260, y: cy - 70, label: '01' },
+      { x: cx,        y: cy - 160, label: '02' },
+      { x: cx + 260, y: cy - 70, label: '03' }
+    ];
+
+    skullPositions.forEach((pos, idx) => {
+      const isFilled = bodies > idx;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, 64, 0, Math.PI * 2);
+      if (isFilled) {
+        ctx.fillStyle = isRefining ? 'rgba(254, 240, 138, 0.35)' : 'rgba(239, 68, 68, 0.5)';
+        ctx.strokeStyle = isRefining ? '#fef08a' : '#fca5a5';
+        ctx.shadowColor = isRefining ? '#f59e0b' : '#dc2626';
+        ctx.shadowBlur = 22;
+        ctx.lineWidth = 4;
+      } else {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.6)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 2;
+      }
+      ctx.fill();
       ctx.stroke();
 
-      ctx.font = 'bold 11px "Consolas", monospace';
-      ctx.fillStyle = preenchido ? '#ffffff' : '#64748b';
+      // Crânio Gigante e Nítido
       ctx.textAlign = 'center';
-      ctx.fillText(preenchido ? `CORPO 0${i + 1} ENTREGUE` : `SLOT 0${i + 1} VAZIO`, sx + slotW / 2, slotY + 16);
-    }
+      ctx.font = '76px sans-serif';
+      ctx.fillStyle = isFilled ? '#ffffff' : '#64748b';
+      ctx.shadowBlur = isFilled ? 20 : 0;
+      ctx.shadowColor = '#fbbf24';
+      ctx.fillText('💀', pos.x, pos.y + 26);
 
-    // 8. Rodapé de Ação / Estado do Altar
+      // Texto de Status do Crânio
+      ctx.font = 'bold 22px "Consolas", monospace';
+      ctx.fillStyle = isFilled ? (isRefining ? '#fef08a' : '#fed7aa') : '#94a3b8';
+      ctx.shadowBlur = 0;
+      ctx.fillText(isFilled ? (isRefining ? 'CANALIZANDO' : 'ENTREGUE') : `SLOT ${pos.label}`, pos.x, pos.y + 96);
+      ctx.restore();
+    });
+
+    // 6. Texto Litúrgico & Feedback do Botão (Metade Inferior da Face)
     ctx.textAlign = 'center';
-    if (this.altarState.emRefino) {
-      ctx.font = 'bold 17px "Cinzel", Georgia, serif';
+    if (isRefining) {
+      const currT = Math.max(0, this.altarState?.tempoRefino || 0);
+      ctx.font = 'bold 44px "Cinzel", Georgia, serif';
       ctx.fillStyle = '#fef08a';
-      ctx.fillText('⚡ TRANSMUTANDO EM ESSÊNCIA PURA...', w / 2, 194);
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 18;
+      ctx.fillText('⚡ TRANSMUTANDO EM ESSÊNCIA PURA', cx, cy + 200);
+
+      ctx.font = 'bold 80px "Consolas", monospace';
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(`${currT.toFixed(1)}s`, cx, cy + 295);
     } else {
-      ctx.font = '15px "Cinzel", Georgia, serif';
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillText('Pressione [ E ] no Altar para Sacrificar (+1)', w / 2, 194);
+      ctx.font = 'bold 46px "Cinzel", Georgia, serif';
+      ctx.fillStyle = '#fbbf24';
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 10;
+      ctx.fillText('🩸 ALTAR DE REFINO · TALHO', cx, cy + 190);
+
+      ctx.font = 'bold 30px "Cinzel", Georgia, serif';
+      ctx.fillStyle = '#fca5a5';
+      if (this.playerCorposBag > 0 && isNear) {
+        ctx.fillText('👉 TOQUE / CLIQUE NO ALTAR PARA SACRIFICAR (E)', cx, cy + 250);
+      } else if (isNear) {
+        ctx.fillText('💀 COLETE CADÁVERES PARA SACRIFICAR', cx, cy + 250);
+      } else {
+        ctx.fillText('APROXIME-SE COM CADÁVERES', cx, cy + 250);
+      }
+
+      ctx.font = 'bold 28px "Consolas", monospace';
+      ctx.fillStyle = '#7dd3fc';
+      ctx.fillText(`💀 CADÁVERES: ${bodies} / ${maxBodies} · ${this.economy?.carne || 0}🥩 ${this.economy?.ossos || 0}🦴 ${this.economy?.essencia || 0}✨`, cx, cy + 325);
     }
 
-    if (this.altarTexture) {
-      this.altarTexture.needsUpdate = true;
+    if (this.altarGroundTexture) {
+      this.altarGroundTexture.needsUpdate = true;
     }
   }
 
@@ -1463,6 +1523,7 @@ export class DungeonRuntime {
 
     // Inicia transmutação com delay litúrgico proporcional à classe
     this.iniciarRefinoAltar(consumidos);
+    this.showWaveNotification(`🩸 ${consumidos} CADÁVER(ES) NO ALTAR · CANALIZANDO TALHO EM ESSÊNCIA...`);
     this.updateCombatHUD();
   }
 
@@ -1491,6 +1552,13 @@ export class DungeonRuntime {
     if (!this.altarState.emRefino) return;
 
     this.altarState.tempoRefino -= delta;
+
+    // Otimização Matemática: Reduz chamadas de redesenho do canvas para ~25 FPS (poupa 60% de CPU/GPU!)
+    this._altarRedrawTimer = (this._altarRedrawTimer || 0) + delta;
+    if (this._altarRedrawTimer >= 0.04) {
+      this._altarRedrawTimer = 0;
+      this.drawAltarCanvas();
+    }
 
     if (this.altarLight) {
       const pulse = Math.sin(performance.now() * 0.02) * 2.0;
@@ -1543,12 +1611,19 @@ export class DungeonRuntime {
 
       this.soundFX.playAltarTransmute();
 
+      // Notificação e feedback visual vigoroso sobre o Talho de Corpos -> Essência
+      const curaTexto = curaRitual > 0 ? ` · +${curaRitual}❤️` : '';
+      const msgColheita = `+${ganhoEssencia}✨ ESSÊNCIA PURA · +${ganhoCarne}🥩 CARNE · +${ganhoOssos}🦴 OSSOS${curaTexto}`;
+      this.showHarvestToast('✨ TALHO CONSAGRADO NO ALTAR', msgColheita);
+      this.showWaveNotification(`⚡ TALHO CONSAGRADO: +${ganhoEssencia}✨ ESSÊNCIA · +${ganhoCarne}🥩 CARNE · +${ganhoOssos}🦴 OSSOS${curaTexto}!`);
+
       if (this.altarPosition) {
         this.spawnFloatingPopup(
-          { x: this.altarPosition.x, y: 2.8, z: this.altarPosition.z },
-          `+${ganhoCarne}🥩 +${ganhoOssos}🦴 +${ganhoEssencia}✨${curaRitual > 0 ? ` +${curaRitual}❤️` : ''}`,
+          { x: this.altarPosition.x, y: 3.2, z: this.altarPosition.z },
+          `+${ganhoEssencia}✨ ESSÊNCIA · +${ganhoCarne}🥩 +${ganhoOssos}🦴`,
           '#fbbf24'
         );
+        this.spawnMagicParticles(this.altarPosition, 28, 0xf59e0b);
       }
 
       if (this.altarLight) {
@@ -1559,8 +1634,6 @@ export class DungeonRuntime {
       this.drawAltarCanvas();
       this.updateAltarHUD();
       this.updateCombatHUD();
-      this.updateCharacterSheetUI();
-      this.renderMilestonesUI();
       this.updateCharacterSheetUI();
       this.renderMilestonesUI();
       this.checkPerlinScoreThreshold();
@@ -1579,7 +1652,9 @@ export class DungeonRuntime {
   isPlayerNearAltar() {
     if (!this.altarPosition || !this.player || !this.player.root) return false;
     const pPos = this.player.root.position;
-    return Math.hypot(pPos.x - this.altarPosition.x, pPos.z - this.altarPosition.z) < 9.0;
+    const dx = pPos.x - this.altarPosition.x;
+    const dz = pPos.z - this.altarPosition.z;
+    return (dx * dx + dz * dz) < 81.0; // 9.0 * 9.0 = 81.0 (Zero Math.hypot / Otimização Quadrática)
   }
 
   spawnFloatingPopup(worldPos, text, color = '#f87171') {
@@ -1897,9 +1972,24 @@ export class DungeonRuntime {
     if (!hero) return;
 
     const badge = document.getElementById('hudHeroClassBadge');
+    const icons = { sobrevivente: '👤', cavaleiro_negro: '🛡️', dr_peste: '🧪', profanador: '🗡️' };
     if (badge) {
-      const icons = { sobrevivente: '👤', cavaleiro_negro: '🛡️', dr_peste: '🧪', profanador: '🗡️' };
       badge.textContent = `${icons[this.heroArchetype] || '👤'} ${hero.nome}`;
+    }
+
+    // Atualização de Ícone e Notificação Tátil do Botão Mobile FAB (Grimório / Ficha)
+    const fabIcon = document.getElementById('fabHeroIcon');
+    if (fabIcon) {
+      fabIcon.textContent = icons[this.heroArchetype] || '👤';
+    }
+    const fabBadge = document.getElementById('fabHeroBadge');
+    if (fabBadge) {
+      const canUpgrade = (this.economy.carne >= 4) || (this.economy.essencia >= 4) || (this.economy.ossos >= 4);
+      if (canUpgrade) {
+        fabBadge.classList.remove('hidden');
+      } else {
+        fabBadge.classList.add('hidden');
+      }
     }
 
     const dock = document.getElementById('economyMilestoneDock');
@@ -1918,7 +2008,6 @@ export class DungeonRuntime {
     const elCrit = document.getElementById('charStatCrit');
     const elVamp = document.getElementById('charStatVamp');
 
-    const icons = { sobrevivente: '👤', cavaleiro_negro: '🛡️', dr_peste: '🧪', profanador: '🗡️' };
     if (elIcon) elIcon.textContent = icons[this.heroArchetype] || '👤';
     if (elName) elName.textContent = hero.nome;
     if (elTitle) elTitle.textContent = hero.titulo;
@@ -2060,29 +2149,55 @@ export class DungeonRuntime {
       const scaledDmg = Math.round(((isStratum3 ? 15 : (isStratum2 ? 12 : (waveIdx === 1 ? 7 : 8))) + Math.floor(waveIdx * 1.4) + perlinCycle * 3) * (isElite ? 1.35 : 1.0));
       const scaledSpeed = Math.min(3.05, (isStratum3 ? 2.35 : (isStratum2 ? 2.25 : 1.95)) + waveIdx * 0.06 + (isElite ? 0.15 : 0));
 
-      // Barra de Vida 3D flutuante sobre a cabeça
+      // Barra de Vida & Dano 3D Soberana sobre a cabeça do Monstro
       const hpCanvas = document.createElement('canvas');
-      hpCanvas.width = 128;
-      hpCanvas.height = 32;
+      hpCanvas.width = 160;
+      hpCanvas.height = 40;
       const hpCtx = hpCanvas.getContext('2d');
       const hpTex = new THREE.CanvasTexture(hpCanvas);
-      const hpSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: hpTex, depthTest: false }));
-      hpSprite.scale.set(isElite ? 2.25 : 1.8, isElite ? 0.52 : 0.45, 1);
-      hpSprite.position.set(0, isElite ? 3.05 : 2.4, 0);
+      hpTex.minFilter = THREE.LinearFilter;
+      hpTex.magFilter = THREE.LinearFilter;
+      const hpMat = new THREE.SpriteMaterial({
+        map: hpTex,
+        depthTest: false,
+        depthWrite: false,
+        transparent: true
+      });
+      const hpSprite = new THREE.Sprite(hpMat);
+      hpSprite.renderOrder = 9999;
+      hpSprite.scale.set(isElite ? 2.35 : 1.95, isElite ? 0.58 : 0.48, 1);
+      hpSprite.position.set(0, isElite ? 2.85 : 2.20, 0);
       monsterGroup.add(hpSprite);
 
       const updateHpBar = (curr, max) => {
-        hpCtx.clearRect(0, 0, 128, 32);
-        hpCtx.fillStyle = 'rgba(0, 0, 0, 0.85)';
-        hpCtx.fillRect(0, 4, 128, 24);
+        hpCtx.clearRect(0, 0, 160, 40);
+        // Moldura de Fundo Negra
+        hpCtx.fillStyle = 'rgba(5, 5, 8, 0.94)';
+        hpCtx.fillRect(0, 2, 160, 36);
+
+        // Barra Residual de Dano (Vermelho Sangue Escuro)
         hpCtx.fillStyle = '#7f1d1d';
-        hpCtx.fillRect(2, 6, 124, 20);
-        const pct = Math.max(0, curr / max);
-        hpCtx.fillStyle = isElite ? '#f59e0b' : '#22c55e';
-        hpCtx.fillRect(2, 6, 124 * pct, 20);
+        hpCtx.fillRect(3, 5, 154, 30);
+
+        // Barra de Vida Viva
+        const pct = Math.max(0, Math.min(1, curr / max));
+        hpCtx.fillStyle = isElite ? '#f59e0b' : (pct <= 0.35 ? '#ef4444' : '#22c55e');
+        hpCtx.fillRect(3, 5, 154 * pct, 30);
+
+        // Borda Gótica de Ouro
         hpCtx.strokeStyle = isElite ? '#fef08a' : '#c9a227';
         hpCtx.lineWidth = isElite ? 3 : 2;
-        hpCtx.strokeRect(2, 6, 124, 20);
+        hpCtx.strokeRect(3, 5, 154, 30);
+
+        // Texto Numérico de HP
+        hpCtx.font = 'bold 18px "Consolas", monospace';
+        hpCtx.fillStyle = '#ffffff';
+        hpCtx.textAlign = 'center';
+        hpCtx.shadowColor = 'rgba(0, 0, 0, 0.95)';
+        hpCtx.shadowBlur = 6;
+        hpCtx.fillText(`${Math.max(0, curr)} / ${max}`, 80, 27);
+        hpCtx.shadowBlur = 0;
+
         hpTex.needsUpdate = true;
       };
       updateHpBar(scaledMaxHp, scaledMaxHp);
@@ -2512,7 +2627,7 @@ export class DungeonRuntime {
 
     const isGLB = archetypeKey === 'dr_peste' || archetypeKey === 'cavaleiro_negro' || archetypeKey === 'profanador';
     const targetPath = archetypeKey === 'dr_peste'
-      ? './assets/characters/models/dr_plague.glb'
+      ? './assets/characters/models/dr_peste.glb'
       : (archetypeKey === 'cavaleiro_negro'
         ? './assets/characters/models/cavaleiro_negro.glb'
         : (archetypeKey === 'profanador'
@@ -2525,7 +2640,17 @@ export class DungeonRuntime {
       let nativeAnimations = [];
 
       if (isGLB) {
-        const gltf = await this.loadGLTF(targetPath);
+        const glbCandidates = [
+          `/apps/shared/assets/models/${archetypeKey}.glb`,
+          targetPath
+        ];
+        let gltf = null;
+        for (const cand of glbCandidates) {
+          try {
+            gltf = await this.loadGLTF(cand);
+            if (gltf) break;
+          } catch (_) {}
+        }
         if (!gltf) throw new Error(`Falha ao carregar modelo GLB: ${targetPath}`);
         
         // PUREZA THREE.JS: SkeletonUtils.clone é OBRIGATÓRIO para SkinnedMeshes com esqueletos
@@ -2597,7 +2722,7 @@ export class DungeonRuntime {
       const targetHeight = archetypeKey === 'cavaleiro_negro'
         ? 3.75
         : (archetypeKey === 'dr_peste'
-          ? 3.20
+          ? 3.40
           : (archetypeKey === 'profanador' ? 3.05 : 2.80));
       const scaleFactor = sizeY > 0 ? (targetHeight / sizeY) : (isGLB ? targetHeight : 0.032);
       heroModel.scale.set(scaleFactor, scaleFactor, scaleFactor);
@@ -2611,54 +2736,70 @@ export class DungeonRuntime {
       this.player.mixer = mixer;
       this.player.actions = {};
 
-      const loadAnim = (name, path) => {
+      const loadAnim = (name, filename) => {
         return new Promise((resolve) => {
-          fbxLoader.load(path, (animFbx) => {
-            if (animFbx.animations && animFbx.animations.length > 0) {
-              const clip = animFbx.animations[0];
-              clip.name = name;
+          const candidates = [
+            `/apps/shared/assets/animations/${filename}`,
+            `./assets/characters/animations/${filename}`
+          ];
+          const tryNext = (idx) => {
+            if (idx >= candidates.length) return resolve();
+            fbxLoader.load(candidates[idx], (animFbx) => {
+              if (animFbx.animations && animFbx.animations.length > 0) {
+                const clip = animFbx.animations[0];
+                clip.name = name;
 
-              if (isGLB) {
-                // RETARGETING DINÂMICO FBX -> GLB (Normalização de unidades centímetros -> metros)
-                const adaptedTracks = [];
-                const baseGlbHipsY = archetypeKey === 'cavaleiro_negro' ? 0.544 : (archetypeKey === 'dr_peste' ? 0.540 : 0.535);
-                clip.tracks.forEach(t => {
-                  if (t.name === 'mixamorigHips.position') {
-                    const vals = new Float32Array(t.values.length);
-                    const baseFbxY = t.values[1] || 41.5;
-                    for (let i = 0; i < t.values.length; i += 3) {
-                      vals[i] = t.values[i] * 0.01;
-                      vals[i + 1] = baseGlbHipsY + (t.values[i + 1] - baseFbxY) * 0.01;
-                      vals[i + 2] = t.values[i + 2] * 0.01;
+                if (isGLB) {
+                  // RETARGETING DINÂMICO FBX -> GLB (Normalização de unidades centímetros -> metros)
+                  const adaptedTracks = [];
+                  const baseGlbHipsY = archetypeKey === 'cavaleiro_negro' ? 0.544 : (archetypeKey === 'dr_peste' ? 0.502 : 0.535);
+                  clip.tracks.forEach(t => {
+                    if (t.name === 'mixamorigHips.position' || t.name === 'mixamorig:Hips.position') {
+                      const vals = new Float32Array(t.values.length);
+                      const baseFbxY = t.values[1] || 41.5;
+                      for (let i = 0; i < t.values.length; i += 3) {
+                        vals[i] = t.values[i] * 0.01;
+                        vals[i + 1] = baseGlbHipsY + (t.values[i + 1] - baseFbxY) * 0.01;
+                        vals[i + 2] = t.values[i + 2] * 0.01;
+                      }
+                      adaptedTracks.push(new THREE.VectorKeyframeTrack(t.name, t.times, vals));
+                    } else {
+                      adaptedTracks.push(t.clone());
                     }
-                    adaptedTracks.push(new THREE.VectorKeyframeTrack(t.name, t.times, vals));
-                  } else {
-                    adaptedTracks.push(t.clone());
-                  }
-                });
-                const adaptedClip = new THREE.AnimationClip(name, clip.duration, adaptedTracks);
-                this.player.actions[name] = mixer.clipAction(adaptedClip);
+                  });
+                  const adaptedClip = new THREE.AnimationClip(name, clip.duration, adaptedTracks);
+                  this.player.actions[name] = mixer.clipAction(adaptedClip);
+                } else {
+                  this.player.actions[name] = mixer.clipAction(clip);
+                }
+                resolve();
               } else {
-                this.player.actions[name] = mixer.clipAction(clip);
+                tryNext(idx + 1);
               }
-            }
-            resolve();
-          }, undefined, () => resolve());
+            }, undefined, () => tryNext(idx + 1));
+          };
+          tryNext(0);
         });
       };
 
-      // CANÔNICO: As 7 Animações Compartilhadas Carregadas Universalmente para Todos os Arquétipos
+      // CANÔNICO: As Animações Compartilhadas Carregadas da Fonte Única Soberana
       await Promise.all([
-        loadAnim('idle', './assets/characters/animations/anim_idle.fbx'),
-        loadAnim('walk', './assets/characters/animations/anim_walk.fbx'),
-        loadAnim('attack', './assets/characters/animations/anim_attack.fbx'),
-        loadAnim('work', './assets/characters/animations/anim_work.fbx'),
-        loadAnim('death', './assets/characters/animations/anim_death.fbx')
+        loadAnim('idle', 'anim_idle.fbx'),
+        loadAnim('walk', 'anim_walk.fbx'),
+        loadAnim('attack', 'anim_attack.fbx'),
+        loadAnim('attack_raios', 'anim_attack_raios.fbx'),
+        loadAnim('work', 'anim_work.fbx'),
+        loadAnim('death', 'anim_death.fbx')
       ]);
 
       if (this.player.actions.attack) {
         this.player.actions.attack.setLoop(THREE.LoopOnce, 1);
         this.player.actions.attack.clampWhenFinished = true;
+      }
+
+      if (this.player.actions.attack_raios) {
+        this.player.actions.attack_raios.setLoop(THREE.LoopOnce, 1);
+        this.player.actions.attack_raios.clampWhenFinished = true;
       }
       if (this.player.actions.death) {
         this.player.actions.death.setLoop(THREE.LoopOnce, 1);
@@ -2722,9 +2863,25 @@ export class DungeonRuntime {
     if (banner && textEl) {
       textEl.textContent = texto;
       banner.classList.remove('hidden');
-      setTimeout(() => {
+      if (this._waveBannerTimer) clearTimeout(this._waveBannerTimer);
+      this._waveBannerTimer = setTimeout(() => {
         banner.classList.add('hidden');
       }, 2800);
+    }
+  }
+
+  showHarvestToast(title, details) {
+    const toast = document.getElementById('altarHarvestToast');
+    const toastDetails = document.getElementById('harvestToastDetails');
+    if (toast && toastDetails) {
+      const titleEl = toast.querySelector('.harvest-toast-title');
+      if (titleEl && title) titleEl.textContent = title;
+      toastDetails.textContent = details;
+      toast.classList.remove('hidden');
+      if (this._harvestToastTimer) clearTimeout(this._harvestToastTimer);
+      this._harvestToastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 4200);
     }
   }
 
@@ -3600,10 +3757,13 @@ export class DungeonRuntime {
     this.combatStats.attackAnimTimer = 0.52;
 
     // Dispara animação de golpe corporal em sintonia com o burst
-    if (this.player.actions?.attack) {
+    const attackAction = (this.heroArchetype === 'dr_peste' && this.player.actions?.attack_raios)
+      ? this.player.actions.attack_raios
+      : this.player.actions?.attack;
+    if (attackAction) {
       this.player.currentAction?.fadeOut(0.08);
-      this.player.actions.attack.reset().fadeIn(0.06).play();
-      this.player.currentAction = this.player.actions.attack;
+      attackAction.reset().fadeIn(0.06).play();
+      this.player.currentAction = attackAction;
     }
 
     if (this.heroArchetype === 'cavaleiro_negro') {
@@ -3770,37 +3930,95 @@ export class DungeonRuntime {
 
     const pPos = this.player.root.position;
     this.spawnMagicParticles(pPos, 32, 0xef4444);
-    this.showWaveNotification('💀 COLAPSO MORTAL: A ALMA RETORNA AO ALTAR DO VAZIO...');
+
+    // Consome 1 vida do jogador
+    this.playerLives = Math.max(0, (this.playerLives || 3) - 1);
     this.updateCombatHUD();
 
-    setTimeout(() => {
-      this.playerHp = Math.round(this.playerMaxHp * 0.75);
-      this.scoreState.score = Math.max(0, Math.round(this.scoreState.score * 0.85));
+    if (this.playerLives > 0) {
+      this.showWaveNotification(`💀 ALMA CONSUMIDA! Restam ${this.playerLives} Vidas do Pacto!`);
 
-      const gridDim = this.terrainGrid ? this.terrainGrid.length : GRID_SIZE;
-      const halfGrid = (gridDim * 0.5) - 0.5;
+      setTimeout(() => {
+        this.playerHp = Math.round(this.playerMaxHp * 0.75);
+        this.scoreState.score = Math.max(0, Math.round(this.scoreState.score * 0.85));
 
-      if (this.altarPosition) {
-        this.player.x = (this.altarPosition.x / TILE_SIZE) + halfGrid;
-        this.player.z = (this.altarPosition.z / TILE_SIZE) + halfGrid;
-      } else {
-        this.player.x = halfGrid;
-        this.player.z = halfGrid;
-      }
-      this.updatePlayerVisualPosition();
+        const gridDim = this.terrainGrid ? this.terrainGrid.length : GRID_SIZE;
+        const halfGrid = (gridDim * 0.5) - 0.5;
 
-      // Transição suave de volta para Idle na ressurreição do Altar
-      if (this.player.actions?.idle) {
-        this.player.currentAction?.fadeOut(0.28);
-        this.player.actions.idle.reset().fadeIn(0.28).play();
-        this.player.currentAction = this.player.actions.idle;
-      }
+        if (this.altarPosition) {
+          this.player.x = (this.altarPosition.x / TILE_SIZE) + halfGrid;
+          this.player.z = (this.altarPosition.z / TILE_SIZE) + halfGrid;
+        } else {
+          this.player.x = halfGrid;
+          this.player.z = halfGrid;
+        }
+        this.updatePlayerVisualPosition();
 
-      this.isPlayerDead = false;
-      this.updateCombatHUD();
-      this.showWaveNotification('🩸 PACTO DO ALTAR: RESSURREIÇÃO SANGUÍNEA (-15% SCORE · MILESTONES PRESERVADOS)!');
-      this.soundFX.playAscensionPortal();
-    }, 1600);
+        // Transição suave de volta para Idle na ressurreição do Altar
+        if (this.player.actions?.idle) {
+          this.player.currentAction?.fadeOut(0.28);
+          this.player.actions.idle.reset().fadeIn(0.28).play();
+          this.player.currentAction = this.player.actions.idle;
+        }
+
+        this.isPlayerDead = false;
+        this.updateCombatHUD();
+        this.showWaveNotification(`🩸 PACTO DO ALTAR: RESSURREIÇÃO SANGUÍNEA (${this.playerLives} VIDAS RESTANTES)!`);
+        this.soundFX.playAscensionPortal();
+      }, 1600);
+    } else {
+      // GAME OVER TOTAL DO VAZIO (3 VIDAS ESGOTADAS)
+      setTimeout(() => {
+        this.handleGameOver();
+      }, 1200);
+    }
+  }
+
+  handleGameOver() {
+    this.isGamePaused = true;
+    this.soundFX.playMonsterDeath();
+
+    const overlay = document.getElementById('dungeonGameOverModalOverlay');
+    if (!overlay) return;
+
+    const elStratum = document.getElementById('goStatStratum');
+    const elWave = document.getElementById('goStatWave');
+    const elKills = document.getElementById('goStatKills');
+    const elSacrifices = document.getElementById('goStatSacrifices');
+    const elScore = document.getElementById('goStatScore');
+
+    const stratumNames = {
+      estrato_1_cripta: 'Cripta dos Ossos',
+      estrato_2_abatedouro: 'Abatedouro de Sangue',
+      estrato_3_catacumbas: 'Catacumbas das Câmaras'
+    };
+
+    if (elStratum) elStratum.textContent = stratumNames[this.currentStratumId] || this.currentStratumId;
+    if (elWave) elWave.textContent = `Onda ${this.waveState.currentWave}`;
+    if (elKills) elKills.textContent = this.scoreState.totalKills;
+    if (elSacrifices) elSacrifices.textContent = this.altarState.totalSacrificados || 0;
+    if (elScore) elScore.textContent = this.scoreState.score.toLocaleString();
+
+    overlay.classList.remove('hidden');
+  }
+
+  restartIncursionAfterGameOver() {
+    const overlay = document.getElementById('dungeonGameOverModalOverlay');
+    if (overlay) overlay.classList.add('hidden');
+
+    this.playerLives = this.playerMaxLives || 3;
+    this.playerHp = this.playerMaxHp;
+    this.isPlayerDead = false;
+    this.isGamePaused = false;
+    this.scoreState.score = 0;
+    this.scoreState.totalKills = 0;
+    this.playerCorposBag = 0;
+    this.altarState.corpos = 0;
+    this.altarState.emRefino = false;
+
+    this.loadStratum(this.currentStratumId);
+    this.updateCombatHUD();
+    this.showWaveNotification('🩸 NOVA ALMA DESPERTA: A INCURSÃO RECOMEÇA COM 3 VIDAS!');
   }
 
   playerAttack(preferredTarget = null) {
@@ -3811,10 +4029,13 @@ export class DungeonRuntime {
     this.combatStats.attackAnimTimer = 0.46;
 
     // Dispara animação de ataque corporal em todos os arquétipos heroicos
-    if (this.player.actions?.attack) {
+    const attackAction = (this.heroArchetype === 'dr_peste' && this.player.actions?.attack_raios)
+      ? this.player.actions.attack_raios
+      : this.player.actions?.attack;
+    if (attackAction) {
       this.player.currentAction?.fadeOut(0.08);
-      this.player.actions.attack.reset().fadeIn(0.06).play();
-      this.player.currentAction = this.player.actions.attack;
+      attackAction.reset().fadeIn(0.06).play();
+      this.player.currentAction = attackAction;
     }
 
     const pPos = this.player.root.position;
@@ -3974,10 +4195,10 @@ export class DungeonRuntime {
       }
     }
 
-    if (this.player.actions?.attack) {
+    if (attackAction) {
       this.player.currentAction?.fadeOut(0.1);
-      this.player.actions.attack.reset().fadeIn(0.08).play();
-      this.player.currentAction = this.player.actions.attack;
+      attackAction.reset().fadeIn(0.08).play();
+      this.player.currentAction = attackAction;
     }
 
     if (this.player.slashArc) {
@@ -4095,17 +4316,25 @@ export class DungeonRuntime {
     if (!this.player || !this.player.root) return;
     const pPos = this.player.root.position;
     const pickupRad = this.combatStats.pickupRadius || 2.35;
+    const pickupRadSq = pickupRad * pickupRad;
     let anyCollected = false;
 
     this.cadaveresNoChao.forEach(cad => {
       if (cad.collected) return;
-      const dist = Math.hypot(pPos.x - cad.x, pPos.z - cad.z);
+      const dx = pPos.x - cad.x;
+      const dz = pPos.z - cad.z;
+      const distSq = dx * dx + dz * dz;
+
+      // Otimização Matemática: Ignora cadáveres fora do raio sem calcular Math.sqrt
+      if (distSq > pickupRadSq) return;
+
+      const dist = Math.sqrt(distSq);
 
       // Atração magnética suave quando dentro do raio
       if (dist <= pickupRad && dist > 0.9) {
         const pull = 6.5 * delta;
-        cad.x += ((pPos.x - cad.x) / dist) * pull;
-        cad.z += ((pPos.z - cad.z) / dist) * pull;
+        cad.x += (dx / dist) * pull;
+        cad.z += (dz / dist) * pull;
         if (cad.sprite) {
           cad.sprite.position.x = cad.x;
           cad.sprite.position.z = cad.z;
@@ -4135,6 +4364,8 @@ export class DungeonRuntime {
   updateCombatHUD() {
     const elHp = document.getElementById('hudPlayerHp');
     const elMaxHp = document.getElementById('hudPlayerMaxHp');
+    const elHpFill = document.getElementById('hudPlayerHpFill');
+    const elHpDmgBar = document.getElementById('hudPlayerHpDamageBar');
     const elDmg = document.getElementById('hudPlayerDmg');
     const elStrikeName = document.getElementById('hudStrikeTierName');
     const elCorpos = document.getElementById('hudPlayerCorpos');
@@ -4147,8 +4378,25 @@ export class DungeonRuntime {
     const elTotalScore = document.getElementById('hudTotalScore');
     const elTargetScore = document.getElementById('hudTargetScore');
 
-    if (elHp) elHp.textContent = Math.max(0, this.playerHp);
-    if (elMaxHp) elMaxHp.textContent = this.playerMaxHp;
+    const curHp = Math.max(0, this.playerHp);
+    const maxHp = Math.max(1, this.playerMaxHp);
+    if (elHp) elHp.textContent = curHp;
+    if (elMaxHp) elMaxHp.textContent = maxHp;
+
+    const hpPct = Math.max(0, Math.min(100, (curHp / maxHp) * 100));
+    if (elHpFill) elHpFill.style.width = `${hpPct}%`;
+    if (elHpDmgBar) elHpDmgBar.style.width = `${hpPct}%`;
+
+    const elLives = document.getElementById('hudLivesIcons');
+    if (elLives) {
+      let hearts = '';
+      const maxL = this.playerMaxLives || 3;
+      const currL = Math.max(0, this.playerLives !== undefined ? this.playerLives : 3);
+      for (let i = 0; i < maxL; i++) {
+        hearts += i < currL ? '❤️' : '🖤';
+      }
+      elLives.textContent = hearts;
+    }
     if (elDmg) elDmg.textContent = this.combatStats.damage;
     if (elStrikeName) elStrikeName.textContent = this.combatStats.strikeTierName || 'Tier I: Corte';
     if (elCorpos) elCorpos.textContent = this.playerCorposBag;
@@ -4469,9 +4717,8 @@ export class DungeonRuntime {
         this.executeSpecialSkill();
       }
       if (e.code === 'Escape') {
-        this.closeAscensionModal();
-        document.getElementById('lootModalOverlay')?.classList.add('hidden');
-        document.getElementById('stratumBlessingModalOverlay')?.classList.add('hidden');
+        e.preventDefault();
+        this.handleEscapeKey();
       }
     });
 
@@ -4721,6 +4968,119 @@ export class DungeonRuntime {
 
     // Botão do Modal de Bênção do Abismo Profundo
     document.getElementById('btnConfirmBlessing')?.addEventListener('click', () => this.confirmStratumBlessingAndDescend());
+
+    // Atalhos Mobile First (Botão FAB Redondo TAB & Pausa)
+    document.getElementById('btnMobileHeroTab')?.addEventListener('click', () => {
+      this.toggleEconomyDock('character');
+    });
+    document.getElementById('btnMobilePause')?.addEventListener('click', () => {
+      this.togglePauseMenu();
+    });
+
+    // Controles do Modal de Pausa Universal Gótica
+    document.getElementById('btnResumeGame')?.addEventListener('click', () => {
+      this.togglePauseMenu(false);
+    });
+    document.getElementById('btnPauseRestart')?.addEventListener('click', () => {
+      this.togglePauseMenu(false);
+      this.loadStratum(this.currentStratumId);
+    });
+    document.getElementById('pauseSliderSfx')?.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      this.soundFX.setVolume(val);
+    });
+
+    // Botão de Reinício da Incursão no Game Over Total
+    document.getElementById('btnRestartIncursionAfterGameOver')?.addEventListener('click', () => {
+      this.restartIncursionAfterGameOver();
+    });
+
+    // Clique / Toque no Próprio Altar (O Tile Vermelho como Botão 3D Diegético)
+    this.renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const rect = this.renderer.domElement.getBoundingClientRect();
+      const mouse = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      const raycaster = new THREE.Raycaster();
+      raycaster.setFromCamera(mouse, this.camera);
+      if (this.altarGroundDisc) {
+        const hits = raycaster.intersectObject(this.altarGroundDisc);
+        if (hits.length > 0) {
+          if (this.isPlayerNearAltar()) {
+            this.depositarCorpoAltar(1);
+          } else {
+            this.showWaveNotification('⚠️ APROXIME-SE DO ALTAR PARA SACRIFICAR CADÁVERES!');
+          }
+        }
+      }
+    });
+  }
+
+  togglePauseMenu(forceState = null) {
+    const modal = document.getElementById('dungeonPauseModalOverlay');
+    if (!modal) return;
+    const isHidden = modal.classList.contains('hidden');
+    const shouldPause = forceState !== null ? forceState : isHidden;
+
+    if (shouldPause) {
+      modal.classList.remove('hidden');
+      this.isGamePaused = true;
+    } else {
+      modal.classList.add('hidden');
+      this.isGamePaused = false;
+      this.lastFrameTime = performance.now();
+    }
+  }
+
+  handleEscapeKey() {
+    const gameOverModal = document.getElementById('dungeonGameOverModalOverlay');
+    if (gameOverModal && !gameOverModal.classList.contains('hidden')) {
+      return; // Game Over final: requer clique em Renascer
+    }
+
+    const pauseModal = document.getElementById('dungeonPauseModalOverlay');
+    const ascensionModal = document.getElementById('ascensionModalOverlay');
+    const stratumBlessingModal = document.getElementById('stratumBlessingModalOverlay');
+    const lootModal = document.getElementById('lootModalOverlay');
+    const econDock = document.getElementById('economyMilestoneDock');
+    const debugPanel = document.getElementById('dungeonDebugPanel');
+
+    // Nível 1 (LIFO): Se o menu de pausa estiver aberto, fecha e despausa imediatamente
+    if (pauseModal && !pauseModal.classList.contains('hidden')) {
+      this.togglePauseMenu(false);
+      return;
+    }
+
+    // Nível 2: Se houver modais litúrgicos / loot abertos, fecha-os
+    if (ascensionModal && !ascensionModal.classList.contains('hidden')) {
+      this.closeAscensionModal();
+      return;
+    }
+    if (stratumBlessingModal && !stratumBlessingModal.classList.contains('hidden')) {
+      stratumBlessingModal.classList.add('hidden');
+      return;
+    }
+    if (lootModal && !lootModal.classList.contains('hidden')) {
+      lootModal.classList.add('hidden');
+      return;
+    }
+
+    // Nível 3: Se o Grimório / Ficha de Personagem estiver aberto, fecha-o
+    if (econDock && !econDock.classList.contains('collapsed')) {
+      econDock.classList.add('collapsed');
+      return;
+    }
+
+    // Nível 4: Se o painel de debug estiver aberto, fecha-o
+    if (debugPanel && !debugPanel.classList.contains('hidden')) {
+      debugPanel.classList.add('hidden');
+      return;
+    }
+
+    // Nível 5: Em gameplay puro, congela o mundo e abre o menu de pausa universal
+    this.togglePauseMenu(true);
   }
 
   toggleEconomyDock(forceTab = null) {
@@ -4909,10 +5269,18 @@ export class DungeonRuntime {
           this.player.visualModel.rotation.y += diff * 0.25;
         }
 
-        if (this.player.actions?.walk && this.player.currentAction !== this.player.actions.walk) {
-          this.player.currentAction?.fadeOut(0.18);
-          this.player.actions.walk.reset().fadeIn(0.18).play();
-          this.player.currentAction = this.player.actions.walk;
+        if (this.player.actions?.walk) {
+          // Sincronização Matemática: timeScale da animação calibrado proporcionalmente ao moveSpeed
+          // Elimina completamente o foot sliding (patinação de pés no piso)
+          const baseSpeedRef = 0.052;
+          const animSpeedRatio = Math.max(0.75, Math.min(2.2, (moveSpeed / baseSpeedRef) * 1.15));
+          this.player.actions.walk.timeScale = animSpeedRatio;
+
+          if (this.player.currentAction !== this.player.actions.walk) {
+            this.player.currentAction?.fadeOut(0.18);
+            this.player.actions.walk.reset().fadeIn(0.18).play();
+            this.player.currentAction = this.player.actions.walk;
+          }
         }
       }
 
@@ -4924,6 +5292,7 @@ export class DungeonRuntime {
       }
     } else if (!isAttackingAnim) {
       if (this.player.actions?.idle && this.player.currentAction !== this.player.actions.idle) {
+        this.player.actions.idle.timeScale = 1.0;
         this.player.currentAction?.fadeOut(0.22);
         this.player.actions.idle.reset().fadeIn(0.22).play();
         this.player.currentAction = this.player.actions.idle;

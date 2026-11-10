@@ -582,8 +582,6 @@ def aviso_valor(cliente: "Cliente") -> str | None:
     if esperado in ("parcial", "total"):
         if pago is None:
             return "situacao de agenda, mas o sinal nao foi anotado"
-        if esperado == "parcial" and cliente.quitar:
-            return "sinal completo -- pode marcar como Tatuei"
         if esperado == "total" and not cliente.quitar:
             saldo = cliente.saldo_num or 0
             return f"falta R$ {saldo:.0f} para quitar"

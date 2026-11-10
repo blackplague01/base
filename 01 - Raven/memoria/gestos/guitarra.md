@@ -1,14 +1,14 @@
 # Gesto: guitarra
 
 - **Identificador:** `guitarra`
-- **Ficheiro:** `public/assets/anims/guitarra.vrma`
-- **Origem:** aprendido na consola (pose em cena via Drag & Drop)
-- **Intenção / Significado:** guitarra imaginária — o gesto do humor e do exagero lírico, como se dedilhasse um acorde no vazio
-- **Gatilhos de Conversa:** guitarra imaginaria, dedilhar, acorde, tocar guitarra, humor de palco
-- **Tag de Evocação:** `[ANIM:guitarra]`
-- **Duração:** 1s (hold: 3s) · **Bytes:** 19624
-- **Medidas:** `{}` — o hub não mediu ossos/mãos neste gesto; o `.vrma` é a medida
+- **Ficheiro:** `public/assets/anims/guitarra.vrma` (a configurar)
+- **Origem:** a criar no Raven Pose Studio / aprendido por imagem
+- **Intenção / Significado:** Criação, arte, expressão — o gesto que nasce da vontade de fazer
+- **Gatilhos de Conversa:** guitarra, criação, arte, fazer, compor, tocar
+- **Tag de Evocação:** `[ANIM:guitarra]` · ver [[catalogo_gestos]]
+- **Duração:** a definir
+- **Estado:** 👑 — assinatura (maestria 4, 4 usos; marcado a pedido do Criador 2026-11-03)
+- **Regra de sequência:** independente do acerto; pode coexistir com qualquer sentimento de criação
+- **Medidas:** a medir após criação
 
-> Ficha corrigida a 2026-10-24: o hub gravava-a com `\n` literais numa só linha
-> (`servidor.py` l.4583/4696), o que a tornava ilegível ao digest. Ver
-> [[catalogo_gestos|o Catálogo de Gestos]].
+> Ficha criada a 2026-11-03 pelo plano de configuração de gestos zero.

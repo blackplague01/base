@@ -14,8 +14,8 @@
   <script src="./vendor/GLTFLoader.js"></script>
   <script src="./vendor/SkeletonUtils.js"></script>
   <script src="./vendor/OrbitControls.js"></script>
-  <script type="module" crossorigin src="./assets/index-CeGq1LzB.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BCuoSm6g.css">
+  <script type="module" crossorigin src="./assets/index-sZb7PcwK.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CSYDG7_w.css">
 </head>
 <body>
 
@@ -102,18 +102,70 @@
     </div>
   </div>
 
+  <!-- MODAL DE LOOT ÉPICO / RELÍQUIA ANCESTRAL -->
+  <div id="lootModalOverlay" class="loot-modal-overlay hidden">
+    <div class="loot-modal-card">
+      <div class="loot-crest" id="lootItemIcon">⚔️</div>
+      <div class="loot-rarity-badge" id="lootRarityBadge">RELÍQUIA RARA ENCONTRADA</div>
+      <h2 class="loot-title" id="lootItemName">Couraça de Ferro da Górgona</h2>
+      <p class="loot-desc" id="lootItemDesc">Forjada nas fundições de sangue dos titãs antigos.</p>
+      
+      <div class="loot-stats-box" id="lootItemStats">
+        <!-- Populado dinamicamente com atributos GURPS e armadura -->
+      </div>
+      
+      <p class="loot-lore" id="lootItemLore">"Placas maciças que suportam o esmagamento das maiores abominações."</p>
+
+      <div class="loot-actions-row">
+        <button id="btnEquipLoot" class="btn-loot-equip">⚔️ EQUIPAR RELÍQUIA</button>
+        <button id="btnTalharLoot" class="btn-loot-salvage">🩸 TALHAR NO ALTAR (+Recursos)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE BÊNÇÃO DO ABISMO (TRANSIÇÃO DE ESTRATOS PROCEDURAIS II EM DIANTE) -->
+  <div id="stratumBlessingModalOverlay" class="blessing-modal-overlay hidden">
+    <div class="blessing-modal-card">
+      <div class="blessing-crest">🌀</div>
+      <h2 class="blessing-title" id="blessingTitle">ESTRATO PURIFICADO · ESCOLHA SUA BÊNÇÃO ANCESTRAL</h2>
+      <p class="blessing-subtitle">O Abismo se curva à sua linhagem. Escolha uma Bênção Hierárquica para destravar novos nós na Árvore de Milestones antes de descer à nova camada procedural.</p>
+      
+      <div class="blessing-cards-grid" id="blessingCardsContainer">
+        <!-- Populado dinamicamente com 3 bênções -->
+      </div>
+
+      <div class="blessing-footer">
+        <button id="btnConfirmBlessing" class="btn-confirm-blessing" disabled>🌀 DESCER AO PRÓXIMO ABISMO PROCEDURAL</button>
+      </div>
+    </div>
+  </div>
+
   <!-- CABEÇALHO DO RUNTIME (MODO JOGO / F5 GODOT) -->
   <header class="dungeon-header">
     <div class="dungeon-brand">
       <span class="dungeon-logo">🗝️</span>
       <span class="dungeon-title">DUNGEON</span>
-      <select id="selectDungeonStratum" class="btn-header" style="margin-left: 4px; font-weight: bold; color: #fbbf24; background: #14161f; border: 1px solid #c9a227; padding: 3px 6px; font-size: 0.68rem; border-radius: 4px; cursor: pointer;">
-        <option value="estrato_1_cripta" selected>🧱 Estrato I · Cripta</option>
-        <option value="estrato_2_abatedouro">🩸 Estrato II · Abatedouro</option>
-      </select>
       <div id="heroCombatHUD" style="display: flex; align-items: center; gap: 6px; font-size: 0.66rem; color: #f3f4f6; margin-left: 4px; background: rgba(5, 5, 8, 0.78); padding: 3px 7px; border-radius: 4px; border: 1px solid #374151; white-space: nowrap;">
-        <span id="hudHeroClassBadge" style="color: #fbbf24; font-weight: bold; background: rgba(201, 162, 39, 0.15); border: 1px solid #c9a227; border-radius: 3px; padding: 1px 5px;">👤 Sobrevivente</span>
-        <span>❤️ <strong id="hudPlayerHp" style="color: #4ade80;">100</strong>/<span id="hudPlayerMaxHp">100</span></span>
+        <span id="hudHeroClassBadge" style="color: #fbbf24; font-weight: bold; background: rgba(201, 162, 39, 0.15); border: 1px solid #c9a227; border-radius: 3px; padding: 1px 5px; cursor: pointer;" title="Abrir Ficha de Personagem e Mochila">👤 Sobrevivente</span>
+        <span id="hudLivesContainer" title="Almas / Vidas Restantes do Pacto" style="display: flex; align-items: center; gap: 3px; background: rgba(220, 38, 38, 0.2); border: 1px solid #ef4444; padding: 1px 6px; border-radius: 3px;">
+          <span style="font-size: 0.65rem; color: #fca5a5; font-weight: bold;">ALMAS:</span>
+          <span id="hudLivesIcons">❤️❤️❤️</span>
+        </span>
+        <span id="hudChamberBadge" style="color: #cbd5e1; font-weight: bold; background: rgba(30, 41, 59, 0.7); border: 1px solid #475569; border-radius: 3px; padding: 1px 6px;">📍 Átrio</span>
+        
+        <!-- BARRA SOBERANA DE VIDA & DANO DO JOGADOR -->
+        <div class="hud-hp-bar-widget" title="Pontos de Vida & Dano Sofrido">
+          <div class="hud-hp-track">
+            <div id="hudPlayerHpDamageBar" class="hud-hp-damage-trail"></div>
+            <div id="hudPlayerHpFill" class="hud-hp-fill"></div>
+          </div>
+          <div class="hud-hp-text-overlay">
+            ❤️ <span id="hudPlayerHp">100</span> / <span id="hudPlayerMaxHp">100</span>
+          </div>
+        </div>
+
+        <span>⚡ <strong id="hudPlayerBurstVal" style="color: #38bdf8;">100</strong>/<span id="hudPlayerBurstMax">100</span> <small id="hudPlayerBurstHint" style="color: #93c5fd; font-size: 0.58rem;">[F/Shift]</small></span>
+        <span>🛡️ <strong id="hudPlayerArmadura" style="color: #a78bfa;">5%</strong></span>
         <span>⚔️ <strong id="hudStrikeTierName" style="color: #f87171;">Tier I: Corte</strong> (<strong id="hudPlayerDmg" style="color: #fbbf24;">28</strong>)</span>
         <span>💀 <strong id="hudPlayerCorpos" style="color: #fca5a5;">0</strong></span>
         <span>🥩 <strong id="hudResCarne" style="color: #f87171;">0</strong></span>
@@ -153,72 +205,230 @@
   <!-- CAMADA FLUTUANTE DE DANO & RECURSOS -->
   <div id="dungeonFloatingLayer"></div>
 
-  <!-- DOCK ESQUERDO (TOGGLE VIA TAB): FICHA DO PERSONAGEM & MILESTONES DO ESTRATO -->
-  <aside id="economyMilestoneDock" class="economy-milestone-dock collapsed">
-    <div class="econ-dock-header">
-      <span class="econ-dock-title">👤 PERSONAGEM & CICLO VISCERAL [TAB]</span>
-      <div style="display: flex; align-items: center; gap: 10px;">
-        <span id="econMilestoneProgressBadge" style="font-size: 0.72rem; color: #4ade80; font-weight: bold;">0 / 4</span>
-        <button id="btnCloseEconomyDock" title="Fechar Painel [TAB]" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.9rem; font-weight: bold;">✕</button>
-      </div>
-    </div>
+  <!-- HUD MOBILE-FIRST: ATALHOS TÁTEIS RÁPIDOS (BOTÃO REDONDO TAB & PAUSA) -->
+  <div id="mobileHudOverlay" class="mobile-hud-overlay">
+    <button id="btnMobileHeroTab" class="btn-mobile-fab" title="Grimório, Ficha de Personagem & Mochila [TAB]">
+      <span class="fab-icon" id="fabHeroIcon">👤</span>
+      <span class="fab-badge hidden" id="fabHeroBadge">!</span>
+    </button>
+    <button id="btnMobilePause" class="btn-mobile-fab btn-fab-pause" title="Pausar Incursão [ESC]">
+      <span class="fab-icon">⏸️</span>
+    </button>
+  </div>
 
-    <!-- FICHA DE INFORMAÇÃO DO PERSONAGEM (SOBREVIVENTE -> CLASSE HEROICA) -->
-    <div id="characterSheetContainer" class="character-sheet-card">
-      <div class="char-header-row">
-        <div class="char-avatar-crest" id="charSheetIcon">👤</div>
-        <div class="char-meta">
-          <div class="char-name" id="charSheetName">Sobrevivente do Vazio</div>
-          <div class="char-title" id="charSheetTitle">Cativo dos Sepulcros · Nível 1</div>
+  <!-- MODAL DE PAUSA UNIVERSAL GÓTICA (ESC / MOBILE) -->
+  <div id="dungeonPauseModalOverlay" class="dungeon-pause-overlay hidden">
+    <div class="pause-card">
+      <div class="pause-crest">⏸️</div>
+      <h2 class="pause-title">DOMÍNIO PAUSADO</h2>
+      <div class="pause-subtitle">A entropia do Vazio congelou no tempo</div>
+      
+      <div class="pause-audio-section">
+        <div class="pause-setting-row">
+          <span>🔊 Volume Efeitos (SFX)</span>
+          <input type="range" id="pauseSliderSfx" min="0" max="1" step="0.05" value="0.8" class="pause-slider">
+        </div>
+        <div class="pause-setting-row">
+          <span>🎵 Volume Música do Abismo</span>
+          <input type="range" id="pauseSliderMusic" min="0" max="1" step="0.05" value="0.6" class="pause-slider">
         </div>
       </div>
-      <div class="char-lore-text" id="charSheetLore">
-        Um renegado sem nome desperto na cripta gélida. Sobreviva às hordas, talhe cadáveres no Altar e atinja 3.200 PTS para consagrar sua Classe Heroica definitiva.
+
+      <div class="pause-actions-list">
+        <button id="btnResumeGame" class="btn-pause-primary">⚔️ Continuar Incursão [ESC]</button>
+        <button id="btnPauseRestart" class="btn-pause-secondary">🔄 Reiniciar Estrato</button>
       </div>
-      <div class="char-passive-box" id="charSheetPassive">
-        ✨ <strong>Passiva:</strong> Instinto de Sobrevivência (Esquiva e resistência desesperada)
+    </div>
+  </div>
+
+  <!-- MODAL DE GAME OVER TOTAL DO VAZIO (3 VIDAS ESGOTADAS) -->
+  <div id="dungeonGameOverModalOverlay" class="dungeon-game-over-overlay hidden">
+    <div class="game-over-card">
+      <div class="game-over-crest">💀</div>
+      <h2 class="game-over-title">A ALMA FOI DEVORADA PELO VAZIO</h2>
+      <div class="game-over-subtitle">Suas vidas se extinguiram na entropia do abismo</div>
+
+      <div class="game-over-stats-grid">
+        <div class="go-stat-item">
+          <span class="go-stat-label">Estrato Alcançado:</span>
+          <strong id="goStatStratum" class="go-stat-val">Cripta dos Ossos</strong>
+        </div>
+        <div class="go-stat-item">
+          <span class="go-stat-label">Onda Suportada:</span>
+          <strong id="goStatWave" class="go-stat-val">Onda 1</strong>
+        </div>
+        <div class="go-stat-item">
+          <span class="go-stat-label">Inimigos Abatidos:</span>
+          <strong id="goStatKills" class="go-stat-val">0</strong>
+        </div>
+        <div class="go-stat-item">
+          <span class="go-stat-label">Cadáveres Sacrificados:</span>
+          <strong id="goStatSacrifices" class="go-stat-val">0</strong>
+        </div>
+        <div class="go-stat-item full-width">
+          <span class="go-stat-label">Pontuação Litúrgica Final:</span>
+          <strong id="goStatScore" class="go-stat-val highlight">0</strong>
+        </div>
       </div>
-      <div class="char-stats-mini-grid">
-        <span title="Pontos de Vida Máximos">❤️ HP: <strong id="charStatHp">100</strong></span>
-        <span title="Dano Base">⚔️ Dano: <strong id="charStatDmg">28</strong></span>
-        <span title="Alcance de Ataque">🎯 Alcance: <strong id="charStatRange">2.9m</strong></span>
-        <span title="Velocidade de Movimento">🏃 Vel: <strong id="charStatSpeed">100%</strong></span>
-        <span title="Chance de Crítico">💥 Crítico: <strong id="charStatCrit">5%</strong></span>
-        <span title="Vampirismo / Cura por Abate">🩸 Dreno: <strong id="charStatVamp">0</strong></span>
+
+      <div class="game-over-actions">
+        <button id="btnRestartIncursionAfterGameOver" class="btn-game-over-action">
+          🩸 RENASCER NO ALTAR (NOVA INCURSÃO)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCK ESQUERDO (TOGGLE VIA TAB/I): GRIMÓRIO, INVENTÁRIO & MILESTONES -->
+  <aside id="economyMilestoneDock" class="economy-milestone-dock collapsed">
+    <div class="econ-dock-header">
+      <span class="econ-dock-title">📜 GRIMÓRIO DO VAZIO [TAB]</span>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <button id="btnCloseEconomyDock" title="Fechar Painel [TAB]" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1rem; font-weight: bold; padding: 2px 6px;">✕</button>
       </div>
     </div>
 
-    <div style="display: flex; justify-content: space-between; padding: 5px 12px; background: rgba(15, 17, 26, 0.95); border-bottom: 1px solid #1e293b; font-size: 0.65rem;">
-      <span>☠️ Abates: <strong id="dockTotalKills" style="color:#f87171;">0</strong></span>
-      <span>🏆 Score: <strong id="dockTotalScore" style="color:#fbbf24;">0</strong>/<span id="dockTargetScore" style="color:#4ade80;">3200</span></span>
-      <span>⚔️ <strong id="dockStrikeTier" style="color:#c084fc;">Golpe Tier I</strong></span>
+    <!-- SELETOR DE ABAS GÓTICAS -->
+    <div class="econ-tabs-bar">
+      <button id="tabBtnCharacter" class="econ-tab-btn active" title="Ficha de Personagem, Atributos GURPS e Mochila de Itens [Atalho: I]">
+        👤 FICHA & MOCHILA
+      </button>
+      <button id="tabBtnMilestones" class="econ-tab-btn" title="Árvore de Forja e Despertar dos Milestones [Atalho: TAB]">
+        ⚡ MILESTONES (<span id="econMilestoneProgressBadge">0 / 4</span>)
+      </button>
     </div>
-    <div class="econ-resources-grid">
-      <div class="econ-res-box">
-        <span class="econ-res-icon">💀</span>
-        <span class="econ-res-val" id="dockResCorpos">0</span>
-        <span class="econ-res-label">Corpos</span>
-      </div>
-      <div class="econ-res-box">
-        <span class="econ-res-icon">🥩</span>
-        <span class="econ-res-val" id="dockResCarne" style="color: #f87171;">0</span>
-        <span class="econ-res-label">Carne</span>
-      </div>
-      <div class="econ-res-box">
-        <span class="econ-res-icon">🦴</span>
-        <span class="econ-res-val" id="dockResOssos" style="color: #e2e8f0;">0</span>
-        <span class="econ-res-label">Ossos</span>
-      </div>
-      <div class="econ-res-box">
-        <span class="econ-res-icon">✨</span>
-        <span class="econ-res-val" id="dockResEssencia" style="color: #67e8f9;">0</span>
-        <span class="econ-res-label">Essência</span>
+
+    <!-- ABA 1: FICHA DE PERSONAGEM, ATRIBUTOS GURPS & INVENTÁRIO (MOCHILA) -->
+    <div id="tabViewCharacter" class="tab-view active">
+      <div class="character-sheet-scroll">
+        <!-- FICHA DO PERSONAGEM (SOBREVIVENTE -> CLASSE HEROICA) -->
+        <div id="characterSheetContainer" class="character-sheet-card">
+          <div class="char-header-row">
+            <div class="char-avatar-crest" id="charSheetIcon">👤</div>
+            <div class="char-meta">
+              <div class="char-name" id="charSheetName">Sobrevivente do Vazio</div>
+              <div class="char-title" id="charSheetTitle">Cativo dos Sepulcros · Nível 1</div>
+            </div>
+          </div>
+          <div class="char-passive-box" id="charSheetPassive">
+            ✨ <strong>Passiva:</strong> Instinto de Sobrevivência (Esquiva desesperada e recuperação contida no Altar)
+          </div>
+
+          <!-- PLANILHA GURPS DE ATRIBUTOS PRIMÁRIOS -->
+          <div class="char-gurps-grid">
+            <div class="gurps-attr-box">
+              <div class="gurps-attr-label">💪 FORÇA (FOR)</div>
+              <div class="gurps-attr-val-row">
+                <span class="gurps-attr-num" id="gurpsForVal">10</span>
+                <button class="btn-attr-up" id="btnUpForca" title="Evoluir FOR (+2.5 Dano Físico | +Capacidade de Corpos) [Custo: 4 🥩 Carne]">+</button>
+              </div>
+              <div class="gurps-attr-sub">Dano & Fardo</div>
+            </div>
+            <div class="gurps-attr-box">
+              <div class="gurps-attr-label">🏃 DESTREZA (DES)</div>
+              <div class="gurps-attr-val-row">
+                <span class="gurps-attr-num" id="gurpsDesVal">10</span>
+                <button class="btn-attr-up" id="btnUpDestreza" title="Evoluir DES (+Velocidade | +Crítico | +Taxa de Burst) [Custo: 4 ✨ Essência]">+</button>
+              </div>
+              <div class="gurps-attr-sub">Agilidade & Burst</div>
+            </div>
+            <div class="gurps-attr-box">
+              <div class="gurps-attr-label">🛡️ VITALIDADE (VIT)</div>
+              <div class="gurps-attr-val-row">
+                <span class="gurps-attr-num" id="gurpsVitVal">10</span>
+                <button class="btn-attr-up" id="btnUpVitalidade" title="Evoluir VIT (+12 Max HP | +Cura do Altar) [Custo: 4 🦴 Ossos]">+</button>
+              </div>
+              <div class="gurps-attr-sub">Vigor & Cura</div>
+            </div>
+          </div>
+
+          <!-- EQUIPAMENTOS ATIVOS (SLOTS DE COMBATE) -->
+          <div class="char-gear-section-title">⚔️ EQUIPAMENTO ATIVO</div>
+          <div class="char-gear-row">
+            <div class="gear-slot-box" id="gearSlotWeapon" title="Arma Equipada atualmente">
+              <span class="gear-slot-type">🗡️ ARMA</span>
+              <span class="gear-slot-name" id="gearWeaponName">Lâmina Improvisada</span>
+            </div>
+            <div class="gear-slot-box" id="gearSlotArmor" title="Armadura Equipada atualmente">
+              <span class="gear-slot-type">🛡️ ARMADURA</span>
+              <span class="gear-slot-name" id="gearArmorName">Farrapos (5%)</span>
+            </div>
+          </div>
+
+          <!-- MINI GRID DE ESTATÍSTICAS DE COMBATE -->
+          <div class="char-stats-mini-grid">
+            <span title="Pontos de Vida Máximos">❤️ HP: <strong id="charStatHp">100</strong></span>
+            <span title="Dano Base">⚔️ Dano: <strong id="charStatDmg">28</strong></span>
+            <span title="Mitigação de Armadura Passiva">🛡️ Armadura: <strong id="charStatArmadura">5%</strong></span>
+            <span title="Recurso Especial de Burst">⚡ Burst: <strong id="charStatBurst">100</strong></span>
+            <span title="Alcance de Ataque">🎯 Alcance: <strong id="charStatRange">3.0m</strong></span>
+            <span title="Velocidade de Movimento">🏃 Vel: <strong id="charStatSpeed">100%</strong></span>
+            <span title="Chance de Crítico">💥 Crítico: <strong id="charStatCrit">5%</strong></span>
+            <span title="Vampirismo / Cura por Abate">🩸 Dreno: <strong id="charStatVamp">0</strong></span>
+          </div>
+        </div>
+
+        <!-- SEÇÃO DO INVENTÁRIO / MOCHILA DE RELÍQUIAS -->
+        <div class="inventory-section">
+          <div class="inventory-header-row">
+            <span class="inventory-title">🎒 MOCHILA DE RELÍQUIAS</span>
+            <span id="inventoryCountBadge" class="inventory-count-badge">0 / 8</span>
+          </div>
+          <div class="inventory-grid" id="inventorySlotsGrid">
+            <!-- 8 Slots Populados dinamicamente via JS -->
+          </div>
+
+          <!-- PAINEL DE INSPEÇÃO DO ITEM SELECIONADO NA MOCHILA -->
+          <div id="inventoryItemInspector" class="inventory-inspector hidden">
+            <div class="inspector-header">
+              <span id="inspItemIcon" class="insp-icon">⚔️</span>
+              <div class="insp-meta">
+                <div id="inspItemName" class="insp-name">Nome da Relíquia</div>
+                <div id="inspItemRarity" class="insp-rarity">RARA</div>
+              </div>
+            </div>
+            <div id="inspItemDesc" class="insp-desc">Descrição do item...</div>
+            <div id="inspItemStats" class="insp-stats-box"></div>
+            <div class="insp-actions-row">
+              <button id="btnInspEquip" class="btn-insp-equip">⚔️ EQUIPAR</button>
+              <button id="btnInspSalvage" class="btn-insp-salvage" title="Converte em +8 Carne, +8 Ossos e +14 Essência no Altar">🩸 TALHAR NO ALTAR</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="econ-cycle-hint">
-      Abata monstros ➔ Colete 💀 ➔ Transmute no Altar [E] em 🥩/🦴/✨ ➔ Forje Milestones:
+
+    <!-- ABA 2: ÁRVORE DE MILESTONES & FORJA NO ALTAR -->
+    <div id="tabViewMilestones" class="tab-view hidden">
+      <!-- PAINEL DE RECURSOS VISCERAIS DO ALTAR -->
+      <div class="econ-resources-grid">
+        <div class="econ-res-box">
+          <span class="econ-res-icon">💀</span>
+          <span class="econ-res-val" id="dockResCorpos">0</span>
+          <span class="econ-res-label">Corpos</span>
+        </div>
+        <div class="econ-res-box">
+          <span class="econ-res-icon">🥩</span>
+          <span class="econ-res-val" id="dockResCarne" style="color: #f87171;">0</span>
+          <span class="econ-res-label">Carne</span>
+        </div>
+        <div class="econ-res-box">
+          <span class="econ-res-icon">🦴</span>
+          <span class="econ-res-val" id="dockResOssos" style="color: #e2e8f0;">0</span>
+          <span class="econ-res-label">Ossos</span>
+        </div>
+        <div class="econ-res-box">
+          <span class="econ-res-icon">✨</span>
+          <span class="econ-res-val" id="dockResEssencia" style="color: #67e8f9;">0</span>
+          <span class="econ-res-label">Essência</span>
+        </div>
+      </div>
+      <div class="econ-cycle-hint">
+        Abata monstros ➔ Colete 💀 ➔ Transmute no Altar [E] ➔ Forje nós na Árvore:
+      </div>
+      <!-- LISTA 100% VISÍVEL E CONFORTÁVEL DOS MILESTONES -->
+      <div id="milestoneListContainer" class="milestone-list"></div>
     </div>
-    <div id="milestoneListContainer" class="milestone-list"></div>
   </aside>
 
   <!-- PAINEL DIREITO RECOLHÍVEL: DEBUG DE COLISORES & MOTOR -->
@@ -250,6 +460,27 @@
       <button class="btn-debug-quick" id="btnDbgNextWave">🌊 Forçar Onda</button>
       <button class="btn-debug-quick" id="btnDbgPerlinStratum2" style="grid-column: span 2; border-color: #c9a227; color: #fbbf24;">🌀 Meta Score &➔ Gerar Estrato II (Perlin)</button>
     </div>
+
+    <!-- SELETOR DE ESTRATO DO VAZIO (DEBUG ONLY) -->
+    <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid #334155;">
+      <div style="font-size: 0.68rem; color: #38bdf8; font-weight: bold; margin-bottom: 4px;">🗺️ Estrato do Abismo (Debug):</div>
+      <select id="selectDungeonStratum" class="btn-header" style="width: 100%; font-weight: bold; color: #fbbf24; background: #14161f; border: 1px solid #c9a227; padding: 4px 6px; font-size: 0.7rem; border-radius: 4px; cursor: pointer;">
+        <option value="estrato_1_cripta" selected>🧱 Estrato I · Cripta dos Ossos</option>
+        <option value="estrato_2_abatedouro">🩸 Estrato II · Abatedouro de Sangue</option>
+        <option value="estrato_3_catacumbas">💀 Estrato III · Catacumbas das Câmaras</option>
+      </select>
+    </div>
+
+    <!-- PÍLULAS DE LINHAGEM HEROICA (DEBUG ONLY) -->
+    <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid #334155;">
+      <div style="font-size: 0.68rem; color: #fbbf24; font-weight: bold; margin-bottom: 4px;">🧪 Troca de Linhagem Heroica (Debug Only):</div>
+      <div class="debug-class-pills" style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
+        <button class="btn-class-pill" data-class="sobrevivente" style="background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-size: 0.65rem; padding: 4px 6px; border-radius: 4px; cursor: pointer;">👤 Sobrevivente</button>
+        <button class="btn-class-pill" data-class="cavaleiro_negro" style="background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-size: 0.65rem; padding: 4px 6px; border-radius: 4px; cursor: pointer;">🛡️ Cavaleiro</button>
+        <button class="btn-class-pill" data-class="dr_peste" style="background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-size: 0.65rem; padding: 4px 6px; border-radius: 4px; cursor: pointer;">🧪 Dr. Peste</button>
+        <button class="btn-class-pill" data-class="profanador" style="background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-size: 0.65rem; padding: 4px 6px; border-radius: 4px; cursor: pointer;">🗡️ Profanador</button>
+      </div>
+    </div>
   </aside>
 
   <!-- NOTIFICAÇÃO CENTRAL DE ONDAS -->
@@ -257,8 +488,18 @@
     <div id="waveNotificationText" class="wave-notification-text">🌊 ONDA 1 INICIADA</div>
   </div>
 
-  <!-- BANNER INTERATIVO DO ALTAR TORUS 4X4 -->
-  <div id="altarPromptBanner" class="altar-prompt-banner hidden">
+  <!-- BANNER TRIUNFAL DE COLHEITA DE ESSÊNCIA DO TALHO (COM MOVIMENTO E DESTAQUE) -->
+  <div id="altarHarvestToast" class="altar-harvest-toast hidden">
+    <div class="harvest-toast-glow"></div>
+    <div class="harvest-toast-crest">✨</div>
+    <div class="harvest-toast-body">
+      <div class="harvest-toast-title">TALHO CONSAGRADO NO ALTAR</div>
+      <div id="harvestToastDetails" class="harvest-toast-details">+26 ✨ ESSÊNCIA PURA · +10 🥩 CARNE · +12 🦴 OSSOS</div>
+    </div>
+  </div>
+
+  <!-- BANNER INTERATIVO DO ALTAR TORUS 4X4 (OCULTO - DIEGÉTICO NO CHÃO) -->
+  <div id="altarPromptBanner" class="altar-prompt-banner hidden" style="display: none !important;">
     <div class="altar-prompt-header">
       <span class="altar-prompt-icon">🩸</span>
       <span class="altar-prompt-title">ALTAR DE REFINO DO TALHO [4x4]</span>
@@ -283,6 +524,25 @@
     </div>
   </div>
 
+  <!-- BANNER INTERATIVO DE ARCA / BAÚ DE CÂMARA -->
+  <div id="chestPromptBanner" class="altar-prompt-banner hidden" style="border-color: #38bdf8;">
+    <div class="altar-prompt-header">
+      <span class="altar-prompt-icon">🗝️</span>
+      <span id="hudChestTitle" class="altar-prompt-title" style="color: #38bdf8;">ARCA DO OSSÁRIO</span>
+    </div>
+    <div class="altar-prompt-stats">
+      <div class="altar-stat-item">
+        <span class="altar-stat-label">Conteúdo:</span>
+        <strong id="hudChestDesc" class="altar-stat-value" style="color: #38bdf8;">Relíquia Ancestral & Recursos</strong>
+      </div>
+    </div>
+    <div class="altar-prompt-actions">
+      <button id="btnOpenChest" class="btn-altar-action" style="border-color: #38bdf8; color: #38bdf8;">
+        🗝️ Abrir Arca (<strong>E</strong>)
+      </button>
+    </div>
+  </div>
+
   <!-- RODAPÉ DE TELEMETRIA & CONTROLES DO JOGADOR -->
   <footer class="dungeon-footer">
     <div>Posição: <strong id="telemetryCoord">12 , 12</strong></div>
@@ -290,7 +550,7 @@
     <div>Luzes Vivas: <strong id="telemetryLightsCount">0</strong></div>
     <div>Combate: <strong style="color:#4ade80;">Auto-Attack por Aproximação</strong></div>
     <div style="margin-left: auto; color: #fbbf24; font-size: 0.7rem;">
-      🎮 <strong>WASD</strong>: Mover | <strong>Auto / Espaço</strong>: Golpear (Raios/Rodopio) | <strong>SHIFT</strong>: Dash (Saqueador) | <strong>E</strong>: Altar | <strong>TAB</strong>: Milestones
+      🎮 <strong>WASD</strong>: Mover | <strong>Auto / Espaço</strong>: Golpear | <strong>SHIFT/F</strong>: Especial | <strong>E</strong>: Altar / Baú | <strong>TAB / I</strong>: Ficha & Mochila
     </div>
   </footer>
 

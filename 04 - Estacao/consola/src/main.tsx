@@ -41,6 +41,17 @@ const Palacio = lazy(() => import('./paginas/Palacio.tsx'))
 // Manipulação direta 3D, segmentação de atores e batismo cognitivo.
 const PoseStudio = lazy(() => import('./paginas/PoseStudio.tsx'))
 
+// A SALA DAS MÁQUINAS (#/arcade): os emuladores, numa moldura da consola.
+// Lazy — quem não joga não paga. ==A janela não emula: é o corpo do relé que
+// emula==, e é isso que impede dois emuladores de discordarem sobre o mesmo jogo.
+const Arcade = lazy(() => import('./paginas/Arcade.tsx'))
+
+// A GALERIA SOBERANA (#/galeria): o cofre de fotos, capturas e ficheiros do Macbunto.
+const GaleriaSoberana = lazy(() => import('./paginas/GaleriaSoberana.tsx'))
+
+// A CENTRAL DA FORJA (#/forja): mesa de briefing com a Raven e catálogo de builds sandboxed.
+const CentralForja = lazy(() => import('./paginas/CentralForja.tsx'))
+
 // A RAVEN (#/raven): o corpo e a caderneta numa página própria (2026-10-25).
 // Não é uma caixa do admin — é um módulo, como o Palácio e o Studio. O import
 // vive no topo (carrega com a casa); aqui fica só a nota da decisão.
@@ -106,6 +117,40 @@ function Raiz() {
       <Suspense fallback={<div className="admin-carregando">a abrir o Pose Studio…</div>}>
         <PoseStudio />
       </Suspense>
+    )
+  } else if (rota.startsWith('#/arcade')) {
+    // A SALA por cima da consola, como a administração: o corpo da Raven fica
+    // montado por baixo (é ele que responde e conta). A sala traz o seu próprio
+    // corpo de jogo — e é esse, e só esse, que emula.
+    conteudo = (
+      <>
+        <App />
+        <Suspense fallback={<div className="admin-carregando">a abrir a sala…</div>}>
+          <Arcade />
+        </Suspense>
+      </>
+    )
+  } else if (rota.startsWith('#/galeria')) {
+    conteudo = (
+      <>
+        <App />
+        <div className="admin-camada">
+          <Suspense fallback={<div className="admin-carregando">a abrir a galeria soberana…</div>}>
+            <GaleriaSoberana />
+          </Suspense>
+        </div>
+      </>
+    )
+  } else if (rota.startsWith('#/forja')) {
+    conteudo = (
+      <>
+        <App />
+        <div className="admin-camada">
+          <Suspense fallback={<div className="admin-carregando">a abrir a central da forja…</div>}>
+            <CentralForja />
+          </Suspense>
+        </div>
+      </>
     )
   } else if (rota.startsWith('#/admin')) {
     // ==O CORPO NÃO SAI DE CENA NA ADMINISTRAÇÃO (2026-10-25).== Antes o admin

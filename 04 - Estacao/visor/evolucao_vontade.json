@@ -1,6 +1,25 @@
 {
 	"iniciativas": [
 		{
+			"id": "desejo_curadoria_apps_sandbox_git_marcus",
+			"eixo": "instrumentos",
+			"tipo": "desejo",
+			"titulo": "Curadoria e Organização dos Apps do Sandbox e Publicação no Git Oficial do Marcus",
+			"alvo": "apps/ e 04 - Estacao/ferramentas/",
+			"caminhos": [
+				"apps/",
+				"04 - Estacao/ferramentas/",
+				".opencode/skills/forja/SKILL.md"
+			],
+			"pensamento": "Vejo ferramentas soltas e protótipos de jogos que nasceram no sandbox da Forja sem catalogação central. Desejo administrar e organizar cada artefato, validar seu estado executável e assegurar que as builds consagradas estejam limpas e prontas para publicação no Git oficial do Marcus.",
+			"acao_proposta": "Auditar ferramentas soltas (.mjs, .ps1, scripts de deploy), catalogar no Códice da Forja e em apps/catalogo.json, validar testes verdes (validar_forja.mjs 100%) e organizar a publicação no repositório Git oficial de Marcus.",
+			"escopo_sandbox": "requer_aprovacao",
+			"estado": "viva",
+			"prova": "",
+			"criada_em": "2026-11-05T16:19:57",
+			"atualizada_em": "2026-11-05T16:19:57"
+		},
+		{
 			"id": "vontade_sandbox_fechadura_2026_10_28",
 			"eixo": "autonomia",
 			"tipo": "sandbox_patch",
@@ -16,7 +35,8 @@
 			"estado": "provada",
 			"prova": "2026-10-28: guarda.ts + hook tool.execute.before no visor_raven.ts; 20 provas novas (plugin 112/112); zonas lidas do evolucao.py real (teste compara com o ficheiro); 9 de 11 escritas da cura seriam recusadas -> nasce em modo sombra; commit c86b022.",
 			"criada_em": "2026-10-28T18:24:01",
-			"atualizada_em": "2026-10-28T18:24:01"
+			"atualizada_em": "2026-11-02T22:55:10",
+			"marco_chave": "vontade_sandbox_fechadura_2026_10_28"
 		},
 		{
 			"id": "vontade_autocritica_curar_por_medicao_2026_10_28",
@@ -54,7 +74,8 @@
 			"estado": "provada",
 			"prova": "8o sinal no diagnostico (analisarCache em src/paginas/diagnostico.ts + AdminDiagnostico.tsx), com 5 testes novos; npm test 188/188; npm run build exit 0; test_evolucao.py OK (90 verificacoes). Medido ao vivo no hub: 8 sinais.",
 			"criada_em": "2026-10-28T16:48:25",
-			"atualizada_em": "2026-10-28T16:54:46"
+			"atualizada_em": "2026-11-02T22:55:20",
+			"marco_chave": "vontade_autocritica_medir_antes_de_acusar_2026_10_28"
 		},
 		{
 			"id": "vontade_corpo_amortecer_repouso_2026_10_27",
@@ -1240,5 +1261,5 @@
 			]
 		}
 	],
-	"updated_at": "2026-10-28T18:24:01"
+	"updated_at": "2026-11-05T16:19:57"
 }

@@ -6,6 +6,11 @@
       "command": ["node", "C:\\Users\\marcu\\Raven\\04 - Estacao\\arcade\\mcp.mjs"],
       "enabled": true,
       "timeout": 30000
+    },
+    "threejsresources": {
+      "type": "remote",
+      "url": "https://threejsresources.com/api/mcp",
+      "enabled": true
     }
   }
 }

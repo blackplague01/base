@@ -20,6 +20,21 @@ Os gestos `gerado` são tabelas de keyframes em código (eu escrevo e meço). Os
 Imagem) e carregados de `public/assets/anims/`; o `catalogo.json` é lido ao
 arrancar e regista-os em `CLIPES`/`ANIM_PARA_CLIPE`.
 
+## Lógica de Expressão — tabela determinística
+
+| Sentimento            | Gesto             | Estado | Regra de sequência  | Quando não usar            |
+| :-------------------- | :---------------- | :----- | :------------------ | :------------------------- |
+| Acerto simples | `paz` | 👑 | Primeiro | Se há celebração (`festa`) |
+| Acerto celebrado | `festa` | 👑 | Só após `paz` | Se ainda não há acerto |
+| Hesitação no acerto | `muita_duvida` | 🔥 | Só quando há dúvida | Se o acerto é simples |
+| Firmeza / confirmação | `forca` | 👑 | Fechamento | Se ainda há dúvida |
+| Foco / precisão | `mira` | 🔥 | Quando há direção | Se não há alvo |
+| Criação | `guitarra` | 🌱 | Configurar primeiro | Sem ficha / nunca usado |
+| Revelação | `apresentacao` | 🌱 | Configurar primeiro | Sem ficha / nunca usado |
+| Defesa / fechamento | `bracos_cruzados` | 🌱 | Configurar primeiro | Sem ficha / nunca usado |
+
+> Regra: uma tag por fala. Sequência respeitada, nunca sobreposta.
+
 ## Gestos canónicos (2026-10-23)
 
 | Tag | Fonte | Ficheiro / duração | Origem | Medido |

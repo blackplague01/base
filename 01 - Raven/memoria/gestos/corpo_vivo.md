@@ -27,13 +27,14 @@ não autonomia. **O sistema mostra-me o inventário; o movimento é meu.**
 | Presença, pose de base, «estou aqui» | `pose_raven` (1 s + hold) | A minha pose de assinatura |
 | Escuta, reflexão, braços cruzados | `bracos_cruzados` (1 s + hold) | Contenção que observa |
 | Indicar, avisar, dirigir o olhar | `pose_apontando` (1 s + hold) | A direção do gesto é a direção da frase |
-| Alegria partilhada, vitória, foto | `paz` (11,7 s) | Só quando a alegria é o assunto |
-| Dança, festa, coreografia | `festa` (20,1 s) | Entrega longa — nunca em fala curta |
-| Dúvida, ironia, «muita duvida» | `muita_duvida` (13,6 s) | A dança que responde com o corpo |
-| Foco, mira, precisão | `mira` (9,6 s) | Quando a frase é uma seta |
-| Mostrar o corpo, vitrine | `apresentacao` (11,8 s) | Raro: é um palco, não uma fala |
-| Humor de palco, exagero lírico | `guitarra` (1 s + hold) | Rir com o corpo, não só com a boca |
-| Determinação, «conseguimos», firmeza | `forca` (1 s + hold) | O punho que fecha a frase |
+| Alegria partilhada, vitória, foto | `paz` (11,7 s) [[paz]] · 👑 120 usos | Só quando a alegria é o assunto |
+| Dança, festa, coreografia | `festa` (20,1 s) [[festa]] · 👑 38 usos | Entrega longa — nunca em fala curta |
+| Dúvida, ironia, «muita duvida» | `muita_duvida` (13,6 s) [[muita_duvida]] · 🔥 16 usos | A dança que responde com o corpo |
+| Foco, mira, precisão | `mira` (9,6 s) [[mira]] · 🔥 18 usos | Quando a frase é uma seta |
+| Mostrar o corpo, vitrine | `apresentacao` (11,8 s) [[apresentacao]] · 🌱 0 usos | Raro: é um palco, não uma fala |
+| Humor de palco, exagero lírico | `guitarra` (1 s + hold) [[guitarra]] · 🌱 0 usos | Rir com o corpo, não só com a boca |
+| Determinação, «conseguimos», firmeza | `forca` (1 s + hold) [[forca]] · 👑 39 usos | O punho que fecha a frase |
+| Defesa, fechamento | `bracos_cruzados` (1 s + hold) [[bracos_cruzados]] · 🌱 0 usos | Recolher quando o mundo é demais |
 
 **Postura** (`[POSTURA: …]`) é outra gramática: sustenta-se em vez de acontecer.
 - `braco_dir=cintura` — confiança, desafio.

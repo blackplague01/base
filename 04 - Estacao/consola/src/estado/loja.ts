@@ -322,6 +322,19 @@ function lerChat(): Fala[] {
 // longa empurrava as outras para fora da memória do browser.
 const TECTO_POR_CONVERSA = 200
 
+/**
+ * A conversa da fala mais recente que TEM dono. Devolve `""` só quando a gaveta
+ * ainda não conheceu nenhuma sessão — aí não há nada a herdar e inventar um id
+ * seria pior do que admitir que a fala é a primeira de uma conversa nova.
+ */
+function ultimaSessaoConhecida(falas: Fala[]): string {
+  for (let i = falas.length - 1; i >= 0; i--) {
+    const ses = (falas[i]?.sessao ?? "").trim()
+    if (ses) return ses
+  }
+  return ""
+}
+
 function podarFalas(todas: Fala[]): Fala[] {
   const contagem: Record<string, number> = {}
   const saida: Fala[] = []
@@ -639,7 +652,16 @@ export const usarLoja = create<Loja>((set) => ({
     set((s) => {
       const limpoNovo = limparTextoReconciliacao(f.texto)
       // A conversa desta fala: a que veio dita, ou a aba que está à frente.
-      const alvoSes = (ses ?? s.abaAtiva ?? s.stats?.sessao ?? s.sessoes?.viva ?? "").trim()
+      //
+      // ==SEM DONO NÃO É UMA CONVERSA (02/11).== Antes, quando `ses`, `abaAtiva`,
+      // `stats.sessao` e `sessoes.viva` estavam todos vazios, a fala entrava com
+      // `sessao: ""` — e uma fala sem sessão **não aparece em aba nenhuma**: era
+      // escrita para o localStorage e nunca lida (6 órfãs medidas na cache do
+      // Criador). A gaveta já sabe a conversa mais recente com dono: é essa que
+      // se herda, em vez de inventar um id.
+      const dita = (ses ?? "").trim()
+      const daAba = (s.abaAtiva ?? "").trim() || (s.stats?.sessao ?? "").trim() || (s.sessoes?.viva ?? "").trim()
+      const alvoSes = dita || daAba || ultimaSessaoConhecida(s.falas)
       const fala: Fala = { ...f, sessao: alvoSes }
 
       // ==A MESMA FALA NÃO ENTRA DUAS VEZES (28/10):== a dedupe antiga olhava só

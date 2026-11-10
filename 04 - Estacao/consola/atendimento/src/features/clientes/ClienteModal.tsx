@@ -480,8 +480,6 @@ function preverAviso(
   }
   if (pago === null)
     return 'situação de agenda, mas o sinal não foi anotado'
-  if (esperado === 'parcial' && saldo <= 0)
-    return 'sinal completo — pode marcar como Tatuei'
   if (esperado === 'total' && saldo > 0)
     return `falta ${dinheiro(saldo)} para quitar`
   return null

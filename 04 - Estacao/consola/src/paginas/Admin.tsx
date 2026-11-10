@@ -29,9 +29,6 @@ import {
   type EstadoAtendimento,
   alternarShell,
   enviarComando,
-  lerProvider,
-  type EstadoProvider,
-  definirProvider,
   enviarFicheirosIpad,
   lerRecebidosIpad,
   type FicheiroIpad,
@@ -48,6 +45,18 @@ import { documentoVisivel } from "../lib/visibilidade"
 import { useObservador } from "../lib/observador"
 import { bloquearAgora, liberarDispositivos } from "../lib/bloqueio"
 import { ModalAparencia } from "../paineis/ModuloAparencia"
+import {
+  URL_SALA,
+  comandoSala,
+  contagemRoms,
+  horaCurta,
+  lerRomsSala,
+  lerSala,
+  resumoSala,
+  tamanhoLegivel,
+  type EstadoSala,
+  type RomsSala,
+} from "./salaMaquinas"
 
 // O estado do MCP, em português. Fonte: o enum da API do opencode.
 const ROTULO_MCP: Record<string, string> = {
@@ -65,6 +74,42 @@ const ROTULO_PAPEL: Record<string, string> = {
   no: "nó remoto",
   observador: "observador",
 }
+
+// O MACBUNTO — o segundo corpo, fora da rede do hub. O hub só escuta em
+// 127.0.0.1, por isso ele não pode anunciar-se em /api/rede; entra no admin
+// pela única porta que tem: o serviço de estado raven-mao (:8080).
+type EstadoMao = {
+  no: string
+  host: string
+  plataforma: string
+  nucleos: number
+  uptime_s: number
+  ram: { total_gb: number; livre_gb: number }
+  disco: { total_gb: number; livre_gb: number }
+  ssh: string
+  tailscale_ip: string
+  espelhos: { total: number; ultimo: string | null; idade_horas: number | null }
+  gaveta: {
+    pendentes: number
+    ultimo_ts: string | null
+    ultimo_tipo: string | null
+    idade_horas?: number | null
+    recentes?: Array<{
+      id: string
+      ts: string
+      tipo: string
+      texto: string
+      estado: string
+    }>
+  }
+  ts: string
+}
+
+// Casa primeiro, tailnet depois: fica o primeiro que responder.
+const MAO_URLS = [
+  "http://192.168.15.42:8080/status",
+  "http://100.81.143.32:8080/status",
+]
 
 // Os módulos: o que existe (ou existirá). `estado` é honesto — nunca fingido.
 const MODULOS: Array<{
@@ -117,6 +162,33 @@ const MODULOS: Array<{
 
   },
   {
+    // ==A SALA DAS MÁQUINAS (2026-10-28): NES + SNES num corpo que emula.==
+    // O relé (:7801) diz o estado; a página /corpo.html é a máquina. Aqui fica
+    // a porta e a luz — o painel completo dentro da consola vem em F4.
+    nome: "Sala das Máquinas",
+    nota: "SNES + GBA + N64 + PS1 · relé :7801",
+    mono: false,
+    estado: "ABRIR",
+    temToggle: false,
+    href: "#/arcade",
+  },
+  {
+    nome: "Galeria & Cofre Soberano",
+    nota: "Acervo de fotos, capturas e ficheiros do Macbunto · :8080",
+    mono: false,
+    estado: "ABRIR",
+    temToggle: false,
+    href: "#/galeria",
+  },
+  {
+    nome: "Central da Forja & Builds",
+    nota: "Staging Hub · Briefing com a Raven e catálogo de builds ativas",
+    mono: false,
+    estado: "ABRIR",
+    temToggle: false,
+    href: "#/forja",
+  },
+  {
     nome: "Sistema",
     nota: "máquina, processos, discos",
     mono: false,
@@ -147,10 +219,10 @@ const CHAVE_ABERTAS = "admin.secoes"
 const ABERTAS_PADRAO: Record<string, boolean> = {
   mcp: true,
   modulos: true,
+  sala: true,
   aparencia: true,
   rede: true,
   maquina: true,
-  provider: true,
   comandos: true,
 }
 
@@ -168,7 +240,6 @@ type SecaoProps = {
 
 /** Uma secção emoldurada do painel, com um TOGGLE no título (recolhe/abre). */
 function Secao({ titulo, contagem, aberta, onToggle, classeExtra = "", children }: SecaoProps) {
-  const sufixo = typeof contagem === "number" ? ` (${contagem})` : ""
   return (
     <section className={"admin-secao card-painel " + classeExtra}>
       <button
@@ -178,11 +249,10 @@ function Secao({ titulo, contagem, aberta, onToggle, classeExtra = "", children 
         onClick={onToggle}
       >
         <span className={"admin-caret" + (aberta ? " aberta" : "")} aria-hidden="true">
-          •
+          {aberta ? "▾" : "▸"}
         </span>
         <span className="admin-secao-nome">
           {titulo}
-          {sufixo}
         </span>
         {typeof contagem === "number" ? (
           <span className="admin-secao-contagem">{contagem}</span>
@@ -319,15 +389,21 @@ export default function Admin() {
 
   const [mcp, setMcp] = useState<EstadoMcp | null>(null)
   const [rede, setRede] = useState<EstadoRede | null>(null)
+  const [mao, setMao] = useState<EstadoMao | null>(null)
+  const [maoEm, setMaoEm] = useState<number>(0)
   const [auditoria, setAuditoria] = useState<EstadoAuditoria | null>(null)
   const [sistema, setSistema] = useState<EstadoSistema | null>(null)
   const [cpuHist, setCpuHist] = useState<number[]>([])
   const [tarefas, setTarefas] = useState<Record<string, string>>({})
-  const [provider, setProvider] = useState<EstadoProvider | null>(null)
-  const [modeloEscolhido, setModeloEscolhido] = useState<string>("")
-  const [feedbackProvider, setFeedbackProvider] = useState<string>("")
   const [atendimento, setAtendimento] = useState<EstadoAtendimento | null>(null)
   const [modalAparenciaAberta, setModalAparenciaAberta] = useState(false)
+
+  // A SALA DAS MÁQUINAS (relé :7801). O que emula é o CORPO — a página que se
+  // abre daqui. O relé só diz a verdade sobre o que está a correr.
+  const [sala, setSala] = useState<EstadoSala | null>(null)
+  const [romsSala, setRomsSala] = useState<RomsSala | null>(null)
+  const [feedbackSala, setFeedbackSala] = useState("")
+  const [ocupadoSala, setOcupadoSala] = useState(false)
 
   // A MÁQUINA & FICHEIROS (a mão nativa): hardware e disco REAIS do hub.
   const [ficha, setFicha] = useState<Record<string, unknown> | null>(null)
@@ -408,23 +484,61 @@ export default function Admin() {
     }
   }, [])
 
+  // A SALA DAS MÁQUINAS: o relé é um serviço à parte (:7801). Se não responde,
+  // a sala está fechada — e diz-se, não se finge um ecrã preto.
+  useEffect(() => {
+    let vivo = true
+    async function ciclo() {
+      if (!documentoVisivel()) return
+      const estado = await lerSala()
+      if (!vivo) return
+      setSala(estado)
+      setRomsSala(estado ? await lerRomsSala() : null)
+    }
+    ciclo()
+    const timer = setInterval(ciclo, 5000)
+    return () => {
+      vivo = false
+      clearInterval(timer)
+    }
+  }, [])
+
+  async function actualizarSala() {
+    const estado = await lerSala()
+    setSala(estado)
+    setRomsSala(estado ? await lerRomsSala() : null)
+    setFeedbackSala(
+      estado
+        ? "estado relido do relé"
+        : "o relé não responde — arranca-o com «npm run arrancar» em 04 - Estacao/arcade",
+    )
+  }
+
+  async function alternarPausaSala() {
+    setOcupadoSala(true)
+    const r = await comandoSala("pausa", { valor: !sala?.pausado })
+    setOcupadoSala(false)
+    setFeedbackSala(
+      r.ok ? (r.pausado ? "máquina em pausa" : "máquina a correr") : `recusado: ${r.erro ?? "sem motivo"}`,
+    )
+    await actualizarSala()
+  }
+
   const alternar = (id: string) => setAbertas((a) => ({ ...a, [id]: !a[id] }))
 
   async function atualizarTudo() {
-    const [m, r, a, s, t, p] = await Promise.all([
+    const [m, r, a, s, t] = await Promise.all([
       lerMcp(),
       lerRede(),
       lerAuditoria(),
       lerSistema(),
       lerTarefas(),
-      lerProvider(),
     ])
     setMcp(m)
     setRede(r)
     setAuditoria(a)
     setSistema(s)
     setTarefas(t)
-    setProvider(p)
     if (s?.disponivel && typeof s.cpu_pct === "number") {
       setCpuHist((prev) => [...prev.slice(-23), s.cpu_pct!])
     }
@@ -434,13 +548,12 @@ export default function Admin() {
     let vivo = true
     async function ciclo() {
       if (!documentoVisivel()) return
-      const [m, r, a, s, t, p] = await Promise.all([
+      const [m, r, a, s, t] = await Promise.all([
         lerMcp(),
         lerRede(),
         lerAuditoria(),
         lerSistema(),
         lerTarefas(),
-        lerProvider(),
       ])
       if (!vivo) return
       setMcp(m)
@@ -448,7 +561,6 @@ export default function Admin() {
       setAuditoria(a)
       setSistema(s)
       setTarefas(t)
-      setProvider(p)
       if (s?.disponivel && typeof s.cpu_pct === "number") {
         setCpuHist((prev) => [...prev.slice(-23), s.cpu_pct!])
       }
@@ -459,6 +571,43 @@ export default function Admin() {
       vivo = false
       clearInterval(timer)
     }
+  }, [])
+
+  // O macbunto: não passa pelo hub (ele só escuta em 127.0.0.1). Fala-se com
+  // ele directamente — LAN ou tailnet, o primeiro que responder.
+  useEffect(() => {
+    let vivo = true
+    async function lerMao() {
+      if (!documentoVisivel()) return
+      for (const url of MAO_URLS) {
+        try {
+          const r = await fetch(url, { signal: AbortSignal.timeout(3000) })
+          if (!r.ok) continue
+          const j = (await r.json()) as EstadoMao
+          if (vivo) {
+            setMao(j)
+            setMaoEm(Date.now())
+          }
+          return
+        } catch {
+          // tenta o próximo endereço
+        }
+      }
+      if (vivo) setMao(null)
+    }
+    lerMao()
+    const t = setInterval(lerMao, 5000)
+    return () => {
+      vivo = false
+      clearInterval(t)
+    }
+  }, [])
+
+  // Um tique por segundo, só para o «vivo há Xs» não congelar entre batimentos.
+  const [, setTique] = useState(0)
+  useEffect(() => {
+    const t = setInterval(() => setTique((v) => v + 1), 1000)
+    return () => clearInterval(t)
   }, [])
 
   // Seleciona automaticamente o primeiro nó vivo se nenhum estiver selecionado
@@ -480,16 +629,14 @@ export default function Admin() {
     }
   }, [tarefas, tarefaEscolhida])
 
-  // Alinha o seletor de provider com o modelo VIVO (o que a sessão usa de facto)
-  useEffect(() => {
-    if (provider?.atual && !modeloEscolhido) setModeloEscolhido(provider.atual)
-  }, [provider, modeloEscolhido])
-
   const servidores = mcp?.servidores ?? []
   const hubVivo = Boolean(rede || sistema?.disponivel || mcp)
   // «Mãos» são máquinas. As sessões do opencode são mentes — aparecem no
   // recenseamento, mas não se misturam com os acessos das máquinas.
   const maquinas = (rede?.nos ?? []).filter((n) => n.papel !== "agente")
+  const maoIdade = maoEm ? Math.round((Date.now() - maoEm) / 1000) : null
+  const maoFresca = maoIdade !== null && maoIdade < 12
+
   const agentes = (rede?.nos ?? []).filter((n) => n.papel === "agente")
   // OS OBSERVADORES QUE FALAM DE SI: o iPad reporta a sua ficha; ==o Blackplague
   // vê-a aqui, no inverso de lhe mandar um aviso.==
@@ -502,27 +649,6 @@ export default function Admin() {
     noSelecionadoObj && noSelecionadoObj.papel !== "hub"
       ? noSelecionadoObj.permitir_shell
       : rede?.permitir_shell
-
-  // Aplicar um provider/modelo. O plugin é quem fala com a API do opencode; o
-  // Admin só pede. ==Vale numa sessão NOVA== (a que corre mantém o seu modelo).
-  const aoAplicarProvider = async () => {
-    if (!modeloEscolhido.includes("/")) {
-      setFeedbackProvider("escolhe um provider/modelo (provider/modelo)")
-      setTimeout(() => setFeedbackProvider(""), 4000)
-      return
-    }
-    setAExecutar(true)
-    setFeedbackProvider(`a pedir ${modeloEscolhido}…`)
-    const ok = await definirProvider(modeloEscolhido)
-    setFeedbackProvider(
-      ok
-        ? "pedido enviado — o plugin aplica (vale numa sessão nova)"
-        : "falhou o pedido",
-    )
-    await atualizarTudo()
-    setAExecutar(false)
-    setTimeout(() => setFeedbackProvider(""), 6000)
-  }
 
   // Alternar o cadeado do shell NO NÓ SELECIONADO — o hub, ou a máquina remota.
   const aoAlternarShell = async () => {
@@ -909,6 +1035,11 @@ export default function Admin() {
     )
   }
 
+  // O que a Sala das Máquinas diz, já em português (uma vez por render).
+  const salaResumo = resumoSala(sala)
+  const salaContagem = contagemRoms(romsSala)
+  const salaAberta = sala?.corpo === "aberto"
+
   return (
     <div className="admin moldura-gotica">
       <div className="ornamento-canto top-left" />
@@ -1130,11 +1261,51 @@ export default function Admin() {
                       SHELL{" "}
                       {shellDoAlvo === undefined
                         ? "?"
-                        : shellDoAlvo
-                          ? "LIGADO"
-                          : "DESLIGADO"}
+                      : shellDoAlvo
+                        ? "LIGADO"
+                        : "DESLIGADO"}
                     </button>
                   </div>
+
+                  {mao ? (
+                    <div className="admin-rede-resumo">
+                      <span>
+                        <i
+                          className={"mao-ponto " + (maoFresca ? "fresco" : "velho")}
+                          aria-hidden="true"
+                        />
+                        <b>macbunto</b>{" "}
+                        {maoIdade === null
+                          ? "vivo"
+                          : maoIdade === 0
+                            ? "vivo agora"
+                            : `vivo há ${maoIdade}s`}
+                      </span>
+                      <span>
+                        SSH <code>{mao.ssh}</code>
+                      </span>
+                      <span>
+                        RAM livre <b>{mao.ram.livre_gb.toFixed(1)}</b> GB
+                      </span>
+                      <span>
+                        <b>{mao.espelhos.total}</b>{" "}
+                        {mao.espelhos.total === 1 ? "espelho" : "espelhos"}
+                        {typeof mao.espelhos.idade_horas === "number"
+                          ? ` (há ${mao.espelhos.idade_horas} h)`
+                          : ""}
+                      </span>
+                      <span>
+                        <code>{mao.tailscale_ip || "sem tailnet"}</code>
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="admin-rede-resumo">
+                      <span>
+                        macbunto ausente — sem resposta em{" "}
+                        <code>:8080</code>
+                      </span>
+                    </div>
+                  )}
 
                   {maquinas.length === 0 ? (
                     <p className="admin-vazio">
@@ -1644,6 +1815,179 @@ export default function Admin() {
 
           {/* 3. COLUNA DIREITA — MÓDULOS */}
           <div className="admin-col-dir">
+            {/* 3a. A SALA DAS MÁQUINAS — luz, dados e as mãos que existem hoje */}
+            <Secao
+              id="sala"
+              titulo="SALA DAS MÁQUINAS"
+              contagem={salaContagem.total}
+              aberta={abertas.sala}
+              onToggle={() => alternar("sala")}
+              classeExtra="admin-secao-sala"
+            >
+              {!sala ? (
+                <p className="admin-vazio">
+                  o relé da sala não responde. Arranca-o com{" "}
+                  <code>npm run arrancar</code> em <code>04 - Estacao/arcade</code>.
+                </p>
+              ) : (
+                <div className="admin-sala-moderna">
+                  {/* Cabeçalho de Status com Pulso e Indicadores */}
+                  <div className={"admin-sala-faixa" + (salaAberta ? " on" : "")}>
+                    <span className={"ponto " + (salaAberta ? "on" : "off")} />
+                    <b>{salaResumo.titulo}</b>
+                    <span className="admin-sala-faixa-nota">
+                      {salaAberta
+                        ? `${sala.maquina?.toUpperCase() ?? "NES"} · ${sala.rom ?? "sem cartucho"}`
+                        : "relé :7801 · em espera"}
+                    </span>
+                    {typeof sala.fps === "number" && (
+                      <span className="admin-sala-fps-badge">{sala.fps} FPS</span>
+                    )}
+                  </div>
+
+                  {/* Dock com Showcase CRT (Esq) + Telemetria Tática e Ações (Dir) */}
+                  <div className="admin-sala-dock">
+                    {/* Ecrã Monitor CRT com scanlines e link direto para #/arcade */}
+                    <div className="admin-sala-crt-wrap">
+                      <a
+                        href="#/arcade"
+                        className="admin-sala-crt-link"
+                        title="Entrar no Gabinete Arcade (#/arcade)"
+                      >
+                        <div className="admin-sala-crt-frame">
+                          {sala.ecra_em ? (
+                            <img
+                              src={`${URL_SALA}/ecra.png?t=${encodeURIComponent(sala.ecra_em)}`}
+                              alt={`Ecrã: ${sala.rom ?? "sem cartucho"}`}
+                              className="admin-sala-crt-img"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="admin-sala-crt-placeholder">
+                              <span className="admin-sala-crt-placeholder-icon">🕹️</span>
+                              <span className="admin-sala-crt-placeholder-text">CRT EM ESPERA</span>
+                              <span className="admin-sala-crt-placeholder-sub">Clica para jogar</span>
+                            </div>
+                          )}
+                          <div className="admin-sala-crt-scanlines" />
+                          <div className="admin-sala-crt-hover-overlay">
+                            <span>JOGAR NO GABINETE ↗</span>
+                          </div>
+                        </div>
+                      </a>
+                      <div className="admin-sala-crt-rodape">
+                        <span>{sala.maquina ? sala.maquina.toUpperCase() : "RETRO"} · {horaCurta(sala.ecra_em)}</span>
+                        {sala.pausado ? <span className="admin-sala-badge-pausa">PAUSADO</span> : null}
+                      </div>
+                    </div>
+
+                    {/* Telemetria Tática e Botões Primários */}
+                    <div className="admin-sala-telemetria">
+                      <div className="admin-sala-stats-grid">
+                        <div className="admin-sala-stat-card">
+                          <span className="admin-sala-stat-lbl">MÁQUINA</span>
+                          <span className="admin-sala-stat-val ouro">{sala.maquina ? sala.maquina.toUpperCase() : "SNES / GBA / N64 / PS1"}</span>
+                        </div>
+                        <div className="admin-sala-stat-card">
+                          <span className="admin-sala-stat-lbl">ESTADO</span>
+                          <span className={"admin-sala-stat-val " + (salaAberta ? "verde" : "cinza")}>
+                            {salaAberta ? (sala.pausado ? "PAUSA" : "EMULAÇÃO ATIVA") : "EM REPOUSO"}
+                          </span>
+                        </div>
+                        <div className="admin-sala-stat-card">
+                          <span className="admin-sala-stat-lbl">CARTUCHO</span>
+                          <span className="admin-sala-stat-val ciano" title={sala.rom ?? "Nenhum"}>
+                            {sala.rom ? sala.rom.replace(/\.(nes|sfc|smc|gba|gb|gbc|z64|n64|v64|iso|chd|cue|pbp|bin)$/i, "") : "Nenhum"}
+                          </span>
+                        </div>
+                        <div className="admin-sala-stat-card">
+                          <span className="admin-sala-stat-lbl">COLEÇÃO</span>
+                          <span className="admin-sala-stat-val">{salaContagem.snes} SNES · {salaContagem.gba} GBA · {salaContagem.n64} N64 · {salaContagem.ps1} PS1</span>
+                        </div>
+                      </div>
+
+                      {/* Botões de Ação Primária */}
+                      <div className="admin-sala-acoes-primarias">
+                        <a
+                          className="admin-sala-btn-jogar"
+                          href="#/arcade"
+                          title="Abre o gabinete arcade na consola (#/arcade)"
+                        >
+                          🕹️ JOGAR NA CONSOLA
+                        </a>
+                        <button
+                          type="button"
+                          className="admin-sala-btn-secundario"
+                          onClick={() => void alternarPausaSala()}
+                          disabled={!salaAberta || ocupadoSala}
+                          title="Pausa ou retoma a emulação"
+                        >
+                          {sala.pausado ? "▶ Retomar" : "⏸ Pausar"}
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-sala-btn-icon"
+                          onClick={() => void actualizarSala()}
+                          title="Atualizar telemetria do relé"
+                        >
+                          ↻
+                        </button>
+                      </div>
+
+                      {/* Links Técnicos / Diagnóstico */}
+                      <div className="admin-sala-links-diag">
+                        <a
+                          href={`${URL_SALA}/corpo.html`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="admin-sala-link-diag"
+                          title="Abre a janela do corpo emulador"
+                        >
+                          Janela Corpo ↗
+                        </a>
+                        <span className="divisoria">•</span>
+                        <a
+                          href={`${URL_SALA}/`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="admin-sala-link-diag"
+                          title="Estado do relé :7801"
+                        >
+                          Relé :7801 ↗
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Fita de Cartuchos com Design de Chips Modernos */}
+                  <div className="admin-sala-roms-dock">
+                    <span className="admin-sala-roms-rotulo">CARTUCHOS DISPONÍVEIS:</span>
+                    <div className="admin-sala-roms-chips">
+                      {[
+                        ...(romsSala?.snes ?? []),
+                        ...(romsSala?.gba ?? []),
+                        ...(romsSala?.n64 ?? []),
+                        ...(romsSala?.ps1 ?? []),
+                      ].slice(0, 8).map((r) => (
+                        <span
+                          className="admin-sala-rom-chip"
+                          key={r.nome}
+                          title={`${r.nome} · ${tamanhoLegivel(r.bytes)}`}
+                        >
+                          {r.nome.replace(/\.(nes|sfc|smc|gba|gb|gbc|z64|n64|v64|iso|chd|cue|pbp|bin)$/i, "")}
+                        </span>
+                      ))}
+                      {salaContagem.total > 8 ? (
+                        <span className="admin-sala-rom-chip mais">+{salaContagem.total - 8}</span>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  {feedbackSala ? <div className="admin-acao-feedback">{feedbackSala}</div> : null}
+                </div>
+              )}
+            </Secao>
+
             <Secao
               id="modulos"
               titulo="MÓDULOS"
@@ -1656,19 +2000,46 @@ export default function Admin() {
                 {MODULOS.map((m) => {
                   const ehAtendimento = m.nome === "Atendimento"
                   const ehAparencia = m.nome === "Aparência & Tema"
+                  const ehSala = m.nome === "Sala das Máquinas"
+                  const ehGaleria = m.nome === "Galeria & Cofre Soberano"
+                  const ehForja = m.nome === "Central da Forja & Builds"
                   const nota =
                     ehAtendimento && atendimento
                       ? `${atendimento.abertos} em aberto - ${atendimento.vencidos} vencidos - ${atendimento.sessoes_hoje} hoje`
-                      : m.nota
+                      : ehSala && sala
+                        ? salaAberta
+                          ? `${sala.maquina ? sala.maquina.toUpperCase() : "sem máquina"} · ${sala.rom ?? "sem cartucho"}`
+                          : "relé vivo · sem corpo ligado"
+                        : ehGaleria && mao
+                          ? `${mao.gaveta.pendentes} itens no cofre · SSD ${(mao.disco.total_gb - mao.disco.livre_gb).toFixed(1)}GB usados`
+                          : ehForja && mao
+                            ? `Staging ativo em ${mao.host} (${mao.tailscale_ip}) · Builds sandboxed`
+                            : m.nota
                   const estado = ehAtendimento
                     ? atendimento
                       ? "VIVO"
                       : "ABRIR"
-                    : m.estado
+                    : ehSala
+                      ? salaAberta
+                        ? "VIVO"
+                        : sala
+                          ? "FECHADA"
+                          : "SEM RELÉ"
+                      : (ehGaleria || ehForja) && mao
+                        ? "VIVO"
+                        : m.estado
+                  const ehAtivo = estado === "VIVO"
                   return (
                     <article key={m.nome} className="admin-modulo-card">
                       <div className="admin-modulo-esq">
-                        <span className="admin-modulo-nome">{m.nome}</span>
+                        <div className="admin-modulo-topo">
+                          <span className="admin-modulo-nome">{m.nome}</span>
+                          {ehAtivo ? (
+                            <span className="admin-modulo-status-pill vivo">● VIVO</span>
+                          ) : estado === "POR CONSTRUIR" ? (
+                            <span className="admin-modulo-status-pill pendente">EM BREVE</span>
+                          ) : null}
+                        </div>
                         <span className={"admin-modulo-nota" + (m.mono ? " mono" : "")}>
                           {nota}
                         </span>
@@ -1676,7 +2047,7 @@ export default function Admin() {
                       <div className="admin-modulo-dir">
                         {m.href ? (
                           <a
-                            className="admin-modulo-abrir"
+                            className="admin-modulo-btn-acao"
                             href={m.href}
                             target={m.alvo}
                             onClick={
@@ -1688,10 +2059,9 @@ export default function Admin() {
                                 : m.aoClicar
                             }
                           >
-                            {ehAparencia ? "configurar" : "abrir"}
+                            {ehAparencia ? "Configurar ⚙" : "Abrir ↗"}
                           </a>
                         ) : null}
-                        <span className="admin-modulo-badge">{estado}</span>
                         {m.temToggle ? (
                           <span
                             className="admin-switch-visual"
@@ -1706,66 +2076,6 @@ export default function Admin() {
                   )
                 })}
               </div>
-            </Secao>
-
-            {/* 3b. PROVIDER — o modelo que o agente usa (pedido; o plugin aplica) */}
-            <Secao
-              id="provider"
-              titulo="PROVIDER"
-              contagem={provider?.providers.length}
-              aberta={abertas.provider}
-              onToggle={() => alternar("provider")}
-            >
-              {!provider?.disponivel ? (
-                <p className="admin-vazio">
-                  plugin offline — a lista de modelos vem do opencode.
-                </p>
-              ) : (
-                <>
-                  <div className="admin-rede-resumo">
-                    <span>
-                      atual <code>{provider.atual || "?"}</code>
-                    </span>
-                    {provider.omniroute ? (
-                      <span
-                        className={
-                          "chip-shell " + (provider.omniroute.viva ? "on" : "off")
-                        }
-                        title="o gateway OmniRoute (localhost:20128)"
-                      >
-                        OmniRoute {provider.omniroute.viva ? "vivo" : "off"}
-                      </span>
-                    ) : null}
-                  </div>
-                  <select
-                    className="admin-acao-select"
-                    value={modeloEscolhido}
-                    onChange={(e) => setModeloEscolhido(e.target.value)}
-                    disabled={aExecutar}
-                  >
-                    {provider.providers.map((p) => (
-                      <optgroup key={p.id} label={p.name}>
-                        {p.modelos.map((m) => (
-                          <option key={`${p.id}/${m.id}`} value={`${p.id}/${m.id}`}>
-                            {m.name}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    className="admin-acao-disparar"
-                    disabled={aExecutar}
-                    onClick={aoAplicarProvider}
-                  >
-                    Aplicar →
-                  </button>
-                  {feedbackProvider && (
-                    <div className="admin-acao-feedback">{feedbackProvider}</div>
-                  )}
-                </>
-              )}
             </Secao>
 
           </div>

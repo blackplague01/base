@@ -123,7 +123,15 @@ Inspirado na matriz sonora de `apps/dark/js/main.js`:
 
 ---
 
-## 6. CRONOGRAMA DE MUNDOS E CENAS OFICIAIS
+## 8. COMBATE BALÍSTICO, RETÍCULO HUD, NÉVOA RETRÔ E PROVA E2E AUTOMATIZADA
+* **Névoa Oclusiva Retro (GL Compatibility):** `Environment` calibrado em `fog_mode = 1` (Depth Fog), `fog_depth_begin = 2.0m`, `fog_depth_end = 28.0m`, cor `#0b0f17` unificada ao céu procedural e câmera do player com corte `far = 42.0m`, eliminando a quebra visual da linha do horizonte e recriando a atmosfera de Silent Hill.
+* **Muzzle Flash 3D & Tracers:** Clarão dinâmico na ponta da arma via `OmniLight3D` (5.5 de energia por 0.08s) e rastro traçante balístico luminoso (`ImmediateMesh` aditivo).
+* **Crosshair HUD Diegético:** Retículo central com 4 linhas táteis; fecha dispersão e ganha opacidade total no RMB (mira) e vibra/expande elasticamente (recoil kick) no LMB (tiro).
+* **Prova E2E Automatizada (`tests/e2e_probe_combat_fog.gd`):** Suíte de testes headless validando ponta a ponta a inicialização do setor, parâmetros de névoa, HUD/Flash balístico, raycast com colisão física e reação de perseguição da IA inimiga com saída limpa `PASS`.
+
+---
+
+## 9. CRONOGRAMA DE MUNDOS E CENAS OFICIAIS
 
 | Cena | Papel Arquitetural | Conexões de Saída / Entrada |
 | :--- | :--- | :--- |

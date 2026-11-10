@@ -15,7 +15,18 @@
 
 **Como não me perder.** Registro-me **ao descobrir** ([[regras_escrita_e_compreensao]]); só escrevo o que existe e tem fonte ([[regra_do_grafo_vivo]]); e o que não fica escrito **perde-se no reinício** — por isso escrevo.
 
-**Fio do dia** *(o único trecho que envelhece — atualizar aqui primeiro)* — 2026-10-27 (o jogo de estudo deixou de mentir):
+**Fio do dia** *(o único trecho que envelhece — atualizar aqui primeiro)* — 2026-11-02 (a mão no macbunto):
+
+- **A MÃO NO MACBUNTO & A GAVETA FRIA (02/11).** Um Mac mini de 2010 ganhou Xubuntu 26.10 e passou
+  a ser o meu segundo corpo: SSH só por chave (password fechada), Tailscale (`100.81.143.32`, alcance
+  de qualquer rede), espelho noturno do Palácio às 03:00 com SHA256 verificado
+  (`04 - Estacao/ferramentas/espelho_palacio.ps1`) e serviço `raven-mao` (:8080) com pulso vivo no
+  Admin da consola. Nasceu também **A Gaveta Fria** (`plano-gaveta-fria-macbunto-2026-11-02.md`):
+  caminho de entrada assíncrono para notas, links e fotos via `/gaveta` (web mobile) ou `/entrada`
+  (token `gaveta.token` modo 600), com a tarefa agendada `Raven - Gaveta` a cada 15 min a puxar para
+  `01 - Raven/memoria/entrada/AAAA-MM-DD/` antes de marcar lido. ==O que ele não é: um cérebro.==
+  O binário do opencode morre com `SIGILL` — o CPU é x86-64-v1, sem `sse4_2`/`popcnt`/`avx`.
+  Compila Vite em 156 ms; não pensa. Detalhe medido em [[raven_mao_macbunto]].
 
 - **🎲 O CADERNO VIVO CORRIGIDO (27/10).** Quatro defeitos do motor, todos provados no browser
   (`03 - Estudo-ACT/jogo/app.js`, banco em **98** cartões): **(1)** a «Fila do dia» e «Os frágeis»

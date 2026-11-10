@@ -153,6 +153,37 @@ A `fbx-forge` atua como o **Orquestrador Ontológico de Atos e Sidecar (Gêmeo D
   - **Otimização Dinâmica em Runtime:** O motor do jogo (`FBXModelManager._fundirSubmeshesPorMaterial`) realiza o merge automático na GPU em milissegundos, garantindo draw calls mínimos sem engessar a edição.
   - **Fase de Fechamento de Ato (Consagração):** O "Bake & Freeze" (assar escala via `FootprintValidator.bakeFootprintScale`, travar em $Y_{\min}=0$ e fundir malhas) é reservado para o momento solene de empacotamento final do Ato concluído.
 
+### D. Governança Multi-Projeto Soberana (BONE v2.5+)
+A ferramenta `fbx-forge` opera como central unificada para os múltiplos jogos e protótipos da Estação.
+- **Autoridade Única de Troca:** A Header Superior (`.bone-header-center`) é a autoridade exclusiva de governança. O seletor duplicado da barra esquerda foi eliminado.
+- **Projetos Ativos:**
+  1. `necro`: Necro Void (Colônia, Floresta Negra, Distrito do Talho, Terras Mortas).
+  2. `dungeon`: Gothic Dungeon Builder & Crawler (Interiores, Salas de Tortura, Cripta dos Ossos).
+  3. `dark`: Cólera / Malice (Survival Horror Isométrico Urbano, Noir Brutalista, Twin-Stick).
+- Cada projeto ancora seu próprio manifesto (`manifesto_necro_void.json`, `project.json`) e rotas de assets sem sobreposição.
+
+### E. Arquitetura de Cenas, Árvore de Nós (Scene Dock estilo Godot 4) & Inspetor
+Toda cena aberta ou orquestrada obedece ao padrão de grafos de cena hierárquicos:
+- **Abas do Painel Esquerdo:**
+  - 🌲 **Scene:** Exibe a hierarquia de nós da cena ativa (`Node3D`, `CharacterBody3D`, `StaticBody3D`, `MeshInstance3D`, `OmniLight3D`, `Camera3D`).
+  - 📁 **FileSystem:** Explorador de arquivos físicos do Macbunto para importação e inspeção em tempo real.
+  - 🏛️ **Catálogo:** Códice canônico com matriz de filtros por Bioma, Ordem e Formato.
+- **Inspetor de Nó (Godot 4 Property Inspector):**
+  - Ao selecionar qualquer entidade na árvore da cena, o painel lateral direito abre o acordeão **🔍 INSPETOR DE NÓ**.
+  - Permite alterar o **Nome do Nó** (`node.name`), visualizar o **Asset Físico** subjacente, editar posições 3D (X, Y, Z) e configurar nós filhos de luz, colisão e câmera.
+- **Atalhos e Ações Rápidas de Viewport:**
+  - `[ F ]` ou botão `🎯 Focar (F)`: Enquadra suavemente a câmera 3D no objeto selecionado na árvore.
+  - Duplo clique no nó da árvore: Enquadra a câmera e comuta instantaneamente para a aba **Catálogo**, abrindo a ficha técnica PBR do modelo.
+
+### F. O Dogma do Desacoplamento Sagrado: Instância (`node.name`) vs. Recurso (`node.modelId`)
+**Regra Inviolável de Engenharia para a Forja:** O nome visual de um nó na cena **nunca** deve ser acoplado rigidamente ao nome do arquivo em disco.
+1. `node.name`: Rótulo semântico livre (ex: `Gaiola_Tortura_Entrada`, `Tocha_Patibulo_01`, `PlayerHero`). Pode ser renomeado a qualquer momento pelo desenvolvedor.
+2. `node.modelId` / `userData.modelId`: Âncora física imutável do arquivo 3D (`talho_disp_gaiola_suspensa_2x2`).
+3. **Serialização e Compilação:**
+   - O `MapSerializer.js` preserva `modelId` e `name` independentemente.
+   - A compilação Godot 4 (`.tscn`) gera `[node name="${node.name}" instance=ExtResource("${resId}")]`, onde o recurso aponta para o `.glb` correto em `res://`.
+   - O runtime Three.js (`dungeon` / `town-builder`) carrega o buffer de `node.modelId` mas batiza a instância com `node.name`. **Renomear nós é 100% seguro e não quebra o motor.**
+
 ---
 
 ## 4. Anatomia do Aethelgard Obelisk Radio (`radio` v1.0.0-synth)
@@ -204,3 +235,34 @@ Para validar se o ecossistema e a skill compreendem perfeitamente o estado das a
   `[FORJA DE BUILDS · REFINAMENTO CIRÚRGICO] [SKILL:forja]`
 - A rota `/apps/:id/_arquivos` deve refletir a totalidade física de arquivos existentes em disco.
 - Modelos 3D devem ser testáveis no Bone Studio via parâmetro `?model=...`.
+
+---
+
+## 7. O Oráculo Three.js MCP (threejsresources.com · Sabedoria Soberana)
+
+A Forja incorpora o servidor MCP remoto oficial do **Three.js Resources** (`threejsresources.com/api/mcp`) como fonte de verdade para a engenharia de cenas WebGL/WebGPU.
+
+### A. Endpoint & Natureza da Conexão
+- **Endpoint HTTP Streamable / SSE:** `https://threejsresources.com/api/mcp`
+- **Autenticação:** Nenhuma (Read-only público, zero API keys necessárias).
+- **Configuração no `opencode.json` da Raven:**
+  ```json
+  "threejsresources": {
+    "type": "remote",
+    "url": "https://threejsresources.com/api/mcp",
+    "enabled": true
+  }
+  ```
+
+### B. Ferramentas Integradas à Mente da Forja
+1. **`threejs_search_guides` & `threejs_get_guide`:**
+   - Guias verificados e carimbados pela versão exata do Three.js.
+   - Previne quebras por métodos legados ou APIs deprecadas entre releases (r128 até r160+).
+2. **`threejs_get_code_snippet`:**
+   - Snippets copiáveis e certificados de sintaxe para instancing, sombras PCF, mixers de animação e materiais PBR.
+3. **`threejs_convert_glsl_to_tsl`:**
+   - Transpilação determinística oficial de shaders GLSL (inclusive Shadertoy `mainImage`) para **Three.js Shading Language (TSL)**, preparando as builds da Forja para a era WebGPU sem dependência de memória frágil.
+4. **`threejs_search_tools` & `threejs_get_tool`:**
+   - Curadoria de bibliotecas de física, otimizadores de malhas/GLTF Draco, editores de nós e utilitários de animação.
+5. **`threejs_search_showcase`:**
+   - Catálogo de projetos e referências visuais em produção na Web para calibração estética.

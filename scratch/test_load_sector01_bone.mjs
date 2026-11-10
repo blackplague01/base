@@ -88,8 +88,8 @@ async function main() {
     const forge = window.FBX_FORGE;
     if (forge && forge.viewer) {
       forge.viewer.toggleSceneColliders(true);
-      // Posição de câmera isométrica angular do alto do mapa
-      forge.viewer.camera.position.set(45, 65, 55);
+      // Posição de câmera isométrica angular do alto do mapa cobrindo os 128m
+      forge.viewer.camera.position.set(50, 75, 65);
       forge.viewer.controls.target.set(0, 0, 0);
       forge.viewer.controls.update();
     }

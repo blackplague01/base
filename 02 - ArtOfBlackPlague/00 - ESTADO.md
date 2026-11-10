@@ -13,7 +13,7 @@
 
 | Gaveta | O quê | Estado |
 |---|---|---|
-| `criacoes/` | desenhos, flash, referências, estudos de traço | a criar |
+| `criacoes/` | desenhos, flash, referências, estudos de traço | **ativa** — `flash-instagram/` (3 posts, 25 slides, [2026-11-02]) |
 | `processo/` | higiene, materiais, cicatrização, orçamento, consentimento | a criar |
 | `portfolio/` | trabalhos feitos — só com consentimento de quem os tem na pele | a criar |
 | `historico/` | a agenda antiga, *se* se decidir que é ofício | a criar |

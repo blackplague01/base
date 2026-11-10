@@ -171,3 +171,26 @@ test("cache: falas de conversas diferentes não se apagam nem se confundem", () 
     ["ses_d", "ses_e"],
   )
 })
+
+// ==A ÓRFÃ (02/11).== Uma fala com `sessao: ""` não aparece em aba nenhuma:
+// era escrita no localStorage e nunca lida. Sem sessão dita, nem aba à frente,
+// herda-se a conversa mais recente com dono — em vez de inventar um id.
+test("cache: sem sessão à vista, a fala herda a última conversa com dono", () => {
+  usarLoja.setState({ falas: [], pendentesPorAba: {}, fiosPorAba: {}, abaAtiva: "", stats: null, sessoes: null })
+  const s = usarLoja.getState()
+  s.acrescentar({ quem: "raven", texto: "Primeira", hora: "12:00" }, "ses_herdada")
+  // Ninguém diz a sessão e não há aba activa: a órfã tem de herdar.
+  s.acrescentar({ quem: "raven", texto: "Segunda", hora: "12:01" })
+  const falas = usarLoja.getState().falas
+  assert.equal(falas.length, 2)
+  assert.deepEqual(
+    falas.map((f) => f.sessao),
+    ["ses_herdada", "ses_herdada"],
+  )
+})
+
+test("cache: sem nenhuma conversa conhecida, a sessão fica vazia — não se inventa", () => {
+  usarLoja.setState({ falas: [], pendentesPorAba: {}, fiosPorAba: {}, abaAtiva: "", stats: null, sessoes: null })
+  usarLoja.getState().acrescentar({ quem: "voce", texto: "A primeira de todas", hora: "12:00" })
+  assert.equal(usarLoja.getState().falas[0]?.sessao, "")
+})

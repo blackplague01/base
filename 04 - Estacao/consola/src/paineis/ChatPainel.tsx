@@ -633,6 +633,13 @@ export const PillsAcoes = memo(function PillsAcoes({
         🗺 palácio
       </a>
       <a
+        className="pill-btn pill-admin pill-arcade"
+        href="#/arcade"
+        title="Abrir a Sala das Máquinas — Gabinete Arcade Retro (SNES, GBA, N64, PS1)"
+      >
+        🕹️ arcade
+      </a>
+      <a
         className="pill-btn pill-admin"
         href="#/admin"
         title="Abrir a Administração — MCP, módulos, rede"
@@ -911,6 +918,37 @@ export const Input = memo(function Input() {
   const chave = aba.id || "sem-sessao"
   const texto = rascunhos[chave] ?? ""
   const setTexto = (v: string) => setRascunhos((r) => ({ ...r, [chave]: v }))
+
+  // Preenchimento de prompts pendentes despachados da Galeria Soberana ou outros módulos
+  useEffect(() => {
+    try {
+      const pendente = sessionStorage.getItem("raven_chat_prompt_pendente")
+      if (pendente) {
+        sessionStorage.removeItem("raven_chat_prompt_pendente")
+        setRascunhos((r) => ({ ...r, [chave]: pendente }))
+        setTimeout(() => {
+          if (textareaRef.current) {
+            textareaRef.current.focus()
+          }
+        }, 50)
+      }
+    } catch {}
+
+    const aoReceberPrompt = (ev: Event) => {
+      const custom = ev as CustomEvent<string>
+      if (custom.detail) {
+        setRascunhos((r) => ({ ...r, [chave]: custom.detail }))
+        setTimeout(() => {
+          if (textareaRef.current) {
+            textareaRef.current.focus()
+          }
+        }, 50)
+      }
+    }
+
+    window.addEventListener("raven:preencher-chat", aoReceberPrompt)
+    return () => window.removeEventListener("raven:preencher-chat", aoReceberPrompt)
+  }, [chave])
 
   useEffect(() => {
     const el = textareaRef.current

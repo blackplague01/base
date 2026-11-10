@@ -3,6 +3,19 @@ import { defineConfig, type Plugin } from 'vite'
 
 const HUB = 'http://127.0.0.1:8770'
 
+// A SALA DAS MÁQUINAS vive num processo à parte (`04 - Estacao/arcade`, :7801).
+// O corpo do jogo é a própria página `corpo.html` do relé e fala com ele em
+// absoluto — o `iframe` do #/arcade aponta para 127.0.0.1:7801, para que o
+// socket /corpo nasça na origem certa. O proxy serve o resto: a consola lê
+// /arcade/api/roms e /arcade/health como se fossem seus, sem CORS e sem expor
+// o relé à rede local (ele só escuta em loopback; quem fala com a LAN é o Vite).
+const SALA = 'http://127.0.0.1:7801'
+const PROXY_SALA = {
+  '/arcade/api': { target: SALA, changeOrigin: true, rewrite: (p: string) => p.replace(/^\/arcade/, '') },
+  '/arcade/health': { target: SALA, changeOrigin: true, rewrite: (p: string) => p.replace(/^\/arcade/, '') },
+  '/arcade/ecra.png': { target: SALA, changeOrigin: true, rewrite: (p: string) => p.replace(/^\/arcade/, '') },
+}
+
 // A consola (5173) e o hub (8770) sao origens diferentes. O proxy mata o CORS:
 // a consola fala com /api e /eventos como se fossem dela. Importante: o HUB fica
 // em 127.0.0.1 (privado) — quem o alcanca e' o Vite, do PC. Por isso, para a
@@ -20,6 +33,7 @@ const PROXY = {
   '/health': { target: HUB, changeOrigin: true },
   '/sfx': { target: HUB, changeOrigin: true },
   '/img': { target: HUB, changeOrigin: true },
+  ...PROXY_SALA,
 }
 
 // O estúdio estático (`public/studio/index.html`) morreu a 2026-10-25 — a

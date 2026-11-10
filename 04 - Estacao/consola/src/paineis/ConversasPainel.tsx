@@ -59,7 +59,7 @@ export const ListaConversas = memo(function ListaConversas() {
     if (rr) definirSessoes(rr)
   }
 
-  const vivaId = stats?.sessao ?? reg?.viva ?? ""
+  const vivaId = stats?.sessao || reg?.viva || ""
   const activa = escolhida || vivaId
   const todas = [...(reg?.sessoes ?? [])]
     .filter((x) => x.id)
