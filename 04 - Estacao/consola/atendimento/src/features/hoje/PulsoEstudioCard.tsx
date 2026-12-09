@@ -647,7 +647,17 @@ export function PulsoMercurioCard({ mercurio }: { mercurio?: PainelMercurioDados
               <span>Ato 2: {pauta.funil.mostrei_ato2}</span>
               <span>Vencidos: {pauta.funil.vencidos}</span>
               <span>Entregas: {pauta.total_entregas_manifesto}</span>
-              <span>DMs hoje: {pauta.dms_hoje ?? 0}/{pauta.teto_dms ?? 25}</span>
+              <span
+                className={
+                  (pauta.dms_hoje ?? 0) >= (pauta.teto_dms ?? 25)
+                    ? 'font-semibold text-err'
+                    : (pauta.dms_hoje ?? 0) >= Math.ceil((pauta.teto_dms ?? 25) * 0.8)
+                      ? 'text-warn'
+                      : undefined
+                }
+              >
+                DMs hoje: {pauta.dms_hoje ?? 0}/{pauta.teto_dms ?? 25}
+              </span>
               <span className={(pauta.dms_pendentes ?? 0) > 0 ? 'text-warn' : undefined}>
                 DM pendente: {pauta.dms_pendentes ?? 0}
               </span>
