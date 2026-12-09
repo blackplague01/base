@@ -58,7 +58,9 @@ Guia operacional para agentes (Raven, Mercúrio e colaboradores) atuando no mód
   ```
 - **Backend / Ponte (`04 - Estacao/visor/`):**
   ```powershell
-  python -m unittest atendimento/test_atendimento.py atendimento/test_ponte_muse.py atendimento/test_palacio.py
+  python atendimento/test_atendimento.py
+  python atendimento/test_ponte_muse.py
+  python atendimento/test_palacio.py
   ```
 - **E2E (`04 - Estacao/consola/atendimento/`):**
   ```powershell
