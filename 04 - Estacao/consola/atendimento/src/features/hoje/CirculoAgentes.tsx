@@ -169,6 +169,11 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
             <div className="flex items-center justify-between gap-2 text-[11px]">
               <span className="font-semibold text-txt">
                 {placarRaven ? `Nv.${placarRaven.nivel} ${placarRaven.titulo}` : 'Forjadora'}
+                {placarRaven?.combo && placarRaven.combo > 1 && (
+                  <span className="ml-1.5 rounded bg-accent2/20 px-1 py-0.2 font-mono text-[9.5px] text-accent2">
+                    {placarRaven.combo}x
+                  </span>
+                )}
               </span>
               <span className="font-mono text-[10.5px] tabular-nums text-accent2">
                 {placarRaven ? `${placarRaven.xp} XP · ${placarRaven.concluidas}✓` : '—'}
@@ -218,6 +223,11 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
             <div className="flex items-center justify-between gap-2 text-[11px]">
               <span className="font-semibold text-txt">
                 {placarMerc ? `Nv.${placarMerc.nivel} ${placarMerc.titulo}` : 'Mensageiro'}
+                {placarMerc?.combo && placarMerc.combo > 1 && (
+                  <span className="ml-1.5 rounded bg-accent/20 px-1 py-0.2 font-mono text-[9.5px] text-accent">
+                    {placarMerc.combo}x
+                  </span>
+                )}
               </span>
               <span className="font-mono text-[10.5px] tabular-nums text-accent">
                 {placarMerc ? `${placarMerc.xp} XP · ${placarMerc.concluidas}✓` : '—'}
@@ -347,13 +357,13 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {[
-              { nome: 'Raven', cor: 'text-accent2', p: placarRaven },
-              { nome: 'Mercúrio', cor: 'text-accent', p: placarMerc },
-            ].map(({ nome, cor, p }) => (
+              { nome: 'Raven', cor: 'text-accent2', p: placarRaven, meta: mercurio?.meta_do_turno?.raven },
+              { nome: 'Mercúrio', cor: 'text-accent', p: placarMerc, meta: mercurio?.meta_do_turno?.mercurio },
+            ].map(({ nome, cor, p, meta }) => (
               <div key={nome} className="rounded-[8px] border border-line bg-bg/80 p-2">
                 <div className="mb-1 flex items-center justify-between">
                   <span className={`font-semibold ${cor}`}>
-                    {nome} · {p?.cargo ?? 'Agente'} (Nv.{p?.nivel ?? 1})
+                    {nome} · {p?.cargo ?? 'Agente'} (Nv.{p?.nivel ?? 1}) · Combo {p?.combo ?? 1}x
                   </span>
                   <span className="font-mono font-semibold text-txt">
                     {p?.xp ?? 0}/{p?.proximo_xp ?? 500} XP
@@ -363,8 +373,13 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
                   <span>Missões: <b className="text-txt">+{p?.xp_detalhe?.missoes_xp ?? 0}</b></span>
                   <span>Correções: <b className="text-txt">+{p?.xp_detalhe?.correcoes_xp ?? 0}</b></span>
                   <span>Insígnias: <b className="text-ok">+{p?.xp_detalhe?.insignias_xp ?? 0}</b></span>
-                  <span>Campanha: <b className="text-accent">+{p?.xp_detalhe?.campanhas_xp ?? 0}</b></span>
+                  <span>SLA prazo: <b className="text-accent">{p?.sla?.estouradas ? `${p.sla.estouradas} atraso` : `+${p?.sla?.bonus_velocidade_xp ?? 15} bônus`}</b></span>
                 </div>
+                {meta && (
+                  <div className="mt-1.5 truncate border-t border-line/50 pt-1 text-[9.5px] text-accent">
+                    Meta do turno: {meta.diretriz}
+                  </div>
+                )}
               </div>
             ))}
           </div>
