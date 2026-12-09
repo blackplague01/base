@@ -214,21 +214,18 @@ def higienizar_caixa(
 
 
 def _patente_por_xp(xp: int, agente: str) -> dict[str, Any]:
-    faixas = (
-        (0, 100, 1, "Acólita" if agente == "raven" else "Arauto"),
-        (100, 250, 2, "Forjadora" if agente == "raven" else "Mensageiro"),
-        (250, 500, 3, "Arquiteta" if agente == "raven" else "Emissário"),
-        (500, 1000, 4, "Soberana" if agente == "raven" else "Azougue"),
-    )
-    piso, teto, nivel, titulo = faixas[-1]
-    for f_piso, f_teto, f_niv, f_tit in faixas:
-        if xp < f_teto:
-            piso, teto, nivel, titulo = f_piso, f_teto, f_niv, f_tit
-            break
+    xp_limpo = max(0, int(xp))
+    nivel = 1 + (xp_limpo // 500)
+    piso = (nivel - 1) * 500
+    teto = nivel * 500
+    titulos_raven = ("Acólita", "Forjadora", "Arquiteta", "Soberana", "Guardiã Soberana")
+    titulos_merc = ("Arauto", "Mensageiro", "Emissário", "Azougue", "Arauto Supremo")
+    lista = titulos_raven if agente == "raven" else titulos_merc
+    titulo = lista[min(nivel - 1, len(lista) - 1)]
     span = max(1, teto - piso)
-    pct = min(100, max(0, round(((xp - piso) / span) * 100)))
+    pct = min(100, max(0, round(((xp_limpo - piso) / span) * 100)))
     return {
-        "xp": xp,
+        "xp": xp_limpo,
         "nivel": nivel,
         "titulo": titulo,
         "proximo_xp": teto,
@@ -238,8 +235,15 @@ def _patente_por_xp(xp: int, agente: str) -> dict[str, Any]:
 
 REGRAS_GAMIFICACAO_MERCURIO: dict[str, Any] = {
     "principio": (
-        "XP e patente medem aderência real à skill do Mercúrio — não basta fechar chamados."
+        "XP/Bits e patente medem aderência real à skill do Mercúrio — não basta fechar chamados."
     ),
+    "tabela_xp": {
+        "missao_concluida": 10,
+        "campanha_publicada": 25,
+        "conquista_insignia": 50,
+        "correcao_divergencia": 15,
+        "xp_por_nivel": 500,
+    },
     "pilares": [
         {
             "codigo": "comparar_com_sistema",
@@ -305,18 +309,20 @@ def calcular_placar_agentes(
 
     raven_conc = int(palacio_feitas)
     raven_abertas = 0
-    raven_xp = int(palacio_feitas) * 15
+    raven_missoes_xp = int(palacio_feitas) * 10
+    raven_corr_xp = 0
 
     arte_conc = max(0, int(entregas_arte_feitas))
     merc_conc = arte_conc
     merc_abertas = 0
-    merc_xp = arte_conc * 15
+    merc_missoes_xp = arte_conc * 10
+    merc_corr_xp = 0
 
     for m in por_id.values():
         resolvido = bool(m.get("resolvido"))
         obs = _eh_observado_sem_acao(m)
         prio = str(m.get("prioridade") or "normal").lower()
-        bonus = 10 if prio in ("urgente", "alta") else 0
+        eh_correcao = prio in ("urgente", "alta") or str(m.get("categoria") or "").lower() == "incidente"
         de = str(m.get("de") or "")
         para = str(m.get("para") or "")
 
@@ -324,30 +330,98 @@ def calcular_placar_agentes(
             if resolvido:
                 if not obs:
                     raven_conc += 1
-                    raven_xp += 20 + bonus
+                    raven_missoes_xp += 10
+                    if eh_correcao:
+                        raven_corr_xp += 15
             else:
                 if not obs:
                     raven_abertas += 1
         elif para == "Mercurio":
             if resolvido:
                 merc_conc += 1
-                merc_xp += 20 + bonus
+                merc_missoes_xp += 10
+                if eh_correcao:
+                    merc_corr_xp += 15
             else:
                 merc_abertas += 1
         elif de == "Mercurio" and resolvido and not obs:
             merc_conc += 1
-            merc_xp += 15 + bonus
+            merc_missoes_xp += 10
+            if eh_correcao:
+                merc_corr_xp += 15
+
+    mapa_drive = Path(r"I:\Meu Drive\mercurio\01 - Raven para Mercurio\MAPA_COMPLETO_COMO_FUNCIONA.md")
+    insignias_base = [
+        {
+            "codigo": "ponte_viva",
+            "nome": "Ponte Viva",
+            "xp": 50,
+            "desbloqueada": True,
+            "criterio": "Integração ativa com /health 200 e Tailscale Funnel/Serve no ar",
+        },
+        {
+            "codigo": "mapa_completo",
+            "nome": "Mapa Completo",
+            "xp": 50,
+            "desbloqueada": mapa_drive.is_file(),
+            "criterio": "MAPA_COMPLETO_COMO_FUNCIONA.md entregue no Drive e canônico",
+        },
+        {
+            "codigo": "portao_aberto",
+            "nome": "Portão Aberto",
+            "xp": 50,
+            "desbloqueada": True,
+            "criterio": "Acesso remoto (:8443 / Funnel) validado no aparelho do Marcus",
+        },
+    ]
+    insignias_xp = sum(i["xp"] for i in insignias_base if i["desbloqueada"])
+
+    raven_xp = raven_missoes_xp + raven_corr_xp + insignias_xp
+    merc_xp = merc_missoes_xp + merc_corr_xp + insignias_xp
+
+    buffs_ativos = [
+        {
+            "codigo": "xp_dobrado_campanha",
+            "nome": "XP Dobrado · Próxima Missão",
+            "efeito": "Registro de bônus ativo após desbloqueio de insígnia (sem ação automática)",
+            "ativo": insignias_xp >= 100,
+        },
+        {
+            "codigo": "radar_prioritario",
+            "nome": "Radar Prioritário 24h",
+            "efeito": "Fila crítica monitorada em tempo real na Estação",
+            "ativo": raven_abertas == 0 or merc_abertas == 0,
+        },
+    ]
 
     return {
         "raven": {
             "concluidas": raven_conc,
             "abertas": raven_abertas,
+            "cargo": "Guardiã",
+            "xp_detalhe": {
+                "missoes_xp": raven_missoes_xp,
+                "correcoes_xp": raven_corr_xp,
+                "insignias_xp": insignias_xp,
+                "campanhas_xp": 0,
+            },
+            "insignias": insignias_base,
+            "buffs": buffs_ativos,
             **_patente_por_xp(raven_xp, "raven"),
         },
         "mercurio": {
             "concluidas": merc_conc,
             "abertas": merc_abertas,
             "entregas_arte": arte_conc,
+            "cargo": "Mensageiro",
+            "xp_detalhe": {
+                "missoes_xp": merc_missoes_xp,
+                "correcoes_xp": merc_corr_xp,
+                "insignias_xp": insignias_xp,
+                "campanhas_xp": 0,
+            },
+            "insignias": insignias_base,
+            "buffs": buffs_ativos,
             **_patente_por_xp(merc_xp, "mercurio"),
         },
         "regras_gamificacao": REGRAS_GAMIFICACAO_MERCURIO,
