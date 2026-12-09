@@ -31,7 +31,15 @@ confirmar:
 Nível a cada 500 XP. Combo 1.0x, 1.25x e 1.5x, com SLA
 (no_prazo, estouradas, bônus de velocidade).
 
-## 3. Confirmação
+## 3. Lista de tarefas: criador e executor selecionáveis
+
+A lista de tarefas deve permitir selecionar quem vai executar a tarefa e
+quem a criou, assim como os posts. Cada tarefa mostra o criador e o
+executor, e a lista filtra por um e por outro — e permite trocar o
+executor. O mesmo vale para os posts: cada post mostra quem o criou e quem
+vai executar/publicar.
+
+## 4. Confirmação
 
 A Raven confirma aqui no chamado quando cada parte estiver pronta para o
 Marcus ver. Prazo: 10/12/2026 12:00 -03. Sem PII e sem token nos cards, e
