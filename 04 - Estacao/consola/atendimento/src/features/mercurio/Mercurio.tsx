@@ -38,7 +38,13 @@ function formatarTamanho(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-export function Mercurio({ aoAtualizarClientes }: { aoAtualizarClientes?: () => void }) {
+export function Mercurio({
+  aoAtualizarClientes,
+  vistaForcada,
+}: {
+  aoAtualizarClientes?: () => void
+  vistaForcada?: 'painel' | 'debug' | 'raven'
+}) {
   const qc = useQueryClient()
   const painel = usePainelMercurio()
   const [feedback, setFeedback] = useState('')
@@ -67,6 +73,7 @@ export function Mercurio({ aoAtualizarClientes }: { aoAtualizarClientes?: () => 
   })
 
   const rota = useRota()
+  const vistaAtual = vistaForcada ?? rota.vista
   const dados = painel.data
 
   const renderDebugTrafego = () => (
@@ -157,7 +164,7 @@ export function Mercurio({ aoAtualizarClientes }: { aoAtualizarClientes?: () => 
     </section>
   )
 
-  if (rota.vista === 'debug') {
+  if (vistaAtual === 'debug') {
     return (
       <div className="mx-auto flex max-w-[960px] flex-col gap-3 p-2.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -212,7 +219,7 @@ export function Mercurio({ aoAtualizarClientes }: { aoAtualizarClientes?: () => 
     )
   }
 
-  if (rota.vista === 'raven') {
+  if (vistaAtual === 'raven') {
     const r = dados?.placar_agentes?.raven
     const metaR = dados?.meta_do_turno?.raven
     const ativR = dados?.atividades_hoje?.raven ?? []

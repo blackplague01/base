@@ -17,21 +17,34 @@ export interface Rota {
 
 const PADRAO: Rota = { area: 'hoje', vista: '' }
 
+function normalizarDestino(area: string, vista: string, fonte?: string): Rota {
+  if (area === 'agenda') {
+    if (vista === 'posts') return { area: 'palco', vista: '', fonte }
+    return { area: 'clientes', vista: 'sessoes', fonte }
+  }
+  if (area === 'mercurio') {
+    if (vista === 'debug') return { area: 'sistema', vista: 'mercurio', fonte }
+    if (vista === 'raven') return { area: 'sistema', vista: 'raven', fonte }
+    return { area: 'mesa', vista: '', fonte }
+  }
+  if (area === 'ajustes') {
+    return { area: 'sistema', vista: vista || '', fonte }
+  }
+  return { area: area || PADRAO.area, vista, fonte }
+}
+
 function ler(): Rota {
   const bruto = window.location.hash.replace(/^#\/?/, '')
   if (!bruto) return PADRAO
   const [caminho, query = ''] = bruto.split('?')
   const [area, vista = ''] = caminho.split('/')
   const params = new URLSearchParams(query)
-  return {
-    area: area || PADRAO.area,
-    vista,
-    fonte: params.get('fonte') || undefined,
-  }
+  return normalizarDestino(area || PADRAO.area, vista, params.get('fonte') || undefined)
 }
 
 export function navegar(area: string, vista = ''): void {
-  const destino = vista ? `#/${area}/${vista}` : `#/${area}`
+  const norm = normalizarDestino(area, vista)
+  const destino = norm.vista ? `#/${norm.area}/${norm.vista}` : `#/${norm.area}`
   if (window.location.hash === destino) return
   window.location.hash = destino
 }

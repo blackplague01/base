@@ -1,0 +1,91 @@
+# Mapa & Regras do Atendimento (canónico)
+
+**Fonte única deste lado.** O hub lê este ficheiro em `/api/atendimento/mapa` e a aba **Mercúrio → Mapa & Regras** mostra-o tal e qual. O espelho no Drive é **gerado**, não editado: uma seta, um sentido.
+
+**Última verificação:** 2026-12-09 16:20 · Raven, medido nesta máquina.
+
+---
+
+## Caminhos
+
+### Painel e serviços
+
+- Casa soberana: `C:\Users\marcu\Raven`
+- Fonte do painel: `04 - Estacao\consola\atendimento`
+- Build servido: `04 - Estacao\visor\atendimento_web` (Vite `base: /atendimento/`)
+- Hub: `04 - Estacao\visor\servidor.py` → `127.0.0.1:8770`
+- Ponte Mercúrio: `04 - Estacao\visor\atendimento\ponte_muse.py` → `127.0.0.1:8775`
+- Base de dados: `04 - Estacao\visor\atendimento\atendimento.db`
+- Token Bearer: `04 - Estacao\visor\atendimento\muse_token.txt`
+- Caixa de chamados: `04 - Estacao\visor\canal_chamados_mercurio.json`
+- Gestor: `powershell -File "04 - Estacao\visor\gerir_visor.ps1" -Acao reiniciar`
+
+### Material de trabalho
+
+- Artes-fonte (fonte única): `C:\Users\marcu\Desktop\todos_desenhos_transparentes` (62 PNG)
+- PDF de projetos exclusivos: `02 - ArtOfBlackPlague\criacoes\projetos-exclusivos-fim-de-ano\ArtOfBlackPlague_Projetos_Exclusivos.pdf`
+- Pacote novo do Reels: `I:\Meu Drive\mercurio\01 - Raven para Mercurio\laia-flash-2026-12\` (44 PNG, verificado)
+
+### Drive do Mercúrio (ele organiza; nós lemos)
+
+- Raiz: `I:\Meu Drive\mercurio`
+- `00 - Ponte` · `01 - Raven para Mercurio` · `02 - Mercurio para Raven` · `03 - Atendimento`
+- `I:` montado é condição, não garantia: ver regra 5.
+
+---
+
+## Donos
+
+- **Raven** — código, painel, Ponte, banco, testes e este mapa.
+- **Mercúrio** — Drive, DMs, campanhas e conectores (Meta/Muse). Organiza os caminhos dele lá; a verdade local é este ficheiro.
+- **Marcus** — aprovações, agenda, Git, textos de campanha. Nada sai para fora sem ele.
+
+---
+
+## Regras do painel
+
+1. **Pendência ≠ mensagem aberta.** Verbo de espera («aguardar», «esperar») não é ação; informativos contam à parte (`informativos_abertos`).
+2. **Rota desconhecida → 404 antes da auth.** Um 401 faz parecer token errado e queima meia hora.
+3. **`/docs` e `/redoc` → 302 para `/muse/openapi.json`.**
+4. **`resolvido_por` grava quem resolveu.** Nunca «Marcus» por omissão.
+5. **`drive.montado` é a única prova de Drive.** «Sincronizado» do outro lado não conta; o campo pode mudar a meio do dia.
+6. **A auditoria regista as chaves da query, nunca os valores** (PII fora do log).
+7. **Escrita repetível:** `POST` com `idempotente` devolve o mesmo id, não uma duplicata.
+8. **Publicação no Palácio não polui as tarefas do dia.** `publicacao` fica no cartão de publicações; `criacao` é trabalho e conta como tarefa.
+9. **Uma fábrica de dados, uma ficha.** O que é «quem ele é» vive no Palácio; o que é «onde está» vive aqui.
+
+---
+
+## Como verificar
+
+```
+# hub
+Invoke-RestMethod http://127.0.0.1:8770/api/atendimento/status
+
+# ponte (Bearer em muse_token.txt)
+Invoke-RestMethod http://127.0.0.1:8775/muse/status -Headers @{Authorization="Bearer <token>"}
+
+# testes
+python "04 - Estacao\visor\atendimento\test_atendimento.py"
+python "04 - Estacao\visor\atendimento\test_ponte_muse.py"
+
+# build do painel
+cd "04 - Estacao\consola\atendimento"; npm run build
+```
+
+---
+
+## Espelho no Drive
+
+- `I:\Meu Drive\mercurio\01 - Raven para Mercurio\MAPA_E_REGRAS_espelho.md` é **gerado** por `sincronizar_mapa.py` (nesta pasta), com aviso de não editar lá.
+- Se o Drive discordar deste ficheiro, **este ficheiro vence**: corrige-se aqui (git) e gera-se de novo. O Drive do Mercúrio é dele; este mapa é nosso.
+
+---
+
+## O que NÃO vive aqui
+
+- Quem é o Mercúrio, o seu tom e o seu histórico → `01 - Raven\memoria\agentes\mercurio.md`
+- Plano das quatro casas (Clientes · Palco · Mesa · Dia) → `04 - Estacao/visor/atendimento/GUIA_PLANO_GERAL.md`
+- Reforma do painel: o que cada aba se torna, correções, fases e prova → `04 - Estacao/visor/atendimento/PLANO_REFORMA_ATENDIMENTO.md`
+- Plano de execução e registo de provas → `04 - Estacao\01-planos\Estacao\plano-execucao-chamados-mercurio-2026-12-08.md`
+- O dia-a-dia do Palácio → `01 - Raven\memoria\raven_diario.md`

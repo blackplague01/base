@@ -14,6 +14,7 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  Settings,
   Smartphone,
   Users,
 } from 'lucide-react'
@@ -126,6 +127,16 @@ export function Topbar({
           aria-label="Personalizar Tema & Aparência"
         >
           <Palette size={13} />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navegar('sistema')}
+          className="rounded-[8px] border border-line bg-panel px-2 py-1.5 text-muted hover:text-txt hover:border-accent transition-colors md:hidden"
+          title="Sistema & Ajustes"
+          aria-label="Sistema e Ajustes"
+        >
+          <Settings size={13} />
         </button>
 
         <button
