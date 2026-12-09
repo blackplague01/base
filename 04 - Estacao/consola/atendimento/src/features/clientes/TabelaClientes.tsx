@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ChevronRight, AtSign, MessageCircle, Pencil, Trash2, Check, CheckCheck } from 'lucide-react'
+import { ChevronRight, AtSign, Ban, MessageCircle, Pencil, Trash2, Check, CheckCheck } from 'lucide-react'
 import type { Cliente, GrupoEtapa, SituacaoInfo } from '../../types/api'
 import { categoriaAccent, etapaAccent, etapaRotulo } from '../../constants/visual'
 import { dataBr, dinheiroCurto, soDigitos } from '../../lib/format'
@@ -21,6 +21,8 @@ interface Props {
   filtroOrigem?: string
   filtroIdeia?: 'todos' | 'com' | 'sem'
   filtroConsent?: 'todos' | 'sim' | 'nao'
+  filtroGrupo?: string
+  filtroAto?: string
 }
 
 /** Fase da jornada do cliente, derivada da situação real da ficha. */
@@ -37,7 +39,51 @@ const FASE: Record<string, { rotulo: string; cor: string }> = {
   tatuei: { rotulo: 'Tatuei · Pós', cor: 'text-ok' },
   fechado: { rotulo: 'Quitado', cor: 'text-muted' },
   perdido: { rotulo: 'Encerrado', cor: 'text-muted' },
+  bloqueado: { rotulo: 'Bloqueado', cor: 'text-err' },
 }
+
+function faseCliente(c: Cliente): { id: string; rotulo: string; cor: string; ordem: number } | null {
+  if (
+    (c.situacao === 'aguardando' || c.situacao === 'mostrei') &&
+    Boolean(c.grupo_campanha?.trim())
+  ) {
+    return { id: 'ato_3', rotulo: 'Ato 3 · Follow-up', cor: 'font-medium text-accent2', ordem: 6 }
+  }
+  const base = FASE[c.situacao]
+  if (!base) return null
+  const ordens: Record<string, number> = {
+    tatuei: 1,
+    agendado: 2,
+    pago: 3,
+    combinado: 4,
+    respondeu: 5,
+    mostrei: 7,
+    aguardando: 8,
+    nao_contatado: 9,
+    sem_grana: 10,
+    sem_interesse: 11,
+    fechado: 12,
+    perdido: 13,
+  }
+  const idsAto: Record<string, string> = {
+    aguardando: 'ato_1',
+    mostrei: 'ato_2',
+    nao_contatado: 'sem_contato',
+  }
+  return {
+    id: idsAto[c.situacao] ?? c.situacao,
+    rotulo: base.rotulo,
+    cor: base.cor,
+    ordem: ordens[c.situacao] ?? 99,
+  }
+}
+
+const OPCOES_GRUPO = [
+  { id: '', rotulo: 'Sem grupo' },
+  { id: 'bloco_01_30', rotulo: 'Bloco 1 (30)' },
+  { id: 'bloco_02_30', rotulo: 'Bloco 2 (30)' },
+  { id: 'bloco_03_30', rotulo: 'Bloco 3 (30)' },
+]
 
 const ACAO_ROTULO: Record<string, string> = {
   mensagem: 'Mensagem',
@@ -65,7 +111,10 @@ export function TabelaClientes({
   filtroOrigem = '',
   filtroIdeia = 'todos',
   filtroConsent = 'todos',
+  filtroGrupo = 'todos',
+  filtroAto = 'todos',
 }: Props) {
+  const [ordemHierarquica, setOrdemHierarquica] = useState<'aproximacao' | 'padrao'>('padrao')
   const clientes = useMemo(() => {
     const q = busca.trim().toLocaleLowerCase()
     const o = filtroOrigem.trim().toLocaleLowerCase()
@@ -79,13 +128,21 @@ export function TabelaClientes({
       if (filtroIdeia === 'sem' && c.ideia.trim()) return false
       if (filtroConsent === 'sim' && !c.consentimento) return false
       if (filtroConsent === 'nao' && c.consentimento) return false
+      if (filtroGrupo === 'sem_grupo' && c.grupo_campanha?.trim()) return false
+      if (filtroGrupo !== 'todos' && filtroGrupo !== 'sem_grupo' && (c.grupo_campanha || '') !== filtroGrupo) {
+        return false
+      }
+      if (filtroAto !== 'todos') {
+        const fase = faseCliente(c)
+        if (!fase || fase.id !== filtroAto) return false
+      }
       if (q) {
         const alvo = `${c.nome} ${c.instagram} ${c.whats} ${c.ideia} ${c.tema || ''} ${c.regiao_corpo || ''}`.toLocaleLowerCase()
         if (!alvo.includes(q)) return false
       }
       return true
     })
-  }, [todos, apenasVencidos, filtroCenso, busca, filtroSerie, filtroOrigem, filtroIdeia, filtroConsent])
+  }, [todos, apenasVencidos, filtroCenso, busca, filtroSerie, filtroOrigem, filtroIdeia, filtroConsent, filtroGrupo, filtroAto])
   const [abertas, setAbertas] = useState<Record<string, boolean>>({
     agenda: true,
     conversa: true,
@@ -112,6 +169,11 @@ export function TabelaClientes({
     // A ordem do banco e por nome; o dinheiro manda.
     for (const lista of m.values()) {
       lista.sort((a, b) => {
+        if (ordemHierarquica === 'aproximacao') {
+          const fa = faseCliente(a)?.ordem ?? 99
+          const fb = faseCliente(b)?.ordem ?? 99
+          if (fa !== fb) return fa - fb
+        }
         const sa = a.saldo_num ?? -1
         const sb = b.saldo_num ?? -1
         if (sa !== sb) return sb - sa
@@ -119,7 +181,7 @@ export function TabelaClientes({
       })
     }
     return m
-  }, [clientes, etapas])
+  }, [clientes, etapas, ordemHierarquica])
 
   const alternar = (id: string) =>
     setAbertas((a) => ({ ...a, [id]: !a[id] }))
@@ -211,7 +273,22 @@ export function TabelaClientes({
                       <Th>Cliente</Th>
                       <Th>Categoria</Th>
                       <Th>Situação</Th>
-                      <Th>Fase</Th>
+                      <Th>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOrdemHierarquica((o) =>
+                              o === 'aproximacao' ? 'padrao' : 'aproximacao',
+                            )
+                          }
+                          className={`inline-flex items-center gap-1 hover:text-txt ${
+                            ordemHierarquica === 'aproximacao' ? 'font-bold text-accent' : ''
+                          }`}
+                          title="Alternar ordenação hierárquica por aproximação (Ato/Fase)"
+                        >
+                          Fase / Grupo {ordemHierarquica === 'aproximacao' ? '↓' : '↕'}
+                        </button>
+                      </Th>
                       <Th>Próxima ação</Th>
                       <Th className="text-right">Total</Th>
                       <Th className="text-right">Pago</Th>
@@ -360,11 +437,36 @@ function Linha({
       </td>
 
       <td className="whitespace-nowrap px-3 py-2.5 text-[12px]">
-        {FASE[c.situacao] ? (
-          <span className={FASE[c.situacao].cor}>{FASE[c.situacao].rotulo}</span>
-        ) : (
-          <span className="text-muted">--</span>
-        )}
+        {(() => {
+          const fase = faseCliente(c)
+          return (
+            <div className="flex flex-col gap-1">
+              {fase ? (
+                <span className={fase.cor}>{fase.rotulo}</span>
+              ) : (
+                <span className="text-muted">--</span>
+              )}
+              <select
+                value={c.grupo_campanha || ''}
+                onChange={(e) =>
+                  salvar.mutate({
+                    id: c.id,
+                    dados: { nome: c.nome, grupo_campanha: e.target.value },
+                  })
+                }
+                disabled={salvar.isPending}
+                aria-label={`Grupo de campanha de ${c.nome}`}
+                className="w-fit rounded border border-line/80 bg-bg px-1.5 py-0.5 text-[10.5px] text-muted outline-none focus:border-accent focus:text-txt"
+              >
+                {OPCOES_GRUPO.map((op) => (
+                  <option key={op.id} value={op.id}>
+                    {op.rotulo}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )
+        })()}
       </td>
 
       <td className="whitespace-nowrap px-3 py-2.5 text-[12px]">
@@ -467,7 +569,7 @@ function Linha({
       </td>
 
       <td className="px-3 py-2.5">
-        <span className="flex justify-end gap-1">
+        <span className="flex justify-end gap-1.5">
           <button
             type="button"
             onClick={onAbrir}
@@ -477,6 +579,29 @@ function Linha({
           >
             <Pencil size={14} />
           </button>
+          {c.situacao !== 'bloqueado' && (
+            <button
+              type="button"
+              disabled={salvar.isPending}
+              onClick={() => {
+                if (
+                  confirm(
+                    `Bloquear ${c.nome}? O histórico é preservado e o Mercúrio não reimportará este contato.`,
+                  )
+                ) {
+                  salvar.mutate({
+                    id: c.id,
+                    dados: { nome: c.nome, situacao: 'bloqueado' },
+                  })
+                }
+              }}
+              className="text-muted hover:text-warn"
+              title="Bloquear contato (preserva histórico e impede reimportação)"
+              aria-label={`Bloquear ${c.nome}`}
+            >
+              <Ban size={14} />
+            </button>
+          )}
           <button
             type="button"
             onClick={onExcluir}

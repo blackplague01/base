@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from datetime import timedelta
 from typing import Any
 
 from . import db
@@ -21,7 +22,13 @@ LOG = logging.getLogger("atendimento")
 # O que a conversa atravessa. `mudanca` e gravada automaticamente quando a
 # situacao do cliente muda, para o historico nunca ter buraco.
 CANAIS = ("whatsapp", "instagram", "presencial", "telefone")
-DIRECOES = ("saiu", "chegou")
+# `pendente` e uma DM aprovada que nao saiu: o Instagram barrou o envio no
+# limite diario (~29-30/dia). `quando` guarda a data da nova tentativa.
+DIRECOES = ("saiu", "chegou", "pendente")
+
+# Teto de planejamento de DMs do Instagram por dia. O teto pratico observado
+# e ~29-30; planejar 25 deixa margem para as respostas que chegam no dia.
+TETO_DMS_DIA = 25
 TIPOS = (
     "mensagem",
     "orcamento",
@@ -148,6 +155,37 @@ def contar(conn, cliente_id: int) -> int:
     return int(row["n"])
 
 
+def contar_dms_hoje(conn) -> int:
+    """DMs do Instagram enviadas hoje (UTC).
+
+    Conta interacoes tipo="mensagem", canal="instagram", direcao="saiu" com
+    `quando` no dia atual (UTC). O intervalo usa o indice idx_interacoes_quando.
+    """
+    agora = db.utcnow()
+    hoje = agora.date().isoformat()
+    amanha = (agora + timedelta(days=1)).date().isoformat()
+    row = conn.execute(
+        "SELECT COUNT(*) AS n FROM interacoes"
+        " WHERE tipo = 'mensagem' AND canal = 'instagram' AND direcao = 'saiu'"
+        " AND quando >= ? AND quando < ?",
+        (hoje, amanha),
+    ).fetchone()
+    return int(row["n"])
+
+
+def contar_dms_pendentes(conn) -> int:
+    """DMs do Instagram aprovadas e aguardando o limite (direcao="pendente").
+
+    Conta todas as pendentes, sem filtro de data: uma pendente so deixa de
+    ser pendente quando e enviada (vira "saiu") ou descartada.
+    """
+    row = conn.execute(
+        "SELECT COUNT(*) AS n FROM interacoes"
+        " WHERE tipo = 'mensagem' AND canal = 'instagram' AND direcao = 'pendente'",
+    ).fetchone()
+    return int(row["n"])
+
+
 def ultima(conn, cliente_id: int) -> Interacao | None:
     row = conn.execute(
         "SELECT * FROM interacoes WHERE cliente_id = ?"
@@ -219,9 +257,12 @@ def registrar_idempotente(
     direcao_limpa = _campo(direcao, 10)
     quando_iso = db.iso(quando) if quando else ""
     if texto_limpo:
+        # A duplicata vale por direcao: uma "pendente" com o mesmo texto de
+        # uma "saiu" nao e duplicata -- e a mesma DM esperando o limite.
+        # Duas "saiu" com o mesmo texto continuam sendo uma so.
         row = conn.execute(
-            "SELECT * FROM interacoes WHERE cliente_id = ? AND canal = ? AND texto = ? LIMIT 1",
-            (int(cliente_id), canal_limpo, texto_limpo),
+            "SELECT * FROM interacoes WHERE cliente_id = ? AND canal = ? AND direcao = ? AND texto = ? LIMIT 1",
+            (int(cliente_id), canal_limpo, direcao_limpa, texto_limpo),
         ).fetchone()
         if row is not None:
             return Interacao.from_row(row), False

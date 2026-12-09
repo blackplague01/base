@@ -238,6 +238,14 @@ def lead_upsert(payload: dict[str, Any]) -> dict[str, Any]:
         conn.close()
 
     if existente is not None:
+        if existente.situacao_valida == "bloqueado":
+            return {
+                "ok": True,
+                "acao": "ignorado_bloqueado",
+                "duplicado_evitado": True,
+                "bloqueado": True,
+                "cliente": existente.to_dict(),
+            }
         campos_upd: dict[str, Any] = {"id": existente.id}
         if ig_norm and not existente.instagram:
             campos_upd["instagram"] = ig_norm

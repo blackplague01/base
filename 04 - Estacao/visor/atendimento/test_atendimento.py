@@ -270,9 +270,173 @@ def testar_status() -> None:
     ok(dados["versao"] == "1.0.0", "versao errada")
     for chave in (
         "abertos", "vencidos", "sessoes_hoje", "a_agendar", "retoques",
-        "horas_por_dia",
+        "horas_por_dia", "dms_hoje", "dms_pendentes", "teto_dms",
     ):
         ok(chave in dados, f"status sem {chave}")
+
+
+def testar_dms_pendentes_e_contador() -> None:
+    """Direcao "pendente" + contador diario de DMs do Instagram.
+
+    Uma DM aprovada e bloqueada pelo limite diario (~29-30/dia) vira
+    "pendente" com a data da nova tentativa; o contador de hoje so soma
+    "saiu" do Instagram no dia atual (UTC) e o teto de planejamento e 25.
+    """
+    criado = api.cliente_add(
+        {
+            "nome": "Carla DM",
+            "categoria": "novos_leads",
+            "instagram": "@carla.dm",
+            "ideia": "gato",
+        }
+    )
+    cliente_id = criado["cliente"]["id"]
+    base = api.status()
+    ok(base["teto_dms"] == 25, "teto_dms deveria ser 25")
+
+    agora = db.utcnow()
+    ontem = agora - timedelta(days=1)
+    amanha = agora + timedelta(days=1)
+    # Minutos distintos: a checagem de duplicata por `quando` usa o minuto.
+    t_chegou = agora + timedelta(minutes=1)
+    t_whats = agora + timedelta(minutes=2)
+    t_saiu2 = agora + timedelta(minutes=5)
+    t_pend2 = amanha + timedelta(minutes=5)
+
+    # 1 "saiu" hoje (Instagram) conta; 1 "saiu" ontem nao conta.
+    api.cliente_interacao(
+        {
+            "cliente_id": cliente_id,
+            "tipo": "mensagem",
+            "canal": "instagram",
+            "direcao": "saiu",
+            "texto": "DM enviada hoje",
+            "quando": agora.isoformat(timespec="seconds"),
+        }
+    )
+    api.cliente_interacao(
+        {
+            "cliente_id": cliente_id,
+            "tipo": "mensagem",
+            "canal": "instagram",
+            "direcao": "saiu",
+            "texto": "DM enviada ontem",
+            "quando": ontem.isoformat(timespec="seconds"),
+        }
+    )
+    # "chegou" e WhatsApp nao contam no teto de envio.
+    api.cliente_interacao(
+        {
+            "cliente_id": cliente_id,
+            "tipo": "mensagem",
+            "canal": "instagram",
+            "direcao": "chegou",
+            "texto": "resposta da cliente",
+            "quando": t_chegou.isoformat(timespec="seconds"),
+        }
+    )
+    api.cliente_interacao(
+        {
+            "cliente_id": cliente_id,
+            "tipo": "mensagem",
+            "canal": "whatsapp",
+            "direcao": "saiu",
+            "texto": "DM enviada hoje no WhatsApp",
+            "quando": t_whats.isoformat(timespec="seconds"),
+        }
+    )
+    depois = api.status()
+    ok(depois["dms_hoje"] == base["dms_hoje"] + 1, "dms_hoje deveria contar so a DM de hoje")
+    ok(
+        depois["dms_pendentes"] == base["dms_pendentes"],
+        "pendente nao deveria contar em dms_hoje",
+    )
+
+    # 1 "pendente" (DM aprovada, bloqueada pelo limite) conta como pendente.
+    pendente = api.cliente_interacao(
+        {
+            "cliente_id": cliente_id,
+            "tipo": "mensagem",
+            "canal": "instagram",
+            "direcao": "pendente",
+            "texto": "Resposta aprovada, aguardando o limite",
+            "quando": amanha.isoformat(timespec="seconds"),
+        }
+    )
+    ok(pendente["interacao"]["direcao"] == "pendente", "direcao pendente nao foi gravada")
+    final = api.status()
+    ok(
+        final["dms_pendentes"] == base["dms_pendentes"] + 1,
+        "dms_pendentes deveria contar a pendente",
+    )
+    ok(final["dms_hoje"] == depois["dms_hoje"], "pendente nao deveria contar em dms_hoje")
+
+    # A duplicata vale por direcao: o mesmo texto como "saiu" e como
+    # "pendente" sao dois registros; o mesmo texto e direcao, um so.
+    r1 = api.cliente_interacao(
+        {
+            "cliente_id": cliente_id,
+            "tipo": "mensagem",
+            "canal": "instagram",
+            "direcao": "saiu",
+            "texto": "Texto igual, direcoes diferentes",
+            "quando": t_saiu2.isoformat(timespec="seconds"),
+            "idempotente": True,
+        }
+    )
+    r2 = api.cliente_interacao(
+        {
+            "cliente_id": cliente_id,
+            "tipo": "mensagem",
+            "canal": "instagram",
+            "direcao": "pendente",
+            "texto": "Texto igual, direcoes diferentes",
+            "quando": t_pend2.isoformat(timespec="seconds"),
+            "idempotente": True,
+        }
+    )
+    ok(
+        r2["interacao"]["id"] != r1["interacao"]["id"],
+        "pendente com o mesmo texto da enviada deveria criar outro registro",
+    )
+    r3 = api.cliente_interacao(
+        {
+            "cliente_id": cliente_id,
+            "tipo": "mensagem",
+            "canal": "instagram",
+            "direcao": "pendente",
+            "texto": "Texto igual, direcoes diferentes",
+            "quando": t_pend2.isoformat(timespec="seconds"),
+            "idempotente": True,
+        }
+    )
+    ok(
+        r3["interacao"]["id"] == r2["interacao"]["id"],
+        "mesmo texto e direcao deveria deduplicar (idempotente)",
+    )
+    fechamento = api.status()
+    ok(
+        fechamento["dms_hoje"] == base["dms_hoje"] + 2,
+        "dms_hoje final deveria somar as duas 'saiu' de hoje",
+    )
+    ok(
+        fechamento["dms_pendentes"] == base["dms_pendentes"] + 2,
+        "dms_pendentes final deveria somar as duas pendentes",
+    )
+
+    # Direcao invalida continua sendo rejeitada.
+    espera_erro(
+        lambda: api.cliente_interacao(
+            {
+                "cliente_id": cliente_id,
+                "tipo": "mensagem",
+                "canal": "instagram",
+                "direcao": "enviado",
+                "texto": "direcao inexistente",
+            }
+        ),
+        "direcao invalida deveria falhar",
+    )
 
 
 def testar_cascata(cliente_id: int, sessao_id: int) -> None:
@@ -433,6 +597,7 @@ def main() -> int:
         sessao_id = testar_agenda(cliente_id)
         testar_mensagem()
         testar_status()
+        testar_dms_pendentes_e_contador()
         testar_cascata(cliente_id, sessao_id)
         testar_gatilhos_financeiro_e_lembretes()
         testar_preferencias_painel(pasta)

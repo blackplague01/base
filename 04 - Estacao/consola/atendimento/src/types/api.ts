@@ -21,6 +21,7 @@ export type Situacao =
   | 'tatuei'
   | 'fechado'
   | 'perdido'
+  | 'bloqueado'
 
 export interface Categoria {
   id: string
@@ -94,6 +95,7 @@ export interface Cliente {
   serie: string
   origem: string
   data_origem: string
+  grupo_campanha?: string
 }
 
 export interface ResumoInteracoes {
@@ -214,6 +216,7 @@ export interface ClientePayload {
   proxima_acao?: string
   proxima_acao_em?: string
   consentimento?: boolean
+  grupo_campanha?: string
 }
 
 export interface ClienteResponse {
@@ -429,6 +432,9 @@ export interface AtendimentoStatus {
   palacio_atrasados?: number
   palacio_vencem_hoje?: number
   mercurio_urgentes?: number
+  dms_hoje?: number
+  dms_pendentes?: number
+  teto_dms?: number
   acesso_celular?: AcessoCelular
 }
 

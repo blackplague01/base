@@ -222,6 +222,8 @@ def status() -> dict[str, Any]:
         palacio_hoje = palacio_mod.resumo_dia(conn, hoje)
         palacio_atrasados = palacio_mod.atrasados(conn, hoje)
         palacio_vencem = palacio_mod.vencem_hoje(conn, hoje)
+        dms_hoje = interacoes_mod.contar_dms_hoje(conn)
+        dms_pendentes = interacoes_mod.contar_dms_pendentes(conn)
     finally:
         conn.close()
 
@@ -238,6 +240,9 @@ def status() -> dict[str, Any]:
         "palacio_fechado": palacio_hoje["fechado"],
         "palacio_atrasados": len(palacio_atrasados),
         "palacio_vencem_hoje": len(palacio_vencem),
+        "dms_hoje": dms_hoje,
+        "dms_pendentes": dms_pendentes,
+        "teto_dms": interacoes_mod.TETO_DMS_DIA,
         "mercurio_urgentes": _contar_urgentes_chamados(),
         "horas_por_dia": HORAS_POR_DIA,
         "acesso_celular": _acesso_celular(),

@@ -198,6 +198,13 @@ SITUACOES: tuple[dict[str, str], ...] = (
         "fechado": "1",
         "etapa": "pos",
     },
+    {
+        "id": "bloqueado",
+        "rotulo": "Bloqueado",
+        "curta": "bloqueado -- historico preservado, nao reimportar nem disparar",
+        "fechado": "1",
+        "etapa": "pos",
+    },
 )
 
 # Ordem das etapas, do começo ao fim do relacionamento. O painel usa para
@@ -347,6 +354,7 @@ _CAMPOS_TEXTO = (
     ("email", 120),
     ("telefone", 40),
     ("endereco", 200),
+    ("grupo_campanha", 60),
 )
 
 # nomes aceitos na planilha para os dois contatos
@@ -387,6 +395,7 @@ class Cliente:
     email: str = ""
     telefone: str = ""
     endereco: str = ""
+    grupo_campanha: str = ""
 
     @property
     def situacao_valida(self) -> str:
@@ -504,6 +513,7 @@ class Cliente:
             "email": self.email,
             "telefone": self.telefone,
             "endereco": self.endereco,
+            "grupo_campanha": self.grupo_campanha,
             "observacao": self.observacao,
             "valor_total": self.valor_total,
             "valor_pago": self.valor_pago,

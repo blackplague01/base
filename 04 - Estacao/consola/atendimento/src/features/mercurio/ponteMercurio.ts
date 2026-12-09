@@ -117,8 +117,12 @@ export interface PautaAgendaDados {
     curitiba_ate: string
     tribo_do_sol_sc_inicio: string
     tribo_do_sol_sc_fim: string
+    estendida_ate?: string
     resumo: string
   }
+  dms_hoje?: number
+  dms_pendentes?: number
+  teto_dms?: number
 }
 
 export interface EntregasManifesto {

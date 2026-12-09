@@ -998,6 +998,29 @@ def gerar_manifesto_entregas(pasta_drive: Path | None = None) -> dict[str, Any]:
     return manifesto
 
 
+def _pauta_palacio_estendida() -> dict[str, Any]:
+    """Itens abertos do Palácio até ao fim da temporada estendida (15/01/2027)."""
+    inicio = datetime.now().date().isoformat()
+    fim = "2027-01-15"
+    try:
+        with db.connect() as con:
+            rows = con.execute(
+                "SELECT id, dia, hora, tipo, texto, materia, prioridade, status, estado_post, formato "
+                "FROM palacio_itens WHERE feito = 0 AND dia BETWEEN ? AND ? ORDER BY dia, hora, id",
+                (inicio, fim),
+            ).fetchall()
+        itens = [dict(r) for r in rows]
+    except Exception:
+        itens = []
+    return {
+        "de": inicio,
+        "ate": fim,
+        "total": len(itens),
+        "itens_2027": [i for i in itens if str(i.get("dia") or "") >= "2027-01-01"],
+        "itens": itens,
+    }
+
+
 def pauta_agenda(pasta_drive: Path | None = None) -> dict[str, Any]:
     """Calcula a pauta editorial semanal a partir da agenda real + consentimentos."""
     pasta_drive = pasta_drive or DRIVE_MERCURIO_PADRAO
@@ -1027,6 +1050,13 @@ def pauta_agenda(pasta_drive: Path | None = None) -> dict[str, Any]:
         else "Agenda da semana ativa: publicar inscrições na pele com consentimento registrado e abrir horários da próxima semana."
     )
     manifesto = gerar_manifesto_entregas(pasta_drive)
+    try:
+        with db.connect() as _con:
+            dms_hoje = interacoes_mod.contar_dms_hoje(_con)
+            dms_pendentes = interacoes_mod.contar_dms_pendentes(_con)
+    except Exception:
+        dms_hoje = 0
+        dms_pendentes = 0
     return {
         "ok": True,
         "semana_inicio": semana.get("inicio", ""),
@@ -1034,9 +1064,14 @@ def pauta_agenda(pasta_drive: Path | None = None) -> dict[str, Any]:
         "temporada": {
             "curitiba_ate": "2026-12-15",
             "tribo_do_sol_sc_inicio": "2026-12-16",
-            "tribo_do_sol_sc_fim": "2026-12-31",
-            "resumo": "Curitiba até 15/12/2026 · Estúdio Tribo do Sol (SC) de 16/12/2026 a 31/12/2026",
+            "tribo_do_sol_sc_fim": "2027-01-15",
+            "estendida_ate": "2027-01-15",
+            "resumo": "Curitiba até 15/12/2026 · Estúdio Tribo do Sol (SC) de 16/12/2026 a 15/01/2027",
         },
+        "pauta_palacio": _pauta_palacio_estendida(),
+        "dms_hoje": dms_hoje,
+        "dms_pendentes": dms_pendentes,
+        "teto_dms": interacoes_mod.TETO_DMS_DIA,
         "modo": modo,
         "diretriz": diretriz,
         "sessoes_semana": sessoes_semana,
@@ -1153,7 +1188,7 @@ def resolver_chamado(
     if not alvo_id:
         raise ValueError("campo 'id' obrigatorio")
     resolvido = bool(payload.get("resolvido", True))
-    autor = str(payload.get("autor") or payload.get("resolvido_por") or "Marcus").strip()[:60]
+    autor = str(payload.get("autor") or payload.get("resolvido_por") or "Mercurio").strip()[:60]
     caixa = _ler_caixa_chamados(alvo)
     encontrado = None
     for m in caixa.get("mensagens", []):
