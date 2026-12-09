@@ -344,6 +344,9 @@ _CAMPOS_TEXTO = (
     ("serie", 60),
     ("origem", 60),
     ("data_origem", 20),
+    ("email", 120),
+    ("telefone", 40),
+    ("endereco", 200),
 )
 
 # nomes aceitos na planilha para os dois contatos
@@ -381,6 +384,9 @@ class Cliente:
     serie: str = ""
     origem: str = ""
     data_origem: str = ""
+    email: str = ""
+    telefone: str = ""
+    endereco: str = ""
 
     @property
     def situacao_valida(self) -> str:
@@ -495,6 +501,9 @@ class Cliente:
             "serie": self.serie,
             "origem": self.origem,
             "data_origem": self.data_origem,
+            "email": self.email,
+            "telefone": self.telefone,
+            "endereco": self.endereco,
             "observacao": self.observacao,
             "valor_total": self.valor_total,
             "valor_pago": self.valor_pago,
