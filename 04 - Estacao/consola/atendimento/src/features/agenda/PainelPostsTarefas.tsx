@@ -1,189 +1,171 @@
 import { useMemo, useState } from 'react'
-import { CheckCircle2, Feather, Flame, Sparkles, UserCheck } from 'lucide-react'
+import { CalendarDays, CheckCircle2, RotateCcw, Terminal } from 'lucide-react'
+import { navegar } from '../../shell/useRota'
 import { MesaIdeiasPublicacoesCard } from '../hoje/PublicacoesAtividadesHoje'
 import { usePainelMercurio, useResolverChamado } from '../mercurio/ponteMercurio'
 
-type ResponsavelFiltro = 'todos' | 'Raven' | 'Mercurio' | 'Marcus'
-
-interface TarefaSeparada {
-  id: string
-  chamadoId?: string
-  dono: 'Raven' | 'Mercurio' | 'Marcus'
-  titulo: string
-  detalhe?: string
-  horario?: string
-  feito?: boolean
-}
+const POR_PAGINA_FILA = 8
 
 /**
- * Administração focada de Posts & Tarefas dentro da Agenda:
- * separa claramente o que é da Raven, do Mercúrio e do Marcus no dia,
- * e lista todos os posts (#ID) para edição direta.
+ * Página dedicada de Posts & Tarefas dentro de Agenda (#/agenda/posts):
+ * 1) Administração Completa · Posts & Peças (#ID) com categoria, estado e paginação;
+ * 2) Fila Técnica · Lógica, Conexões & Documentos com categoria, estado e paginação,
+ *    ligada ao calendário da Agenda.
  */
 export function PainelPostsTarefas() {
   const mercurio = usePainelMercurio()
   const resolver = useResolverChamado()
-  const [donoFiltro, setDonoFiltro] = useState<ResponsavelFiltro>('todos')
 
-  const tarefasPorDono = useMemo(() => {
+  const [catFiltro, setCatFiltro] = useState<string>('todas')
+  const [estadoFiltro, setEstadoFiltro] = useState<'todos' | 'abertos' | 'resolvidos'>('todos')
+  const [paginaFila, setPaginaFila] = useState(0)
+
+  const filaTecnica = useMemo(() => {
     const msgs = mercurio.data?.mensagens ?? []
-    const atv = mercurio.data?.atividades_hoje
-    const pecas = mercurio.data?.publicacoes_mercurio ?? []
+    return msgs.filter((m) => {
+      const cat = (m.categoria || 'geral').toLowerCase()
+      if (cat === 'post' || cat === 'promocao') return false
+      if (catFiltro !== 'todas' && cat !== catFiltro) return false
+      if (estadoFiltro === 'abertos' && m.resolvido) return false
+      if (estadoFiltro === 'resolvidos' && !m.resolvido) return false
+      return true
+    })
+  }, [mercurio.data?.mensagens, catFiltro, estadoFiltro])
 
-    const lista: TarefaSeparada[] = []
-
-    for (const a of atv?.raven ?? []) {
-      lista.push({
-        id: `atv-r-${a.id}`,
-        dono: 'Raven',
-        titulo: a.titulo,
-        horario: a.horario,
-        feito: a.estado === 'feito',
-      })
-    }
-    for (const a of atv?.mercurio ?? []) {
-      lista.push({
-        id: `atv-m-${a.id}`,
-        dono: 'Mercurio',
-        titulo: a.titulo,
-        horario: a.horario,
-        feito: a.estado === 'feito',
-      })
-    }
-
-    for (const m of msgs) {
-      if (m.resolvido) continue
-      const para = m.para === 'Mercurio' ? 'Mercurio' : m.para === 'Marcus' ? 'Marcus' : 'Raven'
-      lista.push({
-        id: `msg-${m.id}`,
-        chamadoId: m.id,
-        dono: para,
-        titulo: m.assunto,
-        detalhe: m.acao_requerida || undefined,
-      })
-    }
-
-    // Aprovações / publicações reais pendentes do Marcus (peças finalizadas/agendadas aguardando link_publicado)
-    for (const p of pecas) {
-      if ((p.estado === 'finalizado' || p.estado === 'agendado') && !p.link_publicado) {
-        lista.push({
-          id: `pub-marcus-${p.id}`,
-          dono: 'Marcus',
-          titulo: `#${p.palacio_id ?? p.id} · ${p.titulo}`,
-          detalhe: 'Aprovar/publicar no IG e registrar link_publicado',
-          horario: p.horario,
-        })
-      }
-    }
-
-    return {
-      Raven: lista.filter((t) => t.dono === 'Raven'),
-      Mercurio: lista.filter((t) => t.dono === 'Mercurio'),
-      Marcus: lista.filter((t) => t.dono === 'Marcus'),
-    }
-  }, [mercurio.data])
-
-  const colunas: Array<{
-    id: 'Raven' | 'Mercurio' | 'Marcus'
-    rotulo: string
-    cor: string
-    icone: React.ReactNode
-  }> = [
-    { id: 'Raven', rotulo: 'Raven · Forja & Palácio', cor: 'text-accent2', icone: <Feather size={13} /> },
-    { id: 'Mercurio', rotulo: 'Mercúrio · Pautas & Ponte', cor: 'text-accent', icone: <Sparkles size={13} /> },
-    { id: 'Marcus', rotulo: 'Marcus · Aval & Publicação', cor: 'text-ok', icone: <UserCheck size={13} /> },
-  ]
-
-  const visiveis = colunas.filter((c) => donoFiltro === 'todos' || donoFiltro === c.id)
+  const totalPags = Math.max(1, Math.ceil(filaTecnica.length / POR_PAGINA_FILA))
+  const pagAtual = Math.min(paginaFila, totalPags - 1)
+  const itensPagina = filaTecnica.slice(pagAtual * POR_PAGINA_FILA, (pagAtual + 1) * POR_PAGINA_FILA)
 
   return (
-    <div className="flex flex-col gap-3 p-3 sm:p-4">
-      {/* Filtro por responsável */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-line bg-panel px-3 py-2">
-        <div className="flex items-center gap-2 text-[12px] font-semibold text-txt">
-          <Flame size={14} className="text-accent" />
-          <span>Separação de Atividades do Dia &amp; Tarefas</span>
-        </div>
-        <div className="flex flex-wrap gap-1 text-[11px]">
-          {(['todos', 'Raven', 'Mercurio', 'Marcus'] as const).map((op) => (
-            <button
-              key={op}
-              type="button"
-              onClick={() => setDonoFiltro(op)}
-              className={`rounded-full border px-2.5 py-0.5 transition ${
-                donoFiltro === op
-                  ? 'border-accent bg-accent/15 font-semibold text-accent'
-                  : 'border-line bg-bg text-muted hover:text-txt'
-              }`}
-            >
-              {op === 'todos' ? 'Todos' : op === 'Mercurio' ? 'Mercúrio' : op}
-              {op !== 'todos' && ` (${tarefasPorDono[op].length})`}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Colunas focadas por agente/dono */}
-      <div
-        className={`grid grid-cols-1 gap-3 ${
-          visiveis.length === 3 ? 'lg:grid-cols-3' : visiveis.length === 2 ? 'lg:grid-cols-2' : ''
-        }`}
-      >
-        {visiveis.map((col) => {
-          const itens = tarefasPorDono[col.id]
-          return (
-            <section
-              key={col.id}
-              className="flex flex-col gap-2 rounded-[12px] border border-line bg-panel p-3"
-            >
-              <header className="flex items-center justify-between border-b border-line/60 pb-1.5 text-[12px] font-semibold">
-                <span className={`flex items-center gap-1.5 ${col.cor}`}>
-                  {col.icone}
-                  {col.rotulo}
-                </span>
-                <span className="rounded-full bg-bg px-2 py-0.5 text-[10.5px] tabular-nums text-muted">
-                  {itens.length}
-                </span>
-              </header>
-              {itens.length === 0 ? (
-                <p className="py-2 text-[11px] text-ok">Sem pendências abertas para {col.id}.</p>
-              ) : (
-                <div className="flex max-h-[280px] flex-col divide-y divide-line/50 overflow-y-auto pr-1">
-                  {itens.map((t) => (
-                    <div key={t.id} className="flex items-start justify-between gap-2 py-1.5 text-[11px]">
-                      <div className="min-w-0 flex-1">
-                        <div className={`font-medium ${t.feito ? 'text-muted line-through' : 'text-txt'}`}>
-                          {t.horario ? `${t.horario} · ` : ''}
-                          {t.titulo}
-                        </div>
-                        {t.detalhe && (
-                          <div className="truncate text-[10px] text-muted" title={t.detalhe}>
-                            {t.detalhe}
-                          </div>
-                        )}
-                      </div>
-                      {t.chamadoId && (
-                        <button
-                          type="button"
-                          disabled={resolver.isPending}
-                          onClick={() => resolver.mutate({ id: t.chamadoId!, resolvido: true })}
-                          className="inline-flex shrink-0 items-center gap-1 rounded border border-ok/40 bg-ok/15 px-1.5 py-0.5 text-[10px] text-ok hover:bg-ok/25"
-                        >
-                          <CheckCircle2 size={10} />
-                          Feito
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          )
-        })}
-      </div>
-
-      {/* Administração completa de todos os Posts (#IDs) */}
+    <div className="flex flex-col gap-4 p-3 sm:p-4">
+      {/* 1. Administração Completa · Posts & Peças (#ID) */}
       <MesaIdeiasPublicacoesCard mercurio={mercurio.data} />
+
+      {/* 2. Fila Técnica · Lógica, Conexões & Documentos */}
+      <section className="rounded-[12px] border border-line bg-panel">
+        <header className="flex flex-wrap items-center gap-2 border-b border-line px-3.5 py-2.5">
+          <Terminal size={14} className="text-muted" />
+          <span className="font-semibold text-txt">
+            Fila Técnica · Lógica, Conexões &amp; Documentos ({filaTecnica.length})
+          </span>
+
+          <div className="ml-auto flex flex-wrap items-center gap-1.5 text-[10.5px]">
+            <select
+              value={catFiltro}
+              onChange={(e) => {
+                setCatFiltro(e.target.value)
+                setPaginaFila(0)
+              }}
+              aria-label="Filtrar fila técnica por categoria"
+              className="min-h-[30px] rounded-full border border-line bg-bg px-2.5 py-0.5 text-txt outline-none focus:border-accent"
+            >
+              <option value="todas">Categoria: Todas</option>
+              <option value="sistema">Sistema</option>
+              <option value="incidente">Incidente</option>
+              <option value="aprovacao">Aprovação</option>
+              <option value="campanha">Campanha</option>
+              <option value="geral">Geral</option>
+            </select>
+
+            <select
+              value={estadoFiltro}
+              onChange={(e) => {
+                setEstadoFiltro(e.target.value as 'todos' | 'abertos' | 'resolvidos')
+                setPaginaFila(0)
+              }}
+              aria-label="Filtrar fila técnica por estado"
+              className="min-h-[30px] rounded-full border border-line bg-bg px-2.5 py-0.5 text-txt outline-none focus:border-accent"
+            >
+              <option value="todos">Estado: Todos</option>
+              <option value="abertos">Abertos</option>
+              <option value="resolvidos">Resolvidos</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={() => navegar('agenda', 'sessoes')}
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-full border border-accent2/40 bg-accent2/10 px-2.5 py-0.5 text-accent2 hover:bg-accent2/20"
+              title="Abrir calendário de Sessões da Agenda"
+            >
+              <CalendarDays size={11} />
+              <span>Calendário</span>
+            </button>
+          </div>
+        </header>
+
+        {itensPagina.length === 0 ? (
+          <p className="px-3.5 py-3 text-[12px] text-muted">
+            Nenhum item técnico neste filtro.
+          </p>
+        ) : (
+          <div className="flex flex-col divide-y divide-line">
+            {itensPagina.map((m) => (
+              <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-[11.5px]">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span
+                      className={`rounded px-1.5 py-0.2 text-[9.5px] font-semibold ${
+                        m.de === 'Mercurio' ? 'bg-accent/15 text-accent' : 'bg-accent2/15 text-accent2'
+                      }`}
+                    >
+                      {m.de} → {m.para}
+                    </span>
+                    <span className="rounded border border-line bg-bg px-1.5 py-0.2 text-[9.5px] text-muted">
+                      {m.categoria || 'geral'}
+                    </span>
+                    <span className={`font-medium ${m.resolvido ? 'text-muted line-through' : 'text-txt'}`}>
+                      {m.assunto}
+                    </span>
+                  </div>
+                  {m.acao_requerida && (
+                    <div className="mt-0.5 truncate text-[10.5px] text-muted" title={m.acao_requerida}>
+                      {m.acao_requerida}
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  disabled={resolver.isPending}
+                  onClick={() => resolver.mutate({ id: m.id, resolvido: !m.resolvido })}
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-[6px] border px-2 py-1 text-[10.5px] font-medium transition disabled:opacity-50 ${
+                    m.resolvido
+                      ? 'border-line bg-bg text-muted hover:text-txt'
+                      : 'border-ok/40 bg-ok/15 text-ok hover:bg-ok/25'
+                  }`}
+                >
+                  {m.resolvido ? <RotateCcw size={11} /> : <CheckCircle2 size={11} />}
+                  <span>{m.resolvido ? 'Reabrir' : 'Concluir'}</span>
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {totalPags > 1 && (
+          <div className="flex items-center justify-between border-t border-line px-3.5 py-2 text-[11px] text-muted">
+            <button
+              type="button"
+              disabled={pagAtual === 0}
+              onClick={() => setPaginaFila((n) => Math.max(0, n - 1))}
+              className="rounded-[6px] border border-line bg-panel2 px-2.5 py-1 hover:border-accent hover:text-txt disabled:opacity-40"
+            >
+              Anterior
+            </button>
+            <span className="tabular-nums">
+              Página {pagAtual + 1} de {totalPags} ({filaTecnica.length} itens)
+            </span>
+            <button
+              type="button"
+              disabled={pagAtual >= totalPags - 1}
+              onClick={() => setPaginaFila((n) => Math.min(totalPags - 1, n + 1))}
+              className="rounded-[6px] border border-line bg-panel2 px-2.5 py-1 hover:border-accent hover:text-txt disabled:opacity-40"
+            >
+              Próxima
+            </button>
+          </div>
+        )}
+      </section>
     </div>
   )
 }

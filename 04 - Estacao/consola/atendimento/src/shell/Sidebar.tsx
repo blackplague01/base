@@ -51,8 +51,10 @@ export function Sidebar({ badges }: { badges: Badges }) {
   const [compactoLocal, setCompactoLocal] = useState<boolean | null>(null)
   const [cascataAgenda, setCascataAgenda] = useState(false)
   const fecharTimer = useRef<number | null>(null)
+  const bloqueioReabrirAte = useRef<number>(0)
 
   const abrirCascata = () => {
+    if (Date.now() < bloqueioReabrirAte.current) return
     if (fecharTimer.current) {
       window.clearTimeout(fecharTimer.current)
       fecharTimer.current = null
@@ -63,6 +65,16 @@ export function Sidebar({ badges }: { badges: Badges }) {
   const agendarFecharCascata = () => {
     if (fecharTimer.current) window.clearTimeout(fecharTimer.current)
     fecharTimer.current = window.setTimeout(() => setCascataAgenda(false), 240)
+  }
+
+  const fecharAoClicar = (destinoVista: 'posts' | 'sessoes') => {
+    if (fecharTimer.current) {
+      window.clearTimeout(fecharTimer.current)
+      fecharTimer.current = null
+    }
+    bloqueioReabrirAte.current = Date.now() + 350
+    setCascataAgenda(false)
+    navegar('agenda', destinoVista)
   }
   const compactoIpad =
     compactoLocal ?? (typeof window !== 'undefined' && window.innerWidth < 1024 && prefs.sidebar_ipad === 'compacta')
@@ -184,10 +196,7 @@ export function Sidebar({ badges }: { badges: Badges }) {
                       <div className="flex flex-col gap-1 rounded-[10px] border border-accent/40 bg-panel p-1.5 shadow-2xl">
                         <button
                           type="button"
-                          onClick={() => {
-                            navegar('agenda', 'posts')
-                            setCascataAgenda(false)
-                          }}
+                          onClick={() => fecharAoClicar('posts')}
                           className={`flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[11.5px] transition ${
                             rota.area === 'agenda' && rota.vista === 'posts'
                               ? 'bg-accent/15 font-semibold text-accent'
@@ -199,10 +208,7 @@ export function Sidebar({ badges }: { badges: Badges }) {
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            navegar('agenda', 'sessoes')
-                            setCascataAgenda(false)
-                          }}
+                          onClick={() => fecharAoClicar('sessoes')}
                           className={`flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[11.5px] transition ${
                             rota.area === 'agenda' && rota.vista !== 'posts'
                               ? 'bg-accent/15 font-semibold text-accent'
