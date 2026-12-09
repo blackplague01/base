@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
+  Feather,
   FolderSync,
   Radio,
   RefreshCw,
@@ -8,6 +9,7 @@ import {
   Terminal,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { navegar, useRota } from '../../shell/useRota'
 import {
   CATEGORIAS_VITRINE,
   ChamadoFeedCard,
@@ -171,7 +173,234 @@ export function Mercurio({ aoAtualizarClientes }: { aoAtualizarClientes?: () => 
     onError: (err: Error) => setFeedback(`Erro ao ingerir Drive: ${err.message}`),
   })
 
+  const rota = useRota()
   const dados = painel.data
+
+  const renderDebugTrafego = () => (
+    <section className="rounded-[12px] border border-line bg-panel p-4">
+      <h2 className="mb-1 font-semibold">Tráfego Tailscale Funnel (muse_auditoria.log)</h2>
+      <p className="mb-2.5 text-[11.5px] text-muted">
+        Registo determinístico de cada chamada recebida na porta :8775 (sem PII e sem expor tokens).
+      </p>
+
+      {!dados?.auditoria?.length ? (
+        <p className="text-[12px] text-muted">Nenhum evento registado.</p>
+      ) : (
+        (() => {
+          const eventos = dados.auditoria
+          const POR_PAG_AUDIT = 10
+          const totalPagAudit = Math.max(1, Math.ceil(eventos.length / POR_PAG_AUDIT))
+          const pagAuditAtual = Math.min(paginaAuditoria, totalPagAudit - 1)
+          const eventosPagina = eventos.slice(
+            pagAuditAtual * POR_PAG_AUDIT,
+            (pagAuditAtual + 1) * POR_PAG_AUDIT,
+          )
+          return (
+            <div className="flex flex-col gap-2">
+              <div className="overflow-x-auto rounded-[8px] border border-line bg-panel2">
+                <table className="w-full text-left text-[11.5px]">
+                  <thead className="border-b border-line text-[10.5px] uppercase text-muted">
+                    <tr>
+                      <th className="px-2.5 py-1.5">Horário</th>
+                      <th className="px-2.5 py-1.5">Rota</th>
+                      <th className="px-2.5 py-1.5">HTTP</th>
+                      <th className="px-2.5 py-1.5">Origem</th>
+                      <th className="px-2.5 py-1.5">Detalhe</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line/60 font-mono">
+                    {eventosPagina.map((ev, idx) => {
+                      const erro = ev.status >= 400
+                      const externo = !['127.0.0.1', '::1', 'local', '100.78.167.99'].includes(ev.ip)
+                      return (
+                        <tr key={`${ev.quando}-${idx}`} className={externo ? 'bg-accent/5' : ''}>
+                          <td className="whitespace-nowrap px-2.5 py-1.5 text-muted">
+                            {formatarHora(ev.quando)}
+                          </td>
+                          <td className="px-2.5 py-1.5 text-txt">
+                            {ev.metodo} {ev.rota}
+                          </td>
+                          <td className={`px-2.5 py-1.5 font-semibold ${erro ? 'text-warn' : 'text-accent'}`}>
+                            {erro && <ShieldAlert size={11} className="mr-1 inline" />}
+                            {ev.status}
+                          </td>
+                          <td className={`px-2.5 py-1.5 ${externo ? 'font-semibold text-accent' : 'text-muted'}`}>
+                            {externo ? 'externo' : 'local'}
+                          </td>
+                          <td className="px-2.5 py-1.5 text-muted">{ev.detalhe}</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {totalPagAudit > 1 && (
+                <div className="flex items-center justify-between text-[11px] text-muted">
+                  <button
+                    type="button"
+                    disabled={pagAuditAtual === 0}
+                    onClick={() => setPaginaAuditoria((p) => Math.max(0, p - 1))}
+                    className="rounded border border-line bg-panel2 px-2 py-0.5 hover:border-accent disabled:opacity-40"
+                  >
+                    Anterior
+                  </button>
+                  <span className="tabular-nums">
+                    Página {pagAuditAtual + 1} de {totalPagAudit} ({eventos.length} eventos)
+                  </span>
+                  <button
+                    type="button"
+                    disabled={pagAuditAtual >= totalPagAudit - 1}
+                    onClick={() => setPaginaAuditoria((p) => Math.min(totalPagAudit - 1, p + 1))}
+                    className="rounded border border-line bg-panel2 px-2 py-0.5 hover:border-accent disabled:opacity-40"
+                  >
+                    Próxima
+                  </button>
+                </div>
+              )}
+            </div>
+          )
+        })()
+      )}
+    </section>
+  )
+
+  if (rota.vista === 'debug') {
+    return (
+      <div className="mx-auto flex max-w-[960px] flex-col gap-3 p-2.5 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 className="flex items-center gap-2 text-[17px] font-semibold">
+              <Terminal size={17} className="text-warn" />
+              Mercúrio · Debug &amp; Tráfego
+            </h1>
+            <p className="text-[12px] text-muted">
+              Auditoria do Tailscale Funnel, telemetria da Ponte e manifesto de entregas.
+            </p>
+          </div>
+          <div className="flex gap-1.5 text-[11.5px]">
+            <button
+              type="button"
+              onClick={() => navegar('mercurio', 'painel')}
+              className="rounded-[8px] border border-line bg-panel px-2.5 py-1 text-muted hover:text-txt"
+            >
+              Painel Mercúrio
+            </button>
+            <button
+              type="button"
+              onClick={() => navegar('mercurio', 'raven')}
+              className="rounded-[8px] border border-line bg-panel px-2.5 py-1 text-accent2 hover:border-accent2"
+            >
+              Raven Debug
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div className="rounded-[10px] border border-line bg-panel p-3 text-[11.5px]">
+            <div className="text-muted">Ponte Funnel</div>
+            <div className="font-mono font-semibold text-txt">{dados?.ok ? 'Online (:8775)' : 'Offline'}</div>
+          </div>
+          <div className="rounded-[10px] border border-line bg-panel p-3 text-[11.5px]">
+            <div className="text-muted">Último contato externo</div>
+            <div className="font-mono font-semibold text-accent">
+              {dados?.ultimo_contato_externo ? `${dados.ultimo_contato_externo.rota} (${dados.ultimo_contato_externo.status})` : '—'}
+            </div>
+          </div>
+          <div className="rounded-[10px] border border-line bg-panel p-3 text-[11.5px]">
+            <div className="text-muted">Entregas no Manifesto</div>
+            <div className="font-mono font-semibold text-ok">
+              {dados?.entregas?.total_entregas ?? 0} arquivos
+            </div>
+          </div>
+        </div>
+
+        {renderDebugTrafego()}
+      </div>
+    )
+  }
+
+  if (rota.vista === 'raven') {
+    const r = dados?.placar_agentes?.raven
+    const metaR = dados?.meta_do_turno?.raven
+    const ativR = dados?.atividades_hoje?.raven ?? []
+    return (
+      <div className="mx-auto flex max-w-[960px] flex-col gap-3 p-2.5 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 className="flex items-center gap-2 text-[17px] font-semibold">
+              <Feather size={17} className="text-accent2" />
+              Raven · Debug &amp; Sistema
+            </h1>
+            <p className="text-[12px] text-muted">
+              Estado local da Guardiã, SLA, Combo, Meta do Turno e saúde dos serviços.
+            </p>
+          </div>
+          <div className="flex gap-1.5 text-[11.5px]">
+            <button
+              type="button"
+              onClick={() => navegar('mercurio', 'painel')}
+              className="rounded-[8px] border border-line bg-panel px-2.5 py-1 text-muted hover:text-txt"
+            >
+              Painel Mercúrio
+            </button>
+            <button
+              type="button"
+              onClick={() => navegar('mercurio', 'debug')}
+              className="rounded-[8px] border border-line bg-panel px-2.5 py-1 text-warn hover:border-warn"
+            >
+              Mercúrio Debug
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div className="rounded-[10px] border border-accent2/40 bg-panel p-3 text-[11.5px]">
+            <div className="text-muted">Patente &amp; XP</div>
+            <div className="font-semibold text-accent2">
+              {r ? `Nv.${r.nivel} ${r.titulo} · ${r.xp}/${r.proximo_xp} XP` : '—'}
+            </div>
+          </div>
+          <div className="rounded-[10px] border border-line bg-panel p-3 text-[11.5px]">
+            <div className="text-muted">Combo &amp; SLA</div>
+            <div className="font-mono font-semibold text-txt">
+              {r ? `${r.combo ?? 1}x · ${r.sla?.no_prazo ?? 0} ok / ${r.sla?.estouradas ?? 0} atraso` : '—'}
+            </div>
+          </div>
+          <div className="rounded-[10px] border border-line bg-panel p-3 text-[11.5px]">
+            <div className="text-muted">Drive &amp; Ponte</div>
+            <div className="font-semibold text-ok">
+              {dados?.drive_conectado ? 'Drive conectado' : 'Drive local'} · Hub :8770 / Ponte :8775
+            </div>
+          </div>
+        </div>
+
+        {metaR && (
+          <div className="rounded-[10px] border border-accent2/35 bg-panel p-3 text-[12px]">
+            <div className="font-semibold text-accent2">Meta do Turno (Raven)</div>
+            <div className="mt-1 text-txt">{metaR.diretriz}</div>
+          </div>
+        )}
+
+        <section className="rounded-[12px] border border-line bg-panel p-3.5">
+          <h2 className="mb-2 text-[13px] font-semibold text-txt">
+            Atividades da Raven Hoje ({ativR.length})
+          </h2>
+          {ativR.length === 0 ? (
+            <p className="text-[12px] text-muted">Nenhuma atividade registrada hoje.</p>
+          ) : (
+            <div className="flex flex-col divide-y divide-line/60 text-[11.5px]">
+              {ativR.map((a) => (
+                <div key={a.id} className="flex items-center justify-between gap-2 py-1.5">
+                  <span className="truncate text-txt">{a.titulo}</span>
+                  <span className="shrink-0 font-mono text-[10.5px] text-muted">{a.horario || a.estado}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    )
+  }
 
   return (
     <div className="mx-auto flex max-w-[960px] flex-col gap-3 p-2.5 sm:p-4">
@@ -805,93 +1034,6 @@ export function Mercurio({ aoAtualizarClientes }: { aoAtualizarClientes?: () => 
             </div>
           )
         })()}
-      </section>
-
-      {/* Log de Auditoria HTTP Tailscale Funnel */}
-      <section className="rounded-[12px] border border-line bg-panel p-4">
-        <h2 className="mb-1 font-semibold">Tráfego Tailscale Funnel (muse_auditoria.log)</h2>
-        <p className="mb-2.5 text-[11.5px] text-muted">
-          Registo determinístico de cada chamada recebida na porta :8775 (sem PII e sem expor tokens).
-        </p>
-
-        {!dados?.auditoria?.length ? (
-          <p className="text-[12px] text-muted">Nenhum evento registado.</p>
-        ) : (
-          (() => {
-            const eventos = dados.auditoria
-            const POR_PAG_AUDIT = 10
-            const totalPagAudit = Math.max(1, Math.ceil(eventos.length / POR_PAG_AUDIT))
-            const pagAuditAtual = Math.min(paginaAuditoria, totalPagAudit - 1)
-            const eventosPagina = eventos.slice(
-              pagAuditAtual * POR_PAG_AUDIT,
-              (pagAuditAtual + 1) * POR_PAG_AUDIT,
-            )
-            return (
-              <div className="flex flex-col gap-2">
-                <div className="overflow-x-auto rounded-[8px] border border-line bg-panel2">
-                  <table className="w-full text-left text-[11.5px]">
-                    <thead className="border-b border-line text-[10.5px] uppercase text-muted">
-                      <tr>
-                        <th className="px-2.5 py-1.5">Horário</th>
-                        <th className="px-2.5 py-1.5">Rota</th>
-                        <th className="px-2.5 py-1.5">HTTP</th>
-                        <th className="px-2.5 py-1.5">Origem</th>
-                        <th className="px-2.5 py-1.5">Detalhe</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-line/60 font-mono">
-                      {eventosPagina.map((ev, idx) => {
-                        const erro = ev.status >= 400
-                        const externo = !['127.0.0.1', '::1', 'local', '100.78.167.99'].includes(ev.ip)
-                        return (
-                          <tr key={`${ev.quando}-${idx}`} className={externo ? 'bg-accent/5' : ''}>
-                            <td className="whitespace-nowrap px-2.5 py-1.5 text-muted">
-                              {formatarHora(ev.quando)}
-                            </td>
-                            <td className="px-2.5 py-1.5 text-txt">
-                              {ev.metodo} {ev.rota}
-                            </td>
-                            <td className={`px-2.5 py-1.5 font-semibold ${erro ? 'text-warn' : 'text-accent'}`}>
-                              {erro && <ShieldAlert size={11} className="mr-1 inline" />}
-                              {ev.status}
-                            </td>
-                            <td className={`px-2.5 py-1.5 ${externo ? 'font-semibold text-accent' : 'text-muted'}`}>
-                              {externo ? 'externo' : 'local'}
-                            </td>
-                            <td className="px-2.5 py-1.5 text-muted">{ev.detalhe}</td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-                {totalPagAudit > 1 && (
-                  <div className="flex items-center justify-between text-[11px] text-muted">
-                    <button
-                      type="button"
-                      disabled={pagAuditAtual === 0}
-                      onClick={() => setPaginaAuditoria((p) => Math.max(0, p - 1))}
-                      className="rounded border border-line bg-panel2 px-2 py-0.5 hover:border-accent disabled:opacity-40"
-                    >
-                      Anterior
-                    </button>
-                    <span className="tabular-nums">
-                      Página {pagAuditAtual + 1} de {totalPagAudit} ({eventos.length} eventos)
-                    </span>
-                    <button
-                      type="button"
-                      disabled={pagAuditAtual >= totalPagAudit - 1}
-                      onClick={() => setPaginaAuditoria((p) => Math.min(totalPagAudit - 1, p + 1))}
-                      className="rounded border border-line bg-panel2 px-2 py-0.5 hover:border-accent disabled:opacity-40"
-                    >
-                      Próxima
-                    </button>
-                  </div>
-                )}
-              </div>
-            )
-          })()
-        )}
       </section>
 
       {(() => {

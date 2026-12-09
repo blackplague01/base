@@ -11,12 +11,14 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Feather,
   Layers,
   LayoutGrid,
   LayoutList,
   Radio,
   Settings,
   Sun,
+  Terminal,
   Wallet,
 } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
@@ -50,8 +52,11 @@ export function Sidebar({ badges }: { badges: Badges }) {
   const { prefs, atualizarHoje } = usePreferenciasPainel()
   const [compactoLocal, setCompactoLocal] = useState<boolean | null>(null)
   const [cascataAgenda, setCascataAgenda] = useState(false)
+  const [cascataAgentes, setCascataAgentes] = useState(false)
   const fecharTimer = useRef<number | null>(null)
+  const fecharAgentesTimer = useRef<number | null>(null)
   const bloqueioReabrirAte = useRef<number>(0)
+  const bloqueioAgentesAte = useRef<number>(0)
 
   const abrirCascata = () => {
     if (Date.now() < bloqueioReabrirAte.current) return
@@ -75,6 +80,30 @@ export function Sidebar({ badges }: { badges: Badges }) {
     bloqueioReabrirAte.current = Date.now() + 350
     setCascataAgenda(false)
     navegar('agenda', destinoVista)
+  }
+
+  const abrirCascataAgentes = () => {
+    if (Date.now() < bloqueioAgentesAte.current) return
+    if (fecharAgentesTimer.current) {
+      window.clearTimeout(fecharAgentesTimer.current)
+      fecharAgentesTimer.current = null
+    }
+    setCascataAgentes(true)
+  }
+
+  const agendarFecharAgentes = () => {
+    if (fecharAgentesTimer.current) window.clearTimeout(fecharAgentesTimer.current)
+    fecharAgentesTimer.current = window.setTimeout(() => setCascataAgentes(false), 240)
+  }
+
+  const fecharAgentesAoClicar = (destinoVista: 'painel' | 'debug' | 'raven') => {
+    if (fecharAgentesTimer.current) {
+      window.clearTimeout(fecharAgentesTimer.current)
+      fecharAgentesTimer.current = null
+    }
+    bloqueioAgentesAte.current = Date.now() + 350
+    setCascataAgentes(false)
+    navegar('mercurio', destinoVista)
   }
   const compactoIpad =
     compactoLocal ?? (typeof window !== 'undefined' && window.innerWidth < 1024 && prefs.sidebar_ipad === 'compacta')
@@ -127,7 +156,7 @@ export function Sidebar({ badges }: { badges: Badges }) {
       itens: [
         {
           area: 'mercurio',
-          rotulo: 'Mercúrio',
+          rotulo: 'Agentes',
           icone: <Radio size={15} />,
           badge: badges.mercurio,
           alerta: (badges.mercurio ?? 0) > 0,
@@ -180,7 +209,90 @@ export function Sidebar({ badges }: { badges: Badges }) {
           {grupo.itens.map((item) => {
             const ligado = ativo(item)
             if (item.area === 'agenda') {
+              if (item.area === 'mercurio') {
               return (
+                <div
+                  key="agentes"
+                  className="relative flex flex-col"
+                  onMouseEnter={abrirCascataAgentes}
+                  onMouseLeave={agendarFecharAgentes}
+                >
+                  {cascataAgentes && (
+                    <div
+                      onMouseEnter={abrirCascataAgentes}
+                      onMouseLeave={agendarFecharAgentes}
+                      className="absolute bottom-full left-0 z-50 w-full min-w-[205px] pb-1.5"
+                    >
+                      <div className="flex flex-col gap-1 rounded-[10px] border border-accent/40 bg-panel p-1.5 shadow-2xl">
+                        <button
+                          type="button"
+                          onClick={() => fecharAgentesAoClicar('painel')}
+                          className={`flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[11.5px] transition ${
+                            rota.area === 'mercurio' && rota.vista !== 'debug' && rota.vista !== 'raven'
+                              ? 'bg-accent/15 font-semibold text-accent'
+                              : 'text-txt hover:bg-panel2'
+                          }`}
+                        >
+                          <Radio size={13} className="text-accent" />
+                          <span>Mercúrio · Painel</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => fecharAgentesAoClicar('debug')}
+                          className={`flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[11.5px] transition ${
+                            rota.area === 'mercurio' && rota.vista === 'debug'
+                              ? 'bg-accent/15 font-semibold text-accent'
+                              : 'text-txt hover:bg-panel2'
+                          }`}
+                        >
+                          <Terminal size={13} className="text-warn" />
+                          <span>Mercúrio · Debug &amp; Tráfego</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => fecharAgentesAoClicar('raven')}
+                          className={`flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[11.5px] transition ${
+                            rota.area === 'mercurio' && rota.vista === 'raven'
+                              ? 'bg-accent2/15 font-semibold text-accent2'
+                              : 'text-txt hover:bg-panel2'
+                          }`}
+                        >
+                          <Feather size={13} className="text-accent2" />
+                          <span>Raven · Debug &amp; Sistema</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setCascataAgentes((v) => !v)}
+                    title={compactoIpad ? item.rotulo : undefined}
+                    className={`relative flex items-center rounded-[7px] text-left transition ${
+                      compactoIpad
+                        ? 'min-h-[38px] justify-center px-2 py-2'
+                        : 'gap-2 px-2 py-[5px]'
+                    } ${
+                      ligado
+                        ? 'bg-panel2 text-txt'
+                        : 'text-muted hover:bg-panel2/60 hover:text-txt'
+                    }`}
+                  >
+                    <span className={ligado ? 'text-accent' : ''}>{item.icone}</span>
+                    {!compactoIpad && <span className="truncar flex-1">{item.rotulo}</span>}
+                    {!!item.badge && !compactoIpad && (
+                      <span
+                        className={`rounded-full px-1.5 text-[11px] tabular-nums ${
+                          item.alerta ? 'bg-warn/20 text-warn' : 'bg-panel2 text-muted'
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                </div>
+              )
+            }
+            return (
                 <div
                   key="agenda"
                   className="relative flex flex-col"
@@ -239,6 +351,89 @@ export function Sidebar({ badges }: { badges: Badges }) {
                     {!compactoIpad && <span className="truncar flex-1">{item.rotulo}</span>}
                     {!!item.badge && !compactoIpad && (
                       <span className="rounded-full bg-warn/20 px-1.5 text-[11px] tabular-nums text-warn">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                </div>
+              )
+            }
+            if (item.area === 'mercurio') {
+              return (
+                <div
+                  key="agentes"
+                  className="relative flex flex-col"
+                  onMouseEnter={abrirCascataAgentes}
+                  onMouseLeave={agendarFecharAgentes}
+                >
+                  {cascataAgentes && (
+                    <div
+                      onMouseEnter={abrirCascataAgentes}
+                      onMouseLeave={agendarFecharAgentes}
+                      className="absolute bottom-full left-0 z-50 w-full min-w-[205px] pb-1.5"
+                    >
+                      <div className="flex flex-col gap-1 rounded-[10px] border border-accent/40 bg-panel p-1.5 shadow-2xl">
+                        <button
+                          type="button"
+                          onClick={() => fecharAgentesAoClicar('painel')}
+                          className={`flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[11.5px] transition ${
+                            rota.area === 'mercurio' && rota.vista !== 'debug' && rota.vista !== 'raven'
+                              ? 'bg-accent/15 font-semibold text-accent'
+                              : 'text-txt hover:bg-panel2'
+                          }`}
+                        >
+                          <Radio size={13} className="text-accent" />
+                          <span>Mercúrio · Painel</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => fecharAgentesAoClicar('debug')}
+                          className={`flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[11.5px] transition ${
+                            rota.area === 'mercurio' && rota.vista === 'debug'
+                              ? 'bg-accent/15 font-semibold text-accent'
+                              : 'text-txt hover:bg-panel2'
+                          }`}
+                        >
+                          <Terminal size={13} className="text-warn" />
+                          <span>Mercúrio · Debug &amp; Tráfego</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => fecharAgentesAoClicar('raven')}
+                          className={`flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[11.5px] transition ${
+                            rota.area === 'mercurio' && rota.vista === 'raven'
+                              ? 'bg-accent2/15 font-semibold text-accent2'
+                              : 'text-txt hover:bg-panel2'
+                          }`}
+                        >
+                          <Feather size={13} className="text-accent2" />
+                          <span>Raven · Debug &amp; Sistema</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setCascataAgentes((v) => !v)}
+                    title={compactoIpad ? item.rotulo : undefined}
+                    className={`relative flex items-center rounded-[7px] text-left transition ${
+                      compactoIpad
+                        ? 'min-h-[38px] justify-center px-2 py-2'
+                        : 'gap-2 px-2 py-[5px]'
+                    } ${
+                      ligado
+                        ? 'bg-panel2 text-txt'
+                        : 'text-muted hover:bg-panel2/60 hover:text-txt'
+                    }`}
+                  >
+                    <span className={ligado ? 'text-accent' : ''}>{item.icone}</span>
+                    {!compactoIpad && <span className="truncar flex-1">{item.rotulo}</span>}
+                    {!!item.badge && !compactoIpad && (
+                      <span
+                        className={`rounded-full px-1.5 text-[11px] tabular-nums ${
+                          item.alerta ? 'bg-warn/20 text-warn' : 'bg-panel2 text-muted'
+                        }`}
+                      >
                         {item.badge}
                       </span>
                     )}
