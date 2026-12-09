@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
+  ChevronDown,
+  ChevronUp,
   Feather,
   FileText,
   FolderSync,
@@ -51,6 +53,7 @@ export function Mercurio({
   const [paginaAuditoria, setPaginaAuditoria] = useState(0)
   const [paginaDocs, setPaginaDocs] = useState(0)
   const [buscaDoc, setBuscaDoc] = useState('')
+  const [mostrarConsultasMercurio, setMostrarConsultasMercurio] = useState(false)
 
   const ingerirDrive = useMutation({
     mutationFn: () =>
@@ -366,6 +369,28 @@ export function Mercurio({
         </div>
       )}
 
+      {/* Consultas só do Mercúrio — bloco único com toggle (logs completos em Sistema → Debug Mercúrio) */}
+      <section className="rounded-[12px] border border-line bg-panel p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[13px] font-semibold text-txt">Consultas do Mercúrio</h2>
+            <p className="text-[11px] text-muted">
+              Telemetria, patente/SLA, meta, atividades e biblioteca. Logs completos: Sistema → Debug Mercúrio.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMostrarConsultasMercurio((v) => !v)}
+            aria-expanded={mostrarConsultasMercurio}
+            className="inline-flex items-center gap-1 rounded-[7px] border border-line bg-panel px-2.5 py-1 text-[11px] text-muted hover:text-txt"
+          >
+            {mostrarConsultasMercurio ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+            {mostrarConsultasMercurio ? 'Ocultar consultas' : 'Mostrar consultas'}
+          </button>
+        </div>
+        {mostrarConsultasMercurio && (
+          <div className="mt-3 flex flex-col gap-3">
+
       {/* Identidade, Patente & SLA do Mercúrio */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <div className="rounded-[10px] border border-accent/40 bg-panel p-3 text-[11.5px]">
@@ -460,6 +485,9 @@ export function Mercurio({
           <div className="mt-1 text-txt">{metaM.diretriz}</div>
         </div>
       )}
+          </div>
+        )}
+      </section>
 
       {/* Cota de DMs do Instagram — acompanhamento dos três na Mesa */}
       {(() => {
@@ -522,7 +550,8 @@ export function Mercurio({
         )
       })()}
 
-      {/* Atividades do Mercúrio Hoje */}
+      {/* Atividades do Mercúrio Hoje — dentro das Consultas do Mercúrio */}
+      {mostrarConsultasMercurio && (
       <section className="rounded-[12px] border border-line bg-panel p-3.5">
         <h2 className="mb-2 text-[13px] font-semibold text-txt">
           Atividades do Mercúrio Hoje ({ativM.length})
@@ -540,9 +569,10 @@ export function Mercurio({
           </div>
         )}
       </section>
+      )}
 
-      {/* Biblioteca, Repertório & Documentos do Mercúrio */}
-      {(() => {
+      {/* Biblioteca, Repertório & Documentos do Mercúrio — dentro das Consultas do Mercúrio */}
+      {mostrarConsultasMercurio && (() => {
         const docs = dados?.entregas?.entregas ?? []
         const termo = buscaDoc.trim().toLowerCase()
         const filtrados = termo
