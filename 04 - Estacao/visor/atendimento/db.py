@@ -285,3 +285,44 @@ def exportar_clientes_drive(
         encoding="utf-8",
     )
     return alvo
+
+
+DRIVE_ESPELHOS_DB_DIR = Path(r"I:\Meu Drive\mercurio\03 - Atendimento\espelhos_db")
+
+
+def exportar_espelhos_db_drive(
+    db_path: Path | str | None = DB_PATH,
+    destino_dir: Path | None = None,
+) -> dict[str, int]:
+    """Exporta espelhos JSON de todas as tabelas do atendimento.db só para o Drive privado."""
+    import json
+
+    alvo_dir = destino_dir or DRIVE_ESPELHOS_DB_DIR
+    if not alvo_dir.parent.is_dir():
+        return {}
+    alvo_dir.mkdir(parents=True, exist_ok=True)
+    tabelas = ("clientes", "interacoes", "sessoes", "palacio_itens", "palacio_dias", "meta")
+    contagens: dict[str, int] = {}
+    conn = connect(db_path)
+    try:
+        agora = iso()
+        for tab in tabelas:
+            rows = conn.execute(f"SELECT * FROM {tab}").fetchall()
+            itens = [dict(r) for r in rows]
+            contagens[tab] = len(itens)
+            (alvo_dir / f"{tab}.json").write_text(
+                json.dumps(
+                    {
+                        "tabela": tab,
+                        "atualizado_em": agora,
+                        "total": len(itens),
+                        "registros": itens,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+    finally:
+        conn.close()
+    return contagens
