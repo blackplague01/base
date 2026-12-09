@@ -7,11 +7,11 @@ pilar: Homenagem
 serie: ""
 preco: ""
 dia: 2026-12-09
-hora: ""
-estado: planejado
+hora: "15:21"
+estado: publicado
 arte: Foto real de Frank Miller, preto e branco, fedora e jaqueta de couro
 foto: https://muse.ai/files/1521905014336543/1161681576749752/jnzgadq9g8xdihoflvmdrq4g/story-frank-miller-foto-2026-12-09.webp
-link_publicado: ""
+link_publicado: "https://instagram.com/stories/artofblackplague/4048513950446017099"
 ---
 
 # Legenda

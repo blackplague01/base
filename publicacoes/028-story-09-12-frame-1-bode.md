@@ -8,10 +8,10 @@ serie: Série Principal
 preco: a partir de R$ 500
 dia: 2026-12-09
 hora: "12:00"
-estado: planejado
+estado: publicado
 arte: 14_bode_cranios.png · PDF p.02
 foto: story_20261209_frame1_bode.webp
-link_publicado: ""
+link_publicado: "https://instagram.com/stories/artofblackplague/4048423135258325622"
 ---
 
 # Legenda
