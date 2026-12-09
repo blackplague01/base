@@ -26,6 +26,7 @@ import json
 import os
 import re
 import secrets
+import subprocess
 import sys
 import threading
 import time
@@ -703,7 +704,7 @@ def painel_admin_dados(
         "meta_do_turno": chamados_higiene.calcular_meta_do_turno(caixa, placar=placar),
         "urgentes_abertos": len(urgentes_estritos),
         "prioritarios_abertos": len(urgentes_lista),
-        "urgentes_lista": urgentes_lista[:10],
+        "urgentes_lista": urgentes_lista[:100],
         "publicacoes_hoje": hoje_blocos["publicacoes_hoje"],
         "publicacoes_mercurio": hoje_blocos["publicacoes_mercurio"],
         "atividades_hoje": hoje_blocos["atividades_hoje"],
@@ -713,8 +714,90 @@ def painel_admin_dados(
         "mesa": mesa_info,
         "pauta_agenda": pauta_info,
         "entregas": entregas_info,
+        "commits_recentes": _ultimos_commits_atendimento(),
         "index_operacional": idx_painel,
     }
+
+
+def _identificar_autor_commit(autor_git: str, assunto: str) -> str:
+    txt = f"{assunto} {autor_git}".lower()
+    if "(raven" in txt or "por raven" in txt:
+        return "Raven"
+    if "(mercurio" in txt or "por mercurio" in txt:
+        return "Mercúrio"
+    if "atendimento:" in assunto.lower() or "feat(" in assunto.lower() or "fix(" in assunto.lower():
+        return "Raven"
+    return autor_git or "Marcus"
+
+
+def _ultimos_commits_atendimento(limite: int = 8) -> dict[str, Any]:
+    """Lê os últimos commits locais do módulo Atendimento (sem PII)."""
+    raiz = PASTA_VISOR.parent.parent
+    try:
+        rem = subprocess.run(
+            ["git", "-C", str(raiz), "remote"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        )
+        remote_cfg = bool(rem.stdout.strip())
+        branch_res = subprocess.run(
+            ["git", "-C", str(raiz), "branch", "--show-current"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        )
+        branch = branch_res.stdout.strip() or "master"
+        res = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(raiz),
+                "log",
+                f"-n{max(1, min(limite, 15))}",
+                "--date=iso-strict",
+                "--format=%x1e%h%x1f%an%x1f%ad%x1f%s",
+                "--name-only",
+                "--",
+                "04 - Estacao/consola/atendimento",
+                "04 - Estacao/visor/atendimento",
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=3,
+            check=False,
+        )
+        if res.returncode != 0:
+            return {"ok": False, "branch": branch, "remote_configurado": remote_cfg, "itens": []}
+        itens: list[dict[str, Any]] = []
+        for bloco in res.stdout.split("\x1e"):
+            bloco = bloco.strip()
+            if not bloco:
+                continue
+            linhas = [ln.strip() for ln in bloco.splitlines() if ln.strip()]
+            partes = linhas[0].split("\x1f")
+            if len(partes) < 4:
+                continue
+            h, autor_git, quando, assunto = partes[0], partes[1], partes[2], partes[3]
+            arquivos = [ln.rsplit("/", 1)[-1] for ln in linhas[1:]][:5]
+            itens.append(
+                {
+                    "hash": h,
+                    "autor": _identificar_autor_commit(autor_git, assunto),
+                    "autor_git": autor_git,
+                    "quando": quando,
+                    "assunto": assunto,
+                    "arquivos": arquivos,
+                    "total_arquivos": len(linhas[1:]),
+                }
+            )
+        return {"ok": True, "branch": branch, "remote_configurado": remote_cfg, "itens": itens}
+    except Exception:  # noqa: BLE001
+        return {"ok": False, "branch": "master", "remote_configurado": False, "itens": []}
 
 
 def _mesa_padrao_texto() -> str:
