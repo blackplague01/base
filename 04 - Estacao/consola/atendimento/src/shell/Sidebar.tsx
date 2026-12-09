@@ -19,7 +19,7 @@ import {
   Sun,
   Wallet,
 } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { navegar, useRota } from './useRota'
 import { usePreferenciasPainel } from '../features/hoje/preferenciasHoje'
 
@@ -49,6 +49,21 @@ export function Sidebar({ badges }: { badges: Badges }) {
   const rota = useRota()
   const { prefs, atualizarHoje } = usePreferenciasPainel()
   const [compactoLocal, setCompactoLocal] = useState<boolean | null>(null)
+  const [cascataAgenda, setCascataAgenda] = useState(false)
+  const fecharTimer = useRef<number | null>(null)
+
+  const abrirCascata = () => {
+    if (fecharTimer.current) {
+      window.clearTimeout(fecharTimer.current)
+      fecharTimer.current = null
+    }
+    setCascataAgenda(true)
+  }
+
+  const agendarFecharCascata = () => {
+    if (fecharTimer.current) window.clearTimeout(fecharTimer.current)
+    fecharTimer.current = window.setTimeout(() => setCascataAgenda(false), 240)
+  }
   const compactoIpad =
     compactoLocal ?? (typeof window !== 'undefined' && window.innerWidth < 1024 && prefs.sidebar_ipad === 'compacta')
 
@@ -115,7 +130,7 @@ export function Sidebar({ badges }: { badges: Badges }) {
 
   return (
     <nav
-      className={`flex shrink-0 flex-col gap-5 overflow-y-auto border-r border-line bg-panel py-3 transition-all ${
+      className={`relative z-30 flex shrink-0 flex-col gap-5 overflow-visible border-r border-line bg-panel py-3 transition-all ${
         compactoIpad ? 'w-[60px] items-center px-1.5' : 'w-[212px] px-2.5'
       }`}
     >
@@ -154,36 +169,55 @@ export function Sidebar({ badges }: { badges: Badges }) {
             const ligado = ativo(item)
             if (item.area === 'agenda') {
               return (
-                <div key="agenda" className="group/agenda relative flex flex-col">
-                  <div className="pointer-events-none absolute bottom-full left-0 z-50 mb-1 hidden w-full min-w-[170px] flex-col gap-1 rounded-[10px] border border-accent/40 bg-panel p-1.5 shadow-2xl group-hover/agenda:pointer-events-auto group-hover/agenda:flex">
-                    <button
-                      type="button"
-                      onClick={() => navegar('agenda', 'posts')}
-                      className={`flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[11.5px] transition ${
-                        rota.area === 'agenda' && rota.vista === 'posts'
-                          ? 'bg-accent/15 font-semibold text-accent'
-                          : 'text-txt hover:bg-panel2'
-                      }`}
+                <div
+                  key="agenda"
+                  className="relative flex flex-col"
+                  onMouseEnter={abrirCascata}
+                  onMouseLeave={agendarFecharCascata}
+                >
+                  {cascataAgenda && (
+                    <div
+                      onMouseEnter={abrirCascata}
+                      onMouseLeave={agendarFecharCascata}
+                      className="absolute bottom-full left-0 z-50 w-full min-w-[176px] pb-1.5"
                     >
-                      <Layers size={13} className="text-accent" />
-                      <span>Posts &amp; Tarefas</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navegar('agenda', 'sessoes')}
-                      className={`flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[11.5px] transition ${
-                        rota.area === 'agenda' && rota.vista !== 'posts'
-                          ? 'bg-accent/15 font-semibold text-accent'
-                          : 'text-txt hover:bg-panel2'
-                      }`}
-                    >
-                      <CalendarDays size={13} className="text-accent2" />
-                      <span>Sessões</span>
-                    </button>
-                  </div>
+                      <div className="flex flex-col gap-1 rounded-[10px] border border-accent/40 bg-panel p-1.5 shadow-2xl">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navegar('agenda', 'posts')
+                            setCascataAgenda(false)
+                          }}
+                          className={`flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[11.5px] transition ${
+                            rota.area === 'agenda' && rota.vista === 'posts'
+                              ? 'bg-accent/15 font-semibold text-accent'
+                              : 'text-txt hover:bg-panel2'
+                          }`}
+                        >
+                          <Layers size={13} className="text-accent" />
+                          <span>Posts &amp; Tarefas</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navegar('agenda', 'sessoes')
+                            setCascataAgenda(false)
+                          }}
+                          className={`flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[11.5px] transition ${
+                            rota.area === 'agenda' && rota.vista !== 'posts'
+                              ? 'bg-accent/15 font-semibold text-accent'
+                              : 'text-txt hover:bg-panel2'
+                          }`}
+                        >
+                          <CalendarDays size={13} className="text-accent2" />
+                          <span>Sessões</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   <button
                     type="button"
-                    onClick={() => navegar('agenda', rota.vista === 'posts' ? 'posts' : 'sessoes')}
+                    onClick={() => setCascataAgenda((v) => !v)}
                     title={compactoIpad ? item.rotulo : undefined}
                     className={`relative flex items-center rounded-[7px] text-left transition ${
                       compactoIpad

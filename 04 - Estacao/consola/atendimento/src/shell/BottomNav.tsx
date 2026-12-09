@@ -7,13 +7,27 @@
  */
 
 import { CalendarDays, Layers, Radio, Settings, Sun, Users } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { navegar, useRota } from './useRota'
 import type { Badges } from './Sidebar'
 
 export function BottomNav({ badges }: { badges: Badges }) {
   const rota = useRota()
   const [cascataAgenda, setCascataAgenda] = useState(false)
+  const fecharTimer = useRef<number | null>(null)
+
+  const abrirCascata = () => {
+    if (fecharTimer.current) {
+      window.clearTimeout(fecharTimer.current)
+      fecharTimer.current = null
+    }
+    setCascataAgenda(true)
+  }
+
+  const agendarFecharCascata = () => {
+    if (fecharTimer.current) window.clearTimeout(fecharTimer.current)
+    fecharTimer.current = window.setTimeout(() => setCascataAgenda(false), 240)
+  }
 
   const itens: { area: string; rotulo: string; icone: ReactNode; badge?: number }[] = [
     { area: 'hoje', rotulo: 'Hoje', icone: <Sun size={18} />, badge: badges.hoje },
@@ -32,11 +46,16 @@ export function BottomNav({ badges }: { badges: Badges }) {
             <div
               key={item.area}
               className="relative flex flex-1"
-              onMouseEnter={() => setCascataAgenda(true)}
-              onMouseLeave={() => setCascataAgenda(false)}
+              onMouseEnter={abrirCascata}
+              onMouseLeave={agendarFecharCascata}
             >
               {cascataAgenda && (
-                <div className="absolute bottom-full left-1/2 z-50 mb-2 flex w-40 -translate-x-1/2 flex-col gap-1 rounded-[10px] border border-accent/40 bg-panel p-1.5 shadow-2xl">
+                <div
+                  onMouseEnter={abrirCascata}
+                  onMouseLeave={agendarFecharCascata}
+                  className="absolute bottom-full left-1/2 z-50 w-44 -translate-x-1/2 pb-1.5"
+                >
+                  <div className="flex flex-col gap-1 rounded-[10px] border border-accent/40 bg-panel p-1.5 shadow-2xl">
                   <button
                     type="button"
                     onClick={() => {
@@ -67,6 +86,7 @@ export function BottomNav({ badges }: { badges: Badges }) {
                     <CalendarDays size={13} className="text-accent2" />
                     <span>Sessões</span>
                   </button>
+                  </div>
                 </div>
               )}
               <button
