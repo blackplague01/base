@@ -1021,6 +1021,39 @@ def _pauta_palacio_estendida() -> dict[str, Any]:
     }
 
 
+def _dms_listas() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Listas operacionais da cota: enviadas hoje (UTC) e pendentes de DM."""
+    try:
+        with db.connect() as con:
+            enviadas = [
+                dict(r)
+                for r in con.execute(
+                    "SELECT i.id AS id, i.cliente_id AS cliente_id, c.nome AS nome, "
+                    "c.instagram AS instagram, i.quando AS quando, i.texto AS texto "
+                    "FROM interacoes i LEFT JOIN clientes c ON c.id = i.cliente_id "
+                    "WHERE i.tipo = 'mensagem' AND i.canal = 'instagram' AND i.direcao = 'saiu' "
+                    "AND i.quando >= date('now') AND i.quando < date('now', '+1 day') "
+                    "ORDER BY i.quando, i.id"
+                ).fetchall()
+            ]
+            pendentes = [
+                dict(r)
+                for r in con.execute(
+                    "SELECT i.id AS id, i.cliente_id AS cliente_id, c.nome AS nome, "
+                    "c.instagram AS instagram, i.quando AS quando, i.texto AS texto "
+                    "FROM interacoes i LEFT JOIN clientes c ON c.id = i.cliente_id "
+                    "WHERE i.tipo = 'mensagem' AND i.canal = 'instagram' AND i.direcao = 'pendente' "
+                    "ORDER BY i.id"
+                ).fetchall()
+            ]
+    except Exception:
+        return [], []
+    for item in enviadas + pendentes:
+        if item.get("texto"):
+            item["texto"] = str(item["texto"])[:160]
+    return enviadas, pendentes
+
+
 def pauta_agenda(pasta_drive: Path | None = None) -> dict[str, Any]:
     """Calcula a pauta editorial semanal a partir da agenda real + consentimentos."""
     pasta_drive = pasta_drive or DRIVE_MERCURIO_PADRAO
@@ -1050,6 +1083,7 @@ def pauta_agenda(pasta_drive: Path | None = None) -> dict[str, Any]:
         else "Agenda da semana ativa: publicar inscrições na pele com consentimento registrado e abrir horários da próxima semana."
     )
     manifesto = gerar_manifesto_entregas(pasta_drive)
+    dms_enviadas_hoje, dms_pendentes_lista = _dms_listas()
     try:
         with db.connect() as _con:
             dms_hoje = interacoes_mod.contar_dms_hoje(_con)
@@ -1072,6 +1106,8 @@ def pauta_agenda(pasta_drive: Path | None = None) -> dict[str, Any]:
         "dms_hoje": dms_hoje,
         "dms_pendentes": dms_pendentes,
         "teto_dms": interacoes_mod.TETO_DMS_DIA,
+        "dms_enviadas_hoje": dms_enviadas_hoje,
+        "dms_pendentes_lista": dms_pendentes_lista,
         "modo": modo,
         "diretriz": diretriz,
         "sessoes_semana": sessoes_semana,

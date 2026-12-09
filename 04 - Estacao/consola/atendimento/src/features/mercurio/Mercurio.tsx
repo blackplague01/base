@@ -461,6 +461,67 @@ export function Mercurio({
         </div>
       )}
 
+      {/* Cota de DMs do Instagram — acompanhamento dos três na Mesa */}
+      {(() => {
+        const pauta = dados?.pauta_agenda
+        const enviadas = pauta?.dms_enviadas_hoje ?? []
+        const pendentesDm = pauta?.dms_pendentes_lista ?? []
+        const teto = pauta?.teto_dms ?? 25
+        const hojeN = pauta?.dms_hoje ?? enviadas.length
+        const corCota =
+          hojeN >= teto ? 'text-err' : hojeN >= Math.ceil(teto * 0.8) ? 'text-warn' : 'text-txt'
+        const renderItemDm = (it: { id: number; cliente_id: number; nome?: string; instagram?: string; quando: string; texto?: string }) => (
+          <div key={it.id} className="flex items-baseline justify-between gap-2 py-1.5">
+            <div className="min-w-0">
+              <span className="font-medium text-txt">{it.nome || `ficha #${it.cliente_id}`}</span>
+              {it.instagram && <span className="ml-1 text-[10.5px] text-muted">@{it.instagram}</span>}
+              {it.texto && (
+                <span className="block truncate text-[10.5px] text-muted" title={it.texto}>
+                  {it.texto}
+                </span>
+              )}
+            </div>
+            <span className="shrink-0 font-mono text-[10.5px] text-muted">{formatarHora(it.quando)}</span>
+          </div>
+        )
+        return (
+          <section className="rounded-[12px] border border-line bg-panel p-3.5">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[13px] font-semibold text-txt">Cota de DMs — enviadas hoje &amp; pendentes</h2>
+              <span className={`text-[12px] font-semibold tabular-nums ${corCota}`}>
+                DMs hoje: {hojeN}/{teto}
+                <span className="ml-2 font-medium text-muted">pendentes: {pauta?.dms_pendentes ?? pendentesDm.length}</span>
+              </span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-[9px] border border-line bg-panel2/50 p-2.5">
+                <div className="mb-1 text-[11px] font-semibold text-accent">Enviadas hoje ({enviadas.length})</div>
+                {enviadas.length === 0 ? (
+                  <p className="py-1 text-[11.5px] text-muted">Nenhum envio registado hoje via Atendimento.</p>
+                ) : (
+                  <div className="max-h-[220px] divide-y divide-line/60 overflow-y-auto text-[11.5px]">
+                    {enviadas.map(renderItemDm)}
+                  </div>
+                )}
+              </div>
+              <div className="rounded-[9px] border border-warn/40 bg-warn/5 p-2.5">
+                <div className="mb-1 text-[11px] font-semibold text-warn">Pendentes (cota) ({pendentesDm.length})</div>
+                {pendentesDm.length === 0 ? (
+                  <p className="py-1 text-[11.5px] text-muted">Nenhuma DM pendente na fila.</p>
+                ) : (
+                  <div className="max-h-[220px] divide-y divide-warn/20 overflow-y-auto text-[11.5px]">
+                    {pendentesDm.map(renderItemDm)}
+                  </div>
+                )}
+              </div>
+            </div>
+            <p className="mt-2 text-[10.5px] text-muted">
+              Acima do teto, o envio vira pendente para a manhã seguinte e aparece aqui e na fila do Hoje.
+            </p>
+          </section>
+        )
+      })()}
+
       {/* Atividades do Mercúrio Hoje */}
       <section className="rounded-[12px] border border-line bg-panel p-3.5">
         <h2 className="mb-2 text-[13px] font-semibold text-txt">
