@@ -214,7 +214,7 @@ export function RadarUrgenciasCard({
                           : {ultimaResposta.mensagem}
                         </>
                       ) : (
-                        'Sem argumento ainda'
+                        'Aguardando resposta (sem argumento ainda)'
                       )}
                     </span>
                     <span className="shrink-0 text-[10px] text-muted">
