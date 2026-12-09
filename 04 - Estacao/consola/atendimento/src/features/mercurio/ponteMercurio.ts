@@ -97,6 +97,15 @@ export interface MesaDebateDados {
   historico?: MesaHistoricoItem[]
 }
 
+export interface DmListaItem {
+  id: number
+  cliente_id: number
+  nome?: string
+  instagram?: string
+  quando: string
+  texto?: string
+}
+
 export interface PautaAgendaDados {
   ok: boolean
   semana_inicio: string
@@ -123,6 +132,8 @@ export interface PautaAgendaDados {
   dms_hoje?: number
   dms_pendentes?: number
   teto_dms?: number
+  dms_enviadas_hoje?: DmListaItem[]
+  dms_pendentes_lista?: DmListaItem[]
 }
 
 export interface EntregasManifesto {
