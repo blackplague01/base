@@ -45,6 +45,8 @@ function PublicacoesPainel({
   const editar = useEditarChamado()
 
   const [filtro, setFiltro] = useState<FiltroPublicacao>('tudo')
+  const [estadoFiltro, setEstadoFiltro] = useState<string>('todos')
+  const [paginaAcervo, setPaginaAcervo] = useState(0)
   const [modalPub, setModalPub] = useState<{ id: string; foto?: string } | null>(null)
   const [mostrarTodas, setMostrarTodas] = useState(false)
   const [regrasAbertas, setRegrasAbertas] = useState(false)
@@ -93,6 +95,9 @@ function PublicacoesPainel({
 
   const filtradas = useMemo(() => {
     return lista.filter((p) => {
+      if (modo === 'acervo' && estadoFiltro !== 'todos') {
+        if ((p.estado || 'planejado') !== estadoFiltro) return false
+      }
       if (filtro === 'ideia') return p.estado === 'ideia' || p.estado === 'rascunho'
       if (filtro === 'publicado') return p.estado === 'publicado' || p.feito
       if (filtro === 'post') return p.categoria === 'post'
@@ -100,7 +105,7 @@ function PublicacoesPainel({
       if (filtro === 'story_reels') return p.formato === 'story' || p.formato === 'reels'
       return true
     })
-  }, [lista, filtro])
+  }, [lista, filtro, estadoFiltro, modo])
 
   const pubModal = modalPub ? lista.find((p) => p.id === modalPub.id) : undefined
 
@@ -176,7 +181,10 @@ function PublicacoesPainel({
             <button
               key={k}
               type="button"
-              onClick={() => setFiltro(k)}
+              onClick={() => {
+                setFiltro(k)
+                setPaginaAcervo(0)
+              }}
               className={`min-h-[30px] rounded-full border px-2.5 py-0.5 text-[10.5px] transition ${
                 filtro === k
                   ? 'border-accent bg-accent/15 font-semibold text-accent'
@@ -186,6 +194,25 @@ function PublicacoesPainel({
               {rotulo}
             </button>
           ))}
+          {modo === 'acervo' && (
+            <select
+              value={estadoFiltro}
+              onChange={(e) => {
+                setEstadoFiltro(e.target.value)
+                setPaginaAcervo(0)
+              }}
+              aria-label="Filtrar posts por estado"
+              className="min-h-[30px] rounded-full border border-line bg-bg px-2.5 py-0.5 text-[10.5px] text-txt outline-none focus:border-accent"
+            >
+              <option value="todos">Estado: Todos</option>
+              <option value="ideia">Ideia</option>
+              <option value="planejado">Planejado</option>
+              <option value="finalizado">Finalizado</option>
+              <option value="agendado">Agendado</option>
+              <option value="publicado">Publicado</option>
+              <option value="arquivado">Arquivado</option>
+            </select>
+          )}
           {modo === 'hoje' && (
             <button
               type="button"
@@ -366,25 +393,72 @@ function PublicacoesPainel({
         </div>
       ) : (
         <div className="flex flex-col divide-y divide-line">
-          {(mostrarTodas ? filtradas : filtradas.slice(0, 6)).map((p) => (
-            <PublicacaoCard
-              key={p.id}
-              pub={p}
-              compacto={compacto}
-              onAbrirFoto={(fotoAlvo) => setModalPub({ id: p.id, foto: fotoAlvo })}
-            />
-          ))}
-          {filtradas.length > 6 && (
-            <div className="px-3.5 py-2 text-center">
-              <button
-                type="button"
-                onClick={() => setMostrarTodas((v) => !v)}
-                className="text-[11px] font-medium text-accent hover:underline"
-              >
-                {mostrarTodas ? 'Recolher lista' : `Ver todas (${filtradas.length})`}
-              </button>
-            </div>
-          )}
+          {(() => {
+            if (modo === 'acervo') {
+              const POR_PAG = 6
+              const totalPags = Math.max(1, Math.ceil(filtradas.length / POR_PAG))
+              const pagAtual = Math.min(paginaAcervo, totalPags - 1)
+              const visiveis = filtradas.slice(pagAtual * POR_PAG, (pagAtual + 1) * POR_PAG)
+              return (
+                <>
+                  {visiveis.map((p) => (
+                    <PublicacaoCard
+                      key={p.id}
+                      pub={p}
+                      compacto={compacto}
+                      onAbrirFoto={(fotoAlvo) => setModalPub({ id: p.id, foto: fotoAlvo })}
+                    />
+                  ))}
+                  {totalPags > 1 && (
+                    <div className="flex items-center justify-between px-3.5 py-2 text-[11px] text-muted">
+                      <button
+                        type="button"
+                        disabled={pagAtual === 0}
+                        onClick={() => setPaginaAcervo((n) => Math.max(0, n - 1))}
+                        className="rounded-[6px] border border-line bg-panel2 px-2.5 py-1 hover:border-accent hover:text-txt disabled:opacity-40"
+                      >
+                        Anterior
+                      </button>
+                      <span className="tabular-nums">
+                        Página {pagAtual + 1} de {totalPags} ({filtradas.length} peças)
+                      </span>
+                      <button
+                        type="button"
+                        disabled={pagAtual >= totalPags - 1}
+                        onClick={() => setPaginaAcervo((n) => Math.min(totalPags - 1, n + 1))}
+                        className="rounded-[6px] border border-line bg-panel2 px-2.5 py-1 hover:border-accent hover:text-txt disabled:opacity-40"
+                      >
+                        Próxima
+                      </button>
+                    </div>
+                  )}
+                </>
+              )
+            }
+            return (
+              <>
+                {(mostrarTodas ? filtradas : filtradas.slice(0, 6)).map((p) => (
+                  <PublicacaoCard
+                    key={p.id}
+                    pub={p}
+                    compacto={compacto}
+                    onAbrirFoto={(fotoAlvo) => setModalPub({ id: p.id, foto: fotoAlvo })}
+                  />
+                ))}
+                {filtradas.length > 6 && (
+                  <div className="px-3.5 py-2 text-center">
+                    <button
+                      type="button"
+                      onClick={() => setMostrarTodas((v) => !v)}
+                      className="text-[11px] font-medium text-accent hover:underline"
+                    >
+                      {mostrarTodas ? 'Recolher lista' : `Ver todas (${filtradas.length})`}
+                    </button>
+                  </div>
+                )}
+              </>
+            )
+          })()}
         </div>
       )}
 

@@ -15,8 +15,10 @@ export function BottomNav({ badges }: { badges: Badges }) {
   const rota = useRota()
   const [cascataAgenda, setCascataAgenda] = useState(false)
   const fecharTimer = useRef<number | null>(null)
+  const bloqueioReabrirAte = useRef<number>(0)
 
   const abrirCascata = () => {
+    if (Date.now() < bloqueioReabrirAte.current) return
     if (fecharTimer.current) {
       window.clearTimeout(fecharTimer.current)
       fecharTimer.current = null
@@ -27,6 +29,16 @@ export function BottomNav({ badges }: { badges: Badges }) {
   const agendarFecharCascata = () => {
     if (fecharTimer.current) window.clearTimeout(fecharTimer.current)
     fecharTimer.current = window.setTimeout(() => setCascataAgenda(false), 240)
+  }
+
+  const fecharAoClicar = (destinoVista: 'posts' | 'sessoes') => {
+    if (fecharTimer.current) {
+      window.clearTimeout(fecharTimer.current)
+      fecharTimer.current = null
+    }
+    bloqueioReabrirAte.current = Date.now() + 350
+    setCascataAgenda(false)
+    navegar('agenda', destinoVista)
   }
 
   const itens: { area: string; rotulo: string; icone: ReactNode; badge?: number }[] = [
@@ -58,10 +70,7 @@ export function BottomNav({ badges }: { badges: Badges }) {
                   <div className="flex flex-col gap-1 rounded-[10px] border border-accent/40 bg-panel p-1.5 shadow-2xl">
                   <button
                     type="button"
-                    onClick={() => {
-                      navegar('agenda', 'posts')
-                      setCascataAgenda(false)
-                    }}
+                    onClick={() => fecharAoClicar('posts')}
                     className={`flex items-center gap-2 rounded-[7px] px-2.5 py-2 text-left text-[11.5px] transition ${
                       ligado && rota.vista === 'posts'
                         ? 'bg-accent/15 font-semibold text-accent'
@@ -73,10 +82,7 @@ export function BottomNav({ badges }: { badges: Badges }) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      navegar('agenda', 'sessoes')
-                      setCascataAgenda(false)
-                    }}
+                    onClick={() => fecharAoClicar('sessoes')}
                     className={`flex items-center gap-2 rounded-[7px] px-2.5 py-2 text-left text-[11.5px] transition ${
                       ligado && rota.vista !== 'posts'
                         ? 'bg-accent/15 font-semibold text-accent'
