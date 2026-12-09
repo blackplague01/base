@@ -11,7 +11,7 @@
  * vez (o dinheiro parado e a data vazia).
  */
 
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
   CalendarDays,
   Check,
@@ -39,7 +39,8 @@ import {
   useUpdatePalacio,
 } from './usePalacio'
 import { useClientes } from '../clientes/useClientes'
-import { useRota } from '../../shell/useRota'
+import { navegar, useRota } from '../../shell/useRota'
+import { PainelPostsTarefas } from './PainelPostsTarefas'
 import { diaCurto, diaMes, hoje, isoDia, maisDias, segundaDe } from '../../lib/format'
 import type {
   LembreteSessao,
@@ -63,11 +64,18 @@ const ROTULO_FONTE: Record<Fonte, string> = {
 
 export function Agenda() {
   const rota = useRota()
+  const modoPosts = rota.vista === 'posts'
   const [vista, setVista] = useState<VistaAgenda>('semana')
   const [fonte, setFonte] = useState<Fonte>(() => {
     const inicial = rota.fonte
     return inicial === 'palacio' || inicial === 'tudo' ? inicial : 'estudio'
   })
+
+  useEffect(() => {
+    if (rota.fonte === 'palacio' || rota.fonte === 'tudo' || rota.fonte === 'estudio') {
+      setFonte(rota.fonte)
+    }
+  }, [rota.fonte])
   const [referencia, setReferencia] = useState(() => isoDia(segundaDe(new Date())))
   const [criando, setCriando] = useState<{ clienteId?: number; dia: string } | null>(null)
 
@@ -111,12 +119,46 @@ export function Agenda() {
   const agendar = (clienteId: number, dia: string) =>
     salvar.mutate({ cliente_id: clienteId, dia, duracao_min: 120 })
 
+  if (modoPosts) {
+    return (
+      <div className="flex h-full min-h-0 flex-col overflow-y-auto">
+        <header className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
+          <h1 className="text-[17px] font-semibold">Agenda · Posts &amp; Tarefas</h1>
+          <div className="ml-2 flex overflow-hidden rounded-[8px] border border-line">
+            <button
+              type="button"
+              onClick={() => navegar('agenda', 'sessoes')}
+              className="px-2.5 py-1 text-[12px] text-muted hover:text-txt"
+            >
+              Sessões
+            </button>
+            <button
+              type="button"
+              onClick={() => navegar('agenda', 'posts')}
+              className="bg-panel2 px-2.5 py-1 text-[12px] font-medium text-accent"
+            >
+              Posts &amp; Tarefas
+            </button>
+          </div>
+        </header>
+        <PainelPostsTarefas />
+      </div>
+    )
+  }
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
         <h1 className="text-[17px] font-semibold">Agenda</h1>
 
         <div className="ml-2 flex overflow-hidden rounded-[8px] border border-line">
+          <button
+            type="button"
+            onClick={() => navegar('agenda', 'posts')}
+            className="border-r border-line px-2.5 py-1 text-[12px] text-muted hover:text-txt"
+          >
+            Posts &amp; Tarefas
+          </button>
           {(Object.keys(ROTULO_FONTE) as Fonte[]).map((f) => (
             <button
               key={f}

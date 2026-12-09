@@ -164,8 +164,8 @@ function PublicacoesPainel({
         <Layers size={14} className="text-accent" />
         <span className="font-semibold text-txt">
           {modo === 'hoje'
-            ? 'Publicações de hoje · Planejadas & Agendadas'
-            : 'Mesa de Ideias & Publicadas (Mercúrio)'}
+            ? 'Visor de Publicações · Agendadas & Última Postada'
+            : 'Administração Completa · Posts & Peças (#ID)'}
         </span>
         <span className="rounded-full bg-panel2 px-2 py-0.5 text-[10.5px] tabular-nums text-muted">
           {filtradas.length}
@@ -408,10 +408,28 @@ export function PublicacoesHojeCard({
   mercurio?: PainelMercurioDados
   compacto?: boolean
 }) {
+  const listaVisor = useMemo(() => {
+    const hojeLista = mercurio?.publicacoes_hoje ?? []
+    const todas = mercurio?.publicacoes_mercurio ?? hojeLista
+    const agendadas = hojeLista.filter(
+      (p) =>
+        p.estado === 'agendado' ||
+        p.estado === 'planejado' ||
+        p.estado === 'finalizado',
+    )
+    const publicadas = todas
+      .filter((p) => p.estado === 'publicado' || p.feito)
+      .sort((a, b) => (b.dia || '').localeCompare(a.dia || '') || (b.palacio_id ?? 0) - (a.palacio_id ?? 0))
+    const ultimaPostada = publicadas[0]
+    if (!ultimaPostada) return agendadas
+    if (agendadas.some((p) => p.id === ultimaPostada.id)) return agendadas
+    return [...agendadas, ultimaPostada]
+  }, [mercurio?.publicacoes_hoje, mercurio?.publicacoes_mercurio])
+
   return (
     <PublicacoesPainel
       modo="hoje"
-      lista={mercurio?.publicacoes_hoje ?? []}
+      lista={listaVisor}
       compacto={compacto}
     />
   )

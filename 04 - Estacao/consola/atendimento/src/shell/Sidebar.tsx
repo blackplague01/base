@@ -11,6 +11,7 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Layers,
   LayoutGrid,
   LayoutList,
   Radio,
@@ -151,6 +152,60 @@ export function Sidebar({ badges }: { badges: Badges }) {
 
           {grupo.itens.map((item) => {
             const ligado = ativo(item)
+            if (item.area === 'agenda') {
+              return (
+                <div key="agenda" className="group/agenda relative flex flex-col">
+                  <div className="pointer-events-none absolute bottom-full left-0 z-50 mb-1 hidden w-full min-w-[170px] flex-col gap-1 rounded-[10px] border border-accent/40 bg-panel p-1.5 shadow-2xl group-hover/agenda:pointer-events-auto group-hover/agenda:flex">
+                    <button
+                      type="button"
+                      onClick={() => navegar('agenda', 'posts')}
+                      className={`flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[11.5px] transition ${
+                        rota.area === 'agenda' && rota.vista === 'posts'
+                          ? 'bg-accent/15 font-semibold text-accent'
+                          : 'text-txt hover:bg-panel2'
+                      }`}
+                    >
+                      <Layers size={13} className="text-accent" />
+                      <span>Posts &amp; Tarefas</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navegar('agenda', 'sessoes')}
+                      className={`flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-[11.5px] transition ${
+                        rota.area === 'agenda' && rota.vista !== 'posts'
+                          ? 'bg-accent/15 font-semibold text-accent'
+                          : 'text-txt hover:bg-panel2'
+                      }`}
+                    >
+                      <CalendarDays size={13} className="text-accent2" />
+                      <span>Sessões</span>
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navegar('agenda', rota.vista === 'posts' ? 'posts' : 'sessoes')}
+                    title={compactoIpad ? item.rotulo : undefined}
+                    className={`relative flex items-center rounded-[7px] text-left transition ${
+                      compactoIpad
+                        ? 'min-h-[38px] justify-center px-2 py-2'
+                        : 'gap-2 px-2 py-[5px]'
+                    } ${
+                      ligado
+                        ? 'bg-panel2 text-txt'
+                        : 'text-muted hover:bg-panel2/60 hover:text-txt'
+                    }`}
+                  >
+                    <span className={ligado ? 'text-accent' : ''}>{item.icone}</span>
+                    {!compactoIpad && <span className="truncar flex-1">{item.rotulo}</span>}
+                    {!!item.badge && !compactoIpad && (
+                      <span className="rounded-full bg-warn/20 px-1.5 text-[11px] tabular-nums text-warn">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                </div>
+              )
+            }
             return (
               <button
                 key={`${item.area}/${item.vista ?? ''}`}
