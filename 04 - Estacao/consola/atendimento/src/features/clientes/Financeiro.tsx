@@ -57,6 +57,25 @@ export function FinanceiroResumo({ f }: { f: ResumoFinanceiro }) {
           />
         </div>
       )}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-line bg-panel px-4 py-2.5 text-[12px]">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <span className="flex items-center gap-1.5 font-semibold text-txt">
+            <Wallet size={14} className="text-accent2" />
+            Meta 2027: {dinheiro(50000)}
+          </span>
+          <span className="text-muted">
+            Marco até mar/2027: <b className="text-txt">{dinheiro(4200)}/mês</b>
+          </span>
+          <span className="text-muted">
+            Base atual: <b className="text-ok">{dinheiro(f.pago)}</b> pago ·{' '}
+            <b className="text-txt">{dinheiro(f.total)}</b> contratado
+          </span>
+        </div>
+        <span className="rounded-full border border-line bg-bg px-2.5 py-0.5 text-[11px] tabular-nums text-muted">
+          {Math.min(100, Math.round((f.pago / 50000) * 100))}% da meta anual
+        </span>
+      </div>
     </div>
   )
 }

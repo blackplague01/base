@@ -1050,6 +1050,13 @@ def pauta_agenda(pasta_drive: Path | None = None) -> dict[str, Any]:
         else "Agenda da semana ativa: publicar inscrições na pele com consentimento registrado e abrir horários da próxima semana."
     )
     manifesto = gerar_manifesto_entregas(pasta_drive)
+    try:
+        with db.connect() as _con:
+            dms_hoje = interacoes_mod.contar_dms_hoje(_con)
+            dms_pendentes = interacoes_mod.contar_dms_pendentes(_con)
+    except Exception:
+        dms_hoje = 0
+        dms_pendentes = 0
     return {
         "ok": True,
         "semana_inicio": semana.get("inicio", ""),
@@ -1062,6 +1069,9 @@ def pauta_agenda(pasta_drive: Path | None = None) -> dict[str, Any]:
             "resumo": "Curitiba até 15/12/2026 · Estúdio Tribo do Sol (SC) de 16/12/2026 a 15/01/2027",
         },
         "pauta_palacio": _pauta_palacio_estendida(),
+        "dms_hoje": dms_hoje,
+        "dms_pendentes": dms_pendentes,
+        "teto_dms": interacoes_mod.TETO_DMS_DIA,
         "modo": modo,
         "diretriz": diretriz,
         "sessoes_semana": sessoes_semana,
@@ -1178,7 +1188,7 @@ def resolver_chamado(
     if not alvo_id:
         raise ValueError("campo 'id' obrigatorio")
     resolvido = bool(payload.get("resolvido", True))
-    autor = str(payload.get("autor") or payload.get("resolvido_por") or "Marcus").strip()[:60]
+    autor = str(payload.get("autor") or payload.get("resolvido_por") or "Mercurio").strip()[:60]
     caixa = _ler_caixa_chamados(alvo)
     encontrado = None
     for m in caixa.get("mensagens", []):

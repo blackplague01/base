@@ -33,6 +33,8 @@ export function Clientes({ vista }: { vista: string }) {
   const [filtroOrigem, setFiltroOrigem] = useState('')
   const [filtroIdeia, setFiltroIdeia] = useState<'todos' | 'com' | 'sem'>('todos')
   const [filtroConsent, setFiltroConsent] = useState<'todos' | 'sim' | 'nao'>('todos')
+  const [filtroGrupo, setFiltroGrupo] = useState('todos')
+  const [filtroAto, setFiltroAto] = useState('todos')
 
   if (isLoading) return <div className="p-8 text-muted">Carregando…</div>
   if (error) {
@@ -53,6 +55,10 @@ export function Clientes({ vista }: { vista: string }) {
   const clientes = data.clientes ?? []
   const semIgTotal = clientes.filter((c) => !c.instagram.trim()).length
   const revisarTotal = clientes.filter((c) => c.observacao.includes('[revisar_censo]')).length
+  const b1 = clientes.filter((c) => c.grupo_campanha === 'bloco_01_30').length
+  const b2 = clientes.filter((c) => c.grupo_campanha === 'bloco_02_30').length
+  const b3 = clientes.filter((c) => c.grupo_campanha === 'bloco_03_30').length
+  const semGrupo = clientes.filter((c) => !c.grupo_campanha?.trim()).length
 
   const confirmarExclusao = (c: Cliente) => {
     if (confirm(`Excluir a ficha de ${c.nome}?`)) {
@@ -138,6 +144,21 @@ export function Clientes({ vista }: { vista: string }) {
                 <option value="sim">Com consentimento</option>
                 <option value="nao">Sem consentimento</option>
               </select>
+              <select value={filtroAto} onChange={(e) => setFiltroAto(e.target.value)} className="rounded-[8px] border border-line bg-panel px-2 py-1 text-[12px] text-txt">
+                <option value="todos">Ato / Fase (todos)</option>
+                <option value="ato_3">Ato 3 · Follow-up</option>
+                <option value="respondeu">Respondeu</option>
+                <option value="ato_2">Ato 2 · PDF</option>
+                <option value="ato_1">Ato 1</option>
+                <option value="sem_contato">Sem contato</option>
+              </select>
+              <select value={filtroGrupo} onChange={(e) => setFiltroGrupo(e.target.value)} className="rounded-[8px] border border-line bg-panel px-2 py-1 text-[12px] text-txt">
+                <option value="todos">Grupo (todos)</option>
+                <option value="bloco_01_30">Bloco 1 ({b1}/30)</option>
+                <option value="bloco_02_30">Bloco 2 ({b2}/30)</option>
+                <option value="bloco_03_30">Bloco 3 ({b3}/30)</option>
+                <option value="sem_grupo">Sem grupo ({semGrupo})</option>
+              </select>
             </>
           )}
           <button
@@ -198,6 +219,8 @@ export function Clientes({ vista }: { vista: string }) {
           filtroOrigem={filtroOrigem}
           filtroIdeia={filtroIdeia}
           filtroConsent={filtroConsent}
+          filtroGrupo={filtroGrupo}
+          filtroAto={filtroAto}
         />
       )}
 

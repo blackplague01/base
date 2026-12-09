@@ -46,15 +46,15 @@ const EVENTO_PREFS = 'raven:preferencias-hoje'
 export const ORDEM_BLOCOS_PADRAO: BlocoHojeId[] = [
   'urgencias',
   'publicacoes',
-  'atividades',
   'falar',
   'lembretes',
   'sessoes',
   'agendar',
+  'financeiro',
+  'atividades',
   'palacio',
   'atrasados',
   'mercurio',
-  'financeiro',
   'retoques',
 ]
 

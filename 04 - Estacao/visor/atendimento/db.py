@@ -128,6 +128,7 @@ _COLUNAS_CLIENTES = {
     "email": "TEXT NOT NULL DEFAULT ''",
     "telefone": "TEXT NOT NULL DEFAULT ''",
     "endereco": "TEXT NOT NULL DEFAULT ''",
+    "grupo_campanha": "TEXT NOT NULL DEFAULT ''",
 }
 
 _COLUNAS_PALACIO = {

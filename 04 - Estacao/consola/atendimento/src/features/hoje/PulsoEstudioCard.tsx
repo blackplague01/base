@@ -34,6 +34,7 @@ export function RadarUrgenciasCard({
   lembretesUrgentes: LembreteSessao[]
   compacto?: boolean
 }) {
+  const base = import.meta.env.BASE_URL || '/atendimento/'
   const resolver = useResolverChamado()
   const editar = useEditarChamado()
   const [pagina, setPagina] = useState(0)
@@ -48,6 +49,46 @@ export function RadarUrgenciasCard({
   const totalPaginas = Math.max(1, Math.ceil(chamados.length / porPagina))
   const pagSegura = Math.min(pagina, totalPaginas - 1)
   const chamadosPaginados = chamados.slice(pagSegura * porPagina, (pagSegura + 1) * porPagina)
+
+  const resolverDono = (ch: (typeof chamados)[number]) => {
+    const assuntoUpper = (ch.assunto || '').toUpperCase()
+    const acaoUpper = (ch.acao_requerida || '').toUpperCase()
+    if (assuntoUpper.includes('MARCUS') || acaoUpper.includes('MARCUS')) return 'Marcus'
+    return ch.para || 'Raven'
+  }
+
+  const renderAvatar = (nome: string, tamanho: 'lg' | 'sm' = 'lg') => {
+    const n = nome.toLowerCase()
+    const dim = tamanho === 'lg' ? 'h-10 w-10' : 'h-5 w-5'
+    if (n.includes('raven')) {
+      return (
+        <img
+          src={`${base}avatars/raven.jpg`}
+          alt="Raven"
+          className={`${dim} shrink-0 rounded-full border-2 border-accent2/75 object-cover shadow-sm`}
+        />
+      )
+    }
+    if (n.includes('merc')) {
+      return (
+        <img
+          src={`${base}avatars/mercurio.jpg`}
+          alt="Mercúrio"
+          className={`${dim} shrink-0 rounded-full border-2 border-accent/75 object-cover shadow-sm`}
+        />
+      )
+    }
+    return (
+      <span
+        className={`${dim} inline-flex shrink-0 items-center justify-center rounded-full border-2 border-ok/75 bg-ok/15 font-bold text-ok ${
+          tamanho === 'lg' ? 'text-[12px]' : 'text-[9px]'
+        }`}
+        title="Marcus"
+      >
+        MZ
+      </span>
+    )
+  }
 
   return (
     <section
@@ -64,19 +105,19 @@ export function RadarUrgenciasCard({
           {!!mercurio?.resolvidos_total && (
             <button
               type="button"
-              onClick={() => navegar('mercurio')}
+              onClick={() => navegar('mesa')}
               className="text-[11px] text-ok/85 hover:text-ok"
-              title="Ver chamados concluídos na aba Mercúrio"
+              title="Ver chamados concluídos na Casa Mesa"
             >
               {mercurio.resolvidos_total} concluído(s)
             </button>
           )}
           <button
             type="button"
-            onClick={() => navegar('mercurio')}
+            onClick={() => navegar('mesa')}
             className="text-[11px] text-muted hover:text-txt"
           >
-            abrir Mercúrio
+            abrir Mesa
           </button>
         </div>
       </header>
@@ -85,65 +126,85 @@ export function RadarUrgenciasCard({
         {chamadosPaginados.map((ch) => {
           const aberto = !!expandidos[ch.id]
           const textoLongo = (ch.acao_requerida || '').length > 90 || (ch.mensagem || '').length > 140
+          const dono = resolverDono(ch)
+          const corDono =
+            dono === 'Marcus'
+              ? 'border-ok/40 bg-ok/15 text-ok'
+              : dono.toLowerCase().includes('merc')
+                ? 'border-accent/40 bg-accent/15 text-accent'
+                : 'border-accent2/40 bg-accent2/15 text-accent2'
           return (
             <div
               key={ch.id}
-              className={`flex flex-wrap items-center justify-between gap-2 px-3.5 ${
-                compacto ? 'py-2' : 'py-2.5'
+              className={`flex flex-wrap items-center justify-between gap-3 px-3.5 ${
+                compacto ? 'py-2.5' : 'py-3'
               }`}
             >
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded bg-err px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
-                    {ch.prioridade || 'urgente'}
-                  </span>
-                  <span className="font-medium text-txt">
-                    {ch.de}: {ch.assunto}
-                  </span>
+              <div className="flex min-w-0 flex-1 items-start gap-3">
+                <div className="flex flex-col items-center gap-1 pt-0.5">
+                  {renderAvatar(dono, 'lg')}
                 </div>
-                {ch.acao_requerida && (
-                  <p className={`mt-0.5 text-[11px] text-warn ${aberto ? '' : 'line-clamp-2'}`}>
-                    Ação: {ch.acao_requerida}
-                  </p>
-                )}
-                {aberto && ch.mensagem && (
-                  <p className="mt-1 whitespace-pre-wrap text-[11px] text-muted">{ch.mensagem}</p>
-                )}
-                {ch.foto && (
-                  <ChamadoFotoThumb
-                    foto={ch.foto}
-                    assunto={ch.assunto}
-                    onClick={() => setFotoModalId(ch.id)}
-                  />
-                )}
-                {!ch.foto && ch.categoria === 'post' && (
-                  <button
-                    type="button"
-                    onClick={() => setFotoModalId(ch.id)}
-                    className="mt-1.5 inline-flex items-center gap-1 rounded-[6px] border border-accent/40 bg-accent/10 px-2 py-0.5 text-[10.5px] font-medium text-accent hover:bg-accent/20"
-                  >
-                    Anexar foto do post
-                  </button>
-                )}
-                {textoLongo && (
-                  <button
-                    type="button"
-                    onClick={() => setExpandidos((e) => ({ ...e, [ch.id]: !aberto }))}
-                    className="mt-0.5 text-[10.5px] text-accent hover:underline"
-                  >
-                    {aberto ? 'Recolher' : 'Ler mais'}
-                  </button>
-                )}
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded bg-err px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                      {ch.prioridade || 'urgente'}
+                    </span>
+                    <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${corDono}`}>
+                      Falta: {dono}
+                    </span>
+                    <span className="text-[10.5px] text-muted">de {ch.de}</span>
+                  </div>
+                  <div className="mt-0.5 font-medium text-txt">{ch.assunto}</div>
+                  {ch.acao_requerida && (
+                    <p className={`mt-0.5 text-[11px] text-warn ${aberto ? '' : 'line-clamp-2'}`}>
+                      Ação: {ch.acao_requerida}
+                    </p>
+                  )}
+                  {aberto && ch.mensagem && (
+                    <p className="mt-1 whitespace-pre-wrap text-[11px] text-muted">{ch.mensagem}</p>
+                  )}
+                  {ch.foto && (
+                    <ChamadoFotoThumb
+                      foto={ch.foto}
+                      assunto={ch.assunto}
+                      onClick={() => setFotoModalId(ch.id)}
+                    />
+                  )}
+                  {!ch.foto && ch.categoria === 'post' && (
+                    <button
+                      type="button"
+                      onClick={() => setFotoModalId(ch.id)}
+                      className="mt-1.5 inline-flex items-center gap-1 rounded-[6px] border border-accent/40 bg-accent/10 px-2 py-0.5 text-[10.5px] font-medium text-accent hover:bg-accent/20"
+                    >
+                      Anexar foto do post
+                    </button>
+                  )}
+                  {textoLongo && (
+                    <button
+                      type="button"
+                      onClick={() => setExpandidos((e) => ({ ...e, [ch.id]: !aberto }))}
+                      className="mt-0.5 text-[10.5px] text-accent hover:underline"
+                    >
+                      {aberto ? 'Recolher' : 'Ler mais'}
+                    </button>
+                  )}
+                </div>
               </div>
-              <button
-                type="button"
-                disabled={resolver.isPending}
-                onClick={() => resolver.mutate({ id: ch.id, resolvido: true })}
-                className="touch-alvo inline-flex items-center gap-1 rounded-[7px] border border-ok/40 bg-ok/15 px-2.5 py-1 text-[11px] font-medium text-ok hover:bg-ok/25"
-              >
-                <CheckCircle2 size={12} />
-                <span>Resolver</span>
-              </button>
+
+              <div className="flex shrink-0 flex-col items-end gap-1 rounded-[10px] border border-line/70 bg-panel/80 p-1.5">
+                <button
+                  type="button"
+                  disabled={resolver.isPending}
+                  onClick={() => resolver.mutate({ id: ch.id, resolvido: true })}
+                  className="touch-alvo inline-flex items-center gap-1.5 rounded-[8px] border border-ok/50 bg-ok/15 px-3 py-1.5 text-[11.5px] font-semibold text-ok shadow-sm transition hover:bg-ok/25"
+                  title="Marcar pendência como resolvida por Marcus"
+                >
+                  {renderAvatar('Marcus', 'sm')}
+                  <CheckCircle2 size={13} />
+                  <span>Resolver</span>
+                </button>
+              </div>
             </div>
           )
         })}
@@ -586,6 +647,10 @@ export function PulsoMercurioCard({ mercurio }: { mercurio?: PainelMercurioDados
               <span>Ato 2: {pauta.funil.mostrei_ato2}</span>
               <span>Vencidos: {pauta.funil.vencidos}</span>
               <span>Entregas: {pauta.total_entregas_manifesto}</span>
+              <span>DMs hoje: {pauta.dms_hoje ?? 0}/{pauta.teto_dms ?? 25}</span>
+              <span className={(pauta.dms_pendentes ?? 0) > 0 ? 'text-warn' : undefined}>
+                DM pendente: {pauta.dms_pendentes ?? 0}
+              </span>
             </div>
           </div>
         ) : (
