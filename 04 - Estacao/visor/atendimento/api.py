@@ -834,6 +834,51 @@ def mensagem(payload: dict[str, Any]) -> dict[str, Any]:
         dados_alvo = alvo.to_json()
         texto = dados_alvo["mensagem_projetos"] if ato == "projetos" else dados_alvo["mensagem"]
         tipo_interacao = "esboco" if ato == "projetos" else "mensagem"
+
+        # Trava de cota do Instagram: DM de reabordagem acima do teto diário
+        # não registra como saída — fica pendente para a manhã seguinte.
+        dms_hoje = interacoes_mod.contar_dms_hoje(conn)
+        teto_dms = interacoes_mod.TETO_DMS_DIA
+        bloqueado_limite = (
+            canal == "instagram"
+            and tipo_interacao == "mensagem"
+            and dms_hoje >= teto_dms
+        )
+        if bloqueado_limite:
+            interacoes_mod.registrar_idempotente(
+                conn,
+                cliente_id,
+                tipo_interacao,
+                canal=canal,
+                direcao="pendente",
+                texto=texto,
+            )
+            amanha_manha = (db.utcnow() + timedelta(days=1)).replace(
+                hour=12, minute=0, second=0, microsecond=0
+            )
+            alvo = clientes_mod.atualizar(
+                conn,
+                cliente_id,
+                {
+                    "proxima_acao": "mensagem",
+                    "proxima_acao_em": db.iso(amanha_manha),
+                },
+            ) or alvo
+            ficha = _ficha(conn, alvo)
+            return {
+                "ok": True,
+                "cliente": ficha,
+                "texto": texto,
+                "url": _url_mensagem(alvo, texto, canal),
+                "canal": canal,
+                "ato": ato,
+                "bloqueado_limite": True,
+                "interacao_direcao": "pendente",
+                "dms_hoje": dms_hoje,
+                "dms_pendentes": interacoes_mod.contar_dms_pendentes(conn),
+                "teto_dms": teto_dms,
+            }
+
         interacoes_mod.registrar(
             conn,
             cliente_id,
@@ -869,6 +914,10 @@ def mensagem(payload: dict[str, Any]) -> dict[str, Any]:
         "url": _url_mensagem(alvo, texto, canal),
         "canal": canal,
         "ato": ato,
+        "bloqueado_limite": False,
+        "interacao_direcao": "saiu",
+        "dms_hoje": dms_hoje + (1 if tipo_interacao == "mensagem" and canal == "instagram" else 0),
+        "teto_dms": teto_dms,
     }
 
 
