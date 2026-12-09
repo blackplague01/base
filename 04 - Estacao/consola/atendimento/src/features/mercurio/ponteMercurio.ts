@@ -131,15 +131,41 @@ export interface EntregasManifesto {
   }>
 }
 
+export interface InsigniaAgente {
+  codigo: string
+  nome: string
+  xp: number
+  desbloqueada: boolean
+  criterio: string
+}
+
+export interface BuffAgente {
+  codigo: string
+  nome: string
+  efeito: string
+  ativo: boolean
+}
+
+export interface XpDetalheAgente {
+  missoes_xp: number
+  correcoes_xp: number
+  insignias_xp: number
+  campanhas_xp: number
+}
+
 export interface PlacarAgente {
   concluidas: number
   abertas: number
   entregas_arte?: number
+  cargo?: string
   xp: number
   nivel: number
   titulo: string
   proximo_xp: number
   progresso_pct: number
+  xp_detalhe?: XpDetalheAgente
+  insignias?: InsigniaAgente[]
+  buffs?: BuffAgente[]
 }
 
 export interface RegraGamificacaoPilar {
@@ -162,6 +188,13 @@ export interface PainelMercurioDados {
     mercurio: PlacarAgente
     regras_gamificacao?: {
       principio: string
+      tabela_xp?: {
+        missao_concluida: number
+        campanha_publicada: number
+        conquista_insignia: number
+        correcao_divergencia: number
+        xp_por_nivel: number
+      }
       pilares: RegraGamificacaoPilar[]
     }
   }
