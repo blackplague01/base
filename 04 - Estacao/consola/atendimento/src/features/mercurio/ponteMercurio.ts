@@ -158,6 +158,12 @@ export interface PlacarAgente {
   abertas: number
   entregas_arte?: number
   cargo?: string
+  combo?: number
+  sla?: {
+    no_prazo: number
+    estouradas: number
+    bonus_velocidade_xp: number
+  }
   xp: number
   nivel: number
   titulo: string
@@ -166,6 +172,16 @@ export interface PlacarAgente {
   xp_detalhe?: XpDetalheAgente
   insignias?: InsigniaAgente[]
   buffs?: BuffAgente[]
+}
+
+export interface MetaDoTurnoAgente {
+  id: string
+  assunto: string
+  prioridade: string
+  prazo_em: string
+  recompensa_xp: number
+  combo_ativo: number
+  diretriz: string
 }
 
 export interface RegraGamificacaoPilar {
@@ -197,6 +213,10 @@ export interface PainelMercurioDados {
       }
       pilares: RegraGamificacaoPilar[]
     }
+  }
+  meta_do_turno?: {
+    raven: MetaDoTurnoAgente | null
+    mercurio: MetaDoTurnoAgente | null
   }
   urgentes_abertos?: number
   prioritarios_abertos?: number

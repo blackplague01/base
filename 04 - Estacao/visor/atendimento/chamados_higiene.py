@@ -309,14 +309,28 @@ def calcular_placar_agentes(
 
     raven_conc = int(palacio_feitas)
     raven_abertas = 0
+    raven_estouradas = 0
     raven_missoes_xp = int(palacio_feitas) * 10
     raven_corr_xp = 0
 
     arte_conc = max(0, int(entregas_arte_feitas))
     merc_conc = arte_conc
     merc_abertas = 0
+    merc_estouradas = 0
     merc_missoes_xp = arte_conc * 10
     merc_corr_xp = 0
+
+    agora_dt = datetime.now(timezone.utc)
+
+    def _esta_estourado(item: dict[str, Any]) -> bool:
+        prazo_dt = _parse_iso(item.get("prazo_em"))
+        if prazo_dt is not None:
+            return prazo_dt < agora_dt
+        if str(item.get("prioridade") or "").lower() in ("urgente", "alta"):
+            criado_dt = _parse_iso(item.get("quando"))
+            if criado_dt is not None:
+                return (agora_dt - criado_dt).total_seconds() > 6 * 3600
+        return False
 
     for m in por_id.values():
         resolvido = bool(m.get("resolvido"))
@@ -336,6 +350,8 @@ def calcular_placar_agentes(
             else:
                 if not obs:
                     raven_abertas += 1
+                    if _esta_estourado(m):
+                        raven_estouradas += 1
         elif para == "Mercurio":
             if resolvido:
                 merc_conc += 1
@@ -344,11 +360,31 @@ def calcular_placar_agentes(
                     merc_corr_xp += 15
             else:
                 merc_abertas += 1
+                if _esta_estourado(m):
+                    merc_estouradas += 1
         elif de == "Mercurio" and resolvido and not obs:
             merc_conc += 1
             merc_missoes_xp += 10
             if eh_correcao:
                 merc_corr_xp += 15
+
+    def _combo_e_sla(concluidas: int, abertas: int, estouradas: int) -> tuple[float, dict[str, Any]]:
+        if estouradas > 0:
+            combo = 1.0
+        elif concluidas >= 20:
+            combo = 1.5
+        elif concluidas >= 5:
+            combo = 1.25
+        else:
+            combo = 1.0
+        return combo, {
+            "no_prazo": max(0, abertas - estouradas),
+            "estouradas": estouradas,
+            "bonus_velocidade_xp": 15 if estouradas == 0 else 0,
+        }
+
+    raven_combo, raven_sla = _combo_e_sla(raven_conc, raven_abertas, raven_estouradas)
+    merc_combo, merc_sla = _combo_e_sla(merc_conc, merc_abertas, merc_estouradas)
 
     mapa_drive = Path(r"I:\Meu Drive\mercurio\01 - Raven para Mercurio\MAPA_COMPLETO_COMO_FUNCIONA.md")
     insignias_base = [
@@ -399,6 +435,8 @@ def calcular_placar_agentes(
             "concluidas": raven_conc,
             "abertas": raven_abertas,
             "cargo": "Guardiã",
+            "combo": raven_combo,
+            "sla": raven_sla,
             "xp_detalhe": {
                 "missoes_xp": raven_missoes_xp,
                 "correcoes_xp": raven_corr_xp,
@@ -414,6 +452,8 @@ def calcular_placar_agentes(
             "abertas": merc_abertas,
             "entregas_arte": arte_conc,
             "cargo": "Mensageiro",
+            "combo": merc_combo,
+            "sla": merc_sla,
             "xp_detalhe": {
                 "missoes_xp": merc_missoes_xp,
                 "correcoes_xp": merc_corr_xp,
@@ -425,4 +465,50 @@ def calcular_placar_agentes(
             **_patente_por_xp(merc_xp, "mercurio"),
         },
         "regras_gamificacao": REGRAS_GAMIFICACAO_MERCURIO,
+    }
+
+
+def calcular_meta_do_turno(
+    caixa: dict[str, Any],
+    *,
+    placar: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Devolve a próxima tarefa prioritária e recompensa/SLA por agente para eliminar esperas."""
+    ordem_prio = {"urgente": 0, "alta": 1, "normal": 2, "baixa": 3}
+
+    def _melhor_para(alvo: str, combo: float) -> dict[str, Any] | None:
+        candidatos = [
+            m
+            for m in caixa.get("mensagens", [])
+            if not m.get("resolvido")
+            and str(m.get("para") or "") == alvo
+            and not _eh_observado_sem_acao(m)
+        ]
+        if not candidatos:
+            return None
+        candidatos.sort(
+            key=lambda m: (
+                ordem_prio.get(str(m.get("prioridade") or "normal").lower(), 2),
+                str(m.get("quando") or ""),
+            )
+        )
+        top = candidatos[0]
+        prio = str(top.get("prioridade") or "normal").lower()
+        base_xp = 25 if prio in ("urgente", "alta") else 10
+        recompensa = round(base_xp * combo)
+        return {
+            "id": top.get("id"),
+            "assunto": top.get("assunto"),
+            "prioridade": prio,
+            "prazo_em": top.get("prazo_em") or "",
+            "recompensa_xp": recompensa,
+            "combo_ativo": combo,
+            "diretriz": f"Concluir {top.get('id')} no prazo para ganhar +{recompensa} XP (combo {combo}x).",
+        }
+
+    p_raven = (placar or {}).get("raven", {})
+    p_merc = (placar or {}).get("mercurio", {})
+    return {
+        "raven": _melhor_para("Raven", float(p_raven.get("combo", 1.0))),
+        "mercurio": _melhor_para("Mercurio", float(p_merc.get("combo", 1.0))),
     }
