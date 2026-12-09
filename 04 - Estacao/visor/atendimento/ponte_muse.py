@@ -721,9 +721,11 @@ def painel_admin_dados(
 
 def _identificar_autor_commit(autor_git: str, assunto: str) -> str:
     txt = f"{assunto} {autor_git}".lower()
-    if "(mercurio" in txt or "por mercurio" in txt or "do mercurio" in txt:
+    if "(raven" in txt or "por raven" in txt:
+        return "Raven"
+    if "(mercurio" in txt or "por mercurio" in txt:
         return "Mercúrio"
-    if "(raven" in txt or "atendimento:" in assunto.lower() or "feat(" in assunto.lower() or "fix(" in assunto.lower():
+    if "atendimento:" in assunto.lower() or "feat(" in assunto.lower() or "fix(" in assunto.lower():
         return "Raven"
     return autor_git or "Marcus"
 
