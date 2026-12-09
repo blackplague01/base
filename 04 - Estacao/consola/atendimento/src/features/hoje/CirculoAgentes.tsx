@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Award, CheckCircle2, Clock, Coins, Flame, Layers, Trophy } from 'lucide-react'
+import { Award, CheckCircle2, Clock, Coins, Flame, Layers, Lock, Sparkles, Trophy } from 'lucide-react'
 import { navegar } from '../../shell/useRota'
 import { useResolverChamado, type PainelMercurioDados } from '../mercurio/ponteMercurio'
 import { PainelMissoesQuest } from './PainelMissoesQuest'
@@ -16,10 +16,60 @@ function horaCurta(iso?: string | null): string {
   return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 }
 
+/** Mini gráfico de barras SVG para pulso de atividade da Raven. */
+function PulsoBarrasSvg({ seed }: { seed: number }) {
+  const alturas = [32, 48, 28, 64, 42, 76, 54, 92, 62, 84, 46, 98, 70, 56, 80, 44, 66, 88, 52, 60]
+  return (
+    <svg viewBox="0 0 200 26" className="h-6 w-full overflow-visible" aria-hidden="true">
+      {alturas.map((h, idx) => {
+        const mod = ((h + seed * (idx + 3)) % 72) + 24
+        const y = 26 - (mod / 100) * 24
+        return (
+          <rect
+            key={idx}
+            x={idx * 10 + 2}
+            y={y}
+            width="4.5"
+            height={26 - y}
+            rx="1.5"
+            className="fill-accent2/75"
+          />
+        )
+      })}
+    </svg>
+  )
+}
+
+/** Mini gráfico de onda SVG para pulso de atividade do Mercúrio. */
+function PulsoOndaSvg() {
+  return (
+    <svg viewBox="0 0 200 26" className="h-6 w-full overflow-visible" aria-hidden="true">
+      <defs>
+        <linearGradient id="ondaMerc" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="currentColor" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M0 20 Q 15 10, 30 16 T 60 12 T 90 18 T 120 9 T 150 15 T 180 7 L 200 13 L 200 26 L 0 26 Z"
+        fill="url(#ondaMerc)"
+        className="text-accent"
+      />
+      <path
+        d="M0 20 Q 15 10, 30 16 T 60 12 T 90 18 T 120 9 T 150 15 T 180 7 L 200 13"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        className="text-accent"
+      />
+    </svg>
+  )
+}
+
 /**
- * Selo circular com avatares da Raven e do Mercúrio + Cartão Ponto com
- * gamificação real (XP, patente, progresso de missões concluídas) e
- * conclusão direta de tarefas dos agentes.
+ * Cartão Ponto em duelo VS (Raven ↔ Mercúrio) com gamificação ao vivo:
+ * XP/nível, mini pulso visual, Bônus & Multiplicadores, Conquistas do Mês,
+ * Turno de Bits/XP, Quest e Linha do Dia.
  */
 export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) {
   const base = import.meta.env.BASE_URL || '/atendimento/'
@@ -43,13 +93,13 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
 
   const checkinsMerc = useMemo(() => {
     const dele = msgs.filter((m) => m.de === 'Mercurio').slice(0, 2)
-    return dele.map((m) => `${horaCurta(m.quando)} ${m.assunto.split(':')[0].slice(0, 20)}`)
+    return dele.map((m) => `${horaCurta(m.quando)} ${m.assunto.split(':')[0].slice(0, 22)}`)
   }, [msgs])
 
   const checkinsRaven = useMemo(() => {
     const dela = msgs.filter((m) => m.de === 'Raven').slice(0, 2)
     if (dela.length > 0) {
-      return dela.map((m) => `${horaCurta(m.quando)} ${m.assunto.split(':')[0].slice(0, 20)}`)
+      return dela.map((m) => `${horaCurta(m.quando)} ${m.assunto.split(':')[0].slice(0, 22)}`)
     }
     return [atualizadoEm ? `${horaCurta(atualizadoEm)} Palácio & CRM` : 'local ativo']
   }, [msgs, atualizadoEm])
@@ -62,18 +112,17 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
   )
 
   const eventosDia = useMemo(() => {
-    const lista: { id: string; hora: string; quem: string; texto: string; resolvido?: boolean }[] = []
-    for (const m of msgs.slice(0, 20)) {
-      lista.push({
-        id: `m-${m.id}`,
-        hora: horaCurta(m.quando),
-        quem: m.de,
-        texto: m.assunto,
-        resolvido: m.resolvido,
-      })
-    }
-    return lista
+    return msgs.slice(0, 20).map((m) => ({
+      id: `m-${m.id}`,
+      hora: horaCurta(m.quando),
+      quem: m.de,
+      texto: m.assunto,
+      resolvido: m.resolvido,
+    }))
   }, [msgs])
+
+  const insignias = placarRaven?.insignias ?? []
+  const buffs = placarRaven?.buffs ?? []
 
   const alternarAba = (alvo: 'missoes' | 'bits' | 'quest' | 'timeline') => {
     setAbaAtiva((atual) => (atual === alvo ? 'fechada' : alvo))
@@ -81,44 +130,33 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
 
   return (
     <div data-testid="circulo-agentes" className="relative z-10 flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-3">
-        {/* Círculo de avatares Raven & Mercúrio */}
+      {/* Faixa superior "EM COMPETIÇÃO · VS" */}
+      <div className="flex items-center justify-center gap-2 text-[10px] font-semibold tracking-[0.18em] text-muted uppercase">
+        <span className="h-px flex-1 bg-line/70" />
+        <span className="flex items-center gap-1.5">
+          <span className={`h-1.5 w-1.5 rounded-full ${urgentes > 0 ? 'bg-err' : online ? 'bg-ok' : 'bg-muted'}`} />
+          EM COMPETIÇÃO
+          <span className="rounded-full border border-line bg-panel px-1.5 py-0.5 text-[9px] tracking-normal text-txt">
+            VS
+          </span>
+        </span>
+        <span className="h-px flex-1 bg-line/70" />
+      </div>
+
+      {/* Duelo Raven ↔ Mercúrio */}
+      <div className="relative grid grid-cols-1 items-stretch gap-2 sm:grid-cols-[1fr_auto_1fr]">
+        {/* Card Raven */}
         <button
           type="button"
-          onClick={() => navegar('mercurio')}
-          title="Raven & Mercúrio — abrir painel da Ponte"
-          className="group relative flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-full border-2 border-accent/70 bg-bg shadow-[0_8px_24px_rgba(0,0,0,0.75)] ring-2 ring-accent2/35 transition hover:scale-105 hover:border-accent"
+          onClick={() => alternarAba('bits')}
+          className="flex items-center gap-3 rounded-[12px] border border-accent2/40 bg-gradient-to-br from-accent2/10 via-panel/95 to-panel px-3 py-2.5 text-left transition hover:border-accent2"
         >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-[3px] rounded-full bg-gradient-to-br from-accent2/20 via-transparent to-accent/20"
+          <img
+            src={`${base}avatars/raven.jpg`}
+            alt="Avatar da Raven"
+            className="h-14 w-14 shrink-0 rounded-full border-2 border-accent2 object-cover object-top shadow-[0_0_16px_rgba(167,139,250,0.28)]"
           />
-          <div className="relative flex h-full w-full items-center justify-center">
-            <img
-              src={`${base}avatars/raven.jpg`}
-              alt="Avatar da Raven"
-              className="h-[37px] w-[37px] -translate-x-2 -translate-y-1 rounded-full border-[1.5px] border-accent2 object-cover object-top shadow-md"
-            />
-            <img
-              src={`${base}avatars/mercurio.jpg`}
-              alt="Avatar do Mercúrio"
-              className="h-[37px] w-[37px] translate-x-2 translate-y-1.5 rounded-full border-[1.5px] border-accent object-cover object-top shadow-md"
-            />
-          </div>
-          <span
-            className={`absolute bottom-0.5 right-0.5 h-3 w-3 rounded-full border-2 border-bg ${
-              urgentes > 0 ? 'bg-err' : online ? 'bg-ok' : 'bg-muted'
-            }`}
-          />
-        </button>
-
-        {/* Cartão Ponto duplo com gamificação real (XP, patente e missões concluídas) */}
-        <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => alternarAba('missoes')}
-            className="flex flex-col gap-1 rounded-[10px] border border-line bg-panel/95 px-3 py-2 text-left transition hover:border-accent2/60"
-          >
+          <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-center justify-between gap-2 text-[11px]">
               <span className="flex items-center gap-1.5 font-semibold text-accent2">
                 <span className="h-2 w-2 rounded-full bg-ok" />
@@ -128,12 +166,12 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
                 último {ultimoAcessoRaven}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2 text-[10.5px]">
-              <span className="font-medium text-txt">
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-semibold text-txt">
                 {placarRaven ? `Nv.${placarRaven.nivel} ${placarRaven.titulo}` : 'Forjadora'}
               </span>
-              <span className="tabular-nums text-accent2">
-                {placarRaven ? `${placarRaven.xp}/${placarRaven.proximo_xp} XP · ${placarRaven.concluidas}✓` : '—'}
+              <span className="font-mono text-[10.5px] tabular-nums text-accent2">
+                {placarRaven ? `${placarRaven.xp} XP · ${placarRaven.concluidas}✓` : '—'}
               </span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-bg">
@@ -142,24 +180,32 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
                 style={{ width: `${placarRaven?.progresso_pct ?? 0}%` }}
               />
             </div>
-            <div className="flex items-center justify-between gap-1 text-[9.5px] text-muted">
-              <span className="truncar" title={checkinsRaven.join(' · ')}>
-                {checkinsRaven.slice(0, 2).join(' · ')}
-              </span>
-              <span className="inline-flex shrink-0 items-center gap-1 text-accent2">
-                <Award size={10} />
-                {placarRaven?.insignias?.filter((i) => i.desbloqueada).length ?? 0}
-                <Flame size={10} />
-                {placarRaven?.buffs?.filter((b) => b.ativo).length ?? 0}
-              </span>
+            <PulsoBarrasSvg seed={placarRaven?.concluidas ?? 3} />
+            <div className="truncar text-[9.5px] text-muted" title={checkinsRaven.join(' · ')}>
+              {checkinsRaven.slice(0, 2).join(' · ')}
             </div>
-          </button>
+          </div>
+        </button>
 
+        {/* Emblema central VS */}
+        <div className="hidden items-center justify-center sm:flex">
           <button
             type="button"
-            onClick={() => alternarAba('bits')}
-            className="flex flex-col gap-1 rounded-[10px] border border-line bg-panel/95 px-3 py-2 text-left transition hover:border-accent/60"
+            onClick={() => navegar('mercurio')}
+            title="Abrir sala da Ponte Mercúrio"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-bg font-serif text-[12px] font-bold tracking-wider text-txt shadow-[0_0_14px_rgba(0,0,0,0.65)] transition hover:border-accent hover:text-accent"
           >
+            VS
+          </button>
+        </div>
+
+        {/* Card Mercúrio */}
+        <button
+          type="button"
+          onClick={() => alternarAba('bits')}
+          className="flex items-center gap-3 rounded-[12px] border border-accent/40 bg-gradient-to-bl from-accent/10 via-panel/95 to-panel px-3 py-2.5 text-left transition hover:border-accent"
+        >
+          <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-center justify-between gap-2 text-[11px]">
               <span className="flex items-center gap-1.5 font-semibold text-accent">
                 <span className={`h-2 w-2 rounded-full ${online ? 'bg-ok' : 'bg-muted'}`} />
@@ -169,12 +215,12 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
                 último {ultimoAcessoMerc}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2 text-[10.5px]">
-              <span className="font-medium text-txt">
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-semibold text-txt">
                 {placarMerc ? `Nv.${placarMerc.nivel} ${placarMerc.titulo}` : 'Mensageiro'}
               </span>
-              <span className="tabular-nums text-accent">
-                {placarMerc ? `${placarMerc.xp}/${placarMerc.proximo_xp} XP · ${placarMerc.concluidas}✓` : '—'}
+              <span className="font-mono text-[10.5px] tabular-nums text-accent">
+                {placarMerc ? `${placarMerc.xp} XP · ${placarMerc.concluidas}✓` : '—'}
               </span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-bg">
@@ -183,25 +229,54 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
                 style={{ width: `${placarMerc?.progresso_pct ?? 0}%` }}
               />
             </div>
-            <div className="flex items-center justify-between gap-1 text-[9.5px] text-muted">
-              <span
-                className="truncar"
-                title={checkinsMerc.join(' · ') || 'Aguardando check-in'}
-              >
-                {checkinsMerc.length > 0
-                  ? checkinsMerc.join(' · ')
-                  : pendentes > 0
-                    ? `${pendentes} pendente(s)`
-                    : 'sem check-ins recentes'}
-              </span>
-              <span className="inline-flex shrink-0 items-center gap-1 text-accent">
-                <Award size={10} />
-                {placarMerc?.insignias?.filter((i) => i.desbloqueada).length ?? 0}
-                <Flame size={10} />
-                {placarMerc?.buffs?.filter((b) => b.ativo).length ?? 0}
-              </span>
+            <PulsoOndaSvg />
+            <div
+              className="truncar text-[9.5px] text-muted"
+              title={checkinsMerc.join(' · ') || 'Aguardando check-in'}
+            >
+              {checkinsMerc.length > 0
+                ? checkinsMerc.join(' · ')
+                : pendentes > 0
+                  ? `${pendentes} pendente(s)`
+                  : 'sem check-ins recentes'}
             </div>
-          </button>
+          </div>
+          <img
+            src={`${base}avatars/mercurio.jpg`}
+            alt="Avatar do Mercúrio"
+            className="h-14 w-14 shrink-0 rounded-full border-2 border-accent object-cover object-top shadow-[0_0_16px_rgba(201,162,39,0.28)]"
+          />
+        </button>
+      </div>
+
+      {/* Faixa Bônus & Multiplicadores + Conquistas + Botões de Turno */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-line bg-panel/80 px-3 py-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+          <span className="font-semibold tracking-wider text-muted uppercase">Bônus:</span>
+          {buffs.filter((b) => b.ativo).map((b) => (
+            <span
+              key={b.codigo}
+              title={b.efeito}
+              className="inline-flex items-center gap-1 rounded-full border border-accent/35 bg-accent/10 px-2 py-0.5 text-accent"
+            >
+              <Flame size={10} />
+              {b.nome}
+            </span>
+          ))}
+          {insignias.map((ins) => (
+            <span
+              key={ins.codigo}
+              title={`${ins.nome} (+${ins.xp} XP) — ${ins.criterio}`}
+              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 ${
+                ins.desbloqueada
+                  ? 'border-ok/35 bg-ok/10 text-ok'
+                  : 'border-line bg-bg text-muted'
+              }`}
+            >
+              {ins.desbloqueada ? <Award size={10} /> : <Lock size={9} />}
+              {ins.nome}
+            </span>
+          ))}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -211,7 +286,7 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
             className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] transition ${
               abaAtiva === 'bits'
                 ? 'border-accent2 bg-accent2/15 font-semibold text-accent2'
-                : 'border-line bg-panel text-muted hover:border-accent2 hover:text-txt'
+                : 'border-line bg-bg text-muted hover:border-accent2 hover:text-txt'
             }`}
           >
             <Coins size={11} />
@@ -223,7 +298,7 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
             className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] transition ${
               abaAtiva === 'quest'
                 ? 'border-accent bg-accent/15 font-semibold text-accent'
-                : 'border-line bg-panel text-muted hover:border-accent hover:text-txt'
+                : 'border-line bg-bg text-muted hover:border-accent hover:text-txt'
             }`}
           >
             <Layers size={11} />
@@ -235,7 +310,7 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
             className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] transition ${
               abaAtiva === 'missoes'
                 ? 'border-accent bg-accent/15 font-semibold text-accent'
-                : 'border-line bg-panel text-muted hover:border-accent hover:text-txt'
+                : 'border-line bg-bg text-muted hover:border-accent hover:text-txt'
             }`}
           >
             <Trophy size={11} />
@@ -248,7 +323,7 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
               className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] transition ${
                 abaAtiva === 'timeline'
                   ? 'border-accent bg-accent/15 font-semibold text-txt'
-                  : 'border-line bg-panel text-muted hover:border-accent hover:text-txt'
+                  : 'border-line bg-bg text-muted hover:border-accent hover:text-txt'
               }`}
             >
               <Clock size={11} />
@@ -262,7 +337,8 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
       {abaAtiva === 'bits' && (
         <div className="rounded-[10px] border border-accent2/35 bg-panel/95 p-3 text-[11px]">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-line/60 pb-1.5 text-[10.5px]">
-            <span className="font-semibold text-txt">
+            <span className="flex items-center gap-1.5 font-semibold text-txt">
+              <Sparkles size={12} className="text-accent" />
               Turno de Bits / XP &amp; Bônus por Conclusão
             </span>
             <span className="text-muted">
@@ -279,7 +355,9 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
                   <span className={`font-semibold ${cor}`}>
                     {nome} · {p?.cargo ?? 'Agente'} (Nv.{p?.nivel ?? 1})
                   </span>
-                  <span className="font-mono font-semibold text-txt">{p?.xp ?? 0} Bits/XP</span>
+                  <span className="font-mono font-semibold text-txt">
+                    {p?.xp ?? 0}/{p?.proximo_xp ?? 500} XP
+                  </span>
                 </div>
                 <div className="grid grid-cols-2 gap-1 text-[10px] text-muted">
                   <span>Missões: <b className="text-txt">+{p?.xp_detalhe?.missoes_xp ?? 0}</b></span>
@@ -287,15 +365,6 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
                   <span>Insígnias: <b className="text-ok">+{p?.xp_detalhe?.insignias_xp ?? 0}</b></span>
                   <span>Campanha: <b className="text-accent">+{p?.xp_detalhe?.campanhas_xp ?? 0}</b></span>
                 </div>
-                {p?.buffs && p.buffs.some((b) => b.ativo) && (
-                  <div className="mt-1.5 flex flex-wrap gap-1 border-t border-line/50 pt-1.5 text-[9.5px]">
-                    {p.buffs.filter((b) => b.ativo).map((b) => (
-                      <span key={b.codigo} title={b.efeito} className="rounded bg-accent/15 px-1.5 py-0.5 text-accent">
-                        ⚡ {b.nome}
-                      </span>
-                    ))}
-                  </div>
-                )}
               </div>
             ))}
           </div>
@@ -305,12 +374,12 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
       {/* Infográfico de Missões & Quests (Fase 3 e 4) */}
       {abaAtiva === 'quest' && <PainelMissoesQuest mercurio={mercurio} />}
 
-      {/* Painel rápido de conclusão de missões dos agentes (gamificação ao vivo) */}
+      {/* Painel rápido de conclusão de missões dos agentes */}
       {abaAtiva === 'missoes' && (
         <div className="rounded-[10px] border border-accent/30 bg-panel/95 px-3 py-2 text-[11px]">
           <div className="mb-1.5 flex items-center justify-between text-[10.5px] text-muted">
             <span>
-              Missões abertas dos agentes (concluir soma <b className="text-accent">+20 XP</b> · arte/post <b className="text-accent2">+15 XP</b>)
+              Chamados abertos (concluir soma <b className="text-accent">+10 XP</b> · correção <b className="text-accent2">+15 XP</b>)
             </span>
             <button
               type="button"
@@ -320,19 +389,6 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
               abrir todas
             </button>
           </div>
-          {mercurio?.placar_agentes?.regras_gamificacao?.pilares && (
-            <div className="mb-2 flex flex-wrap gap-1.5 border-b border-line/50 pb-2 text-[10px]">
-              {mercurio.placar_agentes.regras_gamificacao.pilares.map((pilar) => (
-                <span
-                  key={pilar.codigo}
-                  title={pilar.regra}
-                  className="rounded-full border border-accent/25 bg-bg/70 px-2 py-0.5 text-muted"
-                >
-                  <b className="text-accent">{pilar.peso}x</b> {pilar.titulo}
-                </span>
-              ))}
-            </div>
-          )}
           {missoesAbertas.length === 0 ? (
             <p className="py-1 text-ok">Todas as missões dos agentes estão concluídas.</p>
           ) : (
