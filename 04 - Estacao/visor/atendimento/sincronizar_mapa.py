@@ -30,6 +30,10 @@ PARES = (
         Path(__file__).resolve().parent / "PLANO_REFORMA_ATENDIMENTO.md",
         PASTA / "00 - Ponte" / "PLANO_REFORMA_ATENDIMENTO.md",
     ),
+    (
+        Path(__file__).resolve().parent / "MAPA_GRID_ATENDIMENTO.md",
+        PASTA / "00 - Ponte" / "MAPA_GRID_ATENDIMENTO.md",
+    ),
 )
 
 AVISO = (
