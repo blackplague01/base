@@ -419,6 +419,23 @@ def aplicar_edicao_chamado(
                 )
             if "acao_requerida" in payload:
                 m["acao_requerida"] = str(payload["acao_requerida"] or "").strip()[:240]
+            if "de" in payload and str(payload["de"] or "").strip():
+                bruto_de = str(payload["de"]).strip()[:40]
+                mapa_ag = {"raven": "Raven", "mercurio": "Mercurio", "mercúrio": "Mercurio", "marcus": "Marcus"}
+                m["de"] = mapa_ag.get(bruto_de.lower(), bruto_de)
+            if "para" in payload and str(payload["para"] or "").strip():
+                bruto_para = str(payload["para"]).strip()[:40]
+                mapa_ag = {"raven": "Raven", "mercurio": "Mercurio", "mercúrio": "Mercurio", "marcus": "Marcus"}
+                novo_para = mapa_ag.get(bruto_para.lower(), bruto_para)
+                if novo_para != m.get("para") and novo_para == "Mercurio":
+                    m["lido_por_mercurio"] = False
+                m["para"] = novo_para
+            if "xp_bonus" in payload:
+                try:
+                    bonus_val = int(payload["xp_bonus"] or 0)
+                except (TypeError, ValueError):
+                    bonus_val = 0
+                m["xp_bonus"] = max(0, min(200, bonus_val))
             if "tipo_midia" in payload:
                 midia = str(payload["tipo_midia"] or "").strip().lower()
                 m["tipo_midia"] = midia if midia in FORMATOS_MIDIA else ""

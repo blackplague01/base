@@ -102,12 +102,14 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
   )
 
   const tarefasPalacio = (palacio.data?.dia?.tarefas ?? []).filter(
-    (t) => !t.feito && !t.atrasado,
+    (t) => !t.feito && !t.atrasado && t.tipo !== 'publicacao',
   )
   const obrigacoesPalacio = (palacio.data?.dia?.obrigacoes ?? []).filter(
-    (o) => !o.feito && !o.atrasado,
+    (o) => !o.feito && !o.atrasado && o.tipo !== 'publicacao',
   )
-  const atrasadosPalacio = palacio.data?.atrasados ?? []
+  const atrasadosPalacio = (palacio.data?.atrasados ?? []).filter(
+    (a) => a.tipo !== 'publicacao',
+  )
 
   const urgentesMercurio =
     mercurio.data?.prioritarios_abertos ??

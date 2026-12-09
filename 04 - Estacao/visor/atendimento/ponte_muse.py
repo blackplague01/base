@@ -1158,6 +1158,8 @@ def resolver_chamado(
     encontrado = None
     for m in caixa.get("mensagens", []):
         if m.get("id") == alvo_id:
+            if any(k in payload for k in ("prioridade", "para", "xp_bonus")):
+                chamados_store.aplicar_edicao_chamado(payload, caixa, caminho=alvo)
             m["resolvido"] = resolvido
             m["resolvido_em"] = db.iso() if resolvido else ""
             m["resolvido_por"] = autor if resolvido else ""
