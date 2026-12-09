@@ -1,12 +1,53 @@
 import { useMemo, useState } from 'react'
 import { Award, CheckCircle2, Clock, Coins, Flame, Layers, Lock, Sparkles, Trophy } from 'lucide-react'
 import { navegar } from '../../shell/useRota'
-import { useResolverChamado, type PainelMercurioDados } from '../mercurio/ponteMercurio'
+import type {
+  MetaDoTurnoAgente,
+  PainelMercurioDados,
+  PlacarAgente,
+} from '../mercurio/ponteMercurio'
+import { useResolverChamado } from '../mercurio/ponteMercurio'
 import { PainelMissoesQuest } from './PainelMissoesQuest'
 
 interface CirculoAgentesProps {
   mercurio?: PainelMercurioDados
   atualizadoEm?: string
+}
+
+function estadoDinamicoAgente(
+  placar?: PlacarAgente,
+  pendentesQuest = 0,
+): { rotulo: string; classe: string } {
+  const estouradas = placar?.sla?.estouradas ?? 0
+  const abertas = placar?.abertas ?? 0
+  if (estouradas > 0) {
+    return {
+      rotulo: `Atraso SLA (${estouradas})`,
+      classe: 'border-err/45 bg-err/15 text-err',
+    }
+  }
+  if (abertas >= 4 || pendentesQuest >= 10) {
+    return {
+      rotulo: `Carregado · ${abertas} abertas`,
+      classe: 'border-accent/45 bg-accent/15 text-accent',
+    }
+  }
+  if (abertas > 0) {
+    return {
+      rotulo: `Em missão · ${abertas} aberta${abertas > 1 ? 's' : ''}`,
+      classe: 'border-accent2/45 bg-accent2/15 text-accent2',
+    }
+  }
+  return {
+    rotulo: 'Livre · fila zerada',
+    classe: 'border-ok/45 bg-ok/15 text-ok',
+  }
+}
+
+function resumoMetaTurno(meta?: MetaDoTurnoAgente | null): string {
+  if (!meta) return 'Sem pendência imediata'
+  const prazo = meta.prazo_em ? `até ${horaCurta(meta.prazo_em)}` : 'sem prazo'
+  return `Meta: ${meta.assunto.slice(0, 26)} (+${meta.recompensa_xp} XP · ${prazo})`
 }
 
 function horaCurta(iso?: string | null): string {
@@ -124,6 +165,18 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
   const insignias = placarRaven?.insignias ?? []
   const buffs = placarRaven?.buffs ?? []
 
+  const questPecas = mercurio?.publicacoes_mercurio ?? []
+  const questPendRaven = questPecas.filter(
+    (p) => p.estado !== 'publicado' && !p.feito && Boolean(p.foto || p.fotos?.length),
+  ).length
+  const questPendMerc = questPecas.filter(
+    (p) => p.estado !== 'publicado' && !p.feito && !p.foto && !(p.fotos && p.fotos.length > 0),
+  ).length
+  const estadoRaven = estadoDinamicoAgente(placarRaven, questPendRaven)
+  const estadoMerc = estadoDinamicoAgente(placarMerc, questPendMerc)
+  const metaRaven = mercurio?.meta_do_turno?.raven
+  const metaMerc = mercurio?.meta_do_turno?.mercurio
+
   const alternarAba = (alvo: 'missoes' | 'bits' | 'quest' | 'timeline') => {
     setAbaAtiva((atual) => (atual === alvo ? 'fechada' : alvo))
   }
@@ -162,8 +215,8 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
                 <span className="h-2 w-2 rounded-full bg-ok" />
                 RAVEN · local
               </span>
-              <span className="text-[10px] tabular-nums text-muted">
-                último {ultimoAcessoRaven}
+              <span className={`rounded-full border px-1.5 py-0.2 text-[9px] font-semibold ${estadoRaven.classe}`}>
+                {estadoRaven.rotulo}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -186,8 +239,14 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
               />
             </div>
             <PulsoBarrasSvg seed={placarRaven?.concluidas ?? 3} />
-            <div className="truncar text-[9.5px] text-muted" title={checkinsRaven.join(' · ')}>
-              {checkinsRaven.slice(0, 2).join(' · ')}
+            <div className="flex flex-wrap items-center justify-between gap-1 text-[9.5px] text-muted">
+              <span>
+                SLA {placarRaven?.sla?.no_prazo ?? 0} ok / {placarRaven?.sla?.estouradas ?? 0} atraso · Quest {questPendRaven} pend.
+              </span>
+              <span className="tabular-nums">último {ultimoAcessoRaven}</span>
+            </div>
+            <div className="truncar text-[9.5px] text-accent2/90" title={metaRaven?.diretriz || checkinsRaven.join(' · ')}>
+              {metaRaven ? resumoMetaTurno(metaRaven) : checkinsRaven.slice(0, 2).join(' · ')}
             </div>
           </div>
         </button>
@@ -216,8 +275,8 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
                 <span className={`h-2 w-2 rounded-full ${online ? 'bg-ok' : 'bg-muted'}`} />
                 MERCÚRIO · {driveOk ? 'Drive sync' : 'Ponte'}
               </span>
-              <span className="text-[10px] tabular-nums text-muted">
-                último {ultimoAcessoMerc}
+              <span className={`rounded-full border px-1.5 py-0.2 text-[9px] font-semibold ${estadoMerc.classe}`}>
+                {estadoMerc.rotulo}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -240,15 +299,23 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
               />
             </div>
             <PulsoOndaSvg />
+            <div className="flex flex-wrap items-center justify-between gap-1 text-[9.5px] text-muted">
+              <span>
+                SLA {placarMerc?.sla?.no_prazo ?? 0} ok / {placarMerc?.sla?.estouradas ?? 0} atraso · Quest {questPendMerc} pend.
+              </span>
+              <span className="tabular-nums">último {ultimoAcessoMerc}</span>
+            </div>
             <div
-              className="truncar text-[9.5px] text-muted"
-              title={checkinsMerc.join(' · ') || 'Aguardando check-in'}
+              className="truncar text-[9.5px] text-accent/90"
+              title={metaMerc?.diretriz || checkinsMerc.join(' · ') || 'Aguardando check-in'}
             >
-              {checkinsMerc.length > 0
-                ? checkinsMerc.join(' · ')
-                : pendentes > 0
-                  ? `${pendentes} pendente(s)`
-                  : 'sem check-ins recentes'}
+              {metaMerc
+                ? resumoMetaTurno(metaMerc)
+                : checkinsMerc.length > 0
+                  ? checkinsMerc.join(' · ')
+                  : pendentes > 0
+                    ? `${pendentes} pendente(s)`
+                    : 'sem check-ins recentes'}
             </div>
           </div>
           <img

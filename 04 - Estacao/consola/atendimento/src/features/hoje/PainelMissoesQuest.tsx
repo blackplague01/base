@@ -65,6 +65,13 @@ export function PainelMissoesQuest({ mercurio }: { mercurio?: PainelMercurioDado
 
   const insignias = mercurio?.placar_agentes?.raven?.insignias ?? []
   const buffs = mercurio?.placar_agentes?.raven?.buffs ?? []
+  const placarRaven = mercurio?.placar_agentes?.raven
+  const placarMerc = mercurio?.placar_agentes?.mercurio
+  const metaRaven = mercurio?.meta_do_turno?.raven
+  const metaMerc = mercurio?.meta_do_turno?.mercurio
+  const pendQuestRaven = pecas.filter((p) => p.estado !== 'publicado' && !p.feito && donoDaPeca(p) === 'Raven').length
+  const pendQuestMerc = pecas.filter((p) => p.estado !== 'publicado' && !p.feito && donoDaPeca(p) === 'Mercurio').length
+  const pendQuestMarcus = pecas.filter((p) => p.estado !== 'publicado' && !p.feito && donoDaPeca(p) === 'Marcus').length
 
   return (
     <div className="rounded-[10px] border border-accent/35 bg-panel/95 p-3 text-[11px]">
@@ -123,6 +130,48 @@ export function PainelMissoesQuest({ mercurio }: { mercurio?: PainelMercurioDado
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Estado ao vivo dos Agentes (dinâmico do /muse/index) */}
+      <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {[
+          { nome: 'Raven', cor: 'text-accent2', p: placarRaven, meta: metaRaven, qPend: pendQuestRaven },
+          { nome: 'Mercúrio', cor: 'text-accent', p: placarMerc, meta: metaMerc, qPend: pendQuestMerc },
+        ].map(({ nome, cor, p, meta, qPend }) => {
+          const estouradas = p?.sla?.estouradas ?? 0
+          const abertas = p?.abertas ?? 0
+          const estado = estouradas > 0
+            ? `Atraso SLA (${estouradas})`
+            : abertas >= 4 || qPend >= 10
+              ? `Carregado · ${abertas} abertas`
+              : abertas > 0
+                ? `Em missão · ${abertas} aberta(s)`
+                : 'Livre · fila zerada'
+          return (
+            <div key={nome} className="rounded-[8px] border border-line bg-bg/85 p-2 text-[10px]">
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <span className={`font-semibold ${cor}`}>
+                  {nome} · {estado}
+                </span>
+                <span className="font-mono text-txt">
+                  {p?.concluidas ?? 0}✓ · {abertas} abertas · {p?.combo ?? 1}x
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-1 text-muted">
+                <span>
+                  SLA: <b className="text-ok">{p?.sla?.no_prazo ?? 0} no prazo</b> /{' '}
+                  <b className={estouradas > 0 ? 'text-err' : 'text-txt'}>{estouradas} estouradas</b>
+                </span>
+                <span>Quest: <b className="text-txt">{qPend} pendentes</b> (Marcus: {pendQuestMarcus})</span>
+              </div>
+              {meta && (
+                <div className="mt-1 truncate border-t border-line/40 pt-1 text-[9.5px] text-accent">
+                  Meta do turno: {meta.assunto} (+{meta.recompensa_xp} XP{meta.prazo_em ? ` · até ${meta.prazo_em.slice(11, 16)}` : ''})
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
 
       {/* Trilha visual Infográfico: Missões -> Conquistas/Insígnias -> Buffs */}
