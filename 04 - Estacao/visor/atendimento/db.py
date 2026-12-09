@@ -205,3 +205,37 @@ def set_meta(conn: sqlite3.Connection, key: str, value: str) -> None:
         (key, value),
     )
     conn.commit()
+
+
+DRIVE_BACKUPS_PADRAO = Path(r"I:\Meu Drive\mercurio\03 - Atendimento\backups")
+
+
+def backup_para_drive(
+    db_path: Path | str | None = DB_PATH,
+    destino_dir: Path | None = None,
+    *,
+    manter: int = 10,
+) -> Path | None:
+    """Gera snapshot consistente via sqlite3.backup() no Google Drive e aplica retenção."""
+    origem = Path(db_path) if db_path else DB_PATH
+    alvo_dir = destino_dir or DRIVE_BACKUPS_PADRAO
+    if not origem.is_file() or not alvo_dir.parent.is_dir():
+        return None
+    alvo_dir.mkdir(parents=True, exist_ok=True)
+    carimbo = datetime.now().strftime("%Y-%m-%d-%H%M")
+    destino = alvo_dir / f"atendimento-{carimbo}.db"
+    src_conn = sqlite3.connect(origem, timeout=30)
+    dst_conn = sqlite3.connect(destino, timeout=30)
+    try:
+        src_conn.backup(dst_conn)
+    finally:
+        dst_conn.close()
+        src_conn.close()
+
+    arquivos = sorted(alvo_dir.glob("atendimento-*.db"), key=lambda p: p.stat().st_mtime, reverse=True)
+    for antigo in arquivos[max(1, manter):]:
+        try:
+            antigo.unlink()
+        except OSError:
+            pass
+    return destino
