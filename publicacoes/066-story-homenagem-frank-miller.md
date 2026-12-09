@@ -10,7 +10,7 @@ dia: 2026-12-09
 hora: "15:21"
 estado: publicado
 arte: Foto real de Frank Miller, preto e branco, fedora e jaqueta de couro
-foto: https://drive.google.com/uc?export=view&id=17eqXeFIuV62TMeJfQGLmbSCigH4y6z9R
+foto: https://scontent-lga3-3.cdninstagram.com/v/t51.82787-15/953433128_18650598112037559_2613161372514791706_n.webp?stp=dst-jpg_e35_tt6&_nc_cat=102&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiU1RPUlkuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=7JIxr_PAjXsQ7kNvwGBw2UH&_nc_oc=Adrscb5Ymq2MF1vMYJu5viBbpyHwfkyV97z9cmbQ9Z9rNA4VBCBCS2p79fq14JS45NzU76L34_g28Kf7QM2aWvo6&_nc_zt=23&_nc_ht=scontent-lga3-3.cdninstagram.com&_nc_gid=76sDLGLrcpsLGVJTns7y4Q&_nc_ct=FQQ1Ciw8FQoVAgAAAA&oh=00_AQU_WmroNd9EKZlIr2xInQO7QjOvrstdJ29U8C_VENJxXw&oe=6B1FC9F5
 link_publicado: "https://instagram.com/stories/artofblackplague/4048513950446017099"
 ---
 
