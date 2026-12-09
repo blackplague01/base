@@ -125,6 +125,9 @@ _COLUNAS_CLIENTES = {
     "serie": "TEXT NOT NULL DEFAULT ''",
     "origem": "TEXT NOT NULL DEFAULT ''",
     "data_origem": "TEXT NOT NULL DEFAULT ''",
+    "email": "TEXT NOT NULL DEFAULT ''",
+    "telefone": "TEXT NOT NULL DEFAULT ''",
+    "endereco": "TEXT NOT NULL DEFAULT ''",
 }
 
 _COLUNAS_PALACIO = {
@@ -239,3 +242,46 @@ def backup_para_drive(
         except OSError:
             pass
     return destino
+
+
+DRIVE_CLIENTES_ESPELHO = Path(r"I:\Meu Drive\mercurio\03 - Atendimento\fichas_clientes_espelho.json")
+
+
+def exportar_clientes_drive(
+    db_path: Path | str | None = DB_PATH,
+    destino: Path | None = None,
+) -> Path | None:
+    """Espelha as fichas de clientes (incluindo whats/instagram/email/telefone/endereco) só no Drive privado."""
+    import json
+
+    alvo = destino or DRIVE_CLIENTES_ESPELHO
+    if not alvo.parent.is_dir():
+        return None
+    conn = connect(db_path)
+    try:
+        rows = conn.execute(
+            """
+            SELECT id, nome, categoria, situacao, instagram, whats, email, telefone, endereco,
+                   valor_total, valor_pago, proxima_acao, proxima_acao_em, consentimento, observacao, atualizado_em
+            FROM clientes
+            ORDER BY id ASC
+            """
+        ).fetchall()
+        itens = [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+    alvo.write_text(
+        json.dumps(
+            {
+                "atualizado_em": iso(),
+                "total": len(itens),
+                "nota": "Espelho privado no Google Drive. Nunca enviar para Git ou .md público.",
+                "clientes": itens,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    return alvo

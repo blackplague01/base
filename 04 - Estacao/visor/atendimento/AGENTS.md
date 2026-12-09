@@ -46,7 +46,8 @@ Guia operacional para agentes (Raven, Mercúrio e colaboradores) atuando no mód
 3. **Artes Autorais & Não-Inversão:** Usar exclusivamente o acervo autoral aprovado por Marcus (62 PNGs originais). Preservar o traço preto original sem inversão de cores.
 4. **Identidade Visual (Composições & Painel):** Paleta do Vazio (`#0c0d13`), papel mineral neutro (`#ded8cc`) atrás do desenho quando aplicável, tipografia `Cinzel` e `EB Garamond`, e rodapé oficial: `"Peça única · Um único dono por pele"` / `"CONDIÇÃO ESPECIAL DE FIM DE ANO"` / `@artofblackplague`.
 5. **Publicação Real & Aprovação:** `link_publicado` só deve ser preenchido após publicação real confirmada no Instagram. Peças e composições dependem da aprovação de Marcus item a item.
-6. **Modularidade:** Manter arquivos abaixo do teto arquitetural de 2.500 linhas; extrair submódulos antes de inflar arquivos existentes.
+6. **Segmentação de Disparos (19k seguidores):** Cada campanha de disparo para clientes deve segmentar um público distinto (por categoria, situação, série ou cidade), evitando disparar repetidamente para a mesma lista/tabela para proteger a conta (`@artofblackplague`, 19 mil seguidores).
+7. **Modularidade:** Manter arquivos abaixo do teto arquitetural de 2.500 linhas; extrair submódulos antes de inflar arquivos existentes.
 
 ---
 
