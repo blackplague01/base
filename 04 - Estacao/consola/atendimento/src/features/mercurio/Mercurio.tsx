@@ -6,6 +6,7 @@ import {
   Feather,
   FileText,
   FolderSync,
+  GitCommitHorizontal,
   Radio,
   RefreshCw,
   ShieldAlert,
@@ -677,6 +678,83 @@ export function Mercurio({
           </section>
         )
       })()}
+
+      {/* Últimos Commits — Quem Subiu o Quê */}
+      {dados?.commits_recentes && (
+        <section className="rounded-[12px] border border-line bg-panel p-3.5">
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <GitCommitHorizontal size={15} className="text-accent2" />
+              <h2 className="text-[13px] font-semibold text-txt">
+                Últimos Commits · Quem Subiu o Quê ({dados.commits_recentes.itens.length})
+              </h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+              <span className="rounded-full border border-line bg-bg px-2 py-0.5 font-mono text-muted">
+                branch: {dados.commits_recentes.branch}
+              </span>
+              <span
+                className={`rounded-full border px-2 py-0.5 font-mono ${
+                  dados.commits_recentes.remote_configurado
+                    ? 'border-ok/40 bg-ok/10 text-ok'
+                    : 'border-warn/40 bg-warn/10 text-warn'
+                }`}
+              >
+                {dados.commits_recentes.remote_configurado
+                  ? 'remote configurado'
+                  : 'só local (sem remote neste clone)'}
+              </span>
+            </div>
+          </div>
+          {dados.commits_recentes.itens.length === 0 ? (
+            <p className="text-[12px] text-muted">Nenhum commit recente encontrado.</p>
+          ) : (
+            <div className="flex flex-col divide-y divide-line/60 text-[11.5px]">
+              {dados.commits_recentes.itens.map((c) => {
+                const ehMerc = c.autor.toLowerCase().includes('merc')
+                const ehRaven = c.autor.toLowerCase().includes('raven')
+                const corAutor = ehMerc
+                  ? 'border-accent/40 bg-accent/15 text-accent'
+                  : ehRaven
+                    ? 'border-accent2/40 bg-accent2/15 text-accent2'
+                    : 'border-ok/40 bg-ok/15 text-ok'
+                return (
+                  <div key={c.hash} className="flex flex-col gap-1 py-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                        <span className="rounded border border-line bg-bg px-1.5 py-0.5 font-mono text-[10.5px] text-txt">
+                          {c.hash}
+                        </span>
+                        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${corAutor}`}>
+                          {c.autor}
+                        </span>
+                        <span className="truncate font-medium text-txt" title={c.assunto}>
+                          {c.assunto}
+                        </span>
+                      </div>
+                      <span className="shrink-0 font-mono text-[10.5px] text-muted">
+                        {formatarHora(c.quando)}
+                      </span>
+                    </div>
+                    {c.arquivos.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1 text-[10px] text-muted">
+                        {c.arquivos.map((arq) => (
+                          <span key={arq} className="rounded bg-panel2 px-1.5 py-0.5 font-mono">
+                            {arq}
+                          </span>
+                        ))}
+                        {c.total_arquivos > c.arquivos.length && (
+                          <span>+{c.total_arquivos - c.arquivos.length} arquivo(s)</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
       <MapaRegrasCard />
     </div>

@@ -250,6 +250,20 @@ export interface PainelMercurioDados {
   mesa?: MesaDebateDados
   pauta_agenda?: PautaAgendaDados
   entregas?: EntregasManifesto
+  commits_recentes?: {
+    ok: boolean
+    branch: string
+    remote_configurado: boolean
+    itens: Array<{
+      hash: string
+      autor: string
+      autor_git: string
+      quando: string
+      assunto: string
+      arquivos: string[]
+      total_arquivos: number
+    }>
+  }
   index_operacional?: {
     ok: boolean
     chamados_abertos_total: number
