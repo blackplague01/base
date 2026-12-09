@@ -12,6 +12,7 @@ import {
 import { useState } from 'react'
 import { navegar, useRota } from '../../shell/useRota'
 import { pedirPonte, usePainelMercurio } from './ponteMercurio'
+import { MapaRegrasCard } from './MapaRegrasCard'
 
 export * from './ponteMercurio'
 
@@ -578,6 +579,8 @@ export function Mercurio({ aoAtualizarClientes }: { aoAtualizarClientes?: () => 
           </section>
         )
       })()}
+
+      <MapaRegrasCard />
     </div>
   )
 }

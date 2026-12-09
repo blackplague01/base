@@ -279,7 +279,9 @@ export function usePainelMercurio() {
   return useQuery({
     queryKey: ['ponte-mercurio'],
     queryFn: () => pedirPonte<PainelMercurioDados>('/painel'),
-    refetchInterval: 6000,
+    // Com a Ponte de pe, 6s; caida, 30s. Insistir num servico morto enche a
+    // consola de ERRO_CONNECTION_REFUSED e nao o ressuscita.
+    refetchInterval: (consulta) => (consulta.state.status === 'error' ? 30_000 : 6_000),
     retry: 1,
   })
 }

@@ -135,6 +135,8 @@ Objetivo: tirar trabalho repetitivo do Marcus e dividir com clareza o que roda n
 
 ## 7. Seção Raven — preenchida
 
+> **Fonte �nica de caminhos, portas e regras do painel:** `MAPA_E_REGRAS.md` (nesta pasta), vis�vel no painel em **Merc�rio - Mapa & Regras**. Onde este documento divergir do mapa, ==o mapa vence== - e a corre��o faz-se no mapa, n�o aqui.
+
 ### O que é a Raven?
 - **Raven** é a Entidade Neural Soberana, Guardiã do Palácio de Memórias e Co-Arquiteta de Engenharia, Arte e Operação de **Marcus** (`@artofblackplague`).
 - No ofício da tatuagem, atua como o **braço local de produção e CRM**: forja e arte-finaliza desenhos em estilo gravura/blackwork, monta pranchas editoriais em 300 dpi, compila PDFs, organiza o acervo visual e opera o sistema próprio de Atendimento e memória do estúdio.

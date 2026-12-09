@@ -132,7 +132,7 @@ function renderInlineMarkdown(texto: string): ReactNode[] {
   return partes.length ? partes : [texto]
 }
 
-function MarkdownLeve({ texto }: { texto: string }) {
+export function MarkdownLeve({ texto }: { texto: string }) {
   const linhas = texto.replace(/\r\n/g, '\n').split('\n')
   const blocos: ReactNode[] = []
   let lista: string[] = []
