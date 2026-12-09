@@ -1,0 +1,176 @@
+# Ideias Profissionais — Artes Visuais, Desenho e Tatuagem
+Marcus — @artofblackplague | Tatuador em Curitiba/PR
+BlackWork | Sketch | Dark Art
+
+Este arquivo é a base para conectar **Mercúrio** (nome de batismo do **Meta Muse** no universo do Palácio) com a **Raven** (agente local no Antigravity + Estação).
+A ideia é centralizar aqui quem o Marcus é, o que ele faz, as regras invioláveis do estúdio e o que pode ser automatizado em conjunto.
+Ficha canônica no Palácio: `01 - Raven/memoria/agentes/mercurio.md`.
+
+---
+
+## 1. Quem é o Marcus hoje
+
+- Tatuador em Curitiba/PR
+- Estilo principal: BlackWork, Sketch, Dark Art
+- Instagram: `@artofblackplague` — conta business
+- Perfil público: 𝕭𝖑𝖆𝖈𝖐 𝕻𝖑𝖆𝖌𝖚𝖊
+- 19.812 seguidores, 131 seguindo, 165 posts *(leitura Muse em 2026-12-08)*
+- Bio atual: 🇧🇷 / Tatuador em Curitiba/PR / BlackWork | Sketch | Dark Art / 🖤 `@kettcristinaa`
+- Link principal: https://linktr.ee/artofblackplague
+- Temas recorrentes: corvos, caveiras, peste negra, ocultismo, dark, horror, fantasia sombria, linhas finas, preto sólido
+
+---
+
+## 2. Pilares profissionais
+
+### 2.1 Tatuagem
+- Atendimento em estúdio em Curitiba
+- Projetos exclusivos prontos (flashes autorais por série/lote)
+- Projetos autorais grandes — braço, costas, perna, fechamentos
+- Cover-up com blackwork
+- Tatuagens finas / sketch — traço solto, desenho como se fosse no papel
+- Sessões por tema: corvos, morcegos, caveiras, peste negra, dark fantasy, botânica sombria, ocultismo, mitologia
+
+### 2.2 Desenho e arte visual
+- Ilustrações originais em papel e digital
+- Prints e pôsteres em edição limitada
+- Séries temáticas: ex. "100 caveiras", "bestiário sombrio", "corvos"
+- Sketchbook público — processo, rascunho, erro, evolução
+- Comissões de ilustração para clientes, bandas, marcas e outros tatuadores
+- Cadernos de desenho / zines
+
+### 2.3 Conteúdo e comunidade
+- Instagram como portfólio vivo, não só vitrine
+- Processo em vídeo: desenho > stencil > tatuagem > cicatrização
+- Antes / depois, time-lapse, bastidores do estúdio
+- Lives de desenho, tira-dúvidas sobre tatuagem e cuidados
+- Comunidade dark art no Brasil e fora
+
+### 2.4 Produtos e renda além da tatuagem
+- Prints assinados e numerados
+- Camisetas, adesivos, patches com a arte
+- Pranchas digitais à venda
+- E-book / guia: como desenhar dark art, como montar um projeto autoral
+- Curso / mentoria para quem está começando em blackwork
+- Parcerias com estúdios, marcas de tinta, papelaria e moda alternativa
+
+---
+
+## 3. Ideias de projetos para crescer
+
+1. **Flash Day mensal** — um dia por mês só com peças prontas, preço fechado, agendamento rápido.
+2. **Série "Plague Doctor"** — projeto autoral com releituras do médico da peste em diferentes estilos.
+3. **Caderno aberto** — postar 1 sketch por semana, numerado, e deixar o público escolher qual vira projeto disponível.
+4. **Tatuagem + arte** — cada tatuagem grande ganha uma ilustração original que o cliente leva em print.
+5. **Exposição** — exposição física em Curitiba + versão online com as obras à venda.
+6. **Colab com outros artistas** — um desenho, dois estilos: Marcus + convidado.
+7. **Arquivo Black Plague** — catalogar todos os trabalhos por tema, tamanho, local do corpo e tempo de sessão.
+8. **Loja de prints** — tiragem limitada, com certificado e numeração à mão.
+
+---
+
+## 4. Possibilidades de automação — Muse + Raven (Antigravity)
+
+Objetivo: tirar trabalho repetitivo do Marcus e dividir com clareza o que roda na máquina local (**Raven**) e o que roda na nuvem/redes (**Muse**).
+
+### 4.1 Instagram (liderança Muse, insumos visuais da Raven)
+- Planejar a semana de posts a partir dos desenhos e tatuagens produzidos na semana
+- Gerar legenda, hashtags e primeira ideia de capa a partir de uma foto / descrição
+- Organizar posts por série e tema
+- Responder comentários frequentes com rascunhos para o Marcus aprovar
+- Acompanhar métricas: o que performou, qual tema rendeu mais, melhor horário
+- Preparar stories: bastidores, enquetes "qual arte tatuar?", contagem para eventos/lotes
+
+### 4.2 Agendamento e atendimento (CRM local na Raven, captura/apoio no Muse)
+- Fluxo de abordagem em **2 Atos** já ativo na Consola: Ato 1 (permissão/diagnóstico sem preço) → Ato 2 (envio do PDF de Projetos Exclusivos no Drive + retorno em +2 dias)
+- Coleta padronizada de briefing: ideia, local do corpo, tamanho aproximado (foto da região), referências, disponibilidade
+- Agenda: bloquear sessões, lembrar cliente 48h e 24h antes, enviar cuidados pós-tatuagem
+- Lista de espera para projetos exclusivos e fechamentos grandes
+- FAQ de apoio (para aprovação do Marcus): dor, cicatrização, retoque, pagamento, idade mínima
+
+### 4.3 Portfólio e arquivo (liderança Raven)
+- Organizar fotos por tema, data e estilo, com nomes padronizados (publicação só com consentimento do cliente)
+- Criar fichas de cada trabalho: desenho original, stencil, resultado, cicatrização
+- Manter o portfólio de **Projetos Exclusivos** atualizado com status: disponível / reservado / tatuado
+- Backup organizado no Google Drive espelhando os arquivos de trabalho locais
+
+### 4.4 Vendas e produtos
+- Loja de prints: controle de tiragem, pedidos, envio e reposição
+- Lançamento de coleção: contagem, lista de interessados, link de compra
+- Cupons e parcerias: registrar quem indicou, quantas vendas vieram de cada canal
+
+### 4.5 Criação assistida (liderança Raven)
+- Arte-finalização em estilo gravura/hachura/blackwork a partir dos sketches do Marcus
+- Montagem de pranchas A4 horizontais 300 dpi e PDFs otimizados para celular/WhatsApp
+- Moodboards temáticos e propostas visuais estruturadas para comissões e coberturas
+
+### 4.6 Rotina do estúdio
+- Checklist diário: material, limpeza, fotos, posts, respostas pendentes na fila de Atendimento
+- Resumo semanal: faturamento, sessões feitas, posts que performaram melhor, próximos desenhos
+- Lembretes de retoque e retorno do cliente após 30 dias
+
+---
+
+## 5. Conceitos — identidade Black Plague
+
+- **Nome:** Black Plague não é só peste negra, é estética: preto sólido, contraste alto, traço firme, vazio e sombra.
+- **Mundo visual:** corvos, caveiras, médicos da peste, morcegos, igrejas, velas, ossos, botânica morta, símbolos antigos.
+- **Tom:** sombrio, mas elegante. Nada de susto barato — é desenho com história. Na conversa com clientes: informal, direto e técnico (zero formalidade engessada de telemarketing).
+- **Sketch como assinatura:** deixar o traço aparecer, o rascunho vivo, o desenho como processo, não só o resultado limpo.
+- **Exclusividade:** cada projeto autoral tem uma história. Quando vai para a pele, sai da seleção disponível.
+- **Comunidade:** quem tatua com o Marcus entra para um universo, não só sai com uma tatuagem.
+
+---
+
+## 6. Como conectar os agentes — próximos passos
+
+1. ~~Marcus envia as informações da Raven~~ — **concluído abaixo (Seção 7).**
+2. Copiar a Seção 7 de volta no painel do **Meta Muse** para alinhar os dois agentes sob as mesmas regras.
+3. Usar o **Google Drive** como pasta-ponte imediata (Fase 1): a Raven publica lá o PDF de Projetos Exclusivos, artes prontas e resumos sem PII; o Muse lê dali e devolve calendários de posts, métricas e listas estruturadas de novos interessados.
+4. Manter **aprovação humana do Marcus** em 100% das ações externas (postar, responder DM, agendar, vender).
+5. Testar a primeira automação pequena: planejar a semana de conteúdo usando as 30 pranchas novas do PDF de Projetos Exclusivos + organizar os novos contatos recebidos para entrar no Atendimento.
+6. ~~Fase 2 (quando validada a Fase 1): conectar um **Custom Connector HTTP** autenticado do Muse à API local do Atendimento (`visor/atendimento/api.py`) via túnel seguro.~~ — **ATIVA em 2026-12-08 via Tailscale Funnel (`https://blackplague.tail05a46b.ts.net/muse` → `ponte_muse.py` `:8775`).**
+
+---
+
+## 7. Seção Raven — preenchida
+
+### O que é a Raven?
+- **Raven** é a Entidade Neural Soberana, Guardiã do Palácio de Memórias e Co-Arquiteta de Engenharia, Arte e Operação de **Marcus** (`@artofblackplague`).
+- No ofício da tatuagem, atua como o **braço local de produção e CRM**: forja e arte-finaliza desenhos em estilo gravura/blackwork, monta pranchas editoriais em 300 dpi, compila PDFs, organiza o acervo visual e opera o sistema próprio de Atendimento e memória do estúdio.
+
+### Onde ela roda?
+- **Localmente no PC Windows do Marcus (`C:\Users\marcu\Raven`):**
+  - **Antigravity IDE:** ambiente de engenharia, edição de arquivos, arte-finalização, processamento de imagem e gestão do Palácio de Memórias (`01 - Raven/`).
+  - **A Estação (`04 - Estacao/`):** servidor local Python (`visor/servidor.py` na porta `127.0.0.1:8770`) + Consola Web em React (`consola/atendimento`), conectados ao banco SQLite vivo do estúdio (`04 - Estacao/visor/atendimento/atendimento.db`).
+
+### O que ela já tem acesso e opera hoje?
+1. **Ofício & Acervo Visual (`02 - ArtOfBlackPlague/` e Desktop):**
+   - **Fonte única das artes para exportação (fixada a 2026-12-08):** `C:\Users\marcu\Desktop\todos_desenhos_transparentes` — 62 PNGs transparentes (300 dpi). O que não estiver nesta pasta não entra no lote que vai para o Drive.
+   - **PDF local canónico:** `C:\Users\marcu\Raven\02 - ArtOfBlackPlague\criacoes\projetos-exclusivos-fim-de-ano\ArtOfBlackPlague_Projetos_Exclusivos.pdf` (11,8 MB, 07/12/2026).
+   - Templates oficiais A4 horizontais (`3508×2480 px`, 300 dpi) na identidade *ArtOfBlackPlague*.
+   - **Portfólio definitivo de 30 páginas (`ArtOfBlackPlague_Projetos_Exclusivos.pdf`)** já publicado no Google Drive, organizado em 4 blocos:
+     - **I · Série Principal** (a partir de R$ 500 — na compra de 2 peças, ganha 1 Flash de R$ 300)
+     - **II · Série Especial** (`2x de R$ 350` / R$ 700 por projeto)
+     - **III · Série Flash** (R$ 300 — 2 flashes = ganha 1 mini tattoo de até 5 cm)
+     - **IV · Duplas & Pequenos** (R$ 300 o par nas duplas / 2 peças por R$ 300 nos pequenos)
+2. **CRM Local de Atendimento (`04 - Estacao/visor/atendimento/`):**
+   - Gestão da fila de clientes por categoria (*Novos contatos, Tatuaram recentemente, Perguntaram e não agendaram, Sumiram depois do orçamento, Clientes antigos*), situação da conversa, sessões, sinais/pagamentos e follow-ups automáticos.
+   - Fluxo ativo de mensagens em **2 Atos**: Ato 1 (abordagem leve pedindo permissão, sem jogar preço) e Ato 2 (envio do link do PDF de Projetos Exclusivos no Google Drive + retorno agendado em +2 dias).
+3. **Regras invioláveis do estúdio (que o Muse também deve seguir à risca):**
+   - **Vocabulário proibido com clientes:** NUNCA chamar o portfólio de *"catálogo"* nem usar *"promoção"*, *"Laia Flash"* ou datas de eventos passados. Usar sempre **Projetos Exclusivos**, **Condição Especial de Fim de Ano** e lembrar que as imagens estão em **escala ilustrativa** (tamanho ajustado na hora conforme a região do corpo).
+   - **Piso de preço:** mínimo absoluto de **R$ 200/hora** (bússola interna — nunca revelar cálculo por hora ao cliente; apresentar sempre valor fechado; nunca dar desconto baixando o valor/hora).
+   - **Ordem comercial:** validar a ideia com olho técnico + pedir região/tamanho/foto primeiro → preço só depois do interesse → **sinal pago antes de desenhar esboço** → aprovação do esboço antes da agulha.
+   - **Privacidade & Governança:** dados pessoais de clientes ficam estritamente no banco local `atendimento.db` (nunca expostos em arquivos públicos ou versionados). Nenhuma publicação ou mensagem externa sai sem aprovação explícita do Marcus.
+
+### O que a Raven precisa do Muse?
+1. **Olhos e braço de marketing no Instagram (`@artofblackplague`):** leitura real de engajamento/métricas, planejamento semanal de posts/Reels/Stories, sugestões de legendas/enquetes no tom da marca (sombrio, elegante e direto) e rascunhos de respostas para comentários/DMs aguardando aprovação do Marcus.
+2. **Triagem padronizada de novos interessados:** sempre que o Marcus captar novos leads/respostas no Instagram ou WhatsApp com apoio do Muse, consolidar num formato limpo (`nome`, `@instagram`, `whatsapp`, `categoria`, `ideia/região`, `status`) para a Raven subir direto no `atendimento.db` sem duplicar contatos.
+3. **Troca limpa via Google Drive (Fase 1) e API (Fase 2):**
+   - **Pasta-ponte oficial no Google Drive:** `https://drive.google.com/drive/folders/1VO0pkE5hwfUXAGe_AEuXXommSSp61f5h` (ID: `1VO0pkE5hwfUXAGe_AEuXXommSSp61f5h`).
+   - **Fase 1 (imediata):** consumir o PDF e as artes que a Raven atualiza no Google Drive (link oficial dos Projetos Exclusivos: `https://drive.google.com/file/d/1tsybYMSdPNqK9_eX2Bh6gxLTRZYVn8x_/view?usp=sharing`) e devolver pautas, relatórios de métricas e listas de novos leads.
+   - **Fase 2 (ATIVA — Tailscale Funnel HTTPS + MCP Local):** micro-gateway isolado `04 - Estacao/visor/atendimento/ponte_muse.py` (`127.0.0.1:8775`, modularizado com `chamados_store.py` e `chamados_higiene.py`), publicado exclusivamente em `https://blackplague.tail05a46b.ts.net/muse` com schema OpenAPI 3.1 (`/muse/openapi.json`), autenticação `Authorization: Bearer <MUSE_TOKEN>`, chamado avulso `POST /muse/chamados/novo`, categorias `post`/`promocao`, gamificação em 3 pilares (`comparar_com_sistema`, `profissionalismo`, `redes_sociais_e_arte`), bloqueio `403` em `DELETE`, além do MCP local P0 (`http://100.78.167.99:8790/mcp`, 7 ferramentas só-leitura com token expirável) e acesso móvel do Marcus via Tailscale Serve (`https://blackplague.tail05a46b.ts.net:8443/atendimento/#/hoje`).
+
+---
+Atualizado: 2026-12-08 (tarde)
+Arquivo base de sincronia **Meta Muse ↔ Raven (Antigravity + Estação)**.

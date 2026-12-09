@@ -1,0 +1,207 @@
+"""Banco SQLite do atendimento: conexao, schema e relogio.
+
+Este modulo guarda so o que e comum as tres tabelas vivas (clientes,
+interacoes, sessoes) e a tabela `meta`. As regras de negocio ficam nos
+modulos vizinhos, que recebem a conexao ja pronta.
+
+O banco nasceu do CRM legado (`igbot.db`): os nomes e as colunas sao os
+mesmos de proposito, para a migracao ser uma copia e nao uma traducao.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+
+DB_PATH = Path(__file__).resolve().parent / "atendimento.db"
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def iso(value: datetime | None = None) -> str:
+    return (value or utcnow()).astimezone(timezone.utc).isoformat(timespec="seconds")
+
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS clientes (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome            TEXT NOT NULL,
+    categoria       TEXT NOT NULL,
+    instagram       TEXT NOT NULL DEFAULT '',
+    whats           TEXT NOT NULL DEFAULT '',
+    ultima_tatuagem TEXT NOT NULL DEFAULT '',
+    ideia           TEXT NOT NULL DEFAULT '',
+    observacao      TEXT NOT NULL DEFAULT '',
+    criado_em       TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS interacoes (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    cliente_id      INTEGER NOT NULL,
+    quando          TEXT NOT NULL,
+    canal           TEXT NOT NULL DEFAULT '',
+    direcao         TEXT NOT NULL DEFAULT '',
+    tipo            TEXT NOT NULL DEFAULT '',
+    texto           TEXT NOT NULL DEFAULT '',
+    situacao_antes  TEXT NOT NULL DEFAULT '',
+    situacao_depois TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS sessoes (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    cliente_id   INTEGER NOT NULL,
+    dia          TEXT NOT NULL,
+    ordem        INTEGER NOT NULL DEFAULT 1,
+    hora         TEXT NOT NULL DEFAULT '',
+    duracao_min  INTEGER NOT NULL DEFAULT 0,
+    valor_total  TEXT NOT NULL DEFAULT '',
+    valor_sinal  TEXT NOT NULL DEFAULT '',
+    status       TEXT NOT NULL DEFAULT 'planejada',
+    descricao    TEXT NOT NULL DEFAULT '',
+    criado_em    TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS palacio_itens (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    dia         TEXT NOT NULL,
+    tipo        TEXT NOT NULL DEFAULT 'tarefa',
+    texto       TEXT NOT NULL,
+    materia     TEXT NOT NULL DEFAULT '',
+    alvo        TEXT NOT NULL DEFAULT '',
+    prioridade  TEXT NOT NULL DEFAULT 'media',
+    hora        TEXT NOT NULL DEFAULT '',
+    aviso       TEXT NOT NULL DEFAULT '',
+    observacao  TEXT NOT NULL DEFAULT '',
+    prazo       TEXT NOT NULL DEFAULT '',
+    link_publicado TEXT NOT NULL DEFAULT '',
+    formato     TEXT NOT NULL DEFAULT '',
+    foto        TEXT NOT NULL DEFAULT '',
+    estado_post TEXT NOT NULL DEFAULT '',
+    status      TEXT NOT NULL DEFAULT 'aberto',
+    feito       INTEGER NOT NULL DEFAULT 0,
+    ordem       INTEGER NOT NULL DEFAULT 1,
+    criado_em   TEXT NOT NULL DEFAULT '',
+    feito_em    TEXT NOT NULL DEFAULT '',
+    origem      TEXT NOT NULL DEFAULT 'manual'
+);
+
+CREATE TABLE IF NOT EXISTS palacio_dias (
+    dia          TEXT PRIMARY KEY,
+    fechado      INTEGER NOT NULL DEFAULT 0,
+    fechado_em   TEXT NOT NULL DEFAULT '',
+    conclusoes   TEXT NOT NULL DEFAULT '[]',
+    criado_em    TEXT NOT NULL DEFAULT '',
+    importado_de TEXT NOT NULL DEFAULT '',
+    importado_em TEXT NOT NULL DEFAULT ''
+);
+"""
+
+# Colunas que nasceram depois da primeira versao do banco. SQLite nao tem
+# "ADD COLUMN IF NOT EXISTS", entao a migracao le `PRAGMA table_info` e so
+# cria o que falta -- rodar quantas vezes quiser e seguro.
+_COLUNAS_CLIENTES = {
+    "situacao": "TEXT NOT NULL DEFAULT ''",
+    "valor_total": "TEXT NOT NULL DEFAULT ''",
+    "valor_pago": "TEXT NOT NULL DEFAULT ''",
+    "proxima_acao": "TEXT NOT NULL DEFAULT ''",
+    "proxima_acao_em": "TEXT NOT NULL DEFAULT ''",
+    "consentimento": "INTEGER NOT NULL DEFAULT 0",
+    "consentimento_em": "TEXT NOT NULL DEFAULT ''",
+    "atualizado_em": "TEXT NOT NULL DEFAULT ''",
+    # Plano 0 (inicio): campos de captura do Ato 1 / ficha
+    "tema": "TEXT NOT NULL DEFAULT ''",
+    "regiao_corpo": "TEXT NOT NULL DEFAULT ''",
+    "tamanho_aproximado": "TEXT NOT NULL DEFAULT ''",
+    "foto_regiao": "TEXT NOT NULL DEFAULT ''",
+    "referencias": "TEXT NOT NULL DEFAULT ''",
+    "serie": "TEXT NOT NULL DEFAULT ''",
+    "origem": "TEXT NOT NULL DEFAULT ''",
+    "data_origem": "TEXT NOT NULL DEFAULT ''",
+}
+
+_COLUNAS_PALACIO = {
+    "observacao": "TEXT NOT NULL DEFAULT ''",
+    "prazo": "TEXT NOT NULL DEFAULT ''",
+    "link_publicado": "TEXT NOT NULL DEFAULT ''",
+    "formato": "TEXT NOT NULL DEFAULT ''",
+    "foto": "TEXT NOT NULL DEFAULT ''",
+    "estado_post": "TEXT NOT NULL DEFAULT ''",
+}
+
+# Os indices ficam fora do script das tabelas: num banco antigo a coluna
+# `situacao` pode ainda nao existir, e o CREATE INDEX falharia antes da
+# migracao ter chance de cria-la.
+_INDICES = (
+    "CREATE INDEX IF NOT EXISTS idx_clientes_categoria ON clientes(categoria, nome)",
+    "CREATE INDEX IF NOT EXISTS idx_clientes_situacao ON clientes(situacao)",
+    "CREATE INDEX IF NOT EXISTS idx_interacoes_cliente"
+    " ON interacoes(cliente_id, quando DESC)",
+    "CREATE INDEX IF NOT EXISTS idx_interacoes_quando ON interacoes(quando DESC)",
+    "CREATE INDEX IF NOT EXISTS idx_sessoes_dia ON sessoes(dia, ordem)",
+    "CREATE INDEX IF NOT EXISTS idx_sessoes_cliente ON sessoes(cliente_id, dia)",
+    "CREATE INDEX IF NOT EXISTS idx_palacio_dia ON palacio_itens(dia, tipo, ordem)",
+    "CREATE INDEX IF NOT EXISTS idx_palacio_feito ON palacio_itens(dia, feito)",
+)
+
+
+def _migrar(conn: sqlite3.Connection) -> list[str]:
+    existentes = {linha["name"] for linha in conn.execute("PRAGMA table_info(clientes)")}
+    criadas: list[str] = []
+    for coluna, tipo in _COLUNAS_CLIENTES.items():
+        if coluna in existentes:
+            continue
+        conn.execute(f"ALTER TABLE clientes ADD COLUMN {coluna} {tipo}")
+        criadas.append(coluna)
+
+    existentes_palacio = {
+        linha["name"] for linha in conn.execute("PRAGMA table_info(palacio_itens)")
+    }
+    for coluna, tipo in _COLUNAS_PALACIO.items():
+        if coluna in existentes_palacio:
+            continue
+        conn.execute(f"ALTER TABLE palacio_itens ADD COLUMN {coluna} {tipo}")
+        criadas.append(f"palacio.{coluna}")
+    conn.commit()
+    for indice in _INDICES:
+        conn.execute(indice)
+    conn.commit()
+    return criadas
+
+
+def connect(path: Path | str | None = DB_PATH) -> sqlite3.Connection:
+    """Abre (e cria, se preciso) o banco do atendimento.
+
+    `path` vazio usa o `DB_PATH` corrente. Quem precisa de um banco
+    temporario passa o caminho explicito (como faz o teste).
+    """
+    caminho = Path(path) if path else DB_PATH
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(caminho, timeout=30)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA foreign_keys=ON")
+    conn.executescript(_SCHEMA)
+    _migrar(conn)
+    return conn
+
+
+def get_meta(conn: sqlite3.Connection, key: str, default: str = "") -> str:
+    row = conn.execute("SELECT value FROM meta WHERE key = ?", (key,)).fetchone()
+    return row["value"] if row else default
+
+
+def set_meta(conn: sqlite3.Connection, key: str, value: str) -> None:
+    conn.execute(
+        "INSERT INTO meta(key, value) VALUES(?, ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        (key, value),
+    )
+    conn.commit()

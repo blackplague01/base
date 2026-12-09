@@ -1,0 +1,354 @@
+"""Higienização, expiração por TTL e arquivamento de chamados no Macbunto."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+from . import db
+
+MACBUNTO_HOSTS = ("192.168.15.42", "100.81.143.32")
+MACBUNTO_ESTUDIO_HISTORICO = "~/raven/estudio/historico_chamados"
+CHAVE_SSH_PADRAO = Path.home() / ".ssh" / "raven_node_ed25519"
+HISTORICO_LOCAL_PADRAO = Path(__file__).resolve().parent.parent / "historico_chamados"
+
+_VERBOS_ESPERA = (
+    "aguardar", "esperar", "acompanhar", "monitorar", "observar",
+    "manter", "ficar atento", "sem ação", "sem acao", "nenhuma ação",
+)
+
+
+def _parse_iso(valor: str) -> datetime | None:
+    bruto = str(valor or "").strip()
+    if not bruto:
+        return None
+    if bruto.endswith("Z"):
+        bruto = bruto[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(bruto)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _eh_observado_sem_acao(m: dict[str, Any]) -> bool:
+    assunto = str(m.get("assunto") or "").strip().lower()
+    if not assunto.startswith("observado:"):
+        return False
+    cat = str(m.get("categoria") or "geral").strip().lower()
+    if cat in {"aprovacao", "incidente", "lead_quente"}:
+        return False
+    acao = str(m.get("acao_requerida") or "").strip().lower()
+    return (not acao) or any(acao.startswith(v) for v in _VERBOS_ESPERA)
+
+
+def aplicar_expiracao_em_caixa(
+    caixa: dict[str, Any],
+    *,
+    agora: datetime | None = None,
+    ttl_observado_horas: float = 2.0,
+    forcar_observados: bool = False,
+) -> int:
+    """Fecha chamados expirados (`expira_em`) ou `Observado:` vencidos. Retorna quantos fechou."""
+    ref = agora or datetime.now(timezone.utc)
+    msgs = caixa.get("mensagens", [])
+    if not isinstance(msgs, list):
+        return 0
+    fechados = 0
+    for m in msgs:
+        if m.get("resolvido"):
+            continue
+        exp = _parse_iso(str(m.get("expira_em") or ""))
+        if exp is not None and exp <= ref:
+            m["resolvido"] = True
+            m["resolvido_em"] = db.iso()
+            m["resolvido_por"] = "Expirado"
+            fechados += 1
+            continue
+        if _eh_observado_sem_acao(m):
+            criado = _parse_iso(str(m.get("quando") or ""))
+            vencido = forcar_observados or (
+                criado is not None and (criado + timedelta(hours=ttl_observado_horas) <= ref)
+            )
+            if vencido:
+                m["resolvido"] = True
+                m["resolvido_em"] = db.iso()
+                m["resolvido_por"] = "Auto-Higiene"
+                fechados += 1
+    return fechados
+
+
+def _mesclar_arquivo_mensal(caminho: Path, novos: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    existentes: list[dict[str, Any]] = []
+    if caminho.is_file():
+        try:
+            bruto = json.loads(caminho.read_text(encoding="utf-8"))
+            if isinstance(bruto, dict) and isinstance(bruto.get("mensagens"), list):
+                existentes = bruto["mensagens"]
+        except (OSError, ValueError):
+            existentes = []
+    por_id: dict[str, dict[str, Any]] = {}
+    for item in existentes + novos:
+        cid = str(item.get("id") or "")
+        if cid:
+            por_id[cid] = item
+    consolidado = list(por_id.values())
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    caminho.write_text(
+        json.dumps(
+            {
+                "atualizado_em": db.iso(),
+                "total": len(consolidado),
+                "mensagens": consolidado,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return consolidado
+
+
+def _enviar_para_macbunto(arquivo_local: Path, nome_arquivo: str) -> str:
+    """Envia o lote higienizado para `~/raven/estudio/historico_chamados/` via SCP."""
+    if os.environ.get("RAVEN_SKIP_MACBUNTO_SYNC") == "1":
+        return "ignorado_teste"
+    if not CHAVE_SSH_PADRAO.is_file():
+        return "chave_ssh_ausente"
+
+    for host in MACBUNTO_HOSTS:
+        try:
+            mk = subprocess.run(
+                [
+                    "ssh",
+                    "-i", str(CHAVE_SSH_PADRAO),
+                    "-o", "BatchMode=yes",
+                    "-o", "ConnectTimeout=3",
+                    f"desktop@{host}",
+                    f"mkdir -p {MACBUNTO_ESTUDIO_HISTORICO}",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=6,
+            )
+            if mk.returncode != 0:
+                continue
+            scp = subprocess.run(
+                [
+                    "scp",
+                    "-i", str(CHAVE_SSH_PADRAO),
+                    "-o", "BatchMode=yes",
+                    "-o", "ConnectTimeout=4",
+                    str(arquivo_local),
+                    f"desktop@{host}:{MACBUNTO_ESTUDIO_HISTORICO}/{nome_arquivo}",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            if scp.returncode == 0:
+                return f"desktop@{host}:{MACBUNTO_ESTUDIO_HISTORICO}/{nome_arquivo}"
+        except (OSError, subprocess.SubprocessError):
+            continue
+    return "macbunto_inacessivel_copia_local"
+
+
+def higienizar_caixa(
+    caixa: dict[str, Any],
+    *,
+    manter_resolvidos: int = 12,
+    forcar_observados: bool = True,
+    historico_dir: Path | None = None,
+    sincronizar_macbunto: bool = True,
+) -> dict[str, Any]:
+    """Expira vencidos, fecha `Observado:` antigos e arquiva resolvidos excedentes no Macbunto."""
+    auto_fechados = aplicar_expiracao_em_caixa(caixa, forcar_observados=forcar_observados)
+    msgs = caixa.get("mensagens", [])
+    abertos = [m for m in msgs if not m.get("resolvido")]
+    resolvidos = [m for m in msgs if m.get("resolvido")]
+
+    manter = max(0, int(manter_resolvidos))
+    if manter == 0:
+        arquivar = resolvidos
+        manter_lista = []
+    elif len(resolvidos) > manter:
+        arquivar = resolvidos[:-manter]
+        manter_lista = resolvidos[-manter:]
+    else:
+        arquivar = []
+        manter_lista = resolvidos
+
+    destino_macbunto = ""
+    arquivo_local_str = ""
+    if arquivar:
+        mes = datetime.now(timezone.utc).strftime("%Y-%m")
+        nome_arq = f"chamados_{mes}.json"
+        pasta_hist = historico_dir or HISTORICO_LOCAL_PADRAO
+        arq_local = pasta_hist / nome_arq
+        _mesclar_arquivo_mensal(arq_local, arquivar)
+        arquivo_local_str = str(arq_local)
+        if sincronizar_macbunto:
+            destino_macbunto = _enviar_para_macbunto(arq_local, nome_arq)
+
+    # Preserva a ordem cronológica relativa dos itens mantidos
+    ids_mantidos = {str(m.get("id") or "") for m in abertos + manter_lista}
+    caixa["mensagens"] = [m for m in msgs if str(m.get("id") or "") in ids_mantidos]
+
+    return {
+        "ok": True,
+        "auto_fechados": auto_fechados,
+        "arquivados": len(arquivar),
+        "abertos_restantes": len(abertos),
+        "resolvidos_restantes": len(manter_lista),
+        "total_restantes": len(caixa["mensagens"]),
+        "arquivo_local": arquivo_local_str,
+        "destino_macbunto": destino_macbunto,
+    }
+
+
+def _patente_por_xp(xp: int, agente: str) -> dict[str, Any]:
+    faixas = (
+        (0, 100, 1, "Acólita" if agente == "raven" else "Arauto"),
+        (100, 250, 2, "Forjadora" if agente == "raven" else "Mensageiro"),
+        (250, 500, 3, "Arquiteta" if agente == "raven" else "Emissário"),
+        (500, 1000, 4, "Soberana" if agente == "raven" else "Azougue"),
+    )
+    piso, teto, nivel, titulo = faixas[-1]
+    for f_piso, f_teto, f_niv, f_tit in faixas:
+        if xp < f_teto:
+            piso, teto, nivel, titulo = f_piso, f_teto, f_niv, f_tit
+            break
+    span = max(1, teto - piso)
+    pct = min(100, max(0, round(((xp - piso) / span) * 100)))
+    return {
+        "xp": xp,
+        "nivel": nivel,
+        "titulo": titulo,
+        "proximo_xp": teto,
+        "progresso_pct": pct,
+    }
+
+
+REGRAS_GAMIFICACAO_MERCURIO: dict[str, Any] = {
+    "principio": (
+        "XP e patente medem aderência real à skill do Mercúrio — não basta fechar chamados."
+    ),
+    "pilares": [
+        {
+            "codigo": "comparar_com_sistema",
+            "peso": 3,
+            "titulo": "Comparar respostas com o sistema ao vivo",
+            "regra": (
+                "Consultar /muse/index, /muse/status, /muse/clientes, /muse/agenda, "
+                "/muse/pauta-agenda, /muse/entregas e ferramentas MCP (palacio_ler, "
+                "palacio_buscar, assets_listar) antes de responder; nunca inventar números, "
+                "prazos ou rankings."
+            ),
+        },
+        {
+            "codigo": "profissionalismo",
+            "peso": 3,
+            "titulo": "Profissionalismo, sigilo e alçada do estúdio",
+            "regra": (
+                "Exigir aval explícito do Marcus antes de DM, post, agenda ou cobrança; "
+                "zero PII/token em texto ou Drive; preservar piso R$ 200/h sem abrir conta "
+                "por hora ao cliente; sinal pago antes do esboço."
+            ),
+        },
+        {
+            "codigo": "redes_sociais_e_arte",
+            "peso": 4,
+            "titulo": "Atuação de redes sociais (@artofblackplague) e arte",
+            "regra": (
+                "Seguir estética Blackwork/Sketch/Dark Art (MASTER PLAN e ideias-profissionais), "
+                "respeitar vocabulário proibido (sem 'catálogo', 'promoção', 'Laia Flash'), "
+                "usar somente os 62 PNGs e ArtOfBlackPlague_Projetos_Exclusivos.pdf, e concluir "
+                "entregas de publicação/criação com link_publicado."
+            ),
+        },
+    ],
+}
+
+
+def calcular_placar_agentes(
+    caixa: dict[str, Any],
+    *,
+    historico_dir: Path | None = None,
+    palacio_feitas: int = 0,
+    entregas_arte_feitas: int = 0,
+) -> dict[str, Any]:
+    """Calcula missões concluídas, abertas, XP, patente e regras oficiais dos agentes."""
+    por_id: dict[str, dict[str, Any]] = {}
+    pasta = historico_dir or HISTORICO_LOCAL_PADRAO
+    if pasta.is_dir():
+        for arq in sorted(pasta.glob("chamados_*.json")):
+            try:
+                bruto = json.loads(arq.read_text(encoding="utf-8"))
+                for item in bruto.get("mensagens", []) if isinstance(bruto, dict) else []:
+                    cid = str(item.get("id") or "")
+                    if cid:
+                        por_id[cid] = item
+            except (OSError, ValueError):
+                continue
+
+    for item in caixa.get("mensagens", []):
+        cid = str(item.get("id") or "")
+        if cid:
+            por_id[cid] = item
+
+    raven_conc = int(palacio_feitas)
+    raven_abertas = 0
+    raven_xp = int(palacio_feitas) * 15
+
+    arte_conc = max(0, int(entregas_arte_feitas))
+    merc_conc = arte_conc
+    merc_abertas = 0
+    merc_xp = arte_conc * 15
+
+    for m in por_id.values():
+        resolvido = bool(m.get("resolvido"))
+        obs = _eh_observado_sem_acao(m)
+        prio = str(m.get("prioridade") or "normal").lower()
+        bonus = 10 if prio in ("urgente", "alta") else 0
+        de = str(m.get("de") or "")
+        para = str(m.get("para") or "")
+
+        if para == "Raven":
+            if resolvido:
+                if not obs:
+                    raven_conc += 1
+                    raven_xp += 20 + bonus
+            else:
+                if not obs:
+                    raven_abertas += 1
+        elif para == "Mercurio":
+            if resolvido:
+                merc_conc += 1
+                merc_xp += 20 + bonus
+            else:
+                merc_abertas += 1
+        elif de == "Mercurio" and resolvido and not obs:
+            merc_conc += 1
+            merc_xp += 15 + bonus
+
+    return {
+        "raven": {
+            "concluidas": raven_conc,
+            "abertas": raven_abertas,
+            **_patente_por_xp(raven_xp, "raven"),
+        },
+        "mercurio": {
+            "concluidas": merc_conc,
+            "abertas": merc_abertas,
+            "entregas_arte": arte_conc,
+            **_patente_por_xp(merc_xp, "mercurio"),
+        },
+        "regras_gamificacao": REGRAS_GAMIFICACAO_MERCURIO,
+    }

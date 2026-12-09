@@ -1,0 +1,452 @@
+@import 'tailwindcss';
+
+:root {
+  --fundo: #0d0f14;
+  --fundo2: #161a22;
+  --fundo3: #1c212b;
+  --borda: #272d3a;
+  --texto: #e6e9ef;
+  --fraco: #8b93a5;
+  --ouro: #c9a227;
+  --ametista: #8a5cf6;
+  --esmeralda: #34d399;
+}
+
+/*
+ * Tokens herdados do sistema global da Raven (Dinâmicos via CSS Variables)
+ */
+@theme {
+  --color-bg: var(--fundo);
+  --color-panel: var(--fundo2);
+  --color-panel2: var(--fundo3);
+  --color-line: var(--borda);
+  --color-txt: var(--texto);
+  --color-muted: var(--fraco);
+  --color-accent: var(--ouro);
+  --color-accent2: var(--ametista);
+  --color-ok: var(--esmeralda);
+  --color-warn: #fbbf24;
+  --color-err: #f87171;
+
+  /* Frios para diferenciar categoria. Derivados dos dois acentos acima:
+     mesma familia, so variando o tom. */
+  --color-cat-sky: #4aa3d8;
+  --color-cat-teal: #3fb0a4;
+  --color-cat-violet: #8b7ae0;
+  --color-cat-rose: #d1618c;
+  --color-cat-slate: #6b7589;
+
+  --radius-card: 12px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-txt);
+  font-family: ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* 13px no menor. Abaixo disso a tabela fica ilegível em tela cheia. */
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- etapas ---------------------------------------------------------- */
+/* Borda esquerda: separa as três faixas sem precisar de fundo. A agenda
+   é a mais forte de propósito — é onde tem dinheiro em jogo. */
+.etapa-conversa {
+  border-left: 3px solid color-mix(in srgb, var(--color-cat-sky) 45%, transparent);
+}
+.etapa-agenda {
+  border-left: 3px solid color-mix(in srgb, var(--color-cat-violet) 70%, transparent);
+}
+.etapa-pos {
+  border-left: 3px solid color-mix(in srgb, var(--color-cat-slate) 40%, transparent);
+}
+
+/* --- categorias ------------------------------------------------------ */
+.accent-sky {
+  --cat: var(--color-cat-sky);
+}
+.accent-teal {
+  --cat: var(--color-cat-teal);
+}
+.accent-violet {
+  --cat: var(--color-cat-violet);
+}
+.accent-rose {
+  --cat: var(--color-cat-rose);
+}
+.accent-slate {
+  --cat: var(--color-cat-slate);
+}
+
+/* --- elementos de formulario ---------------------------------------- */
+/* Tailwind nao estiliza input/select/textarea nativos; a classe .input
+   concentra o mesmo campo em um lugar so, para modal e filtros ficarem
+   identicos. */
+.input {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--color-line);
+  background: var(--color-bg);
+  color: var(--color-txt);
+  padding: 0.4rem 0.55rem;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.input:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 70%, transparent);
+  outline-offset: 1px;
+}
+.input:disabled {
+  opacity: 0.55;
+}
+select.input option,
+select.input optgroup {
+  background: var(--color-panel);
+  color: var(--color-txt);
+}
+textarea.input {
+  resize: vertical;
+}
+
+/* --- utilidades de leitura ------------------------------------------ */
+/* Um único lugar para truncar. Texto cortado precisa de title no elemento,
+   senão a informação some e não tem como recuperar. */
+.truncar {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Barra de rolagem discreta: a tabela é longa e a coluna grossa
+   chamava mais atenção que os dados. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+  border-radius: 6px;
+}
+
+/* ── MÓDULO DE APARÊNCIA & TEMAS ────────────────────────────────────────── */
+.aparencia-modulo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.aparencia-secao-tit {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--texto);
+  margin-top: 6px;
+}
+
+.aparencia-bloco {
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.aparencia-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--borda);
+  gap: 12px;
+}
+.aparencia-linha:last-child {
+  border-bottom: none;
+}
+
+.aparencia-rotulo {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--texto);
+}
+
+.aparencia-segmentado {
+  display: inline-flex;
+  align-items: center;
+  background: var(--fundo2);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.aparencia-seg-btn {
+  background: transparent;
+  border: none;
+  color: var(--fraco);
+  padding: 4px 9px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+.aparencia-seg-btn.texto {
+  font-size: 12px;
+  padding: 3px 10px;
+}
+.aparencia-seg-btn:hover {
+  color: var(--texto);
+}
+.aparencia-seg-btn.ativo {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--texto);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.aparencia-preset-grupo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.aparencia-btn-reverter {
+  background: transparent;
+  border: none;
+  color: var(--fraco);
+  font-size: 15px;
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 4px;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+.aparencia-btn-reverter:hover {
+  color: var(--ouro);
+  transform: rotate(-45deg);
+}
+
+.aparencia-select-caixa {
+  position: relative;
+}
+
+.aparencia-select {
+  appearance: none;
+  background: var(--fundo2);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  color: var(--texto);
+  font-size: 12px;
+  padding: 5px 28px 5px 10px;
+  cursor: pointer;
+  outline: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a8b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 12px;
+}
+.aparencia-select:hover {
+  border-color: var(--ouro);
+}
+
+.aparencia-cor-grupo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aparencia-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  flex-shrink: 0;
+}
+.aparencia-swatch:hover {
+  border-color: var(--ouro);
+}
+
+.aparencia-input-color-oculto {
+  position: absolute;
+  inset: -10px;
+  width: 50px;
+  height: 50px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.aparencia-hex-caixa {
+  display: flex;
+  align-items: center;
+  background: var(--fundo2);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  padding: 3px 8px;
+  gap: 4px;
+  width: 86px;
+}
+.aparencia-hex-hash {
+  color: var(--fraco);
+  font-size: 11px;
+  user-select: none;
+}
+.aparencia-hex-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--texto);
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  width: 100%;
+}
+
+.aparencia-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 11px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.aparencia-descricao-preset {
+  color: var(--fraco);
+  font-size: 11px;
+  flex: 1;
+}
+
+.aparencia-btn-reset-geral {
+  background: none;
+  border: 1px solid var(--borda);
+  color: var(--fraco);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.aparencia-btn-reset-geral:hover {
+  color: var(--ouro);
+  border-color: var(--ouro);
+}
+
+/* ── MODAL FLUTUANTE DE APARÊNCIA ────────────────────────────────────────── */
+.modal-aparencia-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: aparenciaFadeIn 0.15s ease-out;
+}
+
+@keyframes aparenciaFadeIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.modal-aparencia-card {
+  background: var(--fundo2);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 490px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--borda);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-aparencia-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 18px 20px 12px;
+  border-bottom: 1px solid var(--borda);
+  gap: 12px;
+}
+
+.modal-aparencia-tit-bloco {
+  flex: 1;
+}
+
+.modal-aparencia-titulo {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--texto);
+  margin: 0 0 4px;
+}
+
+.modal-aparencia-sub {
+  font-size: 12px;
+  color: var(--fraco);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.modal-aparencia-btn-fechar {
+  background: transparent;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  color: var(--fraco);
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.modal-aparencia-btn-fechar:hover {
+  border-color: var(--ouro);
+  color: var(--ouro);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.modal-aparencia-corpo {
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+  max-height: calc(85vh - 70px);
+}
+
+/* ── SAFE-AREA & TOUCH (iPad / iPhone PWA) ─────────────────────────────── */
+.safe-area-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (pointer: coarse) {
+  .touch-alvo {
+    min-height: 36px;
+  }
+}
