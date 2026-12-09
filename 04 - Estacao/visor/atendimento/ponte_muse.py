@@ -998,6 +998,29 @@ def gerar_manifesto_entregas(pasta_drive: Path | None = None) -> dict[str, Any]:
     return manifesto
 
 
+def _pauta_palacio_estendida() -> dict[str, Any]:
+    """Itens abertos do Palácio até ao fim da temporada estendida (15/01/2027)."""
+    inicio = datetime.now().date().isoformat()
+    fim = "2027-01-15"
+    try:
+        with db.connect() as con:
+            rows = con.execute(
+                "SELECT id, dia, hora, tipo, texto, materia, prioridade, status, estado_post, formato "
+                "FROM palacio_itens WHERE feito = 0 AND dia BETWEEN ? AND ? ORDER BY dia, hora, id",
+                (inicio, fim),
+            ).fetchall()
+        itens = [dict(r) for r in rows]
+    except Exception:
+        itens = []
+    return {
+        "de": inicio,
+        "ate": fim,
+        "total": len(itens),
+        "itens_2027": [i for i in itens if str(i.get("dia") or "") >= "2027-01-01"],
+        "itens": itens,
+    }
+
+
 def pauta_agenda(pasta_drive: Path | None = None) -> dict[str, Any]:
     """Calcula a pauta editorial semanal a partir da agenda real + consentimentos."""
     pasta_drive = pasta_drive or DRIVE_MERCURIO_PADRAO
@@ -1034,9 +1057,11 @@ def pauta_agenda(pasta_drive: Path | None = None) -> dict[str, Any]:
         "temporada": {
             "curitiba_ate": "2026-12-15",
             "tribo_do_sol_sc_inicio": "2026-12-16",
-            "tribo_do_sol_sc_fim": "2026-12-31",
-            "resumo": "Curitiba até 15/12/2026 · Estúdio Tribo do Sol (SC) de 16/12/2026 a 31/12/2026",
+            "tribo_do_sol_sc_fim": "2027-01-15",
+            "estendida_ate": "2027-01-15",
+            "resumo": "Curitiba até 15/12/2026 · Estúdio Tribo do Sol (SC) de 16/12/2026 a 15/01/2027",
         },
+        "pauta_palacio": _pauta_palacio_estendida(),
         "modo": modo,
         "diretriz": diretriz,
         "sessoes_semana": sessoes_semana,
