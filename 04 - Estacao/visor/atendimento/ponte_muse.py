@@ -704,7 +704,7 @@ def painel_admin_dados(
         "meta_do_turno": chamados_higiene.calcular_meta_do_turno(caixa, placar=placar),
         "urgentes_abertos": len(urgentes_estritos),
         "prioritarios_abertos": len(urgentes_lista),
-        "urgentes_lista": urgentes_lista[:10],
+        "urgentes_lista": urgentes_lista[:100],
         "publicacoes_hoje": hoje_blocos["publicacoes_hoje"],
         "publicacoes_mercurio": hoje_blocos["publicacoes_mercurio"],
         "atividades_hoje": hoje_blocos["atividades_hoje"],

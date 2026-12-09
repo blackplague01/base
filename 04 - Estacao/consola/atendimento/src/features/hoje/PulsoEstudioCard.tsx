@@ -40,6 +40,7 @@ export function RadarUrgenciasCard({
   const [pagina, setPagina] = useState(0)
   const [expandidos, setExpandidos] = useState<Record<string, boolean>>({})
   const [fotoModalId, setFotoModalId] = useState<string | null>(null)
+  const [idCopiado, setIdCopiado] = useState<string | null>(null)
   const chamados = mercurio?.urgentes_lista ?? []
   const chamadoFoto = fotoModalId ? chamados.find((c) => c.id === fotoModalId) : undefined
 
@@ -168,6 +169,22 @@ export function RadarUrgenciasCard({
                     <span className="text-[10.5px] text-muted">de {ch.de}</span>
                   </div>
                   <div className="mt-0.5 font-medium text-txt">{ch.assunto}</div>
+                  <div className="mt-0.5 flex items-center gap-1">
+                    <span className="font-mono text-[10px] text-muted">{ch.id}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(ch.id)
+                        setIdCopiado(ch.id)
+                        window.setTimeout(() => setIdCopiado((atual) => (atual === ch.id ? null : atual)), 1500)
+                      }}
+                      className="inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[10px] text-muted hover:bg-panel hover:text-txt"
+                      title="Copiar ID do chamado"
+                    >
+                      <Copy size={11} />
+                      <span>{idCopiado === ch.id ? 'copiado!' : 'copiar ID'}</span>
+                    </button>
+                  </div>
                   {ch.acao_requerida && (
                     <p className={`mt-0.5 text-[11px] text-warn ${aberto ? '' : 'line-clamp-2'}`}>
                       Ação: {ch.acao_requerida}
