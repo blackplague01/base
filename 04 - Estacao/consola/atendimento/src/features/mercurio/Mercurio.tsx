@@ -26,7 +26,6 @@ import {
   type MensagemPonte,
   type PrioridadeChamado,
 } from './ponteMercurio'
-import { MesaIdeiasPublicacoesCard } from '../hoje/PublicacoesAtividadesHoje'
 
 export * from './ponteMercurio'
 
@@ -592,9 +591,6 @@ export function Mercurio({ aoAtualizarClientes }: { aoAtualizarClientes?: () => 
           }
         }}
       />
-
-      {/* Mesa de Ideias & Publicadas (Ideia / Publicado ficam aqui; Planejado / Agendado em Hoje) */}
-      <MesaIdeiasPublicacoesCard mercurio={dados} />
 
       {/* Publicações com Agenda + Manifesto de Entregas */}
       {dados?.pauta_agenda && (
