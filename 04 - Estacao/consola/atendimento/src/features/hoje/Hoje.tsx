@@ -8,6 +8,7 @@
 
 import { useMemo, useState, type ReactNode } from 'react'
 import { hoje } from '../../lib/format'
+import { navegar } from '../../shell/useRota'
 import type { Cliente } from '../../types/api'
 import { useAgenda } from '../agenda/useAgenda'
 import { usePalacioDia } from '../agenda/usePalacio'
@@ -52,6 +53,24 @@ const FILTRO_BLOCOS: Record<FiltroFocoHoje, Set<BlocoHojeId> | null> = {
   estudio: new Set<BlocoHojeId>(['sessoes', 'lembretes', 'agendar', 'retoques', 'financeiro']),
   palacio: new Set<BlocoHojeId>(['palacio', 'atrasados']),
   mercurio: new Set<BlocoHojeId>(['urgencias', 'publicacoes', 'atividades', 'mercurio']),
+}
+
+const CASA_DO_BLOCO: Record<
+  BlocoHojeId,
+  { nome: string; area: string; vista?: string }
+> = {
+  urgencias: { nome: 'Mesa', area: 'mesa' },
+  atividades: { nome: 'Mesa', area: 'mesa' },
+  mercurio: { nome: 'Mesa', area: 'mesa' },
+  publicacoes: { nome: 'Palco', area: 'palco' },
+  falar: { nome: 'Clientes', area: 'clientes', vista: 'lista' },
+  lembretes: { nome: 'Clientes', area: 'clientes', vista: 'sessoes' },
+  sessoes: { nome: 'Clientes', area: 'clientes', vista: 'sessoes' },
+  agendar: { nome: 'Clientes', area: 'clientes', vista: 'sessoes' },
+  retoques: { nome: 'Clientes', area: 'clientes', vista: 'sessoes' },
+  financeiro: { nome: 'Clientes', area: 'clientes', vista: 'financeiro' },
+  palacio: { nome: 'Dia', area: 'dia' },
+  atrasados: { nome: 'Dia', area: 'dia' },
 }
 
 export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
@@ -137,8 +156,7 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
     return true
   }
 
-  const renderBloco = (id: BlocoHojeId): ReactNode => {
-    if (!blocoVisivel(id)) return null
+  const renderBlocoConteudo = (id: BlocoHojeId): ReactNode => {
     switch (id) {
       case 'urgencias':
         return (
@@ -218,6 +236,28 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
       default:
         return null
     }
+  }
+
+  const renderBloco = (id: BlocoHojeId): ReactNode => {
+    if (!blocoVisivel(id)) return null
+    const conteudo = renderBlocoConteudo(id)
+    if (!conteudo) return null
+    const casa = CASA_DO_BLOCO[id]
+    return (
+      <div key={id} id={`hoje-bloco-${id}`} className="flex flex-col gap-1">
+        <div className="flex items-center justify-end px-1">
+          <button
+            type="button"
+            onClick={() => navegar(casa.area, casa.vista)}
+            className="rounded-full border border-line bg-panel px-2 py-0.5 text-[10px] font-medium text-muted transition hover:border-accent hover:text-txt"
+            title={`Abrir casa ${casa.nome}`}
+          >
+            Casa: {casa.nome} →
+          </button>
+        </div>
+        {conteudo}
+      </div>
+    )
   }
 
   const rolarPara = (blocoId: string) => {

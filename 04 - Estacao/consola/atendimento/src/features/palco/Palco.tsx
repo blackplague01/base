@@ -1,0 +1,66 @@
+import { Sparkles } from 'lucide-react'
+import { useMemo } from 'react'
+import { MesaIdeiasPublicacoesCard } from '../hoje/PublicacoesAtividadesHoje'
+import { usePainelMercurio } from '../mercurio/ponteMercurio'
+
+/**
+ * Casa Palco (#/palco): o que vai ao ar, com que texto e foto, quando e se já saiu.
+ * Na F1 separa as publicações da antiga tela mista sem tocar no banco.
+ */
+export function Palco() {
+  const mercurio = usePainelMercurio()
+  const publicacoes = useMemo(() => {
+    const lista = mercurio.data?.publicacoes_mercurio ?? mercurio.data?.publicacoes_hoje ?? []
+    const porId = new Map<string, (typeof lista)[number]>()
+    for (const item of lista) {
+      const chave = item.palacio_id ? `pal_${item.palacio_id}` : item.id
+      if (!porId.has(chave)) porId.set(chave, item)
+    }
+    return Array.from(porId.values())
+  }, [mercurio.data?.publicacoes_mercurio, mercurio.data?.publicacoes_hoje])
+
+  const semFoto = publicacoes.filter((p) => !p.foto && !(p.fotos && p.fotos.length > 0)).length
+  const semLink = publicacoes.filter((p) => !p.link_publicado).length
+
+  return (
+    <div className="mx-auto flex max-w-[1260px] flex-col gap-3 p-3 sm:p-4">
+      <header className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-line bg-panel px-4 py-3">
+        <div>
+          <h1 className="flex items-center gap-2 text-[17px] font-semibold text-txt">
+            <Sparkles size={17} className="text-accent" />
+            Palco · Publicações
+          </h1>
+          <p className="text-[12px] text-muted">
+            O que vai ao ar no @artofblackplague, com #ID, foto, legenda e link publicado.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
+          <span className="rounded-full border border-line bg-bg px-2.5 py-1 text-txt tabular-nums">
+            {publicacoes.length} no palco
+          </span>
+          <span
+            className={`rounded-full border px-2.5 py-1 tabular-nums ${
+              semFoto > 0
+                ? 'border-warn/45 bg-warn/10 text-warn'
+                : 'border-ok/40 bg-ok/10 text-ok'
+            }`}
+          >
+            {semFoto} sem foto
+          </span>
+          <span
+            className={`rounded-full border px-2.5 py-1 tabular-nums ${
+              semLink > 0
+                ? 'border-accent2/45 bg-accent2/10 text-accent2'
+                : 'border-ok/40 bg-ok/10 text-ok'
+            }`}
+          >
+            {semLink} sem link publicado
+          </span>
+        </div>
+      </header>
+
+      <MesaIdeiasPublicacoesCard mercurio={mercurio.data} />
+    </div>
+  )
+}

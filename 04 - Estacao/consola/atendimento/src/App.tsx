@@ -12,17 +12,20 @@ import { Hoje } from './features/hoje/Hoje'
 import { usePainelMercurio } from './features/mercurio/ponteMercurio'
 import { usePreferenciasPainel } from './features/hoje/preferenciasHoje'
 
-const Agenda = lazy(() =>
-  import('./features/agenda/Agenda').then((m) => ({ default: m.Agenda })),
-)
 const Clientes = lazy(() =>
   import('./features/clientes/Clientes').then((m) => ({ default: m.Clientes })),
 )
-const Ajustes = lazy(() =>
-  import('./features/ajustes/Ajustes').then((m) => ({ default: m.Ajustes })),
+const Palco = lazy(() =>
+  import('./features/palco/Palco').then((m) => ({ default: m.Palco })),
 )
-const Mercurio = lazy(() =>
-  import('./features/mercurio/Mercurio').then((m) => ({ default: m.Mercurio })),
+const Mesa = lazy(() =>
+  import('./features/mesa/Mesa').then((m) => ({ default: m.Mesa })),
+)
+const Dia = lazy(() =>
+  import('./features/dia/Dia').then((m) => ({ default: m.Dia })),
+)
+const Sistema = lazy(() =>
+  import('./features/sistema/Sistema').then((m) => ({ default: m.Sistema })),
 )
 
 /**
@@ -105,7 +108,7 @@ export default function App() {
           urgentes={urgentesCount}
         />
 
-        {urgentesLista.length > 0 && rota.area !== 'mercurio' && (
+        {urgentesLista.length > 0 && rota.area !== 'mesa' && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-err/40 bg-err/10 px-4 py-2 text-[12px]">
             <div className="min-w-0 flex-1">
               <span className="mr-2 rounded bg-err px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
@@ -118,7 +121,7 @@ export default function App() {
             </div>
             <button
               type="button"
-              onClick={() => navegar('mercurio')}
+              onClick={() => navegar('mesa')}
               className="shrink-0 rounded-[7px] bg-err px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-90"
             >
               Abrir {urgentesCount > 1 ? `(${urgentesCount})` : 'chamado'}
@@ -129,10 +132,17 @@ export default function App() {
         <main className="min-h-0 flex-1 overflow-y-auto">
           <Suspense fallback={<div className="p-6 text-[13px] text-muted">Carregando...</div>}>
             {rota.area === 'hoje' && <Hoje aoAbrirBusca={() => setBuscaAberta(true)} />}
-            {rota.area === 'agenda' && <Agenda />}
             {rota.area === 'clientes' && <Clientes vista={rota.vista || 'lista'} />}
-            {rota.area === 'mercurio' && <Mercurio aoAtualizarClientes={recarregar} />}
-            {rota.area === 'ajustes' && <Ajustes status={status.data} />}
+            {rota.area === 'palco' && <Palco />}
+            {rota.area === 'mesa' && <Mesa aoAtualizarClientes={recarregar} />}
+            {rota.area === 'dia' && <Dia />}
+            {rota.area === 'sistema' && (
+              <Sistema
+                vista={rota.vista || 'ajustes'}
+                status={status.data}
+                aoAtualizarClientes={recarregar}
+              />
+            )}
           </Suspense>
         </main>
 

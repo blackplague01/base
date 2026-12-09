@@ -6,6 +6,8 @@ import { TabelaClientes } from './TabelaClientes'
 import { QuadroClientes } from './QuadroClientes'
 import { AlertaAgenda, FinanceiroResumo, PendentesAccordion } from './Financeiro'
 import { ClienteModal } from './ClienteModal'
+import { Agenda } from '../agenda/Agenda'
+import { WidgetsClientes } from './WidgetsClientes'
 
 /**
  * Fallback para quando o backend ainda nao devolve `etapas` (painel antigo
@@ -18,6 +20,9 @@ const ETAPAS_PADRAO: GrupoEtapa[] = [
 ]
 
 export function Clientes({ vista }: { vista: string }) {
+  if (vista === 'sessoes') {
+    return <Agenda />
+  }
   const { data, isLoading, error, refetch, isFetching } = useClientes()
   const excluir = useExcluirCliente()
   const [editando, setEditando] = useState<Cliente | null>(null)
@@ -153,6 +158,14 @@ export function Clientes({ vista }: { vista: string }) {
           </button>
         </span>
       </header>
+
+      <WidgetsClientes
+        clientes={clientes}
+        onAbrir={setEditando}
+        onFiltrarSemIdeia={() => setFiltroIdeia((v) => (v === 'sem' ? 'todos' : 'sem'))}
+        onFiltrarSemIg={() => setFiltroCenso((f) => (f === 'sem_ig' ? 'todos' : 'sem_ig'))}
+        onFiltrarConsentidos={() => setFiltroConsent((v) => (v === 'sim' ? 'todos' : 'sim'))}
+      />
 
       {vista === 'financeiro' ? (
         <>

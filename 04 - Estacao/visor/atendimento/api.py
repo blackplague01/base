@@ -12,7 +12,7 @@ import json
 import logging
 import re
 import socket
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -26,6 +26,7 @@ LOG = logging.getLogger("atendimento")
 # a fachada nao le configuracao externa para continuar testavel sozinha.
 HORAS_POR_DIA = 8
 PREFERENCIAS_PATH = db.DB_PATH.with_name("preferencias_painel.json")
+MAPA_PATH = Path(__file__).resolve().parent / "MAPA_E_REGRAS.md"
 CHAMADOS_PATH = Path(__file__).resolve().parent.parent / "canal_chamados_mercurio.json"
 
 _RESUMO_VAZIO = {"total": 0, "ultima": "", "ultimo_tipo": "", "ultimo_canal": ""}
@@ -172,6 +173,31 @@ def _acesso_celular() -> dict[str, Any]:
         "tailnet_http_url": "http://100.78.167.99:5173/atendimento/#/hoje",
         "lan_url": f"http://{ip_lan}:5173/atendimento/#/hoje" if ip_lan else "",
         "token_configurado": token_cfg,
+    }
+
+
+def mapa() -> dict[str, Any]:
+    """Mapa & regras do painel: o ficheiro canonico lido do disco, sem copia.
+
+    Uma unica fonte (git) evita o classico: drive diz uma coisa, prompt diz
+    outra, e cada cabeca le uma versao. O espelho no Drive e gerado daqui.
+    """
+    try:
+        texto = MAPA_PATH.read_text(encoding="utf-8")
+        mtime = MAPA_PATH.stat().st_mtime
+    except OSError:
+        return {
+            "ok": False,
+            "caminho": str(MAPA_PATH),
+            "atualizado_em": "",
+            "markdown": "",
+            "erro": "mapa indisponivel neste disco",
+        }
+    return {
+        "ok": True,
+        "caminho": str(MAPA_PATH),
+        "atualizado_em": datetime.fromtimestamp(mtime).isoformat(timespec="seconds"),
+        "markdown": texto,
     }
 
 
