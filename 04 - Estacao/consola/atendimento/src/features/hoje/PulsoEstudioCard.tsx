@@ -11,7 +11,7 @@ import {
   RotateCcw,
   Wallet,
 } from 'lucide-react'
-import { diaCurto, dinheiro, hoje } from '../../lib/format'
+import { dataHora, diaCurto, dinheiro, hoje } from '../../lib/format'
 import { navegar } from '../../shell/useRota'
 import type {
   Cliente,
@@ -133,6 +133,18 @@ export function RadarUrgenciasCard({
               : dono.toLowerCase().includes('merc')
                 ? 'border-accent/40 bg-accent/15 text-accent'
                 : 'border-accent2/40 bg-accent2/15 text-accent2'
+          const respostas = [...(mercurio?.mensagens ?? [])]
+            .filter((m) => m.em_resposta_a === ch.id)
+            .sort((a, b) => String(a.quando).localeCompare(String(b.quando)))
+          const ultimaResposta = respostas[respostas.length - 1]
+          const discordou = (txt: string) => /discord|não concordo|nao concordo/i.test(txt)
+          const autoresResposta = [
+            ...new Set(respostas.map((r) => r.de).filter((d) => d !== 'Raven')),
+            ...(respostas.some((r) => r.de === 'Raven') ? ['Raven'] : []),
+          ]
+          const vistoRaven = ch.de === 'Raven' || respostas.some((r) => r.de === 'Raven')
+          const vistoMercurio =
+            ch.de === 'Mercurio' || !!ch.lido_por_mercurio || respostas.some((r) => r.de === 'Mercurio')
           return (
             <div
               key={ch.id}
@@ -180,6 +192,47 @@ export function RadarUrgenciasCard({
                       Anexar foto do post
                     </button>
                   )}
+                  <div className="mt-1.5 flex items-center gap-1.5 rounded-[7px] border border-line/70 bg-panel/70 px-2 py-1">
+                    <span className="flex shrink-0 items-center">
+                      {(autoresResposta.length ? autoresResposta : [ch.de]).map((nome, idx) => (
+                        <span
+                          key={nome}
+                          className={idx > 0 ? '-ml-2 relative z-10' : ''}
+                          title={nome}
+                        >
+                          {renderAvatar(nome, 'sm')}
+                        </span>
+                      ))}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-[10.5px] text-muted">
+                      {ultimaResposta ? (
+                        <>
+                          <b className="text-txt">{ultimaResposta.de}</b>{' '}
+                          {discordou(`${ultimaResposta.assunto} ${ultimaResposta.mensagem}`)
+                            ? 'discordou'
+                            : 'respondeu'}
+                          : {ultimaResposta.mensagem}
+                        </>
+                      ) : (
+                        'Sem argumento ainda'
+                      )}
+                    </span>
+                    <span className="shrink-0 text-[10px] text-muted">
+                      Visto: Raven {vistoRaven ? '✓' : '—'} · Mercúrio {vistoMercurio ? '✓' : '—'}
+                    </span>
+                  </div>
+                  {aberto &&
+                    respostas.map((r) => (
+                      <div key={r.id} className="mt-1 flex items-start gap-1.5 text-[11px] text-muted">
+                        <span className="shrink-0 pt-0.5">{renderAvatar(r.de, 'sm')}</span>
+                        <span className="min-w-0 flex-1 whitespace-pre-wrap">
+                          <b className="text-txt">{r.de}</b>{' '}
+                          {discordou(`${r.assunto} ${r.mensagem}`) ? 'discordou' : 'respondeu'} ·{' '}
+                          {dataHora(r.quando)}
+                          <span className="block">{r.mensagem}</span>
+                        </span>
+                      </div>
+                    ))}
                   {textoLongo && (
                     <button
                       type="button"
