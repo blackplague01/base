@@ -10,7 +10,7 @@ dia: 2026-12-09
 hora: "15:21"
 estado: publicado
 arte: Foto real de Frank Miller, preto e branco, fedora e jaqueta de couro
-foto: https://muse.ai/files/1521905014336543/1161681576749752/jnzgadq9g8xdihoflvmdrq4g/story-frank-miller-foto-2026-12-09.webp
+foto: https://drive.google.com/uc?export=view&id=17eqXeFIuV62TMeJfQGLmbSCigH4y6z9R
 link_publicado: "https://instagram.com/stories/artofblackplague/4048513950446017099"
 ---
 
