@@ -1,0 +1,287 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { tokenDoPainel } from '../../lib/api'
+
+export type PrioridadeChamado = 'urgente' | 'alta' | 'normal' | 'baixa'
+export type CategoriaChamado =
+  | 'incidente'
+  | 'lead_quente'
+  | 'aprovacao'
+  | 'campanha'
+  | 'post'
+  | 'promocao'
+  | 'sistema'
+  | 'geral'
+
+export interface PublicacaoHojeItem {
+  id: string
+  palacio_id?: number
+  chamado_id?: string
+  fonte: 'palacio' | 'chamado' | string
+  categoria: 'post' | 'promocao' | 'campanha' | string
+  pilar?: string
+  formato: 'feed' | 'story' | 'reels' | 'carrossel' | string
+  titulo: string
+  arte: string
+  legenda: string
+  hora?: string
+  dia?: string
+  materia?: string
+  horario: string
+  estado: string
+  link_publicado: string
+  foto: string
+  fotos?: string[]
+  feito: boolean
+}
+
+export interface AtividadeHojeItem {
+  id: string
+  titulo: string
+  hora?: string
+  dia?: string
+  materia?: string
+  horario: string
+  estado: 'feito' | 'fazendo' | 'aguardando' | string
+  tipo: string
+}
+
+export interface MensagemPonte {
+  id: string
+  quando: string
+  de: 'Raven' | 'Mercurio' | string
+  para: string
+  em_resposta_a?: string
+  prioridade?: PrioridadeChamado
+  categoria?: CategoriaChamado | string
+  acao_requerida?: string
+  prazo_em?: string
+  expira_em?: string
+  foto?: string
+  fotos?: string[]
+  tipo_midia?: string
+  cliente_id?: number | null
+  cliente_nome?: string
+  assunto: string
+  mensagem: string
+  lido_por_mercurio?: boolean
+  lido_em?: string
+  resolvido?: boolean
+  resolvido_em?: string
+  resolvido_por?: string
+}
+
+export interface EventoAuditoria {
+  quando: string
+  metodo: string
+  rota: string
+  status: number
+  ip: string
+  detalhe: string
+}
+
+export interface MesaHistoricoItem {
+  arquivo: string
+  atualizado_em: string
+  resumo: string
+  tamanho_bytes: number
+}
+
+export interface MesaDebateDados {
+  ok: boolean
+  origem: string
+  drive_sincronizado: boolean
+  atualizado_em: string
+  conteudo: string
+  historico_total?: number
+  historico?: MesaHistoricoItem[]
+}
+
+export interface PautaAgendaDados {
+  ok: boolean
+  semana_inicio: string
+  semana_fim: string
+  modo: 'agenda_vazia' | 'agenda_ativa' | string
+  diretriz: string
+  sessoes_semana: number
+  horas_semana: number
+  funil: {
+    aguardando_ato1: number
+    mostrei_ato2: number
+    respondeu: number
+    vencidos: number
+  }
+  arquivo_vivo_consentidos_total: number
+  total_entregas_manifesto: number
+  temporada?: {
+    curitiba_ate: string
+    tribo_do_sol_sc_inicio: string
+    tribo_do_sol_sc_fim: string
+    resumo: string
+  }
+}
+
+export interface EntregasManifesto {
+  ok: boolean
+  total_entregas: number
+  entregas: Array<{
+    nome: string
+    extensao: string
+    tamanho_bytes: number
+    atualizado_em: string
+  }>
+}
+
+export interface PlacarAgente {
+  concluidas: number
+  abertas: number
+  entregas_arte?: number
+  xp: number
+  nivel: number
+  titulo: string
+  proximo_xp: number
+  progresso_pct: number
+}
+
+export interface RegraGamificacaoPilar {
+  codigo: string
+  peso: number
+  titulo: string
+  regra: string
+}
+
+export interface PainelMercurioDados {
+  ok: boolean
+  funnel_url: string
+  drive_conectado: boolean
+  leads_drive_pendentes: boolean
+  pendentes_mercurio: number
+  respostas_mercurio: number
+  resolvidos_total?: number
+  placar_agentes?: {
+    raven: PlacarAgente
+    mercurio: PlacarAgente
+    regras_gamificacao?: {
+      principio: string
+      pilares: RegraGamificacaoPilar[]
+    }
+  }
+  urgentes_abertos?: number
+  prioritarios_abertos?: number
+  urgentes_lista?: MensagemPonte[]
+  publicacoes_hoje?: PublicacaoHojeItem[]
+  publicacoes_mercurio?: PublicacaoHojeItem[]
+  atividades_hoje?: {
+    mercurio: AtividadeHojeItem[]
+    raven: AtividadeHojeItem[]
+  }
+  ultimo_contato_externo: EventoAuditoria | null
+  mensagens: MensagemPonte[]
+  auditoria: EventoAuditoria[]
+  mesa?: MesaDebateDados
+  pauta_agenda?: PautaAgendaDados
+  entregas?: EntregasManifesto
+  index_operacional?: {
+    ok: boolean
+    chamados_abertos_total: number
+    urgentes_abertos: number
+    divisao_obrigacoes: {
+      mercurio: { pendencias_chamados: number; modo_pauta?: string }
+      raven: { pendencias_chamados: number; palacio_atrasados?: number }
+      marcus: { aprovacoes_pendentes: number; vencidos?: number; a_agendar?: number }
+    }
+  }
+}
+
+function basePonteUrl(): string {
+  if (typeof window === 'undefined') return '/ponte-admin'
+  const { hostname, port } = window.location
+  // Quando aberto direto no hub Python local (:8770), chama :8775 por CORS loopback.
+  // No Vite (:5173/:5174) ou Tailscale Serve (:8443), /ponte-admin e roteado na mesma origem.
+  if ((hostname === '127.0.0.1' || hostname === 'localhost') && port === '8770') {
+    return 'http://127.0.0.1:8775/ponte-admin'
+  }
+  return '/ponte-admin'
+}
+
+export async function pedirPonte<T>(rota: string, init?: RequestInit): Promise<T> {
+  const token = tokenDoPainel()
+  const resp = await fetch(`${basePonteUrl()}${rota}`, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { 'X-Panel-Token': token } : {}),
+      ...(init?.headers ?? {}),
+    },
+  })
+  const corpo = (await resp.json().catch(() => null)) as (T & { error?: string }) | null
+  if (!resp.ok || !corpo) {
+    throw new Error(corpo?.error ?? `HTTP ${resp.status}`)
+  }
+  return corpo
+}
+
+export function usePainelMercurio() {
+  return useQuery({
+    queryKey: ['ponte-mercurio'],
+    queryFn: () => pedirPonte<PainelMercurioDados>('/painel'),
+    refetchInterval: 6000,
+    retry: 1,
+  })
+}
+
+export function useResolverChamado() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (dados: { id: string; resolvido: boolean }) =>
+      pedirPonte<{ ok: boolean }>('/chamado/resolver', {
+        method: 'POST',
+        body: JSON.stringify({ ...dados, autor: 'Marcus' }),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+      qc.invalidateQueries({ queryKey: ['status'] })
+    },
+  })
+}
+
+export interface EditarChamadoPayload {
+  id: string
+  assunto?: string
+  mensagem?: string
+  prioridade?: PrioridadeChamado
+  categoria?: CategoriaChamado
+  acao_requerida?: string
+  foto?: string
+  foto_base64?: string
+  foto_nome?: string
+}
+
+export function useEditarChamado() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (dados: EditarChamadoPayload) =>
+      pedirPonte<{ ok: boolean; chamado: MensagemPonte }>('/chamado/editar', {
+        method: 'POST',
+        body: JSON.stringify({ ...dados, autor: 'Marcus' }),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+      qc.invalidateQueries({ queryKey: ['status'] })
+    },
+  })
+}
+
+export function useRemoverChamado() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) =>
+      pedirPonte<{ ok: boolean }>('/chamado/remover', {
+        method: 'POST',
+        body: JSON.stringify({ id }),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+      qc.invalidateQueries({ queryKey: ['status'] })
+    },
+  })
+}

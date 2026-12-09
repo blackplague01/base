@@ -27,6 +27,18 @@ const CHAVE_TOKEN = 'raven_atendimento_token'
  */
 export function tokenDoPainel(): string {
   try {
+    if (typeof window !== 'undefined' && window.location.search) {
+      const qs = new URLSearchParams(window.location.search)
+      const tokUrl = (qs.get('token') || '').trim()
+      if (tokUrl) {
+        localStorage.setItem(CHAVE_TOKEN, tokUrl)
+        qs.delete('token')
+        const novaQuery = qs.toString()
+        const novaUrl = `${window.location.pathname}${novaQuery ? `?${novaQuery}` : ''}${window.location.hash}`
+        window.history.replaceState(null, '', novaUrl)
+        return tokUrl
+      }
+    }
     return localStorage.getItem(CHAVE_TOKEN) ?? ''
   } catch {
     return ''

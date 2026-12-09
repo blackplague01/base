@@ -21,6 +21,13 @@ export function Clientes({ vista }: { vista: string }) {
   const { data, isLoading, error, refetch, isFetching } = useClientes()
   const excluir = useExcluirCliente()
   const [editando, setEditando] = useState<Cliente | null>(null)
+  const [soVencidos, setSoVencidos] = useState(false)
+  const [filtroCenso, setFiltroCenso] = useState<'todos' | 'sem_ig' | 'revisar'>('todos')
+  const [busca, setBusca] = useState('')
+  const [filtroSerie, setFiltroSerie] = useState('')
+  const [filtroOrigem, setFiltroOrigem] = useState('')
+  const [filtroIdeia, setFiltroIdeia] = useState<'todos' | 'com' | 'sem'>('todos')
+  const [filtroConsent, setFiltroConsent] = useState<'todos' | 'sim' | 'nao'>('todos')
 
   if (isLoading) return <div className="p-8 text-muted">Carregando…</div>
   if (error) {
@@ -39,6 +46,8 @@ export function Clientes({ vista }: { vista: string }) {
 
   const etapas = data.etapas?.length ? data.etapas : ETAPAS_PADRAO
   const clientes = data.clientes ?? []
+  const semIgTotal = clientes.filter((c) => !c.instagram.trim()).length
+  const revisarTotal = clientes.filter((c) => c.observacao.includes('[revisar_censo]')).length
 
   const confirmarExclusao = (c: Cliente) => {
     if (confirm(`Excluir a ficha de ${c.nome}?`)) {
@@ -54,12 +63,78 @@ export function Clientes({ vista }: { vista: string }) {
           {data.abertos} em aberto
         </span>
         {data.vencidos_total > 0 && (
-          <span className="rounded-full bg-warn/15 px-2.5 py-1 text-[12px] text-warn">
-            {data.vencidos_total} para falar hoje
-          </span>
+          <button
+            type="button"
+            onClick={() => setSoVencidos((v) => !v)}
+            className={`rounded-full px-2.5 py-1 text-[12px] transition ${
+              soVencidos
+                ? 'bg-warn font-semibold text-black'
+                : 'bg-warn/15 text-warn hover:bg-warn/25'
+            }`}
+            title="Filtrar só quem está vencido"
+          >
+            {data.vencidos_total} para falar hoje{soVencidos ? ' · filtrando' : ''}
+          </button>
+        )}
+        {semIgTotal > 0 && (
+          <button
+            type="button"
+            onClick={() => setFiltroCenso((f) => (f === 'sem_ig' ? 'todos' : 'sem_ig'))}
+            className={`rounded-full px-2.5 py-1 text-[12px] transition ${
+              filtroCenso === 'sem_ig'
+                ? 'bg-accent font-semibold text-bg'
+                : 'bg-panel text-muted hover:text-txt'
+            }`}
+            title="Mostrar só fichas ainda sem @instagram"
+          >
+            Sem @ig ({semIgTotal})
+          </button>
+        )}
+        {revisarTotal > 0 && (
+          <button
+            type="button"
+            onClick={() => setFiltroCenso((f) => (f === 'revisar' ? 'todos' : 'revisar'))}
+            className={`rounded-full px-2.5 py-1 text-[12px] transition ${
+              filtroCenso === 'revisar'
+                ? 'bg-err font-semibold text-white'
+                : 'bg-err/15 text-err hover:bg-err/25'
+            }`}
+            title="Fichas marcadas com possível duplicata no censo"
+          >
+            Revisar ({revisarTotal})
+          </button>
         )}
 
-        <span className="ml-auto flex items-center gap-2">
+        <span className="ml-auto flex flex-wrap items-center gap-2">
+          {vista === 'lista' && (
+            <>
+              <input
+                type="search"
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+                placeholder="Buscar nome, @ig ou ideia."
+                className="w-[190px] rounded-[8px] border border-line bg-panel px-2.5 py-1 text-[12px] text-txt outline-none focus:border-accent"
+              />
+              <select value={filtroSerie} onChange={(e) => setFiltroSerie(e.target.value)} className="rounded-[8px] border border-line bg-panel px-2 py-1 text-[12px] text-txt">
+                <option value="">Série (todas)</option>
+                <option value="principal">Principal</option>
+                <option value="especial">Especial</option>
+                <option value="flash">Flash</option>
+                <option value="duplas_pequenos">Duplas & Pequenos</option>
+              </select>
+              <input value={filtroOrigem} onChange={(e) => setFiltroOrigem(e.target.value)} placeholder="Origem…" className="w-[110px] rounded-[8px] border border-line bg-panel px-2 py-1 text-[12px] text-txt outline-none focus:border-accent" />
+              <select value={filtroIdeia} onChange={(e) => setFiltroIdeia(e.target.value as 'todos' | 'com' | 'sem')} className="rounded-[8px] border border-line bg-panel px-2 py-1 text-[12px] text-txt">
+                <option value="todos">Ideia (todas)</option>
+                <option value="com">Com ideia</option>
+                <option value="sem">Sem ideia</option>
+              </select>
+              <select value={filtroConsent} onChange={(e) => setFiltroConsent(e.target.value as 'todos' | 'sim' | 'nao')} className="rounded-[8px] border border-line bg-panel px-2 py-1 text-[12px] text-txt">
+                <option value="todos">Consentimento</option>
+                <option value="sim">Com consentimento</option>
+                <option value="nao">Sem consentimento</option>
+              </select>
+            </>
+          )}
           <button
             type="button"
             onClick={() => refetch()}
@@ -103,6 +178,13 @@ export function Clientes({ vista }: { vista: string }) {
           situacoes={data.situacoes}
           onAbrir={setEditando}
           onExcluir={confirmarExclusao}
+          apenasVencidos={soVencidos}
+          filtroCenso={filtroCenso}
+          busca={busca}
+          filtroSerie={filtroSerie}
+          filtroOrigem={filtroOrigem}
+          filtroIdeia={filtroIdeia}
+          filtroConsent={filtroConsent}
         />
       )}
 

@@ -1,0 +1,1762 @@
+"""Micro-Gateway HTTP blindado da Ponte Mercúrio (Meta Muse) <-> Raven.
+
+Escuta estritamente em loopback (`127.0.0.1:8775`) atrás do Tailscale Funnel
+(`https://blackplague.tail05a46b.ts.net/muse`), completamente isolado do Hub
+principal (`:8770`) para garantir:
+
+1. Zero exposição de `/api/comando`, `/api/rede/shell` ou `/admin/mordomo`.
+2. Autenticação obrigatória por `Authorization: Bearer <MUSE_TOKEN>` (ou
+   `X-Muse-Token`) em 100% das rotas de negócio — sem exceção para `127.0.0.1`.
+3. Princípio do menor privilégio: leitura de status/fila/agenda, upsert
+   idempotente de leads sem duplicar (`@instagram` / `whats`), registo na
+   timeline e preparação de rascunhos dos 2 Atos. Rotas `DELETE` são bloqueadas
+   por design (`403 Forbidden`).
+4. Auditoria append-only sem PII em `04 - Estacao/visor/muse_auditoria.log`.
+5. Suporte híbrido: servidor HTTP + modo CLI `--ingerir-drive` (drop-and-burn
+   de `I:\\Meu Drive\\mercurio\\03 - Atendimento\\leads_entrada.json`).
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import collections
+import hashlib
+import json
+import os
+import re
+import secrets
+import sys
+import threading
+import time
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qs, urlparse
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from atendimento import __version__, api, chamados_higiene, chamados_store, clientes as clientes_mod, db, interacoes as interacoes_mod, ponte_crm, ponte_openapi
+else:
+    from . import __version__, api, chamados_higiene, chamados_store, clientes as clientes_mod, db, interacoes as interacoes_mod, ponte_crm, ponte_openapi
+
+PASTA_ATENDIMENTO = Path(__file__).resolve().parent
+PASTA_VISOR = PASTA_ATENDIMENTO.parent
+TOKEN_PATH_PADRAO = PASTA_ATENDIMENTO / "muse_token.txt"
+AUDITORIA_PATH_PADRAO = PASTA_VISOR / "muse_auditoria.log"
+CHAMADOS_PATH_PADRAO = chamados_store.CHAMADOS_PATH_PADRAO
+CHAMADOS_FOTOS_PADRAO = chamados_store.CHAMADOS_FOTOS_PADRAO
+MESA_LOCAL_PADRAO = PASTA_VISOR / "mesa_debate.md"
+DRIVE_MERCURIO_PADRAO = Path(r"I:\Meu Drive\mercurio")
+PORTA_PADRAO = 8775
+PUBLIC_BASE_URL_PADRAO = "https://blackplague.tail05a46b.ts.net/muse"
+
+MAX_BODY_BYTES = 262_144  # 256 KB
+MAX_ADMIN_BODY_BYTES = 4_194_304  # 4 MB para upload de foto no painel local
+RATE_LIMIT_JANELA_S = 60.0
+RATE_LIMIT_MAX_REQ = 120
+
+_SITUACOES_PROTEGIDAS = ponte_crm._SITUACOES_PROTEGIDAS
+_CATEGORIAS_HISTORICAS = ponte_crm._CATEGORIAS_HISTORICAS
+_CATEGORIA_ALIASES = ponte_crm._CATEGORIA_ALIASES
+_SITUACAO_ALIASES = ponte_crm._SITUACAO_ALIASES
+
+PRIORIDADES_CHAMADO = chamados_store.PRIORIDADES_CHAMADO
+CATEGORIAS_CHAMADO = chamados_store.CATEGORIAS_CHAMADO
+_PESO_PRIORIDADE = chamados_store.PESO_PRIORIDADE
+_EXTS_FOTO = chamados_store.EXTS_FOTO
+
+_AUDIT_LOCK = threading.Lock()
+_RATE_LOCK = threading.Lock()
+_RATE_HIST: collections.deque[float] = collections.deque()
+
+normalizar_instagram = ponte_crm.normalizar_instagram
+normalizar_whats = ponte_crm.normalizar_whats
+_chave_whats = ponte_crm._chave_whats
+
+
+def ler_ou_criar_token(caminho: Path = TOKEN_PATH_PADRAO) -> str:
+    """Lê `MUSE_TOKEN` do ambiente ou do ficheiro local (criando-o se faltar)."""
+    env_tok = os.environ.get("MUSE_TOKEN", "").strip()
+    if env_tok:
+        return env_tok
+    try:
+        existente = caminho.read_text(encoding="utf-8").strip()
+        if len(existente) >= 24:
+            return existente
+    except OSError:
+        pass
+    novo = secrets.token_urlsafe(32)
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    caminho.write_text(novo + "\n", encoding="utf-8")
+    return novo
+
+
+def extrair_token_headers(headers: Any) -> str:
+    """Extrai token tolerando variações de conectores (Bearer, raw, Basic, X-Api-Key)."""
+    auth = str(headers.get("Authorization") or "").strip()
+    if auth:
+        # Tolera "Bearer <tok>" ou colagem dupla "Bearer Bearer <tok>"
+        while auth.lower().startswith("bearer "):
+            auth = auth[7:].strip()
+        if auth.lower().startswith("basic "):
+            b64 = auth[6:].strip()
+            try:
+                dec = base64.b64decode(b64).decode("utf-8", errors="ignore")
+                user, _, pwd = dec.partition(":")
+                candidato = (pwd.strip() or user.strip())
+                if candidato:
+                    return candidato
+            except Exception:  # noqa: BLE001
+                pass
+        elif auth and " " not in auth:
+            return auth
+
+    for cabecalho in ("X-Muse-Token", "X-Panel-Token", "X-Api-Key", "Api-Key", "X-Auth-Token"):
+        candidato = str(headers.get(cabecalho) or "").strip()
+        while candidato.lower().startswith("bearer "):
+            candidato = candidato[7:].strip()
+        if candidato:
+            return candidato
+    return ""
+
+
+def diagnostico_auth_headers(headers: Any) -> str:
+    """Resumo seguro do formato de auth recebido (NUNCA expõe o segredo)."""
+    partes: list[str] = []
+    auth = str(headers.get("Authorization") or "").strip()
+    if auth:
+        esquema = auth.split(" ", 1)[0].lower() if " " in auth else "raw"
+        partes.append(f"Authorization({esquema},len={len(auth)})")
+    for cab in ("X-Muse-Token", "X-Panel-Token", "X-Api-Key", "Api-Key", "X-Auth-Token"):
+        val = str(headers.get(cab) or "").strip()
+        if val:
+            partes.append(f"{cab}(len={len(val)})")
+    return ",".join(partes) if partes else "sem_header_auth"
+
+
+def autenticado(headers: Any, token_esperado: str) -> bool:
+    if not token_esperado:
+        return False
+    recebido = extrair_token_headers(headers)
+    if not recebido:
+        return False
+    return secrets.compare_digest(recebido, token_esperado)
+
+
+ROTAS_GET_AUTENTICADAS = frozenset(
+    {
+        "/status",
+        "/clientes",
+        "/cliente/interacoes",
+        "/agenda",
+        "/chamados",
+        "/mesa",
+        "/entregas",
+        "/pauta-agenda",
+        "/index",
+    }
+)
+
+
+def normalizar_rota(path_bruto: str) -> str:
+    """Aceita `/muse/...`, `/muse/api/atendimento/...` ou `/api/atendimento/...`."""
+    rota = urlparse(path_bruto).path or "/"
+    if rota == "/muse":
+        rota = "/"
+    elif rota.startswith("/muse/"):
+        rota = rota[len("/muse"):]
+    if rota == "/api/atendimento":
+        rota = "/"
+    elif rota.startswith("/api/atendimento/"):
+        rota = rota[len("/api/atendimento"):]
+    if len(rota) > 1 and rota.endswith("/"):
+        rota = rota.rstrip("/")
+    return rota
+
+
+def _verificar_rate_limit() -> bool:
+    agora = time.monotonic()
+    with _RATE_LOCK:
+        while _RATE_HIST and (agora - _RATE_HIST[0]) > RATE_LIMIT_JANELA_S:
+            _RATE_HIST.popleft()
+        if len(_RATE_HIST) >= RATE_LIMIT_MAX_REQ:
+            return False
+        _RATE_HIST.append(agora)
+        return True
+
+
+def _auditar(
+    caminho_log: Path,
+    *,
+    metodo: str,
+    rota: str,
+    status_http: int,
+    origem_ip: str,
+    detalhe: str = "",
+) -> None:
+    """Regista evento sem expor PII nem tokens."""
+    evento = {
+        "quando": db.iso(),
+        "metodo": metodo,
+        "rota": rota,
+        "status": status_http,
+        "ip": origem_ip,
+        "detalhe": detalhe[:200],
+    }
+    linha = json.dumps(evento, ensure_ascii=False) + "\n"
+    try:
+        caminho_log.parent.mkdir(parents=True, exist_ok=True)
+        with _AUDIT_LOCK:
+            with caminho_log.open("a", encoding="utf-8") as fp:
+                fp.write(linha)
+    except OSError:
+        pass
+
+
+def estado_drive(caminho: Path | None = None) -> dict[str, Any]:
+    """Diz, sem adivinhar, se a pasta-ponte do Drive existe nesta máquina.
+
+    O Mercúrio afirma «sincronizado» do lado dele; do lado da Estação a
+    verdade é esta — e sem `montado: True` nenhuma sincronização é real.
+    """
+    alvo = caminho or DRIVE_MERCURIO_PADRAO
+    montado = alvo.is_dir()
+    return {
+        "montado": montado,
+        "caminho": str(alvo),
+        "motivo": ""
+        if montado
+        else "pasta-ponte inacessivel nesta maquina (I: nao montado)",
+        "leads_entrada": (
+            (alvo / "03 - Atendimento" / "leads_entrada.json").is_file()
+            if montado
+            else False
+        ),
+    }
+
+
+# --------------------------------------------------------- operações Mercúrio
+
+_procurar_existente = ponte_crm._procurar_existente
+_buscar_candidatos_ambiguos = ponte_crm._buscar_candidatos_ambiguos
+clientes_filtrados = ponte_crm.clientes_filtrados
+lead_upsert = ponte_crm.lead_upsert
+leads_lote = ponte_crm.leads_lote
+palacio_item_mercurio = ponte_crm.palacio_item_mercurio
+palacio_update_mercurio = ponte_crm.palacio_update_mercurio
+
+
+def _gravar_caixa_chamados(dados: dict[str, Any], caminho: Path | None = None) -> None:
+    alvo = caminho or CHAMADOS_PATH_PADRAO
+    alvo.parent.mkdir(parents=True, exist_ok=True)
+    alvo.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if alvo.resolve() == CHAMADOS_PATH_PADRAO.resolve():
+        _espelhar_chamados_no_drive(dados)
+
+
+def _ler_caixa_chamados(caminho: Path | None = None, *, aplicar_higiene: bool = True) -> dict[str, Any]:
+    return chamados_store.ler_caixa_chamados(
+        caminho or CHAMADOS_PATH_PADRAO,
+        aplicar_higiene=aplicar_higiene,
+        ao_gravar=_gravar_caixa_chamados,
+    )
+
+
+_normalizar_prioridade = chamados_store.normalizar_prioridade
+_normalizar_categoria = chamados_store.normalizar_categoria
+_prioridade_efetiva = chamados_store.prioridade_efetiva
+_eh_urgente_real = chamados_store.eh_urgente_real
+_eh_prioritario_aberto = chamados_store.eh_prioritario_aberto
+_ordenar_chamados = chamados_store.ordenar_chamados
+
+
+def _espelhar_chamados_no_drive(
+    caixa: dict[str, Any],
+    pasta_drive: Path | None = None,
+) -> None:
+    """Mantém `00 - Ponte/QUADRO_VIVO_CHAMADOS.md` sincronizado automaticamente."""
+    pasta_drive = pasta_drive or DRIVE_MERCURIO_PADRAO
+    try:
+        if not pasta_drive.is_dir():
+            return
+        msgs = _ordenar_chamados(caixa.get("mensagens", []))
+        urgentes = [m for m in msgs if _eh_prioritario_aberto(m)]
+        linhas = [
+            "# Quadro Vivo de Chamados — Raven <-> Mercúrio",
+            f"Atualizado automaticamente pela Estação em `{db.iso()}`.",
+            "",
+            "> Toda mensagem emitida no painel **Mercúrio** do Atendimento ou respondida via `POST /muse/chamados/responder` fica espelhada aqui (sem PII).",
+            "",
+        ]
+        if urgentes:
+            linhas.append(f"## ALERTAS URGENTES / PRIORIDADE ABERTOS ({len(urgentes)})")
+            for u in urgentes:
+                acao = f" | **Ação requerida:** {u['acao_requerida']}" if u.get("acao_requerida") else ""
+                prazo = f" | **Prazo:** {u['prazo_em']}" if u.get("prazo_em") else ""
+                linhas.append(
+                    f"- **[{u['prioridade'].upper()}]** `{u['id']}` ({u.get('de')} -> {u.get('para')}) · "
+                    f"**{u.get('assunto')}** (`{u['categoria']}`){acao}{prazo}"
+                )
+            linhas.extend(["", "---", ""])
+
+        for m in msgs[:30]:
+            prio_tag = f"[{m['prioridade'].upper()}] " if m["prioridade"] != "normal" else ""
+            estado_tag = "RESOLVIDO" if m.get("resolvido") else "ABERTO"
+            status_leitura = ""
+            if m.get("para") == "Mercurio":
+                status_leitura = (
+                    f" · Lido em `{m.get('lido_em')}`"
+                    if m.get("lido_por_mercurio")
+                    else " · **AGUARDANDO LEITURA DO MERCÚRIO**"
+                )
+            linhas.append(
+                f"## {prio_tag}[{m.get('quando', '')}] {m.get('de', '?')} -> {m.get('para', '?')} "
+                f"({estado_tag}){status_leitura}"
+            )
+            linhas.append(
+                f"- **ID:** `{m.get('id', '')}` | **Prioridade:** `{m['prioridade']}` | "
+                f"**Categoria:** `{m['categoria']}` | **Assunto:** {m.get('assunto', '')}"
+            )
+            if m.get("acao_requerida"):
+                linhas.append(f"- **Ação requerida:** {m['acao_requerida']}")
+            if m.get("prazo_em"):
+                linhas.append(f"- **Prazo:** `{m['prazo_em']}`")
+            if m.get("em_resposta_a"):
+                linhas.append(f"- **Em resposta a:** `{m.get('em_resposta_a')}`")
+            linhas.append("")
+            linhas.append(str(m.get("mensagem", "")))
+            linhas.append("")
+            linhas.append("---")
+            linhas.append("")
+
+        alvo_quadro = pasta_drive / "00 - Ponte" / "QUADRO_VIVO_CHAMADOS.md"
+        alvo_quadro.parent.mkdir(parents=True, exist_ok=True)
+        alvo_quadro.write_text("\n".join(linhas), encoding="utf-8")
+
+        ultimos_raven = [m for m in caixa.get("mensagens", []) if m.get("de") == "Raven"]
+        if ultimos_raven:
+            u = ultimos_raven[-1]
+            prio_u = _prioridade_efetiva(u).upper()
+            acao_u = f"**Ação requerida:** {u.get('acao_requerida')}  \n" if u.get("acao_requerida") else ""
+            alvo_ult = pasta_drive / "01 - Raven para Mercurio" / "ultimo-chamado-raven.md"
+            alvo_ult.parent.mkdir(parents=True, exist_ok=True)
+            alvo_ult.write_text(
+                f"# Último Chamado da Raven (`{u.get('id')}`) [{prio_u}]\n"
+                f"**Quando:** `{u.get('quando')}`  \n"
+                f"**Prioridade:** `{prio_u}` | **Categoria:** `{_normalizar_categoria(u.get('categoria'))}`  \n"
+                f"{acao_u}"
+                f"**Assunto:** {u.get('assunto')}\n\n"
+                f"{u.get('mensagem')}\n\n"
+                f"---\n"
+                f"Para responder direto na interface visual da Estação: `POST https://blackplague.tail05a46b.ts.net/muse/chamados/responder` "
+                f"com `{{\"em_resposta_a\": \"{u.get('id')}\", \"prioridade\": \"normal|alta|urgente\", \"acao_requerida\": \"...\", \"assunto\": \"...\", \"mensagem\": \"...\"}}`.\n",
+                encoding="utf-8",
+            )
+
+        _espelhar_index_operacional_drive(caixa, pasta_drive)
+    except OSError:
+        pass
+
+
+_VERBOS_DE_ESPERA = (
+    "aguardar", "esperar", "acompanhar", "monitorar", "observar",
+    "manter", "ficar atento", "sem ação", "sem acao", "nenhuma ação",
+)
+
+
+def _acao_e_espera(acao: str) -> bool:
+    """Verbo de espera não é ação: quem espera não tem pendência, tem uma condição."""
+    texto = str(acao or "").strip().lower()
+    return any(texto.startswith(v) for v in _VERBOS_DE_ESPERA)
+
+
+def _eh_pendencia_acionavel(m: dict[str, Any]) -> bool:
+    """Aberto que exige ação real (não é só informativo/observado)."""
+    acao = str(m.get("acao_requerida") or "").strip()
+    urgente = _prioridade_efetiva(m) in {"alta", "urgente"}
+    categoria = _normalizar_categoria(m.get("categoria"))
+    if acao and not (_acao_e_espera(acao) and not urgente and categoria not in {"aprovacao", "incidente", "lead_quente"}):
+        return True
+    if urgente:
+        return True
+    if categoria in {"aprovacao", "incidente", "lead_quente"}:
+        return True
+    return False
+
+
+def _classificar_obrigacoes_abertas(caixa: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
+    """Separa chamados nao resolvidos por responsavel. 'pendencias' = acionaveis; informativos contam separado."""
+    abertos = [m for m in _ordenar_chamados(caixa.get("mensagens", [])) if not m.get("resolvido")]
+    grupos: dict[str, list[dict[str, Any]]] = {
+        "mercurio": [], "raven": [], "marcus": [],
+        "mercurio_informativos": [], "raven_informativos": [],
+    }
+    for m in abertos:
+        cat = _normalizar_categoria(m.get("categoria"))
+        acao_low = str(m.get("acao_requerida") or "").lower()
+        assunto_low = str(m.get("assunto") or "").lower()
+        item_resumo = {
+            "id": m.get("id", ""),
+            "quando": m.get("quando", ""),
+            "de": m.get("de", ""),
+            "para": m.get("para", ""),
+            "prioridade": _prioridade_efetiva(m),
+            "categoria": cat,
+            "assunto": m.get("assunto", ""),
+            "acao_requerida": m.get("acao_requerida", ""),
+            "lido_por_mercurio": bool(m.get("lido_por_mercurio")),
+            "acionavel": _eh_pendencia_acionavel(m),
+        }
+        acionavel = item_resumo["acionavel"]
+        if cat == "aprovacao" or any(
+            p in f"{acao_low} {assunto_low}"
+            for p in ("aval do marcus", "aprova��o do marcus", "aprovacao do marcus", "decis�o do marcus")
+        ):
+            grupos["marcus"].append(item_resumo)
+        if m.get("para") == "Mercurio":
+            (grupos["mercurio"] if acionavel else grupos["mercurio_informativos"]).append(item_resumo)
+        elif m.get("de") == "Mercurio":
+            (grupos["raven"] if acionavel else grupos["raven_informativos"]).append(item_resumo)
+        else:
+            (grupos["mercurio"] if acionavel else grupos["mercurio_informativos"]).append(item_resumo)
+    return grupos
+
+
+def _contar_entregas_arte_feitas() -> int:
+    """Conta tarefas concluídas de publicação ou criação no banco local do Palácio."""
+    try:
+        with db.connect() as con:
+            row = con.execute(
+                "SELECT COUNT(*) AS n FROM palacio_itens WHERE feito = 1 AND tipo IN ('publicacao', 'criacao')"
+            ).fetchone()
+            return int(row["n"]) if row else 0
+    except Exception:
+        return 0
+
+
+def _montar_placar_agentes(
+    caixa: dict[str, Any],
+    *,
+    chamados_path: Path | None = None,
+    st: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    hist_dir = (
+        chamados_path.parent / "historico_chamados"
+        if chamados_path is not None
+        else chamados_higiene.HISTORICO_LOCAL_PADRAO
+    )
+    estado = st if st is not None else api.status()
+    palacio_feitas = int((estado.get("palacio_hoje") or {}).get("feitas") or 0)
+    return chamados_higiene.calcular_placar_agentes(
+        caixa,
+        historico_dir=hist_dir,
+        palacio_feitas=palacio_feitas,
+        entregas_arte_feitas=_contar_entregas_arte_feitas(),
+    )
+
+
+def index_operacional(
+    *,
+    chamados_path: Path | None = None,
+    pasta_drive: Path | None = None,
+    _caixa: dict[str, Any] | None = None,
+    _st: dict[str, Any] | None = None,
+    _pauta: dict[str, Any] | None = None,
+    _mesa: dict[str, Any] | None = None,
+    _placar: dict[str, Any] | None = None,
+    _hoje_blocos: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Indice operacional unificado: chamados abertos e divisao de obrigacoes (Raven/Muse/Marcus)."""
+    caixa = _caixa if _caixa is not None else _ler_caixa_chamados(chamados_path)
+    grupos = _classificar_obrigacoes_abertas(caixa)
+    st = _st if _st is not None else api.status()
+    pauta = _pauta if _pauta is not None else pauta_agenda()
+    mesa = _mesa if _mesa is not None else ler_mesa_debate(pasta_drive=pasta_drive)
+    placar = _placar if _placar is not None else _montar_placar_agentes(caixa, chamados_path=chamados_path, st=st)
+    pasta = pasta_drive or DRIVE_MERCURIO_PADRAO
+    drive_ok = pasta.is_dir()
+    lote_pend = (pasta / "03 - Atendimento" / "leads_entrada.json").is_file() if drive_ok else False
+    urgentes = [
+        m
+        for m in _ordenar_chamados(caixa.get("mensagens", []))
+        if _eh_urgente_real(m)
+    ]
+    prioritarios = [
+        m
+        for m in _ordenar_chamados(caixa.get("mensagens", []))
+        if _eh_prioritario_aberto(m)
+    ]
+    hoje_blocos = _hoje_blocos if _hoje_blocos is not None else chamados_store.publicacoes_e_atividades_hoje(caixa)
+
+    return {
+        "ok": True,
+        "atualizado_em": db.iso(),
+        "regra_index": (
+            "Ao iniciar turno ou tarefa, ler este indice (`placar_agentes` + `regras_gamificacao`) "
+            "e comparar TODA resposta com o sistema ao vivo (`/muse/*` + MCP `palacio_ler`/`palacio_buscar`/`assets_listar`) "
+            "conforme a skill, atuando com profissionalismo, sigilo (zero PII/token) e rigor artistico em "
+            "`@artofblackplague` (Blackwork/Sketch/Dark Art, sem 'catalogo'/'promocao'/'Laia Flash', 62 PNGs/PDF oficial); "
+            "tratar urgentes/alta abertos primeiro, agir no proprio dominio e marcar resolvido via POST /muse/chamados/resolver. "
+            "Pendencia = chamado aberto com acao_requerida (ou alta/urgente/aprovacao/incidente); informativo sem acao nao conta como pendencia."
+        ),
+        "chamados_abertos_total": sum(
+            1 for m in caixa.get("mensagens", []) if not m.get("resolvido")
+        ),
+        "urgentes_abertos": len(urgentes),
+        "prioritarios_abertos": len(prioritarios),
+        "placar_agentes": placar,
+        "publicacoes_hoje": hoje_blocos["publicacoes_hoje"],
+        "publicacoes_mercurio": hoje_blocos["publicacoes_mercurio"],
+        "atividades_hoje": hoje_blocos["atividades_hoje"],
+        "divisao_obrigacoes": {
+            "mercurio": {
+                "pendencias_chamados": len(grupos["mercurio"]),
+                "informativos_abertos": len(grupos["mercurio_informativos"]),
+                "chamados": grupos["mercurio"],
+                "modo_pauta": pauta.get("modo"),
+                "leads_drive_pendentes": lote_pend,
+            },
+            "raven": {
+                "pendencias_chamados": len(grupos["raven"]),
+                "informativos_abertos": len(grupos["raven_informativos"]),
+                "chamados": grupos["raven"],
+                "palacio_atrasados": st.get("palacio_atrasados", 0),
+            },
+            "marcus": {
+                "aprovacoes_pendentes": len(grupos["marcus"]),
+                "chamados": grupos["marcus"],
+                "vencidos": st.get("vencidos", 0),
+                "a_agendar": st.get("a_agendar", 0),
+                "retoques": st.get("retoques", 0),
+            },
+        },
+        "mesa_atualizada_em": mesa.get("atualizado_em", ""),
+        "drive_conectado": drive_ok,
+    }
+
+
+def _espelhar_index_operacional_drive(
+    caixa: dict[str, Any],
+    pasta_drive: Path | None = None,
+) -> None:
+    pasta = pasta_drive or DRIVE_MERCURIO_PADRAO
+    if not pasta.is_dir():
+        return
+    grupos = _classificar_obrigacoes_abertas(caixa)
+    placar = _montar_placar_agentes(caixa)
+    pm = placar["mercurio"]
+    pr = placar["raven"]
+    total_abertos = sum(1 for m in caixa.get("mensagens", []) if not m.get("resolvido"))
+    linhas = [
+        "# Index Operacional — Chamados Abertos & Divisão de Obrigações",
+        f"Atualizado automaticamente pela Estação em `{db.iso()}`.",
+        "",
+        "## Regra Obrigatória (Raven · Mercúrio · Marcus)",
+        "1. Antes de agir, responder ou propor tarefas, ler `GET /muse/index` (ou este arquivo + `QUADRO_VIVO_CHAMADOS.md`) e **comparar TODA resposta com os dados reais do sistema** (`/muse/*` + MCP `palacio_ler`/`palacio_buscar`/`assets_listar`), conforme sua skill — nunca inventar números, prazos ou rankings.",
+        "2. Atender chamados `urgente`/`alta` abertos primeiro e dividir obrigações por domínio:",
+        "   - **Mercúrio (Muse):** Instagram `@artofblackplague`, triagem de DMs, lotes `/muse/leads/lote`, campanhas, pautas e propostas no Drive (nunca interface visual nem código Git).",
+        "   - **Raven (Estação):** código React/Python, `atendimento.db`, painel `:8443`, Palácio `01 - Raven` e testes.",
+        "   - **Marcus (Criador):** aprovar projetos, publicações, mensagens externas, agendamentos e `git push`.",
+        "3. Quando concluir um chamado, atualizar `resolvido=true` (`POST /muse/chamados/resolver` ou botão no painel) para limpar a fila.",
+        "",
+        "## Gamificação & Critérios Obrigatórios (Mercúrio)",
+        f"- **Placar atual:** Mercúrio `Nv.{pm['nivel']} {pm['titulo']}` ({pm['xp']} XP · {pm['concluidas']} concluídas · {pm.get('entregas_arte', 0)} artes/posts) | Raven `Nv.{pr['nivel']} {pr['titulo']}` ({pr['xp']} XP · {pr['concluidas']} concluídas)",
+    ]
+    for pilar in placar["regras_gamificacao"]["pilares"]:
+        linhas.append(f"- **{pilar['titulo']} (peso {pilar['peso']}):** {pilar['regra']}")
+    linhas.extend([
+        "",
+        f"## Resumo Atual ({total_abertos} chamado(s) em aberto)",
+        f"- **Mercúrio:** {len(grupos['mercurio'])} chamado(s) em aberto",
+        f"- **Raven:** {len(grupos['raven'])} chamado(s) em aberto",
+        f"- **Marcus (aprovações):** {len(grupos['marcus'])} pendência(s)",
+        "",
+    ])
+    for chave, titulo in (
+        ("mercurio", "Obrigações abertas · Mercúrio"),
+        ("raven", "Obrigações abertas · Raven"),
+        ("marcus", "Pendências de aprovação · Marcus"),
+    ):
+        linhas.append(f"### {titulo} ({len(grupos[chave])})")
+        if not grupos[chave]:
+            linhas.append("- Nenhuma pendência aberta.")
+        else:
+            for item in grupos[chave]:
+                acao = f" — Ação: {item['acao_requerida']}" if item.get("acao_requerida") else ""
+                linhas.append(
+                    f"- `[{item['prioridade'].upper()}]` `{item['id']}` **{item['assunto']}**{acao}"
+                )
+        linhas.append("")
+
+    alvo_idx = pasta / "00 - Ponte" / "INDEX_OPERACIONAL.md"
+    alvo_idx.parent.mkdir(parents=True, exist_ok=True)
+    alvo_idx.write_text("\n".join(linhas), encoding="utf-8")
+
+
+def ler_atendimento_token() -> str:
+    """Lê `atendimento_token` de `visor/rede.json` para validar o painel visual."""
+    try:
+        d = json.loads((PASTA_VISOR / "rede.json").read_text(encoding="utf-8"))
+        return str(d.get("atendimento_token") or "").strip()
+    except (OSError, ValueError):
+        return ""
+
+
+def painel_admin_dados(
+    *,
+    auditoria_path: Path = AUDITORIA_PATH_PADRAO,
+    chamados_path: Path = CHAMADOS_PATH_PADRAO,
+    public_base_url: str = PUBLIC_BASE_URL_PADRAO,
+) -> dict[str, Any]:
+    """Snapshot completo da Ponte Mercúrio para a aba visual do Atendimento."""
+    caixa = _ler_caixa_chamados(chamados_path)
+    msgs = caixa.get("mensagens", [])
+    pendentes_mercurio = sum(
+        1 for m in msgs if m.get("para") == "Mercurio" and not m.get("lido_por_mercurio")
+    )
+    respostas_mercurio = sum(1 for m in msgs if m.get("de") == "Mercurio")
+
+    eventos: list[dict[str, Any]] = []
+    try:
+        if auditoria_path.is_file():
+            linhas = auditoria_path.read_text(encoding="utf-8", errors="replace").splitlines()
+            for ln in linhas[-40:]:
+                ln = ln.strip()
+                if not ln:
+                    continue
+                try:
+                    eventos.append(json.loads(ln))
+                except ValueError:
+                    continue
+    except OSError:
+        pass
+    eventos.reverse()
+
+    drive_ok = DRIVE_MERCURIO_PADRAO.is_dir()
+    lote_pendente = (
+        (DRIVE_MERCURIO_PADRAO / "03 - Atendimento" / "leads_entrada.json").is_file()
+        if drive_ok
+        else False
+    )
+
+    ultimo_contato_externo = next(
+        (
+            ev
+            for ev in eventos
+            if ev.get("ip") not in ("127.0.0.1", "::1", "local", "100.78.167.99")
+        ),
+        None,
+    )
+
+    mesa_info = ler_mesa_debate()
+    st_info = api.status()
+    pauta_info = pauta_agenda()
+    entregas_bruto = (
+        gerar_manifesto_entregas()
+        if drive_ok
+        else {"ok": True, "total_entregas": 0, "entregas": []}
+    )
+    entregas_topo = [
+        e for e in (entregas_bruto.get("entregas") or [])
+        if not str(e.get("nome") or "").startswith("todos_desenhos_transparentes/")
+    ]
+    entregas_info = {
+        "ok": entregas_bruto.get("ok", True),
+        "total_entregas": entregas_bruto.get("total_entregas", 0),
+        "pngs_transparentes": sum(
+            1 for e in (entregas_bruto.get("entregas") or [])
+            if str(e.get("nome") or "").startswith("todos_desenhos_transparentes/")
+        ),
+        "entregas": entregas_topo,
+    }
+    ordenadas = _ordenar_chamados(msgs)
+    urgentes_estritos = [m for m in ordenadas if _eh_urgente_real(m)]
+    urgentes_lista = [m for m in ordenadas if _eh_prioritario_aberto(m)]
+    resolvidos_total = sum(1 for m in msgs if m.get("resolvido"))
+    placar = _montar_placar_agentes(caixa, chamados_path=chamados_path, st=st_info)
+    hoje_blocos = chamados_store.publicacoes_e_atividades_hoje(caixa)
+    idx_completo = index_operacional(
+        chamados_path=chamados_path,
+        _caixa=caixa,
+        _st=st_info,
+        _pauta=pauta_info,
+        _mesa=mesa_info,
+        _placar=placar,
+        _hoje_blocos=hoje_blocos,
+    )
+    # Remove chaves pesadas já expostas na raiz do /ponte-admin/painel (~14.9 KB duplicados/poll)
+    _chaves_duplicadas_painel = {"placar_agentes", "publicacoes_hoje", "publicacoes_mercurio", "atividades_hoje"}
+    idx_painel = {k: v for k, v in idx_completo.items() if k not in _chaves_duplicadas_painel}
+
+    return {
+        "ok": True,
+        "funnel_url": public_base_url,
+        "drive_conectado": drive_ok,
+        "leads_drive_pendentes": lote_pendente,
+        "pendentes_mercurio": pendentes_mercurio,
+        "respostas_mercurio": respostas_mercurio,
+        "resolvidos_total": resolvidos_total,
+        "placar_agentes": placar,
+        "urgentes_abertos": len(urgentes_estritos),
+        "prioritarios_abertos": len(urgentes_lista),
+        "urgentes_lista": urgentes_lista[:10],
+        "publicacoes_hoje": hoje_blocos["publicacoes_hoje"],
+        "publicacoes_mercurio": hoje_blocos["publicacoes_mercurio"],
+        "atividades_hoje": hoje_blocos["atividades_hoje"],
+        "ultimo_contato_externo": ultimo_contato_externo,
+        "mensagens": ordenadas[:60],
+        "auditoria": eventos,
+        "mesa": mesa_info,
+        "pauta_agenda": pauta_info,
+        "entregas": entregas_info,
+        "index_operacional": idx_painel,
+    }
+
+
+def _mesa_padrao_texto() -> str:
+    return (
+        "# Mesa do Debate — Marcus, Raven & Mercúrio\n\n"
+        "- **Foco atual:** Campanha Projetos Exclusivos · Condição Especial de Fim de Ano (40 DMs de 07/12).\n"
+        "- **Pendência imediata:** Confirmar os `@instagram` reais faltantes dos 40 contatos para subir no Atendimento.\n"
+        "- **Regra:** Zero PII pública; preços fechados (piso R$ 200/h só interno); sinal pago antes do esboço.\n"
+    )
+
+
+def _listar_historico_mesa(
+    caminho_local: Path,
+    pasta_drive: Path,
+    limite: int = 20,
+) -> tuple[list[dict[str, Any]], int]:
+    """Lista snapshots em `historico_mesa` (local e Drive) sem expor o corpo inteiro."""
+    mapa: dict[str, Path] = {}
+    for pasta_hist in (
+        caminho_local.parent / "historico_mesa",
+        pasta_drive / "00 - Ponte" / "historico_mesa" if pasta_drive.is_dir() else None,
+    ):
+        if pasta_hist is None or not pasta_hist.is_dir():
+            continue
+        for arq in pasta_hist.glob("*.md"):
+            mapa.setdefault(arq.name, arq)
+
+    ordenados = sorted(
+        mapa.values(),
+        key=lambda p: (p.stat().st_mtime, p.name),
+        reverse=True,
+    )
+    itens: list[dict[str, Any]] = []
+    for arq in ordenados[:limite]:
+        st = arq.stat()
+        try:
+            primeira = next(
+                (ln.lstrip("# ").strip() for ln in arq.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()),
+                arq.stem,
+            )
+        except OSError:
+            primeira = arq.stem
+        itens.append(
+            {
+                "arquivo": arq.name,
+                "atualizado_em": datetime.fromtimestamp(st.st_mtime, tz=timezone.utc).isoformat(timespec="seconds"),
+                "resumo": primeira[:120],
+                "tamanho_bytes": st.st_size,
+            }
+        )
+    return itens, len(ordenados)
+
+
+def ler_mesa_debate(
+    pasta_drive: Path | None = None,
+    caminho_local: Path | None = None,
+) -> dict[str, Any]:
+    """Lê a Mesa do Debate (priorizando `00 - Ponte/MESA_DO_DEBATE.md` no Drive) e seu histórico."""
+    pasta_drive = pasta_drive or DRIVE_MERCURIO_PADRAO
+    caminho_local = caminho_local or MESA_LOCAL_PADRAO
+    caminho_drive = pasta_drive / "00 - Ponte" / "MESA_DO_DEBATE.md"
+    alvo_lido = None
+    origem = "padrao"
+    if pasta_drive.is_dir() and caminho_drive.is_file():
+        alvo_lido = caminho_drive
+        origem = "drive"
+    elif caminho_local.is_file():
+        alvo_lido = caminho_local
+        origem = "local"
+
+    if alvo_lido is not None:
+        conteudo = alvo_lido.read_text(encoding="utf-8", errors="replace")
+        atualizado_em = datetime.fromtimestamp(
+            alvo_lido.stat().st_mtime, tz=timezone.utc
+        ).isoformat(timespec="seconds")
+    else:
+        conteudo = _mesa_padrao_texto()
+        atualizado_em = db.iso()
+        salvar_mesa_debate(
+            {"conteudo": conteudo, "autor": "Raven"},
+            pasta_drive=pasta_drive,
+            caminho_local=caminho_local,
+        )
+
+    historico, historico_total = _listar_historico_mesa(caminho_local, pasta_drive)
+    return {
+        "ok": True,
+        "origem": origem,
+        "drive_sincronizado": pasta_drive.is_dir() and caminho_drive.is_file(),
+        "atualizado_em": atualizado_em,
+        "conteudo": conteudo,
+        "historico_total": historico_total,
+        "historico": historico,
+    }
+
+
+def _registrar_snapshot_mesa(
+    anterior: str,
+    caminho_local: Path,
+    pasta_drive: Path,
+) -> str:
+    primeira = next((ln.lstrip("# ").strip() for ln in anterior.splitlines() if ln.strip()), "mesa")
+    slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", primeira.lower()).strip("-")[:36] or "mesa"
+    snap_nome = f"mesa_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{slug}.md"
+    hist_local = caminho_local.parent / "historico_mesa"
+    hist_local.mkdir(parents=True, exist_ok=True)
+    (hist_local / snap_nome).write_text(anterior, encoding="utf-8")
+    if pasta_drive.is_dir():
+        hist_drive = pasta_drive / "00 - Ponte" / "historico_mesa"
+        hist_drive.mkdir(parents=True, exist_ok=True)
+        (hist_drive / snap_nome).write_text(anterior, encoding="utf-8")
+    return snap_nome
+
+
+def salvar_mesa_debate(
+    payload: dict[str, Any],
+    *,
+    pasta_drive: Path | None = None,
+    caminho_local: Path | None = None,
+) -> dict[str, Any]:
+    """Grava ou acumula na Mesa do Debate preservando snapshot anterior e resolvidos."""
+    pasta_drive = pasta_drive or DRIVE_MERCURIO_PADRAO
+    caminho_local = caminho_local or MESA_LOCAL_PADRAO
+    if not isinstance(payload, dict):
+        raise ValueError("payload JSON deve ser um objeto")
+
+    autor = str(payload.get("autor") or "Marcus").strip()[:60] or "Marcus"
+    modo = str(payload.get("modo") or "substituir").strip().lower()
+    conteudo_bruto = str(payload.get("conteudo") or payload.get("texto") or payload.get("item") or "")
+    if not conteudo_bruto.strip():
+        raise ValueError("campo 'conteudo' nao pode ficar vazio")
+    if len(conteudo_bruto) > 40_000:
+        raise ValueError("conteudo excede limite de 40000 caracteres")
+
+    anterior = ""
+    caminho_drive = pasta_drive / "00 - Ponte" / "MESA_DO_DEBATE.md"
+    if caminho_local.is_file():
+        anterior = caminho_local.read_text(encoding="utf-8", errors="replace")
+    elif pasta_drive.is_dir() and caminho_drive.is_file():
+        anterior = caminho_drive.read_text(encoding="utf-8", errors="replace")
+
+    if modo == "anexar" and anterior.strip():
+        selo = datetime.now().strftime("%Y-%m-%d %H:%M")
+        texto_final = f"{anterior.rstrip()}\n\n### [{selo}] {autor}\n{conteudo_bruto.strip()}\n"
+    elif modo == "arquivar_resolvido":
+        alvo_linha = conteudo_bruto.strip()
+        selo = datetime.now().strftime("%Y-%m-%d %H:%M")
+        entrada_arq = f"- [x] `{selo}` **{autor}** — {alvo_linha}\n"
+        for pasta_hist in (
+            caminho_local.parent / "historico_mesa",
+            pasta_drive / "00 - Ponte" / "historico_mesa" if pasta_drive.is_dir() else None,
+        ):
+            if pasta_hist is None:
+                continue
+            pasta_hist.mkdir(parents=True, exist_ok=True)
+            arq_res = pasta_hist / "mesa_resolvidos.md"
+            prev_res = arq_res.read_text(encoding="utf-8", errors="replace") if arq_res.is_file() else "# Resolvidos da Mesa\n\n"
+            arq_res.write_text(prev_res + entrada_arq, encoding="utf-8")
+        if anterior.strip():
+            linhas_filtradas = [ln for ln in anterior.splitlines() if alvo_linha.casefold() not in ln.casefold()]
+            texto_final = "\n".join(linhas_filtradas).rstrip() + "\n"
+        else:
+            texto_final = anterior or _mesa_padrao_texto()
+    else:
+        texto_final = conteudo_bruto.rstrip() + "\n"
+
+    caminho_local.parent.mkdir(parents=True, exist_ok=True)
+    snapshot_anterior = ""
+    if anterior.strip() and anterior != texto_final:
+        snapshot_anterior = _registrar_snapshot_mesa(anterior, caminho_local, pasta_drive)
+
+    caminho_local.write_text(texto_final, encoding="utf-8")
+
+    sincronizado_drive = False
+    arquivo_extra = ""
+    nome_arq = Path(str(payload.get("arquivo") or "").strip()).name
+    if nome_arq and not nome_arq.endswith(".md"):
+        nome_arq = f"{nome_arq}.md"
+    if pasta_drive.is_dir():
+        caminho_drive.parent.mkdir(parents=True, exist_ok=True)
+        caminho_drive.write_text(texto_final, encoding="utf-8")
+        if nome_arq and nome_arq.lower() != "mesa_do_debate.md":
+            extra_drive = pasta_drive / "02 - Mercurio para Raven" / "publicacoes" / nome_arq
+            extra_drive.parent.mkdir(parents=True, exist_ok=True)
+            extra_drive.write_text(texto_final, encoding="utf-8")
+            arquivo_extra = str(extra_drive)
+        sincronizado_drive = True
+
+    historico, historico_total = _listar_historico_mesa(caminho_local, pasta_drive)
+    return {
+        "ok": True,
+        "modo": modo,
+        "snapshot_anterior": snapshot_anterior,
+        "sincronizado_drive": sincronizado_drive,
+        "arquivo_extra": arquivo_extra,
+        "atualizado_em": db.iso(),
+        "autor": autor,
+        "conteudo": texto_final,
+        "historico_total": historico_total,
+        "historico": historico,
+    }
+
+
+def _hash_arquivo_entrega(arq: Path, tamanho: int) -> str:
+    if tamanho > 20_000_000:
+        return ""
+    h = hashlib.sha256()
+    with arq.open("rb") as fp:
+        for bloco in iter(lambda: fp.read(65536), b""):
+            h.update(bloco)
+    return h.hexdigest()[:12]
+
+
+def gerar_manifesto_entregas(pasta_drive: Path | None = None) -> dict[str, Any]:
+    """Gera `01 - Raven para Mercurio/manifesto_entregas.json` (incluindo os 62 PNGs) sem vazar PII."""
+    pasta_drive = pasta_drive or DRIVE_MERCURIO_PADRAO
+    pasta_entregas = pasta_drive / "01 - Raven para Mercurio"
+    manifesto_path = pasta_entregas / "manifesto_entregas.json"
+
+    cache_sha: dict[tuple[str, int, str], str] = {}
+    assinatura_anterior: list[tuple[str, int, str]] = []
+    if manifesto_path.is_file():
+        try:
+            ant = json.loads(manifesto_path.read_text(encoding="utf-8"))
+            for item in ant.get("entregas", []):
+                chave = (
+                    str(item.get("nome") or ""),
+                    int(item.get("tamanho_bytes") or 0),
+                    str(item.get("atualizado_em") or ""),
+                )
+                cache_sha[chave] = str(item.get("sha256_curto") or "")
+                assinatura_anterior.append(chave)
+        except (OSError, ValueError):
+            pass
+
+    entregas: list[dict[str, Any]] = []
+    assinatura_atual: list[tuple[str, int, str]] = []
+    if pasta_entregas.is_dir():
+        ignorar = {"desktop.ini", "manifesto_entregas.json", "credencial-ponte-tailscale.md"}
+        candidatos: list[tuple[str, Path]] = []
+        for arq in sorted(pasta_entregas.iterdir()):
+            if arq.is_file() and arq.name.lower() not in ignorar:
+                candidatos.append((arq.name, arq))
+        pasta_pngs = pasta_entregas / "todos_desenhos_transparentes"
+        if pasta_pngs.is_dir():
+            for arq in sorted(pasta_pngs.iterdir()):
+                if arq.is_file() and arq.suffix.lower() == ".png":
+                    candidatos.append((f"todos_desenhos_transparentes/{arq.name}", arq))
+
+        for nome_rel, arq in candidatos:
+            stat = arq.stat()
+            atual_em = datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat(timespec="seconds")
+            chave = (nome_rel, stat.st_size, atual_em)
+            assinatura_atual.append(chave)
+            sha = cache_sha.get(chave)
+            if sha is None:
+                sha = _hash_arquivo_entrega(arq, stat.st_size)
+            entregas.append(
+                {
+                    "nome": nome_rel,
+                    "extensao": arq.suffix.lower().lstrip("."),
+                    "tamanho_bytes": stat.st_size,
+                    "atualizado_em": atual_em,
+                    "sha256_curto": sha,
+                }
+            )
+
+    manifesto = {
+        "ok": True,
+        "gerado_em": db.iso(),
+        "pasta": "01 - Raven para Mercurio",
+        "total_entregas": len(entregas),
+        "entregas": entregas,
+    }
+    if pasta_drive.is_dir() and (assinatura_atual != assinatura_anterior or not manifesto_path.is_file()):
+        pasta_entregas.mkdir(parents=True, exist_ok=True)
+        manifesto_path.write_text(
+            json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    return manifesto
+
+
+def pauta_agenda(pasta_drive: Path | None = None) -> dict[str, Any]:
+    """Calcula a pauta editorial semanal a partir da agenda real + consentimentos."""
+    pasta_drive = pasta_drive or DRIVE_MERCURIO_PADRAO
+    ag = api.agenda_unificada({"fonte": "estudio"})
+    semana = ag.get("semana") or {}
+    dias = semana.get("dias") or []
+    sessoes_semana = sum(int(d.get("total") or 0) for d in dias)
+    horas_semana = round(sum(float(d.get("horas") or 0.0) for d in dias), 2)
+
+    dados_cli = api.clientes()
+    sit = dados_cli.get("contagens_situacao") or {}
+    consentidos_anon: list[dict[str, str]] = []
+    for c in dados_cli.get("clientes") or []:
+        if c.get("consentimento"):
+            consentidos_anon.append(
+                {
+                    "categoria": str(c.get("categoria") or ""),
+                    "ideia": str(c.get("ideia") or "Projeto autoral"),
+                    "ultima_tatuagem": str(c.get("ultima_tatuagem") or ""),
+                }
+            )
+
+    modo = "agenda_vazia" if sessoes_semana == 0 else "agenda_ativa"
+    diretriz = (
+        "Agenda da semana vazia: priorizar follow-up de Ato 1/Ato 2 e posts com CTA direto para Ver Projetos Disponíveis."
+        if modo == "agenda_vazia"
+        else "Agenda da semana ativa: publicar inscrições na pele com consentimento registrado e abrir horários da próxima semana."
+    )
+    manifesto = gerar_manifesto_entregas(pasta_drive)
+    return {
+        "ok": True,
+        "semana_inicio": semana.get("inicio", ""),
+        "semana_fim": semana.get("fim", ""),
+        "temporada": {
+            "curitiba_ate": "2026-12-15",
+            "tribo_do_sol_sc_inicio": "2026-12-16",
+            "tribo_do_sol_sc_fim": "2026-12-31",
+            "resumo": "Curitiba até 15/12/2026 · Estúdio Tribo do Sol (SC) de 16/12/2026 a 31/12/2026",
+        },
+        "modo": modo,
+        "diretriz": diretriz,
+        "sessoes_semana": sessoes_semana,
+        "horas_semana": horas_semana,
+        "funil": {
+            "aguardando_ato1": int(sit.get("aguardando", 0)),
+            "mostrei_ato2": int(sit.get("mostrei", 0)),
+            "respondeu": int(sit.get("respondeu", 0)),
+            "vencidos": int(dados_cli.get("vencidos_total", 0)),
+        },
+        "arquivo_vivo_consentidos_total": len(consentidos_anon),
+        "arquivo_vivo_elegiveis": consentidos_anon,
+        "total_entregas_manifesto": manifesto["total_entregas"],
+    }
+
+
+def emitir_chamado_raven(
+    assunto: str,
+    mensagem: str,
+    *,
+    prioridade: str = "",
+    categoria: str = "geral",
+    acao_requerida: str = "",
+    prazo_em: str = "",
+    expira_em: str = "",
+    foto: str = "",
+    foto_base64: str = "",
+    foto_nome: str = "",
+    tipo_midia: str = "",
+    cliente_id: Any = None,
+    cliente_nome: str = "",
+    caminho: Path | None = None,
+) -> dict[str, Any]:
+    """Regista um chamado direto da Raven para o Mercúrio com prioridade e ação requerida."""
+    alvo = caminho or CHAMADOS_PATH_PADRAO
+    caixa = _ler_caixa_chamados(alvo)
+    item = chamados_store.emitir_item_raven(
+        assunto,
+        mensagem,
+        prioridade=prioridade,
+        categoria=categoria,
+        acao_requerida=acao_requerida,
+        prazo_em=prazo_em,
+        expira_em=expira_em,
+        foto=foto,
+        foto_base64=foto_base64,
+        foto_nome=foto_nome,
+        tipo_midia=tipo_midia,
+        cliente_id=cliente_id,
+        cliente_nome=cliente_nome,
+        caminho=alvo,
+        caixa=caixa,
+    )
+    _gravar_caixa_chamados(caixa, alvo)
+    return item
+
+
+def listar_chamados(caminho: Path | None = None) -> dict[str, Any]:
+    alvo = caminho or CHAMADOS_PATH_PADRAO
+    caixa = _ler_caixa_chamados(alvo)
+    msgs = caixa.get("mensagens", [])
+    alterou = False
+    for m in msgs:
+        if m.get("para") == "Mercurio" and not m.get("lido_por_mercurio"):
+            m["lido_por_mercurio"] = True
+            m["lido_em"] = db.iso()
+            alterou = True
+    if alterou:
+        _gravar_caixa_chamados(caixa, alvo)
+    ordenadas = _ordenar_chamados(msgs[-30:])
+    urgentes = [m for m in ordenadas if _eh_urgente_real(m)]
+    prioritarios = [m for m in ordenadas if _eh_prioritario_aberto(m)]
+    return {
+        "ok": True,
+        "total": len(msgs),
+        "urgentes_abertos": len(urgentes),
+        "prioritarios_abertos": len(prioritarios),
+        "mensagens": ordenadas,
+    }
+
+
+def responder_chamado_mercurio(
+    payload: dict[str, Any],
+    caminho: Path | None = None,
+) -> dict[str, Any]:
+    alvo = caminho or CHAMADOS_PATH_PADRAO
+    caixa = _ler_caixa_chamados(alvo)
+    item = chamados_store.criar_item_mercurio(payload, caixa, exigir_resposta=True)
+    _gravar_caixa_chamados(caixa, alvo)
+    return {"ok": True, "registrado": item}
+
+
+def criar_chamado_mercurio(
+    payload: dict[str, Any],
+    caminho: Path | None = None,
+) -> dict[str, Any]:
+    """Permite ao Mercúrio abrir um chamado avulso do zero sem depender de `em_resposta_a`."""
+    alvo = caminho or CHAMADOS_PATH_PADRAO
+    caixa = _ler_caixa_chamados(alvo)
+    item = chamados_store.criar_item_mercurio(payload, caixa, exigir_resposta=False)
+    _gravar_caixa_chamados(caixa, alvo)
+    return {"ok": True, "chamado": item, "registrado": item}
+
+
+def resolver_chamado(
+    payload: dict[str, Any],
+    caminho: Path | None = None,
+) -> dict[str, Any]:
+    """Marca ou reabre um chamado como resolvido para limpar o alerta de urgência."""
+    if not isinstance(payload, dict):
+        raise ValueError("payload JSON deve ser um objeto")
+    alvo = caminho or CHAMADOS_PATH_PADRAO
+    alvo_id = str(payload.get("id") or "").strip()
+    if not alvo_id:
+        raise ValueError("campo 'id' obrigatorio")
+    resolvido = bool(payload.get("resolvido", True))
+    autor = str(payload.get("autor") or payload.get("resolvido_por") or "Marcus").strip()[:60]
+    caixa = _ler_caixa_chamados(alvo)
+    encontrado = None
+    for m in caixa.get("mensagens", []):
+        if m.get("id") == alvo_id:
+            m["resolvido"] = resolvido
+            m["resolvido_em"] = db.iso() if resolvido else ""
+            m["resolvido_por"] = autor if resolvido else ""
+            encontrado = m
+            break
+    if encontrado is None:
+        raise ValueError(f"chamado nao encontrado: {alvo_id}")
+    _gravar_caixa_chamados(caixa, alvo)
+    return {"ok": True, "chamado": encontrado}
+
+
+def editar_chamado(
+    payload: dict[str, Any],
+    caminho: Path | None = None,
+) -> dict[str, Any]:
+    """Edita assunto, mensagem, prioridade, categoria, acao_requerida, cliente_id ou foto."""
+    if not isinstance(payload, dict):
+        raise ValueError("payload JSON deve ser um objeto")
+    alvo = caminho or CHAMADOS_PATH_PADRAO
+    caixa = _ler_caixa_chamados(alvo)
+    encontrado = chamados_store.aplicar_edicao_chamado(payload, caixa, caminho=alvo)
+    _gravar_caixa_chamados(caixa, alvo)
+    return {"ok": True, "chamado": encontrado}
+
+
+def remover_chamado(
+    payload: dict[str, Any],
+    caminho: Path | None = None,
+) -> dict[str, Any]:
+    """Remove um chamado pelo painel administrativo do Marcus."""
+    if not isinstance(payload, dict):
+        raise ValueError("payload JSON deve ser um objeto")
+    alvo = caminho or CHAMADOS_PATH_PADRAO
+    alvo_id = str(payload.get("id") or "").strip()
+    if not alvo_id:
+        raise ValueError("campo 'id' obrigatorio")
+    caixa = _ler_caixa_chamados(alvo)
+    antes = caixa.get("mensagens", [])
+    depois = [m for m in antes if m.get("id") != alvo_id]
+    if len(depois) == len(antes):
+        raise ValueError(f"chamado nao encontrado: {alvo_id}")
+    caixa["mensagens"] = depois
+    _gravar_caixa_chamados(caixa, alvo)
+    return {"ok": True, "removido_id": alvo_id}
+
+
+def higienizar_chamados(
+    payload: dict[str, Any] | None = None,
+    caminho: Path | None = None,
+    historico_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Expira vencidos/Observados antigos e arquiva resolvidos para o Macbunto."""
+    opts = payload if isinstance(payload, dict) else {}
+    alvo = caminho or CHAMADOS_PATH_PADRAO
+    caixa = _ler_caixa_chamados(alvo, aplicar_higiene=False)
+    resumo = chamados_higiene.higienizar_caixa(
+        caixa,
+        manter_resolvidos=int(opts.get("manter_resolvidos", 12)),
+        forcar_observados=bool(opts.get("forcar_observados", True)),
+        historico_dir=historico_dir,
+        sincronizar_macbunto=bool(opts.get("sincronizar_macbunto", True)),
+    )
+    _gravar_caixa_chamados(caixa, alvo)
+    return resumo
+
+
+def ingerir_lote_drive(pasta_drive: Path | None = None) -> dict[str, Any]:
+    """Modo Drop-and-Burn local: delega para `ponte_crm.ingerir_lote_drive`."""
+    return ponte_crm.ingerir_lote_drive(pasta_drive or DRIVE_MERCURIO_PADRAO)
+
+
+# ------------------------------------------------------------ OpenAPI 3.1.0
+
+
+def gerar_openapi(public_base_url: str = PUBLIC_BASE_URL_PADRAO) -> dict[str, Any]:
+    """Schema OpenAPI 3.1.0 (delegado para `ponte_openapi`)."""
+    return ponte_openapi.gerar_openapi(public_base_url)
+
+
+# --------------------------------------------------------------- Servidor HTTP
+
+
+class PonteMuseServer(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def __init__(
+        self,
+        server_address: tuple[str, int],
+        token: str,
+        *,
+        auditoria_path: Path = AUDITORIA_PATH_PADRAO,
+        public_base_url: str = PUBLIC_BASE_URL_PADRAO,
+    ):
+        super().__init__(server_address, PonteMuseHandler)
+        self.muse_token = token
+        self.auditoria_path = auditoria_path
+        self.public_base_url = public_base_url
+
+
+class PonteMuseHandler(BaseHTTPRequestHandler):
+    server: PonteMuseServer
+
+    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+        return
+
+    def _origem_ip(self) -> str:
+        xff = str(self.headers.get("X-Forwarded-For") or "").split(",", 1)[0].strip()
+        if xff:
+            return xff[:64]
+        return self.client_address[0] if self.client_address else "local"
+
+    def _aplicar_cors_painel(self) -> None:
+        origem = str(self.headers.get("Origin") or "").strip()
+        permitidas = {
+            "http://127.0.0.1:8770",
+            "http://localhost:8770",
+            "http://127.0.0.1:5173",
+            "http://localhost:5173",
+            "http://127.0.0.1:5174",
+            "http://localhost:5174",
+        }
+        if origem in permitidas:
+            self.send_header("Access-Control-Allow-Origin", origem)
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Panel-Token, Authorization")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+
+    def _responder_json(
+        self,
+        dados: dict[str, Any],
+        status_http: int = 200,
+        *,
+        rota: str = "",
+        detalhe: str = "",
+        auditar: bool = True,
+    ) -> None:
+        corpo = json.dumps(dados, ensure_ascii=False).encode("utf-8")
+        self.send_response(status_http)
+        self._aplicar_cors_painel()
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(corpo)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(corpo)
+        if auditar:
+            detalhe_log = detalhe
+            consulta = urlparse(self.path).query
+            if consulta:
+                # Só as CHAVES da query: prova que houve filtro, sem PII.
+                chaves = sorted(
+                    {par.split("=", 1)[0][:24] for par in consulta.split("&") if par}
+                )
+                if chaves:
+                    detalhe_log = f"{detalhe} | q={','.join(chaves)}".strip(" |")
+            _auditar(
+                self.server.auditoria_path,
+                metodo=self.command or "HTTP",
+                rota=rota or normalizar_rota(self.path),
+                status_http=status_http,
+                origem_ip=self._origem_ip(),
+                detalhe=detalhe_log,
+            )
+
+    @staticmethod
+    def _eh_loopback_ip(bruto: str) -> bool:
+        ip = str(bruto or "").strip().lower()
+        if ip.startswith("::ffff:"):
+            ip = ip[7:]
+        return ip in ("127.0.0.1", "::1", "localhost") or ip.startswith("127.")
+
+    def _exigir_auth_painel(self, rota: str) -> bool:
+        """Autentica o painel visual do Marcus (bloqueado se vier do Funnel público)."""
+        if self.headers.get("Tailscale-Funnel-Request"):
+            self._responder_json(
+                {"ok": False, "error": "rota exclusiva da Tailnet privada"},
+                403,
+                rota=rota,
+                detalhe="painel_bloqueado_funnel",
+            )
+            return False
+        ip_cliente = self.client_address[0] if self.client_address else ""
+        xff = str(self.headers.get("X-Forwarded-For") or "").split(",", 1)[0].strip()
+        loopback_puro = self._eh_loopback_ip(ip_cliente) and (
+            not xff or self._eh_loopback_ip(xff)
+        )
+        if loopback_puro:
+            return True
+        tok_painel = ler_atendimento_token()
+        recebido = extrair_token_headers(self.headers)
+        if (tok_painel and recebido and secrets.compare_digest(recebido, tok_painel)) or (
+            recebido and secrets.compare_digest(recebido, self.server.muse_token)
+        ):
+            return True
+        self._responder_json(
+            {"ok": False, "error": "token do painel necessario"},
+            401,
+            rota=rota,
+            detalhe="painel_401",
+            auditar=False,
+        )
+        return False
+
+    def do_OPTIONS(self) -> None:  # noqa: N802
+        self.send_response(204)
+        self._aplicar_cors_painel()
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _exigir_auth(self, rota: str) -> bool:
+        if not _verificar_rate_limit():
+            self._responder_json(
+                {"ok": False, "error": "rate limit excedido, aguarde 60s"},
+                429,
+                rota=rota,
+                detalhe="rate_limit",
+            )
+            return False
+        if not autenticado(self.headers, self.server.muse_token):
+            diag = diagnostico_auth_headers(self.headers)
+            self._responder_json(
+                {
+                    "ok": False,
+                    "error": "bearer token da Ponte Mercurio invalido ou ausente",
+                    "diagnostico_header": diag,
+                },
+                401,
+                rota=rota,
+                detalhe=f"auth_falhou:{diag}",
+            )
+            return False
+        return True
+
+    def _ler_json(self, rota: str, limite_bytes: int = MAX_BODY_BYTES) -> dict[str, Any] | None:
+        try:
+            tamanho = int(self.headers.get("Content-Length") or "0")
+        except ValueError:
+            tamanho = -1
+        if tamanho < 0 or tamanho > limite_bytes:
+            self._responder_json(
+                {"ok": False, "error": f"payload invalido ou acima de {limite_bytes} bytes"},
+                413,
+                rota=rota,
+                detalhe="payload_grande",
+            )
+            return None
+        bruto = self.rfile.read(tamanho) if tamanho > 0 else b"{}"
+        try:
+            dados = json.loads(bruto.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            self._responder_json(
+                {"ok": False, "error": "JSON malformado"},
+                400,
+                rota=rota,
+                detalhe="json_invalido",
+            )
+            return None
+        if not isinstance(dados, dict):
+            self._responder_json(
+                {"ok": False, "error": "corpo JSON deve ser um objeto"},
+                400,
+                rota=rota,
+                detalhe="json_nao_objeto",
+            )
+            return None
+        return dados
+
+    def do_GET(self) -> None:  # noqa: N802
+        rota_bruta = urlparse(self.path).path.rstrip("/") or "/"
+        if rota_bruta == "/ponte-admin/painel":
+            if not self._exigir_auth_painel(rota_bruta):
+                return
+            self._responder_json(
+                painel_admin_dados(
+                    auditoria_path=self.server.auditoria_path,
+                    public_base_url=self.server.public_base_url,
+                ),
+                200,
+                rota=rota_bruta,
+                auditar=False,
+            )
+            return
+        if rota_bruta == "/ponte-admin/chamado/foto":
+            if not self._exigir_auth_painel(rota_bruta):
+                return
+            qs = parse_qs(urlparse(self.path).query)
+            nome = Path(str((qs.get("arq") or [""])[0])).name
+            alvo = CHAMADOS_FOTOS_PADRAO / nome
+            if not nome or not alvo.is_file():
+                self._responder_json({"ok": False, "error": "foto nao encontrada"}, 404, rota=rota_bruta, auditar=False)
+                return
+            mime = _EXTS_FOTO.get(alvo.suffix.lower(), "application/octet-stream")
+            dados_bin = alvo.read_bytes()
+            self.send_response(200)
+            self._aplicar_cors_painel()
+            self.send_header("Content-Type", mime)
+            self.send_header("Content-Length", str(len(dados_bin)))
+            self.send_header("Cache-Control", "private, max-age=300")
+            self.end_headers()
+            self.wfile.write(dados_bin)
+            return
+
+        rota = normalizar_rota(self.path)
+        if rota in ("/", "/health"):
+            caixa = _ler_caixa_chamados()
+            msgs_h = caixa.get("mensagens", [])
+            pendentes = sum(
+                1
+                for m in msgs_h
+                if m.get("para") == "Mercurio" and not m.get("lido_por_mercurio")
+            )
+            urgentes_h = sum(1 for m in msgs_h if _eh_urgente_real(m))
+            prioritarios_h = sum(1 for m in msgs_h if _eh_prioritario_aberto(m))
+            self._responder_json(
+                {
+                    "ok": True,
+                    "servico": "ponte-muse-raven",
+                    "agente_remoto": "Mercurio",
+                    "versao": __version__,
+                    "chamados_pendentes_raven": pendentes,
+                    "urgentes_abertos": urgentes_h,
+                    "prioritarios_abertos": prioritarios_h,
+                },
+                200,
+                rota=rota,
+                detalhe="health",
+            )
+            return
+
+        if rota == "/openapi.json":
+            self._responder_json(
+                gerar_openapi(self.server.public_base_url),
+                200,
+                rota=rota,
+                detalhe="openapi",
+            )
+            return
+
+        if rota in ("/docs", "/redoc"):
+            self.send_response(302)
+            self.send_header("Location", "/muse/openapi.json")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+
+        # Rota que não existe devolve 404 ANTES da auth: assim o Mercúrio
+        # distingue «rota inventada» de «token errado» (antes tudo caía em 401).
+        if rota not in ROTAS_GET_AUTENTICADAS:
+            self._responder_json(
+                {
+                    "ok": False,
+                    "error": f"rota GET desconhecida: {rota}",
+                    "dica": "GET /muse/docs devolve o schema OpenAPI 3.1",
+                },
+                404,
+                rota=rota,
+                detalhe="404_rota",
+            )
+            return
+
+        if not self._exigir_auth(rota):
+            return
+
+        params = parse_qs(urlparse(self.path).query)
+        try:
+            if rota == "/status":
+                res = api.status()
+                res["drive"] = estado_drive()
+                self._responder_json(res, 200, rota=rota, detalhe="status")
+            elif rota == "/clientes":
+                res = clientes_filtrados(params)
+                self._responder_json(
+                    res,
+                    200,
+                    rota=rota,
+                    detalhe=f"clientes={len(res.get('clientes', []))}",
+                )
+            elif rota == "/cliente/interacoes":
+                cid = (params.get("id") or ["0"])[0]
+                res = api.cliente_interacoes(int(cid))
+                self._responder_json(res, 200, rota=rota, detalhe=f"cliente_id={cid}")
+            elif rota == "/agenda":
+                res = api.agenda_unificada(params)
+                self._responder_json(res, 200, rota=rota, detalhe="agenda")
+            elif rota == "/chamados":
+                res = listar_chamados()
+                self._responder_json(res, 200, rota=rota, detalhe=f"chamados={res['total']}")
+            elif rota == "/mesa":
+                res = ler_mesa_debate()
+                self._responder_json(res, 200, rota=rota, detalhe=f"mesa={res['origem']}")
+            elif rota == "/entregas":
+                res = gerar_manifesto_entregas()
+                self._responder_json(res, 200, rota=rota, detalhe=f"entregas={res['total_entregas']}")
+            elif rota == "/pauta-agenda":
+                res = pauta_agenda()
+                self._responder_json(res, 200, rota=rota, detalhe=f"pauta={res['modo']}")
+            elif rota == "/index":
+                res = index_operacional()
+                self._responder_json(
+                    res,
+                    200,
+                    rota=rota,
+                    detalhe=f"abertos={res['chamados_abertos_total']}",
+                )
+            else:
+                self._responder_json(
+                    {"ok": False, "error": f"rota GET desconhecida: {rota}"},
+                    404,
+                    rota=rota,
+                    detalhe="404",
+                )
+        except ValueError as exc:
+            self._responder_json(
+                {"ok": False, "error": str(exc)},
+                400,
+                rota=rota,
+                detalhe=f"erro:{exc}",
+            )
+
+    def do_POST(self) -> None:  # noqa: N802
+        rota_bruta = urlparse(self.path).path.rstrip("/") or "/"
+        if rota_bruta in (
+            "/ponte-admin/chamado",
+            "/ponte-admin/chamado/resolver",
+            "/ponte-admin/chamado/editar",
+            "/ponte-admin/chamado/remover",
+            "/ponte-admin/chamados/higienizar",
+            "/ponte-admin/palacio/foto",
+            "/ponte-admin/ingerir-drive",
+            "/ponte-admin/mesa",
+        ):
+            if not self._exigir_auth_painel(rota_bruta):
+                return
+            limite = (
+                MAX_ADMIN_BODY_BYTES
+                if rota_bruta in ("/ponte-admin/chamado", "/ponte-admin/chamado/editar", "/ponte-admin/palacio/foto")
+                else MAX_BODY_BYTES
+            )
+            payload = self._ler_json(rota_bruta, limite_bytes=limite)
+            if payload is None:
+                return
+            try:
+                if rota_bruta == "/ponte-admin/ingerir-drive":
+                    res = ingerir_lote_drive()
+                elif rota_bruta == "/ponte-admin/mesa":
+                    res = salvar_mesa_debate({**payload, "autor": payload.get("autor") or "Marcus"})
+                elif rota_bruta == "/ponte-admin/chamado/resolver":
+                    res = resolver_chamado({**payload, "autor": payload.get("autor") or "Marcus"})
+                elif rota_bruta == "/ponte-admin/chamado/editar":
+                    res = editar_chamado({**payload, "autor": payload.get("autor") or "Marcus"})
+                elif rota_bruta == "/ponte-admin/chamado/remover":
+                    res = remover_chamado(payload)
+                elif rota_bruta == "/ponte-admin/chamados/higienizar":
+                    res = higienizar_chamados(payload)
+                elif rota_bruta == "/ponte-admin/palacio/foto":
+                    res = chamados_store.editar_foto_palacio_item(payload)
+                else:
+                    assunto = str(payload.get("assunto") or "Chamado da Estação Raven").strip()
+                    msg = str(payload.get("mensagem") or "").strip()
+                    if not msg:
+                        raise ValueError("mensagem obrigatoria")
+                    item = emitir_chamado_raven(
+                        assunto,
+                        msg,
+                        prioridade=str(payload.get("prioridade") or ""),
+                        categoria=str(payload.get("categoria") or "geral"),
+                        acao_requerida=str(payload.get("acao_requerida") or ""),
+                        prazo_em=str(payload.get("prazo_em") or ""),
+                        foto=str(payload.get("foto") or ""),
+                        foto_base64=str(payload.get("foto_base64") or ""),
+                        foto_nome=str(payload.get("foto_nome") or ""),
+                        tipo_midia=str(payload.get("tipo_midia") or ""),
+                        cliente_id=payload.get("cliente_id"),
+                        cliente_nome=str(payload.get("cliente_nome") or ""),
+                    )
+                    res = {"ok": True, "chamado": item}
+                self._responder_json(res, 200, rota=rota_bruta, auditar=False)
+            except ValueError as exc:
+                self._responder_json({"ok": False, "error": str(exc)}, 400, rota=rota_bruta, auditar=False)
+            return
+
+        rota = normalizar_rota(self.path)
+        if not self._exigir_auth(rota):
+            return
+
+        if rota.endswith("/delete") or rota in ("/palacio/fechar", "/palacio/reabrir"):
+            self._responder_json(
+                {
+                    "ok": False,
+                    "error": "operacao destrutiva bloqueada na Ponte Mercurio — exclusiva do Marcus na Consola local",
+                },
+                403,
+                rota=rota,
+                detalhe="bloqueado_403",
+            )
+            return
+
+        payload = self._ler_json(rota)
+        if payload is None:
+            return
+
+        rotas_post = {
+            "/lead": lead_upsert,
+            "/cliente/add": lead_upsert,
+            "/leads/lote": leads_lote,
+            "/cliente/update": api.cliente_update,
+            "/interacao": api.cliente_interacao,
+            "/cliente/interacao": api.cliente_interacao,
+            "/mensagem": api.mensagem,
+            "/sessao/add": api.sessao_add,
+            "/sessao/update": api.sessao_update,
+            "/palacio/add": palacio_item_mercurio,
+            "/palacio/update": palacio_update_mercurio,
+            "/palacio/feito": api.palacio_feito,
+            "/chamados/novo": criar_chamado_mercurio,
+            "/chamados/responder": responder_chamado_mercurio,
+            "/chamados/resolver": resolver_chamado,
+            "/mesa": salvar_mesa_debate,
+        }
+        funcao = rotas_post.get(rota)
+        if funcao is None:
+            self._responder_json(
+                {"ok": False, "error": f"rota POST desconhecida: {rota}"},
+                404,
+                rota=rota,
+                detalhe="404",
+            )
+            return
+
+        try:
+            res = funcao(payload)
+            detalhe = "ok"
+            if isinstance(res, dict):
+                if "acao" in res and isinstance(res.get("cliente"), dict):
+                    detalhe = f"acao={res['acao']} cliente_id={res['cliente'].get('id')}"
+                elif "criados" in res:
+                    detalhe = f"lote criados={res.get('criados')} atualizados={res.get('atualizados')}"
+            self._responder_json(res, 200, rota=rota, detalhe=detalhe)
+        except ValueError as exc:
+            self._responder_json(
+                {"ok": False, "error": str(exc)},
+                400,
+                rota=rota,
+                detalhe=f"erro:{exc}",
+            )
+
+    def do_DELETE(self) -> None:  # noqa: N802
+        rota = normalizar_rota(self.path)
+        self._responder_json(
+            {
+                "ok": False,
+                "error": "metodo DELETE bloqueado na Ponte Mercurio",
+            },
+            403,
+            rota=rota,
+            detalhe="delete_bloqueado",
+        )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Ponte Mercúrio (Meta Muse) <-> Raven Atendimento")
+    parser.add_argument("--host", default="127.0.0.1", help="Host de escuta (padrão: 127.0.0.1)")
+    parser.add_argument("--porta", type=int, default=PORTA_PADRAO, help=f"Porta local (padrão: {PORTA_PADRAO})")
+    parser.add_argument("--public-url", default=PUBLIC_BASE_URL_PADRAO, help="URL pública do Tailscale Funnel")
+    parser.add_argument("--ingerir-drive", action="store_true", help="Ingere e apaga leads_entrada.json do Drive Mercúrio")
+    parser.add_argument("--gerar-openapi", default="", help="Grava o openapi.json no caminho indicado e sai")
+    args = parser.parse_args(argv)
+
+    if args.gerar_openapi:
+        alvo = Path(args.gerar_openapi)
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        alvo.write_text(
+            json.dumps(gerar_openapi(args.public_url), ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        print(f"[ponte_muse] OpenAPI gravado em {alvo}")
+        return 0
+
+    if args.ingerir_drive:
+        resultado = ingerir_lote_drive()
+        print(json.dumps(resultado, ensure_ascii=False, indent=2))
+        return 0 if resultado.get("ok") else 1
+
+    token = ler_ou_criar_token()
+    servidor = PonteMuseServer(
+        (args.host, args.porta),
+        token,
+        public_base_url=args.public_url,
+    )
+    print(
+        f"[ponte_muse] Viva em http://{args.host}:{args.porta} "
+        f"(funnel -> {args.public_url})",
+        flush=True,
+    )
+    try:
+        servidor.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        servidor.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

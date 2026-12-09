@@ -314,6 +314,112 @@ def testar_cascata(cliente_id: int, sessao_id: int) -> None:
     )
 
 
+def testar_gatilhos_financeiro_e_lembretes() -> None:
+    """Sinal pago abre esboco no Palacio; sessao futura gera lembrete 48h/24h; feita cobra saldo."""
+    c = api.cliente_add(
+        {
+            "nome": "Carlos Sinal",
+            "whats": "41999112233",
+            "ideia": "Corvo antebraco",
+            "situacao": "combinado",
+            "valor_total": "R$ 1.000",
+        }
+    )
+    cid = c["cliente"]["id"]
+
+    # 1. Sinal pago -> situacao vira pago, proxima_acao = esboco e cria tarefa no Palacio
+    upd = api.cliente_update({"id": cid, "valor_pago": "R$ 500"})
+    ok(upd["cliente"]["situacao"] == "pago", "sinal pago deveria avancar para 'pago'")
+    ok(upd["cliente"]["proxima_acao"] == "esboco", "sinal pago deveria abrir proxima_acao 'esboco'")
+    pal = api.agenda_palacio({"dia": date.today().isoformat()})
+    ok(
+        any(f"cliente:{cid}" == t["alvo"] and "Esboço" in t["texto"] for t in pal["dia"]["tarefas"]),
+        "sinal pago deveria criar tarefa de esboco no Palacio",
+    )
+
+    # 2. Sessao amanha -> entra nos lembretes 24h e no resumo semanal financeiro
+    amanha = (date.today() + timedelta(days=1)).isoformat()
+    ses = api.sessao_add(
+        {
+            "cliente_id": cid,
+            "dia": amanha,
+            "hora": "14:00",
+            "duracao_min": 180,
+            "valor_total": "1000",
+            "valor_sinal": "500",
+            "status": "sinal_pago",
+            "descricao": "Corvo gravura",
+        }
+    )
+    sid = ses["sessao"]["id"]
+    ag = api.agenda({"dia": [amanha]})
+    lems = [l for l in ag.get("lembretes", []) if l["sessao_id"] == sid]
+    ok(len(lems) == 1 and lems[0]["janela"] == "24h", "sessao de amanha deveria gerar lembrete 24h")
+    ok("wa.me/41999112233" in lems[0]["url_whats"], "lembrete deveria montar link wa.me")
+
+    cli_data = api.clientes()
+    sem = cli_data["financeiro"].get("semana")
+    ok(sem is not None and sem["sessoes"] >= 1, "resumo semanal financeiro ausente")
+    ok(sem["entrou"] >= 500.0 and sem["a_receber"] >= 500.0, "valores semanais errados")
+
+    # 3. Sessao feita com saldo pendente -> tatuei + proxima_acao = cobrar
+    api.sessao_update({"id": sid, "status": "feita"})
+    lista = api.clientes()
+    carlos = next(x for x in lista["clientes"] if x["id"] == cid)
+    ok(carlos["situacao"] == "tatuei", "sessao feita deveria marcar cliente como tatuei")
+    ok(carlos["proxima_acao"] == "cobrar", "sessao feita com saldo deveria marcar cobranca")
+
+    api.cliente_delete({"id": cid})
+
+
+def testar_preferencias_painel(pasta: Path) -> None:
+    anterior = api.PREFERENCIAS_PATH
+    api.PREFERENCIAS_PATH = pasta / "preferencias_painel.json"
+    try:
+        ini = api.preferencias()
+        ok(ini["ok"] is True and ini["preferencias"]["hoje"]["meta_contatos_dia"] == 5, "preferencias padrao erradas")
+        salvo = api.preferencias_salvar({
+            "hoje": {"layout": "focado", "meta_contatos_dia": 8, "sidebar_ipad": "expandida"},
+            "aparencia": {"modo": "escuro", "contraste": "forte", "preset": "cyber-gotico"},
+        })
+        ok(salvo["ok"] is True, "preferencias_salvar deveria retornar ok")
+        lido = api.preferencias()["preferencias"]
+        ok(lido["hoje"]["layout"] == "focado" and lido["hoje"]["meta_contatos_dia"] == 8, "preferencias do hoje nao persistiram")
+        ok(lido["hoje"]["sidebar_ipad"] == "expandida", "preferencia sidebar_ipad nao persistiu")
+        ok(lido["aparencia"]["preset"] == "cyber-gotico", "preferencia aparencia nao persistiu")
+    finally:
+        api.PREFERENCIAS_PATH = anterior
+
+
+def testar_mesclagem_e_idempotencia() -> None:
+    p1 = api.cliente_add({"nome": "Lucas Antigo", "situacao": "sem_grana"})["cliente"]["id"]
+    p2 = api.cliente_add({"nome": "Lucas Novo", "instagram": "@lucasguita", "ideia": "corvo"})["cliente"]["id"]
+    r1 = api.cliente_interacao({
+        "cliente_id": p2,
+        "tipo": "nota",
+        "canal": "instagram",
+        "direcao": "chegou",
+        "texto": "DM historica 2026-12-07",
+        "quando": "2026-12-07T15:00:00+00:00",
+        "idempotente": True,
+    })
+    r2 = api.cliente_interacao({
+        "cliente_id": p2,
+        "tipo": "nota",
+        "canal": "instagram",
+        "direcao": "chegou",
+        "texto": "DM historica 2026-12-07",
+        "quando": "2026-12-07T15:00:00+00:00",
+        "idempotente": True,
+    })
+    ok(r1["interacao"]["id"] == r2["interacao"]["id"], "interacao idempotente nao deveria duplicar")
+    mesclado = api.cliente_mesclar({"origem_id": p2, "destino_id": p1})
+    ok(mesclado["ok"] is True and mesclado["removido_id"] == p2, "mesclagem falhou")
+    ok(mesclado["cliente"]["instagram"] == "lucasguita", "mesclagem deveria transferir @instagram")
+    ok(mesclado["cliente"]["interacoes"]["total"] >= 1, "mesclagem deveria transferir timeline")
+    api.cliente_delete({"id": p1})
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="atendimento-") as temporaria:
         pasta = Path(temporaria)
@@ -328,6 +434,9 @@ def main() -> int:
         testar_mensagem()
         testar_status()
         testar_cascata(cliente_id, sessao_id)
+        testar_gatilhos_financeiro_e_lembretes()
+        testar_preferencias_painel(pasta)
+        testar_mesclagem_e_idempotencia()
 
     print(f"OK ({VERIFICACOES} verificacoes)")
     return 0

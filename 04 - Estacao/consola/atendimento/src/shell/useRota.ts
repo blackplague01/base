@@ -47,8 +47,3 @@ export function useRota(): Rota {
 
   return rota
 }
-
-/** Chave para o react-query trocar de consulta quando a rota muda. */
-export function chaveRota(rota: Rota): string {
-  return `${rota.area}/${rota.vista}`
-}

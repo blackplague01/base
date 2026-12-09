@@ -18,7 +18,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Copy,
   GripVertical,
+  MessageCircle,
   Pencil,
   Plus,
   RotateCcw,
@@ -40,6 +42,7 @@ import { useClientes } from '../clientes/useClientes'
 import { useRota } from '../../shell/useRota'
 import { diaCurto, diaMes, hoje, isoDia, maisDias, segundaDe } from '../../lib/format'
 import type {
+  LembreteSessao,
   Mes,
   PalacioArquivo as PalacioDiaFechado,
   PalacioDia,
@@ -237,6 +240,7 @@ export function Agenda() {
                 />
               )}
               <Tray itens={data.a_agendar} aoAgendar={agendar} />
+              <LembretesSessao itens={data.lembretes ?? []} />
               <Retoques itens={data.retoques} />
             </aside>
           </div>
@@ -503,6 +507,72 @@ function Tray({
           ))}
         </ul>
       )}
+    </section>
+  )
+}
+
+function LembretesSessao({ itens }: { itens: LembreteSessao[] }) {
+  const [copiadoId, setCopiadoId] = useState<number | null>(null)
+  if (itens.length === 0) return null
+  return (
+    <section className="rounded-[10px] border border-accent/40 bg-panel">
+      <header className="flex items-center gap-2 border-b border-line px-3 py-2">
+        <MessageCircle size={13} className="text-accent" />
+        <span className="text-[12px] font-semibold">Lembretes 48h / 24h</span>
+        <span className="ml-auto rounded-full bg-accent/15 px-2 text-[11px] tabular-nums text-accent">
+          {itens.length}
+        </span>
+      </header>
+      <ul className="flex flex-col">
+        {itens.map((l) => (
+          <li key={l.sessao_id} className="flex flex-col gap-1 border-b border-line/60 px-3 py-2 last:border-b-0">
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncar text-[12px] font-medium">{l.nome}</span>
+              <span className="shrink-0 rounded bg-panel2 px-1.5 py-0.5 text-[10px] font-semibold text-accent">
+                {l.janela}
+              </span>
+            </div>
+            <span className="text-[10.5px] text-muted">
+              {diaCurto(l.dia)}{l.hora ? ` · ${l.hora}` : ''}{l.descricao ? ` · ${l.descricao}` : ''}
+            </span>
+            <div className="mt-0.5 flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(l.texto_rascunho).catch(() => {})
+                  setCopiadoId(l.sessao_id)
+                  setTimeout(() => setCopiadoId(null), 1500)
+                }}
+                className="flex items-center gap-1 rounded-[6px] border border-line px-1.5 py-0.5 text-[10px] text-muted hover:text-txt"
+              >
+                {copiadoId === l.sessao_id ? <Check size={10} /> : <Copy size={10} />}
+                {copiadoId === l.sessao_id ? 'copiado' : 'copiar'}
+              </button>
+              {l.url_whats && (
+                <a
+                  href={l.url_whats}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="rounded-[6px] bg-accent/15 px-1.5 py-0.5 text-[10px] font-medium text-accent hover:bg-accent/25"
+                >
+                  WhatsApp
+                </a>
+              )}
+              {l.url_instagram && (
+                <a
+                  href={l.url_instagram}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  onClick={() => navigator.clipboard.writeText(l.texto_rascunho).catch(() => {})}
+                  className="rounded-[6px] border border-line px-1.5 py-0.5 text-[10px] text-muted hover:text-txt"
+                >
+                  IG (copiar+abrir)
+                </a>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
@@ -838,7 +908,7 @@ function PalacioLinha({
           <Clock size={10} /> {item.hora}
         </span>
       )}
-      {item.tipo === 'tarefa' && (
+      {item.tipo !== 'obrigacao' && (
         <span
           className={
             'shrink-0 text-[10px] uppercase ' +
@@ -899,6 +969,7 @@ function PalacioItemModal({
   const [aviso, setAviso] = useState(item?.aviso ?? '')
   const [observacao, setObservacao] = useState(item?.observacao ?? '')
   const [prazo, setPrazo] = useState(item?.prazo ?? '')
+  const [linkPublicado, setLinkPublicado] = useState(item?.link_publicado ?? '')
   const [erro, setErro] = useState('')
 
   const salvar = () => {
@@ -916,6 +987,7 @@ function PalacioItemModal({
       aviso: tipo === 'obrigacao' ? aviso : '',
       observacao: observacao.trim(),
       prazo,
+      link_publicado: linkPublicado.trim(),
     }
     if (editando && item) {
       update.mutate(
@@ -978,6 +1050,8 @@ function PalacioItemModal({
               >
                 <option value="tarefa">tarefa</option>
                 <option value="obrigacao">obrigação</option>
+                <option value="publicacao">publicaÇÃo</option>
+                <option value="criacao">criaÇÃo</option>
               </select>
             </PalacioCampo>
             <PalacioCampo rotulo="Prioridade">
@@ -1041,6 +1115,18 @@ function PalacioItemModal({
               onChange={(e) => setPrazo(e.target.value)}
             />
           </PalacioCampo>
+
+          {(tipo === 'publicacao' || tipo === 'criacao' || linkPublicado) && (
+            <PalacioCampo rotulo="Link do post / Reels publicado" dica="opcional">
+              <input
+                type="url"
+                className="input"
+                value={linkPublicado}
+                onChange={(e) => setLinkPublicado(e.target.value)}
+                placeholder="https://instagram.com/p/..."
+              />
+            </PalacioCampo>
+          )}
 
           <PalacioCampo rotulo="Nota / mensagem" dica="opcional">
             <textarea

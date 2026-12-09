@@ -84,6 +84,16 @@ export interface Cliente {
   perfil: string
   link: string
   mensagem: string
+  mensagem_projetos?: string
+  // Plano 0 (inicio / Ato 1)
+  tema: string
+  regiao_corpo: string
+  tamanho_aproximado: string
+  foto_regiao: string
+  referencias: string
+  serie: string
+  origem: string
+  data_origem: string
 }
 
 export interface ResumoInteracoes {
@@ -120,9 +130,23 @@ export interface Interacao {
 export interface Pendente {
   id: number
   nome: string
+  situacao?: Situacao
   saldo: number
   total: number
   pago: number
+  proxima_acao_em?: string
+  vencida?: boolean
+}
+
+export interface ResumoSemanaFinanceiro {
+  inicio: string
+  fim: string
+  sessoes: number
+  contratado: number
+  entrou: number
+  a_receber: number
+  vencido: number
+  vencido_count: number
 }
 
 export interface FichaAgenda {
@@ -153,6 +177,7 @@ export interface ResumoFinanceiro {
   quitadas: number
   /** Só depois da mudança da trilha de negócio. */
   agenda?: ResumoAgenda
+  semana?: ResumoSemanaFinanceiro
 }
 
 export interface ClientesResponse {
@@ -274,6 +299,22 @@ export interface Retoque {
   instagram: string
 }
 
+export interface LembreteSessao {
+  sessao_id: number
+  cliente_id: number
+  nome: string
+  dia: string
+  hora: string
+  duracao_min: number
+  status: StatusSessao
+  descricao: string
+  janela: 'hoje' | '24h' | '48h' | string
+  dias_faltando: number
+  texto_rascunho: string
+  url_whats: string
+  url_instagram: string
+}
+
 export interface AgendaResponse {
   ok: boolean
   semana?: Semana
@@ -282,6 +323,7 @@ export interface AgendaResponse {
   /** O tray: pagou e ainda nao tem data. */
   a_agendar: ClienteAAgendar[]
   retoques: Retoque[]
+  lembretes?: LembreteSessao[]
   horas_por_dia: number
   fonte?: 'estudio' | 'palacio' | 'tudo'
   palacio?: PalacioDia | { dias: PalacioResumo[] }
@@ -289,7 +331,7 @@ export interface AgendaResponse {
 
 // --- palacio ------------------------------------------------------------
 
-export type PalacioTipo = 'tarefa' | 'obrigacao'
+export type PalacioTipo = 'tarefa' | 'obrigacao' | 'publicacao' | 'criacao'
 export type PalacioPrioridade = 'alta' | 'media' | 'baixa'
 
 export interface PalacioItem {
@@ -305,6 +347,10 @@ export interface PalacioItem {
   observacao: string
   /** Prazo/data de termino (YYYY-MM-DD); vazio = sem prazo. */
   prazo: string
+  link_publicado?: string
+  formato?: string
+  foto?: string
+  estado_post?: string
   atrasado: boolean
   dias_atraso: number
   vence_hoje: boolean
@@ -361,6 +407,13 @@ export interface PalacioResponse {
 
 // --- atendimento --------------------------------------------------------
 
+export interface AcessoCelular {
+  tailscale_url: string
+  tailnet_http_url: string
+  lan_url: string
+  token_configurado: boolean
+}
+
 /** Estado resumido devolvido por GET /api/atendimento/status. */
 export interface AtendimentoStatus {
   versao?: string
@@ -369,18 +422,23 @@ export interface AtendimentoStatus {
   sessoes_hoje: number
   a_agendar: number
   retoques: number
+  lembretes?: number
   horas_por_dia: number
   palacio_hoje?: PalacioContagens
   palacio_fechado?: boolean
   palacio_atrasados?: number
   palacio_vencem_hoje?: number
+  mercurio_urgentes?: number
+  acesso_celular?: AcessoCelular
 }
 
 export type CanalMensagem = 'whatsapp' | 'instagram'
+export type AtoMensagem = 'reabordagem' | 'projetos'
 
 /** Resposta de POST /api/atendimento/mensagem. */
 export interface MensagemResponse {
   ok: boolean
   texto: string
   url: string
+  ato?: AtoMensagem
 }

@@ -201,6 +201,61 @@ def resumo_por_cliente(conn) -> dict[int, dict[str, Any]]:
     return resumo
 
 
+def registrar_idempotente(
+    conn,
+    cliente_id: int,
+    tipo: str,
+    *,
+    canal: str = "",
+    direcao: str = "",
+    texto: str = "",
+    quando=None,
+    situacao_antes: str = "",
+    situacao_depois: str = "",
+) -> tuple[Interacao, bool]:
+    """Grava a interacao apenas se nao houver duplicata identica no cliente."""
+    texto_limpo = _campo(texto, 2000)
+    canal_limpo = _campo(canal, 20)
+    direcao_limpa = _campo(direcao, 10)
+    quando_iso = db.iso(quando) if quando else ""
+    if texto_limpo:
+        row = conn.execute(
+            "SELECT * FROM interacoes WHERE cliente_id = ? AND canal = ? AND texto = ? LIMIT 1",
+            (int(cliente_id), canal_limpo, texto_limpo),
+        ).fetchone()
+        if row is not None:
+            return Interacao.from_row(row), False
+    if quando_iso:
+        row_dt = conn.execute(
+            "SELECT * FROM interacoes WHERE cliente_id = ? AND canal = ? AND direcao = ? AND substr(quando, 1, 16) = ? LIMIT 1",
+            (int(cliente_id), canal_limpo, direcao_limpa, quando_iso[:16]),
+        ).fetchone()
+        if row_dt is not None:
+            return Interacao.from_row(row_dt), False
+    criada = registrar(
+        conn,
+        cliente_id,
+        tipo,
+        canal=canal_limpo,
+        direcao=direcao_limpa,
+        texto=texto_limpo,
+        quando=quando,
+        situacao_antes=situacao_antes,
+        situacao_depois=situacao_depois,
+    )
+    return criada, True
+
+
+def mover_do_cliente(conn, origem_id: int, destino_id: int) -> int:
+    """Transfere todas as interacoes de uma ficha duplicada para a ficha principal."""
+    cur = conn.execute(
+        "UPDATE interacoes SET cliente_id = ? WHERE cliente_id = ?",
+        (int(destino_id), int(origem_id)),
+    )
+    conn.commit()
+    return cur.rowcount
+
+
 def remover_do_cliente(conn, cliente_id: int) -> int:
     """Cascata manual: o SQLite so aplica FK se a constraint existir, e ela
     nao pode ser adicionada por ALTER TABLE. Entao a cascata e explicita."""

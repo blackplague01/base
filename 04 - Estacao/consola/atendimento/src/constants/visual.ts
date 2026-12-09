@@ -28,10 +28,3 @@ export const etapaRotulo: Record<string, string> = {
   agenda: 'Na agenda',
   pos: 'Depois',
 }
-
-/** Rotulo curto para usar dentro da tabela, onde o espaco conta. */
-export const etapaCurta: Record<string, string> = {
-  conversa: 'antes',
-  agenda: 'agenda',
-  pos: 'depois',
-}

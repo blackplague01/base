@@ -15,6 +15,7 @@ import {
   type Contraste,
   type IdPreset,
 } from "./tema"
+import { sincronizarAparenciaRemota } from "../features/hoje/preferenciasHoje"
 
 export function ModuloAparencia() {
   const [config, setConfig] = useState<ConfiguracaoAparencia>(() => carregarAparencia())
@@ -23,6 +24,7 @@ export function ModuloAparencia() {
     setConfig(nova)
     guardarAparencia(nova)
     aplicarTema(nova)
+    void sincronizarAparenciaRemota(nova)
   }, [])
 
   const aoMudarModo = useCallback(

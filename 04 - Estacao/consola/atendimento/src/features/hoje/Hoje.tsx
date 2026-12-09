@@ -1,35 +1,106 @@
 /**
- * Hoje: o que fazer agora.
+ * Hoje V2: mesa de comando matinal do Marcus.
  *
- * Nao e um resumo do sistema -- e uma fila de trabalho. Cada bloco responde
- * a uma pergunta com uma acao atras: com quem falar, o que tatua hoje e o
- * que esta parado.
+ * Agrupa execucao imediata (para falar, urgencias, sessoes, confirmacoes)
+ * e pulso de contexto (Palacio, Mercurio, Financeiro) com layout e ordem
+ * personalizaveis e sincronizados entre PC, Mobile e iPad.
  */
 
-import { AlertTriangle, CalendarDays, MessageCircle, RotateCcw } from 'lucide-react'
-import { useClientes } from '../clientes/useClientes'
+import { useMemo, useState, type ReactNode } from 'react'
+import { hoje } from '../../lib/format'
+import type { Cliente } from '../../types/api'
 import { useAgenda } from '../agenda/useAgenda'
 import { usePalacioDia } from '../agenda/usePalacio'
-import { diaCurto, hoje, quando } from '../../lib/format'
-import { navegar } from '../../shell/useRota'
-import type { Cliente, Sessao } from '../../types/api'
+import { ClienteModal } from '../clientes/ClienteModal'
+import { useClientes } from '../clientes/useClientes'
+import { usePainelMercurio } from '../mercurio/ponteMercurio'
+import { BriefingHoje, type FiltroFocoHoje } from './BriefingHoje'
+import { CirculoAgentes } from './CirculoAgentes'
+import { FilaFalarHoje } from './FilaFalarHoje'
+import { PalacioAtrasadosCard, PalacioHojeCard } from './PalacioHojeCard'
+import { PersonalizarHojeDrawer } from './PersonalizarHojeDrawer'
+import {
+  usePreferenciasPainel,
+  type BlocoHojeId,
+} from './preferenciasHoje'
+import {
+  AAgendarCard,
+  FinanceiroHojeCard,
+  LembretesHojeCard,
+  PulsoMercurioCard,
+  RadarUrgenciasCard,
+  RetoquesHojeCard,
+  SessoesHojeCard,
+} from './PulsoEstudioCard'
+import {
+  AtividadesAgentesHojeCard,
+  PublicacoesHojeCard,
+} from './PublicacoesAtividadesHoje'
 
-export function Hoje() {
+const BLOCOS_ESQUERDA = new Set<BlocoHojeId>([
+  'urgencias',
+  'publicacoes',
+  'falar',
+  'lembretes',
+  'sessoes',
+  'agendar',
+])
+
+const FILTRO_BLOCOS: Record<FiltroFocoHoje, Set<BlocoHojeId> | null> = {
+  tudo: null,
+  urgente: new Set<BlocoHojeId>(['urgencias', 'falar', 'lembretes', 'atrasados']),
+  estudio: new Set<BlocoHojeId>(['sessoes', 'lembretes', 'agendar', 'retoques', 'financeiro']),
+  palacio: new Set<BlocoHojeId>(['palacio', 'atrasados']),
+  mercurio: new Set<BlocoHojeId>(['urgencias', 'publicacoes', 'atividades', 'mercurio']),
+}
+
+export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
   const clientes = useClientes()
-  const agenda = useAgenda({ vista: 'dia', referencia: hoje() })
+  const diaHoje = hoje()
+  const agenda = useAgenda({ vista: 'dia', referencia: diaHoje })
+  const palacio = usePalacioDia(diaHoje)
+  const mercurio = usePainelMercurio()
+  const {
+    prefs,
+    sincronizando,
+    atualizadoEm,
+    atualizarHoje,
+    restaurarPadrao,
+  } = usePreferenciasPainel()
+
+  const [filtro, setFiltro] = useState<FiltroFocoHoje>('tudo')
+  const [personalizarAberto, setPersonalizarAberto] = useState(false)
+  const [clienteModalId, setClienteModalId] = useState<number | null>(null)
 
   const fichas = clientes.data?.clientes ?? []
-  const porId = new Map(fichas.map((c) => [c.id, c]))
+  const porId = useMemo(() => new Map(fichas.map((c) => [c.id, c])), [fichas])
 
-  const vencidos = (clientes.data?.vencidos ?? [])
-    .map((id) => porId.get(id))
-    .filter((c): c is Cliente => !!c)
+  const vencidos = useMemo(
+    () =>
+      (clientes.data?.vencidos ?? [])
+        .map((id) => porId.get(id))
+        .filter((c): c is Cliente => !!c),
+    [clientes.data?.vencidos, porId],
+  )
+
+  const toquesHoje = useMemo(
+    () =>
+      fichas.filter((c) => (c.interacoes?.ultima || '').slice(0, 10) === diaHoje)
+        .length,
+    [fichas, diaHoje],
+  )
 
   const sessoesHoje = agenda.data?.dia?.sessoes ?? []
+  const horasHoje = agenda.data?.dia?.horas ?? 0
+  const horasPorDia = agenda.data?.horas_por_dia ?? 8
   const aAgendar = agenda.data?.a_agendar ?? []
   const retoques = agenda.data?.retoques ?? []
+  const lembretes = agenda.data?.lembretes ?? []
+  const lembretesUrgentes = useMemo(
+    () => lembretes.filter((l) => l.janela !== '48h'),
+    [lembretes],
+  )
 
-  const palacio = usePalacioDia(hoje())
   const tarefasPalacio = (palacio.data?.dia?.tarefas ?? []).filter(
     (t) => !t.feito && !t.atrasado,
   )
@@ -38,220 +109,226 @@ export function Hoje() {
   )
   const atrasadosPalacio = palacio.data?.atrasados ?? []
 
+  const urgentesMercurio =
+    mercurio.data?.prioritarios_abertos ??
+    mercurio.data?.urgentes_abertos ??
+    (mercurio.data?.urgentes_lista?.length ?? 0)
+  const pendentesMercurio = mercurio.data?.pendentes_mercurio ?? 0
+
+  const clienteEditando =
+    clienteModalId !== null ? (porId.get(clienteModalId) ?? null) : null
+
+  const compacto = prefs.densidade === 'compacta'
+  const permitidosPorFiltro = FILTRO_BLOCOS[filtro]
+
+  const blocoVisivel = (id: BlocoHojeId): boolean => {
+    if (prefs.ocultos.includes(id)) return false
+    if (permitidosPorFiltro && !permitidosPorFiltro.has(id)) return false
+    if (!prefs.ocultar_vazios) return true
+    if (id === 'urgencias') {
+      return (mercurio.data?.urgentes_lista?.length ?? 0) > 0 || lembretesUrgentes.length > 0
+    }
+    if (id === 'lembretes') return lembretes.length > 0
+    if (id === 'agendar') return aAgendar.length > 0
+    if (id === 'atrasados') return atrasadosPalacio.length > 0
+    if (id === 'retoques') return retoques.length > 0
+    return true
+  }
+
+  const renderBloco = (id: BlocoHojeId): ReactNode => {
+    if (!blocoVisivel(id)) return null
+    switch (id) {
+      case 'urgencias':
+        return (
+          <RadarUrgenciasCard
+            key={id}
+            mercurio={mercurio.data}
+            lembretesUrgentes={lembretesUrgentes}
+            compacto={compacto}
+          />
+        )
+      case 'publicacoes':
+        return <PublicacoesHojeCard key={id} mercurio={mercurio.data} compacto={compacto} />
+      case 'atividades':
+        return <AtividadesAgentesHojeCard key={id} mercurio={mercurio.data} />
+      case 'falar':
+        return (
+          <FilaFalarHoje
+            key={id}
+            vencidos={vencidos}
+            diasAdiarPadrao={prefs.dias_adiar_padrao}
+            compacto={compacto}
+            aoAbrirCliente={(c) => setClienteModalId(c.id)}
+          />
+        )
+      case 'lembretes':
+        return (
+          <LembretesHojeCard
+            key={id}
+            lembretes={lembretes}
+            compacto={compacto}
+          />
+        )
+      case 'sessoes':
+        return (
+          <SessoesHojeCard
+            key={id}
+            sessoes={sessoesHoje}
+            horasHoje={horasHoje}
+            horasPorDia={horasPorDia}
+            porId={porId}
+            compacto={compacto}
+            aoAbrirCliente={(c) => setClienteModalId(c.id)}
+          />
+        )
+      case 'agendar':
+        return <AAgendarCard key={id} itens={aAgendar} compacto={compacto} />
+      case 'palacio':
+        return (
+          <PalacioHojeCard
+            key={id}
+            dia={palacio.data?.dia}
+            obrigacoes={obrigacoesPalacio}
+            tarefas={tarefasPalacio}
+            compacto={compacto}
+          />
+        )
+      case 'atrasados':
+        return (
+          <PalacioAtrasadosCard
+            key={id}
+            atrasados={atrasadosPalacio}
+            recolherApos={prefs.recolher_atrasados_apos}
+            compacto={compacto}
+          />
+        )
+      case 'mercurio':
+        return <PulsoMercurioCard key={id} mercurio={mercurio.data} />
+      case 'financeiro':
+        return (
+          <FinanceiroHojeCard
+            key={id}
+            financeiro={clientes.data?.financeiro}
+          />
+        )
+      case 'retoques':
+        return <RetoquesHojeCard key={id} retoques={retoques} />
+      default:
+        return null
+    }
+  }
+
+  const rolarPara = (blocoId: string) => {
+    const el = document.getElementById(`hoje-bloco-${blocoId}`)
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  const esquerda = prefs.ordem_blocos
+    .filter((id) => BLOCOS_ESQUERDA.has(id))
+    .map(renderBloco)
+    .filter(Boolean)
+  const direita = prefs.ordem_blocos
+    .filter((id) => !BLOCOS_ESQUERDA.has(id))
+    .map(renderBloco)
+    .filter(Boolean)
+  const listaUnica = prefs.ordem_blocos.map(renderBloco).filter(Boolean)
+
   return (
-    <div className="mx-auto flex max-w-[1100px] flex-col gap-3 p-4">
-      <header className="flex items-baseline gap-3">
-        <h1 className="text-[17px] font-semibold">Hoje</h1>
-        <span className="text-[12px] text-muted">
-          {new Date().toLocaleDateString('pt-BR', {
-            weekday: 'long',
-            day: '2-digit',
-            month: 'long',
-          })}
+    <div className="mx-auto flex max-w-[1260px] flex-col gap-3 p-3 sm:p-4">
+      <BriefingHoje
+        prefs={prefs}
+        filtro={filtro}
+        aoMudarFiltro={setFiltro}
+        vencidosCount={vencidos.length}
+        toquesHoje={toquesHoje}
+        sessoesHojeCount={sessoesHoje.length}
+        horasHoje={horasHoje}
+        horasPorDia={horasPorDia}
+        aAgendarCount={aAgendar.length}
+        palacioAbertasCount={obrigacoesPalacio.length + tarefasPalacio.length}
+        palacioAtrasadasCount={atrasadosPalacio.length}
+        urgentesMercurio={urgentesMercurio}
+        pendentesMercurio={pendentesMercurio}
+        valorAReceber={clientes.data?.financeiro?.a_receber ?? 0}
+        valorSemana={clientes.data?.financeiro?.semana?.contratado ?? 0}
+        aoPersonalizar={() => setPersonalizarAberto(true)}
+        aoAbrirBusca={aoAbrirBusca}
+        aoIrParaBloco={rolarPara}
+      />
+
+      {prefs.layout === 'colunas' && filtro === 'tudo' ? (
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start">
+          <div className="flex min-w-0 flex-col gap-3">
+            <CirculoAgentes mercurio={mercurio.data} atualizadoEm={atualizadoEm} />
+            {esquerda}
+          </div>
+          <div className="flex min-w-0 flex-col gap-3">{direita}</div>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <CirculoAgentes mercurio={mercurio.data} atualizadoEm={atualizadoEm} />
+          {listaUnica}
+        </div>
+      )}
+
+      {/* Rodapé compacto de próxima ação & aprovações sempre visível */}
+      <footer className="sticky bottom-2 z-10 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-line bg-panel/95 px-3.5 py-2 text-[11.5px] shadow-lg backdrop-blur-sm">
+        <div className="flex flex-wrap items-center gap-2 text-muted">
+          <span className="font-semibold text-txt">Próxima ação:</span>
+          {urgentesMercurio > 0 ? (
+            <button
+              type="button"
+              onClick={() => rolarPara('urgencias')}
+              className="text-warn hover:underline"
+            >
+              {urgentesMercurio} urgente(s) no Radar
+            </button>
+          ) : vencidos.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => rolarPara('falar')}
+              className="text-accent hover:underline"
+            >
+              {vencidos.length} contato(s) para falar hoje
+            </button>
+          ) : aAgendar.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => rolarPara('agendar')}
+              className="text-accent hover:underline"
+            >
+              {aAgendar.length} cliente(s) pago(s) sem data
+            </button>
+          ) : (
+            <span className="text-ok">Fila imediata em dia</span>
+          )}
+          <span className="hidden text-muted sm:inline">
+            · Aprovações Marcus: {mercurio.data?.index_operacional?.divisao_obrigacoes?.marcus?.aprovacoes_pendentes ?? 0}
+          </span>
+        </div>
+        <span className="text-[10.5px] text-muted">
+          Curitiba até 15/12 · Tribo do Sol SC 16–31/12
         </span>
-      </header>
+      </footer>
 
-      <Bloco
-        titulo="Para falar"
-        icone={<MessageCircle size={14} />}
-        cor="var(--color-warn)"
-        vazio="ninguem vencido — sua fila esta limpa"
-        acao={() => navegar('clientes', 'lista')}
-        rotuloAcao="ver clientes"
-      >
-        {vencidos.map((c) => (
-          <Linha
-            key={c.id}
-            titulo={c.nome}
-            detalhe={`${c.proxima_acao || 'falar'} · venceu ${quando(c.proxima_acao_em)}`}
-            destaque
-            aoClicar={() => navegar('clientes', 'lista')}
-          />
-        ))}
-      </Bloco>
-
-      {atrasadosPalacio.length > 0 && (
-        <Bloco
-          titulo="Palácio atrasado"
-          icone={<AlertTriangle size={14} />}
-          cor="var(--color-err)"
-          vazio=""
-          acao={() => navegar('agenda')}
-          rotuloAcao="abrir agenda"
-        >
-          {atrasadosPalacio.map((item) => (
-            <Linha
-              key={item.id}
-              titulo={item.texto}
-              detalhe={`prazo ${item.prazo} · atrasada há ${item.dias_atraso}d`}
-              destaque
-            />
-          ))}
-        </Bloco>
+      {clienteEditando && (
+        <ClienteModal
+          cliente={clienteEditando}
+          categorias={clientes.data?.categorias ?? []}
+          etapas={clientes.data?.etapas ?? []}
+          onFechar={() => setClienteModalId(null)}
+        />
       )}
 
-      <Bloco
-        titulo="Sessoes de hoje"
-        icone={<CalendarDays size={14} />}
-        cor="var(--color-cat-violet)"
-        vazio="nenhuma sessao marcada para hoje"
-        acao={() => navegar('agenda')}
-        rotuloAcao="abrir agenda"
-      >
-        {sessoesHoje.map((s) => (
-          <Linha
-            key={s.id}
-            titulo={porId.get(s.cliente_id)?.nome ?? `cliente #${s.cliente_id}`}
-            detalhe={detalheSessao(s)}
-          />
-        ))}
-      </Bloco>
-
-      <Bloco
-        titulo="Palácio"
-        icone={<CalendarDays size={14} />}
-        cor="var(--color-cat-teal)"
-        vazio="sem tarefas do palácio hoje"
-        acao={() => navegar('agenda')}
-        rotuloAcao="abrir agenda"
-      >
-        {obrigacoesPalacio.map((o) => (
-          <Linha
-            key={`o${o.id}`}
-            titulo={o.texto}
-            detalhe={`${o.hora || '--:--'} · obrigação`}
-            destaque
-          />
-        ))}
-        {tarefasPalacio.map((t) => (
-          <Linha
-            key={`t${t.id}`}
-            titulo={t.texto}
-            detalhe={`${t.prioridade} · ${t.materia || 'tarefa'}`}
-          />
-        ))}
-      </Bloco>
-
-      {aAgendar.length > 0 && (
-        <Bloco
-          titulo="Pagou e nao tem data"
-          icone={<CalendarDays size={14} />}
-          cor="var(--color-warn)"
-          vazio=""
-          acao={() => navegar('agenda')}
-          rotuloAcao="agendar"
-        >
-          {aAgendar.map((c) => (
-            <Linha
-              key={c.cliente_id}
-              titulo={c.nome}
-              detalhe={`${c.situacao} · ${c.valor_pago || c.valor_total || 'sem valor anotado'}`}
-              destaque
-            />
-          ))}
-        </Bloco>
-      )}
-
-      {retoques.length > 0 && (
-        <Bloco
-          titulo="Retoques vencidos"
-          icone={<RotateCcw size={14} />}
-          cor="var(--color-cat-teal)"
-          vazio=""
-          acao={() => navegar('agenda')}
-          rotuloAcao="ver agenda"
-        >
-          {retoques.map((r) => (
-            <Linha
-              key={r.sessao_id}
-              titulo={r.nome}
-              detalhe={`tatuou em ${diaCurto(r.dia)} — retoque de ${Math.round(r.duracao_min / 60)}h`}
-            />
-          ))}
-        </Bloco>
-      )}
+      <PersonalizarHojeDrawer
+        aberto={personalizarAberto}
+        prefs={prefs}
+        sincronizando={sincronizando}
+        atualizadoEm={atualizadoEm}
+        aoAtualizar={atualizarHoje}
+        aoRestaurar={restaurarPadrao}
+        aoFechar={() => setPersonalizarAberto(false)}
+      />
     </div>
-  )
-}
-
-function detalheSessao(s: Sessao): string {
-  const partes = [s.hora || `${s.ordem}o do dia`, `${s.horas}h`]
-  if (s.descricao) partes.push(s.descricao)
-  if (s.status === 'sinal_pago') partes.push('sinal ok')
-  else if (s.status === 'retoque') partes.push('retoque')
-  return partes.join(' · ')
-}
-
-function Bloco({
-  titulo,
-  icone,
-  cor,
-  vazio,
-  acao,
-  rotuloAcao,
-  children,
-}: {
-  titulo: string
-  icone: React.ReactNode
-  cor: string
-  vazio: string
-  acao?: () => void
-  rotuloAcao?: string
-  children: React.ReactNode
-}) {
-  const itens = Array.isArray(children) ? children : [children]
-  const vazioDeVerdade = itens.flat().filter(Boolean).length === 0
-
-  return (
-    <section className="rounded-[12px] border border-line bg-panel">
-      <header className="flex items-center gap-2 border-b border-line px-3.5 py-2">
-        <span style={{ color: cor }}>{icone}</span>
-        <span className="font-semibold">{titulo}</span>
-        {acao && (
-          <button
-            type="button"
-            onClick={acao}
-            className="ml-auto text-[11px] text-muted hover:text-txt"
-          >
-            {rotuloAcao}
-          </button>
-        )}
-      </header>
-      <div className="flex flex-col">
-        {vazioDeVerdade ? (
-          <p className="px-3.5 py-3 text-[12px] text-muted">{vazio || 'nada por aqui'}</p>
-        ) : (
-          children
-        )}
-      </div>
-    </section>
-  )
-}
-
-function Linha({
-  titulo,
-  detalhe,
-  destaque,
-  aoClicar,
-}: {
-  titulo: string
-  detalhe: string
-  destaque?: boolean
-  aoClicar?: () => void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={aoClicar}
-      disabled={!aoClicar}
-      className="flex items-baseline gap-3 border-b border-line/60 px-3.5 py-2 text-left last:border-b-0 enabled:hover:bg-panel2"
-    >
-      <span className="truncar font-medium" title={titulo}>
-        {titulo}
-      </span>
-      <span className={`truncar text-[12px] ${destaque ? 'text-warn' : 'text-muted'}`} title={detalhe}>
-        {detalhe}
-      </span>
-    </button>
   )
 }

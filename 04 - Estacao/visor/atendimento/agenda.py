@@ -20,9 +20,11 @@ aceita constraint adicionada por ALTER TABLE). A cascata e explicita em
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
+from urllib.parse import quote
 
 from . import db
 
@@ -374,6 +376,64 @@ def a_agendar(conn) -> list[dict[str, Any]]:
     ]
 
 
+def _texto_lembrete(nome: str, janela: str, dia: str, hora: str, descricao: str) -> str:
+    primeiro = (nome or "").strip().split(" ", 1)[0] or "tudo bem"
+    quando_txt = "hoje" if janela == "hoje" else ("amanhã" if janela == "24h" else f"dia {dia[8:10]}/{dia[5:7]}")
+    hora_txt = f" às {hora}" if hora else ""
+    arte_txt = f" ({descricao})" if descricao else ""
+    return (
+        f"Oi, {primeiro}! Passando só pra confirmar nossa sessão{arte_txt} {quando_txt}{hora_txt} "
+        f"aqui no estúdio em Curitiba. Lembra de vir alimentado(a), hidratado(a) e com roupa confortável!"
+    )
+
+
+def lembretes_sessao(
+    conn,
+    dias_horizonte: int = 2,
+    agora: date | None = None,
+) -> list[dict[str, Any]]:
+    """Sessões nos próximos `dias_horizonte` dias (48h / 24h / hoje) com rascunho pronto."""
+    base = agora or date.today()
+    inicio = base.isoformat()
+    fim = (base + timedelta(days=max(0, int(dias_horizonte)))).isoformat()
+    rows = conn.execute(
+        "SELECT s.id, s.cliente_id, s.dia, s.hora, s.duracao_min, s.status, s.descricao,"
+        " c.nome, c.whats, c.instagram"
+        " FROM sessoes s JOIN clientes c ON c.id = s.cliente_id"
+        " WHERE s.status IN ('planejada', 'sinal_pago', 'retoque')"
+        "   AND s.dia >= ? AND s.dia <= ?"
+        " ORDER BY s.dia ASC, s.ordem ASC, s.id ASC",
+        (inicio, fim),
+    ).fetchall()
+    resultado: list[dict[str, Any]] = []
+    for r in rows:
+        dias_faltando = (date.fromisoformat(r["dia"]) - base).days
+        janela = "hoje" if dias_faltando == 0 else ("24h" if dias_faltando == 1 else "48h")
+        texto = _texto_lembrete(r["nome"], janela, r["dia"], r["hora"], r["descricao"])
+        digitos = re.sub(r"\D", "", r["whats"] or "")
+        url_whats = f"https://wa.me/{digitos}?text={quote(texto, safe='')}" if digitos else ""
+        ig = (r["instagram"] or "").strip().lstrip("@")
+        url_ig = f"https://instagram.com/{ig}" if ig else ""
+        resultado.append(
+            {
+                "sessao_id": int(r["id"]),
+                "cliente_id": int(r["cliente_id"]),
+                "nome": r["nome"],
+                "dia": r["dia"],
+                "hora": r["hora"],
+                "duracao_min": int(r["duracao_min"]),
+                "status": r["status"],
+                "descricao": r["descricao"],
+                "janela": janela,
+                "dias_faltando": dias_faltando,
+                "texto_rascunho": texto,
+                "url_whats": url_whats,
+                "url_instagram": url_ig,
+            }
+        )
+    return resultado
+
+
 def retoques(conn, dias: int = RETOQUE_DIAS) -> list[dict[str, Any]]:
     """Sessoes feitas ha `dias` dias que ainda nao tem retoque marcado.
 
@@ -406,3 +466,61 @@ def retoques(conn, dias: int = RETOQUE_DIAS) -> list[dict[str, Any]]:
         }
         for r in rows
     ]
+
+
+def _texto_lembrete(nome: str, janela: str, dia: str, hora: str, descricao: str) -> str:
+    primeiro = (nome or "").strip().split(" ", 1)[0] or "tudo bem"
+    quando_txt = "hoje" if janela == "hoje" else ("amanhã" if janela == "24h" else f"dia {dia[8:10]}/{dia[5:7]}")
+    hora_txt = f" às {hora}" if hora else ""
+    arte_txt = f" ({descricao})" if descricao else ""
+    return (
+        f"Oi, {primeiro}! Passando só pra confirmar nossa sessão{arte_txt} {quando_txt}{hora_txt} "
+        f"aqui no estúdio em Curitiba. Lembra de vir alimentado(a), hidratado(a) e com roupa confortável!"
+    )
+
+
+def lembretes_sessao(
+    conn,
+    dias_horizonte: int = 2,
+    agora: date | None = None,
+) -> list[dict[str, Any]]:
+    """Sessões nos próximos `dias_horizonte` dias (48h / 24h / hoje) com rascunho pronto."""
+    base = agora or date.today()
+    inicio = base.isoformat()
+    fim = (base + timedelta(days=max(0, int(dias_horizonte)))).isoformat()
+    rows = conn.execute(
+        "SELECT s.id, s.cliente_id, s.dia, s.hora, s.duracao_min, s.status, s.descricao,"
+        " c.nome, c.whats, c.instagram"
+        " FROM sessoes s JOIN clientes c ON c.id = s.cliente_id"
+        " WHERE s.status IN ('planejada', 'sinal_pago', 'retoque')"
+        "   AND s.dia >= ? AND s.dia <= ?"
+        " ORDER BY s.dia ASC, s.ordem ASC, s.id ASC",
+        (inicio, fim),
+    ).fetchall()
+    resultado: list[dict[str, Any]] = []
+    for r in rows:
+        dias_faltando = (date.fromisoformat(r["dia"]) - base).days
+        janela = "hoje" if dias_faltando == 0 else ("24h" if dias_faltando == 1 else "48h")
+        texto = _texto_lembrete(r["nome"], janela, r["dia"], r["hora"], r["descricao"])
+        digitos = re.sub(r"\D", "", r["whats"] or "")
+        url_whats = f"https://wa.me/{digitos}?text={quote(texto, safe='')}" if digitos else ""
+        ig = (r["instagram"] or "").strip().lstrip("@")
+        url_ig = f"https://instagram.com/{ig}" if ig else ""
+        resultado.append(
+            {
+                "sessao_id": int(r["id"]),
+                "cliente_id": int(r["cliente_id"]),
+                "nome": r["nome"],
+                "dia": r["dia"],
+                "hora": r["hora"],
+                "duracao_min": int(r["duracao_min"]),
+                "status": r["status"],
+                "descricao": r["descricao"],
+                "janela": janela,
+                "dias_faltando": dias_faltando,
+                "texto_rascunho": texto,
+                "url_whats": url_whats,
+                "url_instagram": url_ig,
+            }
+        )
+    return resultado

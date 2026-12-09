@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { AtSign, Check, Copy, MessageCircle, TriangleAlert, X } from 'lucide-react'
-import type { Categoria, Cliente, GrupoEtapa, Situacao } from '../../types/api'
-import { useEnviarMensagem, useSalvarCliente } from './useClientes'
+import { useMemo, useState } from 'react'
+import { AtSign, Check, Copy, FileText, GitMerge, MessageCircle, TriangleAlert, X } from 'lucide-react'
+import type { AtoMensagem, Categoria, Cliente, GrupoEtapa, Situacao } from '../../types/api'
+import { useClientes, useEnviarMensagem, useMesclarClientes, useSalvarCliente } from './useClientes'
 import { Timeline } from './Timeline'
 import { dinheiro, valorNumerico } from '../../lib/format'
 
@@ -19,6 +19,15 @@ type Rascunho = {
   proxima_acao: string
   proxima_acao_em: string
   consentimento: boolean
+  // Plano 0
+  tema: string
+  regiao_corpo: string
+  tamanho_aproximado: string
+  foto_regiao: string
+  referencias: string
+  serie: string
+  origem: string
+  data_origem: string
 }
 
 const vazio: Rascunho = {
@@ -35,6 +44,14 @@ const vazio: Rascunho = {
   proxima_acao: '',
   proxima_acao_em: '',
   consentimento: false,
+  tema: '',
+  regiao_corpo: '',
+  tamanho_aproximado: '',
+  foto_regiao: '',
+  referencias: '',
+  serie: '',
+  origem: '',
+  data_origem: '',
 }
 
 const deCliente = (c: Cliente): Rascunho => ({
@@ -51,6 +68,14 @@ const deCliente = (c: Cliente): Rascunho => ({
   proxima_acao: c.proxima_acao,
   proxima_acao_em: c.proxima_acao_em.slice(0, 10),
   consentimento: c.consentimento,
+  tema: c.tema ?? '',
+  regiao_corpo: c.regiao_corpo ?? '',
+  tamanho_aproximado: c.tamanho_aproximado ?? '',
+  foto_regiao: c.foto_regiao ?? '',
+  referencias: c.referencias ?? '',
+  serie: c.serie ?? '',
+  origem: c.origem ?? '',
+  data_origem: c.data_origem ?? '',
 })
 
 interface Props {
@@ -69,10 +94,39 @@ interface Props {
 export function ClienteModal({ cliente, categorias, etapas, onFechar, onExcluir }: Props) {
   const [f, setF] = useState<Rascunho>(() => (cliente ? deCliente(cliente) : vazio))
   const [copiado, setCopiado] = useState(false)
-  const [mensagem, setMensagem] = useState(cliente?.mensagem ?? '')
+  const [ato, setAto] = useState<AtoMensagem>(() =>
+    cliente?.situacao === 'respondeu' || cliente?.situacao === 'mostrei'
+      ? 'projetos'
+      : 'reabordagem',
+  )
+  const [mensagemAto1, setMensagemAto1] = useState(cliente?.mensagem ?? '')
+  const [mensagemAto2, setMensagemAto2] = useState(cliente?.mensagem_projetos ?? '')
   const [envio, setEnvio] = useState<{ ok: boolean; texto: string } | null>(null)
   const salvar = useSalvarCliente()
   const enviar = useEnviarMensagem()
+  const mesclar = useMesclarClientes()
+  const listaClientes = useClientes()
+  const [buscaMesclar, setBuscaMesclar] = useState('')
+  const [alvoMesclarId, setAlvoMesclarId] = useState<number | null>(null)
+  const [abertoMesclar, setAbertoMesclar] = useState(false)
+
+  const candidatosMesclar = useMemo(() => {
+    if (!cliente?.id || !abertoMesclar) return []
+    const q = buscaMesclar.trim().toLowerCase()
+    return (listaClientes.data?.clientes ?? [])
+      .filter((c) => c.id !== cliente.id)
+      .filter((c) => {
+        if (!q) return true
+        return (
+          c.nome.toLowerCase().includes(q) ||
+          c.instagram.toLowerCase().includes(q) ||
+          String(c.id) === q
+        )
+      })
+      .slice(0, 10)
+  }, [abertoMesclar, buscaMesclar, cliente?.id, listaClientes.data?.clientes])
+
+  const mensagem = ato === 'projetos' ? mensagemAto2 : mensagemAto1
 
   const set = <K extends keyof Rascunho>(k: K, v: Rascunho[K]) =>
     setF((a) => ({ ...a, [k]: v }))
@@ -85,6 +139,7 @@ export function ClienteModal({ cliente, categorias, etapas, onFechar, onExcluir 
   const aviso = preverAviso(f.situacao, totalNum, pagoRaw)
 
   const copiar = async () => {
+    if (!mensagem) return
     await navigator.clipboard.writeText(mensagem)
     setCopiado(true)
     setTimeout(() => setCopiado(false), 1600)
@@ -92,20 +147,34 @@ export function ClienteModal({ cliente, categorias, etapas, onFechar, onExcluir 
 
   const enviarMensagem = (canal: 'whatsapp' | 'instagram') => {
     if (!cliente?.id) return
+    // No Instagram nao existe pre-preenchimento via URL: copiar antes de abrir o perfil
+    // permite colar direto com Ctrl+V no DM.
+    if (canal === 'instagram' && mensagem) {
+      navigator.clipboard.writeText(mensagem).catch(() => {})
+    }
     // Abrir a janela AQUI (gesto do utilizador) evita o bloqueador de popups:
     // o fetch e' assincrono e o `window.open` dentro do callback seria tardio.
     const janela = window.open('', '_blank')
     setEnvio(null)
     enviar.mutate(
-      { cliente_id: cliente.id, canal },
+      { cliente_id: cliente.id, canal, ato },
       {
         onSuccess: (r) => {
-          if (r.texto) setMensagem(r.texto)
+          if (r.texto) {
+            if (ato === 'projetos') setMensagemAto2(r.texto)
+            else setMensagemAto1(r.texto)
+          }
+          const avisoAto =
+            ato === 'projetos'
+              ? 'Projetos registados (situação → Mostrei, retorno +2d).'
+              : 'Mensagem registada.'
           setEnvio({
             ok: true,
             texto: r.url
-              ? 'Mensagem registada. A conversa abriu noutra aba.'
-              : 'Mensagem registada (sem contacto para abrir).',
+              ? canal === 'instagram'
+                ? `${avisoAto} Texto copiado — cole (Ctrl+V) no DM que abriu.`
+                : `${avisoAto} A conversa abriu noutra aba.`
+              : `${avisoAto} (sem contacto para abrir).`,
           })
           if (r.url && janela) janela.location.href = r.url
           else janela?.close()
@@ -285,6 +354,44 @@ export function ClienteModal({ cliente, categorias, etapas, onFechar, onExcluir 
             )}
           </Secao>
 
+          <Secao titulo="Início / Ato 1 (captura)">
+            <div className="grid grid-cols-2 gap-2">
+              <Campo rotulo="Tema">
+                <input value={f.tema} onChange={(e) => set('tema', e.target.value)} className="input" placeholder="ex.: floral, dark, escrita" />
+              </Campo>
+              <Campo rotulo="Região do corpo">
+                <input value={f.regiao_corpo} onChange={(e) => set('regiao_corpo', e.target.value)} className="input" placeholder="ex.: antebraço" />
+              </Campo>
+              <Campo rotulo="Tamanho aprox.">
+                <input value={f.tamanho_aproximado} onChange={(e) => set('tamanho_aproximado', e.target.value)} className="input" placeholder="ex.: 15 cm" />
+              </Campo>
+              <Campo rotulo="Série">
+                <select value={f.serie} onChange={(e) => set('serie', e.target.value)} className="input">
+                  <option value="">(sem série)</option>
+                  <option value="principal">Principal (a partir de R$ 500)</option>
+                  <option value="especial">Especial (R$ 700)</option>
+                  <option value="flash">Flash (R$ 300)</option>
+                  <option value="duplas_pequenos">Duplas & Pequenos (R$ 300)</option>
+                </select>
+              </Campo>
+              <Campo rotulo="Origem">
+                <input value={f.origem} onChange={(e) => set('origem', e.target.value)} className="input" placeholder="DM / WhatsApp / indicação / post" />
+              </Campo>
+              <Campo rotulo="Data de origem">
+                <input type="date" value={f.data_origem} onChange={(e) => set('data_origem', e.target.value)} className="input" />
+              </Campo>
+            </div>
+            <Campo rotulo="Foto da região (link/nota)">
+              <input value={f.foto_regiao} onChange={(e) => set('foto_regiao', e.target.value)} className="input" placeholder="link ou referência da foto" />
+            </Campo>
+            <Campo rotulo="Referências">
+              <input value={f.referencias} onChange={(e) => set('referencias', e.target.value)} className="input" placeholder="links / notas de referência" />
+            </Campo>
+            {!f.ideia.trim() && (
+              <p className="mt-2 text-[11px] text-warn">Ficha incompleta: falta a ideia — entra no follow-up de completar, não no ranking de vendas.</p>
+            )}
+          </Secao>
+
           <Secao titulo="Conversa e tattoo">
             <Campo rotulo="Ideia da tattoo">
               <input
@@ -326,7 +433,38 @@ export function ClienteModal({ cliente, categorias, etapas, onFechar, onExcluir 
           )}
 
           {cliente?.id && (
-            <Secao titulo="Mensagem de reabordagem">
+            <Secao titulo="Mensagem (Ato 1 · Permissão / Ato 2 · Projetos PDF)">
+              <div className="mb-2 flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAto('reabordagem')
+                    setEnvio(null)
+                  }}
+                  className={`rounded-[8px] border px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                    ato === 'reabordagem'
+                      ? 'border-accent bg-accent/15 text-txt'
+                      : 'border-line text-muted hover:text-txt'
+                  }`}
+                >
+                  Ato 1 · Permissão
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAto('projetos')
+                    setEnvio(null)
+                  }}
+                  className={`flex items-center gap-1.5 rounded-[8px] border px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                    ato === 'projetos'
+                      ? 'border-accent bg-accent/15 text-txt'
+                      : 'border-line text-muted hover:text-txt'
+                  }`}
+                >
+                  <FileText size={13} />
+                  Ato 2 · Enviar Projetos (Drive)
+                </button>
+              </div>
               {mensagem ? (
                 <div className="flex items-start gap-2">
                   <pre className="min-w-0 flex-1 whitespace-pre-wrap rounded-[8px] border border-line bg-panel2 p-3 text-[12px]">
@@ -357,17 +495,25 @@ export function ClienteModal({ cliente, categorias, etapas, onFechar, onExcluir 
                   title={cliente.whats ? 'Abrir WhatsApp com a mensagem' : 'Cliente sem WhatsApp'}
                 >
                   <MessageCircle size={14} />
-                  {enviar.isPending ? 'A abrir…' : 'Enviar no WhatsApp'}
+                  {enviar.isPending
+                    ? 'A abrir…'
+                    : ato === 'projetos'
+                      ? 'Enviar PDF no WhatsApp'
+                      : 'Enviar no WhatsApp'}
                 </button>
                 <button
                   type="button"
                   disabled={enviar.isPending || !cliente.instagram}
                   onClick={() => enviarMensagem('instagram')}
                   className="flex items-center gap-1.5 rounded-[8px] border border-line px-2.5 py-1.5 text-muted hover:text-txt disabled:opacity-50"
-                  title={cliente.instagram ? 'Abrir perfil do Instagram' : 'Cliente sem Instagram'}
+                  title={
+                    cliente.instagram
+                      ? 'Copiar texto e abrir perfil do Instagram'
+                      : 'Cliente sem Instagram'
+                  }
                 >
                   <AtSign size={14} />
-                  Instagram
+                  {ato === 'projetos' ? 'Copiar + Abrir Instagram' : 'Instagram'}
                 </button>
                 {envio && (
                   <span className={`text-[12px] ${envio.ok ? 'text-ok' : 'text-err'}`}>
@@ -375,6 +521,91 @@ export function ClienteModal({ cliente, categorias, etapas, onFechar, onExcluir 
                   </span>
                 )}
               </div>
+            </Secao>
+          )}
+
+          {cliente?.id && (
+            <Secao titulo="Mesclar duplicata">
+              {!abertoMesclar ? (
+                <button
+                  type="button"
+                  onClick={() => setAbertoMesclar(true)}
+                  className="inline-flex items-center gap-1.5 rounded-[8px] border border-line px-2.5 py-1.5 text-[12px] text-muted hover:border-accent hover:text-txt"
+                >
+                  <GitMerge size={13} />
+                  <span>Unir esta ficha com outra</span>
+                </button>
+              ) : (
+                <div className="flex flex-col gap-2 rounded-[10px] border border-line bg-panel2/50 p-3 text-[12px]">
+                  <p className="text-[11px] text-muted">
+                    Transfere @instagram, histórico e sessões para uma ficha única e remove a duplicata.
+                  </p>
+                  <input
+                    type="search"
+                    value={buscaMesclar}
+                    onChange={(e) => setBuscaMesclar(e.target.value)}
+                    placeholder="Buscar outra ficha por nome, @ig ou #ID..."
+                    className="input"
+                  />
+                  <div className="flex max-h-[140px] flex-col gap-1 overflow-y-auto">
+                    {candidatosMesclar.map((cand) => {
+                      const sel = alvoMesclarId === cand.id
+                      return (
+                        <button
+                          key={cand.id}
+                          type="button"
+                          onClick={() => setAlvoMesclarId(cand.id)}
+                          className={`flex items-center justify-between rounded-[7px] border px-2.5 py-1.5 text-left ${
+                            sel
+                              ? 'border-accent bg-accent/15 text-txt'
+                              : 'border-line/70 bg-panel text-muted hover:text-txt'
+                          }`}
+                        >
+                          <span className="truncar">
+                            #{cand.id} {cand.nome}
+                          </span>
+                          <span className="shrink-0 text-[11px]">
+                            {cand.instagram ? `@${cand.instagram}` : cand.situacao}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                  {alvoMesclarId && (
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        disabled={mesclar.isPending}
+                        onClick={() =>
+                          mesclar.mutate(
+                            { origem_id: alvoMesclarId, destino_id: cliente.id },
+                            { onSuccess: () => onFechar() },
+                          )
+                        }
+                        className="rounded-[7px] bg-accent px-2.5 py-1 text-[11px] font-semibold text-bg disabled:opacity-50"
+                      >
+                        Puxar #{alvoMesclarId} para dentro desta (#{cliente.id})
+                      </button>
+                      <button
+                        type="button"
+                        disabled={mesclar.isPending}
+                        onClick={() =>
+                          mesclar.mutate(
+                            { origem_id: cliente.id, destino_id: alvoMesclarId },
+                            { onSuccess: () => onFechar() },
+                          )
+                        }
+                        className="rounded-[7px] border border-warn/50 bg-warn/15 px-2.5 py-1 text-[11px] font-medium text-warn disabled:opacity-50"
+                      >
+                        Mover esta (#{cliente.id}) para #{alvoMesclarId}
+                      </button>
+                    </div>
+                  )}
+                  {mesclar.error && (
+                    <span className="text-[11px] text-err">{String(mesclar.error)}</span>
+                  )}
+                </div>
+              )}
             </Secao>
           )}
         </div>

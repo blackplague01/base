@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { get, post } from '../../lib/api'
 import type {
+  AtoMensagem,
   CanalMensagem,
   ClientePayload,
   ClienteResponse,
@@ -50,6 +51,23 @@ export function useExcluirCliente() {
   })
 }
 
+export function useMesclarClientes() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (dados: { origem_id: number; destino_id: number }) =>
+      post<{ ok: boolean; removido_id: number; cliente: ClienteResponse['cliente'] }>(
+        '/cliente/mesclar',
+        dados,
+      ),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: CHAVE })
+      qc.invalidateQueries({ queryKey: ['agenda'] })
+      qc.invalidateQueries({ queryKey: ['status'] })
+      qc.invalidateQueries({ queryKey: ['interacoes'] })
+    },
+  })
+}
+
 /**
  * Compõe a mensagem no backend, regista a interação e agenda o seguimento.
  * A UI só abre o link devolvido (WhatsApp com texto ou perfil do Instagram).
@@ -57,8 +75,15 @@ export function useExcluirCliente() {
 export function useEnviarMensagem() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ cliente_id, canal }: { cliente_id: number; canal: CanalMensagem }) =>
-      post<MensagemResponse>('/mensagem', { cliente_id, canal }),
+    mutationFn: ({
+      cliente_id,
+      canal,
+      ato = 'reabordagem',
+    }: {
+      cliente_id: number
+      canal: CanalMensagem
+      ato?: AtoMensagem
+    }) => post<MensagemResponse>('/mensagem', { cliente_id, canal, ato }),
     onSuccess: (_r, v) => {
       qc.invalidateQueries({ queryKey: CHAVE })
       qc.invalidateQueries({ queryKey: ['interacoes', v.cliente_id] })

@@ -4,21 +4,6 @@
 const brl = (n: number): string =>
   (n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
-/**
- * Texto de valor quando nao ha numero, ex.: "a combinar".
- * Sem isso a tela mostraria "R$ 0,00" para quem nao anotou preco --
- * que e mentira pior do que campo em branco.
- */
-export const valorTexto = (c: {
-  valor_total: string
-  valor_pago: string
-  total_num: number | null
-}): string => {
-  if (c.total_num !== null) return brl(c.total_num)
-  const bruto = c.valor_total.trim()
-  return bruto || 'sem valor'
-}
-
 export const dinheiro = brl
 
 /** "R$ 1.200,00" sem o cents, para tag compacta em tabela. */
@@ -78,9 +63,6 @@ export function valorNumerico(texto: string): number | null {
   return achado ? numeroDe(achado[0]) : null
 }
 
-export const primeiroNome = (nome: string): string =>
-  nome.trim().split(/\s+/)[0] ?? nome
-
 /** Data ISO -> "14/08/2026". Vazio quando nao anotada. */
 export function dataBr(iso: string): string {
   if (!iso) return ''
@@ -91,13 +73,6 @@ export function dataBr(iso: string): string {
 
 /** Telefone/handle para link, sem prefixo de protocolo. */
 export const soDigitos = (v: string): string => v.replace(/\D/g, '')
-
-export const initials = (nome: string): string => {
-  const partes = nome.trim().split(/\s+/)
-  if (!partes[0]) return '?'
-  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase()
-  return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase()
-}
 
 // --- tempo -------------------------------------------------------------
 

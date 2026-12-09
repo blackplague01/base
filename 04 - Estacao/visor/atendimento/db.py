@@ -81,6 +81,10 @@ CREATE TABLE IF NOT EXISTS palacio_itens (
     aviso       TEXT NOT NULL DEFAULT '',
     observacao  TEXT NOT NULL DEFAULT '',
     prazo       TEXT NOT NULL DEFAULT '',
+    link_publicado TEXT NOT NULL DEFAULT '',
+    formato     TEXT NOT NULL DEFAULT '',
+    foto        TEXT NOT NULL DEFAULT '',
+    estado_post TEXT NOT NULL DEFAULT '',
     status      TEXT NOT NULL DEFAULT 'aberto',
     feito       INTEGER NOT NULL DEFAULT 0,
     ordem       INTEGER NOT NULL DEFAULT 1,
@@ -112,11 +116,24 @@ _COLUNAS_CLIENTES = {
     "consentimento": "INTEGER NOT NULL DEFAULT 0",
     "consentimento_em": "TEXT NOT NULL DEFAULT ''",
     "atualizado_em": "TEXT NOT NULL DEFAULT ''",
+    # Plano 0 (inicio): campos de captura do Ato 1 / ficha
+    "tema": "TEXT NOT NULL DEFAULT ''",
+    "regiao_corpo": "TEXT NOT NULL DEFAULT ''",
+    "tamanho_aproximado": "TEXT NOT NULL DEFAULT ''",
+    "foto_regiao": "TEXT NOT NULL DEFAULT ''",
+    "referencias": "TEXT NOT NULL DEFAULT ''",
+    "serie": "TEXT NOT NULL DEFAULT ''",
+    "origem": "TEXT NOT NULL DEFAULT ''",
+    "data_origem": "TEXT NOT NULL DEFAULT ''",
 }
 
 _COLUNAS_PALACIO = {
     "observacao": "TEXT NOT NULL DEFAULT ''",
     "prazo": "TEXT NOT NULL DEFAULT ''",
+    "link_publicado": "TEXT NOT NULL DEFAULT ''",
+    "formato": "TEXT NOT NULL DEFAULT ''",
+    "foto": "TEXT NOT NULL DEFAULT ''",
+    "estado_post": "TEXT NOT NULL DEFAULT ''",
 }
 
 # Os indices ficam fora do script das tabelas: num banco antigo a coluna

@@ -19,7 +19,8 @@ from typing import Any
 
 from . import db
 
-TIPOS = ("tarefa", "obrigacao")
+TIPOS = ("tarefa", "obrigacao", "publicacao", "criacao")
+TIPOS_TRABALHO = ("tarefa", "publicacao", "criacao")
 PRIORIDADES = ("alta", "media", "baixa")
 STATUS = ("aberto", "fazendo", "feito", "cancelado")
 
@@ -218,6 +219,10 @@ def item_json(row) -> dict[str, Any]:
         "aviso": row["aviso"],
         "observacao": row["observacao"],
         "prazo": prazo,
+        "link_publicado": row["link_publicado"] if "link_publicado" in row.keys() else "",
+        "formato": row["formato"] if "formato" in row.keys() else "",
+        "foto": row["foto"] if "foto" in row.keys() else "",
+        "estado_post": row["estado_post"] if "estado_post" in row.keys() else "",
         **_estado_prazo(prazo, bool(row["feito"]), hoje()),
         "status": row["status"],
         "feito": bool(row["feito"]),
@@ -270,8 +275,9 @@ def resumo_dia(conn, dia: str) -> dict[str, Any]:
         "SELECT * FROM palacio_dias WHERE dia = ?", (dia,)
     ).fetchone()
     itens = listar(conn, dia)
-    tarefas = [i for i in itens if i["tipo"] == "tarefa"]
+    tarefas = [i for i in itens if i["tipo"] in TIPOS_TRABALHO]
     obrigacoes = [i for i in itens if i["tipo"] == "obrigacao"]
+    criacoes = [i for i in itens if i["tipo"] in ("publicacao", "criacao")]
     return {
         "disponivel": True,
         "dia": dia,
@@ -281,9 +287,11 @@ def resumo_dia(conn, dia: str) -> dict[str, Any]:
         "itens": itens,
         "tarefas": tarefas,
         "obrigacoes": obrigacoes,
+        "criacoes": criacoes,
         "contagens": {
             "tarefas": len(tarefas),
             "obrigacoes": len(obrigacoes),
+            "criacoes": len(criacoes),
             "abertas": sum(1 for i in itens if not i["feito"]),
             "feitas": sum(1 for i in itens if i["feito"]),
             "atrasadas": sum(1 for i in itens if i["atrasado"]),
@@ -297,6 +305,7 @@ def resumo_periodo(conn, inicio: str, fim: str) -> list[dict[str, Any]]:
         "SELECT dia, "
         "       SUM(CASE WHEN tipo = 'tarefa' THEN 1 ELSE 0 END) AS tarefas, "
         "       SUM(CASE WHEN tipo = 'obrigacao' THEN 1 ELSE 0 END) AS obrigacoes, "
+        "       SUM(CASE WHEN tipo IN ('publicacao','criacao') THEN 1 ELSE 0 END) AS criacoes, "
         "       SUM(CASE WHEN feito = 1 THEN 1 ELSE 0 END) AS feitas "
         "FROM palacio_itens WHERE dia BETWEEN ? AND ? GROUP BY dia ORDER BY dia",
         (inicio, fim),
@@ -306,6 +315,7 @@ def resumo_periodo(conn, inicio: str, fim: str) -> list[dict[str, Any]]:
             "dia": r["dia"],
             "tarefas": int(r["tarefas"] or 0),
             "obrigacoes": int(r["obrigacoes"] or 0),
+            "criacoes": int(r["criacoes"] or 0),
             "feitas": int(r["feitas"] or 0),
         }
         for r in rows
@@ -357,8 +367,9 @@ def adicionar(conn, dados: dict[str, Any]) -> dict[str, Any]:
     cur = conn.execute(
         "INSERT INTO palacio_itens("
         " dia, tipo, texto, materia, alvo, prioridade, hora, aviso,"
-        " observacao, prazo, status, feito, ordem, criado_em, feito_em, origem"
-        ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        " observacao, prazo, link_publicado, formato, foto, estado_post,"
+        " status, feito, ordem, criado_em, feito_em, origem"
+        ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             dia,
             tipo,
@@ -370,12 +381,16 @@ def adicionar(conn, dados: dict[str, Any]) -> dict[str, Any]:
             aviso,
             str(dados.get("observacao") or "").strip()[:2000],
             prazo,
+            str(dados.get("link_publicado") or "").strip()[:500],
+            str(dados.get("formato") or "").strip().lower()[:40],
+            str(dados.get("foto") or "").strip()[:2000],
+            str(dados.get("estado_post") or "").strip().lower()[:40],
             "aberto",
             0,
             ordem,
             db.iso(),
             "",
-            "manual",
+            str(dados.get("origem") or "manual").strip()[:60],
         ),
     )
     conn.commit()
@@ -406,6 +421,13 @@ def atualizar(conn, item_id: int, dados: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("texto nao pode ficar vazio")
         add("texto", texto[:500])
 
+    if "dia" in dados:
+        dia_norm = normalizar_dia(dados["dia"])
+        if not dia_norm:
+            raise ValueError(f"dia invalido: {dados['dia']}")
+        garantir_dia(conn, dia_norm)
+        add("dia", dia_norm)
+
     tipo_final = row["tipo"]
     if "tipo" in dados:
         tipo = str(dados["tipo"] or "").strip().lower()
@@ -420,9 +442,14 @@ def atualizar(conn, item_id: int, dados: dict[str, Any]) -> dict[str, Any]:
             prioridade = "media"
         add("prioridade", prioridade)
 
-    for coluna in ("materia", "alvo", "observacao"):
+    for coluna in ("materia", "alvo", "observacao", "link_publicado", "formato", "foto", "estado_post"):
         if coluna in dados:
-            add(coluna, str(dados[coluna] or "").strip()[:2000])
+            limites = {"link_publicado": 500, "foto": 2000, "formato": 40, "estado_post": 40}
+            limite = limites.get(coluna, 2000)
+            valor = str(dados[coluna] or "").strip()
+            if coluna in ("formato", "estado_post"):
+                valor = valor.lower()
+            add(coluna, valor[:limite])
 
     for coluna in ("hora", "aviso"):
         if coluna in dados:

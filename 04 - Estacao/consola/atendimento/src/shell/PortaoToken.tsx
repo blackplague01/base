@@ -9,7 +9,15 @@ import { useState } from 'react'
 import { KeyRound } from 'lucide-react'
 import { guardarToken, tokenDoPainel } from '../lib/api'
 
-export function PortaoToken({ aoEntrar }: { aoEntrar: () => void }) {
+export function PortaoToken({
+  aoEntrar,
+  carregando = false,
+  erro = false,
+}: {
+  aoEntrar: () => void
+  carregando?: boolean
+  erro?: boolean
+}) {
   const [valor, setValor] = useState(tokenDoPainel())
 
   const entrar = () => {
@@ -26,7 +34,7 @@ export function PortaoToken({ aoEntrar }: { aoEntrar: () => void }) {
         </div>
         <p className="mb-3 text-[12px] text-muted">
           Este painel está acessível de fora da máquina, então pede o token
-          configurado em <code>atendimento_token</code>. Cole-o para continuar.
+          configurado em <code>04 - Estacao/visor/rede.json</code> (<code>atendimento_token</code>). Cole-o para continuar.
         </p>
         <input
           type="password"
@@ -37,13 +45,18 @@ export function PortaoToken({ aoEntrar }: { aoEntrar: () => void }) {
           onKeyDown={(e) => e.key === 'Enter' && entrar()}
           autoFocus
         />
+        {erro && !carregando && (
+          <p className="mt-2 text-[11.5px] text-err">
+            Token recusado (401). Confira o <code>atendimento_token</code> em <code>rede.json</code>.
+          </p>
+        )}
         <button
           type="button"
-          disabled={!valor.trim()}
+          disabled={!valor.trim() || carregando}
           onClick={entrar}
           className="mt-3 w-full rounded-[8px] bg-accent px-3 py-1.5 font-medium text-white disabled:opacity-50"
         >
-          Entrar
+          {carregando ? 'Validando...' : 'Entrar'}
         </button>
       </div>
     </div>

@@ -19,6 +19,7 @@ export type PalacioPayload = {
   aviso?: string
   observacao?: string
   prazo?: string
+  link_publicado?: string
 }
 
 const CHAVE = ['palacio'] as const

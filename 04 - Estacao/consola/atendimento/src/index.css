@@ -437,3 +437,16 @@ textarea.input {
   overflow-y: auto;
   max-height: calc(85vh - 70px);
 }
+
+/* ── SAFE-AREA & TOUCH (iPad / iPhone PWA) ─────────────────────────────── */
+.safe-area-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (pointer: coarse) {
+  .touch-alvo {
+    min-height: 36px;
+  }
+}

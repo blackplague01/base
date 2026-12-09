@@ -22,7 +22,7 @@ import csv
 import logging
 import re
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +34,10 @@ CSV_PATH = Path(__file__).resolve().parent / "clientes.csv"
 
 META_IMPORTADO = "clientes_importados"
 MARCADOR_IDEIA = "[ideia da tattoo]"
+
+LINK_PROJETOS_EXCLUSIVOS = (
+    "https://drive.google.com/file/d/1tsybYMSdPNqK9_eX2Bh6gxLTRZYVn8x_/view?usp=sharing"
+)
 
 # Ordem de prioridade na tela, nao ordem alfabetica. Os novosLead vem
 # primeiro: e a unica fila que cresce sozinha -- as outras tres so se
@@ -56,8 +60,9 @@ CATEGORIAS: tuple[dict[str, str], ...] = (
         "rotulo": "Tatuaram recentemente",
         "curta": "acabaram de tatuar",
         "mensagem": (
-            "Oi, {nome}! Estou desenvolvendo um projeto pro meu portfólio "
-            "e lembrei de você. Posso te apresentar?"
+            "Oi, {nome}! Separei alguns projetos autorais exclusivos pra fechar "
+            "o ano com uma condição especial pra quem já tatua comigo — lembrei "
+            "de você. Posso te mandar pra você dar uma olhada?"
         ),
     },
     {
@@ -65,8 +70,9 @@ CATEGORIAS: tuple[dict[str, str], ...] = (
         "rotulo": "Perguntaram e não agendaram",
         "curta": "interesse sem data marcada",
         "mensagem": (
-            "Oi, {nome}! Você tinha me chamado sobre {ideia}. Ainda quer tirar "
-            "esse projeto do papel? Me conta o que você imaginou."
+            "Oi, {nome}! Você tinha me chamado sobre {ideia}. Separei também uma "
+            "seleção de projetos autorais prontos pra ir pra pele agora no fim de "
+            "ano, com condição especial. Quer ver ou retomamos aquela ideia?"
         ),
     },
     {
@@ -74,8 +80,9 @@ CATEGORIAS: tuple[dict[str, str], ...] = (
         "rotulo": "Sumiram depois do orçamento",
         "curta": "orçamento enviado, sem resposta",
         "mensagem": (
-            "Oi, {nome}! Ficou alguma dúvida sobre o orçamento da {ideia}? Me "
-            "conta o que ficou em aberto pra gente ver como seguir com o projeto."
+            "Oi, {nome}! Ficou alguma dúvida sobre o orçamento da {ideia}? Também "
+            "abri uma seleção de projetos exclusivos prontos pra fechar o ano com "
+            "condição especial — se quiser dar uma olhada, me avisa que eu te mando."
         ),
     },
     {
@@ -83,10 +90,9 @@ CATEGORIAS: tuple[dict[str, str], ...] = (
         "rotulo": "Clientes antigos",
         "curta": "podem voltar com condição",
         "mensagem": (
-            "Oi, {nome}! Estou renovando meu portfólio e liberando uma condição "
-            "especial só pra alguns clientes meus. Você pode tatuar um dos meus "
-            "projetos disponíveis ou eu posso criar algo específico pra você, "
-            "dentro da minha proposta artística. Posso te apresentar?"
+            "Oi, {nome}! Separei alguns projetos autorais exclusivos pra fechar "
+            "o ano com uma condição especial só pra alguns clientes meus — lembrei "
+            "de você. Posso te mandar pra você dar uma olhada?"
         ),
     },
 )
@@ -329,6 +335,15 @@ _CAMPOS_TEXTO = (
     ("observacao", 500),
     ("valor_total", 40),
     ("valor_pago", 40),
+    # Plano 0 (inicio): captura do Ato 1 / ficha
+    ("tema", 120),
+    ("regiao_corpo", 120),
+    ("tamanho_aproximado", 60),
+    ("foto_regiao", 300),
+    ("referencias", 400),
+    ("serie", 60),
+    ("origem", 60),
+    ("data_origem", 20),
 )
 
 # nomes aceitos na planilha para os dois contatos
@@ -357,6 +372,15 @@ class Cliente:
     consentimento: int = 0
     consentimento_em: str = ""
     atualizado_em: str = ""
+    # Plano 0 (inicio)
+    tema: str = ""
+    regiao_corpo: str = ""
+    tamanho_aproximado: str = ""
+    foto_regiao: str = ""
+    referencias: str = ""
+    serie: str = ""
+    origem: str = ""
+    data_origem: str = ""
 
     @property
     def situacao_valida(self) -> str:
@@ -463,6 +487,14 @@ class Cliente:
             "whats": self.whats,
             "ultima_tatuagem": self.ultima_tatuagem,
             "ideia": self.ideia,
+            "tema": self.tema,
+            "regiao_corpo": self.regiao_corpo,
+            "tamanho_aproximado": self.tamanho_aproximado,
+            "foto_regiao": self.foto_regiao,
+            "referencias": self.referencias,
+            "serie": self.serie,
+            "origem": self.origem,
+            "data_origem": self.data_origem,
             "observacao": self.observacao,
             "valor_total": self.valor_total,
             "valor_pago": self.valor_pago,
@@ -477,6 +509,7 @@ class Cliente:
             "perfil": self.perfil,
             "link": self.link,
             "mensagem": montar_mensagem(self.categoria, self.primeiro_nome, self.ideia),
+            "mensagem_projetos": montar_mensagem_projetos(self.primeiro_nome),
         }
 
     @property
@@ -602,6 +635,22 @@ def montar_mensagem(categoria: str, nome: str, ideia: str = "") -> str:
     )
 
 
+def montar_mensagem_projetos(nome: str) -> str:
+    """Texto de Ato 2: entrega do link do PDF de Projetos Exclusivos (Drive)."""
+    primeiro = (nome or "").strip()
+    if primeiro:
+        primeiro = primeiro[0].upper() + primeiro[1:]
+    saudacao = f"Massa, {primeiro}!" if primeiro else "Massa!"
+    return (
+        f"{saudacao} Separei uma seleção de projetos exclusivos que quero muito levar "
+        f"pra pele agora nesse fim de ano, com uma condição especial.\n\n"
+        f"Tá aqui o arquivo com os desenhos disponíveis:\n"
+        f"{LINK_PROJETOS_EXCLUSIVOS}\n\n"
+        f"Dá uma olhada sem pressa — se algum bater forte aí, me fala qual te chamou "
+        f"atenção e onde você imagina no corpo que a gente já ajusta tamanho e data."
+    )
+
+
 # ---------------------------------------------------------------------- banco
 
 
@@ -660,21 +709,18 @@ def contar(conn) -> dict[str, int]:
 
 
 def resumo_financeiro(conn) -> dict[str, Any]:
-    """Somatorio do dinheiro em jogo nas fichas.
-
-    O que interessa nao e quanto voce ja ganhou -- e quanto ainda esta
-    na mao de alguem. Com sinal de 50%, a diferenca entre os dois e
-    justamente a sua agenda das proximas semanas.
-    """
+    """Somatorio do dinheiro em jogo nas fichas e resumo da semana corrente."""
     total = pago = 0.0
     a_receber: list[dict[str, Any]] = []
     fichas_com_valor = 0
     quitadas = 0
+    vencido_total = 0.0
+    vencido_count = 0
+    agora_iso = db.iso()
+    por_cliente: dict[int, tuple[float, float]] = {}
 
-    # `Cliente.from_row` le o registro inteiro; aqui o SELECT e parcial de
-    # proposito (so as colunas de dinheiro), entao a conversao e manual.
     for linha in conn.execute(
-        "SELECT id, nome, valor_total, valor_pago FROM clientes"
+        "SELECT id, nome, situacao, valor_total, valor_pago, proxima_acao_em FROM clientes"
     ):
         total_num = valor_numerico(linha["valor_total"])
         if total_num is None:
@@ -683,30 +729,72 @@ def resumo_financeiro(conn) -> dict[str, Any]:
         total += total_num
         pago_num = valor_numerico(linha["valor_pago"]) or 0.0
         pago += pago_num
+        por_cliente[int(linha["id"])] = (total_num, pago_num)
         saldo = total_num - pago_num
         if saldo > 0:
+            prox_em = str(linha["proxima_acao_em"] or "")
+            vencida = bool(prox_em and prox_em <= agora_iso)
+            if vencida:
+                vencido_total += saldo
+                vencido_count += 1
             a_receber.append(
                 {
                     "id": linha["id"],
                     "nome": linha["nome"],
-                    "saldo": saldo,
+                    "situacao": linha["situacao"] or SITUACAO_PADRAO,
+                    "saldo": round(saldo, 2),
                     "total": total_num,
                     "pago": pago_num,
+                    "proxima_acao_em": prox_em,
+                    "vencida": vencida,
                 }
             )
         else:
             quitadas += 1
 
-    a_receber.sort(key=lambda x: -x["saldo"])
+    # Resumo da semana corrente (segunda a domingo)
+    hoje_d = date.today()
+    inicio_sem = (hoje_d - timedelta(days=hoje_d.weekday())).isoformat()
+    fim_sem = (hoje_d - timedelta(days=hoje_d.weekday()) + timedelta(days=6)).isoformat()
+    sessoes_sem = agenda.listar(conn, de=inicio_sem, ate=fim_sem)
+    ativas_sem = [s for s in sessoes_sem if s.status != "cancelada"]
+    contratado_sem = 0.0
+    entrou_sem = 0.0
+    clientes_sem_vistos: set[int] = set()
+    for s in ativas_sem:
+        s_total = valor_numerico(s.valor_total)
+        s_sinal = valor_numerico(s.valor_sinal)
+        cli_tot, cli_pag = por_cliente.get(s.cliente_id, (0.0, 0.0))
+        if s_total is not None:
+            contratado_sem += s_total
+        elif s.cliente_id not in clientes_sem_vistos:
+            contratado_sem += cli_tot
+        if s_sinal is not None:
+            entrou_sem += s_sinal
+        elif s.status in ("sinal_pago", "feita") and s.cliente_id not in clientes_sem_vistos:
+            entrou_sem += cli_pag
+        clientes_sem_vistos.add(s.cliente_id)
+
+    a_receber.sort(key=lambda x: (0 if x["vencida"] else 1, -x["saldo"]))
     return {
         "total": round(total, 2),
         "pago": round(pago, 2),
         "a_receber": round(total - pago, 2),
         "a_receber_count": len(a_receber),
-        "pendentes": a_receber[:10],
+        "pendentes": a_receber[:15],
         "fichas_com_valor": fichas_com_valor,
         "quitadas": quitadas,
         "agenda": resumo_agenda(conn),
+        "semana": {
+            "inicio": inicio_sem,
+            "fim": fim_sem,
+            "sessoes": len(ativas_sem),
+            "contratado": round(contratado_sem, 2),
+            "entrou": round(entrou_sem, 2),
+            "a_receber": round(max(0.0, contratado_sem - entrou_sem), 2),
+            "vencido": round(vencido_total, 2),
+            "vencido_count": vencido_count,
+        },
     }
 
 

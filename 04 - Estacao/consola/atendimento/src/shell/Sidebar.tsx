@@ -9,19 +9,24 @@
 
 import {
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   LayoutGrid,
   LayoutList,
+  Radio,
   Settings,
   Sun,
   Wallet,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { navegar, useRota } from './useRota'
+import { usePreferenciasPainel } from '../features/hoje/preferenciasHoje'
 
 export interface Badges {
   hoje: number
   clientes: number
   palacio: number
+  mercurio?: number
 }
 
 interface ItemNav {
@@ -41,6 +46,18 @@ interface GrupoNav {
 
 export function Sidebar({ badges }: { badges: Badges }) {
   const rota = useRota()
+  const { prefs, atualizarHoje } = usePreferenciasPainel()
+  const [compactoLocal, setCompactoLocal] = useState<boolean | null>(null)
+  const compactoIpad =
+    compactoLocal ?? (typeof window !== 'undefined' && window.innerWidth < 1024 && prefs.sidebar_ipad === 'compacta')
+
+  const alternarCompacto = () => {
+    const proximo = !compactoIpad
+    setCompactoLocal(proximo)
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      atualizarHoje({ sidebar_ipad: proximo ? 'compacta' : 'expandida' })
+    }
+  }
 
   const grupos: GrupoNav[] = [
     {
@@ -79,7 +96,16 @@ export function Sidebar({ badges }: { badges: Badges }) {
     {
       titulo: 'Sistema',
       cor: 'var(--color-cat-slate)',
-      itens: [{ area: 'ajustes', rotulo: 'Ajustes', icone: <Settings size={15} /> }],
+      itens: [
+        {
+          area: 'mercurio',
+          rotulo: 'Mercúrio',
+          icone: <Radio size={15} />,
+          badge: badges.mercurio,
+          alerta: (badges.mercurio ?? 0) > 0,
+        },
+        { area: 'ajustes', rotulo: 'Ajustes', icone: <Settings size={15} /> },
+      ],
     },
   ]
 
@@ -87,14 +113,33 @@ export function Sidebar({ badges }: { badges: Badges }) {
     rota.area === item.area && (item.vista ? rota.vista === item.vista : true)
 
   return (
-    <nav className="flex w-[212px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-line bg-panel px-2.5 py-3">
-      <div className="px-2 pb-1 text-[15px] font-semibold tracking-tight">
-        atendimento
+    <nav
+      className={`flex shrink-0 flex-col gap-5 overflow-y-auto border-r border-line bg-panel py-3 transition-all ${
+        compactoIpad ? 'w-[60px] items-center px-1.5' : 'w-[212px] px-2.5'
+      }`}
+    >
+      <div
+        className={`flex items-center pb-1 ${
+          compactoIpad ? 'w-full justify-center' : 'justify-between px-2'
+        }`}
+      >
+        {!compactoIpad && (
+          <span className="text-[15px] font-semibold tracking-tight">atendimento</span>
+        )}
+        <button
+          type="button"
+          onClick={alternarCompacto}
+          className="rounded-[6px] border border-line/70 p-1 text-muted hover:border-accent hover:text-txt"
+          title={compactoIpad ? 'Expandir menu lateral' : 'Recolher menu lateral'}
+          aria-label={compactoIpad ? 'Expandir menu lateral' : 'Recolher menu lateral'}
+        >
+          {compactoIpad ? <ChevronRight size={13} /> : <ChevronLeft size={13} />}
+        </button>
       </div>
 
       {grupos.map((grupo, i) => (
-        <div key={grupo.titulo ?? i} className="flex flex-col gap-0.5">
-          {grupo.titulo && (
+        <div key={grupo.titulo ?? i} className="flex w-full flex-col gap-0.5">
+          {grupo.titulo && !compactoIpad && (
             <div
               className="flex items-center gap-1.5 px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider"
               style={{ color: grupo.cor ?? 'var(--color-muted)' }}
@@ -111,15 +156,20 @@ export function Sidebar({ badges }: { badges: Badges }) {
                 key={`${item.area}/${item.vista ?? ''}`}
                 type="button"
                 onClick={() => navegar(item.area, item.vista)}
-                className={`flex items-center gap-2 rounded-[7px] px-2 py-[5px] text-left transition ${
+                title={compactoIpad ? item.rotulo : undefined}
+                className={`relative flex items-center rounded-[7px] text-left transition ${
+                  compactoIpad
+                    ? 'min-h-[38px] justify-center px-2 py-2'
+                    : 'gap-2 px-2 py-[5px]'
+                } ${
                   ligado
                     ? 'bg-panel2 text-txt'
                     : 'text-muted hover:bg-panel2/60 hover:text-txt'
                 }`}
               >
                 <span className={ligado ? 'text-accent' : ''}>{item.icone}</span>
-                <span className="truncar flex-1">{item.rotulo}</span>
-                {!!item.badge && (
+                {!compactoIpad && <span className="truncar flex-1">{item.rotulo}</span>}
+                {!!item.badge && !compactoIpad && (
                   <span
                     className={`rounded-full px-1.5 text-[11px] tabular-nums ${
                       item.alerta
@@ -129,6 +179,13 @@ export function Sidebar({ badges }: { badges: Badges }) {
                   >
                     {item.badge}
                   </span>
+                )}
+                {!!item.badge && compactoIpad && (
+                  <span
+                    className={`absolute right-1 top-1 h-2 w-2 rounded-full ${
+                      item.alerta ? 'bg-warn' : 'bg-accent'
+                    }`}
+                  />
                 )}
               </button>
             )

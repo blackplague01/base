@@ -13,22 +13,31 @@ import {
   Palette,
   RefreshCw,
   RotateCcw,
+  Search,
+  Smartphone,
   Users,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { AtendimentoStatus } from '../types/api'
 import { ModalAparencia } from '../lib/ModuloAparencia'
+import { ModalAcessoCelular } from './AcessoCelular'
+import { navegar } from './useRota'
 
 export function Topbar({
   status,
   carregando,
   aoRecarregar,
+  aoAbrirBusca,
+  urgentes = 0,
 }: {
   status?: AtendimentoStatus
   carregando: boolean
   aoRecarregar: () => void
+  aoAbrirBusca?: () => void
+  urgentes?: number
 }) {
   const [modalAparencia, setModalAparencia] = useState(false)
+  const [modalCelular, setModalCelular] = useState(false)
 
   return (
     <header className="flex h-11 shrink-0 items-center gap-3 border-b border-line bg-panel px-4">
@@ -72,9 +81,43 @@ export function Topbar({
         <span className="shrink-0 whitespace-nowrap text-[11px] text-muted">
           {status?.horas_por_dia ?? 0}h/dia
         </span>
+        {urgentes > 0 && (
+          <button
+            type="button"
+            onClick={() => navegar('mercurio')}
+            className="flex shrink-0 items-center gap-1 rounded-full bg-err/15 px-2 py-0.5 text-[11px] font-semibold text-err hover:bg-err/25"
+            title="Chamados urgentes ou de prioridade em aberto na Ponte Mercúrio"
+          >
+            <AlertTriangle size={12} />
+            <span>{urgentes} urgente{urgentes > 1 ? 's' : ''}</span>
+          </button>
+        )}
       </div>
 
       <div className="ml-auto flex items-center gap-1.5 shrink-0">
+        {aoAbrirBusca && (
+          <button
+            type="button"
+            onClick={aoAbrirBusca}
+            className="rounded-[8px] border border-line bg-panel px-2 py-1.5 text-muted hover:text-txt hover:border-accent transition-colors"
+            title="Busca rápida (Ctrl+K)"
+            aria-label="Busca rápida"
+          >
+            <Search size={13} />
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setModalCelular(true)}
+          className="inline-flex items-center gap-1 rounded-[8px] border border-line bg-panel px-2 py-1.5 text-[11px] text-muted hover:text-accent hover:border-accent transition-colors"
+          title="Caminho para abrir o Atendimento no celular (Tailscale / Wi-Fi)"
+          aria-label="Abrir Atendimento no celular"
+        >
+          <Smartphone size={13} />
+          <span className="hidden sm:inline">Celular</span>
+        </button>
+
         <button
           type="button"
           onClick={() => setModalAparencia(true)}
@@ -97,6 +140,7 @@ export function Topbar({
       </div>
 
       <ModalAparencia aberto={modalAparencia} aoFechar={() => setModalAparencia(false)} />
+      <ModalAcessoCelular aberto={modalCelular} aoFechar={() => setModalCelular(false)} status={status} />
     </header>
   )
 }

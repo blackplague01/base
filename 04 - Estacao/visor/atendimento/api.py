@@ -8,9 +8,12 @@ dicionario serializavel; nenhuma delas conhece rede ou HTML.
 from __future__ import annotations
 
 import calendar
+import json
 import logging
 import re
+import socket
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
@@ -22,8 +25,75 @@ LOG = logging.getLogger("atendimento")
 # Capacidade padrao de um dia de estudio. O hub pode sobrescrever no futuro;
 # a fachada nao le configuracao externa para continuar testavel sozinha.
 HORAS_POR_DIA = 8
+PREFERENCIAS_PATH = db.DB_PATH.with_name("preferencias_painel.json")
+CHAMADOS_PATH = Path(__file__).resolve().parent.parent / "canal_chamados_mercurio.json"
 
 _RESUMO_VAZIO = {"total": 0, "ultima": "", "ultimo_tipo": "", "ultimo_canal": ""}
+
+_PREFERENCIAS_PADRAO: dict[str, Any] = {
+    "versao": 2,
+    "hoje": {
+        "layout": "colunas",
+        "densidade": "confortavel",
+        "meta_contatos_dia": 5,
+        "dias_adiar_padrao": 2,
+        "ocultar_vazios": True,
+        "recolher_atrasados_apos": 3,
+        "sidebar_ipad": "compacta",
+        "ordem_blocos": [
+            "urgencias",
+            "publicacoes",
+            "atividades",
+            "falar",
+            "lembretes",
+            "sessoes",
+            "agendar",
+            "palacio",
+            "atrasados",
+            "mercurio",
+            "financeiro",
+            "retoques",
+        ],
+        "ocultos": [],
+    },
+    "aparencia": None,
+}
+
+
+def _contar_urgentes_chamados() -> int:
+    try:
+        dados = json.loads(CHAMADOS_PATH.read_text(encoding="utf-8"))
+        msgs = dados.get("mensagens", []) if isinstance(dados, dict) else []
+        return sum(
+            1
+            for m in msgs
+            if isinstance(m, dict)
+            and not m.get("resolvido")
+            and str(m.get("prioridade") or "").strip().lower() in ("urgente", "alta")
+        )
+    except (OSError, ValueError):
+        return 0
+
+
+def _ler_preferencias_brutas() -> dict[str, Any]:
+    base = {
+        "versao": _PREFERENCIAS_PADRAO["versao"],
+        "hoje": dict(_PREFERENCIAS_PADRAO["hoje"]),
+        "aparencia": None,
+        "atualizado_em": "",
+    }
+    try:
+        raw = json.loads(PREFERENCIAS_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return base
+    if not isinstance(raw, dict):
+        return base
+    if isinstance(raw.get("hoje"), dict):
+        base["hoje"].update(raw["hoje"])
+    if isinstance(raw.get("aparencia"), dict):
+        base["aparencia"] = raw["aparencia"]
+    base["atualizado_em"] = str(raw.get("atualizado_em") or "")
+    return base
 
 
 def _conn():
@@ -65,8 +135,48 @@ def _ficha(conn, cliente) -> dict[str, Any]:
 # ------------------------------------------------------------------- leitura
 
 
+_REDE_JSON_PATH = Path(__file__).resolve().parent.parent / "rede.json"
+
+
+def _ip_lan_local() -> str:
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = str(info[4][0])
+            if ip and not ip.startswith(("127.", "100.", "169.254.")):
+                return ip
+    except OSError:
+        pass
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("192.168.15.1", 80))
+            ip = s.getsockname()[0]
+            if ip and not ip.startswith(("127.", "100.")):
+                return ip
+    except OSError:
+        pass
+    return ""
+
+
+def _acesso_celular() -> dict[str, Any]:
+    """Caminhos reais de acesso remoto (:8443 Tailscale Serve + :5173 proxy), sem segredos."""
+    token_cfg = False
+    try:
+        if _REDE_JSON_PATH.is_file():
+            rede = json.loads(_REDE_JSON_PATH.read_text(encoding="utf-8"))
+            token_cfg = bool(str(rede.get("atendimento_token") or "").strip())
+    except (OSError, ValueError):
+        pass
+    ip_lan = _ip_lan_local()
+    return {
+        "tailscale_url": "https://blackplague.tail05a46b.ts.net:8443/atendimento/#/hoje",
+        "tailnet_http_url": "http://100.78.167.99:5173/atendimento/#/hoje",
+        "lan_url": f"http://{ip_lan}:5173/atendimento/#/hoje" if ip_lan else "",
+        "token_configurado": token_cfg,
+    }
+
+
 def status() -> dict[str, Any]:
-    """Resumo curto para o cartao do Admin. Nao faz chamada externa."""
+    """Resumo curto para o cartao do Admin e topbar. Nao faz chamada externa."""
     conn = _conn()
     try:
         clientes_mod.garantir_schema(conn)
@@ -82,6 +192,7 @@ def status() -> dict[str, Any]:
         )
         a_agendar = len(agenda_mod.a_agendar(conn))
         retoques = len(agenda_mod.retoques(conn))
+        lembretes = len(agenda_mod.lembretes_sessao(conn))
         palacio_hoje = palacio_mod.resumo_dia(conn, hoje)
         palacio_atrasados = palacio_mod.atrasados(conn, hoje)
         palacio_vencem = palacio_mod.vencem_hoje(conn, hoje)
@@ -96,11 +207,14 @@ def status() -> dict[str, Any]:
         "sessoes_hoje": sessoes_hoje,
         "a_agendar": a_agendar,
         "retoques": retoques,
+        "lembretes": lembretes,
         "palacio_hoje": palacio_hoje["contagens"],
         "palacio_fechado": palacio_hoje["fechado"],
         "palacio_atrasados": len(palacio_atrasados),
         "palacio_vencem_hoje": len(palacio_vencem),
+        "mercurio_urgentes": _contar_urgentes_chamados(),
         "horas_por_dia": HORAS_POR_DIA,
+        "acesso_celular": _acesso_celular(),
     }
 
 
@@ -208,6 +322,7 @@ def agenda(params: dict[str, Any] | None = None) -> dict[str, Any]:
 
         pendentes = agenda_mod.a_agendar(conn)
         lembretes = agenda_mod.retoques(conn)
+        lembretes_sessao = agenda_mod.lembretes_sessao(conn)
     finally:
         conn.close()
 
@@ -216,6 +331,7 @@ def agenda(params: dict[str, Any] | None = None) -> dict[str, Any]:
         **visao,
         "a_agendar": pendentes,
         "retoques": lembretes,
+        "lembretes": lembretes_sessao,
         "horas_por_dia": HORAS_POR_DIA,
     }
 
@@ -306,6 +422,87 @@ def agenda_unificada(params: dict[str, Any] | None = None) -> dict[str, Any]:
 # ------------------------------------------------------------------- escrita
 
 
+def _disparar_rotina_esboco(
+    conn,
+    antes_pago: float,
+    alvo,
+    payload: dict[str, Any],
+):
+    """Quando o sinal entra (valor_pago > 0), marca fase `pago` e cria tarefa de esboço."""
+    novo_pago = clientes_mod.valor_numerico(alvo.valor_pago) or 0.0
+    if novo_pago <= 0 or antes_pago > 0:
+        return alvo
+    if alvo.situacao_valida in ("agendado", "tatuei", "fechado", "perdido"):
+        return alvo
+
+    campos: dict[str, Any] = {}
+    if not str(payload.get("situacao") or "").strip() and alvo.situacao_valida != "pago":
+        campos["situacao"] = "pago"
+    if not str(payload.get("proxima_acao") or "").strip() and not alvo.proxima_acao:
+        campos["proxima_acao"] = "esboco"
+    if not str(payload.get("proxima_acao_em") or "").strip() and not alvo.proxima_acao_em:
+        campos["proxima_acao_em"] = db.iso(db.utcnow() + timedelta(days=2))
+    if campos:
+        alvo = clientes_mod.atualizar(conn, alvo.id, campos) or alvo
+
+    interacoes_mod.registrar(
+        conn,
+        alvo.id,
+        "pagamento",
+        direcao="chegou",
+        texto=f"Sinal registado ({alvo.valor_pago}) — rotina de esboço aberta.",
+    )
+    alvo_tag = f"cliente:{alvo.id}"
+    existe = conn.execute(
+        "SELECT 1 FROM palacio_itens WHERE alvo = ? AND feito = 0 LIMIT 1",
+        (alvo_tag,),
+    ).fetchone()
+    if existe is None:
+        prazo = (date.today() + timedelta(days=2)).isoformat()
+        detalhe = f" — {alvo.ideia}" if alvo.ideia else ""
+        palacio_mod.adicionar(
+            conn,
+            {
+                "dia": date.today().isoformat(),
+                "tipo": "tarefa",
+                "texto": f"Esboço (sinal pago): {alvo.nome}{detalhe}"[:480],
+                "alvo": alvo_tag,
+                "prioridade": "alta",
+                "prazo": prazo,
+                "origem": "atendimento",
+            },
+        )
+    return alvo
+
+
+def _sincronizar_cliente_por_sessao(conn, sessao, status_anterior: str = "") -> None:
+    """Atualiza ficha do cliente ao marcar sinal_pago ou sessao feita (pos-sessao/cobranca)."""
+    alvo = clientes_mod.pegar(conn, sessao.cliente_id)
+    if alvo is None:
+        return
+
+    if sessao.status_valido == "sinal_pago" and status_anterior != "sinal_pago":
+        campos: dict[str, Any] = {}
+        if not alvo.valor_pago and sessao.valor_sinal:
+            campos["valor_pago"] = sessao.valor_sinal
+        if alvo.situacao_valida in ("nao_contatado", "aguardando", "respondeu", "mostrei", "combinado", "pago"):
+            campos["situacao"] = "agendado"
+        if campos:
+            clientes_mod.atualizar(conn, alvo.id, campos)
+        return
+
+    if sessao.status_valido == "feita" and status_anterior != "feita":
+        campos_pos: dict[str, Any] = {"ultima_tatuagem": sessao.dia}
+        if alvo.situacao_valida in ("combinado", "pago", "agendado"):
+            campos_pos["situacao"] = "tatuei"
+        total_n = clientes_mod.valor_numerico(alvo.valor_total)
+        pago_n = clientes_mod.valor_numerico(alvo.valor_pago) or 0.0
+        if total_n is not None and (total_n - pago_n) > 0:
+            campos_pos["proxima_acao"] = "cobrar"
+            campos_pos["proxima_acao_em"] = db.iso()
+        clientes_mod.atualizar(conn, alvo.id, campos_pos)
+
+
 def cliente_add(payload: dict[str, Any]) -> dict[str, Any]:
     nome = str(payload.get("nome", "")).strip()
     if not nome:
@@ -325,6 +522,9 @@ def cliente_add(payload: dict[str, Any]) -> dict[str, Any]:
             "instagram", "whats", "ultima_tatuagem", "ideia", "observacao",
             "valor_total", "valor_pago", "proxima_acao", "proxima_acao_em",
             "consentimento",
+            # Plano 0
+            "tema", "regiao_corpo", "tamanho_aproximado", "foto_regiao",
+            "referencias", "serie", "origem", "data_origem",
         ):
             if campo in payload:
                 clientes_mod.atualizar(conn, criado.id, {campo: payload[campo]})
@@ -335,6 +535,7 @@ def cliente_add(payload: dict[str, Any]) -> dict[str, Any]:
             clientes_mod.atualizar(conn, criado.id, {"situacao": situacao})
         # rele: a mensagem devolvida precisa do texto ja gravado
         criado = clientes_mod.pegar(conn, criado.id) or criado
+        criado = _disparar_rotina_esboco(conn, 0.0, criado, payload)
         ficha = _ficha(conn, criado)
     finally:
         conn.close()
@@ -350,6 +551,9 @@ def cliente_update(payload: dict[str, Any]) -> dict[str, Any]:
             "nome", "categoria", "instagram", "whats", "ultima_tatuagem",
             "ideia", "observacao", "valor_total", "valor_pago",
             "proxima_acao", "proxima_acao_em", "consentimento",
+            # Plano 0
+            "tema", "regiao_corpo", "tamanho_aproximado", "foto_regiao",
+            "referencias", "serie", "origem", "data_origem",
         )
         if campo in payload
     }
@@ -369,9 +573,14 @@ def cliente_update(payload: dict[str, Any]) -> dict[str, Any]:
     conn = _conn()
     try:
         clientes_mod.garantir_schema(conn)
+        prev = clientes_mod.pegar(conn, cliente_id)
+        if prev is None:
+            raise ValueError("cliente nao encontrado")
+        antes_pago = clientes_mod.valor_numerico(prev.valor_pago) or 0.0
         alvo = clientes_mod.atualizar(conn, cliente_id, campos)
         if alvo is None:
             raise ValueError("cliente nao encontrado")
+        alvo = _disparar_rotina_esboco(conn, antes_pago, alvo, payload)
         ficha = _ficha(conn, alvo)
     finally:
         conn.close()
@@ -390,6 +599,59 @@ def cliente_delete(payload: dict[str, Any]) -> dict[str, Any]:
     return {"ok": True}
 
 
+def cliente_mesclar(payload: dict[str, Any]) -> dict[str, Any]:
+    """Funde uma ficha duplicada (origem_id) dentro da ficha principal (destino_id)."""
+    origem_id = _inteiro(payload.get("origem_id"), "origem_id")
+    destino_id = _inteiro(payload.get("destino_id"), "destino_id")
+    if origem_id == destino_id:
+        raise ValueError("origem_id e destino_id devem ser diferentes")
+
+    conn = _conn()
+    try:
+        clientes_mod.garantir_schema(conn)
+        orig = clientes_mod.pegar(conn, origem_id)
+        dest = clientes_mod.pegar(conn, destino_id)
+        if orig is None or dest is None:
+            raise ValueError("cliente nao encontrado")
+
+        campos: dict[str, Any] = {}
+        if not dest.instagram and orig.instagram:
+            campos["instagram"] = orig.instagram
+        if not dest.whats and orig.whats:
+            campos["whats"] = orig.whats
+        if not dest.ultima_tatuagem and orig.ultima_tatuagem:
+            campos["ultima_tatuagem"] = orig.ultima_tatuagem
+        if orig.ideia:
+            if not dest.ideia:
+                campos["ideia"] = orig.ideia
+            elif orig.ideia.casefold() not in dest.ideia.casefold():
+                campos["ideia"] = f"{dest.ideia} | {orig.ideia}"[:200]
+        if orig.observacao:
+            if not dest.observacao:
+                campos["observacao"] = orig.observacao
+            elif orig.observacao.casefold() not in dest.observacao.casefold():
+                campos["observacao"] = f"{dest.observacao} | {orig.observacao}"[:400]
+        if orig.consentimento and not dest.consentimento:
+            campos["consentimento"] = True
+        if campos:
+            clientes_mod.atualizar(conn, destino_id, campos)
+
+        interacoes_mod.mover_do_cliente(conn, origem_id, destino_id)
+        conn.execute(
+            "UPDATE sessoes SET cliente_id = ? WHERE cliente_id = ?",
+            (destino_id, origem_id),
+        )
+        conn.commit()
+        clientes_mod.remover(conn, origem_id)
+        atualizado = clientes_mod.pegar(conn, destino_id)
+        if atualizado is None:
+            raise ValueError("cliente nao encontrado")
+        ficha = _ficha(conn, atualizado)
+    finally:
+        conn.close()
+    return {"ok": True, "removido_id": origem_id, "cliente": ficha}
+
+
 def cliente_interacao(payload: dict[str, Any]) -> dict[str, Any]:
     """Registra um toque na timeline do cliente."""
     cliente_id = _inteiro(payload.get("cliente_id"), "cliente_id")
@@ -404,19 +666,40 @@ def cliente_interacao(payload: dict[str, Any]) -> dict[str, Any]:
     if direcao and direcao not in interacoes_mod.DIRECOES:
         raise ValueError(f"direcao invalida: {direcao}")
 
+    quando_dt = None
+    bruto_quando = str(payload.get("quando") or "").strip()
+    if bruto_quando:
+        try:
+            from datetime import datetime as _dt
+            quando_dt = _dt.fromisoformat(bruto_quando.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError("quando invalido (use ISO 8601)") from exc
+
     conn = _conn()
     try:
         clientes_mod.garantir_schema(conn)
         if clientes_mod.pegar(conn, cliente_id) is None:
             raise ValueError("cliente nao encontrado")
-        item = interacoes_mod.registrar(
-            conn,
-            cliente_id,
-            tipo,
-            canal=canal,
-            direcao=direcao,
-            texto=str(payload.get("texto", "")),
-        )
+        if payload.get("idempotente"):
+            item, _ = interacoes_mod.registrar_idempotente(
+                conn,
+                cliente_id,
+                tipo,
+                canal=canal,
+                direcao=direcao,
+                texto=str(payload.get("texto", "")),
+                quando=quando_dt,
+            )
+        else:
+            item = interacoes_mod.registrar(
+                conn,
+                cliente_id,
+                tipo,
+                canal=canal,
+                direcao=direcao,
+                texto=str(payload.get("texto", "")),
+                quando=quando_dt,
+            )
     finally:
         conn.close()
     return {"ok": True, "interacao": item.to_json()}
@@ -445,6 +728,7 @@ def sessao_add(payload: dict[str, Any]) -> dict[str, Any]:
             )
         except ValueError as exc:
             raise ValueError(str(exc)) from exc
+        _sincronizar_cliente_por_sessao(conn, sessao)
     finally:
         conn.close()
     return {"ok": True, "sessao": sessao.to_json()}
@@ -465,12 +749,15 @@ def sessao_update(payload: dict[str, Any]) -> dict[str, Any]:
     conn = _conn()
     try:
         clientes_mod.garantir_schema(conn)
+        anterior = agenda_mod.pegar(conn, sessao_id)
+        status_anterior = anterior.status_valido if anterior else ""
         try:
             sessao = agenda_mod.atualizar(conn, sessao_id, campos)
         except ValueError as exc:
             raise ValueError(str(exc)) from exc
         if sessao is None:
             raise ValueError("sessao nao encontrada")
+        _sincronizar_cliente_por_sessao(conn, sessao, status_anterior)
     finally:
         conn.close()
     return {"ok": True, "sessao": sessao.to_json()}
@@ -509,22 +796,34 @@ def mensagem(payload: dict[str, Any]) -> dict[str, Any]:
         if alvo is None:
             raise ValueError("cliente nao encontrado")
 
-        texto = alvo.to_json()["mensagem"]
+        ato = str(payload.get("ato") or "reabordagem").strip().lower()
+        if ato not in ("reabordagem", "projetos"):
+            raise ValueError(f"ato invalido: {ato}")
+
+        dados_alvo = alvo.to_json()
+        texto = dados_alvo["mensagem_projetos"] if ato == "projetos" else dados_alvo["mensagem"]
+        tipo_interacao = "esboco" if ato == "projetos" else "mensagem"
         interacoes_mod.registrar(
             conn,
             cliente_id,
-            "mensagem",
+            tipo_interacao,
             canal=canal,
             direcao="saiu",
             texto=texto,
         )
 
         campos: dict[str, Any] = {}
-        if alvo.situacao_valida == "nao_contatado":
-            campos["situacao"] = "aguardando"
-        if not alvo.proxima_acao_em:
+        if ato == "projetos":
+            if alvo.situacao_valida in ("nao_contatado", "aguardando", "respondeu"):
+                campos["situacao"] = "mostrei"
             campos["proxima_acao"] = "mensagem"
-            campos["proxima_acao_em"] = db.iso(db.utcnow() + timedelta(days=3))
+            campos["proxima_acao_em"] = db.iso(db.utcnow() + timedelta(days=2))
+        else:
+            if alvo.situacao_valida == "nao_contatado":
+                campos["situacao"] = "aguardando"
+            if not alvo.proxima_acao_em:
+                campos["proxima_acao"] = "mensagem"
+                campos["proxima_acao_em"] = db.iso(db.utcnow() + timedelta(days=3))
         if campos:
             alvo = clientes_mod.atualizar(conn, cliente_id, campos) or alvo
 
@@ -538,6 +837,7 @@ def mensagem(payload: dict[str, Any]) -> dict[str, Any]:
         "texto": texto,
         "url": _url_mensagem(alvo, texto, canal),
         "canal": canal,
+        "ato": ato,
     }
 
 
@@ -620,3 +920,36 @@ def _url_mensagem(cliente, texto: str, canal: str) -> str:
     if canal == "instagram":
         return cliente.link
     return ""
+
+
+def preferencias() -> dict[str, Any]:
+    """Devolve preferencias sincronizadas do painel (PC, Mobile e iPad)."""
+    return {"ok": True, "preferencias": _ler_preferencias_brutas()}
+
+
+def preferencias_salvar(payload: dict[str, Any]) -> dict[str, Any]:
+    """Atualiza parcialmente e persiste tema + layout do Hoje fora do Git."""
+    if not isinstance(payload, dict):
+        raise ValueError("payload JSON deve ser um objeto")
+
+    atual = _ler_preferencias_brutas()
+    origem = payload.get("preferencias") if isinstance(payload.get("preferencias"), dict) else payload
+
+    if isinstance(origem.get("hoje"), dict):
+        hoje_cfg = dict(atual["hoje"])
+        for chave, valor in origem["hoje"].items():
+            if chave in _PREFERENCIAS_PADRAO["hoje"]:
+                hoje_cfg[chave] = valor
+        atual["hoje"] = hoje_cfg
+
+    if "aparencia" in origem:
+        if origem["aparencia"] is None or isinstance(origem["aparencia"], dict):
+            atual["aparencia"] = origem["aparencia"]
+
+    atual["atualizado_em"] = db.iso()
+    PREFERENCIAS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    PREFERENCIAS_PATH.write_text(
+        json.dumps(atual, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return {"ok": True, "preferencias": atual}

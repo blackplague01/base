@@ -1,0 +1,708 @@
+import { useState } from 'react'
+import {
+  AlertTriangle,
+  AtSign,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  Copy,
+  MessageCircle,
+  Radio,
+  RotateCcw,
+  Wallet,
+} from 'lucide-react'
+import { diaCurto, dinheiro, hoje } from '../../lib/format'
+import { navegar } from '../../shell/useRota'
+import type {
+  Cliente,
+  ClienteAAgendar,
+  LembreteSessao,
+  ResumoFinanceiro,
+  Retoque,
+  Sessao,
+} from '../../types/api'
+import { useSalvarSessao } from '../agenda/useAgenda'
+import { useEditarChamado, useResolverChamado, type PainelMercurioDados } from '../mercurio/ponteMercurio'
+import { ChamadoFotoThumb, ModalFotoChamado } from '../mercurio/ModalFotoChamado'
+
+export function RadarUrgenciasCard({
+  mercurio,
+  lembretesUrgentes,
+  compacto,
+}: {
+  mercurio?: PainelMercurioDados
+  lembretesUrgentes: LembreteSessao[]
+  compacto?: boolean
+}) {
+  const resolver = useResolverChamado()
+  const editar = useEditarChamado()
+  const [pagina, setPagina] = useState(0)
+  const [expandidos, setExpandidos] = useState<Record<string, boolean>>({})
+  const [fotoModalId, setFotoModalId] = useState<string | null>(null)
+  const chamados = mercurio?.urgentes_lista ?? []
+  const chamadoFoto = fotoModalId ? chamados.find((c) => c.id === fotoModalId) : undefined
+
+  if (chamados.length === 0 && lembretesUrgentes.length === 0) return null
+
+  const porPagina = 5
+  const totalPaginas = Math.max(1, Math.ceil(chamados.length / porPagina))
+  const pagSegura = Math.min(pagina, totalPaginas - 1)
+  const chamadosPaginados = chamados.slice(pagSegura * porPagina, (pagSegura + 1) * porPagina)
+
+  return (
+    <section
+      id="hoje-bloco-urgencias"
+      className="rounded-[12px] border border-err/50 bg-err/5"
+    >
+      <header className="flex items-center gap-2 border-b border-err/25 px-3.5 py-2.5">
+        <AlertTriangle size={14} className="text-err" />
+        <span className="font-semibold text-txt">Radar imediato</span>
+        <span className="rounded-full bg-err px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
+          {chamados.length + lembretesUrgentes.length}
+        </span>
+        <div className="ml-auto flex items-center gap-2.5">
+          {!!mercurio?.resolvidos_total && (
+            <button
+              type="button"
+              onClick={() => navegar('mercurio')}
+              className="text-[11px] text-ok/85 hover:text-ok"
+              title="Ver chamados concluídos na aba Mercúrio"
+            >
+              {mercurio.resolvidos_total} concluído(s)
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => navegar('mercurio')}
+            className="text-[11px] text-muted hover:text-txt"
+          >
+            abrir Mercúrio
+          </button>
+        </div>
+      </header>
+
+      <div className="flex flex-col divide-y divide-err/20">
+        {chamadosPaginados.map((ch) => {
+          const aberto = !!expandidos[ch.id]
+          const textoLongo = (ch.acao_requerida || '').length > 90 || (ch.mensagem || '').length > 140
+          return (
+            <div
+              key={ch.id}
+              className={`flex flex-wrap items-center justify-between gap-2 px-3.5 ${
+                compacto ? 'py-2' : 'py-2.5'
+              }`}
+            >
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded bg-err px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                    {ch.prioridade || 'urgente'}
+                  </span>
+                  <span className="font-medium text-txt">
+                    {ch.de}: {ch.assunto}
+                  </span>
+                </div>
+                {ch.acao_requerida && (
+                  <p className={`mt-0.5 text-[11px] text-warn ${aberto ? '' : 'line-clamp-2'}`}>
+                    Ação: {ch.acao_requerida}
+                  </p>
+                )}
+                {aberto && ch.mensagem && (
+                  <p className="mt-1 whitespace-pre-wrap text-[11px] text-muted">{ch.mensagem}</p>
+                )}
+                {ch.foto && (
+                  <ChamadoFotoThumb
+                    foto={ch.foto}
+                    assunto={ch.assunto}
+                    onClick={() => setFotoModalId(ch.id)}
+                  />
+                )}
+                {!ch.foto && ch.categoria === 'post' && (
+                  <button
+                    type="button"
+                    onClick={() => setFotoModalId(ch.id)}
+                    className="mt-1.5 inline-flex items-center gap-1 rounded-[6px] border border-accent/40 bg-accent/10 px-2 py-0.5 text-[10.5px] font-medium text-accent hover:bg-accent/20"
+                  >
+                    Anexar foto do post
+                  </button>
+                )}
+                {textoLongo && (
+                  <button
+                    type="button"
+                    onClick={() => setExpandidos((e) => ({ ...e, [ch.id]: !aberto }))}
+                    className="mt-0.5 text-[10.5px] text-accent hover:underline"
+                  >
+                    {aberto ? 'Recolher' : 'Ler mais'}
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                disabled={resolver.isPending}
+                onClick={() => resolver.mutate({ id: ch.id, resolvido: true })}
+                className="touch-alvo inline-flex items-center gap-1 rounded-[7px] border border-ok/40 bg-ok/15 px-2.5 py-1 text-[11px] font-medium text-ok hover:bg-ok/25"
+              >
+                <CheckCircle2 size={12} />
+                <span>Resolver</span>
+              </button>
+            </div>
+          )
+        })}
+
+        {lembretesUrgentes.map((l) => (
+          <div
+            key={l.sessao_id}
+            className={`flex flex-wrap items-center justify-between gap-2 px-3.5 ${
+              compacto ? 'py-2' : 'py-2.5'
+            }`}
+          >
+            <div className="min-w-0 flex-1">
+              <span className="mr-2 rounded bg-warn/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-warn">
+                {l.janela}
+              </span>
+              <span className="font-medium text-txt">{l.nome}</span>
+              <span className="ml-2 text-[11px] text-muted">
+                {diaCurto(l.dia)}
+                {l.hora ? ` às ${l.hora}` : ''}
+              </span>
+            </div>
+            <div className="flex items-center gap-1">
+              {l.url_whats && (
+                <a
+                  href={l.url_whats}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="touch-alvo inline-flex items-center gap-1 rounded-[7px] border border-ok/40 bg-ok/10 px-2 py-1 text-[11px] text-ok"
+                >
+                  <MessageCircle size={12} />
+                  <span>Confirmar</span>
+                </a>
+              )}
+              {l.url_instagram && (
+                <a
+                  href={l.url_instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="touch-alvo inline-flex items-center gap-1 rounded-[7px] border border-cat-rose/40 bg-cat-rose/10 px-2 py-1 text-[11px] text-cat-rose"
+                >
+                  <AtSign size={12} />
+                  <span>IG</span>
+                </a>
+              )}
+            </div>
+          </div>
+        ))}
+        {totalPaginas > 1 && (
+          <div className="flex items-center justify-between px-3.5 py-1.5 text-[11px] text-muted">
+            <button
+              type="button"
+              disabled={pagSegura === 0}
+              onClick={() => setPagina((p) => Math.max(0, p - 1))}
+              className="rounded border border-line px-2 py-0.5 disabled:opacity-40"
+            >
+              Anterior
+            </button>
+            <span className="tabular-nums">Página {pagSegura + 1} / {totalPaginas}</span>
+            <button
+              type="button"
+              disabled={pagSegura >= totalPaginas - 1}
+              onClick={() => setPagina((p) => Math.min(totalPaginas - 1, p + 1))}
+              className="rounded border border-line px-2 py-0.5 disabled:opacity-40"
+            >
+              Próxima
+            </button>
+          </div>
+        )}
+      </div>
+      {chamadoFoto && (
+        <ModalFotoChamado
+          chamado={chamadoFoto}
+          salvando={editar.isPending}
+          aoFechar={() => setFotoModalId(null)}
+          aoSalvarFoto={(payload) => editar.mutateAsync(payload)}
+        />
+      )}
+    </section>
+  )
+}
+
+export function LembretesHojeCard({
+  lembretes,
+  compacto,
+}: {
+  lembretes: LembreteSessao[]
+  compacto?: boolean
+}) {
+  const [copiadoId, setCopiadoId] = useState<number | null>(null)
+
+  const copiar = async (id: number, texto: string) => {
+    try {
+      await navigator.clipboard.writeText(texto)
+      setCopiadoId(id)
+      window.setTimeout(() => setCopiadoId(null), 1500)
+    } catch {
+      /* fallback silencioso */
+    }
+  }
+
+  return (
+    <section
+      id="hoje-bloco-lembretes"
+      className="rounded-[12px] border border-line bg-panel"
+    >
+      <header className="flex items-center gap-2 border-b border-line px-3.5 py-2.5">
+        <MessageCircle size={14} className="text-accent" />
+        <span className="font-semibold">Confirmar sessões (48h / 24h)</span>
+        <span className="rounded-full bg-panel2 px-2 py-0.5 text-[11px] tabular-nums text-muted">
+          {lembretes.length}
+        </span>
+        <button
+          type="button"
+          onClick={() => navegar('agenda')}
+          className="ml-auto text-[11px] text-muted hover:text-txt"
+        >
+          abrir agenda
+        </button>
+      </header>
+
+      {lembretes.length === 0 ? (
+        <p className="px-3.5 py-3 text-[12px] text-muted">
+          nenhuma sessão nas janelas de 48h ou 24h.
+        </p>
+      ) : (
+        <div className="flex flex-col divide-y divide-line/60">
+          {lembretes.map((l) => (
+            <div
+              key={l.sessao_id}
+              className={`flex flex-col gap-1.5 px-3.5 ${compacto ? 'py-2' : 'py-2.5'}`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span
+                    className={`mr-2 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                      l.janela === '48h'
+                        ? 'bg-accent/15 text-accent'
+                        : 'bg-warn/20 text-warn'
+                    }`}
+                  >
+                    {l.janela}
+                  </span>
+                  <span className="font-medium text-txt">{l.nome}</span>
+                  <span className="ml-2 text-[11px] text-muted">
+                    {diaCurto(l.dia)}
+                    {l.hora ? ` às ${l.hora}` : ''}
+                  </span>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  {l.texto_rascunho && (
+                    <button
+                      type="button"
+                      onClick={() => void copiar(l.sessao_id, l.texto_rascunho)}
+                      className="touch-alvo inline-flex items-center gap-1 rounded-[7px] border border-line bg-panel2 px-2 py-1 text-[11px] text-muted hover:text-txt"
+                    >
+                      <Copy size={11} />
+                      <span>{copiadoId === l.sessao_id ? 'Copiado' : 'Copiar'}</span>
+                    </button>
+                  )}
+                  {l.url_whats && (
+                    <a
+                      href={l.url_whats}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="touch-alvo inline-flex items-center gap-1 rounded-[7px] border border-ok/40 bg-ok/10 px-2 py-1 text-[11px] text-ok"
+                    >
+                      <MessageCircle size={12} />
+                      <span>Whats</span>
+                    </a>
+                  )}
+                  {l.url_instagram && (
+                    <a
+                      href={l.url_instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="touch-alvo inline-flex items-center gap-1 rounded-[7px] border border-cat-rose/40 bg-cat-rose/10 px-2 py-1 text-[11px] text-cat-rose"
+                    >
+                      <AtSign size={12} />
+                      <span>IG</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+              {l.texto_rascunho && (
+                <p className="rounded bg-panel2/60 px-2.5 py-1.5 text-[11px] text-muted">
+                  {l.texto_rascunho}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
+export function SessoesHojeCard({
+  sessoes,
+  horasHoje,
+  horasPorDia,
+  porId,
+  compacto,
+  aoAbrirCliente,
+}: {
+  sessoes: Sessao[]
+  horasHoje: number
+  horasPorDia: number
+  porId: Map<number, Cliente>
+  compacto?: boolean
+  aoAbrirCliente: (c: Cliente) => void
+}) {
+  const salvarSessao = useSalvarSessao()
+  const [verTodas, setVerTodas] = useState(false)
+  const pct = Math.min(100, Math.round((horasHoje / Math.max(1, horasPorDia)) * 100))
+  const visiveis = verTodas ? sessoes : sessoes.slice(0, 3)
+
+  return (
+    <section
+      id="hoje-bloco-sessoes"
+      className="rounded-[12px] border border-line bg-panel"
+    >
+      <header className="flex items-center gap-2 border-b border-line px-3.5 py-2.5">
+        <CalendarDays size={14} className="text-cat-violet" />
+        <span className="font-semibold">Sessões de hoje</span>
+        <span className="rounded-full bg-panel2 px-2 py-0.5 text-[11px] tabular-nums text-muted">
+          {horasHoje}h / {horasPorDia}h
+        </span>
+        <button
+          type="button"
+          onClick={() => navegar('agenda')}
+          className="ml-auto text-[11px] text-muted hover:text-txt"
+        >
+          abrir agenda
+        </button>
+      </header>
+
+      <div className="h-1 bg-bg">
+        <div className="h-full bg-cat-violet transition-all" style={{ width: `${pct}%` }} />
+      </div>
+
+      {sessoes.length === 0 ? (
+        <p className="px-3.5 py-3 text-[12px] text-muted">
+          nenhuma sessão marcada para hoje.
+        </p>
+      ) : (
+        <div className="flex flex-col divide-y divide-line/60">
+          {visiveis.map((s) => {
+            const cli = porId.get(s.cliente_id)
+            const feita = s.status === 'feita'
+            return (
+              <div
+                key={s.id}
+                className={`flex flex-wrap items-center justify-between gap-2 px-3.5 ${
+                  compacto ? 'py-2' : 'py-2.5'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => (cli ? aoAbrirCliente(cli) : navegar('agenda'))}
+                  className="min-w-0 flex-1 text-left hover:opacity-85"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-txt">
+                      {cli?.nome ?? `cliente #${s.cliente_id}`}
+                    </span>
+                    <span className="rounded bg-panel2 px-1.5 py-0.5 text-[10px] text-muted">
+                      {s.status}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-muted">
+                    {s.hora || `${s.ordem}º horário`} · {s.horas}h
+                    {s.descricao ? ` · ${s.descricao}` : ''}
+                    {s.valor_total ? ` · ${s.valor_total}` : ''}
+                  </div>
+                </button>
+
+                {!feita && (
+                  <button
+                    type="button"
+                    disabled={salvarSessao.isPending}
+                    onClick={() => salvarSessao.mutate({ id: s.id, status: 'feita' })}
+                    className="touch-alvo inline-flex items-center gap-1 rounded-[7px] border border-ok/40 bg-ok/10 px-2.5 py-1 text-[11px] text-ok hover:bg-ok/20"
+                  >
+                    <Check size={12} />
+                    <span>Feita</span>
+                  </button>
+                )}
+              </div>
+            )
+          })}
+          {sessoes.length > 3 && (
+            <button
+              type="button"
+              onClick={() => setVerTodas((v) => !v)}
+              className="px-3.5 py-2 text-left text-[11px] font-medium text-accent hover:underline"
+            >
+              {verTodas ? 'Mostrar apenas 3' : `Ver mais (${sessoes.length - 3} restante(s))`}
+            </button>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
+
+export function AAgendarCard({
+  itens,
+  compacto,
+}: {
+  itens: ClienteAAgendar[]
+  compacto?: boolean
+}) {
+  const salvarSessao = useSalvarSessao()
+  const [editandoId, setEditandoId] = useState<number | null>(null)
+  const [diaEscolhido, setDiaEscolhido] = useState(() => hoje())
+  const [horaEscolhida, setHoraEscolhida] = useState('14:00')
+
+  if (itens.length === 0) return null
+
+  return (
+    <section
+      id="hoje-bloco-agendar"
+      className="rounded-[12px] border border-line bg-panel"
+    >
+      <header className="flex items-center gap-2 border-b border-line px-3.5 py-2.5">
+        <CalendarDays size={14} className="text-warn" />
+        <span className="font-semibold">Pagou e não tem data</span>
+        <span className="rounded-full bg-warn/15 px-2 py-0.5 text-[11px] tabular-nums text-warn">
+          {itens.length}
+        </span>
+      </header>
+
+      <div className="flex flex-col divide-y divide-line/60">
+        {itens.map((c) => {
+          const aberto = editandoId === c.cliente_id
+          return (
+            <div
+              key={c.cliente_id}
+              className={`flex flex-col gap-2 px-3.5 ${compacto ? 'py-2' : 'py-2.5'}`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-medium text-txt">{c.nome}</div>
+                  <div className="text-[11px] text-warn">
+                    {c.situacao} · {c.valor_pago || c.valor_total || 'sinal anotado'}
+                    {c.ideia ? ` · ${c.ideia}` : ''}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditandoId(aberto ? null : c.cliente_id)}
+                  className="touch-alvo rounded-[7px] border border-accent/40 bg-accent/10 px-2.5 py-1 text-[11px] font-medium text-accent hover:bg-accent/20"
+                >
+                  {aberto ? 'Fechar' : 'Marcar data'}
+                </button>
+              </div>
+
+              {aberto && (
+                <div className="flex flex-wrap items-center gap-1.5 rounded-[8px] border border-line bg-panel2/60 p-2">
+                  <input
+                    type="date"
+                    value={diaEscolhido}
+                    onChange={(e) => setDiaEscolhido(e.target.value)}
+                    className="input w-[142px]"
+                  />
+                  <input
+                    type="time"
+                    value={horaEscolhida}
+                    onChange={(e) => setHoraEscolhida(e.target.value)}
+                    className="input w-[104px]"
+                  />
+                  <button
+                    type="button"
+                    disabled={salvarSessao.isPending || !diaEscolhido}
+                    onClick={() =>
+                      salvarSessao.mutate(
+                        {
+                          cliente_id: c.cliente_id,
+                          dia: diaEscolhido,
+                          hora: horaEscolhida,
+                          duracao_min: 180,
+                          status: 'sinal_pago',
+                          descricao: c.ideia || 'sessão agendada pelo Hoje',
+                        },
+                        { onSuccess: () => setEditandoId(null) },
+                      )
+                    }
+                    className="touch-alvo rounded-[7px] bg-accent px-3 py-1.5 text-[11px] font-semibold text-bg disabled:opacity-50"
+                  >
+                    Salvar sessão
+                  </button>
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+export function PulsoMercurioCard({ mercurio }: { mercurio?: PainelMercurioDados }) {
+  const pauta = mercurio?.pauta_agenda
+  const ultima = mercurio?.mensagens?.[0]
+
+  return (
+    <section
+      id="hoje-bloco-mercurio"
+      className="rounded-[12px] border border-line bg-panel"
+    >
+      <header className="flex items-center gap-2 border-b border-line px-3.5 py-2.5">
+        <Radio size={14} className="text-accent" />
+        <span className="font-semibold">Pulso Mercúrio & Pauta</span>
+        <button
+          type="button"
+          onClick={() => navegar('mercurio')}
+          className="ml-auto text-[11px] text-muted hover:text-txt"
+        >
+          abrir aba
+        </button>
+      </header>
+
+      <div className="flex flex-col gap-2 px-3.5 py-2.5 text-[12px]">
+        {pauta ? (
+          <div className="rounded-[9px] border border-line bg-panel2/60 p-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-medium text-accent">
+                {pauta.modo === 'agenda_vazia' ? 'Modo Agenda Vazia' : 'Modo Agenda Ativa'}
+              </span>
+              <span className="text-[11px] text-muted tabular-nums">
+                {pauta.semana_inicio} → {pauta.semana_fim}
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] text-txt">{pauta.diretriz}</p>
+            {pauta.temporada?.resumo && (
+              <p className="mt-1 text-[10.5px] text-accent">{pauta.temporada.resumo}</p>
+            )}
+            <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-muted tabular-nums">
+              <span>Ato 1: {pauta.funil.aguardando_ato1}</span>
+              <span>Ato 2: {pauta.funil.mostrei_ato2}</span>
+              <span>Vencidos: {pauta.funil.vencidos}</span>
+              <span>Entregas: {pauta.total_entregas_manifesto}</span>
+            </div>
+          </div>
+        ) : (
+          <p className="text-[11px] text-muted">
+            Conectando na Ponte Mercúrio...
+          </p>
+        )}
+
+        {ultima && (
+          <div className="rounded-[9px] border border-line/70 px-2.5 py-2">
+            <div className="flex items-center justify-between text-[11px] text-muted">
+              <span>
+                Último chamado: <b className="text-txt">{ultima.de}</b>
+              </span>
+              <span>{ultima.prioridade || 'normal'}</span>
+            </div>
+            <p className="truncar mt-0.5 text-[11px] text-txt" title={ultima.assunto}>
+              {ultima.assunto}
+            </p>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+export function FinanceiroHojeCard({ financeiro }: { financeiro?: ResumoFinanceiro }) {
+  if (!financeiro) return null
+  const sem = financeiro.semana
+
+  return (
+    <section
+      id="hoje-bloco-financeiro"
+      className="rounded-[12px] border border-line bg-panel"
+    >
+      <header className="flex items-center gap-2 border-b border-line px-3.5 py-2.5">
+        <Wallet size={14} className="text-ok" />
+        <span className="font-semibold">Financeiro rápido</span>
+        <button
+          type="button"
+          onClick={() => navegar('clientes', 'financeiro')}
+          className="ml-auto text-[11px] text-muted hover:text-txt"
+        >
+          detalhar
+        </button>
+      </header>
+
+      <div className="grid grid-cols-3 gap-2 px-3.5 py-2.5 text-[12px]">
+        <div className="rounded-[8px] border border-line bg-panel2/50 px-2.5 py-1.5">
+          <div className="text-[10px] text-muted">Combinado</div>
+          <b className="tabular-nums text-txt">{dinheiro(financeiro.total)}</b>
+        </div>
+        <div className="rounded-[8px] border border-line bg-panel2/50 px-2.5 py-1.5">
+          <div className="text-[10px] text-muted">Recebido</div>
+          <b className="tabular-nums text-ok">{dinheiro(financeiro.pago)}</b>
+        </div>
+        <div className="rounded-[8px] border border-line bg-panel2/50 px-2.5 py-1.5">
+          <div className="text-[10px] text-muted">A receber</div>
+          <b className="tabular-nums text-warn">{dinheiro(financeiro.a_receber)}</b>
+        </div>
+      </div>
+
+      {sem && (
+        <div className="border-t border-line/70 px-3.5 py-2 text-[11px] text-muted">
+          Semana ({sem.inicio} a {sem.fim}):{' '}
+          <b className="text-txt tabular-nums">{sem.sessoes} sessão(ões)</b> · entrou{' '}
+          <b className="text-ok tabular-nums">{dinheiro(sem.entrou)}</b> · a receber{' '}
+          <b className="text-warn tabular-nums">{dinheiro(sem.a_receber)}</b>
+        </div>
+      )}
+    </section>
+  )
+}
+
+export function RetoquesHojeCard({ retoques }: { retoques: Retoque[] }) {
+  if (retoques.length === 0) return null
+  return (
+    <section
+      id="hoje-bloco-retoques"
+      className="rounded-[12px] border border-line bg-panel"
+    >
+      <header className="flex items-center gap-2 border-b border-line px-3.5 py-2.5">
+        <RotateCcw size={14} className="text-cat-teal" />
+        <span className="font-semibold">Retoques vencidos</span>
+        <span className="rounded-full bg-panel2 px-2 py-0.5 text-[11px] tabular-nums text-muted">
+          {retoques.length}
+        </span>
+        <button
+          type="button"
+          onClick={() => navegar('agenda')}
+          className="ml-auto text-[11px] text-muted hover:text-txt"
+        >
+          agenda
+        </button>
+      </header>
+      <div className="flex flex-col divide-y divide-line/60">
+        {retoques.map((r) => (
+          <div
+            key={r.sessao_id}
+            className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2"
+          >
+            <div className="min-w-0">
+              <div className="font-medium text-txt">{r.nome}</div>
+              <div className="text-[11px] text-muted">
+                tatuou em {diaCurto(r.dia)} · retoque {Math.round(r.duracao_min / 60)}h
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => navegar('agenda')}
+              className="touch-alvo rounded-[7px] border border-line px-2 py-1 text-[11px] text-muted hover:border-accent hover:text-txt"
+            >
+              Ver agenda
+            </button>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
