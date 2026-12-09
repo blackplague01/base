@@ -54,7 +54,7 @@ export function PalacioHojeCard({
   const [confirmarFecho, setConfirmarFecho] = useState(false)
 
   const diaAtual = dia?.dia || hoje()
-  const fechados = (dia?.itens ?? []).filter((i) => i.feito)
+  const fechados = (dia?.itens ?? []).filter((i) => i.feito && i.tipo !== 'publicacao')
   const amanha = somarDias(diaAtual, 1)
 
   const criarRapido = (ev: React.FormEvent) => {

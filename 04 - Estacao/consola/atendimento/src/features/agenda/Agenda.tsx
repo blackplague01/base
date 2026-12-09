@@ -759,11 +759,12 @@ function PalacioPainel({
   const reabrir = useReabrirPalacio()
   const [modal, setModal] = useState<{ item?: PalacioItem } | null>(null)
 
-  const itens = data?.itens ?? []
+  const itens = (data?.itens ?? []).filter((i) => i.tipo !== 'publicacao')
   // As atrasadas vivem na faixa vermelha; nao se repetem nas listas do dia.
-  const tarefas = (data?.tarefas ?? []).filter((i) => !i.atrasado)
-  const obrigacoes = (data?.obrigacoes ?? []).filter((i) => !i.atrasado)
-  const abertas = data?.contagens.abertas ?? 0
+  const tarefas = (data?.tarefas ?? []).filter((i) => !i.atrasado && i.tipo !== 'publicacao')
+  const obrigacoes = (data?.obrigacoes ?? []).filter((i) => !i.atrasado && i.tipo !== 'publicacao')
+  const atrasadosVisiveis = atrasados.filter((i) => i.tipo !== 'publicacao')
+  const abertas = itens.filter((i) => !i.feito).length
   const fechado = data?.fechado ?? false
 
   return (
@@ -818,13 +819,13 @@ function PalacioPainel({
         <p className="text-[12px] text-muted">Nada para este dia.</p>
       )}
 
-      {atrasados.length > 0 && (
+      {atrasadosVisiveis.length > 0 && (
         <div className="rounded-[8px] border border-err/40 bg-err/10 p-2">
           <h3 className="mb-1 flex items-center gap-1 text-[10px] uppercase tracking-wide text-err">
-            <AlertTriangle size={11} /> atrasadas ({atrasados.length})
+            <AlertTriangle size={11} /> atrasadas ({atrasadosVisiveis.length})
           </h3>
           <ul className="flex flex-col gap-1">
-            {atrasados.map((item) => (
+            {atrasadosVisiveis.map((item) => (
               <PalacioLinha
                 key={`atrasada-${item.id}`}
                 item={item}

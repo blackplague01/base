@@ -5,8 +5,9 @@ import type {
   MetaDoTurnoAgente,
   PainelMercurioDados,
   PlacarAgente,
+  PrioridadeChamado,
 } from '../mercurio/ponteMercurio'
-import { useResolverChamado } from '../mercurio/ponteMercurio'
+import { useEditarChamado, useResolverChamado } from '../mercurio/ponteMercurio'
 import { PainelMissoesQuest } from './PainelMissoesQuest'
 
 interface CirculoAgentesProps {
@@ -115,6 +116,7 @@ function PulsoOndaSvg() {
 export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) {
   const base = import.meta.env.BASE_URL || '/atendimento/'
   const resolver = useResolverChamado()
+  const editarChamado = useEditarChamado()
   const [abaAtiva, setAbaAtiva] = useState<'fechada' | 'missoes' | 'bits' | 'quest' | 'timeline'>('fechada')
   const [limiteEventos, setLimiteEventos] = useState(4)
 
@@ -197,30 +199,30 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
       </div>
 
       {/* Duelo Raven ↔ Mercúrio */}
-      <div className="relative grid grid-cols-1 items-stretch gap-2 sm:grid-cols-[1fr_auto_1fr]">
+      <div className="relative grid min-w-0 grid-cols-1 items-stretch gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         {/* Card Raven */}
         <button
           type="button"
           onClick={() => alternarAba('bits')}
-          className="flex items-center gap-3 rounded-[12px] border border-accent2/40 bg-gradient-to-br from-accent2/10 via-panel/95 to-panel px-3 py-2.5 text-left transition hover:border-accent2"
+          className="flex min-w-0 w-full items-center gap-2.5 overflow-hidden rounded-[12px] border border-accent2/40 bg-gradient-to-br from-accent2/10 via-panel/95 to-panel px-3 py-2.5 text-left transition hover:border-accent2"
         >
           <img
             src={`${base}avatars/raven.jpg`}
             alt="Avatar da Raven"
-            className="h-14 w-14 shrink-0 rounded-full border-2 border-accent2 object-cover object-top shadow-[0_0_16px_rgba(167,139,250,0.28)]"
+            className="h-12 w-12 shrink-0 rounded-full border-2 border-accent2 object-cover object-top shadow-[0_0_16px_rgba(167,139,250,0.28)] xl:h-14 xl:w-14"
           />
           <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="flex items-center gap-1.5 font-semibold text-accent2">
-                <span className="h-2 w-2 rounded-full bg-ok" />
-                RAVEN · local
+            <div className="flex min-w-0 items-center justify-between gap-1.5 text-[11px]">
+              <span className="flex min-w-0 items-center gap-1.5 font-semibold text-accent2">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-ok" />
+                <span className="truncar">RAVEN · local</span>
               </span>
-              <span className={`rounded-full border px-1.5 py-0.2 text-[9px] font-semibold ${estadoRaven.classe}`}>
+              <span className={`shrink-0 rounded-full border px-1.5 py-0.2 text-[9px] font-semibold ${estadoRaven.classe}`}>
                 {estadoRaven.rotulo}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="font-semibold text-txt">
+            <div className="flex min-w-0 items-center justify-between gap-1.5 text-[11px]">
+              <span className="truncar font-semibold text-txt">
                 {placarRaven ? `Nv.${placarRaven.nivel} ${placarRaven.titulo}` : 'Forjadora'}
                 {placarRaven?.combo && placarRaven.combo > 1 && (
                   <span className="ml-1.5 rounded bg-accent2/20 px-1 py-0.2 font-mono text-[9.5px] text-accent2">
@@ -228,7 +230,7 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
                   </span>
                 )}
               </span>
-              <span className="font-mono text-[10.5px] tabular-nums text-accent2">
+              <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-accent2">
                 {placarRaven ? `${placarRaven.xp} XP · ${placarRaven.concluidas}✓` : '—'}
               </span>
             </div>
@@ -267,20 +269,20 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
         <button
           type="button"
           onClick={() => alternarAba('bits')}
-          className="flex items-center gap-3 rounded-[12px] border border-accent/40 bg-gradient-to-bl from-accent/10 via-panel/95 to-panel px-3 py-2.5 text-left transition hover:border-accent"
+          className="flex min-w-0 w-full items-center gap-2.5 overflow-hidden rounded-[12px] border border-accent/40 bg-gradient-to-bl from-accent/10 via-panel/95 to-panel px-3 py-2.5 text-left transition hover:border-accent"
         >
           <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="flex items-center gap-1.5 font-semibold text-accent">
-                <span className={`h-2 w-2 rounded-full ${online ? 'bg-ok' : 'bg-muted'}`} />
-                MERCÚRIO · {driveOk ? 'Drive sync' : 'Ponte'}
+            <div className="flex min-w-0 items-center justify-between gap-1.5 text-[11px]">
+              <span className="flex min-w-0 items-center gap-1.5 font-semibold text-accent">
+                <span className={`h-2 w-2 shrink-0 rounded-full ${online ? 'bg-ok' : 'bg-muted'}`} />
+                <span className="truncar">MERCÚRIO · {driveOk ? 'Drive sync' : 'Ponte'}</span>
               </span>
-              <span className={`rounded-full border px-1.5 py-0.2 text-[9px] font-semibold ${estadoMerc.classe}`}>
+              <span className={`shrink-0 rounded-full border px-1.5 py-0.2 text-[9px] font-semibold ${estadoMerc.classe}`}>
                 {estadoMerc.rotulo}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="font-semibold text-txt">
+            <div className="flex min-w-0 items-center justify-between gap-1.5 text-[11px]">
+              <span className="truncar font-semibold text-txt">
                 {placarMerc ? `Nv.${placarMerc.nivel} ${placarMerc.titulo}` : 'Mensageiro'}
                 {placarMerc?.combo && placarMerc.combo > 1 && (
                   <span className="ml-1.5 rounded bg-accent/20 px-1 py-0.2 font-mono text-[9.5px] text-accent">
@@ -288,7 +290,7 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
                   </span>
                 )}
               </span>
-              <span className="font-mono text-[10.5px] tabular-nums text-accent">
+              <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-accent">
                 {placarMerc ? `${placarMerc.xp} XP · ${placarMerc.concluidas}✓` : '—'}
               </span>
             </div>
@@ -321,7 +323,7 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
           <img
             src={`${base}avatars/mercurio.jpg`}
             alt="Avatar do Mercúrio"
-            className="h-14 w-14 shrink-0 rounded-full border-2 border-accent object-cover object-top shadow-[0_0_16px_rgba(201,162,39,0.28)]"
+            className="h-12 w-12 shrink-0 rounded-full border-2 border-accent object-cover object-top shadow-[0_0_16px_rgba(201,162,39,0.28)] xl:h-14 xl:w-14"
           />
         </button>
       </div>
@@ -440,7 +442,8 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
                   <span>Missões: <b className="text-txt">+{p?.xp_detalhe?.missoes_xp ?? 0}</b></span>
                   <span>Correções: <b className="text-txt">+{p?.xp_detalhe?.correcoes_xp ?? 0}</b></span>
                   <span>Insígnias: <b className="text-ok">+{p?.xp_detalhe?.insignias_xp ?? 0}</b></span>
-                  <span>SLA prazo: <b className="text-accent">{p?.sla?.estouradas ? `${p.sla.estouradas} atraso` : `+${p?.sla?.bonus_velocidade_xp ?? 15} bônus`}</b></span>
+                  <span>Bônus Marcus: <b className="text-accent">+{p?.xp_detalhe?.bonus_marcus_xp ?? 0}</b></span>
+                  <span className="col-span-2">SLA prazo: <b className="text-accent">{p?.sla?.estouradas ? `${p.sla.estouradas} atraso` : `+${p?.sla?.bonus_velocidade_xp ?? 15} bônus`}</b></span>
                 </div>
                 {meta && (
                   <div className="mt-1.5 truncate border-t border-line/50 pt-1 text-[9.5px] text-accent">
@@ -476,7 +479,7 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
           ) : (
             <div className="flex flex-col divide-y divide-line/50">
               {missoesAbertas.slice(0, 5).map((m) => (
-                <div key={m.id} className="flex items-center justify-between gap-2 py-1.5">
+                <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <span
@@ -494,15 +497,58 @@ export function CirculoAgentes({ mercurio, atualizadoEm }: CirculoAgentesProps) 
                       <div className="truncar text-[10px] text-muted">{m.acao_requerida}</div>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    disabled={resolver.isPending}
-                    onClick={() => resolver.mutate({ id: m.id, resolvido: true })}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-ok/40 bg-ok/15 px-2 py-0.5 text-[10.5px] font-medium text-ok hover:bg-ok/25 disabled:opacity-50"
-                  >
-                    <CheckCircle2 size={11} />
-                    <span>Concluir</span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-1 text-[10px]">
+                    <select
+                      value={m.para === 'Mercurio' ? 'Mercurio' : 'Raven'}
+                      disabled={editarChamado.isPending}
+                      onChange={(e) => editarChamado.mutate({ id: m.id, para: e.target.value })}
+                      aria-label="Direcionar responsável"
+                      className="rounded border border-line bg-bg px-1.5 py-0.5 text-txt outline-none focus:border-accent"
+                    >
+                      <option value="Raven">Raven</option>
+                      <option value="Mercurio">Mercúrio</option>
+                    </select>
+                    <select
+                      value={(m.prioridade || 'normal') as PrioridadeChamado}
+                      disabled={editarChamado.isPending}
+                      onChange={(e) =>
+                        editarChamado.mutate({
+                          id: m.id,
+                          prioridade: e.target.value as PrioridadeChamado,
+                        })
+                      }
+                      aria-label="Prioridade do chamado"
+                      className="rounded border border-line bg-bg px-1.5 py-0.5 text-txt outline-none focus:border-accent"
+                    >
+                      <option value="urgente">Urgente</option>
+                      <option value="alta">Alta</option>
+                      <option value="normal">Normal</option>
+                      <option value="baixa">Baixa</option>
+                    </select>
+                    <select
+                      value={String(m.xp_bonus ?? 0)}
+                      disabled={editarChamado.isPending}
+                      onChange={(e) =>
+                        editarChamado.mutate({ id: m.id, xp_bonus: Number(e.target.value) })
+                      }
+                      aria-label="Bônus de XP do Marcus"
+                      className="rounded border border-accent/40 bg-bg px-1.5 py-0.5 font-mono text-accent outline-none focus:border-accent"
+                    >
+                      <option value="0">+0 XP</option>
+                      <option value="15">+15 XP</option>
+                      <option value="25">+25 XP</option>
+                      <option value="50">+50 XP</option>
+                    </select>
+                    <button
+                      type="button"
+                      disabled={resolver.isPending}
+                      onClick={() => resolver.mutate({ id: m.id, resolvido: true })}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-ok/40 bg-ok/15 px-2 py-0.5 text-[10.5px] font-medium text-ok hover:bg-ok/25 disabled:opacity-50"
+                    >
+                      <CheckCircle2 size={11} />
+                      <span>Concluir</span>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

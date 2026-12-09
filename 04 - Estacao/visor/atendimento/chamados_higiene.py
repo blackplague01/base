@@ -312,6 +312,7 @@ def calcular_placar_agentes(
     raven_estouradas = 0
     raven_missoes_xp = int(palacio_feitas) * 10
     raven_corr_xp = 0
+    raven_bonus_marcus_xp = 0
 
     arte_conc = max(0, int(entregas_arte_feitas))
     merc_conc = arte_conc
@@ -319,6 +320,7 @@ def calcular_placar_agentes(
     merc_estouradas = 0
     merc_missoes_xp = arte_conc * 10
     merc_corr_xp = 0
+    merc_bonus_marcus_xp = 0
 
     agora_dt = datetime.now(timezone.utc)
 
@@ -340,6 +342,7 @@ def calcular_placar_agentes(
         de = str(m.get("de") or "")
         para = str(m.get("para") or "")
 
+        xp_marcus = max(0, int(m.get("xp_bonus") or 0))
         if para == "Raven":
             if resolvido:
                 if not obs:
@@ -347,6 +350,7 @@ def calcular_placar_agentes(
                     raven_missoes_xp += 10
                     if eh_correcao:
                         raven_corr_xp += 15
+                raven_bonus_marcus_xp += xp_marcus
             else:
                 if not obs:
                     raven_abertas += 1
@@ -358,6 +362,7 @@ def calcular_placar_agentes(
                 merc_missoes_xp += 10
                 if eh_correcao:
                     merc_corr_xp += 15
+                merc_bonus_marcus_xp += xp_marcus
             else:
                 merc_abertas += 1
                 if _esta_estourado(m):
@@ -367,6 +372,7 @@ def calcular_placar_agentes(
             merc_missoes_xp += 10
             if eh_correcao:
                 merc_corr_xp += 15
+            merc_bonus_marcus_xp += xp_marcus
 
     def _combo_e_sla(concluidas: int, abertas: int, estouradas: int) -> tuple[float, dict[str, Any]]:
         if estouradas > 0:
@@ -412,8 +418,8 @@ def calcular_placar_agentes(
     ]
     insignias_xp = sum(i["xp"] for i in insignias_base if i["desbloqueada"])
 
-    raven_xp = raven_missoes_xp + raven_corr_xp + insignias_xp
-    merc_xp = merc_missoes_xp + merc_corr_xp + insignias_xp
+    raven_xp = raven_missoes_xp + raven_corr_xp + insignias_xp + raven_bonus_marcus_xp
+    merc_xp = merc_missoes_xp + merc_corr_xp + insignias_xp + merc_bonus_marcus_xp
 
     buffs_ativos = [
         {
@@ -441,6 +447,7 @@ def calcular_placar_agentes(
                 "missoes_xp": raven_missoes_xp,
                 "correcoes_xp": raven_corr_xp,
                 "insignias_xp": insignias_xp,
+                "bonus_marcus_xp": raven_bonus_marcus_xp,
                 "campanhas_xp": 0,
             },
             "insignias": insignias_base,
@@ -458,6 +465,7 @@ def calcular_placar_agentes(
                 "missoes_xp": merc_missoes_xp,
                 "correcoes_xp": merc_corr_xp,
                 "insignias_xp": insignias_xp,
+                "bonus_marcus_xp": merc_bonus_marcus_xp,
                 "campanhas_xp": 0,
             },
             "insignias": insignias_base,
@@ -495,7 +503,8 @@ def calcular_meta_do_turno(
         top = candidatos[0]
         prio = str(top.get("prioridade") or "normal").lower()
         base_xp = 25 if prio in ("urgente", "alta") else 10
-        recompensa = round(base_xp * combo)
+        bonus_m = max(0, int(top.get("xp_bonus") or 0))
+        recompensa = round((base_xp + bonus_m) * combo)
         return {
             "id": top.get("id"),
             "assunto": top.get("assunto"),

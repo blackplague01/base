@@ -68,6 +68,7 @@ export interface MensagemPonte {
   resolvido?: boolean
   resolvido_em?: string
   resolvido_por?: string
+  xp_bonus?: number
 }
 
 export interface EventoAuditoria {
@@ -150,6 +151,7 @@ export interface XpDetalheAgente {
   missoes_xp: number
   correcoes_xp: number
   insignias_xp: number
+  bonus_marcus_xp?: number
   campanhas_xp: number
 }
 
@@ -285,7 +287,13 @@ export function usePainelMercurio() {
 export function useResolverChamado() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (dados: { id: string; resolvido: boolean }) =>
+    mutationFn: (dados: {
+      id: string
+      resolvido: boolean
+      prioridade?: PrioridadeChamado
+      para?: string
+      xp_bonus?: number
+    }) =>
       pedirPonte<{ ok: boolean }>('/chamado/resolver', {
         method: 'POST',
         body: JSON.stringify({ ...dados, autor: 'Marcus' }),
@@ -299,11 +307,14 @@ export function useResolverChamado() {
 
 export interface EditarChamadoPayload {
   id: string
+  de?: string
+  para?: string
   assunto?: string
   mensagem?: string
   prioridade?: PrioridadeChamado
   categoria?: CategoriaChamado
   acao_requerida?: string
+  xp_bonus?: number
   foto?: string
   foto_base64?: string
   foto_nome?: string

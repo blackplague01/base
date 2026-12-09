@@ -35,10 +35,12 @@ function publicacaoParaChamado(pub: PublicacaoHojeItem): MensagemPonte {
 function PublicacoesPainel({
   modo,
   lista,
+  emAnalise,
   compacto,
 }: {
   modo: 'hoje' | 'acervo'
   lista: PublicacaoHojeItem[]
+  emAnalise?: PublicacaoHojeItem[]
   compacto?: boolean
 }) {
   const qc = useQueryClient()
@@ -47,6 +49,7 @@ function PublicacoesPainel({
   const [filtro, setFiltro] = useState<FiltroPublicacao>('tudo')
   const [estadoFiltro, setEstadoFiltro] = useState<string>('todos')
   const [paginaAcervo, setPaginaAcervo] = useState(0)
+  const [paginaAnalise, setPaginaAnalise] = useState(0)
   const [modalPub, setModalPub] = useState<{ id: string; foto?: string } | null>(null)
   const [mostrarTodas, setMostrarTodas] = useState(false)
   const [regrasAbertas, setRegrasAbertas] = useState(false)
@@ -378,16 +381,16 @@ function PublicacoesPainel({
         <div className="flex items-center justify-between px-3.5 py-3 text-[12px] text-muted">
           <span>
             {modo === 'hoje'
-              ? 'Nenhuma publicação Planejada ou Agendada neste filtro (Ideias e Publicadas ficam na aba Mercúrio).'
+              ? 'Nenhuma publicação Agendada ou Última Postada neste filtro.'
               : 'Nenhuma Ideia ou Publicada neste filtro.'}
           </span>
           {modo === 'hoje' && (
             <button
               type="button"
-              onClick={() => navegar('mercurio')}
+              onClick={() => navegar('agenda', 'posts')}
               className="text-[11px] text-accent hover:underline"
             >
-              abrir Mercúrio
+              abrir Posts &amp; Peças
             </button>
           )}
         </div>
@@ -462,6 +465,90 @@ function PublicacoesPainel({
         </div>
       )}
 
+      {modo === 'hoje' && emAnalise && emAnalise.length > 0 && (() => {
+        const POR_PAG_ANALISE = 6
+        const totalPagAnalise = Math.max(1, Math.ceil(emAnalise.length / POR_PAG_ANALISE))
+        const pagAnaliseAtual = Math.min(paginaAnalise, totalPagAnalise - 1)
+        const analiseVisiveis = emAnalise.slice(
+          pagAnaliseAtual * POR_PAG_ANALISE,
+          (pagAnaliseAtual + 1) * POR_PAG_ANALISE,
+        )
+        return (
+          <div className="border-t border-line bg-panel2/35 px-3.5 py-2.5">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                Em análise · Contemplação direta ({emAnalise.length})
+              </span>
+              <button
+                type="button"
+                onClick={() => navegar('agenda', 'posts')}
+                className="text-[11px] font-medium text-accent hover:underline"
+              >
+                ver todos em Posts &amp; Peças
+              </button>
+            </div>
+            <ul className="flex flex-col divide-y divide-line/60">
+              {analiseVisiveis.map((p) => (
+                <li
+                  key={p.id}
+                  className="flex items-center justify-between gap-2 py-1 text-[11.5px]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => navegar('agenda', 'posts')}
+                    className="flex min-w-0 flex-1 items-center gap-1.5 text-left hover:text-accent"
+                    title="Abrir em Posts & Peças"
+                  >
+                    <span className="shrink-0 font-mono text-[10px] text-muted">
+                      #{p.palacio_id ?? p.id}
+                    </span>
+                    <span className="truncar font-medium text-txt">{p.titulo}</span>
+                  </button>
+                  <div className="flex shrink-0 items-center gap-1.5 text-[10px]">
+                    <span className="rounded border border-line bg-bg px-1.5 py-0.2 uppercase text-muted">
+                      {p.formato}
+                    </span>
+                    {p.horario && (
+                      <span className="font-mono text-muted tabular-nums">{p.horario}</span>
+                    )}
+                    <span
+                      className={`rounded-full border px-1.5 py-0.2 font-medium ${
+                        ESTADO_COR[p.estado] ?? 'border-line bg-panel2 text-muted'
+                      }`}
+                    >
+                      {p.estado}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {totalPagAnalise > 1 && (
+              <div className="mt-2 flex items-center justify-between border-t border-line/50 pt-2 text-[10.5px] text-muted">
+                <button
+                  type="button"
+                  disabled={pagAnaliseAtual === 0}
+                  onClick={() => setPaginaAnalise((n) => Math.max(0, n - 1))}
+                  className="rounded border border-line bg-panel2 px-2 py-0.5 hover:border-accent hover:text-txt disabled:opacity-40"
+                >
+                  Anterior
+                </button>
+                <span className="tabular-nums">
+                  Página {pagAnaliseAtual + 1} de {totalPagAnalise}
+                </span>
+                <button
+                  type="button"
+                  disabled={pagAnaliseAtual >= totalPagAnalise - 1}
+                  onClick={() => setPaginaAnalise((n) => Math.min(totalPagAnalise - 1, n + 1))}
+                  className="rounded border border-line bg-panel2 px-2 py-0.5 hover:border-accent hover:text-txt disabled:opacity-40"
+                >
+                  Próxima
+                </button>
+              </div>
+            )}
+          </div>
+        )
+      })()}
+
       {pubModal && (
         <ModalFotoChamado
           chamado={publicacaoParaChamado(pubModal)}
@@ -482,35 +569,62 @@ export function PublicacoesHojeCard({
   mercurio?: PainelMercurioDados
   compacto?: boolean
 }) {
-  const listaVisor = useMemo(() => {
-    const hojeLista = mercurio?.publicacoes_hoje ?? []
-    const todas = mercurio?.publicacoes_mercurio ?? hojeLista
-    const agendadas = hojeLista.filter(
-      (p) =>
-        p.estado === 'agendado' ||
-        p.estado === 'planejado' ||
-        p.estado === 'finalizado',
-    )
+  const { listaVisor, emAnalise } = useMemo(() => {
+    const mapa = new Map<string, PublicacaoHojeItem>()
+    for (const p of mercurio?.publicacoes_hoje ?? []) {
+      mapa.set(p.id, p)
+    }
+    for (const p of mercurio?.publicacoes_mercurio ?? []) {
+      if (!mapa.has(p.id)) mapa.set(p.id, p)
+    }
+    const todas = Array.from(mapa.values())
+
+    const agendadas = todas.filter((p) => p.estado === 'agendado')
     const publicadas = todas
       .filter((p) => p.estado === 'publicado' || p.feito)
       .sort((a, b) => (b.dia || '').localeCompare(a.dia || '') || (b.palacio_id ?? 0) - (a.palacio_id ?? 0))
     const ultimaPostada = publicadas[0]
-    if (!ultimaPostada) return agendadas
-    if (agendadas.some((p) => p.id === ultimaPostada.id)) return agendadas
-    return [...agendadas, ultimaPostada]
+
+    const visor =
+      ultimaPostada && !agendadas.some((p) => p.id === ultimaPostada.id)
+        ? [...agendadas, ultimaPostada]
+        : agendadas
+
+    const idsVisor = new Set(visor.map((p) => p.id))
+    const analise = todas.filter(
+      (p) =>
+        !idsVisor.has(p.id) &&
+        p.estado !== 'arquivado' &&
+        p.estado !== 'publicado' &&
+        !p.feito,
+    )
+
+    return { listaVisor: visor, emAnalise: analise }
   }, [mercurio?.publicacoes_hoje, mercurio?.publicacoes_mercurio])
 
   return (
     <PublicacoesPainel
       modo="hoje"
       lista={listaVisor}
+      emAnalise={emAnalise}
       compacto={compacto}
     />
   )
 }
 
 export function MesaIdeiasPublicacoesCard({ mercurio }: { mercurio?: PainelMercurioDados }) {
-  return <PublicacoesPainel modo="acervo" lista={mercurio?.publicacoes_mercurio ?? []} />
+  const todas = useMemo(() => {
+    const mapa = new Map<string, PublicacaoHojeItem>()
+    for (const p of mercurio?.publicacoes_hoje ?? []) {
+      mapa.set(p.id, p)
+    }
+    for (const p of mercurio?.publicacoes_mercurio ?? []) {
+      if (!mapa.has(p.id)) mapa.set(p.id, p)
+    }
+    return Array.from(mapa.values())
+  }, [mercurio?.publicacoes_hoje, mercurio?.publicacoes_mercurio])
+
+  return <PublicacoesPainel modo="acervo" lista={todas} />
 }
 
 function ColunaAtividade({
