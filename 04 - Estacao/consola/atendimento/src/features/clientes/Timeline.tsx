@@ -102,6 +102,10 @@ function Item({ i }: { i: Interacao }) {
           <b className="text-[12px]">{ROTULO[i.tipo] ?? i.tipo}</b>
           {i.canal && <span className="text-[11px] text-muted">{i.canal}</span>}
           {i.direcao === 'chegou' && <span className="text-[11px] text-ok">recebido</span>}
+          {i.direcao === 'saiu' && <span className="text-[11px] text-accent">enviado · cota</span>}
+          {i.direcao === 'pendente' && (
+            <span className="text-[11px] font-semibold text-warn">pendente (cota)</span>
+          )}
           <span className="ml-auto shrink-0 text-[11px] text-muted">{dataHora(i.quando)}</span>
         </span>
         {mudanca ? (
