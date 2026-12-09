@@ -6,6 +6,7 @@ import {
   Feather,
   FileText,
   FolderSync,
+  GitCommitHorizontal,
   Radio,
   RefreshCw,
   ShieldAlert,
@@ -40,6 +41,40 @@ function formatarTamanho(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
+function AvatarAgente({ nome, pequeno }: { nome: string; pequeno?: boolean }) {
+  const base = import.meta.env.BASE_URL || '/atendimento/'
+  const dim = pequeno ? 'h-5 w-5' : 'h-8 w-8'
+  const n = nome.toLowerCase()
+  if (n.includes('raven')) {
+    return (
+      <img
+        src={`${base}avatars/raven.jpg`}
+        alt="Raven"
+        title="Raven"
+        className={`${dim} shrink-0 rounded-full border-2 border-accent2/75 object-cover`}
+      />
+    )
+  }
+  if (n.includes('merc')) {
+    return (
+      <img
+        src={`${base}avatars/mercurio.jpg`}
+        alt="Mercúrio"
+        title="Mercúrio"
+        className={`${dim} shrink-0 rounded-full border-2 border-accent/75 object-cover`}
+      />
+    )
+  }
+  return (
+    <span
+      className={`${dim} inline-flex shrink-0 items-center justify-center rounded-full border-2 border-ok/75 bg-ok/15 font-bold text-ok ${pequeno ? 'text-[8px]' : 'text-[10px]'}`}
+      title={nome}
+    >
+      MZ
+    </span>
+  )
+}
+
 export function Mercurio({
   aoAtualizarClientes,
   vistaForcada,
@@ -54,6 +89,7 @@ export function Mercurio({
   const [paginaDocs, setPaginaDocs] = useState(0)
   const [buscaDoc, setBuscaDoc] = useState('')
   const [mostrarConsultasMercurio, setMostrarConsultasMercurio] = useState(false)
+  const [fiosExpandidos, setFiosExpandidos] = useState<Record<string, boolean>>({})
 
   const ingerirDrive = useMutation({
     mutationFn: () =>
@@ -306,8 +342,43 @@ export function Mercurio({
   }
 
   const m = dados?.placar_agentes?.mercurio
+  const placarRaven = dados?.placar_agentes?.raven
   const metaM = dados?.meta_do_turno?.mercurio
   const ativM = dados?.atividades_hoje?.mercurio ?? []
+
+  const todasMensagens = dados?.mensagens ?? []
+  const mensagensPorId = new Map(todasMensagens.map((mm) => [mm.id, mm]))
+  const hojeLocal = new Date().toDateString()
+  const passesHoje = todasMensagens.filter((mm) => {
+    const pai = mm.em_resposta_a ? mensagensPorId.get(mm.em_resposta_a) : undefined
+    return (
+      !!pai &&
+      !!mm.acao_requerida?.trim() &&
+      mm.de !== pai.de &&
+      new Date(mm.quando).toDateString() === hojeLocal
+    )
+  }).length
+  const respostasPorPai = new Map<string, typeof todasMensagens>()
+  for (const mm of todasMensagens) {
+    if (mm.em_resposta_a && mensagensPorId.has(mm.em_resposta_a)) {
+      const lista = respostasPorPai.get(mm.em_resposta_a) ?? []
+      lista.push(mm)
+      respostasPorPai.set(mm.em_resposta_a, lista)
+    }
+  }
+  for (const lista of respostasPorPai.values()) {
+    lista.sort((a, b) => String(a.quando).localeCompare(String(b.quando)))
+  }
+  const raizesDialogo = todasMensagens
+    .filter((mm) => !mm.em_resposta_a || !mensagensPorId.has(mm.em_resposta_a))
+    .sort((a, b) => {
+      const ultimaAtividade = (x: (typeof todasMensagens)[number]) => {
+        const reps = respostasPorPai.get(x.id) ?? []
+        return reps.length ? reps[reps.length - 1].quando : x.quando
+      }
+      return String(ultimaAtividade(b)).localeCompare(String(ultimaAtividade(a)))
+    })
+  const discordouTexto = (txt: string) => /discord|não concordo|nao concordo/i.test(txt)
 
   return (
     <div className="mx-auto flex max-w-[960px] flex-col gap-3 p-2.5 sm:p-4">
@@ -368,6 +439,151 @@ export function Mercurio({
           {feedback}
         </div>
       )}
+
+      {/* Gamificação visível + diálogo de chamados — acompanhamento dos três */}
+      <section className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {([
+          { nome: 'Raven', placar: placarRaven },
+          { nome: 'Mercúrio', placar: m },
+        ] as const).map(({ nome, placar }) => {
+          const pct = placar?.proximo_xp
+            ? Math.min(100, Math.round(((placar.xp ?? 0) / placar.proximo_xp) * 100))
+            : 0
+          return (
+            <div key={nome} className="rounded-[10px] border border-line bg-panel p-3 text-[11.5px]">
+              <div className="flex items-center gap-2">
+                <AvatarAgente nome={nome} pequeno />
+                <div className="min-w-0">
+                  <div className="font-semibold text-txt">
+                    {nome} · Nv.{placar?.nivel ?? '—'} {placar?.titulo ?? ''}
+                  </div>
+                  <div className="text-muted tabular-nums">
+                    {placar?.xp ?? 0}/{placar?.proximo_xp ?? '—'} XP · combo {placar?.combo ?? 1}x
+                  </div>
+                </div>
+              </div>
+              <div className="mt-2 h-1.5 rounded-full bg-bg">
+                <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+              </div>
+              <div className="mt-1 text-muted tabular-nums">
+                {placar?.concluidas ?? 0} concluídas · {placar?.abertas ?? 0} abertas
+              </div>
+            </div>
+          )
+        })}
+        <div className="rounded-[10px] border border-line bg-panel p-3 text-[11.5px]">
+          <div className="text-muted">Passes derivados hoje</div>
+          <div className="font-mono text-[17px] font-semibold tabular-nums text-txt">
+            {passesHoje} <span className="text-[11px] font-medium text-muted">(+0,25/passe no jogo)</span>
+          </div>
+          <div className="truncar mt-0.5 text-[10px] text-muted" title={dados?.meta_do_turno?.raven?.diretriz}>
+            Meta Raven: {dados?.meta_do_turno?.raven?.diretriz ?? '—'}
+          </div>
+          <div className="truncar text-[10px] text-muted" title={metaM?.diretriz}>
+            Meta Mercúrio: {metaM?.diretriz ?? '—'}
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-[12px] border border-line bg-panel p-3.5">
+        <h2 className="mb-1 text-[13px] font-semibold text-txt">
+          Diálogo de chamados ({raizesDialogo.filter((r) => !r.resolvido).length} abertos)
+        </h2>
+        <p className="mb-2 text-[11px] text-muted">
+          Fio por chamado: quem respondeu ou discordou aparece com o avatar; o visto dos dois agentes fica à direita.
+        </p>
+        {raizesDialogo.length === 0 ? (
+          <p className="text-[12px] text-muted">Nenhum chamado nas últimas mensagens.</p>
+        ) : (
+          <div className="flex max-h-[520px] flex-col gap-2 overflow-y-auto pr-1">
+            {raizesDialogo.slice(0, 30).map((raiz) => {
+              const reps = respostasPorPai.get(raiz.id) ?? []
+              const ultima = reps[reps.length - 1]
+              const autores = [
+                ...new Set([raiz.de, raiz.para, ...reps.map((r) => r.de)].filter(Boolean)),
+              ].filter((n) => n !== 'Raven')
+              if ([raiz.de, raiz.para, ...reps.map((r) => r.de)].includes('Raven')) autores.push('Raven')
+              const vistoRaven = raiz.de === 'Raven' || reps.some((r) => r.de === 'Raven')
+              const vistoMercurio =
+                raiz.de === 'Mercurio' || !!raiz.lido_por_mercurio || reps.some((r) => r.de === 'Mercurio')
+              const fioAberto = !!fiosExpandidos[raiz.id]
+              return (
+                <div key={raiz.id} className="rounded-[9px] border border-line bg-panel2/50 p-2.5">
+                  <div className="flex items-start gap-2">
+                    <span className="flex shrink-0 items-center pt-0.5">
+                      {autores.map((nome, idx) => (
+                        <span key={nome} className={idx > 0 ? '-ml-2 relative z-10' : ''} title={nome}>
+                          <AvatarAgente nome={nome} pequeno />
+                        </span>
+                      ))}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="truncate font-medium text-txt">{raiz.assunto}</span>
+                        {raiz.prioridade && (
+                          <span className="rounded bg-panel px-1.5 py-0.5 text-[9.5px] font-bold uppercase text-muted">
+                            {raiz.prioridade}
+                          </span>
+                        )}
+                        <span
+                          className={`rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold ${
+                            raiz.resolvido
+                              ? 'border-ok/40 bg-ok/15 text-ok'
+                              : 'border-warn/40 bg-warn/10 text-warn'
+                          }`}
+                        >
+                          {raiz.resolvido ? `Resolvido por ${raiz.resolvido_por || '—'}` : 'Aberto'}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 text-[10.5px] text-muted">
+                        {raiz.de} → {raiz.para} · {formatarHora(raiz.quando)}
+                        {raiz.prazo_em ? ` · prazo ${formatarHora(raiz.prazo_em)}` : ''} · Visto: Raven{' '}
+                        {vistoRaven ? '✓' : '—'} · Mercúrio {vistoMercurio ? '✓' : '—'}
+                      </div>
+                      <div className="mt-1 truncate text-[11px] text-muted">
+                        {ultima ? (
+                          <>
+                            <b className="text-txt">{ultima.de}</b>{' '}
+                            {discordouTexto(`${ultima.assunto} ${ultima.mensagem}`) ? 'discordou' : 'respondeu'}:{' '}
+                            {ultima.mensagem}
+                          </>
+                        ) : (
+                          'Aguardando resposta (sem argumento ainda)'
+                        )}
+                      </div>
+                      {fioAberto &&
+                        reps.map((r) => (
+                          <div key={r.id} className="mt-1.5 flex items-start gap-1.5 text-[11px] text-muted">
+                            <span className="shrink-0 pt-0.5">
+                              <AvatarAgente nome={r.de} pequeno />
+                            </span>
+                            <span className="min-w-0 flex-1 whitespace-pre-wrap">
+                              <b className="text-txt">{r.de}</b>{' '}
+                              {discordouTexto(`${r.assunto} ${r.mensagem}`) ? 'discordou' : 'respondeu'} ·{' '}
+                              {formatarHora(r.quando)}
+                              <span className="block">{r.mensagem}</span>
+                            </span>
+                          </div>
+                        ))}
+                      {reps.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFiosExpandidos((e) => ({ ...e, [raiz.id]: !e[raiz.id] }))
+                          }
+                          className="mt-1 text-[10.5px] text-accent hover:underline"
+                        >
+                          {fioAberto ? 'Recolher fio' : `Ver fio (${reps.length} resposta(s))`}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </section>
 
       {/* Consultas só do Mercúrio — bloco único com toggle (logs completos em Sistema → Debug Mercúrio) */}
       <section className="rounded-[12px] border border-line bg-panel p-3.5">
@@ -677,6 +893,83 @@ export function Mercurio({
           </section>
         )
       })()}
+
+      {/* Últimos Commits — Quem Subiu o Quê */}
+      {dados?.commits_recentes && (
+        <section className="rounded-[12px] border border-line bg-panel p-3.5">
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <GitCommitHorizontal size={15} className="text-accent2" />
+              <h2 className="text-[13px] font-semibold text-txt">
+                Últimos Commits · Quem Subiu o Quê ({dados.commits_recentes.itens.length})
+              </h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+              <span className="rounded-full border border-line bg-bg px-2 py-0.5 font-mono text-muted">
+                branch: {dados.commits_recentes.branch}
+              </span>
+              <span
+                className={`rounded-full border px-2 py-0.5 font-mono ${
+                  dados.commits_recentes.remote_configurado
+                    ? 'border-ok/40 bg-ok/10 text-ok'
+                    : 'border-warn/40 bg-warn/10 text-warn'
+                }`}
+              >
+                {dados.commits_recentes.remote_configurado
+                  ? 'remote configurado'
+                  : 'só local (sem remote neste clone)'}
+              </span>
+            </div>
+          </div>
+          {dados.commits_recentes.itens.length === 0 ? (
+            <p className="text-[12px] text-muted">Nenhum commit recente encontrado.</p>
+          ) : (
+            <div className="flex flex-col divide-y divide-line/60 text-[11.5px]">
+              {dados.commits_recentes.itens.map((c) => {
+                const ehMerc = c.autor.toLowerCase().includes('merc')
+                const ehRaven = c.autor.toLowerCase().includes('raven')
+                const corAutor = ehMerc
+                  ? 'border-accent/40 bg-accent/15 text-accent'
+                  : ehRaven
+                    ? 'border-accent2/40 bg-accent2/15 text-accent2'
+                    : 'border-ok/40 bg-ok/15 text-ok'
+                return (
+                  <div key={c.hash} className="flex flex-col gap-1 py-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                        <span className="rounded border border-line bg-bg px-1.5 py-0.5 font-mono text-[10.5px] text-txt">
+                          {c.hash}
+                        </span>
+                        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${corAutor}`}>
+                          {c.autor}
+                        </span>
+                        <span className="truncate font-medium text-txt" title={c.assunto}>
+                          {c.assunto}
+                        </span>
+                      </div>
+                      <span className="shrink-0 font-mono text-[10.5px] text-muted">
+                        {formatarHora(c.quando)}
+                      </span>
+                    </div>
+                    {c.arquivos.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1 text-[10px] text-muted">
+                        {c.arquivos.map((arq) => (
+                          <span key={arq} className="rounded bg-panel2 px-1.5 py-0.5 font-mono">
+                            {arq}
+                          </span>
+                        ))}
+                        {c.total_arquivos > c.arquivos.length && (
+                          <span>+{c.total_arquivos - c.arquivos.length} arquivo(s)</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
       <MapaRegrasCard />
     </div>
