@@ -16,17 +16,24 @@ link_publicado: ""
 
 # Legenda
 
-O fim do ano pede uma marca. Bode com crânios, Série Principal, Projetos
-Exclusivos a partir de R$ 500 (escala ilustrativa ajustada ao corpo). Peça
-única, um único dono por pele. Curitiba até 15/12, depois Tribo do Sol em
-SC. PDF completo:
+Krampus, Série Principal, Projetos Exclusivos de final de ano. Aproveite a
+Condição Especial de Fim de Ano. Peça única. Curitiba até 15/12, depois
+Tribo do Sol em SC. Chame na DM @artofblackplague — PDF completo:
 https://drive.google.com/file/d/1tsybYMSdPNqK9_eX2Bh6gxLTRZYVn8x_/view?usp=sharing
 
 ## Histórico
 
 - Texto anterior falava de "Black Phillip & Crânios" e carregava a OBS do
   Marcus dentro do campo da legenda. Regra do Marcus (2026-12-09): falar
-  só do fim de ano, em tom sério — sem Black Phillip, sem Krampus.
-- Texto novo aprovado pelo Marcus em 2026-12-09 01:06 -03.
+  só do fim de ano, em tom sério — sem Black Phillip.
+- Texto longo aprovado pelo Marcus em 2026-12-09 01:06 -03 começava com
+  "O fim do ano pede uma marca" — rejeitado por ele em 12:10 -03, soa como
+  chamada de promoção. Não usar essa frase.
+- Texto curto final aprovado pelo Marcus em 2026-12-09 12:15 -03: Krampus
+  é Krampus (sem "com crânios"), sem "um único dono por pele"
+  (redundante). Chamado de correção à Raven msg_1796829350_15bd0f.
+- Story não tem legenda no Instagram: este texto é só o registro de
+  referência do painel. O público vê só o texto dentro da imagem do
+  frame, já verificado limpo.
 - Este arquivo é a fonte da verdade da legenda. O Palácio e o painel
   espelham este arquivo.
