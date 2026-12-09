@@ -18,6 +18,7 @@ import tempfile
 import threading
 import urllib.error
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 if __package__ in (None, ""):
@@ -121,6 +122,10 @@ def correr_testes() -> None:
             ok(
                 isinstance(st.get("drive"), dict) and "montado" in st["drive"],
                 "status deveria trazer o bloco drive com «montado»",
+            )
+            ok(
+                st.get("dms_hoje") == 0 and st.get("dms_pendentes") == 0 and st.get("teto_dms") == 25,
+                "status deveria trazer dms_hoje/dms_pendentes/teto_dms",
             )
 
             # 4. Upsert de lead (rota compatível com conexao-mercurio-api.py)
@@ -241,6 +246,62 @@ def correr_testes() -> None:
                 corpo={"id": cid},
             )
             ok(cod == 403 and del_res.get("ok") is False, "cliente/delete deve retornar 403")
+
+            # 9b. Contador de DMs e direcao "pendente" via HTTP
+            cod, base_st = _req(f"{base}/muse/status", token=token)
+            ok(cod == 200, "status para a base do contador falhou")
+            amanha_iso = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat(timespec="seconds")
+            cod, dm_saiu = _req(
+                f"{base}/muse/cliente/interacao",
+                metodo="POST",
+                token=token,
+                corpo={
+                    "cliente_id": cid,
+                    "tipo": "mensagem",
+                    "canal": "instagram",
+                    "direcao": "saiu",
+                    "texto": "DM de teste enviada hoje",
+                },
+            )
+            ok(cod == 200 and dm_saiu["interacao"]["direcao"] == "saiu", "interacao 'saiu' via HTTP falhou")
+            cod, dm_pendente = _req(
+                f"{base}/muse/cliente/interacao",
+                metodo="POST",
+                token=token,
+                corpo={
+                    "cliente_id": cid,
+                    "tipo": "mensagem",
+                    "canal": "instagram",
+                    "direcao": "pendente",
+                    "texto": "DM aprovada, aguardando o limite",
+                    "quando": amanha_iso,
+                },
+            )
+            ok(
+                cod == 200 and dm_pendente["interacao"]["direcao"] == "pendente",
+                "interacao 'pendente' via HTTP falhou",
+            )
+            cod, ruim = _req(
+                f"{base}/muse/cliente/interacao",
+                metodo="POST",
+                token=token,
+                corpo={
+                    "cliente_id": cid,
+                    "tipo": "mensagem",
+                    "canal": "instagram",
+                    "direcao": "enviado",
+                    "texto": "direcao inexistente",
+                },
+            )
+            ok(cod == 400, "direcao invalida via HTTP deveria falhar com 400")
+            cod, st2 = _req(f"{base}/muse/status", token=token)
+            ok(
+                cod == 200
+                and st2.get("dms_hoje") == base_st.get("dms_hoje", 0) + 1
+                and st2.get("dms_pendentes") == base_st.get("dms_pendentes", 0) + 1
+                and st2.get("teto_dms") == 25,
+                "status deveria contar a DM de hoje e a pendente",
+            )
 
             # 10. Drop-and-Burn do Drive simulado
             pasta_drive = pasta / "drive_mercurio"
