@@ -49,7 +49,12 @@ export function RadarUrgenciasCard({
   const [compositoresAbertos, setCompositoresAbertos] = useState<Record<string, boolean>>({})
   const [fotoModalId, setFotoModalId] = useState<string | null>(null)
   const [idCopiado, setIdCopiado] = useState<string | null>(null)
-  const chamados = mercurio?.urgentes_lista ?? []
+  const pesoPrio = (p?: string) => (p === 'urgente' ? 0 : p === 'alta' ? 1 : 2)
+  const chamados = [...(mercurio?.urgentes_lista ?? [])].sort(
+    (a, b) => pesoPrio(a.prioridade) - pesoPrio(b.prioridade),
+  )
+  const nUrgentes = chamados.filter((c) => c.prioridade === 'urgente').length
+  const nAltas = chamados.filter((c) => c.prioridade === 'alta').length
   const chamadoFoto = fotoModalId ? chamados.find((c) => c.id === fotoModalId) : undefined
 
   if (chamados.length === 0 && lembretesUrgentes.length === 0) return null
@@ -109,6 +114,9 @@ export function RadarUrgenciasCard({
         <span className="font-semibold text-txt">Radar imediato</span>
         <span className="rounded-full bg-err px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
           {chamados.length + lembretesUrgentes.length}
+        </span>
+        <span className="hidden text-[10.5px] text-muted sm:inline">
+          {nUrgentes} urgente(s) · {nAltas} alta(s)
         </span>
         <div className="ml-auto flex items-center gap-2.5">
           {!!mercurio?.resolvidos_total && (
@@ -209,7 +217,15 @@ export function RadarUrgenciasCard({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded bg-err px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                        ch.prioridade === 'alta'
+                          ? 'border border-warn/70 bg-warn/15 text-warn'
+                          : ch.prioridade === 'urgente'
+                            ? 'bg-err text-white'
+                            : 'border border-line bg-panel text-muted'
+                      }`}
+                    >
                       {ch.prioridade || 'urgente'}
                     </span>
                     <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${corVez}`}>

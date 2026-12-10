@@ -134,6 +134,7 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
     mercurio.data?.prioritarios_abertos ??
     mercurio.data?.urgentes_abertos ??
     (mercurio.data?.urgentes_lista?.length ?? 0)
+  const urgentesEstritos = mercurio.data?.urgentes_abertos ?? 0
   const pendentesMercurio = mercurio.data?.pendentes_mercurio ?? 0
 
   const clienteEditando =
@@ -323,7 +324,8 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
               onClick={() => rolarPara('urgencias')}
               className="text-warn hover:underline"
             >
-              {urgentesMercurio} urgente(s) no Radar
+              {urgentesMercurio} prioritário(s) no Radar
+              {urgentesEstritos > 0 ? ` · ${urgentesEstritos} urgente(s)` : ''}
             </button>
           ) : vencidos.length > 0 ? (
             <button
