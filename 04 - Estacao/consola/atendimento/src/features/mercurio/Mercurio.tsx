@@ -645,6 +645,18 @@ export function Mercurio({
                 ? 'Marcus'
                 : raiz.para || 'Raven'
               const vezAtual = raiz.resolvido ? null : ultimoPasseMesa?.para || donoMesa
+              const penMesa = (() => {
+                const ini = new Date(raiz.quando).getTime()
+                const pausaMsM = (raiz.pausas ?? []).reduce((soma, p) => {
+                  const fimP = p.ate ? new Date(p.ate).getTime() : Date.now()
+                  return (
+                    soma +
+                    Math.max(0, Math.min(fimP, Date.now()) - Math.max(new Date(p.de).getTime(), ini))
+                  )
+                }, 0)
+                const esperaMinM = Math.max(0, Math.floor((Date.now() - ini - pausaMsM) / 60000))
+                return Math.min(25, Math.floor(esperaMinM / 30))
+              })()
               const pausasRaiz = raiz.pausas ?? []
               const estaPausadoMesa =
                 !raiz.resolvido && !!pausasRaiz.length && !pausasRaiz[pausasRaiz.length - 1]?.ate
@@ -720,6 +732,7 @@ export function Mercurio({
                         {raiz.prazo_em ? ` · prazo ${formatarHora(raiz.prazo_em)}` : ''} · último movimento:{' '}
                         <b className="text-txt">{ultimoMov.quem}</b> {ultimoMov.rotulo} ·{' '}
                         {formatarHora(ultimoMov.quando)}
+                        {!estaPausadoMesa && penMesa >= 25 ? ' · teto — concluir ou passar' : ''}
                         {reps.length > 0 ? ` · ${reps.length} resposta(s)` : ''}
                         {nPasses > 0 ? ` · ${nPasses} passe(s)` : ''} · Visto: Raven{' '}
                         {vistoRavenEm ? `${formatarHora(vistoRavenEm)} ✓` : '—'} · Mercúrio{' '}

@@ -40,6 +40,7 @@ export function RadarUrgenciasCard({
   const argumentar = useArgumentarChamado()
   const [argumentos, setArgumentos] = useState<Record<string, string>>({})
   const [pagina, setPagina] = useState(0)
+  const [ordenaAntigas, setOrdenaAntigas] = useState(false)
   const [expandidos, setExpandidos] = useState<Record<string, boolean>>({})
   const [agora, setAgora] = useState(() => Date.now())
   useEffect(() => {
@@ -55,6 +56,17 @@ export function RadarUrgenciasCard({
   )
   const nUrgentes = chamados.filter((c) => c.prioridade === 'urgente').length
   const nAltas = chamados.filter((c) => c.prioridade === 'alta').length
+  const esperaDe = (c: (typeof chamados)[number]) => {
+    const ini = new Date(c.quando).getTime()
+    const pausaMs = (c.pausas ?? []).reduce((soma, p) => {
+      const fim = p.ate ? new Date(p.ate).getTime() : agora
+      return soma + Math.max(0, Math.min(fim, agora) - Math.max(new Date(p.de).getTime(), ini))
+    }, 0)
+    return Math.max(0, agora - ini - pausaMs)
+  }
+  const chamadosOrdenados = ordenaAntigas
+    ? [...chamados].sort((a, b) => esperaDe(b) - esperaDe(a))
+    : chamados
   const chamadoFoto = fotoModalId ? chamados.find((c) => c.id === fotoModalId) : undefined
 
   if (chamados.length === 0 && lembretesUrgentes.length === 0) return null
@@ -62,7 +74,7 @@ export function RadarUrgenciasCard({
   const porPagina = 5
   const totalPaginas = Math.max(1, Math.ceil(chamados.length / porPagina))
   const pagSegura = Math.min(pagina, totalPaginas - 1)
-  const chamadosPaginados = chamados.slice(pagSegura * porPagina, (pagSegura + 1) * porPagina)
+  const chamadosPaginados = chamadosOrdenados.slice(pagSegura * porPagina, (pagSegura + 1) * porPagina)
 
   const resolverDono = (ch: (typeof chamados)[number]) => {
     const assuntoUpper = (ch.assunto || '').toUpperCase()
@@ -118,6 +130,21 @@ export function RadarUrgenciasCard({
         <span className="hidden text-[10.5px] text-muted sm:inline">
           {nUrgentes} urgente(s) · {nAltas} alta(s)
         </span>
+        <button
+          type="button"
+          onClick={() => {
+            setOrdenaAntigas((v) => !v)
+            setPagina(0)
+          }}
+          className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+            ordenaAntigas
+              ? 'border-err/60 bg-err/15 text-err'
+              : 'border-line bg-panel text-muted hover:text-txt'
+          }`}
+          title="Gestão: fios com mais espera acumulada primeiro"
+        >
+          Antigas primeiro
+        </button>
         <div className="ml-auto flex items-center gap-2.5">
           {!!mercurio?.resolvidos_total && (
             <button
@@ -184,6 +211,15 @@ export function RadarUrgenciasCard({
             (ch.prioridade === 'urgente' || ch.prioridade === 'alta' ? 25 : 10) +
             Math.round(respostas.filter((r) => r.modo === 'passar').length * 0.25)
           const valorPts = Math.max(2, basePts - penalidadePts)
+          const corGlow =
+            penalidadePts >= 18 ? '239,68,68' : penalidadePts >= 8 ? '168,85,247' : '251,191,36'
+          const classeCirculo = estaPausado
+            ? 'border-ok/70 bg-ok/15 text-ok shadow-[0_0_16px_rgba(74,222,128,0.45)]'
+            : penalidadePts >= 18
+              ? 'border-err/70 bg-err/15 text-err animate-pulse'
+              : penalidadePts >= 8
+                ? 'border-purple-400/70 bg-purple-400/10 text-purple-200 animate-pulse'
+                : 'border-amber-300/70 bg-amber-300/10 text-amber-200 animate-pulse'
           const esperaTexto =
             esperaMin < 60
               ? `${esperaMin}m`
@@ -424,16 +460,12 @@ export function RadarUrgenciasCard({
                 <div
                   role="status"
                   aria-label={estaPausado ? 'Pausado — relógio parado' : 'À espera — a contar tempo de resolução'}
-                  className={`flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-full border-2 ${
-                    estaPausado
-                      ? 'border-ok/70 bg-ok/15 text-ok shadow-[0_0_16px_rgba(74,222,128,0.45)]'
-                      : 'border-err/70 bg-err/15 text-err animate-pulse'
-                  }`}
+                  className={`flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-full border-2 ${classeCirculo}`}
                   style={
                     estaPausado
                       ? undefined
                       : {
-                          boxShadow: `0 0 ${6 + Math.round(penalidadePts * 0.8)}px rgba(239, 68, 68, ${(0.25 + penalidadePts * 0.02).toFixed(2)})`,
+                          boxShadow: `0 0 ${6 + Math.round(penalidadePts * 0.8)}px rgba(${corGlow}, ${(0.25 + penalidadePts * 0.02).toFixed(2)})`,
                         }
                   }
                   title={
@@ -447,11 +479,19 @@ export function RadarUrgenciasCard({
                 </div>
                 <span
                   className={`text-center text-[9px] font-semibold leading-tight ${
-                    estaPausado ? 'text-ok' : 'text-err'
+                    estaPausado
+                      ? 'text-ok'
+                      : penalidadePts >= 18
+                        ? 'text-err'
+                        : penalidadePts >= 8
+                          ? 'text-purple-200'
+                          : 'text-amber-200'
                   }`}
                 >
                   {estaPausado ? 'pausado' : 'à espera'}
-                  <span className="block tabular-nums text-muted">+{valorPts} pts</span>
+                  <span className="block tabular-nums text-muted">
+                    +{valorPts} pts{!estaPausado && penalidadePts >= 25 ? ' · teto' : ''}
+                  </span>
                 </span>
               </div>
             </div>

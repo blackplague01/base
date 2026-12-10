@@ -2641,8 +2641,13 @@ def criar_chamado_mercurio(
     return resposta
 
 
-def _xp_ganho_no_fecho(m: dict[str, Any]) -> int:
-    """Pontos que o fecho deste chamado vale no placar (espelha calcular_placar_agentes)."""
+def _xp_ganho_no_fecho(m: dict[str, Any], mensagens: list[dict[str, Any]] | None = None) -> int:
+    """Pontos que o fecho deste chamado vale no placar (espelha calcular_placar_agentes).
+
+    Penalidade de espera REAL: 1 pt por cada 30 min de vida do fio (raiz,
+    pausas descontadas), teto 25; o credito nunca desce abaixo de +2 quando
+    ha base — no teto qualquer agente ainda coleta o minimo ao resolver.
+    """
     try:
         obs = chamados_higiene._eh_observado_sem_acao(m)
     except Exception:
@@ -2660,7 +2665,32 @@ def _xp_ganho_no_fecho(m: dict[str, Any]) -> int:
         base = 10 + (15 if correcao else 0)
     elif de == "Mercurio" and not obs:
         base = 10 + (15 if correcao else 0)
-    return base + extra
+    bruto = base + extra
+    if bruto <= 0:
+        return 0
+    por_id_local = {x.get("id"): x for x in (mensagens or []) if x.get("id")}
+    raiz = m
+    vistos: set[str] = set()
+    while True:
+        pai_id = str(raiz.get("em_resposta_a") or "")
+        if not pai_id or pai_id in vistos or pai_id not in por_id_local:
+            break
+        vistos.add(str(raiz.get("id") or ""))
+        raiz = por_id_local[pai_id]
+    ini = chamados_higiene._parse_iso(str(raiz.get("quando") or ""))
+    if ini is None:
+        return max(2, bruto)
+    agora = datetime.now(timezone.utc)
+    pausa_seg = 0.0
+    for p in raiz.get("pausas") or []:
+        p_ini = chamados_higiene._parse_iso(str(p.get("de") or ""))
+        if p_ini is None:
+            continue
+        p_fim = chamados_higiene._parse_iso(str(p.get("ate") or "")) or agora
+        pausa_seg += max(0.0, (min(p_fim, agora) - max(p_ini, ini)).total_seconds())
+    espera_min = max(0.0, (agora - ini).total_seconds() / 60.0 - pausa_seg / 60.0)
+    penalidade = min(25, int(espera_min // 30))
+    return max(2, bruto - penalidade)
 
 
 def resolver_chamado(
@@ -2683,7 +2713,7 @@ def resolver_chamado(
             if any(k in payload for k in ("prioridade", "para", "xp_bonus")):
                 chamados_store.aplicar_edicao_chamado(payload, caixa, caminho=alvo)
             if resolvido and not m.get("resolvido"):
-                m["xp_ganho"] = _xp_ganho_no_fecho(m)
+                m["xp_ganho"] = _xp_ganho_no_fecho(m, caixa.get("mensagens"))
                 m["xp_por"] = autor
             if not resolvido:
                 m["xp_ganho"] = 0

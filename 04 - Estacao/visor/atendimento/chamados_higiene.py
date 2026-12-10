@@ -334,6 +334,19 @@ def calcular_placar_agentes(
                 return (agora_dt - criado_dt).total_seconds() > 6 * 3600
         return False
 
+    def _credito_por_snapshot(m: dict[str, Any]) -> tuple[int, int, int] | None:
+        """Credito (missoes, correcoes, bonus) a partir do xp_ganho guardado no fecho.
+
+        O snapshot ja inclui base+extra-penalidade; o extra continua a contar
+        no balde bonus_marcus sem duplicar. Sem snapshot, o chamador usa a
+        formula antiga (totais historicos intactos)."""
+        snap = m.get("xp_ganho")
+        if snap is None:
+            return None
+        total = max(0, int(snap))
+        extra = max(0, int(m.get("xp_bonus") or 0))
+        return max(0, total - extra), 0, min(extra, total)
+
     for m in por_id.values():
         resolvido = bool(m.get("resolvido"))
         obs = _eh_observado_sem_acao(m)
@@ -345,12 +358,21 @@ def calcular_placar_agentes(
         xp_marcus = max(0, int(m.get("xp_bonus") or 0))
         if para == "Raven":
             if resolvido:
-                if not obs:
+                cred = _credito_por_snapshot(m)
+                if cred is not None:
+                    if not obs:
+                        raven_conc += 1
+                    raven_missoes_xp += cred[0]
+                    raven_corr_xp += cred[1]
+                    raven_bonus_marcus_xp += cred[2]
+                elif not obs:
                     raven_conc += 1
                     raven_missoes_xp += 10
                     if eh_correcao:
                         raven_corr_xp += 15
-                raven_bonus_marcus_xp += xp_marcus
+                    raven_bonus_marcus_xp += xp_marcus
+                else:
+                    raven_bonus_marcus_xp += xp_marcus
             else:
                 if not obs:
                     raven_abertas += 1
@@ -358,21 +380,35 @@ def calcular_placar_agentes(
                         raven_estouradas += 1
         elif para == "Mercurio":
             if resolvido:
-                merc_conc += 1
-                merc_missoes_xp += 10
-                if eh_correcao:
-                    merc_corr_xp += 15
-                merc_bonus_marcus_xp += xp_marcus
+                cred = _credito_por_snapshot(m)
+                if cred is not None:
+                    merc_conc += 1
+                    merc_missoes_xp += cred[0]
+                    merc_corr_xp += cred[1]
+                    merc_bonus_marcus_xp += cred[2]
+                else:
+                    merc_conc += 1
+                    merc_missoes_xp += 10
+                    if eh_correcao:
+                        merc_corr_xp += 15
+                    merc_bonus_marcus_xp += xp_marcus
             else:
                 merc_abertas += 1
                 if _esta_estourado(m):
                     merc_estouradas += 1
         elif de == "Mercurio" and resolvido and not obs:
-            merc_conc += 1
-            merc_missoes_xp += 10
-            if eh_correcao:
-                merc_corr_xp += 15
-            merc_bonus_marcus_xp += xp_marcus
+            cred = _credito_por_snapshot(m)
+            if cred is not None:
+                merc_conc += 1
+                merc_missoes_xp += cred[0]
+                merc_corr_xp += cred[1]
+                merc_bonus_marcus_xp += cred[2]
+            else:
+                merc_conc += 1
+                merc_missoes_xp += 10
+                if eh_correcao:
+                    merc_corr_xp += 15
+                merc_bonus_marcus_xp += xp_marcus
 
     def _combo_e_sla(concluidas: int, abertas: int, estouradas: int) -> tuple[float, dict[str, Any]]:
         if estouradas > 0:
