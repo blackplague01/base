@@ -1332,6 +1332,25 @@ def argumentar_chamado(
         payload.get("palacio_id") if payload.get("palacio_id") is not None else pai.get("palacio_id")
     )
 
+    # Anti-duplicado: repetir o mesmo argumento no mesmo pai em <120s (ex.:
+    # duplo clique no Passar) devolve o registo existente, nao cria outro.
+    agora = datetime.now(timezone.utc)
+    for existente in reversed(caixa.get("mensagens", [])):
+        if (
+            existente.get("em_resposta_a") == parent_id
+            and existente.get("de") == autor
+            and existente.get("modo") == modo
+            and existente.get("mensagem") == texto
+        ):
+            try:
+                qdo = datetime.fromisoformat(str(existente.get("quando") or ""))
+            except ValueError:
+                continue
+            if qdo.tzinfo is None:
+                qdo = qdo.replace(tzinfo=timezone.utc)
+            if abs((agora - qdo).total_seconds()) <= 120:
+                return {"ok": True, "chamado": existente, "registrado": existente, "duplicado": True}
+
     item = {
         "id": f"chm_{int(time.time())}_{secrets.token_hex(3)}",
         "quando": db.iso(),
