@@ -44,6 +44,9 @@ COLUNAS = {
         "id", "tarefa_id", "chamado_id", "de", "para", "quando", "pontos",
     ),
     "palacio_itens": ("pontos_base", "dono_vez"),
+    "cliente_publicacoes": (
+        "id", "cliente_id", "palacio_id", "papel", "estado", "criado_em",
+    ),
 }
 
 

@@ -17,7 +17,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
-from . import db, passes
+from . import db, passes, publicacoes
 
 TIPOS = ("tarefa", "obrigacao", "publicacao", "criacao")
 TIPOS_TRABALHO = ("tarefa", "publicacao", "criacao")
@@ -555,6 +555,15 @@ def atualizar(conn, item_id: int, dados: dict[str, Any]) -> dict[str, Any]:
             de=dono_anterior,
             para=dono_novo,
         )
+    # Transicao cliente_publicacoes: a publicacao foi marcada como publicada
+    # (estado_post='publicado') -- as ligacoes agendadas passam a publicadas,
+    # na mesma operacao. So' conta quando o estado mudou para 'publicado'.
+    if (
+        novo["tipo"] == "publicacao"
+        and str(novo["estado_post"] or "").lower() == "publicado"
+        and str(row["estado_post"] or "").lower() != "publicado"
+    ):
+        publicacoes.marcar_publicada(conn, int(item_id))
     return _anexar_pontos(conn, item_json(novo))
 
 
@@ -581,8 +590,10 @@ def marcar_feito(conn, item_id: int, feito: bool = True) -> dict[str, Any]:
 
 
 def remover(conn, item_id: int) -> bool:
-    # Cascata explicita: apagar a tarefa apaga o seu historico de passes.
+    # Cascata explicita: apagar a tarefa apaga o seu historico de passes
+    # e as suas ligacoes a clientes (cliente_publicacoes).
     passes.remover_da_tarefa(conn, item_id)
+    publicacoes.remover_da_publicacao(conn, item_id)
     cur = conn.execute(
         "DELETE FROM palacio_itens WHERE id = ?", (int(item_id),)
     )

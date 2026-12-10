@@ -112,6 +112,18 @@ CREATE TABLE IF NOT EXISTS tarefa_passes (
     quando      TEXT NOT NULL,
     pontos      REAL NOT NULL
 );
+
+-- Ligacao cliente <-> publicacao do Palacio (desenho aprovado, tema b).
+-- Sem FOREIGN KEY declarada (padrao do codigo): integridade no Python
+-- com cascata explicita em `clientes.remover` e `palacio.remover`.
+CREATE TABLE IF NOT EXISTS cliente_publicacoes (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    cliente_id  INTEGER NOT NULL,
+    palacio_id  INTEGER NOT NULL,
+    papel       TEXT NOT NULL DEFAULT 'projeto',
+    estado      TEXT NOT NULL DEFAULT 'agendada',
+    criado_em   TEXT NOT NULL DEFAULT ''
+);
 """
 
 # Colunas que nasceram depois da primeira versao do banco. SQLite nao tem
@@ -171,6 +183,12 @@ _INDICES = (
     " ON tarefa_passes(tarefa_id, quando DESC)",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_tarefa_passes_chamado_unico"
     " ON tarefa_passes(tarefa_id, chamado_id) WHERE chamado_id != ''",
+    "CREATE INDEX IF NOT EXISTS idx_cliente_publicacoes_cliente"
+    " ON cliente_publicacoes(cliente_id)",
+    "CREATE INDEX IF NOT EXISTS idx_cliente_publicacoes_publicacao"
+    " ON cliente_publicacoes(palacio_id)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_cliente_publicacoes_unico"
+    " ON cliente_publicacoes(cliente_id, palacio_id, papel)",
 )
 
 

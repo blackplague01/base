@@ -26,7 +26,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from . import agenda, db, interacoes
+from . import agenda, db, interacoes, publicacoes
 
 LOG = logging.getLogger("atendimento")
 
@@ -1012,6 +1012,7 @@ def remover(conn, cliente_id: int) -> bool:
     """
     interacoes.remover_do_cliente(conn, cliente_id)
     agenda.remover_do_cliente(conn, cliente_id)
+    publicacoes.remover_do_cliente(conn, cliente_id)
     cur = conn.execute("DELETE FROM clientes WHERE id = ?", (cliente_id,))
     conn.commit()
     return cur.rowcount > 0

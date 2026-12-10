@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from . import __version__, chamados_store, clientes as clientes_mod, interacoes as interacoes_mod
+from . import publicacoes as publicacoes_mod
 
 
 def gerar_openapi(public_base_url: str) -> dict[str, Any]:
@@ -99,6 +100,16 @@ def gerar_openapi(public_base_url: str) -> dict[str, Any]:
                         "canal": {"type": "string", "enum": list(interacoes_mod.CANAIS), "default": "instagram"},
                         "direcao": {"type": "string", "enum": list(interacoes_mod.DIRECOES), "default": "chegou"},
                         "texto": {"type": "string"},
+                    },
+                },
+                "PublicacaoLigacaoInput": {
+                    "type": "object",
+                    "required": ["cliente_id", "palacio_id"],
+                    "properties": {
+                        "cliente_id": {"type": "integer"},
+                        "palacio_id": {"type": "integer", "description": "ID do item do Palácio (#ID)"},
+                        "papel": {"type": "string", "enum": list(publicacoes_mod.PAPEIS), "default": "projeto"},
+                        "estado": {"type": "string", "enum": list(publicacoes_mod.ESTADOS), "default": "agendada"},
                     },
                 },
                 "MensagemAtoInput": {
@@ -204,6 +215,39 @@ def gerar_openapi(public_base_url: str) -> dict[str, Any]:
                         {"name": "id", "in": "query", "required": True, "schema": {"type": "integer"}},
                     ],
                     "responses": {"200": {"description": "Timeline do cliente"}},
+                }
+            },
+            "/cliente/publicacoes": {
+                "get": {
+                    "operationId": "getClientePublicacoes",
+                    "summary": "Lista as ligações cliente <-> publicação do Palácio (por id do cliente ou por palacio_id)",
+                    "parameters": [
+                        {"name": "id", "in": "query", "schema": {"type": "integer"}, "description": "ID do cliente"},
+                        {"name": "palacio_id", "in": "query", "schema": {"type": "integer"}, "description": "ID do item do Palácio"},
+                    ],
+                    "responses": {"200": {"description": "Ligações cliente-publicação"}},
+                }
+            },
+            "/cliente/publicacao/ligar": {
+                "post": {
+                    "operationId": "ligarClientePublicacao",
+                    "summary": "Liga um cliente a uma publicação do Palácio (#ID), com papel e estado (idempotente)",
+                    "requestBody": {
+                        "required": True,
+                        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PublicacaoLigacaoInput"}}},
+                    },
+                    "responses": {"200": {"description": "Ligação criada"}},
+                }
+            },
+            "/cliente/publicacao/desligar": {
+                "post": {
+                    "operationId": "desligarClientePublicacao",
+                    "summary": "Desliga um cliente de uma publicação do Palácio (ou só um papel, se informado)",
+                    "requestBody": {
+                        "required": True,
+                        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PublicacaoLigacaoInput"}}},
+                    },
+                    "responses": {"200": {"description": "Ligação removida"}},
                 }
             },
             "/agenda": {

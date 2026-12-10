@@ -9,9 +9,9 @@ from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from atendimento import db, palacio, passes
+    from atendimento import clientes, db, palacio, passes, publicacoes
 else:
-    from . import db, palacio, passes
+    from . import clientes, db, palacio, passes, publicacoes
 
 VERIFICACOES = 0
 
@@ -114,6 +114,58 @@ def testar_passes(conn, dia: str) -> None:
     ok(passes.passes_da_tarefa(conn, segunda["id"]) == [], "passes apagados com a tarefa")
 
 
+def testar_publicacoes(conn, dia: str) -> None:
+    """cliente_publicacoes (desenho aprovado §3): ligar, transicao, cascata."""
+    tabelas = {
+        r["name"]
+        for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+    }
+    ok("cliente_publicacoes" in tabelas, "cliente_publicacoes nao criada no schema")
+
+    cliente = clientes.adicionar(conn, "Cliente Teste")
+    pub = palacio.adicionar(
+        conn,
+        {"dia": dia, "tipo": "publicacao", "texto": "Post teste", "estado_post": "agendado"},
+    )
+    ok(pub["estado_post"] == "agendado", "publicacao criada agendada")
+
+    # Ligar: estado inicial agendada; a mesma tripla nao duplica.
+    lig = publicacoes.ligar(conn, cliente.id, pub["id"], papel="projeto")
+    ok(lig is not None and lig["estado"] == "agendada", "ligacao criada agendada")
+    ok(publicacoes.ligar(conn, cliente.id, pub["id"], papel="projeto") is None, "mesma tripla nao duplica")
+    ok(publicacoes.ligar(conn, cliente.id, pub["id"], papel="mencionado") is not None, "outro papel e' outra ligacao")
+    ok(publicacoes.ligar(conn, 999999, pub["id"]) is None, "cliente inexistente nao liga")
+    ok(publicacoes.ligar(conn, cliente.id, 999999) is None, "publicacao inexistente nao liga")
+    try:
+        publicacoes.ligar(conn, cliente.id, pub["id"], papel="dono")
+        ok(False, "papel invalido devia levantar ValueError")
+    except ValueError:
+        ok(True, "papel invalido levanta ValueError")
+
+    # Listagens trazem o contexto do outro lado.
+    do_cliente = publicacoes.listar_do_cliente(conn, cliente.id)
+    ok(len(do_cliente) == 2 and do_cliente[0]["texto"] == "Post teste", "listar do cliente com texto do #ID")
+    da_pub = publicacoes.listar_da_publicacao(conn, pub["id"])
+    ok(len(da_pub) == 2 and da_pub[0]["nome"] == "Cliente Teste", "listar da publicacao com nome")
+
+    # Transicao: marcar a publicacao como publicada passa as ligacoes a publicadas.
+    palacio.atualizar(conn, pub["id"], {"estado_post": "publicado"})
+    depois = publicacoes.listar_do_cliente(conn, cliente.id)
+    ok(all(l["estado"] == "publicada" for l in depois), "agendada -> publicada na publicacao")
+    ok(publicacoes.marcar_publicada(conn, pub["id"]) == 0, "transicao idempotente")
+
+    # Desligar um papel so'; cascata ao apagar a ficha e o item.
+    ok(publicacoes.desligar(conn, cliente.id, pub["id"], papel="mencionado") == 1, "desligar um papel")
+    ok(len(publicacoes.listar_do_cliente(conn, cliente.id)) == 1, "so' um papel desligado")
+    publicacoes.ligar(conn, cliente.id, pub["id"], papel="mencionado")
+    ok(clientes.remover(conn, cliente.id), "remover ficha")
+    ok(publicacoes.listar_da_publicacao(conn, pub["id"]) == [], "cascata ao apagar a ficha")
+    cliente2 = clientes.adicionar(conn, "Cliente Teste 2")
+    publicacoes.ligar(conn, cliente2.id, pub["id"])
+    ok(palacio.remover(conn, pub["id"]), "remover publicacao")
+    ok(publicacoes.listar_do_cliente(conn, cliente2.id) == [], "cascata ao apagar a publicacao")
+
+
 def main() -> int:
     hoje = date.today()
     dia = hoje.isoformat()
@@ -198,6 +250,7 @@ def main() -> int:
             ok(not reaberto["fechado"], "reabrir dia")
 
             testar_passes(conn, dia)
+            testar_publicacoes(conn, dia)
         finally:
             conn.close()
 

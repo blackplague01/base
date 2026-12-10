@@ -19,6 +19,7 @@ from urllib.parse import quote
 
 from . import __version__, agenda as agenda_mod, clientes as clientes_mod, db
 from . import interacoes as interacoes_mod, palacio as palacio_mod
+from . import publicacoes as publicacoes_mod
 
 LOG = logging.getLogger("atendimento")
 
@@ -734,6 +735,72 @@ def cliente_interacao(payload: dict[str, Any]) -> dict[str, Any]:
     finally:
         conn.close()
     return {"ok": True, "interacao": item.to_json()}
+
+
+def publicacao_ligar(payload: dict[str, Any]) -> dict[str, Any]:
+    """Liga um cliente a uma publicacao do Palacio (#ID).
+
+    Idempotente: a mesma tripla (cliente, publicacao, papel) nao duplica.
+    Devolve 400 quando o cliente ou a publicacao nao existem.
+    """
+    cliente_id = _inteiro(payload.get("cliente_id"), "cliente_id")
+    palacio_id = _inteiro(payload.get("palacio_id"), "palacio_id")
+
+    conn = _conn()
+    try:
+        ligacao = publicacoes_mod.ligar(
+            conn,
+            cliente_id,
+            palacio_id,
+            papel=str(payload.get("papel", "projeto") or "projeto"),
+            estado=str(payload.get("estado", "agendada") or "agendada"),
+        )
+        if ligacao is None:
+            raise ValueError(
+                "cliente ou publicacao nao encontrado, ou ligacao ja existe"
+            )
+    finally:
+        conn.close()
+    return {"ok": True, "ligacao": ligacao}
+
+
+def publicacao_desligar(payload: dict[str, Any]) -> dict[str, Any]:
+    """Desliga um cliente de uma publicacao (ou so' um papel, se informado)."""
+    cliente_id = _inteiro(payload.get("cliente_id"), "cliente_id")
+    palacio_id = _inteiro(payload.get("palacio_id"), "palacio_id")
+
+    conn = _conn()
+    try:
+        apagadas = publicacoes_mod.desligar(
+            conn,
+            cliente_id,
+            palacio_id,
+            papel=str(payload.get("papel") or "") or None,
+        )
+    finally:
+        conn.close()
+    return {"ok": True, "removidas": apagadas}
+
+
+def publicacoes(payload: dict[str, Any]) -> dict[str, Any]:
+    """Lista as ligacoes cliente <-> publicacao.
+
+    Com `cliente_id`: as publicacoes ligadas ao cliente (com dia/hora/texto).
+    Com `palacio_id`: os clientes ligados a publicacao (com nome e @).
+    """
+    conn = _conn()
+    try:
+        if payload.get("cliente_id") is not None:
+            cliente_id = _inteiro(payload.get("cliente_id"), "cliente_id")
+            ligacoes = publicacoes_mod.listar_do_cliente(conn, cliente_id)
+            return {"ok": True, "cliente_id": cliente_id, "publicacoes": ligacoes}
+        if payload.get("palacio_id") is not None:
+            palacio_id = _inteiro(payload.get("palacio_id"), "palacio_id")
+            ligacoes = publicacoes_mod.listar_da_publicacao(conn, palacio_id)
+            return {"ok": True, "palacio_id": palacio_id, "clientes": ligacoes}
+        raise ValueError("informe cliente_id ou palacio_id")
+    finally:
+        conn.close()
 
 
 def sessao_add(payload: dict[str, Any]) -> dict[str, Any]:

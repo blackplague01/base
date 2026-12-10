@@ -642,7 +642,7 @@ def correr_testes() -> None:
 
             # 15. Jogo do passe: chamado em resposta com acao + palacio_id regista
             # o passe; observado/informativo e comentar nunca contam.
-            conn_p = db.connect()
+            conn_p = db.connect(db.DB_PATH)
             try:
                 tarefa_p = palacio.adicionar(
                     conn_p,
@@ -726,6 +726,82 @@ def correr_testes() -> None:
                 ok(passes.pontos_total(conn_p, tid) == 2.5, "pontos_total 2 + 0.25 + 0.25")
             finally:
                 conn_p.close()
+
+            # 16. cliente_publicacoes: ligar/desligar/listar via HTTP e a
+            # transicao agendada -> publicada ao publicar o #ID.
+            conn_b = db.connect(db.DB_PATH)
+            try:
+                cli_b = clientes.adicionar(conn_b, "Cliente Pub")
+                pub_b = palacio.adicionar(
+                    conn_b,
+                    {"dia": "2026-12-09", "tipo": "publicacao", "texto": "Post pub",
+                     "estado_post": "agendado"},
+                )
+                cid_b, pid_b = cli_b.id, pub_b["id"]
+            finally:
+                conn_b.close()
+            cod, lig_b = _req(
+                f"{base}/muse/cliente/publicacao/ligar",
+                metodo="POST", token=token,
+                corpo={"cliente_id": cid_b, "palacio_id": pid_b, "papel": "projeto"},
+            )
+            ok(
+                cod == 200 and lig_b.get("ok") is True
+                and lig_b["ligacao"]["estado"] == "agendada",
+                "POST ligar devia criar a ligacao agendada",
+            )
+            cod, dup_b = _req(
+                f"{base}/muse/cliente/publicacao/ligar",
+                metodo="POST", token=token,
+                corpo={"cliente_id": cid_b, "palacio_id": pid_b, "papel": "projeto"},
+            )
+            ok(cod == 400, "ligar a mesma tripla devia dar 400")
+            cod, lista_b = _req(
+                f"{base}/muse/cliente/publicacoes?id={cid_b}", token=token
+            )
+            ok(
+                cod == 200 and len(lista_b.get("publicacoes", [])) == 1
+                and lista_b["publicacoes"][0]["texto"] == "Post pub",
+                "GET publicacoes do cliente devia trazer o #ID",
+            )
+            cod, pub_cli = _req(
+                f"{base}/muse/cliente/publicacoes?palacio_id={pid_b}", token=token
+            )
+            ok(
+                cod == 200 and len(pub_cli.get("clientes", [])) == 1
+                and pub_cli["clientes"][0]["nome"] == "Cliente Pub",
+                "GET publicacoes do #ID devia trazer o cliente",
+            )
+            cod, pub_upd = _req(
+                f"{base}/muse/palacio/update",
+                metodo="POST", token=token,
+                corpo={"id": pid_b, "estado_post": "publicado"},
+            )
+            ok(cod == 200 and pub_upd.get("ok") is True, "POST palacio/update publicado")
+            cod, lista_pub = _req(
+                f"{base}/muse/cliente/publicacoes?id={cid_b}", token=token
+            )
+            ok(
+                cod == 200
+                and lista_pub["publicacoes"][0]["estado"] == "publicada",
+                "publicar o #ID devia passar a ligacao a publicada",
+            )
+            cod, des_b = _req(
+                f"{base}/muse/cliente/publicacao/desligar",
+                metodo="POST", token=token,
+                corpo={"cliente_id": cid_b, "palacio_id": pid_b},
+            )
+            ok(
+                cod == 200 and des_b.get("ok") is True and des_b.get("removidas") == 1,
+                "POST desligar devia remover a ligacao",
+            )
+            cod, lista_vazia = _req(
+                f"{base}/muse/cliente/publicacoes?id={cid_b}", token=token
+            )
+            ok(
+                cod == 200 and lista_vazia.get("publicacoes") == [],
+                "depois de desligar nao devia haver ligacoes",
+            )
         finally:
             srv.shutdown()
             srv.server_close()
