@@ -75,6 +75,7 @@ export interface MensagemPonte {
   xp_bonus?: number
   xp_ganho?: number
   xp_por?: string
+  pausas?: Array<{ de: string; ate: string | null; por?: string }>
 }
 
 export interface EventoAuditoria {
@@ -191,6 +192,7 @@ export interface DebugArteItem {
   agente?: string
   correcao?: string
   correcao_chamado_id?: string
+  pausas?: Array<{ de: string; ate: string | null; por?: string }>
   post_ref?: ArtePostRef | null
   papel?: string
   tamanho_bytes?: number
@@ -438,7 +440,7 @@ export function useArgumentarChamado() {
     mutationFn: (dados: {
       id: string
       mensagem: string
-      modo: 'comentar' | 'passar'
+      modo: 'comentar' | 'passar' | 'pausar' | 'retomar'
       para?: string
       acao_requerida?: string
     }) =>

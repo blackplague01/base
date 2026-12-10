@@ -167,9 +167,23 @@ export function RadarUrgenciasCard({
             .find((r) => r.modo === 'passar' || !!(r.acao_requerida || '').trim())
           const vezAtual = ultimoPasse?.para || dono
           const outroAgente = vezAtual === 'Mercurio' ? 'Raven' : 'Mercurio'
-          const esperaMs = Math.max(0, agora - new Date(ch.quando).getTime())
+          const pausasFio = ch.pausas ?? []
+          const estaPausado = !!pausasFio.length && !pausasFio[pausasFio.length - 1]?.ate
+          const pausaMs = pausasFio.reduce((soma, p) => {
+            const ini = new Date(p.de).getTime()
+            const fim = p.ate ? new Date(p.ate).getTime() : agora
+            return (
+              soma +
+              Math.max(0, Math.min(fim, agora) - Math.max(ini, new Date(ch.quando).getTime()))
+            )
+          }, 0)
+          const esperaMs = Math.max(0, agora - new Date(ch.quando).getTime() - pausaMs)
           const esperaMin = Math.floor(esperaMs / 60000)
           const penalidadePts = Math.min(25, Math.floor(esperaMin / 30))
+          const basePts =
+            (ch.prioridade === 'urgente' || ch.prioridade === 'alta' ? 25 : 10) +
+            Math.round(respostas.filter((r) => r.modo === 'passar').length * 0.25)
+          const valorPts = Math.max(2, basePts - penalidadePts)
           const esperaTexto =
             esperaMin < 60
               ? `${esperaMin}m`
@@ -194,7 +208,7 @@ export function RadarUrgenciasCard({
                 : vistoMercurioEm
                   ? 'Mercurio'
                   : null
-          const enviarArgumento = (modo: 'comentar' | 'passar') => {
+          const enviarArgumento = (modo: 'comentar' | 'passar' | 'pausar' | 'retomar') => {
             const txt = (argumentos[ch.id] || '').trim()
             if (argumentar.isPending) return
             if (!txt && modo === 'comentar') return
@@ -375,6 +389,19 @@ export function RadarUrgenciasCard({
                     >
                       Passar para {outroAgente}
                     </button>
+                    <button
+                      type="button"
+                      disabled={argumentar.isPending}
+                      onClick={() => enviarArgumento(estaPausado ? 'retomar' : 'pausar')}
+                      className="rounded-[7px] border border-line bg-panel px-2 py-1 text-[10.5px] text-muted hover:text-txt disabled:opacity-50"
+                      title={
+                        estaPausado
+                          ? 'Retomar — o relógio volta a contar'
+                          : 'Pausar — pára o relógio da penalidade'
+                      }
+                    >
+                      {estaPausado ? 'Retomar' : 'Pausar'}
+                    </button>
                   </form>
                   {argumentar.isError && argumentar.variables?.id === ch.id && (
                     <p className="text-[11px] text-err">{String(argumentar.error)}</p>
@@ -396,16 +423,28 @@ export function RadarUrgenciasCard({
               <div className="flex shrink-0 flex-col items-center gap-1 rounded-[10px] border border-line/70 bg-panel/80 p-1.5">
                 <div
                   role="status"
-                  aria-label="Pausado — a contar tempo de resolução"
-                  className="flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-full border-2 border-err/70 bg-err/15 text-err shadow-sm"
-                  title="Pausado — quem tem a vez finaliza ao responder/concluir; o resultado e a prova aparecem na Mesa"
+                  aria-label={estaPausado ? 'Pausado — relógio parado' : 'À espera — a contar tempo de resolução'}
+                  className={`flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-full border-2 shadow-sm ${
+                    estaPausado
+                      ? 'border-ok/70 bg-ok/15 text-ok'
+                      : 'border-err/70 bg-err/15 text-err'
+                  }`}
+                  title={
+                    estaPausado
+                      ? 'Pausado — o relógio parou; retoma para continuar a contagem'
+                      : 'À espera — quem tem a vez finaliza ao responder/concluir; o resultado e a prova aparecem na Mesa'
+                  }
                 >
                   <Pause size={20} />
                   <span className="text-[10px] font-bold tabular-nums leading-none">{esperaTexto}</span>
                 </div>
-                <span className="text-center text-[9px] font-semibold leading-tight text-err">
-                  pausado
-                  <span className="block tabular-nums text-muted">-{penalidadePts} pts</span>
+                <span
+                  className={`text-center text-[9px] font-semibold leading-tight ${
+                    estaPausado ? 'text-ok' : 'text-err'
+                  }`}
+                >
+                  {estaPausado ? 'pausado' : 'à espera'}
+                  <span className="block tabular-nums text-muted">+{valorPts} pts</span>
                 </span>
               </div>
             </div>

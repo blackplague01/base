@@ -2466,8 +2466,8 @@ def argumentar_chamado(
     if not parent_id:
         raise ValueError("id do chamado obrigatorio")
     modo = str(payload.get("modo") or "comentar").strip().lower()
-    if modo not in ("comentar", "passar"):
-        raise ValueError("modo invalido (comentar|passar)")
+    if modo not in ("comentar", "passar", "pausar", "retomar"):
+        raise ValueError("modo invalido (comentar|passar|pausar|retomar)")
     autor = str(payload.get("autor") or "Marcus").strip() or "Marcus"
     if autor not in ("Raven", "Mercurio", "Marcus"):
         autor = "Marcus"
@@ -2489,9 +2489,14 @@ def argumentar_chamado(
         para = para_pedido
 
     if not texto:
-        if modo != "passar":
+        if modo == "passar":
+            texto = str(payload.get("acao_requerida") or f"Passar a vez para {para}.")[:4000]
+        elif modo == "pausar":
+            texto = f"{autor} pausou este chamado."
+        elif modo == "retomar":
+            texto = f"{autor} retomou este chamado."
+        else:
             raise ValueError("mensagem obrigatoria")
-        texto = str(payload.get("acao_requerida") or f"Passar a vez para {para}.")[:4000]
 
     acao = ""
     if modo == "passar":
@@ -2555,6 +2560,27 @@ def argumentar_chamado(
     if autor == "Mercurio":
         pai["lido_por_mercurio"] = True
         pai["lido_em"] = item["quando"]
+
+    if modo in ("pausar", "retomar"):
+        por_id_local = {m.get("id"): m for m in caixa.get("mensagens", []) if m.get("id")}
+        raiz_pausa = pai
+        vistos_p: set[str] = set()
+        while True:
+            pai_id_raiz = str(raiz_pausa.get("em_resposta_a") or "")
+            if not pai_id_raiz or pai_id_raiz in vistos_p or pai_id_raiz not in por_id_local:
+                break
+            vistos_p.add(str(raiz_pausa.get("id") or ""))
+            raiz_pausa = por_id_local[pai_id_raiz]
+        pausas = raiz_pausa.get("pausas") or []
+        if modo == "pausar":
+            if pausas and not pausas[-1].get("ate"):
+                raise ValueError("chamado ja esta pausado")
+            pausas.append({"de": item["quando"], "ate": None, "por": autor})
+        else:
+            if not pausas or pausas[-1].get("ate"):
+                raise ValueError("chamado nao esta pausado")
+            pausas[-1]["ate"] = item["quando"]
+        raiz_pausa["pausas"] = pausas
 
     _gravar_caixa_chamados(caixa, alvo)
     resposta: dict[str, Any] = {"ok": True, "chamado": item, "registrado": item}

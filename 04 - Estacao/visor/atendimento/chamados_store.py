@@ -267,6 +267,7 @@ def ordenar_chamados(msgs: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "resolvido": bool(m.get("resolvido")),
             "resolvido_em": str(m.get("resolvido_em") or ""),
             "resolvido_por": str(m.get("resolvido_por") or ""),
+            "pausas": m.get("pausas") or [],
         }
         for _, m in sorted(indexed, key=chave)
     ]

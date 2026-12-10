@@ -645,6 +645,9 @@ export function Mercurio({
                 ? 'Marcus'
                 : raiz.para || 'Raven'
               const vezAtual = raiz.resolvido ? null : ultimoPasseMesa?.para || donoMesa
+              const pausasRaiz = raiz.pausas ?? []
+              const estaPausadoMesa =
+                !raiz.resolvido && !!pausasRaiz.length && !pausasRaiz[pausasRaiz.length - 1]?.ate
               const soObservacoes = !raiz.resolvido && reps.length > 0 && !ultimoPasseMesa
               const corVezMesa =
                 vezAtual === 'Marcus'
@@ -698,12 +701,18 @@ export function Mercurio({
                               ? 'Só observações'
                               : 'Aberto'}
                         </span>
-                        {vezAtual && (
-                          <span
-                            className={`rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold ${corVezMesa}`}
-                          >
-                            Vez: {vezAtual}
+                        {estaPausadoMesa ? (
+                          <span className="rounded-full border border-ok/40 bg-ok/15 px-1.5 py-0.5 text-[9.5px] font-semibold text-ok">
+                            Pausado
                           </span>
+                        ) : (
+                          vezAtual && (
+                            <span
+                              className={`rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold ${corVezMesa}`}
+                            >
+                              Vez: {vezAtual}
+                            </span>
+                          )
                         )}
                       </div>
                       <div className="mt-0.5 text-[10.5px] text-muted">
