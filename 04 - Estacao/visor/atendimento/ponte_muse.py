@@ -61,6 +61,7 @@ def _pastas_artes_debug(pasta_drive: Path) -> dict[str, tuple[str, Path]]:
         "previas": ("Prévias JPG", pub / "catalogo-completo-1-1-62"),
         "flash": ("Composições flash reais", pub / "composicoes-flash-reais-2026-12-11-31"),
         "curadoria": ("Curadoria", pub / "curadoria-catalogo-2026-12-10"),
+        "recortes": ("Recortes do PDF", Path.home() / "Downloads" / "acervo-62-pngs"),
     }
 PORTA_PADRAO = 8776
 PUBLIC_BASE_URL_PADRAO = "https://blackplague.tail05a46b.ts.net/muse"
@@ -1063,6 +1064,7 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
     for cand in (
         defs["previas"][1] / "catalogo-imagens.json",
         defs["previas"][1].parent / "catalogo-imagens.json",
+        Path.home() / "Downloads" / "catalogo-imagens.json",
     ):
         if not cand.is_file():
             continue
@@ -1170,6 +1172,9 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     })
         except (OSError, csv.Error):
             por_png = {}
+    por_numero = {
+        v["numero"]: v for v in por_png.values() if v.get("numero") is not None
+    }
     for chave, (rotulo, pasta) in defs.items():
         itens: list[dict[str, Any]] = []
         if chave == "previas" and por_png:
@@ -1198,7 +1203,12 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
             for arq in sorted(pasta.iterdir(), key=lambda p: p.name.lower()):
                 if not arq.is_file() or arq.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
                     continue
-                meta = por_png.get(arq.name.lower()) if chave == "acervo" else None
+                if chave in ("acervo", "recortes"):
+                    meta = por_png.get(arq.name.lower()) or por_numero.get(
+                        _numero_de_nome(arq.name) or -1
+                    )
+                else:
+                    meta = None
                 itens.append(
                     {
                         "numero": (meta or {}).get("numero") if meta else _numero_de_nome(arq.name),
