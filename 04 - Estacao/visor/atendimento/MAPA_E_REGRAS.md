@@ -77,6 +77,9 @@
 - **Árvore:** tabela `publicacao_imagens` (ordem/papel por imagem); foto+formato do item derivam da 1ª imagem (≥2 ⇒ `carrossel`; capa story ⇒ `story`; capa reel ⇒ `reels`). Criar/ligar pela Unidade usa o mesmo caminho (ficheiro copiado para `chamados_fotos` — exceto origem já em `chamados_fotos`, que se reutiliza).
 - **Postado/filtro:** `postado` = vínculo a publicação **feita** no Palácio (filtro "Só não postadas" cruza grelha/baralho/modal). Usadas/pilhas nomeadas do baralho são `localStorage` por browser.
 
+- **Princípio arte/fundo (proveniência):** a arte canónica é o **PNG transparente autoral** (Desktop, fonte única) — nunca é repintada nem alterada por ferramentas de geração. Fundos (papel antigo), molduras oficiais, selos e composições são **camadas deriváveis e substituíveis** por cima dela.
+- **Provedores de geração (`arte/gerar`):** `gemini` (pago, edição img2img fiel à arte, ~US$ 0,034/1K; chave em `gemini_key.txt`, campo no Sistema → Integrações externas) e `pollinations` (grátis sem chave, texto→imagem para fundos/variações; não edita a arte com fidelidade). LoRA próprio: dataset curado em `02 - ArtOfBlackPlague/criacoes/lora-dataset/` (treino fora desta máquina — sem GPU dedicada); provedor local ligável depois sem mudar a interface.
+
 ---
 
 ## Como verificar

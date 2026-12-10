@@ -195,3 +195,11 @@ O que aprendi a fazer hoje, com o Marcus ao lado:
 Limites honestos: os 11 recortes do PDF ainda só vivem no workspace dele; usadas/pilhas nomeadas são locais ao browser; Dia/Palco ainda não agrupam visualmente por campanha (a estrutura já existe no banco).
 
 > Marco de capacidade, não de número: entra pela porta certa (declarado, com prova, datado) — sem tocar no `raven_evolucao.json`.
+
+**Evolução de proveniência (2026-12-10, ainda):** ficou fixado o princípio arte/fundo —
+as artes continuam sendo os **PNGs transparentes autorais do Marcus** (intocados);
+fundos (papel, molduras oficiais, selos) e composições são camadas deriváveis e
+substituíveis. Geração por IA entra só como provedor auxiliar de fundos/variações
+(Pollinations grátis; Gemini pago para edição fiel), nunca repintando a arte-mestre.
+O LoRA próprio continua no horizonte: dataset já curado localmente
+(`lora-dataset/01_gravura_pronto`), treino fora desta máquina (sem GPU dedicada).
