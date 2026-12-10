@@ -3628,6 +3628,14 @@ class Handler(BaseHTTPRequestHandler):
                     q = parse_qs(urlparse(self.path).query)
                     cliente_id = (q.get("id") or ["0"])[0]
                     _enviar_json(self, atendimento_api.cliente_interacoes(cliente_id))
+                elif rota == "/api/atendimento/cliente/publicacoes":
+                    q = parse_qs(urlparse(self.path).query)
+                    _enviar_json(
+                        self,
+                        atendimento_api.publicacoes(
+                            {"cliente_id": int((q.get("id") or ["0"])[0])}
+                        ),
+                    )
                 elif rota == "/api/atendimento/agenda":
                     _enviar_json(
                         self,

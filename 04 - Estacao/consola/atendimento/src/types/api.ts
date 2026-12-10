@@ -334,6 +334,20 @@ export interface AgendaResponse {
 
 // --- palacio ------------------------------------------------------------
 
+export interface PublicacaoLigada {
+  id: number
+  cliente_id: number
+  palacio_id: number
+  papel: string
+  estado: string
+  criado_em: string
+  dia: string
+  hora: string
+  texto: string
+  tipo: string
+  estado_post: string
+}
+
 export type PalacioTipo = 'tarefa' | 'obrigacao' | 'publicacao' | 'criacao'
 export type PalacioPrioridade = 'alta' | 'media' | 'baixa'
 

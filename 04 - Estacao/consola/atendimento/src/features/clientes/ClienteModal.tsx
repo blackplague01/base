@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AtSign, Check, Copy, FileText, GitMerge, MessageCircle, TriangleAlert, X } from 'lucide-react'
 import type { AtoMensagem, Categoria, Cliente, GrupoEtapa, Situacao } from '../../types/api'
-import { useClientes, useEnviarMensagem, useMesclarClientes, useSalvarCliente } from './useClientes'
+import { useClientes, useEnviarMensagem, useMesclarClientes, usePublicacoesCliente, useSalvarCliente } from './useClientes'
 import { Timeline } from './Timeline'
 import { dinheiro, valorNumerico } from '../../lib/format'
 
@@ -106,6 +106,7 @@ export function ClienteModal({ cliente, categorias, etapas, onFechar, onExcluir 
   const enviar = useEnviarMensagem()
   const mesclar = useMesclarClientes()
   const listaClientes = useClientes()
+  const publicacoesLigadas = usePublicacoesCliente(cliente?.id ?? null)
   const [buscaMesclar, setBuscaMesclar] = useState('')
   const [alvoMesclarId, setAlvoMesclarId] = useState<number | null>(null)
   const [abertoMesclar, setAbertoMesclar] = useState(false)
@@ -429,6 +430,40 @@ export function ClienteModal({ cliente, categorias, etapas, onFechar, onExcluir 
           {cliente?.id && (
             <Secao titulo="Histórico">
               <Timeline clienteId={cliente.id} />
+            </Secao>
+          )}
+
+          {cliente?.id && (
+            <Secao titulo="Publicações ligadas">
+              {publicacoesLigadas.isLoading ? (
+                <p className="text-[11.5px] text-muted">A carregar ligações…</p>
+              ) : !publicacoesLigadas.data?.length ? (
+                <p className="text-[11.5px] text-muted">Nenhuma publicação ligada ainda.</p>
+              ) : (
+                <div className="flex flex-col divide-y divide-line/60 text-[11.5px]">
+                  {publicacoesLigadas.data.map((p) => (
+                    <div key={p.id} className="flex items-center justify-between gap-2 py-1.5">
+                      <span className="min-w-0 flex-1">
+                        <span className="font-mono text-muted">#{p.palacio_id}</span>{' '}
+                        <span className="text-txt">{p.texto}</span>{' '}
+                        <span className="text-muted">
+                          {p.dia}
+                          {p.hora ? ` ${p.hora}` : ''} · {p.papel}
+                        </span>
+                      </span>
+                      <span
+                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                          p.estado === 'publicada'
+                            ? 'border-ok/40 bg-ok/15 text-ok'
+                            : 'border-warn/40 bg-warn/10 text-warn'
+                        }`}
+                      >
+                        {p.estado === 'publicada' ? 'Publicada' : 'Agendada'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </Secao>
           )}
 

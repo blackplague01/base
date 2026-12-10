@@ -103,6 +103,18 @@ export function useInteracoes(clienteId: number | null) {
   })
 }
 
+export function usePublicacoesCliente(clienteId: number | null) {
+  return useQuery({
+    queryKey: ['publicacoes', clienteId],
+    queryFn: () =>
+      get<{ publicacoes: import('../../types/api').PublicacaoLigada[] }>(
+        `/cliente/publicacoes?id=${clienteId}`,
+      ),
+    enabled: !!clienteId,
+    select: (d) => d.publicacoes,
+  })
+}
+
 export function useRegistrarInteracao() {
   const qc = useQueryClient()
   return useMutation({
