@@ -16,7 +16,7 @@ link_publicado: ""
 
 # Legenda
 
-10 de dezembro — mais um ciclo na lâmina e mais tinta cravada na história. Abro 3 Projetos Exclusivos do meu acervo autoral para quem entende que arte sombria não espera momento perfeito — ela marca o agora. 100% traço autoral em blackwork / dark art, peça única. Principal a partir de R$ 500, Especial R$ 700, Flash R$ 300. Projetos Exclusivos, Condição Especial de Fim de Ano. Curitiba até 15/12, depois Tribo do Sol em SC. Reserva via DM @artofblackplague.
+10 de dezembro — mais um ciclo na lâmina e mais tinta cravada na história. Abro 3 Projetos Exclusivos do meu acervo autoral para quem entende que arte sombria não espera momento perfeito — ela marca o agora. 100% traço autoral em blackwork / dark art, peça única. Principal a partir de R$ 500, Especial R$ 700, Flash R$ 300. E tem mais: Duplas & Pequenos — 2 peças por R$ 300. Nas Duplas, o par fechado sai por R$ 300; nos Pequenos, você escolhe quaisquer 2 peças por R$ 300. Tudo na mesma sessão, numa pessoa só ou para fazer em dupla. Projetos Exclusivos, Condição Especial de Fim de Ano. Curitiba até 15/12, depois Tribo do Sol em SC. Reserva via DM @artofblackplague.
 
 #blackwork #darkart #tatuagem #tatuagemcuritiba #tatuadorcuritiba #horrortattoo #darktattoo #artofblackplague #projetosexclusivos
 
