@@ -1048,6 +1048,8 @@ def _copiar_para_chamados_fotos(grupo: str, nome: str, numero: int | None) -> st
     if fonte is None:
         return ""
     seguro = re.sub(r"[^A-Za-z0-9_.-]+", "-", fonte.stem).strip("-") or "arte"
+    if fonte.parent.resolve() == CHAMADOS_FOTOS_PADRAO.resolve():
+        return f"/ponte-admin/chamado/foto?arq={fonte.name}"
     prefixo = f"arte-{numero}-" if numero else "arte-"
     destino_nome = f"{prefixo}{seguro}{fonte.suffix.lower()}"
     destino = CHAMADOS_FOTOS_PADRAO / destino_nome
@@ -1804,6 +1806,52 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                 cid = submap.get(pid) if pid is not None else None
                 if cid is not None:
                     item["campanha_id"] = cid
+    try:
+        with db.connect() as _conn:
+            camps = {
+                int(r[0]): str(r[1] or "")
+                for r in _conn.execute(
+                    "SELECT id, texto FROM palacio_itens WHERE tipo='campanha'"
+                )
+            }
+            filhos_camp: dict[int, list[int]] = {}
+            for r in _conn.execute(
+                "SELECT id, subtarefa_de FROM palacio_itens"
+                " WHERE subtarefa_de IS NOT NULL ORDER BY dia, id"
+            ):
+                if r[1] is not None:
+                    filhos_camp.setdefault(int(r[1]), []).append(int(r[0]))
+            fmt_map = {
+                int(r[0]): str(r[1] or "")
+                for r in _conn.execute("SELECT id, formato FROM palacio_itens")
+            }
+    except Exception:
+        camps, filhos_camp, fmt_map = {}, {}, {}
+    if camps and filhos_camp:
+        def _ref_post(pid):
+            if pid is None:
+                return None
+            for cid_camp, lst in filhos_camp.items():
+                if pid in lst:
+                    pos = lst.index(pid) + 1
+                    palavra = {"story": "Story", "reels": "Reel", "carrossel": "Carrossel"}.get(
+                        fmt_map.get(pid, ""), "Post"
+                    )
+                    return {
+                        "campanha_id": cid_camp,
+                        "campanha_nome": camps.get(cid_camp, ""),
+                        "posicao": pos,
+                        "total": len(lst),
+                        "rotulo": f"{palavra} {pos}/{len(lst)}",
+                    }
+            return None
+
+        for chave in ("acervo", "previas", "recortes", "flash", "curadoria", "posts"):
+            for item in grupos.get(chave, {}).get("itens", []):
+                pid = item.get("numero") if chave == "posts" else item.get("palacio_id")
+                ref = _ref_post(pid)
+                if ref:
+                    item["post_ref"] = ref
     return {
         "ok": True,
         "drive_ok": pasta_drive.is_dir(),

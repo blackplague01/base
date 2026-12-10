@@ -68,6 +68,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const [unidadeGuardando, setUnidadeGuardando] = useState(false)
   const qc = useQueryClient()
   const [pilhaSelecionada, setPilhaSelecionada] = useState<string | null>(null)
+  const [dragAlvo, setDragAlvo] = useState<string | null>(null)
+  const [dragMsg, setDragMsg] = useState('')
 
   useEffect(() => {
     try {
@@ -142,6 +144,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
         } else if (c === 'posts') {
           const m = it.nome.match(/^story_(\d{4})(\d{2})(\d{2})_/)
           if (m) push(`story-${m[1]}${m[2]}${m[3]}`, it)
+          else if (it.post_ref) push(`campanha-${it.post_ref.campanha_id}`, it)
           else if (it.dia_palacio) push(`postday-${it.dia_palacio}`, it)
           else avulsas.push(it)
         } else push(c, it)
@@ -156,6 +159,10 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
         const d = k.slice(8)
         return `Posts ${d.slice(8, 10)}/${d.slice(5, 7)}`
       }
+      if (k.startsWith('campanha-')) {
+        return mapa.get(k)?.[0]?.post_ref?.campanha_nome || 'Campanha'
+      }
+      if (k.startsWith('minha:')) return k.slice(6)
       return grupos[k]?.rotulo ?? k
     }
     const pilhas = [...mapa.entries()].map(([chave, lst]) => ({
@@ -164,10 +171,30 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
       itens: [...lst].sort((a, b) => a.nome.localeCompare(b.nome)),
       postados: lst.filter((i) => i.postado).length,
     }))
+    const porNome = new Map<string, DebugArteItem[]>()
+    for (const [k, nomePilha] of Object.entries(pilhasNomeadas)) {
+      const sep = k.indexOf(':')
+      if (sep < 0) continue
+      const g = k.slice(0, sep)
+      const nomeArq = k.slice(sep + 1)
+      const encontrado = (grupos[g]?.itens ?? []).find((i) => i.nome === nomeArq)
+      if (!encontrado) continue
+      const arr = porNome.get(nomePilha) ?? []
+      arr.push(encontrado)
+      porNome.set(nomePilha, arr)
+    }
+    for (const [nomePilha, lst] of porNome) {
+      pilhas.push({
+        chave: `minha:${nomePilha}`,
+        rotulo: nomePilha,
+        itens: [...lst].sort((a, b) => a.nome.localeCompare(b.nome)),
+        postados: lst.filter((i) => i.postado).length,
+      })
+    }
     pilhas.sort((a, b) => a.rotulo.localeCompare(b.rotulo))
     return { pilhas, avulsas }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dados])
+  }, [dados, pilhasNomeadas])
 
   const listaDeck = useMemo(() => {
     let base: DebugArteItem[]
@@ -366,6 +393,35 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     }
   }
 
+  const iniciarArrasto = (e: React.DragEvent, it: DebugArteItem) => {
+    e.dataTransfer.setData('text/plain', chaveItem(it))
+    e.dataTransfer.effectAllowed = 'move'
+  }
+  const largarSobre = (e: React.DragEvent, destinoItem?: DebugArteItem) => {
+    e.preventDefault()
+    setDragAlvo(null)
+    const chaveArrastada = e.dataTransfer.getData('text/plain')
+    if (!chaveArrastada) return
+    if (destinoItem && chaveItem(destinoItem) === chaveArrastada) return
+    const nomePilha = window.prompt(
+      destinoItem
+        ? 'Nome da nova pilha para estas duas imagens:'
+        : 'Nome da pilha para esta imagem:',
+    )
+    const limpo = (nomePilha || '').trim()
+    if (!limpo) return
+    setPilhasNomeadas((p) => {
+      const novo = { ...p, [chaveArrastada]: limpo }
+      if (destinoItem) novo[chaveItem(destinoItem)] = limpo
+      return novo
+    })
+    setDragMsg(
+      destinoItem
+        ? `Pilhas juntas em “${limpo}”`
+        : `“${chaveArrastada.split(':').slice(1).join(':')}” entrou em “${limpo}”`,
+    )
+  }
+
   return (
     <section className="rounded-[12px] border border-line bg-panel p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -431,6 +487,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
             </span>
           </div>
 
+          {dragMsg && <p className="mt-1 text-[11px] text-ok">{dragMsg}</p>}
+
           {!dados.drive_ok && (
             <p className="mt-2 text-[11px] text-warn">
               Drive não montado agora — grupos em Drive podem estar vazios; o acervo local (Desktop)
@@ -483,11 +541,22 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       key={chaveItem(it)}
                       type="button"
                       onClick={() => setDeckIdx(i)}
+                      draggable
+                      onDragStart={(e) => iniciarArrasto(e, it)}
+                      onDragEnd={() => setDragAlvo(null)}
+                      onDragOver={(e) => {
+                        e.preventDefault()
+                        setDragAlvo(chaveItem(it))
+                      }}
+                      onDragLeave={() => setDragAlvo(null)}
+                      onDrop={(e) => largarSobre(e, it)}
                       title={it.titulo || it.nome}
                       className={`w-28 shrink-0 overflow-hidden rounded-[7px] border text-left lg:w-full ${
                         i === Math.min(deckIdx, listaDeck.length - 1)
                           ? 'border-accent'
-                          : 'border-line opacity-75 hover:opacity-100'
+                          : dragAlvo === chaveItem(it)
+                            ? 'border-accent ring-2 ring-accent/50'
+                            : 'border-line opacity-75 hover:opacity-100'
                       }`}
                     >
                       {it.thumb ? (
@@ -549,6 +618,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   {deckItem.valor != null && !deckItem.preco ? ` · R$ ${deckItem.valor}` : ''}
                   {deckItem.finalidade ? ` · ${deckItem.finalidade}` : ''}
                   {deckItem.campanha_id != null ? ` · campanha #${deckItem.campanha_id}` : ''}
+                  {deckItem.post_ref ? ` · ${deckItem.post_ref.rotulo}` : ''}
                   {deckItem.palacio_id != null ? ` · #${deckItem.palacio_id}` : ''}
                   {deckItem.papel ? ` · ${deckItem.papel}` : ''}
                   {deckItem.publicacoes && deckItem.publicacoes.length > 1
@@ -659,7 +729,13 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                         setPilhaSelecionada(p.chave)
                         setDeckIdx(0)
                       }}
-                      className="group relative overflow-hidden rounded-[9px] border border-line bg-[#7a1414] p-2 text-left hover:border-accent/60"
+                      onDragOver={(e) => {
+                        e.preventDefault()
+                        setDragAlvo(p.chave)
+                      }}
+                      onDragLeave={() => setDragAlvo(null)}
+                      onDrop={(e) => largarSobre(e)}
+                      className={`group relative overflow-hidden rounded-[9px] border bg-[#7a1414] p-2 text-left hover:border-accent/60 ${dragAlvo === p.chave ? 'border-accent ring-2 ring-accent/60' : 'border-line'}`}
                       title={`Folhear ${p.rotulo}`}
                     >
                       <div className="absolute inset-1 rotate-[-2deg] rounded-[8px] border border-white/20 bg-[#5f1010]" />
@@ -710,7 +786,16 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                         key={`${it.grupo}:${it.nome}`}
                         type="button"
                         onClick={() => setAberta(it)}
-                        className="overflow-hidden rounded-[9px] border border-line bg-panel2/50 text-left hover:border-accent/50"
+                  draggable
+                  onDragStart={(e) => iniciarArrasto(e, it)}
+                  onDragEnd={() => setDragAlvo(null)}
+                  onDragOver={(e) => {
+                    e.preventDefault()
+                    setDragAlvo(chaveItem(it))
+                  }}
+                  onDragLeave={() => setDragAlvo(null)}
+                  onDrop={(e) => largarSobre(e, it)}
+                        className={`overflow-hidden rounded-[9px] border bg-panel2/50 text-left hover:border-accent/50 ${dragAlvo === chaveItem(it) ? 'border-accent ring-2 ring-accent/50' : 'border-line'}`}
                       >
                         {it.thumb ? (
                           <ThumbImg
@@ -745,6 +830,11 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                                 #{it.palacio_id}
                               </span>
                             )}
+                            {it.post_ref && (
+                              <span className="rounded bg-panel px-1 py-0.5 text-[9px] font-bold text-txt">
+                                {it.post_ref.rotulo}
+                              </span>
+                            )}
                             {it.papel && (
                               <span className="rounded bg-panel px-1 py-0.5 text-[9px] font-semibold uppercase text-muted">
                                 {it.papel}
@@ -770,7 +860,13 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 <button
                   type="button"
                   onClick={() => setGrupo('acervo')}
-                  className="group relative overflow-hidden rounded-[9px] border border-line bg-[#7a1414] p-2 text-left hover:border-accent/60"
+                  onDragOver={(e) => {
+                    e.preventDefault()
+                    setDragAlvo('tile-acervo')
+                  }}
+                  onDragLeave={() => setDragAlvo(null)}
+                  onDrop={(e) => largarSobre(e)}
+                  className={`group relative overflow-hidden rounded-[9px] border bg-[#7a1414] p-2 text-left hover:border-accent/60 ${dragAlvo === 'tile-acervo' ? 'border-accent ring-2 ring-accent/60' : 'border-line'}`}
                   title="Folhear a pilha de transparentes"
                 >
                   <div className="absolute inset-1 rotate-[-2deg] rounded-[8px] border border-white/20 bg-[#5f1010]" />
@@ -812,7 +908,16 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   key={`${it.grupo}:${it.nome}`}
                   type="button"
                   onClick={() => setAberta(it)}
-                  className="overflow-hidden rounded-[9px] border border-line bg-panel2/50 text-left hover:border-accent/50"
+                  draggable
+                  onDragStart={(e) => iniciarArrasto(e, it)}
+                  onDragEnd={() => setDragAlvo(null)}
+                  onDragOver={(e) => {
+                    e.preventDefault()
+                    setDragAlvo(chaveItem(it))
+                  }}
+                  onDragLeave={() => setDragAlvo(null)}
+                  onDrop={(e) => largarSobre(e, it)}
+                  className={`overflow-hidden rounded-[9px] border bg-panel2/50 text-left hover:border-accent/50 ${dragAlvo === chaveItem(it) ? 'border-accent ring-2 ring-accent/50' : 'border-line'}`}
                 >
                   {it.thumb ? (
                     <ThumbImg
@@ -877,6 +982,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                     ? ` · #${aberta.arte_numero ?? aberta.numero}`
                     : ''}
                   {idxModal >= 0 ? ` · ${idxModal + 1}/${listaModal.length}` : ''}
+                  {aberta.post_ref ? ` · ${aberta.post_ref.rotulo}` : ''}
                   {aberta.postado ? ' · postado' : ''}
                 </div>
               </div>
