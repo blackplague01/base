@@ -1486,6 +1486,52 @@ def _gerar_com_gemini(payload: dict[str, Any]) -> dict[str, Any]:
     return {"ok": True, "arquivo": destino_nome, "formato": formato, "custo_usd": 0.0336}
 
 
+def _gerar_com_pollinations(payload: dict[str, Any]) -> dict[str, Any]:
+    """Gera imagem grátis via Pollinations (sem chave) a partir de prompt textual."""
+    formato = str(payload.get("formato") or "post").strip().lower()
+    if formato not in ("post", "story", "reel"):
+        raise ValueError("formato invalido")
+    titulo = str(payload.get("titulo") or "").strip()[:120]
+    prompt = str(payload.get("prompt") or "").strip()[:600]
+    if not prompt:
+        prompt = (
+            f"blackwork tattoo flash illustration of {titulo or 'dark art creature'}, "
+            "fine engraving linework on aged paper background, no text"
+        )
+    largura, altura = (1024, 1280) if formato == "post" else (768, 1365)
+    url = (
+        "https://image.pollinations.ai/prompt/"
+        + quote(prompt)
+        + f"?width={largura}&height={altura}&nologo=true&model=flux"
+    )
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            dados_img = resp.read()
+    except urllib.error.HTTPError as exc:
+        detalhe = exc.read().decode("utf-8", "replace")[:200]
+        raise ValueError(f"Pollinations HTTP {exc.code}: {detalhe}") from exc
+    if not dados_img[:3] == b"\xff\xd8\xff" and not dados_img[:4] == b"\x89PNG":
+        raise ValueError("Pollinations nao devolveu imagem")
+    base_slug = re.sub(r"[^A-Za-z0-9_.-]+", "-", Path(str(payload.get("nome") or "arte")).stem).strip("-") or "arte"
+    destino_nome = f"{base_slug}-{formato}-pollinations.png"
+    destino = CHAMADOS_FOTOS_PADRAO / destino_nome
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    from io import BytesIO as _BytesIO
+
+    from PIL import Image as _Img
+
+    _Img.open(_BytesIO(dados_img)).convert("RGB").save(destino, format="PNG", optimize=True)
+    return {"ok": True, "arquivo": destino_nome, "formato": formato, "provedor": "pollinations", "custo_usd": 0}
+
+
+def _gerar_imagem(payload: dict[str, Any]) -> dict[str, Any]:
+    provedor = str(payload.get("provedor") or "gemini").strip().lower()
+    if provedor == "pollinations":
+        return _gerar_com_pollinations(payload)
+    return _gerar_com_gemini(payload)
+
+
 def _criar_chamado_correcao(payload: dict[str, Any]) -> dict[str, Any]:
     """Transforma a correcao da unidade num chamado direto ao agente responsavel."""
     _AG = {"raven": "Raven", "mercurio": "Mercurio", "mercúrio": "Mercurio", "marcus": "Marcus"}
@@ -3337,7 +3383,7 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
                     GEMINI_KEY_PATH.write_text(chave_txt + "\n", encoding="utf-8")
                     res = {"ok": True, "configurada": True}
                 elif rota_bruta == "/ponte-admin/arte/gerar":
-                    res = _gerar_com_gemini(payload)
+                    res = _gerar_imagem(payload)
                 elif rota_bruta == "/ponte-admin/arte/montar":
                     res = _montar_composicao(payload)
                 elif rota_bruta == "/ponte-admin/arte/correcao":

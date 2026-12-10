@@ -68,6 +68,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const [draftAgente, setDraftAgente] = useState('')
   const [draftCorrecao, setDraftCorrecao] = useState('')
   const [draftPrioChamado, setDraftPrioChamado] = useState('normal')
+  const [draftProvedor, setDraftProvedor] = useState('gemini')
+  const [draftPrompt, setDraftPrompt] = useState('')
   const [draftFormatoMontar, setDraftFormatoMontar] = useState('post')
   const [draftDia, setDraftDia] = useState(() => new Date().toLocaleDateString('en-CA'))
   const [unidadeMsg, setUnidadeMsg] = useState('')
@@ -524,9 +526,12 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
 
   const gerarGemini = async () => {
     if (!aberta) return
+    const grátis = draftProvedor === 'pollinations'
     if (
       !window.confirm(
-        `Gerar imagem com Gemini (Nano Banana 3, ~US$ 0,034) a partir de ${aberta.nome} no formato ${draftFormatoMontar}? A original não é alterada.`,
+        grátis
+          ? `Gerar imagem grátis com Pollinations no formato ${draftFormatoMontar} a partir de um prompt (não edita a arte existente)?`
+          : `Gerar imagem com Gemini (Nano Banana 3, ~US$ 0,034) a partir de ${aberta.nome} no formato ${draftFormatoMontar}? A original não é alterada.`,
       )
     )
       return
@@ -544,6 +549,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
           nome: aberta.nome,
           formato: draftFormatoMontar,
           titulo: draftTitulo.trim() || aberta.titulo || aberta.nome,
+          provedor: draftProvedor,
+          prompt: draftPrompt.trim() || undefined,
         }),
       })
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
@@ -1455,7 +1462,14 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       onChange={(e) => setDraftCorrecao(e.target.value)}
                       placeholder="Correção pedida (ex.: valor errado, trocar imagem, corrigir nome…)"
                       rows={2}
-                      className="input min-w-[220px] flex-1"
+                      className="input mt-1.5 w-full"
+                    />
+                    <input
+                      type="text"
+                      value={draftPrompt}
+                      onChange={(e) => setDraftPrompt(e.target.value)}
+                      placeholder="Prompt: Pollinations = prompt principal; Gemini = instrução extra…"
+                      className="input mt-1.5 w-full"
                     />
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -1509,6 +1523,15 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                     >
                       Montar moldura
                     </button>
+                    <select
+                      value={draftProvedor}
+                      onChange={(e) => setDraftProvedor(e.target.value)}
+                      className="rounded-[7px] border border-line bg-panel px-2 py-1 text-[11px] text-txt"
+                      aria-label="Provedor de geração"
+                    >
+                      <option value="gemini">Gemini (pago)</option>
+                      <option value="pollinations">Pollinations (grátis)</option>
+                    </select>
                     <button
                       type="button"
                       disabled={unidadeGuardando}
@@ -1516,7 +1539,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       className="touch-alvo rounded-[7px] border border-dashed border-accent/50 bg-panel px-2.5 py-1 text-[11px] font-semibold text-accent disabled:opacity-50"
                       title="Gera variação editada com Gemini (Nano Banana 3, ~US$ 0,034/imagem) — a original não é alterada"
                     >
-                      Gerar com Gemini
+                      {draftProvedor === 'pollinations' ? 'Gerar grátis (Pollinations)' : 'Gerar com Gemini'}
                     </button>
                     {unidadeMsg && <span className="text-[11px] text-ok">{unidadeMsg}</span>}
                   </div>
