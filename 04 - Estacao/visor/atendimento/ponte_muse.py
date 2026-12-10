@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import base64
 import collections
+import csv
 import hashlib
 import json
 import os
@@ -34,7 +35,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -50,6 +51,17 @@ CHAMADOS_PATH_PADRAO = chamados_store.CHAMADOS_PATH_PADRAO
 CHAMADOS_FOTOS_PADRAO = chamados_store.CHAMADOS_FOTOS_PADRAO
 MESA_LOCAL_PADRAO = PASTA_VISOR / "mesa_debate.md"
 DRIVE_MERCURIO_PADRAO = Path(r"I:\Meu Drive\mercurio")
+ARTE_DESKTOP_PADRAO = Path(r"C:\Users\marcu\Desktop\todos_desenhos_transparentes")
+
+
+def _pastas_artes_debug(pasta_drive: Path) -> dict[str, tuple[str, Path]]:
+    pub = pasta_drive / "02 - Mercurio para Raven" / "publicacoes"
+    return {
+        "acervo": ("Acervo PNG", ARTE_DESKTOP_PADRAO),
+        "previas": ("Prévias JPG", pub / "catalogo-completo-1-1-62"),
+        "flash": ("Composições flash reais", pub / "composicoes-flash-reais-2026-12-11-31"),
+        "curadoria": ("Curadoria", pub / "curadoria-catalogo-2026-12-10"),
+    }
 PORTA_PADRAO = 8776
 PUBLIC_BASE_URL_PADRAO = "https://blackplague.tail05a46b.ts.net/muse"
 
@@ -716,6 +728,7 @@ def painel_admin_dados(
         "mesa": mesa_info,
         "pauta_agenda": pauta_info,
         "entregas": entregas_info,
+        "debug_artes": debug_artes_dados(),
         "commits_recentes": _ultimos_commits_atendimento(),
         "index_operacional": idx_painel,
     }
@@ -1011,6 +1024,124 @@ def _hash_arquivo_entrega(arq: Path, tamanho: int) -> str:
         for bloco in iter(lambda: fp.read(65536), b""):
             h.update(bloco)
     return h.hexdigest()[:12]
+
+
+def _numero_de_nome(nome: str) -> int | None:
+    achado = re.match(r"^(\d+)", nome)
+    return int(achado.group(1)) if achado else None
+
+
+def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
+    """Acervo para a seção Debug das artes do Palco: metadados do CSV + listagens do disco (só leitura)."""
+    pasta_drive = pasta_drive or DRIVE_MERCURIO_PADRAO
+    defs = _pastas_artes_debug(pasta_drive)
+    grupos: dict[str, Any] = {}
+    series: set[str] = set()
+    por_png: dict[str, dict[str, Any]] = {}
+    csv_path = defs["previas"][1] / "catalogo-completo.csv"
+    if csv_path.is_file():
+        try:
+            with csv_path.open("r", encoding="utf-8-sig", newline="") as fh:
+                for row in csv.DictReader(fh):
+                    numero_txt = str(row.get("numero") or "").strip()
+                    jpg = str(row.get("arquivo_jpg") or "").strip()
+                    png = str(row.get("png_original") or "").strip()
+                    serie = str(row.get("serie_se_conhecida") or "").strip()
+                    if serie and not serie.lower().startswith("a confirmar"):
+                        series.add(serie)
+                    por_png[png.lower()] = {
+                        "numero": int(numero_txt) if numero_txt.isdigit() else None,
+                        "nome": jpg or png,
+                        "png": png,
+                        "serie": serie,
+                        "preco": str(row.get("preco_se_conhecido") or "").strip(),
+                        "dimensoes": str(row.get("dimensoes_originais") or "").strip(),
+                        "proporcao": str(row.get("proporcao_bbox") or "").strip(),
+                        "uso": str(row.get("uso_conhecido") or "").strip(),
+                        "observacao": str(row.get("observacao") or "").strip(),
+                    }
+        except (OSError, csv.Error):
+            por_png = {}
+    for chave, (rotulo, pasta) in defs.items():
+        itens: list[dict[str, Any]] = []
+        if chave == "previas" and por_png:
+            for item in sorted(
+                por_png.values(), key=lambda x: (x["numero"] is None, x["numero"] or 0, x["nome"])
+            ):
+                itens.append(
+                    {
+                        **item,
+                        "grupo": chave,
+                        "thumb": f"/ponte-admin/arte/foto?g=previas&a={quote(item['nome'])}&w=200",
+                        "full": f"/ponte-admin/arte/foto?g=previas&a={quote(item['nome'])}&w=1200",
+                    }
+                )
+        elif pasta.is_dir():
+            for arq in sorted(pasta.iterdir(), key=lambda p: p.name.lower()):
+                if not arq.is_file() or arq.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
+                    continue
+                meta = por_png.get(arq.name.lower()) if chave == "acervo" else None
+                itens.append(
+                    {
+                        "numero": (meta or {}).get("numero") if meta else _numero_de_nome(arq.name),
+                        "nome": arq.name,
+                        "grupo": chave,
+                        "serie": (meta or {}).get("serie", ""),
+                        "preco": (meta or {}).get("preco", ""),
+                        "dimensoes": (meta or {}).get("dimensoes", ""),
+                        "proporcao": (meta or {}).get("proporcao", ""),
+                        "uso": (meta or {}).get("uso", ""),
+                        "observacao": (meta or {}).get("observacao", ""),
+                        "tamanho_bytes": arq.stat().st_size,
+                        "thumb": f"/ponte-admin/arte/foto?g={chave}&a={quote(arq.name)}&w=200",
+                        "full": f"/ponte-admin/arte/foto?g={chave}&a={quote(arq.name)}&w=1200",
+                    }
+                )
+        grupos[chave] = {"rotulo": rotulo, "total": len(itens), "itens": itens}
+    return {
+        "ok": True,
+        "drive_ok": pasta_drive.is_dir(),
+        "gerado_em": db.iso(),
+        "grupos": grupos,
+        "series": sorted(series),
+    }
+
+
+_ARTES_THUMB_CACHE: dict[tuple[str, int, int], tuple[bytes, str]] = {}
+
+
+def _miniatura_arte(alvo: Path, largura: int) -> tuple[bytes, str]:
+    mime = _EXTS_FOTO.get(alvo.suffix.lower(), "application/octet-stream")
+    try:
+        chave = (str(alvo), alvo.stat().st_mtime_ns, largura)
+    except OSError:
+        return alvo.read_bytes(), mime
+    em_cache = _ARTES_THUMB_CACHE.get(chave)
+    if em_cache is not None:
+        return em_cache
+    dados = alvo.read_bytes()
+    resultado: tuple[bytes, str] = (dados, mime)
+    try:
+        from io import BytesIO
+
+        from PIL import Image
+
+        with Image.open(BytesIO(dados)) as img:
+            if img.width > largura:
+                img.thumbnail((largura, largura))
+                saida = BytesIO()
+                if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+                    img.save(saida, format="PNG", optimize=True)
+                    resultado = (saida.getvalue(), "image/png")
+                else:
+                    img.convert("RGB").save(saida, format="JPEG", quality=82)
+                    resultado = (saida.getvalue(), "image/jpeg")
+    except Exception:
+        resultado = (dados, mime)
+    if len(_ARTES_THUMB_CACHE) > 400:
+        _ARTES_THUMB_CACHE.pop(next(iter(_ARTES_THUMB_CACHE)))
+    _ARTES_THUMB_CACHE[chave] = resultado
+    return resultado
 
 
 def gerar_manifesto_entregas(pasta_drive: Path | None = None) -> dict[str, Any]:
@@ -1787,6 +1918,36 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
                 return
             mime = _EXTS_FOTO.get(alvo.suffix.lower(), "application/octet-stream")
             dados_bin = alvo.read_bytes()
+            self.send_response(200)
+            self._aplicar_cors_painel()
+            self.send_header("Content-Type", mime)
+            self.send_header("Content-Length", str(len(dados_bin)))
+            self.send_header("Cache-Control", "private, max-age=300")
+            self.end_headers()
+            self.wfile.write(dados_bin)
+            return
+        if rota_bruta == "/ponte-admin/arte/foto":
+            if not self._exigir_auth_painel(rota_bruta):
+                return
+            qs = parse_qs(urlparse(self.path).query)
+            grupo = str((qs.get("g") or [""])[0]).strip()
+            nome = Path(str((qs.get("a") or [""])[0])).name
+            try:
+                largura = max(50, min(1200, int(str((qs.get("w") or ["200"])[0]))))
+            except ValueError:
+                largura = 200
+            base = _pastas_artes_debug(DRIVE_MERCURIO_PADRAO).get(grupo, (None, None))[1]
+            alvo = (base / nome).resolve() if base is not None and nome else None
+            if (
+                base is None
+                or alvo is None
+                or alvo.suffix.lower() not in _EXTS_FOTO
+                or not alvo.is_relative_to(base.resolve())
+                or not alvo.is_file()
+            ):
+                self._responder_json({"ok": False, "error": "arte nao encontrada"}, 404, rota=rota_bruta, auditar=False)
+                return
+            dados_bin, mime = _miniatura_arte(alvo, largura)
             self.send_response(200)
             self._aplicar_cors_painel()
             self.send_header("Content-Type", mime)

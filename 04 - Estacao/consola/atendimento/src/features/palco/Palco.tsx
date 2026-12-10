@@ -1,6 +1,7 @@
 import { Sparkles } from 'lucide-react'
 import { useMemo } from 'react'
 import { MesaIdeiasPublicacoesCard } from '../hoje/PublicacoesAtividadesHoje'
+import { DebugArtes } from './DebugArtes'
 import { usePainelMercurio } from '../mercurio/ponteMercurio'
 
 /**
@@ -61,6 +62,8 @@ export function Palco() {
       </header>
 
       <MesaIdeiasPublicacoesCard mercurio={mercurio.data} />
+
+      <DebugArtes dados={mercurio.data?.debug_artes} />
     </div>
   )
 }

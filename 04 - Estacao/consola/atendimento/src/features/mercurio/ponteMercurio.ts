@@ -153,6 +153,36 @@ export interface EntregasManifesto {
   }>
 }
 
+export interface DebugArteItem {
+  numero?: number | null
+  nome: string
+  png?: string
+  grupo: string
+  serie?: string
+  preco?: string
+  dimensoes?: string
+  proporcao?: string
+  uso?: string
+  observacao?: string
+  tamanho_bytes?: number
+  thumb: string
+  full: string
+}
+
+export interface DebugArtesGrupo {
+  rotulo: string
+  total: number
+  itens: DebugArteItem[]
+}
+
+export interface DebugArtesDados {
+  ok: boolean
+  drive_ok: boolean
+  gerado_em?: string
+  grupos: Record<string, DebugArtesGrupo>
+  series?: string[]
+}
+
 export interface InsigniaAgente {
   codigo: string
   nome: string
@@ -256,6 +286,7 @@ export interface PainelMercurioDados {
   mesa?: MesaDebateDados
   pauta_agenda?: PautaAgendaDados
   entregas?: EntregasManifesto
+  debug_artes?: DebugArtesDados
   commits_recentes?: {
     ok: boolean
     branch: string
