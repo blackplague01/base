@@ -181,6 +181,8 @@ _INDICES = (
     "CREATE INDEX IF NOT EXISTS idx_interacoes_cliente"
     " ON interacoes(cliente_id, quando DESC)",
     "CREATE INDEX IF NOT EXISTS idx_interacoes_quando ON interacoes(quando DESC)",
+    "CREATE INDEX IF NOT EXISTS idx_interacoes_classificacao"
+    " ON interacoes(classificacao, quando DESC)",
     "CREATE INDEX IF NOT EXISTS idx_sessoes_dia ON sessoes(dia, ordem)",
     "CREATE INDEX IF NOT EXISTS idx_sessoes_cliente ON sessoes(cliente_id, dia)",
     "CREATE INDEX IF NOT EXISTS idx_palacio_dia ON palacio_itens(dia, tipo, ordem)",
