@@ -1342,6 +1342,9 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     )
                 elif chave == "posts":
                     meta = foto_para_item.get(arq.name.lower())
+                elif chave in ("flash", "curadoria"):
+                    achado = re.search(r"(\d+)$", arq.stem)
+                    meta = por_numero.get(int(achado.group(1))) if achado else None
                 else:
                     meta = None
                 itens.append(

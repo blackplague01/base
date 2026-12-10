@@ -498,8 +498,37 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   {verUsadas ? `Esconder usadas (${usadas.length})` : `Ver usadas (${usadas.length})`}
                 </button>
               </div>
+              {listaDeck.length > 1 && (
+                <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1">
+                  {listaDeck.map((it, i) => (
+                    <button
+                      key={chaveItem(it)}
+                      type="button"
+                      onClick={() => setDeckIdx(i)}
+                      title={it.titulo || it.nome}
+                      className={`shrink-0 overflow-hidden rounded-[6px] border ${
+                        i === Math.min(deckIdx, listaDeck.length - 1)
+                          ? 'border-accent'
+                          : 'border-line opacity-70 hover:opacity-100'
+                      }`}
+                    >
+                      {it.thumb ? (
+                        <ThumbImg
+                          rel={it.thumb}
+                          alt={it.nome}
+                          className="h-16 w-14 bg-[#7a1414] object-contain p-0.5"
+                        />
+                      ) : (
+                        <span className="flex h-16 w-14 items-center justify-center bg-[#7a1414] text-[9px] text-white/85">
+                          sem arquivo
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
               <p className="mt-1 text-center text-[10.5px] text-muted">
-                Pilhas de transparentes: uma carta de cada vez — clica na carta para avançar.
+                Folheia carta a carta ou salta pela lista da pilha.
               </p>
             </div>
           ) : !pilhaSelecionada && grupo === '' ? (
