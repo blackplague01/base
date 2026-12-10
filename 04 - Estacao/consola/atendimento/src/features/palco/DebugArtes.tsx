@@ -104,6 +104,20 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const nomesPilhas = useMemo(() => [...new Set(Object.values(pilhas))].sort(), [pilhas])
   const acervoTodos = dados?.grupos?.acervo?.itens ?? []
   const acervoRestantes = acervoTodos.filter((it) => !usadas.includes(chaveItem(it)))
+  const numerosAcervo = new Set<number>()
+  for (const i of acervoTodos) if (i.numero != null) numerosAcervo.add(i.numero)
+  const nomesCanonicos = new Set<string>()
+  for (const c of Object.keys(grupos)) {
+    if (c === 'posts') continue
+    for (const i of grupos[c]?.itens ?? []) nomesCanonicos.add(i.nome)
+  }
+  const visivelNaGrelha = (it: DebugArteItem) => {
+    if (grupo !== '') return true
+    if (it.grupo === 'acervo') return false
+    if (it.grupo === 'previas' && it.numero != null && numerosAcervo.has(it.numero)) return false
+    if (it.grupo === 'posts' && nomesCanonicos.has(it.nome)) return false
+    return true
+  }
 
   const deckItem = listaDeck.length ? listaDeck[Math.min(deckIdx, listaDeck.length - 1)] : null
   const avancarDeck = () => {
@@ -189,7 +203,12 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 </option>
               ))}
             </select>
-            <span className="text-[11px] text-muted tabular-nums">{itens.length} a mostrar</span>
+            <span className="text-[11px] text-muted tabular-nums">
+              {grupo === ''
+                ? itens.filter(visivelNaGrelha).length + (acervoTodos.length ? 1 : 0)
+                : itens.length}{' '}
+              a mostrar
+            </span>
           </div>
 
           {!dados.drive_ok && (
@@ -351,12 +370,24 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 >
                   <div className="absolute inset-1 rotate-[-2deg] rounded-[8px] border border-white/20 bg-[#5f1010]" />
                   <div className="absolute inset-1 rotate-[1.5deg] rounded-[8px] border border-white/15 bg-[#6d1212]" />
-                  <div className="relative flex h-44 flex-col items-center justify-center">
-                    <span className="text-[30px] font-bold leading-none text-white/95 tabular-nums">
-                      {acervoRestantes.length}
-                    </span>
-                    <span className="mt-1 text-[10px] uppercase tracking-wide text-white/75">
-                      cartas na pilha
+                  <div className="relative h-44">
+                    {acervoRestantes.slice(0, 3).map((it, idx) => (
+                      <span
+                        key={it.nome}
+                        className="absolute left-1/2 top-1/2 shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
+                        style={{
+                          transform: `translate(-50%,-55%) rotate(${(idx - 1) * 5}deg) translateX(${(idx - 1) * 30}px)`,
+                        }}
+                      >
+                        <ThumbImg
+                          rel={it.thumb}
+                          alt={it.nome}
+                          className="h-32 w-28 rounded-[6px] border border-white/30 bg-[#7a1414] object-contain p-1"
+                        />
+                      </span>
+                    ))}
+                    <span className="absolute bottom-1 right-1 rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-[#7a1414] tabular-nums">
+                      {acervoRestantes.length} na pilha
                     </span>
                   </div>
                   <div className="relative px-1 pb-1">
@@ -370,7 +401,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 </button>
               )}
               {itens
-                .filter((it) => grupo !== '' || it.grupo !== 'acervo')
+                .filter(visivelNaGrelha)
                 .map((it) => (
                 <button
                   key={`${it.grupo}:${it.nome}`}
