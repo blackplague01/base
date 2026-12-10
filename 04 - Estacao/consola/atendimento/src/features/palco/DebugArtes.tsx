@@ -2,6 +2,11 @@ import { Images, Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { DebugArteItem, DebugArtesDados } from '../mercurio/ponteMercurio'
 
+function urlArte(rel: string): string {
+  if (typeof window === 'undefined') return rel
+  return window.location.port === '8770' ? `http://127.0.0.1:8776${rel}` : rel
+}
+
 export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const [texto, setTexto] = useState('')
   const [serie, setSerie] = useState('')
@@ -106,7 +111,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   className="overflow-hidden rounded-[9px] border border-line bg-panel2/50 text-left hover:border-accent/50"
                 >
                   <img
-                    src={it.thumb}
+                    src={urlArte(it.thumb)}
                     alt={it.nome}
                     loading="lazy"
                     className="h-44 w-full bg-bg object-contain p-1.5"
@@ -165,7 +170,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
               </button>
             </div>
             <img
-              src={aberta.full}
+              src={urlArte(aberta.full)}
               alt={aberta.nome}
               className="max-h-[58vh] w-full rounded-[8px] bg-bg object-contain"
             />

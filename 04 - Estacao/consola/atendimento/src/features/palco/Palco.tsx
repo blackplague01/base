@@ -1,5 +1,5 @@
 import { Sparkles } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { MesaIdeiasPublicacoesCard } from '../hoje/PublicacoesAtividadesHoje'
 import { DebugArtes } from './DebugArtes'
 import { usePainelMercurio } from '../mercurio/ponteMercurio'
@@ -9,6 +9,7 @@ import { usePainelMercurio } from '../mercurio/ponteMercurio'
  * Na F1 separa as publicações da antiga tela mista sem tocar no banco.
  */
 export function Palco() {
+  const [vistaPalco, setVistaPalco] = useState<'posts' | 'debug'>('posts')
   const mercurio = usePainelMercurio()
   const publicacoes = useMemo(() => {
     const lista = mercurio.data?.publicacoes_mercurio ?? mercurio.data?.publicacoes_hoje ?? []
@@ -61,9 +62,35 @@ export function Palco() {
         </div>
       </header>
 
-      <MesaIdeiasPublicacoesCard mercurio={mercurio.data} />
+      <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Vista do Palco">
+        {(
+          [
+            ['posts', 'Publicações'],
+            ['debug', 'Debug das artes'],
+          ] as const
+        ).map(([valor, rotulo]) => (
+          <button
+            key={valor}
+            type="button"
+            role="tab"
+            aria-selected={vistaPalco === valor}
+            onClick={() => setVistaPalco(valor)}
+            className={`rounded-full border px-3 py-1.5 text-[11.5px] font-semibold ${
+              vistaPalco === valor
+                ? 'border-accent/60 bg-accent/15 text-accent'
+                : 'border-line bg-panel text-muted hover:text-txt'
+            }`}
+          >
+            {rotulo}
+          </button>
+        ))}
+      </div>
 
-      <DebugArtes dados={mercurio.data?.debug_artes} />
+      {vistaPalco === 'posts' ? (
+        <MesaIdeiasPublicacoesCard mercurio={mercurio.data} />
+      ) : (
+        <DebugArtes dados={mercurio.data?.debug_artes} />
+      )}
     </div>
   )
 }
