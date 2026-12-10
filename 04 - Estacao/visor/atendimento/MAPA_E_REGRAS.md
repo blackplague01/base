@@ -54,7 +54,8 @@
 8. **Publicação no Palácio não polui as tarefas do dia.** `publicacao` fica no cartão de publicações; `criacao` é trabalho e conta como tarefa.
 9. **Uma fábrica de dados, uma ficha.** O que é «quem ele é» vive no Palácio; o que é «onde está» vive aqui.
 10. **Ler não consome estado.** `GET` de chamados é só leitura: pendências e «novo» sobrevivem à ausência do agente e só a ação (`responder`/`resolver`) as fecha. Contagens correm sobre a caixa inteira e têm de coincidir entre `/muse/chamados`, `/muse/index` e o painel — um estado, N observadores.
-11. **Penalidade é real:** a espera sem pausa desconta do crédito ao fechar (snapshot `xp_ganho` com piso +2; pausa congela o relógio de verdade). Observado sem concluir não conclui: a vez fica com o dono e as cores do Radar escalam claro → roxo → vermelho forte com o tempo de vida do fio; no teto, qualquer agente pode resolver e coletar o mínimo. Pausar/retomar é prerrogativa do admin (Marcus): o círculo do Radar para de pulsar e entra em rotação (spinner), e a meta do turno ignora fios pausados.
+11. **Penalidade é real:** a espera sem pausa desconta do crédito ao fechar (snapshot `xp_ganho` com piso +2; pausa congela o relógio de verdade). Observado sem concluir não conclui: a vez fica com o dono e as cores do Radar escalam claro → roxo → vermelho forte com o tempo de vida do fio; no teto, qualquer agente pode resolver e coletar o mínimo.
+12. **Expirado não resolve:** chamado já resolvido (incl. auto-expirado pela higiene: `Observado:` com TTL 2h ou `expira_em` vencido, carimbado `Auto-Higiene`/`Expirado`) é no-op ao resolver outra vez — não reescreve autor/data nem credita de novo. Replies "Observado." sem esse predicado ficam informativos até a raiz concluir. Pausar/retomar é prerrogativa do admin (Marcus): o círculo do Radar para de pulsar e entra em rotação (spinner), e a meta do turno ignora fios pausados.
 
 ---
 

@@ -2712,6 +2712,10 @@ def resolver_chamado(
     encontrado = None
     for m in caixa.get("mensagens", []):
         if m.get("id") == alvo_id:
+            if resolvido and m.get("resolvido"):
+                # Ja resolvido/expirado: nao reescreve auditoria nem credita outra vez.
+                encontrado = m
+                break
             if any(k in payload for k in ("prioridade", "para", "xp_bonus")):
                 chamados_store.aplicar_edicao_chamado(payload, caixa, caminho=alvo)
             if resolvido and not m.get("resolvido"):
