@@ -638,6 +638,20 @@ export function Mercurio({
               const nPasses = reps.filter(
                 (r) => r.modo === 'passar' || !!(r.acao_requerida || '').trim(),
               ).length
+              const ultimoPasseMesa = [...reps]
+                .reverse()
+                .find((r) => r.modo === 'passar' || !!(r.acao_requerida || '').trim())
+              const donoMesa = /marcus/i.test(`${raiz.assunto} ${raiz.acao_requerida || ''}`)
+                ? 'Marcus'
+                : raiz.para || 'Raven'
+              const vezAtual = raiz.resolvido ? null : ultimoPasseMesa?.para || donoMesa
+              const soObservacoes = !raiz.resolvido && reps.length > 0 && !ultimoPasseMesa
+              const corVezMesa =
+                vezAtual === 'Marcus'
+                  ? 'border-ok/40 bg-ok/15 text-ok'
+                  : String(vezAtual).toLowerCase().includes('merc')
+                    ? 'border-accent/40 bg-accent/15 text-accent'
+                    : 'border-accent2/40 bg-accent2/15 text-accent2'
               const vistoEm = (nome: string): string | null => {
                 const candidatas = [
                   raiz.visto_por?.[nome],
@@ -649,7 +663,7 @@ export function Mercurio({
               }
               const vistoRavenEm = vistoEm('Raven')
               const vistoMercurioEm = vistoEm('Mercurio')
-              const xpGanho = raiz.xp_bonus ?? ultima?.xp_bonus ?? 0
+              const xpGanho = raiz.xp_ganho ?? raiz.xp_bonus ?? ultima?.xp_ganho ?? ultima?.xp_bonus ?? 0
               const fioAberto = !!fiosExpandidos[raiz.id]
               return (
                 <div key={raiz.id} className="rounded-[9px] border border-line bg-panel2/50 p-2.5">
@@ -673,13 +687,24 @@ export function Mercurio({
                           className={`rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold ${
                             raiz.resolvido
                               ? 'border-ok/40 bg-ok/15 text-ok'
-                              : 'border-warn/40 bg-warn/10 text-warn'
+                              : soObservacoes
+                                ? 'border-line bg-panel text-muted'
+                                : 'border-warn/40 bg-warn/10 text-warn'
                           }`}
                         >
                           {raiz.resolvido
                             ? `Fechado por ${raiz.resolvido_por || '—'}${raiz.resolvido_em ? ` · ${formatarHora(raiz.resolvido_em)}` : ''}`
-                            : 'Aberto'}
+                            : soObservacoes
+                              ? 'Só observações'
+                              : 'Aberto'}
                         </span>
+                        {vezAtual && (
+                          <span
+                            className={`rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold ${corVezMesa}`}
+                          >
+                            Vez: {vezAtual}
+                          </span>
+                        )}
                       </div>
                       <div className="mt-0.5 text-[10.5px] text-muted">
                         {raiz.de} → {raiz.para} · aberto em {formatarHora(raiz.quando)}
@@ -698,8 +723,10 @@ export function Mercurio({
                             {discordouTexto(`${ultima.assunto} ${ultima.mensagem}`) ? 'discordou' : 'respondeu'}:{' '}
                             {ultima.mensagem}
                           </>
+                        ) : raiz.resolvido ? (
+                          'Fechado sem respostas.'
                         ) : (
-                          'Aguardando resposta (sem argumento ainda)'
+                          `Sem resposta ainda${vezAtual ? ` — vez de ${vezAtual}` : ''}`
                         )}
                       </div>
                       {fioAberto &&
@@ -730,7 +757,11 @@ export function Mercurio({
                     </div>
                     <div
                       className="flex w-[68px] shrink-0 flex-col items-end gap-0.5 pt-0.5 text-right"
-                      title="Pontos registados neste chamado (xp_bonus)"
+                      title={
+                        raiz.resolvido
+                          ? `Fechado por ${raiz.resolvido_por || '—'} · pontos registados: ${xpGanho} XP`
+                          : 'Pontos registados ao fechar (xp_ganho)'
+                      }
                     >
                       <span
                         className={`flex items-center gap-1 text-[11.5px] font-semibold tabular-nums ${

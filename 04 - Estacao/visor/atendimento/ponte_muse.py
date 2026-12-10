@@ -1448,6 +1448,28 @@ def criar_chamado_mercurio(
     return resposta
 
 
+def _xp_ganho_no_fecho(m: dict[str, Any]) -> int:
+    """Pontos que o fecho deste chamado vale no placar (espelha calcular_placar_agentes)."""
+    try:
+        obs = chamados_higiene._eh_observado_sem_acao(m)
+    except Exception:
+        obs = False
+    prio = str(m.get("prioridade") or "normal").lower()
+    correcao = prio in ("urgente", "alta") or str(m.get("categoria") or "").lower() == "incidente"
+    extra = max(0, int(m.get("xp_bonus") or 0))
+    para = str(m.get("para") or "")
+    de = str(m.get("de") or "")
+    base = 0
+    if para == "Raven":
+        if not obs:
+            base = 10 + (15 if correcao else 0)
+    elif para == "Mercurio":
+        base = 10 + (15 if correcao else 0)
+    elif de == "Mercurio" and not obs:
+        base = 10 + (15 if correcao else 0)
+    return base + extra
+
+
 def resolver_chamado(
     payload: dict[str, Any],
     caminho: Path | None = None,
@@ -1467,6 +1489,12 @@ def resolver_chamado(
         if m.get("id") == alvo_id:
             if any(k in payload for k in ("prioridade", "para", "xp_bonus")):
                 chamados_store.aplicar_edicao_chamado(payload, caixa, caminho=alvo)
+            if resolvido and not m.get("resolvido"):
+                m["xp_ganho"] = _xp_ganho_no_fecho(m)
+                m["xp_por"] = autor
+            if not resolvido:
+                m["xp_ganho"] = 0
+                m["xp_por"] = ""
             m["resolvido"] = resolvido
             m["resolvido_em"] = db.iso() if resolvido else ""
             m["resolvido_por"] = autor if resolvido else ""
