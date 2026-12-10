@@ -68,6 +68,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const [draftAgente, setDraftAgente] = useState('')
   const [draftCorrecao, setDraftCorrecao] = useState('')
   const [draftPrioChamado, setDraftPrioChamado] = useState('normal')
+  const [draftFormatoMontar, setDraftFormatoMontar] = useState('post')
   const [draftDia, setDraftDia] = useState(() => new Date().toLocaleDateString('en-CA'))
   const [unidadeMsg, setUnidadeMsg] = useState('')
   const [unidadeGuardando, setUnidadeGuardando] = useState(false)
@@ -475,6 +476,37 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
       void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
     } catch (e) {
       setUnidadeMsg(`Falhou ao enviar: ${(e as Error).message || 'tenta de novo.'}`)
+    } finally {
+      setUnidadeGuardando(false)
+    }
+  }
+
+  const montarMoldura = async () => {
+    if (!aberta) return
+    setUnidadeGuardando(true)
+    try {
+      const tok = tokenDoPainel()
+      const resp = await fetch(urlArte('/ponte-admin/arte/montar'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify({
+          grupo: aberta.grupo,
+          nome: aberta.nome,
+          formato: draftFormatoMontar,
+          titulo: draftTitulo.trim() || aberta.titulo || aberta.nome,
+          serie: draftSerie.trim() || aberta.serie || '',
+          preco: draftPreco.trim() || aberta.preco || '',
+        }),
+      })
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+      const dados = (await resp.json()) as { arquivo?: string }
+      setUnidadeMsg(`Moldura montada (${draftFormatoMontar}): ${dados.arquivo || ''}`)
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    } catch (e) {
+      setUnidadeMsg(`Falhou ao montar: ${(e as Error).message || 'tenta de novo.'}`)
     } finally {
       setUnidadeGuardando(false)
     }
@@ -1398,6 +1430,24 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       className="touch-alvo rounded-[7px] border border-line bg-panel px-2.5 py-1 text-[11px] text-muted hover:text-txt disabled:opacity-50"
                     >
                       Adicionar a esta publicação
+                    </button>
+                    <select
+                      value={draftFormatoMontar}
+                      onChange={(e) => setDraftFormatoMontar(e.target.value)}
+                      className="rounded-[7px] border border-line bg-panel2 px-2 py-1 text-[11px] text-txt"
+                      aria-label="Formato da montagem"
+                    >
+                      <option value="post">Post 4:5</option>
+                      <option value="story">Story 9:16</option>
+                      <option value="reel">Reel pôster 9:16</option>
+                    </select>
+                    <button
+                      type="button"
+                      disabled={unidadeGuardando}
+                      onClick={() => void montarMoldura()}
+                      className="touch-alvo rounded-[7px] border border-accent/50 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent disabled:opacity-50"
+                    >
+                      Montar moldura
                     </button>
                     {unidadeMsg && <span className="text-[11px] text-ok">{unidadeMsg}</span>}
                   </div>

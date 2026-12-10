@@ -1242,6 +1242,118 @@ def _unidades_por_nome() -> dict[str, dict[str, Any]]:
     }
 
 
+def _montar_composicao(payload: dict[str, Any]) -> dict[str, Any]:
+    """Monta a imagem no formato da pilha (post 4:5 / story ou reel 9:16) com a moldura oficial."""
+    from io import BytesIO
+
+    from PIL import Image, ImageDraw, ImageFont
+
+    grupo = str(payload.get("grupo") or "").strip()
+    nome = Path(str(payload.get("nome") or "")).name
+    formato = str(payload.get("formato") or "post").strip().lower()
+    if formato not in ("post", "story", "reel"):
+        raise ValueError("formato invalido")
+    base = _pastas_artes_debug(DRIVE_MERCURIO_PADRAO).get(grupo, (None, None))[1]
+    fonte = (base / nome) if base is not None and nome else None
+    if fonte is None or not fonte.is_file():
+        raise ValueError("arquivo da arte nao encontrado")
+    serie = str(payload.get("serie") or "").strip()
+    preco = str(payload.get("preco") or "").strip()
+    titulo = str(payload.get("titulo") or fonte.stem).strip()[:120]
+
+    largura, altura = (1408, 1760) if formato == "post" else (1080, 1920)
+    papel = (238, 231, 212)
+    tinta = (32, 26, 18)
+    osso = (232, 220, 195)
+    tela = Image.new("RGB", (largura, altura), papel)
+    arte = Image.open(fonte).convert("RGBA")
+    bbox = arte.getbbox()
+    if bbox:
+        arte = arte.crop(bbox)
+    margem = int(largura * 0.085)
+    alvo_w = largura - margem * 2
+    escala = alvo_w / arte.width
+    nova_h = int(arte.height * escala)
+    max_h = int(altura * 0.72)
+    if nova_h > max_h:
+        escala = max_h / arte.height
+        alvo_w = int(arte.width * escala)
+        nova_h = max_h
+    arte_r = arte.resize((alvo_w, nova_h), Image.LANCZOS)
+    tela.paste(arte_r, ((largura - alvo_w) // 2, int(altura * 0.16)), arte_r)
+
+    def _fonte(size):
+        for nome_f in ("arialbd.ttf", "DejaVuSans-Bold.ttf"):
+            try:
+                return ImageFont.truetype(nome_f, size)
+            except OSError:
+                continue
+        return ImageFont.load_default()
+
+    moldura_nome = (
+        "05b_moldura_serie_principal_TRANSPARENTE.png"
+        if "principal" in serie.lower()
+        else "06b_moldura_serie_300_TRANSPARENTE.png"
+    )
+    raiz_repo = PASTA_VISOR.parent.parent
+    pasta_moldura = None
+    for cand_mol in (
+        raiz_repo
+        / "02 - ArtOfBlackPlague"
+        / "criacoes"
+        / "laia-flash-2026-12"
+        / "templates_limpos"
+        / moldura_nome,
+        DRIVE_MERCURIO_PADRAO
+        / "01 - Raven para Mercurio"
+        / "laia-flash-2026-12"
+        / "transparentes"
+        / moldura_nome,
+    ):
+        if cand_mol.is_file():
+            pasta_moldura = cand_mol
+            break
+    if pasta_moldura is not None:
+        mol = Image.open(pasta_moldura).convert("RGBA").resize((largura, altura), Image.LANCZOS)
+        tela.paste(mol, (0, 0), mol)
+    else:
+        d0 = ImageDraw.Draw(tela)
+        d0.rectangle([36, 36, largura - 37, altura - 37], outline=tinta, width=4)
+        d0.rectangle([52, 52, largura - 53, altura - 53], outline=tinta, width=2)
+    d = ImageDraw.Draw(tela)
+    rotulo = " ".join(x for x in [serie.upper() if serie else "", preco] if x).strip(" ·")
+    if rotulo:
+        f_selo = _fonte(max(20, largura // 46))
+        caixa = d.textbbox((0, 0), rotulo, font=f_selo)
+        tw = caixa[2] - caixa[0]
+        th = caixa[3] - caixa[1]
+        pad = 14
+        sx1 = largura - 64 - tw - pad * 2
+        sy1 = 64
+        sx2 = largura - 64
+        sy2 = sy1 + th + pad * 2
+        d.rounded_rectangle([sx1, sy1, sx2, sy2], radius=10, fill=tinta, outline=tinta, width=2)
+        d.text((sx1 + pad - caixa[0], sy1 + pad - caixa[1]), rotulo, font=f_selo, fill=papel)
+    if titulo:
+        f_tit = _fonte(max(24, largura // 34))
+        caixa_t = d.textbbox((0, 0), titulo.upper(), font=f_tit)
+        twt = caixa_t[2] - caixa_t[0]
+        d.text(
+            ((largura - twt) // 2 - caixa_t[0], altura - 118 - caixa_t[1]),
+            titulo.upper(),
+            font=f_tit,
+            fill=tinta,
+        )
+    seguro = re.sub(r"[^A-Za-z0-9_.-]+", "-", fonte.stem).strip("-") or "arte"
+    destino_nome = f"{seguro}-{formato}-montado.png"
+    destino = CHAMADOS_FOTOS_PADRAO / destino_nome
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    buf = BytesIO()
+    tela.save(buf, format="PNG", optimize=True)
+    destino.write_bytes(buf.getvalue())
+    return {"ok": True, "arquivo": destino_nome, "formato": formato}
+
+
 def _criar_chamado_correcao(payload: dict[str, Any]) -> dict[str, Any]:
     """Transforma a correcao da unidade num chamado direto ao agente responsavel."""
     _AG = {"raven": "Raven", "mercurio": "Mercurio", "mercúrio": "Mercurio", "marcus": "Marcus"}
@@ -2996,6 +3108,7 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
             "/ponte-admin/ingerir-drive",
             "/ponte-admin/mesa",
             "/ponte-admin/arte/unidade",
+            "/ponte-admin/arte/montar",
             "/ponte-admin/arte/correcao",
         ):
             if not self._exigir_auth_painel(rota_bruta):
@@ -3011,6 +3124,8 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
             try:
                 if rota_bruta == "/ponte-admin/ingerir-drive":
                     res = ingerir_lote_drive()
+                elif rota_bruta == "/ponte-admin/arte/montar":
+                    res = _montar_composicao(payload)
                 elif rota_bruta == "/ponte-admin/arte/correcao":
                     res = _criar_chamado_correcao(payload)
                 elif rota_bruta == "/ponte-admin/arte/unidade":
