@@ -154,6 +154,10 @@ export function RadarUrgenciasCard({
             ].filter(Boolean) as string[]
             return candidatas.length ? candidatas.sort().at(-1) ?? null : null
           }
+          const ultimoPasse = [...respostas]
+            .reverse()
+            .find((r) => r.modo === 'passar' || !!(r.acao_requerida || '').trim())
+          const vezAtual = ultimoPasse?.para || dono
           const vistoRavenEm = ultimoVistoDe('Raven')
           const vistoMercurioEm = ultimoVistoDe('Mercurio')
           const ultimoAgente =
@@ -183,7 +187,7 @@ export function RadarUrgenciasCard({
             >
               <div className="flex min-w-0 flex-1 items-start gap-3">
                 <div className="flex flex-col items-center gap-1 pt-0.5">
-                  {renderAvatar(dono, 'lg')}
+                  {renderAvatar(vezAtual, 'lg')}
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -192,7 +196,7 @@ export function RadarUrgenciasCard({
                       {ch.prioridade || 'urgente'}
                     </span>
                     <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${corDono}`}>
-                      Falta: {dono}
+                      Falta: {vezAtual}
                     </span>
                     <span className="text-[10.5px] text-muted">de {ch.de}</span>
                   </div>
