@@ -158,6 +158,7 @@ export function RadarUrgenciasCard({
             .reverse()
             .find((r) => r.modo === 'passar' || !!(r.acao_requerida || '').trim())
           const vezAtual = ultimoPasse?.para || dono
+          const outroAgente = vezAtual === 'Mercurio' ? 'Raven' : 'Mercurio'
           const vistoRavenEm = ultimoVistoDe('Raven')
           const vistoMercurioEm = ultimoVistoDe('Mercurio')
           const ultimoAgente =
@@ -172,9 +173,10 @@ export function RadarUrgenciasCard({
                   : null
           const enviarArgumento = (modo: 'comentar' | 'passar') => {
             const txt = (argumentos[ch.id] || '').trim()
-            if (!txt || argumentar.isPending) return
+            if (argumentar.isPending) return
+            if (!txt && modo === 'comentar') return
             argumentar.mutate(
-              { id: ch.id, mensagem: txt, modo },
+              { id: ch.id, mensagem: txt, modo, para: modo === 'passar' ? outroAgente : undefined },
               { onSuccess: () => setArgumentos((e) => ({ ...e, [ch.id]: '' })) },
             )
           }
@@ -320,14 +322,17 @@ export function RadarUrgenciasCard({
                     </button>
                     <button
                       type="button"
-                      disabled={argumentar.isPending || !(argumentos[ch.id] || '').trim()}
+                      disabled={argumentar.isPending}
                       onClick={() => enviarArgumento('passar')}
                       className="rounded-[7px] border border-accent/40 bg-accent/10 px-2 py-1 text-[10.5px] font-semibold text-accent hover:bg-accent/20 disabled:opacity-50"
-                      title="Passar / pedir ação — transfere a obrigação ao outro"
+                      title="Passar a vez para o outro agente — transfere a obrigação (sem texto, usa a ação padrão)"
                     >
-                      Passar / pedir ação
+                      Passar para {outroAgente}
                     </button>
                   </form>
+                  {argumentar.isError && argumentar.variables?.id === ch.id && (
+                    <p className="text-[11px] text-err">{String(argumentar.error)}</p>
+                  )}
                   {textoLongo && (
                     <button
                       type="button"

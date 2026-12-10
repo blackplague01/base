@@ -377,6 +377,7 @@ export function useArgumentarChamado() {
       id: string
       mensagem: string
       modo: 'comentar' | 'passar'
+      para?: string
       acao_requerida?: string
     }) =>
       pedirPonte<{ ok: boolean }>('/chamado/argumentar', {

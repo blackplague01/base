@@ -1294,8 +1294,6 @@ def argumentar_chamado(
     texto = str(payload.get("mensagem") or payload.get("texto") or "").strip()
     if not parent_id:
         raise ValueError("id do chamado obrigatorio")
-    if not texto:
-        raise ValueError("mensagem obrigatoria")
     modo = str(payload.get("modo") or "comentar").strip().lower()
     if modo not in ("comentar", "passar"):
         raise ValueError("modo invalido (comentar|passar)")
@@ -1314,6 +1312,15 @@ def argumentar_chamado(
         para = str(pai.get("para") or pai.get("de") or "Raven")
     else:
         para = str(pai.get("de") or "Raven")
+
+    para_pedido = str(payload.get("para") or "").strip()
+    if para_pedido in ("Raven", "Mercurio", "Marcus") and para_pedido != autor:
+        para = para_pedido
+
+    if not texto:
+        if modo != "passar":
+            raise ValueError("mensagem obrigatoria")
+        texto = str(payload.get("acao_requerida") or f"Passar a vez para {para}.")[:4000]
 
     acao = ""
     if modo == "passar":
