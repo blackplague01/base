@@ -529,6 +529,27 @@ def atualizar(conn, item_id: int, dados: dict[str, Any]) -> dict[str, Any]:
         # Virou obrigacao sem prazo explicito: o dia e' o limite.
         add("prazo", row["dia"])
 
+    # Regra do Marcus (10/12): 'agendado' so com prova de programacao no
+    # Instagram — link_publicado ou alvo/observacao com media_fbid ou a
+    # mencao explicita. Sem prova, fica 'planejado' (nunca 'agendado' falso).
+    if "estado_post" in dados:
+        novo_estado = str(dados.get("estado_post") or "").strip().lower()
+        estado_anterior = str(row["estado_post"] or "").strip().lower()
+        if novo_estado == "agendado" and estado_anterior != "agendado":
+            def _valor(campo: str) -> str:
+                return str(dados[campo] if campo in dados and dados[campo] is not None else row[campo] or "")
+
+            provas = " ".join(_valor(c) for c in ("link_publicado", "alvo", "observacao")).lower()
+            if (
+                not _valor("link_publicado").strip()
+                and "media_fbid" not in provas
+                and "agendado no instagram" not in provas
+            ):
+                raise ValueError(
+                    "agendado exige programacao no Instagram "
+                    "(link_publicado ou alvo com media_fbid)"
+                )
+
     if not campos:
         return _anexar_pontos(conn, item_json(row))
 
