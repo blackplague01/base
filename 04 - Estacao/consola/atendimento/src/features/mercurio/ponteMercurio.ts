@@ -176,6 +176,9 @@ export interface DebugArteItem {
   palacio_id?: number | null
   publicacoes?: ArtePublicacaoVinculo[]
   arte_numero?: number | null
+  valor?: number | null
+  finalidade?: string
+  campanha_id?: number | null
   papel?: string
   tamanho_bytes?: number
   thumb: string

@@ -201,11 +201,13 @@ _INDICES = (
     "CREATE TABLE IF NOT EXISTS arte_unidades ("
     "numero INTEGER PRIMARY KEY, titulo TEXT NOT NULL DEFAULT '',"
     " palacio_id INTEGER, papel TEXT NOT NULL DEFAULT '',"
+    " valor REAL, finalidade TEXT NOT NULL DEFAULT '',"
     " atualizado_em TEXT NOT NULL DEFAULT '')",
     "CREATE TABLE IF NOT EXISTS arte_unidades_nome ("
     "nome TEXT PRIMARY KEY, titulo TEXT NOT NULL DEFAULT '',"
     " serie TEXT NOT NULL DEFAULT '', preco TEXT NOT NULL DEFAULT '',"
     " arte_numero INTEGER, palacio_id INTEGER, papel TEXT NOT NULL DEFAULT '',"
+    " valor REAL, finalidade TEXT NOT NULL DEFAULT '',"
     " atualizado_em TEXT NOT NULL DEFAULT '')",
     "CREATE TABLE IF NOT EXISTS publicacao_imagens ("
     "id INTEGER PRIMARY KEY, palacio_id INTEGER NOT NULL, ordem INTEGER NOT NULL,"

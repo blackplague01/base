@@ -60,6 +60,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const [draftSerie, setDraftSerie] = useState('')
   const [draftPreco, setDraftPreco] = useState('')
   const [draftArte, setDraftArte] = useState('')
+  const [draftValor, setDraftValor] = useState('')
+  const [draftFinalidade, setDraftFinalidade] = useState('')
+  const [draftCampanha, setDraftCampanha] = useState('')
   const [draftDia, setDraftDia] = useState(() => new Date().toLocaleDateString('en-CA'))
   const [unidadeMsg, setUnidadeMsg] = useState('')
   const [unidadeGuardando, setUnidadeGuardando] = useState(false)
@@ -240,6 +243,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     setDraftSerie(aberta.serie || '')
     setDraftPreco(aberta.preco || '')
     setDraftArte(aberta.arte_numero != null ? String(aberta.arte_numero) : '')
+    setDraftValor(aberta.valor != null ? String(aberta.valor) : '')
+    setDraftFinalidade(aberta.finalidade || '')
+    setDraftCampanha(aberta.campanha_id != null ? String(aberta.campanha_id) : '')
     setUnidadeMsg('')
   }, [aberta?.grupo, aberta?.nome])
 
@@ -268,7 +274,10 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
           grupo: aberta.grupo,
           nome: aberta.nome,
           dia: draftDia || undefined,
-          titulo: draftTitulo.trim(),
+                titulo: draftTitulo.trim(),
+                valor: draftValor.trim() ? Number(draftValor.replace(',', '.')) : '',
+                finalidade: draftFinalidade,
+                campanha_id: draftCampanha.trim() ? Number(draftCampanha) : undefined,
           papel: draftPapel,
           palacio_id: draftPalacio.trim() ? Number(draftPalacio) : undefined,
           criar_publicacao: criarPublicacao,
@@ -323,6 +332,32 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
       })
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
       setUnidadeMsg(acao === 'remover' ? 'Removida desta publicação' : 'Publicação atualizada')
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    } catch (e) {
+      setUnidadeMsg(`Falhou: ${(e as Error).message || 'tenta de novo.'}`)
+    } finally {
+      setUnidadeGuardando(false)
+    }
+  }
+
+  const criarCampanha = async () => {
+    setUnidadeGuardando(true)
+    try {
+      const tok = tokenDoPainel()
+      const resp = await fetch(urlArte('/ponte-admin/arte/unidade'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify({ acao: 'criar_campanha', titulo: draftTitulo.trim() || 'Campanha' }),
+      })
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+      const dados = (await resp.json()) as { campanha_id?: number }
+      if (dados.campanha_id != null) setDraftCampanha(String(dados.campanha_id))
+      setUnidadeMsg(
+        dados.campanha_id != null ? `Campanha #${dados.campanha_id} criada (30 dias)` : 'Campanha criada',
+      )
       void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
     } catch (e) {
       setUnidadeMsg(`Falhou: ${(e as Error).message || 'tenta de novo.'}`)
@@ -511,6 +546,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   {deckItem.serie || 'Acervo PNG'}
                   {deckItem.preco ? ` · ${deckItem.preco}` : ''}
                   {deckItem.uso ? ` · ${deckItem.uso}` : ''}
+                  {deckItem.valor != null && !deckItem.preco ? ` · R$ ${deckItem.valor}` : ''}
+                  {deckItem.finalidade ? ` · ${deckItem.finalidade}` : ''}
+                  {deckItem.campanha_id != null ? ` · campanha #${deckItem.campanha_id}` : ''}
                   {deckItem.palacio_id != null ? ` · #${deckItem.palacio_id}` : ''}
                   {deckItem.papel ? ` · ${deckItem.papel}` : ''}
                   {deckItem.publicacoes && deckItem.publicacoes.length > 1
@@ -717,7 +755,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                             {it.titulo || it.nome}
                           </div>
                           <div className="text-[10px] text-muted tabular-nums">
-                            {it.preco || grupos[it.grupo]?.rotulo || it.grupo}
+                            {it.valor != null ? `R$ ${it.valor}` : it.preco || grupos[it.grupo]?.rotulo || it.grupo}
                           </div>
                         </div>
                       </button>
@@ -809,7 +847,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       {it.titulo || it.nome}
                     </div>
                     <div className="text-[10px] text-muted tabular-nums">
-                      {it.preco || grupos[it.grupo]?.rotulo || it.grupo}
+                      {it.valor != null ? `R$ ${it.valor}` : it.preco || grupos[it.grupo]?.rotulo || it.grupo}
                     </div>
                   </div>
                 </button>
@@ -889,6 +927,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11.5px]">
               {(
                 [
+                  ['Valor', aberta.valor != null ? `R$ ${aberta.valor}` : ''],
+                  ['Finalidade', aberta.finalidade],
+                  ['Campanha', aberta.campanha_id != null ? `#${aberta.campanha_id}` : ''],
                   ['Série', aberta.serie],
                   ['Preço', aberta.preco],
                   ['Dimensões', aberta.dimensoes],
@@ -986,6 +1027,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       <option value="capa">Capa</option>
                       <option value="post">Post</option>
                       <option value="story">Story</option>
+                      <option value="reel">Reel</option>
                     </select>
                     <input
                       type="text"
@@ -1029,6 +1071,44 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       />
                     </div>
                   )}
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={draftValor}
+                      onChange={(e) => setDraftValor(e.target.value.replace(/[^\d.,]/g, ''))}
+                      placeholder="Valor R$"
+                      className="input w-[90px]"
+                      inputMode="decimal"
+                    />
+                    <select
+                      value={draftFinalidade}
+                      onChange={(e) => setDraftFinalidade(e.target.value)}
+                      className="rounded-[7px] border border-line bg-panel px-2 py-1 text-[11.5px] text-txt"
+                      aria-label="Finalidade"
+                    >
+                      <option value="">Sem finalidade</option>
+                      <option value="fotografia">Fotografia</option>
+                      <option value="desenho">Desenho</option>
+                      <option value="post">Post</option>
+                      <option value="composicao">Composição</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={draftCampanha}
+                      onChange={(e) => setDraftCampanha(e.target.value.replace(/^\D+/, ''))}
+                      placeholder="Campanha #"
+                      className="input w-[100px]"
+                      inputMode="numeric"
+                    />
+                    <button
+                      type="button"
+                      disabled={unidadeGuardando}
+                      onClick={() => void criarCampanha()}
+                      className="touch-alvo rounded-[7px] border border-dashed border-line bg-panel px-2 py-1 text-[11px] text-muted hover:text-accent disabled:opacity-50"
+                    >
+                      Nova campanha 30 dias
+                    </button>
+                  </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"

@@ -19,8 +19,8 @@ from typing import Any
 
 from . import db, passes, publicacoes
 
-TIPOS = ("tarefa", "obrigacao", "publicacao", "criacao")
-TIPOS_TRABALHO = ("tarefa", "publicacao", "criacao")
+TIPOS = ("tarefa", "obrigacao", "publicacao", "criacao", "campanha")
+TIPOS_TRABALHO = ("tarefa", "publicacao", "criacao", "campanha")
 PRIORIDADES = ("alta", "media", "baixa")
 STATUS = ("aberto", "fazendo", "feito", "cancelado")
 

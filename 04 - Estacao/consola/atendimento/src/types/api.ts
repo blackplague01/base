@@ -348,7 +348,7 @@ export interface PublicacaoLigada {
   estado_post: string
 }
 
-export type PalacioTipo = 'tarefa' | 'obrigacao' | 'publicacao' | 'criacao'
+export type PalacioTipo = 'tarefa' | 'obrigacao' | 'publicacao' | 'criacao' | 'campanha'
 export type PalacioPrioridade = 'alta' | 'media' | 'baixa'
 
 export interface PalacioItem {

@@ -32,7 +32,7 @@ import subprocess
 import sys
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -1077,6 +1077,12 @@ def _garantir_tabelas_unidade(con) -> None:
         " arte_numero INTEGER, nome TEXT NOT NULL DEFAULT '', grupo TEXT NOT NULL DEFAULT '',"
         " papel TEXT NOT NULL DEFAULT '', criado_em TEXT NOT NULL DEFAULT '')"
     )
+    for tabela in ("arte_unidades", "arte_unidades_nome"):
+        cols = {r[1] for r in con.execute(f"PRAGMA table_info({tabela})")}
+        if "valor" not in cols:
+            con.execute(f"ALTER TABLE {tabela} ADD COLUMN valor REAL")
+        if "finalidade" not in cols:
+            con.execute(f"ALTER TABLE {tabela} ADD COLUMN finalidade TEXT NOT NULL DEFAULT ''")
 
 
 def _vinculos_publicacao() -> dict[tuple[str, Any], list[dict[str, Any]]]:
@@ -1123,7 +1129,9 @@ def _sincronizar_publicacao(con, palacio_id: int, palacio_mod) -> None:
         str(primeira[3] or ""), str(primeira[2] or ""), primeira[1]
     )
     dados: dict[str, Any] = {"foto": foto_path} if foto_path else {}
-    if len(rows) > 1:
+    if (primeira[4] or "") == "reel":
+        dados["formato"] = "reels"
+    elif len(rows) > 1:
         dados["formato"] = "story" if (primeira[4] or "") == "story" else "carrossel"
     elif (primeira[4] or "") == "story":
         dados["formato"] = "story"
@@ -1166,13 +1174,20 @@ def _unidades_artes() -> dict[int, dict[str, Any]]:
                 " palacio_id INTEGER, papel TEXT NOT NULL DEFAULT '',"
                 " atualizado_em TEXT NOT NULL DEFAULT '')"
             )
+            _garantir_tabelas_unidade(con)
             rows = con.execute(
-                "SELECT numero, titulo, palacio_id, papel FROM arte_unidades"
+                "SELECT numero, titulo, palacio_id, papel, valor, finalidade FROM arte_unidades"
             ).fetchall()
     except Exception:
         return {}
     return {
-        int(r[0]): {"titulo": r[1] or "", "palacio_id": r[2], "papel": r[3] or ""}
+        int(r[0]): {
+            "titulo": r[1] or "",
+            "palacio_id": r[2],
+            "papel": r[3] or "",
+            "valor": r[4],
+            "finalidade": r[5] or "",
+        }
         for r in rows
     }
 
@@ -1187,8 +1202,9 @@ def _unidades_por_nome() -> dict[str, dict[str, Any]]:
                 " arte_numero INTEGER, palacio_id INTEGER, papel TEXT NOT NULL DEFAULT '',"
                 " atualizado_em TEXT NOT NULL DEFAULT '')"
             )
+            _garantir_tabelas_unidade(con)
             rows = con.execute(
-                "SELECT nome, titulo, serie, preco, arte_numero, palacio_id, papel"
+                "SELECT nome, titulo, serie, preco, arte_numero, palacio_id, papel, valor, finalidade"
                 " FROM arte_unidades_nome"
             ).fetchall()
     except Exception:
@@ -1201,6 +1217,8 @@ def _unidades_por_nome() -> dict[str, dict[str, Any]]:
             "arte_numero": r[4],
             "palacio_id": r[5],
             "papel": r[6] or "",
+            "valor": r[7],
+            "finalidade": r[8] or "",
         }
         for r in rows
     }
@@ -1222,8 +1240,27 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("numero invalido")
     titulo = str(payload.get("titulo") or "").strip()[:200]
     papel = str(payload.get("papel") or "").strip().lower()
-    if papel not in ("", "capa", "post", "story", "lamina"):
+    if papel not in ("", "capa", "post", "story", "reel", "lamina"):
         raise ValueError("papel invalido")
+    bruto_valor = payload.get("valor")
+    valor: float | None = None
+    if bruto_valor not in (None, ""):
+        try:
+            valor = float(bruto_valor)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("valor invalido") from exc
+        if valor < 0:
+            raise ValueError("valor invalido")
+    finalidade = str(payload.get("finalidade") or "").strip().lower()
+    if finalidade not in ("", "fotografia", "desenho", "post", "composicao"):
+        raise ValueError("finalidade invalida")
+    bruto_camp = payload.get("campanha_id")
+    campanha_id: int | None = None
+    if bruto_camp not in (None, ""):
+        try:
+            campanha_id = int(bruto_camp)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("campanha_id invalido") from exc
     bruto_pal = payload.get("palacio_id")
     palacio_id: int | None = None
     if bruto_pal not in (None, ""):
@@ -1242,6 +1279,22 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
             " atualizado_em TEXT NOT NULL DEFAULT '')"
         )
         _garantir_tabelas_unidade(con)
+        if str(payload.get("acao") or "").strip() == "criar_campanha":
+            dia_c = palacio_mod.hoje()
+            prazo_c = (datetime.fromisoformat(dia_c).date() + timedelta(days=30)).isoformat()
+            nova_c = palacio_mod.adicionar(
+                con,
+                {
+                    "dia": dia_c,
+                    "tipo": "campanha",
+                    "texto": titulo or "Campanha",
+                    "prioridade": "alta",
+                    "prazo": prazo_c,
+                    "origem": "arte-unidade",
+                },
+            )
+            con.commit()
+            return {"ok": True, "acao": "criar_campanha", "campanha_id": int(nova_c["id"])}
         acao_pub = str(payload.get("acao") or "").strip()
         if acao_pub in ("adicionar", "remover", "mover"):
             if palacio_id is None:
@@ -1303,14 +1356,14 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
             return {"ok": True, "acao": acao_pub, "palacio_id": palacio_id}
 
         atual = con.execute(
-            "SELECT titulo, palacio_id, papel FROM arte_unidades WHERE numero = ?",
+            "SELECT titulo, palacio_id, papel, valor, finalidade FROM arte_unidades WHERE numero = ?",
             (numero,),
         ).fetchone()
         if palacio_id is None and atual is not None:
             palacio_id = atual[1]
         if not titulo and atual is not None:
             titulo = atual[0] or ""
-        formato = "story" if papel == "story" else ("post" if papel == "post" else "feed")
+        formato = "story" if papel == "story" else ("reels" if papel == "reel" else ("post" if papel == "post" else "feed"))
 
         def _copiar_foto() -> str:
             caminho = _copiar_para_chamados_fotos(
@@ -1331,7 +1384,8 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
                 " atualizado_em TEXT NOT NULL DEFAULT '')"
             )
             atual_n = con.execute(
-                "SELECT palacio_id FROM arte_unidades_nome WHERE nome = ?", (nome,)
+                "SELECT palacio_id, valor, finalidade FROM arte_unidades_nome WHERE nome = ?",
+                (nome,),
             ).fetchone()
             if palacio_id is None and atual_n is not None:
                 palacio_id = atual_n[0]
@@ -1344,7 +1398,7 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
                     arte_numero = int(bruto_arte)
                 except (TypeError, ValueError) as exc:
                     raise ValueError("arte_numero invalido") from exc
-            formato_nome = "story" if papel == "story" else ("post" if papel == "post" else "feed")
+            formato_nome = "story" if papel == "story" else ("reels" if papel == "reel" else ("post" if papel == "post" else "feed"))
             if payload.get("criar_publicacao"):
                 novo_n = palacio_mod.adicionar(
                     con,
@@ -1365,14 +1419,25 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
                 _adicionar_membership(
                     con, palacio_id, arte_numero, nome, grupo, papel, palacio_mod, titulo
                 )
+            if "valor" not in payload and atual_n is not None:
+                valor = atual_n[1]
+            if "finalidade" not in payload and atual_n is not None:
+                finalidade = atual_n[2] or ""
+            if campanha_id is not None and palacio_id is not None:
+                if con.execute(
+                    "SELECT id FROM palacio_itens WHERE id = ?", (campanha_id,)
+                ).fetchone() is None:
+                    raise ValueError("campanha nao encontrada")
+                palacio_mod.atualizar(con, palacio_id, {"subtarefa_de": campanha_id})
             con.execute(
-                "INSERT INTO arte_unidades_nome(nome, titulo, serie, preco, arte_numero, palacio_id, papel, atualizado_em)"
-                " VALUES(?,?,?,?,?,?,?,?)"
+                "INSERT INTO arte_unidades_nome(nome, titulo, serie, preco, arte_numero, palacio_id, papel, valor, finalidade, atualizado_em)"
+                " VALUES(?,?,?,?,?,?,?,?,?,?)"
                 " ON CONFLICT(nome) DO UPDATE SET titulo=excluded.titulo,"
                 " serie=excluded.serie, preco=excluded.preco, arte_numero=excluded.arte_numero,"
                 " palacio_id=excluded.palacio_id, papel=excluded.papel,"
+                " valor=excluded.valor, finalidade=excluded.finalidade,"
                 " atualizado_em=excluded.atualizado_em",
-                (nome, titulo, serie_u, preco_u, arte_numero, palacio_id, papel, db.iso()),
+                (nome, titulo, serie_u, preco_u, arte_numero, palacio_id, papel, valor, finalidade, db.iso()),
             )
             con.commit()
             return {
@@ -1411,13 +1476,24 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
                 palacio_mod,
                 titulo,
             )
+        if "valor" not in payload and atual is not None:
+            valor = atual[3]
+        if "finalidade" not in payload and atual is not None:
+            finalidade = atual[4] or ""
+        if campanha_id is not None and palacio_id is not None:
+            if con.execute(
+                "SELECT id FROM palacio_itens WHERE id = ?", (campanha_id,)
+            ).fetchone() is None:
+                raise ValueError("campanha nao encontrada")
+            palacio_mod.atualizar(con, palacio_id, {"subtarefa_de": campanha_id})
         con.execute(
-            "INSERT INTO arte_unidades(numero, titulo, palacio_id, papel, atualizado_em)"
-            " VALUES(?,?,?,?,?)"
+            "INSERT INTO arte_unidades(numero, titulo, palacio_id, papel, valor, finalidade, atualizado_em)"
+            " VALUES(?,?,?,?,?,?,?)"
             " ON CONFLICT(numero) DO UPDATE SET titulo=excluded.titulo,"
             " palacio_id=excluded.palacio_id, papel=excluded.papel,"
+            " valor=excluded.valor, finalidade=excluded.finalidade,"
             " atualizado_em=excluded.atualizado_em",
-            (numero, titulo, palacio_id, papel, db.iso()),
+            (numero, titulo, palacio_id, papel, valor, finalidade, db.iso()),
         )
         con.commit()
     return {"ok": True, "numero": numero, "titulo": titulo, "palacio_id": palacio_id, "papel": papel}
@@ -1664,6 +1740,10 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     item["titulo"] = u["titulo"]
                 item["palacio_id"] = u["palacio_id"]
                 item["papel"] = u["papel"]
+                if u.get("valor") is not None:
+                    item["valor"] = u["valor"]
+                if u.get("finalidade"):
+                    item["finalidade"] = u["finalidade"]
     unidades_nome = _unidades_por_nome()
     if unidades_nome:
         for chave in ("flash", "curadoria", "posts"):
@@ -1683,6 +1763,10 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     item["palacio_id"] = u["palacio_id"]
                 if u["papel"]:
                     item["papel"] = u["papel"]
+                if u.get("valor") is not None:
+                    item["valor"] = u["valor"]
+                if u.get("finalidade"):
+                    item["finalidade"] = u["finalidade"]
     vinculos = _vinculos_publicacao()
     if vinculos:
         for chave in ("acervo", "previas", "recortes", "flash", "curadoria", "posts"):
@@ -1699,6 +1783,27 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     item["palacio_id"] = lst[0]["palacio_id"]
                     if not item.get("papel"):
                         item["papel"] = lst[0]["papel"]
+    try:
+        with db.connect() as _conn:
+            submap = {
+                int(r[0]): int(r[1])
+                for r in _conn.execute(
+                    "SELECT id, subtarefa_de FROM palacio_itens"
+                    " WHERE subtarefa_de IS NOT NULL AND subtarefa_de != ''"
+                )
+                if r[1] is not None
+            }
+    except Exception:
+        submap = {}
+    if submap:
+        for chave in ("acervo", "previas", "recortes", "flash", "curadoria", "posts"):
+            for item in grupos.get(chave, {}).get("itens", []):
+                pid = item.get("palacio_id")
+                if pid is None and chave == "posts":
+                    pid = item.get("numero")
+                cid = submap.get(pid) if pid is not None else None
+                if cid is not None:
+                    item["campanha_id"] = cid
     return {
         "ok": True,
         "drive_ok": pasta_drive.is_dir(),
