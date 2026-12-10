@@ -2471,6 +2471,8 @@ def argumentar_chamado(
     autor = str(payload.get("autor") or "Marcus").strip() or "Marcus"
     if autor not in ("Raven", "Mercurio", "Marcus"):
         autor = "Marcus"
+    if modo in ("pausar", "retomar") and autor != "Marcus":
+        raise ValueError("pausa e do admin (Marcus)")
 
     caixa = _ler_caixa_chamados(alvo)
     pai = next((m for m in caixa.get("mensagens", []) if m.get("id") == parent_id), None)

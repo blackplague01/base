@@ -520,6 +520,22 @@ def calcular_meta_do_turno(
     """Devolve a próxima tarefa prioritária e recompensa/SLA por agente para eliminar esperas."""
     ordem_prio = {"urgente": 0, "alta": 1, "normal": 2, "baixa": 3}
 
+    _por_id_meta = {m.get("id"): m for m in caixa.get("mensagens", []) if m.get("id")}
+
+    def _raiz_meta(m: dict[str, Any]) -> dict[str, Any]:
+        vistos_m: set[str] = set()
+        atual_m = m
+        while True:
+            pai_m = str(atual_m.get("em_resposta_a") or "")
+            if not pai_m or pai_m in vistos_m or pai_m not in _por_id_meta:
+                return atual_m
+            vistos_m.add(str(atual_m.get("id") or ""))
+            atual_m = _por_id_meta[pai_m]
+
+    def _esta_pausado_meta(m: dict[str, Any]) -> bool:
+        ps = _raiz_meta(m).get("pausas") or []
+        return bool(ps) and not ps[-1].get("ate")
+
     def _melhor_para(alvo: str, combo: float) -> dict[str, Any] | None:
         candidatos = [
             m
@@ -527,6 +543,7 @@ def calcular_meta_do_turno(
             if not m.get("resolvido")
             and str(m.get("para") or "") == alvo
             and not _eh_observado_sem_acao(m)
+            and not _esta_pausado_meta(m)
         ]
         if not candidatos:
             return None

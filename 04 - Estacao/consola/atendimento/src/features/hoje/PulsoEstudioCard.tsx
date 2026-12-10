@@ -7,6 +7,7 @@ import {
   Copy,
   MessageCircle,
   MessageSquarePlus,
+  LoaderCircle,
   Pause,
   Radio,
   RotateCcw,
@@ -474,7 +475,7 @@ export function RadarUrgenciasCard({
                       : 'À espera — quem tem a vez finaliza ao responder/concluir; o resultado e a prova aparecem na Mesa'
                   }
                 >
-                  <Pause size={20} />
+                  {estaPausado ? <LoaderCircle size={20} className="animate-spin" /> : <Pause size={20} />}
                   <span className="text-[10px] font-bold tabular-nums leading-none">{esperaTexto}</span>
                 </div>
                 <span
