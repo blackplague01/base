@@ -40,6 +40,10 @@ COLUNAS = {
         "valor_total", "valor_sinal", "status", "descricao", "criado_em",
     ),
     "meta": ("key", "value"),
+    "tarefa_passes": (
+        "id", "tarefa_id", "chamado_id", "de", "para", "quando", "pontos",
+    ),
+    "palacio_itens": ("pontos_base", "dono_vez"),
 }
 
 

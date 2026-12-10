@@ -205,6 +205,21 @@ def remover_foto_local_se_gerenciada(foto_atual: str, pasta_fotos: Path) -> None
         pass
 
 
+def normalizar_palacio_id(valor: Any) -> int | None:
+    """A tarefa do Palacio a que o chamado se refere (None = sem ligacao).
+
+    Sem `palacio_id` nao ha passe registado numa tarefa: um passe so soma
+    pontos a uma tarefa quando esta explicitamente ligado a ela.
+    """
+    if valor is None or str(valor).strip() == "":
+        return None
+    try:
+        numero = int(valor)
+    except (TypeError, ValueError):
+        return None
+    return numero if numero > 0 else None
+
+
 def resolver_cliente_ref(cliente_id: Any, cliente_nome: Any = "") -> tuple[int | None, str]:
     nome_hint = str(cliente_nome or "").strip()[:120]
     if cliente_id in (None, "", 0, "0"):
@@ -303,6 +318,7 @@ def criar_item_mercurio(
     if tipo_midia not in FORMATOS_MIDIA:
         tipo_midia = ""
     cid, cnome = resolver_cliente_ref(payload.get("cliente_id"), payload.get("cliente_nome") or "")
+    palacio_id = normalizar_palacio_id(payload.get("palacio_id"))
 
     item = {
         "id": f"msg_{int(time.time())}_{secrets.token_hex(3)}",
@@ -310,6 +326,7 @@ def criar_item_mercurio(
         "de": "Mercurio",
         "para": "Raven",
         "em_resposta_a": ref_id,
+        "palacio_id": palacio_id,
         "prioridade": prioridade,
         "categoria": categoria,
         "acao_requerida": acao_req,
@@ -346,6 +363,8 @@ def emitir_item_raven(
     cliente_nome: str = "",
     caminho: Path | None = None,
     caixa: dict[str, Any],
+    em_resposta_a: str = "",
+    palacio_id: Any = None,
 ) -> dict[str, Any]:
     alvo = caminho or CHAMADOS_PATH_PADRAO
     cid = f"chm_{int(time.time())}_{secrets.token_hex(3)}"
@@ -370,6 +389,8 @@ def emitir_item_raven(
         "quando": db.iso(),
         "de": "Raven",
         "para": "Mercurio",
+        "em_resposta_a": str(em_resposta_a or "").strip()[:60],
+        "palacio_id": normalizar_palacio_id(palacio_id),
         "prioridade": normalizar_prioridade(prioridade, assunto, mensagem, categoria=cat),
         "categoria": cat,
         "acao_requerida": str(acao_requerida or "").strip()[:240],

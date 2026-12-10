@@ -23,9 +23,9 @@ from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from atendimento import clientes, db, ponte_muse
+    from atendimento import clientes, db, palacio, passes, ponte_muse
 else:
-    from . import clientes, db, ponte_muse
+    from . import clientes, db, palacio, passes, ponte_muse
 
 VERIFICACOES = 0
 
@@ -639,6 +639,93 @@ def correr_testes() -> None:
                 and "atividades_hoje" in idx_cnt,
                 "urgentes_abertos deve contar apenas 'urgente' (sem confundir com 'alta') e expor publicacoes_hoje/atividades_hoje",
             )
+
+            # 15. Jogo do passe: chamado em resposta com acao + palacio_id regista
+            # o passe; observado/informativo e comentar nunca contam.
+            conn_p = db.connect()
+            try:
+                tarefa_p = palacio.adicionar(
+                    conn_p,
+                    {"dia": "2026-12-09", "tipo": "tarefa", "texto": "tarefa do passe",
+                     "pontos_base": 2, "dono_vez": "Raven"},
+                )
+                tid = tarefa_p["id"]
+                ok(tarefa_p["pontos_total"] == 2.0, "tarefa do passe criada com base 2")
+
+                # Sem palacio_id: nao ha passe, mesmo com acao pedida.
+                sem_tarefa = ponte_muse.responder_chamado_mercurio(
+                    {"em_resposta_a": "chm_origem", "acao_requerida": "Fazer X",
+                     "assunto": "Resposta sem tarefa", "mensagem": "Vou fazer"},
+                    caminho=caixa_hig,
+                )
+                ok(
+                    sem_tarefa["ok"] is True and "passe" not in sem_tarefa,
+                    "sem palacio_id nao devia registar passe",
+                )
+                ok(passes.passes_da_tarefa(conn_p, tid) == [], "sem passe sem palacio_id")
+
+                # Com os 4 sinais: regista o passe e passa a vez.
+                com_tarefa = ponte_muse.responder_chamado_mercurio(
+                    {"em_resposta_a": "chm_origem", "acao_requerida": "Aplicar local",
+                     "palacio_id": tid, "assunto": "Passe para a Raven",
+                     "mensagem": "Passei a bola para ti"},
+                    caminho=caixa_hig,
+                )
+                ok(
+                    com_tarefa["ok"] is True and "passe" in com_tarefa,
+                    "resposta com acao + palacio_id devia registar passe",
+                )
+                ok(
+                    com_tarefa["passe"]["de"] == "Mercurio"
+                    and com_tarefa["passe"]["para"] == "Raven"
+                    and com_tarefa["passe"]["pontos"] == 0.25,
+                    "passe com de/para e 0.25",
+                )
+                ok(passes.pontos_total(conn_p, tid) == 2.25, "pontos_total 2 + 0.25")
+                item_p = palacio.atualizar(conn_p, tid, {"texto": "tarefa do passe"})
+                ok(item_p["dono_vez"] == "Raven", "a vez passou para a Raven")
+
+                # Observado (sem acao_requerida): nunca conta como passe.
+                observado = ponte_muse.responder_chamado_mercurio(
+                    {"em_resposta_a": com_tarefa["registrado"]["id"], "palacio_id": tid,
+                     "assunto": "Observado", "mensagem": "Observado"},
+                    caminho=caixa_hig,
+                )
+                ok(
+                    observado["ok"] is True and "passe" not in observado,
+                    "observado nunca devia registar passe",
+                )
+                ok(len(passes.passes_da_tarefa(conn_p, tid)) == 1, "observado nao soma passe")
+
+                # Compositor do Radar: modo passar regista; modo comentar nao.
+                pai = com_tarefa["registrado"]
+                arg_passar = ponte_muse.argumentar_chamado(
+                    {"id": pai["id"], "mensagem": "Faz tu", "modo": "passar",
+                     "autor": "Raven", "acao_requerida": "Fazer o visual"},
+                    caminho=caixa_hig,
+                )
+                ok(
+                    arg_passar["ok"] is True and "passe" in arg_passar,
+                    "argumentar modo passar devia registar passe",
+                )
+                ok(
+                    arg_passar["passe"]["de"] == "Raven"
+                    and arg_passar["passe"]["para"] == "Mercurio",
+                    "passe do argumentar Raven -> Mercurio",
+                )
+                arg_comentar = ponte_muse.argumentar_chamado(
+                    {"id": pai["id"], "mensagem": "Concordo", "modo": "comentar",
+                     "autor": "Mercurio"},
+                    caminho=caixa_hig,
+                )
+                ok(
+                    arg_comentar["ok"] is True and "passe" not in arg_comentar,
+                    "argumentar modo comentar nunca devia registar passe",
+                )
+                ok(len(passes.passes_da_tarefa(conn_p, tid)) == 2, "so dois passes registados")
+                ok(passes.pontos_total(conn_p, tid) == 2.5, "pontos_total 2 + 0.25 + 0.25")
+            finally:
+                conn_p.close()
         finally:
             srv.shutdown()
             srv.server_close()

@@ -17,7 +17,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
-from . import db
+from . import db, passes
 
 TIPOS = ("tarefa", "obrigacao", "publicacao", "criacao")
 TIPOS_TRABALHO = ("tarefa", "publicacao", "criacao")
@@ -223,6 +223,12 @@ def item_json(row) -> dict[str, Any]:
         "formato": row["formato"] if "formato" in row.keys() else "",
         "foto": row["foto"] if "foto" in row.keys() else "",
         "estado_post": row["estado_post"] if "estado_post" in row.keys() else "",
+        # Jogo do passe: base da tarefa e de quem e' a vez ('' = sem dono).
+        # O `pontos_total` (derivado) e' anexado por quem tem a conexao.
+        "pontos_base": float(row["pontos_base"] or 0)
+        if "pontos_base" in row.keys()
+        else 0.0,
+        "dono_vez": row["dono_vez"] if "dono_vez" in row.keys() else "",
         **_estado_prazo(prazo, bool(row["feito"]), hoje()),
         "status": row["status"],
         "feito": bool(row["feito"]),
@@ -233,13 +239,31 @@ def item_json(row) -> dict[str, Any]:
     }
 
 
+def _anexar_pontos_totais(conn, itens: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Anexa o `pontos_total` derivado a cada item, numa so consulta (sem N+1)."""
+    if not itens:
+        return itens
+    totais = passes.pontos_por_tarefa(conn, [i["id"] for i in itens])
+    for item in itens:
+        item["pontos_total"] = totais.get(item["id"], float(item.get("pontos_base") or 0))
+    return itens
+
+
+def _anexar_pontos(conn, item: dict[str, Any]) -> dict[str, Any]:
+    """Anexa `pontos_total` + historico de passes a um item so (card / Radar)."""
+    resumo = passes.resumo_pontos(conn, item["id"])
+    item["pontos_total"] = resumo["pontos_total"]
+    item["passes"] = resumo["passes"]
+    return item
+
+
 def listar(conn, dia: str) -> list[dict[str, Any]]:
     rows = conn.execute(
         "SELECT * FROM palacio_itens WHERE dia = ? "
         "ORDER BY tipo, ordem, id",
         (dia,),
     ).fetchall()
-    return [item_json(r) for r in rows]
+    return _anexar_pontos_totais(conn, [item_json(r) for r in rows])
 
 
 def atrasados(conn, dia: str | None = None) -> list[dict[str, Any]]:
@@ -252,7 +276,7 @@ def atrasados(conn, dia: str | None = None) -> list[dict[str, Any]]:
         ") ORDER BY COALESCE(NULLIF(prazo, ''), dia), prioridade, id",
         (hoje_str, hoje_str),
     ).fetchall()
-    return [item_json(r) for r in rows]
+    return _anexar_pontos_totais(conn, [item_json(r) for r in rows])
 
 
 def vencem_hoje(conn, dia: str | None = None) -> list[dict[str, Any]]:
@@ -265,7 +289,7 @@ def vencem_hoje(conn, dia: str | None = None) -> list[dict[str, Any]]:
         ") ORDER BY prioridade, id",
         (hoje_str, hoje_str),
     ).fetchall()
-    return [item_json(r) for r in rows]
+    return _anexar_pontos_totais(conn, [item_json(r) for r in rows])
 
 
 def resumo_dia(conn, dia: str) -> dict[str, Any]:
@@ -358,6 +382,18 @@ def adicionar(conn, dados: dict[str, Any]) -> dict[str, Any]:
     if not prazo and tipo == "obrigacao":
         prazo = dia
 
+    # Jogo do passe: base da tarefa e de quem e' a vez na criacao.
+    # A atribuicao inicial nao e' passe (nao ha dono anterior).
+    try:
+        pontos_base = float(dados.get("pontos_base") or 0)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("pontos_base invalido") from exc
+    if pontos_base < 0:
+        raise ValueError("pontos_base nao pode ser negativo")
+    dono_vez = str(dados.get("dono_vez") or "").strip()
+    if dono_vez and dono_vez not in passes.DONOS_VEZ:
+        raise ValueError(f"dono_vez invalido: {dono_vez}")
+
     garantir_dia(conn, dia)
     ordem_row = conn.execute(
         "SELECT COALESCE(MAX(ordem), 0) + 1 AS n FROM palacio_itens WHERE dia = ?",
@@ -368,8 +404,9 @@ def adicionar(conn, dados: dict[str, Any]) -> dict[str, Any]:
         "INSERT INTO palacio_itens("
         " dia, tipo, texto, materia, alvo, prioridade, hora, aviso,"
         " observacao, prazo, link_publicado, formato, foto, estado_post,"
-        " status, feito, ordem, criado_em, feito_em, origem"
-        ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        " status, feito, ordem, criado_em, feito_em, origem,"
+        " pontos_base, dono_vez"
+        ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             dia,
             tipo,
@@ -391,13 +428,15 @@ def adicionar(conn, dados: dict[str, Any]) -> dict[str, Any]:
             db.iso(),
             "",
             str(dados.get("origem") or "manual").strip()[:60],
+            pontos_base,
+            dono_vez,
         ),
     )
     conn.commit()
     row = conn.execute(
         "SELECT * FROM palacio_itens WHERE id = ?", (cur.lastrowid,)
     ).fetchone()
-    return item_json(row)
+    return _anexar_pontos(conn, item_json(row))
 
 
 def atualizar(conn, item_id: int, dados: dict[str, Any]) -> dict[str, Any]:
@@ -442,6 +481,26 @@ def atualizar(conn, item_id: int, dados: dict[str, Any]) -> dict[str, Any]:
             prioridade = "media"
         add("prioridade", prioridade)
 
+    # Jogo do passe: base da tarefa e de quem e' a vez.
+    if "pontos_base" in dados:
+        try:
+            base = float(dados.get("pontos_base") or 0)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("pontos_base invalido") from exc
+        if base < 0:
+            raise ValueError("pontos_base nao pode ser negativo")
+        add("pontos_base", base)
+
+    dono_anterior = (
+        str(row["dono_vez"] or "").strip() if "dono_vez" in row.keys() else ""
+    )
+    dono_novo: str | None = None
+    if "dono_vez" in dados:
+        dono_novo = str(dados["dono_vez"] or "").strip()
+        if dono_novo and dono_novo not in passes.DONOS_VEZ:
+            raise ValueError(f"dono_vez invalido: {dono_novo}")
+        add("dono_vez", dono_novo)
+
     for coluna in ("materia", "alvo", "observacao", "link_publicado", "formato", "foto", "estado_post"):
         if coluna in dados:
             limites = {"link_publicado": 500, "foto": 2000, "formato": 40, "estado_post": 40}
@@ -471,7 +530,7 @@ def atualizar(conn, item_id: int, dados: dict[str, Any]) -> dict[str, Any]:
         add("prazo", row["dia"])
 
     if not campos:
-        return item_json(row)
+        return _anexar_pontos(conn, item_json(row))
 
     valores.append(int(item_id))
     conn.execute(
@@ -481,7 +540,22 @@ def atualizar(conn, item_id: int, dados: dict[str, Any]) -> dict[str, Any]:
     novo = conn.execute(
         "SELECT * FROM palacio_itens WHERE id = ?", (int(item_id),)
     ).fetchone()
-    return item_json(novo)
+    # Sinal (ii): a vez mudou de A para B (ambos nao vazios) -- regista o passe.
+    # A atribuicao inicial (sem dono anterior) nao e' passe.
+    if (
+        dono_novo is not None
+        and dono_anterior
+        and dono_novo
+        and dono_anterior != dono_novo
+    ):
+        passes.registrar_passe(
+            conn,
+            int(item_id),
+            str(dados.get("chamado_id") or ""),
+            de=dono_anterior,
+            para=dono_novo,
+        )
+    return _anexar_pontos(conn, item_json(novo))
 
 
 def marcar_feito(conn, item_id: int, feito: bool = True) -> dict[str, Any]:
@@ -503,10 +577,12 @@ def marcar_feito(conn, item_id: int, feito: bool = True) -> dict[str, Any]:
     row = conn.execute(
         "SELECT * FROM palacio_itens WHERE id = ?", (int(item_id),)
     ).fetchone()
-    return item_json(row)
+    return _anexar_pontos(conn, item_json(row))
 
 
 def remover(conn, item_id: int) -> bool:
+    # Cascata explicita: apagar a tarefa apaga o seu historico de passes.
+    passes.remover_da_tarefa(conn, item_id)
     cur = conn.execute(
         "DELETE FROM palacio_itens WHERE id = ?", (int(item_id),)
     )
