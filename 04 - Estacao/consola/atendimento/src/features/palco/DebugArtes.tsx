@@ -44,7 +44,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
       return []
     }
   })
-  const [pilhas, setPilhas] = useState<Record<string, string>>(() => {
+  const [pilhasNomeadas, setPilhasNomeadas] = useState<Record<string, string>>(() => {
     try {
       return JSON.parse(localStorage.getItem('debug-pilhas-v1') || '{}') as Record<string, string>
     } catch {
@@ -53,6 +53,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   })
   const [verUsadas, setVerUsadas] = useState(false)
   const [pilhaAtiva, setPilhaAtiva] = useState('todas')
+  const [pilhaSelecionada, setPilhaSelecionada] = useState<string | null>(null)
 
   useEffect(() => {
     try {
@@ -63,11 +64,11 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   }, [usadas])
   useEffect(() => {
     try {
-      localStorage.setItem('debug-pilhas-v1', JSON.stringify(pilhas))
+      localStorage.setItem('debug-pilhas-v1', JSON.stringify(pilhasNomeadas))
     } catch {
       /* sem persistência */
     }
-  }, [pilhas])
+  }, [pilhasNomeadas])
 
   useEffect(() => {
     setDeckIdx(0)
@@ -93,15 +94,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   }, [dados, grupo, serie, texto])
 
   const chaveItem = (it: DebugArteItem) => `${it.grupo}:${it.nome}`
-  const listaDeck = useMemo(() => {
-    if (grupo !== 'acervo') return []
-    let base = itens.filter((it) => verUsadas || !usadas.includes(chaveItem(it)))
-    if (pilhaAtiva !== 'todas')
-      base = base.filter((it) => pilhas[chaveItem(it)] === pilhaAtiva)
-    return base
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [itens, grupo, verUsadas, usadas, pilhaAtiva, pilhas])
-  const nomesPilhas = useMemo(() => [...new Set(Object.values(pilhas))].sort(), [pilhas])
+  const nomesPilhas = useMemo(() => [...new Set(Object.values(pilhasNomeadas))].sort(), [pilhasNomeadas])
   const acervoTodos = dados?.grupos?.acervo?.itens ?? []
   const acervoRestantes = acervoTodos.filter((it) => !usadas.includes(chaveItem(it)))
   const numerosAcervo = new Set<number>()
@@ -118,6 +111,60 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     if (it.grupo === 'posts' && nomesCanonicos.has(it.nome)) return false
     return true
   }
+
+  const gruposPilha = useMemo(() => {
+    const mapa = new Map<string, DebugArteItem[]>()
+    const avulsas: DebugArteItem[] = []
+    const push = (k: string, it: DebugArteItem) => {
+      const arr = mapa.get(k) ?? []
+      arr.push(it)
+      mapa.set(k, arr)
+    }
+    for (const c of Object.keys(grupos)) {
+      for (const it of grupos[c]?.itens ?? []) {
+        if (c === 'acervo') push('acervo', it)
+        else if (c === 'previas') {
+          if (it.numero == null || !numerosAcervo.has(it.numero)) avulsas.push(it)
+        } else if (c === 'posts') {
+          const m = it.nome.match(/^story_(\d{4})(\d{2})(\d{2})_/)
+          if (m) push(`story-${m[1]}${m[2]}${m[3]}`, it)
+          else avulsas.push(it)
+        } else push(c, it)
+      }
+    }
+    const rotuloDe = (k: string): string => {
+      if (k.startsWith('story-')) {
+        const d = k.slice(6)
+        return `Story ${d.slice(6, 8)}/${d.slice(4, 6)}`
+      }
+      return grupos[k]?.rotulo ?? k
+    }
+    const pilhas = [...mapa.entries()].map(([chave, lst]) => ({
+      chave,
+      rotulo: rotuloDe(chave),
+      itens: [...lst].sort((a, b) => a.nome.localeCompare(b.nome)),
+      postados: lst.filter((i) => i.postado).length,
+    }))
+    pilhas.sort((a, b) => a.rotulo.localeCompare(b.rotulo))
+    return { pilhas, avulsas }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dados])
+
+  const listaDeck = useMemo(() => {
+    let base: DebugArteItem[]
+    if (pilhaSelecionada) {
+      base = gruposPilha.pilhas.find((p) => p.chave === pilhaSelecionada)?.itens ?? []
+    } else if (grupo === 'acervo') {
+      base = itens
+    } else {
+      return []
+    }
+    base = base.filter((it) => verUsadas || !usadas.includes(chaveItem(it)))
+    if (pilhaAtiva !== 'todas')
+      base = base.filter((it) => pilhasNomeadas[chaveItem(it)] === pilhaAtiva)
+    return base
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itens, grupo, verUsadas, usadas, pilhaAtiva, pilhasNomeadas, pilhaSelecionada, gruposPilha])
 
   const deckItem = listaDeck.length ? listaDeck[Math.min(deckIdx, listaDeck.length - 1)] : null
   const listaModal = grupo === 'acervo' ? listaDeck : itens.filter(visivelNaGrelha)
@@ -163,7 +210,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     const nome = window.prompt('Nome da nova pilha para esta carta:')
     const limpo = (nome || '').trim()
     if (!limpo) return
-    setPilhas((p) => ({ ...p, [chaveItem(deckItem)]: limpo }))
+    setPilhasNomeadas((p) => ({ ...p, [chaveItem(deckItem)]: limpo }))
     setPilhaAtiva(limpo)
     setDeckIdx(0)
   }
@@ -242,7 +289,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
 
           {itens.length === 0 ? (
             <p className="mt-3 text-[12px] text-muted">Nenhuma peça com estes filtros.</p>
-          ) : grupo === 'acervo' && listaDeck.length === 0 ? (
+          ) : (grupo === 'acervo' || pilhaSelecionada) && listaDeck.length === 0 ? (
             <div className="mt-3 rounded-[9px] border border-line bg-panel2/50 p-4 text-center">
               <p className="text-[12px] text-muted">
                 Pilha vazia —{' '}
@@ -262,6 +309,21 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
             </div>
           ) : deckItem ? (
             <div className="mt-3">
+              {pilhaSelecionada && (
+                <div className="mb-2 flex items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPilhaSelecionada(null)}
+                    className="text-[11px] font-semibold text-accent hover:underline"
+                  >
+                    ‹ Todas as pilhas
+                  </button>
+                  <span className="text-[11px] text-muted">
+                    {gruposPilha.pilhas.find((p) => p.chave === pilhaSelecionada)?.rotulo ??
+                      pilhaSelecionada}
+                  </span>
+                </div>
+              )}
               <div className="relative mx-auto w-full max-w-[440px]">
                 <div className="absolute inset-0 rotate-[-2deg] rounded-[10px] border border-line bg-panel2" />
                 <div className="absolute inset-0 rotate-[1.5deg] rounded-[10px] border border-line bg-panel2/70" />
@@ -285,13 +347,19 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 </button>
               </div>
               <div className="mt-2 text-center">
-                <div className="text-[12px] font-semibold text-txt">
-                  {deckItem.titulo || deckItem.nome}
+                <div className="flex items-center justify-center gap-1.5 text-[12px] font-semibold text-txt">
+                  <span>{deckItem.titulo || deckItem.nome}</span>
+                  {deckItem.postado && (
+                    <span className="rounded-full border border-ok/40 bg-ok/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-ok">
+                      Postado
+                    </span>
+                  )}
                 </div>
                 <div className="text-[11px] text-muted">
                   {deckItem.numero != null ? `#${deckItem.numero} · ` : ''}
                   {deckItem.serie || 'Acervo PNG'}
                   {deckItem.preco ? ` · ${deckItem.preco}` : ''}
+                  {deckItem.uso ? ` · ${deckItem.uso}` : ''}
                 </div>
               </div>
               <div className="mt-2 flex items-center justify-center gap-2">
@@ -381,6 +449,114 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 Pilhas de transparentes: uma carta de cada vez — clica na carta para avançar.
               </p>
             </div>
+          ) : !pilhaSelecionada && grupo === '' ? (
+            <div className="mt-3 space-y-4">
+              <div>
+                <h3 className="mb-2 text-[12px] font-semibold text-txt">Pilhas por categoria</h3>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                  {gruposPilha.pilhas.map((p) => (
+                    <button
+                      key={p.chave}
+                      type="button"
+                      onClick={() => {
+                        setPilhaSelecionada(p.chave)
+                        setDeckIdx(0)
+                      }}
+                      className="group relative overflow-hidden rounded-[9px] border border-line bg-[#7a1414] p-2 text-left hover:border-accent/60"
+                      title={`Folhear ${p.rotulo}`}
+                    >
+                      <div className="absolute inset-1 rotate-[-2deg] rounded-[8px] border border-white/20 bg-[#5f1010]" />
+                      <div className="absolute inset-1 rotate-[1.5deg] rounded-[8px] border border-white/15 bg-[#6d1212]" />
+                      <div className="relative h-44">
+                        {p.itens.slice(0, 3).map((it, idx) => (
+                          <span
+                            key={it.nome}
+                            className="absolute left-1/2 top-1/2 shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
+                            style={{
+                              transform: `translate(-50%,-55%) rotate(${(idx - 1) * 5}deg) translateX(${(idx - 1) * 30}px)`,
+                            }}
+                          >
+                            {it.thumb ? (
+                              <ThumbImg
+                                rel={it.thumb}
+                                alt={it.nome}
+                                className="h-32 w-28 rounded-[6px] border border-white/30 bg-[#7a1414] object-contain p-1"
+                              />
+                            ) : (
+                              <span className="block h-32 w-28 rounded-[6px] border border-white/30 bg-[#7a1414]" />
+                            )}
+                          </span>
+                        ))}
+                        <span className="absolute bottom-1 right-1 rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-[#7a1414] tabular-nums">
+                          {p.itens.length} cartas
+                        </span>
+                      </div>
+                      <div className="relative px-1 pb-1">
+                        <div className="truncate text-[11px] font-medium text-white">{p.rotulo}</div>
+                        <div className="text-[10px] text-white/70">
+                          {p.postados > 0 ? `${p.postados}/${p.itens.length} postados · ` : ''}
+                          clica para folhear
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h3 className="mb-2 text-[12px] font-semibold text-txt">Avulsas</h3>
+                {gruposPilha.avulsas.length === 0 ? (
+                  <p className="text-[12px] text-muted">Nenhuma imagem avulsa.</p>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                    {gruposPilha.avulsas.map((it) => (
+                      <button
+                        key={`${it.grupo}:${it.nome}`}
+                        type="button"
+                        onClick={() => setAberta(it)}
+                        className="overflow-hidden rounded-[9px] border border-line bg-panel2/50 text-left hover:border-accent/50"
+                      >
+                        {it.thumb ? (
+                          <ThumbImg
+                            rel={it.thumb}
+                            alt={it.nome}
+                            className="h-44 w-full bg-[#7a1414] object-contain p-1.5"
+                          />
+                        ) : (
+                          <div className="flex h-44 w-full items-center justify-center bg-[#7a1414] text-[11px] text-white/85">
+                            sem arquivo local
+                          </div>
+                        )}
+                        <div className="space-y-0.5 px-2 pb-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {it.numero != null && (
+                              <span className="rounded bg-accent/15 px-1 py-0.5 font-mono text-[9.5px] font-bold text-accent">
+                                #{it.numero}
+                              </span>
+                            )}
+                            {it.serie && (
+                              <span className="rounded bg-panel px-1 py-0.5 text-[9px] font-semibold uppercase text-muted">
+                                {it.serie}
+                              </span>
+                            )}
+                            {it.postado && (
+                              <span className="rounded-full border border-ok/40 bg-ok/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-ok">
+                                Postado
+                              </span>
+                            )}
+                          </div>
+                          <div className="truncar text-[11px] font-medium text-txt" title={it.nome}>
+                            {it.titulo || it.nome}
+                          </div>
+                          <div className="text-[10px] text-muted tabular-nums">
+                            {it.preco || grupos[it.grupo]?.rotulo || it.grupo}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           ) : (
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {grupo === '' && acervoTodos.length > 0 && (
@@ -454,6 +630,11 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                           {it.serie}
                         </span>
                       )}
+                      {it.postado && (
+                        <span className="rounded-full border border-ok/40 bg-ok/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-ok">
+                          Postado
+                        </span>
+                      )}
                     </div>
                     <div className="truncar text-[11px] font-medium text-txt" title={it.nome}>
                       {it.titulo || it.nome}
@@ -487,6 +668,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   {grupos[aberta.grupo]?.rotulo ?? aberta.grupo}
                   {aberta.numero != null ? ` · #${aberta.numero}` : ''}
                   {idxModal >= 0 ? ` · ${idxModal + 1}/${listaModal.length}` : ''}
+                  {aberta.postado ? ' · postado' : ''}
                 </div>
               </div>
               <button

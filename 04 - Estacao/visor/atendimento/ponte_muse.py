@@ -1180,9 +1180,9 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
     try:
         with db.connect() as _conn:
             for r in _conn.execute(
-                "SELECT id, texto, dia, foto FROM palacio_itens WHERE foto != ''"
+                "SELECT id, texto, dia, feito, foto FROM palacio_itens WHERE foto != ''"
             ):
-                foto_txt = str(r[3] or "")
+                foto_txt = str(r[4] or "")
                 nome_arq = (
                     foto_txt.rsplit("arq=", 1)[-1].split("&")[0]
                     if "arq=" in foto_txt
@@ -1193,6 +1193,7 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                         "numero": int(r[0]),
                         "titulo": str(r[1] or ""),
                         "uso": f"Palácio #{int(r[0])} · {r[2]}",
+                        "postado": bool(r[3]),
                     }
     except Exception:
         foto_para_item = {}
@@ -1247,6 +1248,7 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                         "dimensoes": (meta or {}).get("dimensoes", ""),
                         "proporcao": (meta or {}).get("proporcao", ""),
                         "uso": (meta or {}).get("uso", ""),
+                        "postado": bool((meta or {}).get("postado")),
                         "observacao": (meta or {}).get("observacao", ""),
                         "tamanho_bytes": arq.stat().st_size,
                         "thumb": f"/ponte-admin/arte/foto?g={chave}&a={quote(arq.name)}&w=200",

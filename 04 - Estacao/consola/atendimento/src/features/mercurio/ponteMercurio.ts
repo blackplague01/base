@@ -165,6 +165,7 @@ export interface DebugArteItem {
   proporcao?: string
   uso?: string
   observacao?: string
+  postado?: boolean
   tamanho_bytes?: number
   thumb: string
   full: string
