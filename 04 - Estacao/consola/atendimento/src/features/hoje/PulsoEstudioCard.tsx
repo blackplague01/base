@@ -424,11 +424,18 @@ export function RadarUrgenciasCard({
                 <div
                   role="status"
                   aria-label={estaPausado ? 'Pausado — relógio parado' : 'À espera — a contar tempo de resolução'}
-                  className={`flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-full border-2 shadow-sm ${
+                  className={`flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-full border-2 ${
                     estaPausado
-                      ? 'border-ok/70 bg-ok/15 text-ok'
-                      : 'border-err/70 bg-err/15 text-err'
+                      ? 'border-ok/70 bg-ok/15 text-ok shadow-[0_0_16px_rgba(74,222,128,0.45)]'
+                      : 'border-err/70 bg-err/15 text-err animate-pulse'
                   }`}
+                  style={
+                    estaPausado
+                      ? undefined
+                      : {
+                          boxShadow: `0 0 ${6 + Math.round(penalidadePts * 0.8)}px rgba(239, 68, 68, ${(0.25 + penalidadePts * 0.02).toFixed(2)})`,
+                        }
+                  }
                   title={
                     estaPausado
                       ? 'Pausado — o relógio parou; retoma para continuar a contagem'
