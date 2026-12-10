@@ -57,7 +57,7 @@ export function basePonteFotoUrl(): string {
   if (typeof window === 'undefined') return '/ponte-admin'
   const { hostname, port } = window.location
   if ((hostname === '127.0.0.1' || hostname === 'localhost') && port === '8770') {
-    return 'http://127.0.0.1:8775/ponte-admin'
+    return 'http://127.0.0.1:8776/ponte-admin'
   }
   return '/ponte-admin'
 }

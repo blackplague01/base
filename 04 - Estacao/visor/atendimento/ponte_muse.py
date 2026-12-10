@@ -1,6 +1,6 @@
 """Micro-Gateway HTTP blindado da Ponte Mercúrio (Meta Muse) <-> Raven.
 
-Escuta estritamente em loopback (`127.0.0.1:8775`) atrás do Tailscale Funnel
+Escuta estritamente em loopback (`127.0.0.1:8776`) atrás do Tailscale Funnel
 (`https://blackplague.tail05a46b.ts.net/muse`), completamente isolado do Hub
 principal (`:8770`) para garantir:
 
@@ -50,7 +50,7 @@ CHAMADOS_PATH_PADRAO = chamados_store.CHAMADOS_PATH_PADRAO
 CHAMADOS_FOTOS_PADRAO = chamados_store.CHAMADOS_FOTOS_PADRAO
 MESA_LOCAL_PADRAO = PASTA_VISOR / "mesa_debate.md"
 DRIVE_MERCURIO_PADRAO = Path(r"I:\Meu Drive\mercurio")
-PORTA_PADRAO = 8775
+PORTA_PADRAO = 8776
 PUBLIC_BASE_URL_PADRAO = "https://blackplague.tail05a46b.ts.net/muse"
 
 MAX_BODY_BYTES = 262_144  # 256 KB

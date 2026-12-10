@@ -283,10 +283,10 @@ export interface PainelMercurioDados {
 function basePonteUrl(): string {
   if (typeof window === 'undefined') return '/ponte-admin'
   const { hostname, port } = window.location
-  // Quando aberto direto no hub Python local (:8770), chama :8775 por CORS loopback.
+  // Quando aberto direto no hub Python local (:8770), chama :8776 por CORS loopback.
   // No Vite (:5173/:5174) ou Tailscale Serve (:8443), /ponte-admin e roteado na mesma origem.
   if ((hostname === '127.0.0.1' || hostname === 'localhost') && port === '8770') {
-    return 'http://127.0.0.1:8775/ponte-admin'
+    return 'http://127.0.0.1:8776/ponte-admin'
   }
   return '/ponte-admin'
 }
