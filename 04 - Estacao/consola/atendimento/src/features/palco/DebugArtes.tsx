@@ -25,7 +25,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     return base.filter((it) => {
       if (serie && it.serie !== serie) return false
       if (!q) return true
-      return `${it.numero ?? ''} ${it.nome} ${it.serie ?? ''} ${it.preco ?? ''}`
+      return `${it.numero ?? ''} ${it.nome} ${it.serie ?? ''} ${it.preco ?? ''} ${it.uso ?? ''}`
         .toLowerCase()
         .includes(q)
     })
@@ -110,12 +110,18 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   onClick={() => setAberta(it)}
                   className="overflow-hidden rounded-[9px] border border-line bg-panel2/50 text-left hover:border-accent/50"
                 >
-                  <img
-                    src={urlArte(it.thumb)}
-                    alt={it.nome}
-                    loading="lazy"
-                    className="h-44 w-full bg-[#7a1414] object-contain p-1.5"
-                  />
+                  {it.thumb ? (
+                    <img
+                      src={urlArte(it.thumb)}
+                      alt={it.nome}
+                      loading="lazy"
+                      className="h-44 w-full bg-[#7a1414] object-contain p-1.5"
+                    />
+                  ) : (
+                    <div className="flex h-44 w-full items-center justify-center bg-[#7a1414] text-[11px] text-white/85">
+                      sem arquivo local
+                    </div>
+                  )}
                   <div className="space-y-0.5 px-2 pb-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {it.numero != null && (
@@ -169,11 +175,17 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 <X size={14} />
               </button>
             </div>
-            <img
-              src={urlArte(aberta.full)}
-              alt={aberta.nome}
-              className="max-h-[58vh] w-full rounded-[8px] bg-[#7a1414] object-contain"
-            />
+            {aberta.full ? (
+              <img
+                src={urlArte(aberta.full)}
+                alt={aberta.nome}
+                className="max-h-[58vh] w-full rounded-[8px] bg-[#7a1414] object-contain"
+              />
+            ) : (
+              <div className="flex h-40 items-center justify-center rounded-[8px] bg-[#7a1414] text-[12px] text-white/85">
+                Sem arquivo local para esta peça (recorte do PDF ainda não sincronizado).
+              </div>
+            )}
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[11.5px] sm:grid-cols-3">
               {(
                 [

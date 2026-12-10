@@ -1039,6 +1039,18 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
     series: set[str] = set()
     por_png: dict[str, dict[str, Any]] = {}
 
+    def _nomes_pasta(pasta: Path) -> list[str]:
+        if not pasta.is_dir():
+            return []
+        return sorted(
+            arq.name
+            for arq in pasta.iterdir()
+            if arq.is_file() and arq.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}
+        )
+
+    nomes_acervo = _nomes_pasta(defs["acervo"][1])
+    nomes_previas = _nomes_pasta(defs["previas"][1])
+
     def _campo(item: dict[str, Any], *nomes: str) -> str:
         for nome in nomes:
             valor = item.get(nome)
@@ -1090,6 +1102,50 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                 "observacao": _campo(item, "observacao", "observação"),
             }
         break
+
+    # DB das imagens do Mercurio em Markdown (73 artes): Drive apos sync; senao, Downloads desta maquina.
+    for cand_md in (
+        defs["previas"][1].parent / "catalogo-imagens.md",
+        Path.home() / "Downloads" / "catalogo-imagens.md",
+    ):
+        if not cand_md.is_file():
+            continue
+        try:
+            linhas = cand_md.read_text(encoding="utf-8-sig").splitlines()
+        except OSError:
+            continue
+        for linha in linhas:
+            t = linha.strip()
+            if not t.startswith("|"):
+                continue
+            partes = [p.strip() for p in t.strip("|").split("|")]
+            if len(partes) < 6 or partes[0].lower() in ("id", "#", "numero", "número"):
+                continue
+            if set(partes[0]) <= {"-", ":", " "}:
+                continue
+            id_txt, nome_disp, serie, preco, pag, status_md = partes[:6]
+            if not id_txt.isdigit():
+                continue
+            numero_md = int(id_txt)
+            png_md = next((n for n in nomes_acervo if _numero_de_nome(n) == numero_md), "")
+            jpg_md = next((n for n in nomes_previas if _numero_de_nome(n) == numero_md), "")
+            chave_md = (png_md or jpg_md or nome_disp).lower()
+            if chave_md in por_png:
+                continue
+            if serie and not serie.lower().startswith("a confirmar"):
+                series.add(serie)
+            por_png[chave_md] = {
+                "numero": numero_md,
+                "nome": jpg_md or png_md or nome_disp,
+                "png": png_md,
+                "serie": serie,
+                "preco": preco,
+                "dimensoes": "",
+                "proporcao": "",
+                "uso": status_md,
+                "observacao": f"Pág. PDF {pag}" if pag else "",
+            }
+        break
     csv_path = defs["previas"][1] / "catalogo-completo.csv"
     if csv_path.is_file():
         try:
@@ -1129,12 +1185,13 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                 ):
                     arq_thumb = item["png"]
                     g_thumb = "acervo"
+                tem_arquivo = (defs[g_thumb][1] / arq_thumb).is_file()
                 itens.append(
                     {
                         **item,
                         "grupo": chave,
-                        "thumb": f"/ponte-admin/arte/foto?g={g_thumb}&a={quote(arq_thumb)}&w=200",
-                        "full": f"/ponte-admin/arte/foto?g={g_thumb}&a={quote(arq_thumb)}&w=1200",
+                        "thumb": f"/ponte-admin/arte/foto?g={g_thumb}&a={quote(arq_thumb)}&w=200" if tem_arquivo else "",
+                        "full": f"/ponte-admin/arte/foto?g={g_thumb}&a={quote(arq_thumb)}&w=1200" if tem_arquivo else "",
                     }
                 )
         elif pasta.is_dir():
