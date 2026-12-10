@@ -38,9 +38,9 @@ from urllib.parse import parse_qs, urlparse
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from atendimento import __version__, api, chamados_higiene, chamados_store, clientes as clientes_mod, db, interacoes as interacoes_mod, ponte_crm, ponte_openapi
+    from atendimento import __version__, api, chamados_higiene, chamados_store, clientes as clientes_mod, db, interacoes as interacoes_mod, passes, ponte_crm, ponte_openapi
 else:
-    from . import __version__, api, chamados_higiene, chamados_store, clientes as clientes_mod, db, interacoes as interacoes_mod, ponte_crm, ponte_openapi
+    from . import __version__, api, chamados_higiene, chamados_store, clientes as clientes_mod, db, interacoes as interacoes_mod, passes, ponte_crm, ponte_openapi
 
 PASTA_ATENDIMENTO = Path(__file__).resolve().parent
 PASTA_VISOR = PASTA_ATENDIMENTO.parent
@@ -1223,6 +1223,8 @@ def emitir_chamado_raven(
     cliente_id: Any = None,
     cliente_nome: str = "",
     caminho: Path | None = None,
+    em_resposta_a: str = "",
+    palacio_id: Any = None,
 ) -> dict[str, Any]:
     """Regista um chamado direto da Raven para o Mercúrio com prioridade e ação requerida."""
     alvo = caminho or CHAMADOS_PATH_PADRAO
@@ -1243,8 +1245,11 @@ def emitir_chamado_raven(
         cliente_nome=cliente_nome,
         caminho=alvo,
         caixa=caixa,
+        em_resposta_a=em_resposta_a,
+        palacio_id=palacio_id,
     )
     _gravar_caixa_chamados(caixa, alvo)
+    _registrar_passe_do_chamado(item)
     return item
 
 
@@ -1312,12 +1317,19 @@ def argumentar_chamado(
     if modo == "passar":
         acao = str(payload.get("acao_requerida") or texto)[:240]
 
+    # O argumento herda a tarefa do pai (ou a do payload): sem `palacio_id`
+    # nao ha passe registado, mesmo em modo `passar`.
+    palacio_id = chamados_store.normalizar_palacio_id(
+        payload.get("palacio_id") if payload.get("palacio_id") is not None else pai.get("palacio_id")
+    )
+
     item = {
         "id": f"chm_{int(time.time())}_{secrets.token_hex(3)}",
         "quando": db.iso(),
         "de": autor,
         "para": para,
         "em_resposta_a": parent_id,
+        "palacio_id": palacio_id,
         "prioridade": pai.get("prioridade") or "normal",
         "categoria": pai.get("categoria") or "geral",
         "acao_requerida": acao,
@@ -1346,7 +1358,29 @@ def argumentar_chamado(
         pai["lido_em"] = item["quando"]
 
     _gravar_caixa_chamados(caixa, alvo)
-    return {"ok": True, "chamado": item, "registrado": item}
+    resposta: dict[str, Any] = {"ok": True, "chamado": item, "registrado": item}
+    passe = _registrar_passe_do_chamado(item)
+    if passe is not None:
+        resposta["passe"] = passe
+    return resposta
+
+
+def _registrar_passe_do_chamado(item: dict[str, Any]) -> dict[str, Any] | None:
+    """Sinal (i): se o chamado e' um passe, regista-o na tarefa do Palacio.
+
+    O passe e' derivado do chamado, nunca o contrario: uma falha aqui
+    (banco fechado, tarefa inexistente) nunca quebra o chamado.
+    """
+    try:
+        conn = db.connect()
+    except Exception:
+        return None
+    try:
+        return passes.detectar_e_registrar_passe(conn, item)
+    except Exception:
+        return None
+    finally:
+        conn.close()
 
 
 def responder_chamado_mercurio(
@@ -1357,7 +1391,11 @@ def responder_chamado_mercurio(
     caixa = _ler_caixa_chamados(alvo)
     item = chamados_store.criar_item_mercurio(payload, caixa, exigir_resposta=True)
     _gravar_caixa_chamados(caixa, alvo)
-    return {"ok": True, "registrado": item}
+    resposta: dict[str, Any] = {"ok": True, "registrado": item}
+    passe = _registrar_passe_do_chamado(item)
+    if passe is not None:
+        resposta["passe"] = passe
+    return resposta
 
 
 def criar_chamado_mercurio(
@@ -1369,7 +1407,11 @@ def criar_chamado_mercurio(
     caixa = _ler_caixa_chamados(alvo)
     item = chamados_store.criar_item_mercurio(payload, caixa, exigir_resposta=False)
     _gravar_caixa_chamados(caixa, alvo)
-    return {"ok": True, "chamado": item, "registrado": item}
+    resposta: dict[str, Any] = {"ok": True, "chamado": item, "registrado": item}
+    passe = _registrar_passe_do_chamado(item)
+    if passe is not None:
+        resposta["passe"] = passe
+    return resposta
 
 
 def resolver_chamado(
@@ -1867,6 +1909,8 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
                         tipo_midia=str(payload.get("tipo_midia") or ""),
                         cliente_id=payload.get("cliente_id"),
                         cliente_nome=str(payload.get("cliente_nome") or ""),
+                        em_resposta_a=str(payload.get("em_resposta_a") or ""),
+                        palacio_id=payload.get("palacio_id"),
                     )
                     res = {"ok": True, "chamado": item}
                 self._responder_json(res, 200, rota=rota_bruta, auditar=False)

@@ -102,6 +102,16 @@ CREATE TABLE IF NOT EXISTS palacio_dias (
     importado_de TEXT NOT NULL DEFAULT '',
     importado_em TEXT NOT NULL DEFAULT ''
 );
+
+CREATE TABLE IF NOT EXISTS tarefa_passes (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    tarefa_id   INTEGER NOT NULL,
+    chamado_id  TEXT NOT NULL DEFAULT '',
+    de          TEXT NOT NULL,
+    para        TEXT NOT NULL,
+    quando      TEXT NOT NULL,
+    pontos      REAL NOT NULL
+);
 """
 
 # Colunas que nasceram depois da primeira versao do banco. SQLite nao tem
@@ -138,6 +148,10 @@ _COLUNAS_PALACIO = {
     "formato": "TEXT NOT NULL DEFAULT ''",
     "foto": "TEXT NOT NULL DEFAULT ''",
     "estado_post": "TEXT NOT NULL DEFAULT ''",
+    # Jogo do passe (desenho aprovado): pontos base da tarefa e de quem
+    # e' a vez agora. O `pontos_total` e' derivado, nunca guardado.
+    "pontos_base": "REAL NOT NULL DEFAULT 0",
+    "dono_vez": "TEXT NOT NULL DEFAULT ''",
 }
 
 # Os indices ficam fora do script das tabelas: num banco antigo a coluna
@@ -153,6 +167,10 @@ _INDICES = (
     "CREATE INDEX IF NOT EXISTS idx_sessoes_cliente ON sessoes(cliente_id, dia)",
     "CREATE INDEX IF NOT EXISTS idx_palacio_dia ON palacio_itens(dia, tipo, ordem)",
     "CREATE INDEX IF NOT EXISTS idx_palacio_feito ON palacio_itens(dia, feito)",
+    "CREATE INDEX IF NOT EXISTS idx_tarefa_passes_tarefa"
+    " ON tarefa_passes(tarefa_id, quando DESC)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_tarefa_passes_chamado_unico"
+    " ON tarefa_passes(tarefa_id, chamado_id) WHERE chamado_id != ''",
 )
 
 
