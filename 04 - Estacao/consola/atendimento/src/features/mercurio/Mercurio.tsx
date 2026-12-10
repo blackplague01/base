@@ -90,6 +90,8 @@ export function Mercurio({
   const [buscaDoc, setBuscaDoc] = useState('')
   const [mostrarConsultasMercurio, setMostrarConsultasMercurio] = useState(false)
   const [fiosExpandidos, setFiosExpandidos] = useState<Record<string, boolean>>({})
+  const [filtroMesa, setFiltroMesa] = useState<'abertos' | 'fechados' | 'todos'>('abertos')
+  const [agenteMesa, setAgenteMesa] = useState<'Todos' | 'Raven' | 'Mercurio' | 'Marcus'>('Todos')
 
   const ingerirDrive = useMutation({
     mutationFn: () =>
@@ -374,10 +376,30 @@ export function Mercurio({
     .sort((a, b) => {
       const ultimaAtividade = (x: (typeof todasMensagens)[number]) => {
         const reps = respostasPorPai.get(x.id) ?? []
-        return reps.length ? reps[reps.length - 1].quando : x.quando
+        const candidatos = [
+          x.quando,
+          reps.length ? reps[reps.length - 1].quando : '',
+          x.resolvido_em || '',
+        ].filter(Boolean)
+        return candidatos.sort().at(-1) ?? x.quando
       }
       return String(ultimaAtividade(b)).localeCompare(String(ultimaAtividade(a)))
     })
+  const nAbertosMesa = raizesDialogo.filter((r) => !r.resolvido).length
+  const nFechadosMesa = raizesDialogo.length - nAbertosMesa
+  const statsAgenteMesa = (nome: string) => ({
+    abriu: raizesDialogo.filter((r) => r.de === nome).length,
+    fechou: raizesDialogo.filter((r) => r.resolvido && (r.resolvido_por || '') === nome).length,
+  })
+  const participaMesa = (r: (typeof raizesDialogo)[number], nome: string) =>
+    r.de === nome ||
+    r.para === nome ||
+    (respostasPorPai.get(r.id) ?? []).some((x) => x.de === nome)
+  const raizesVisiveis = raizesDialogo.filter(
+    (r) =>
+      (filtroMesa === 'todos' ? true : filtroMesa === 'abertos' ? !r.resolvido : r.resolvido) &&
+      (agenteMesa === 'Todos' || participaMesa(r, agenteMesa)),
+  )
   const discordouTexto = (txt: string) => /discord|não concordo|nao concordo/i.test(txt)
 
   return (
@@ -486,26 +508,101 @@ export function Mercurio({
       </section>
 
       <section className="rounded-[12px] border border-line bg-panel p-3.5">
-        <h2 className="mb-1 text-[13px] font-semibold text-txt">
-          Diálogo de chamados ({raizesDialogo.filter((r) => !r.resolvido).length} abertos)
-        </h2>
+        <h2 className="mb-1 text-[13px] font-semibold text-txt">Diálogo de chamados</h2>
+        <div className="mb-2 flex flex-wrap items-center gap-1.5">
+          {(
+            [
+              ['abertos', `Abertos (${nAbertosMesa})`],
+              ['fechados', `Fechados (${nFechadosMesa})`],
+              ['todos', `Todos (${raizesDialogo.length})`],
+            ] as const
+          ).map(([valor, rotulo]) => (
+            <button
+              key={valor}
+              type="button"
+              onClick={() => setFiltroMesa(valor)}
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                filtroMesa === valor
+                  ? 'border-accent/60 bg-accent/15 text-accent'
+                  : 'border-line bg-panel text-muted hover:text-txt'
+              }`}
+            >
+              {rotulo}
+            </button>
+          ))}
+        </div>
+        <div className="mb-2 flex flex-wrap items-center gap-1.5">
+          {(['Todos', 'Raven', 'Mercurio', 'Marcus'] as const).map((nome) => {
+            const st = nome === 'Todos' ? null : statsAgenteMesa(nome)
+            return (
+              <button
+                key={nome}
+                type="button"
+                onClick={() => setAgenteMesa(nome)}
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                  agenteMesa === nome
+                    ? 'border-accent/60 bg-accent/15 text-accent'
+                    : 'border-line bg-panel text-muted hover:text-txt'
+                }`}
+              >
+                {nome === 'Todos'
+                  ? 'Todos os agentes'
+                  : `${nome} · abriu ${st?.abriu ?? 0} · fechou ${st?.fechou ?? 0}`}
+              </button>
+            )
+          })}
+        </div>
         <p className="mb-2 text-[11px] text-muted">
-          Fio por chamado: quem respondeu ou discordou aparece com o avatar; o visto dos dois agentes fica à direita.
+          Fio por chamado, do mais mexido ao menos: o último movimento diz quem mexeu por último e quando;
+          fechado mostra quem fechou, quando, e o XP registado.
         </p>
-        {raizesDialogo.length === 0 ? (
-          <p className="text-[12px] text-muted">Nenhum chamado nas últimas mensagens.</p>
+        {raizesVisiveis.length === 0 ? (
+          <p className="text-[12px] text-muted">
+            {filtroMesa === 'abertos'
+              ? 'Nenhum chamado aberto nesta janela de mensagens.'
+              : filtroMesa === 'fechados'
+                ? 'Nenhum chamado fechado nesta janela de mensagens.'
+                : 'Nenhum chamado nas últimas mensagens.'}
+          </p>
         ) : (
           <div className="flex max-h-[520px] flex-col gap-2 overflow-y-auto pr-1">
-            {raizesDialogo.slice(0, 30).map((raiz) => {
+            {raizesVisiveis.slice(0, 30).map((raiz) => {
               const reps = respostasPorPai.get(raiz.id) ?? []
               const ultima = reps[reps.length - 1]
+              const eventos = [
+                { quando: raiz.quando, quem: raiz.de, rotulo: 'abriu' },
+                ...reps.map((r) => ({
+                  quando: r.quando,
+                  quem: r.de,
+                  rotulo: discordouTexto(`${r.assunto} ${r.mensagem}`) ? 'discordou' : 'respondeu',
+                })),
+                ...(raiz.resolvido && raiz.resolvido_em
+                  ? [{ quando: raiz.resolvido_em, quem: raiz.resolvido_por || '—', rotulo: 'fechou' }]
+                  : []),
+              ].sort((a, b) => String(a.quando).localeCompare(String(b.quando)))
+              const ultimoMov = eventos[eventos.length - 1]
+              const ultimoPorNome = (nome: string) => {
+                const candidatas = eventos.filter((e) => e.quem === nome).map((e) => String(e.quando))
+                return candidatas.length ? (candidatas.sort().at(-1) ?? '') : ''
+              }
               const autores = [
                 ...new Set([raiz.de, raiz.para, ...reps.map((r) => r.de)].filter(Boolean)),
-              ].filter((n) => n !== 'Raven')
-              if ([raiz.de, raiz.para, ...reps.map((r) => r.de)].includes('Raven')) autores.push('Raven')
-              const vistoRaven = raiz.de === 'Raven' || reps.some((r) => r.de === 'Raven')
-              const vistoMercurio =
-                raiz.de === 'Mercurio' || !!raiz.lido_por_mercurio || reps.some((r) => r.de === 'Mercurio')
+              ].sort((a, b) => ultimoPorNome(a).localeCompare(ultimoPorNome(b)))
+              const nPasses = reps.filter(
+                (r) => r.modo === 'passar' || !!(r.acao_requerida || '').trim(),
+              ).length
+              const vistoEm = (nome: string): string | null => {
+                const candidatas = [
+                  raiz.visto_por?.[nome],
+                  ...reps.filter((r) => r.de === nome).map((r) => r.quando),
+                  raiz.de === nome ? raiz.quando : undefined,
+                  nome === 'Mercurio' ? raiz.lido_em : undefined,
+                ].filter(Boolean) as string[]
+                return candidatas.length ? (candidatas.sort().at(-1) ?? null) : null
+              }
+              const vistoRavenEm = vistoEm('Raven')
+              const vistoMercurioEm = vistoEm('Mercurio')
+              const xpGanho = raiz.xp_bonus ?? ultima?.xp_bonus ?? 0
               const fioAberto = !!fiosExpandidos[raiz.id]
               return (
                 <div key={raiz.id} className="rounded-[9px] border border-line bg-panel2/50 p-2.5">
@@ -532,13 +629,25 @@ export function Mercurio({
                               : 'border-warn/40 bg-warn/10 text-warn'
                           }`}
                         >
-                          {raiz.resolvido ? `Resolvido por ${raiz.resolvido_por || '—'}` : 'Aberto'}
+                          {raiz.resolvido
+                            ? `Fechado por ${raiz.resolvido_por || '—'}${raiz.resolvido_em ? ` · ${formatarHora(raiz.resolvido_em)}` : ''}`
+                            : 'Aberto'}
                         </span>
+                        {xpGanho > 0 && (
+                          <span className="rounded-full border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[9.5px] font-semibold text-accent">
+                            +{xpGanho} XP
+                          </span>
+                        )}
                       </div>
                       <div className="mt-0.5 text-[10.5px] text-muted">
-                        {raiz.de} → {raiz.para} · {formatarHora(raiz.quando)}
-                        {raiz.prazo_em ? ` · prazo ${formatarHora(raiz.prazo_em)}` : ''} · Visto: Raven{' '}
-                        {vistoRaven ? '✓' : '—'} · Mercúrio {vistoMercurio ? '✓' : '—'}
+                        {raiz.de} → {raiz.para} · aberto em {formatarHora(raiz.quando)}
+                        {raiz.prazo_em ? ` · prazo ${formatarHora(raiz.prazo_em)}` : ''} · último movimento:{' '}
+                        <b className="text-txt">{ultimoMov.quem}</b> {ultimoMov.rotulo} ·{' '}
+                        {formatarHora(ultimoMov.quando)}
+                        {reps.length > 0 ? ` · ${reps.length} resposta(s)` : ''}
+                        {nPasses > 0 ? ` · ${nPasses} passe(s)` : ''} · Visto: Raven{' '}
+                        {vistoRavenEm ? `${formatarHora(vistoRavenEm)} ✓` : '—'} · Mercúrio{' '}
+                        {vistoMercurioEm ? `${formatarHora(vistoMercurioEm)} ✓` : '—'}
                       </div>
                       <div className="mt-1 truncate text-[11px] text-muted">
                         {ultima ? (
