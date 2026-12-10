@@ -29,8 +29,20 @@ viva.json
 atendimento/*.db
 atendimento/*.db-*
 atendimento/clientes.csv
+atendimento/muse_token.txt
+atendimento/gemini_key.txt
+atendimento/preferencias_painel.json
+preferencias_painel.json
+muse_token.txt
+gemini_key.txt
 
 # Estado/derivados
 __pycache__/
 *.pyc
 imagens/
+chamados_fotos/
+
+# MCP local da Raven — token e auditoria nunca entram no git
+mcp_raven/mcp.token
+mcp_raven/mcp.token.meta.json
+mcp_raven/auditoria.jsonl

@@ -36,6 +36,8 @@ from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+import urllib.error
+import urllib.request
 from urllib.parse import parse_qs, quote, urlparse
 
 if __package__ in (None, ""):
@@ -47,6 +49,7 @@ else:
 PASTA_ATENDIMENTO = Path(__file__).resolve().parent
 PASTA_VISOR = PASTA_ATENDIMENTO.parent
 TOKEN_PATH_PADRAO = PASTA_ATENDIMENTO / "muse_token.txt"
+GEMINI_KEY_PATH = PASTA_ATENDIMENTO / "gemini_key.txt"
 AUDITORIA_PATH_PADRAO = PASTA_VISOR / "muse_auditoria.log"
 CHAMADOS_PATH_PADRAO = chamados_store.CHAMADOS_PATH_PADRAO
 CHAMADOS_FOTOS_PADRAO = chamados_store.CHAMADOS_FOTOS_PADRAO
@@ -1389,6 +1392,98 @@ def _montar_composicao(payload: dict[str, Any]) -> dict[str, Any]:
     tela.save(buf, format="PNG", optimize=True)
     destino.write_bytes(buf.getvalue())
     return {"ok": True, "arquivo": destino_nome, "formato": formato}
+
+
+def _ler_gemini_key() -> str:
+    try:
+        return GEMINI_KEY_PATH.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+
+
+def _gerar_com_gemini(payload: dict[str, Any]) -> dict[str, Any]:
+    """Gera/edita uma imagem com Gemini (Nano Banana 3) a partir da arte indicada.
+
+    A chave vive em gemini_key.txt (local, ignorada pelo git). O custo e
+    confirmado no cliente antes do clique; aqui so executamos. A arte
+    original nunca e alterada: o resultado e um ficheiro novo em
+    chamados_fotos.
+    """
+    chave = _ler_gemini_key()
+    if not chave:
+        raise ValueError("chave Gemini nao configurada (gemini_key.txt)")
+    grupo = str(payload.get("grupo") or "").strip()
+    nome = Path(str(payload.get("nome") or "")).name
+    formato = str(payload.get("formato") or "post").strip().lower()
+    if formato not in ("post", "story", "reel"):
+        raise ValueError("formato invalido")
+    base = _pastas_artes_debug(DRIVE_MERCURIO_PADRAO).get(grupo, (None, None))[1]
+    fonte = (base / nome) if base is not None and nome else None
+    if fonte is None or not fonte.is_file():
+        raise ValueError("arquivo da arte nao encontrado")
+    mime_origem = _EXTS_FOTO.get(fonte.suffix.lower(), "image/png")
+    prompt_base = (
+        "Edit this blackwork tattoo flash composition. Keep the exact same drawing "
+        "and linework unchanged; only improve the presentation: clean aged-paper "
+        "background, double thin frame, balanced margins, and the series badge "
+        "in the top-right corner. Do not redraw the artwork."
+    )
+    prompt_extra = str(payload.get("prompt") or "").strip()[:600]
+    if prompt_extra:
+        prompt_base += f" Additional instruction: {prompt_extra}"
+    aspecto = "4:5" if formato == "post" else "9:16"
+    corpo = {
+        "contents": [
+            {
+                "parts": [
+                    {"text": prompt_base},
+                    {
+                        "inline_data": {
+                            "mime_type": mime_origem,
+                            "data": base64.b64encode(fonte.read_bytes()).decode("ascii"),
+                        }
+                    },
+                ]
+            }
+        ],
+        "generationConfig": {
+            "responseModalities": ["IMAGE"],
+            "imageConfig": {"aspectRatio": aspecto, "imageSize": "1K"},
+        },
+    }
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"gemini-nano-banana-3:generateContent?key={chave}"
+    )
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(corpo).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            dados = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detalhe = exc.read().decode("utf-8", "replace")[:300]
+        raise ValueError(f"Gemini HTTP {exc.code}: {detalhe}") from exc
+    b64_saida = None
+    for cand in dados.get("candidates") or []:
+        for parte in (cand.get("content") or {}).get("parts") or []:
+            blob = parte.get("inlineData") or parte.get("inline_data") or {}
+            if blob.get("data"):
+                b64_saida = blob["data"]
+                break
+        if b64_saida:
+            break
+    if not b64_saida:
+        raise ValueError("Gemini nao devolveu imagem")
+    seguro = re.sub(r"[^A-Za-z0-9_.-]+", "-", fonte.stem).strip("-") or "arte"
+    destino_nome = f"{seguro}-{formato}-gemini.png"
+    destino = CHAMADOS_FOTOS_PADRAO / destino_nome
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_bytes(base64.b64decode(b64_saida))
+    return {"ok": True, "arquivo": destino_nome, "formato": formato, "custo_usd": 0.0336}
 
 
 def _criar_chamado_correcao(payload: dict[str, Any]) -> dict[str, Any]:
@@ -3005,6 +3100,16 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
                 auditar=False,
             )
             return
+        if rota_bruta == "/ponte-admin/arte/chave-gemini":
+            if not self._exigir_auth_painel(rota_bruta):
+                return
+            self._responder_json(
+                {"ok": True, "configurada": bool(_ler_gemini_key())},
+                200,
+                rota=rota_bruta,
+                auditar=False,
+            )
+            return
         if rota_bruta == "/ponte-admin/chamado/foto":
             if not self._exigir_auth_painel(rota_bruta):
                 return
@@ -3207,6 +3312,8 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
             "/ponte-admin/ingerir-drive",
             "/ponte-admin/mesa",
             "/ponte-admin/arte/unidade",
+            "/ponte-admin/arte/chave-gemini",
+            "/ponte-admin/arte/gerar",
             "/ponte-admin/arte/montar",
             "/ponte-admin/arte/correcao",
         ):
@@ -3223,6 +3330,14 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
             try:
                 if rota_bruta == "/ponte-admin/ingerir-drive":
                     res = ingerir_lote_drive()
+                elif rota_bruta == "/ponte-admin/arte/chave-gemini":
+                    chave_txt = str(payload.get("chave") or "").strip()
+                    if len(chave_txt) < 20:
+                        raise ValueError("chave invalida (curta demais)")
+                    GEMINI_KEY_PATH.write_text(chave_txt + "\n", encoding="utf-8")
+                    res = {"ok": True, "configurada": True}
+                elif rota_bruta == "/ponte-admin/arte/gerar":
+                    res = _gerar_com_gemini(payload)
                 elif rota_bruta == "/ponte-admin/arte/montar":
                     res = _montar_composicao(payload)
                 elif rota_bruta == "/ponte-admin/arte/correcao":

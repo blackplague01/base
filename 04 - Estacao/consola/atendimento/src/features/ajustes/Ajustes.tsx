@@ -1,11 +1,14 @@
 /**
  * Ajustes: leitura do sistema de atendimento.
  *
- * Nao ha mais publicacao nem integracoes externas. O que sobra e o estado
- * que ajuda a operar o dia: volume da fila, horas por dia e versao do hub.
+ * Nao ha mais publicacao. As integracoes externas (chaves locais) vivem
+ * aqui: o que sobra e o estado que ajuda a operar o dia: volume da fila,
+ * horas por dia e versao do hub.
  */
 
+import { useEffect, useState } from 'react'
 import type { AtendimentoStatus } from '../../types/api'
+import { tokenDoPainel } from '../../lib/api'
 import { ModuloAparencia } from '../../lib/ModuloAparencia'
 import { PainelAcessoCelular } from '../../shell/AcessoCelular'
 import {
@@ -13,6 +16,102 @@ import {
   usePreferenciasPainel,
 } from '../hoje/preferenciasHoje'
 import { navegar } from '../../shell/useRota'
+
+function urlPonte(rel: string): string {
+  if (typeof window === 'undefined') return rel
+  return window.location.port === '8770' ? `http://127.0.0.1:8776${rel}` : rel
+}
+
+function IntegracaoGemini() {
+  const [chave, setChave] = useState('')
+  const [configurada, setConfigurada] = useState<boolean | null>(null)
+  const [msg, setMsg] = useState('')
+  const [guardando, setGuardando] = useState(false)
+
+  useEffect(() => {
+    const tok = tokenDoPainel()
+    fetch(urlPonte('/ponte-admin/arte/chave-gemini'), {
+      headers: tok ? { 'X-Panel-Token': tok } : undefined,
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((d) => setConfigurada(Boolean((d as { configurada?: boolean }).configurada)))
+      .catch(() => setConfigurada(false))
+  }, [])
+
+  const guardar = async () => {
+    const limpa = chave.trim()
+    if (limpa.length < 20) {
+      setMsg('Chave curta demais — cola a chave completa da API Gemini.')
+      return
+    }
+    setGuardando(true)
+    try {
+      const tok = tokenDoPainel()
+      const resp = await fetch(urlPonte('/ponte-admin/arte/chave-gemini'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify({ chave: limpa }),
+      })
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+      setConfigurada(true)
+      setChave('')
+      setMsg('Chave guardada localmente (gemini_key.txt, fora do git).')
+    } catch (e) {
+      setMsg(`Falhou ao guardar: ${(e as Error).message || 'tenta de novo.'}`)
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  return (
+    <div className="rounded-[9px] border border-line bg-panel2 px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-semibold text-txt">Gemini — gerar imagens (Debug das artes)</span>
+        <span
+          className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+            configurada === null
+              ? 'border-line bg-panel text-muted'
+              : configurada
+                ? 'border-ok/50 bg-ok/15 text-ok'
+                : 'border-warn/50 bg-warn/15 text-warn'
+          }`}
+        >
+          {configurada === null
+            ? 'a verificar…'
+            : configurada
+              ? 'configurada'
+              : 'sem chave'}
+        </span>
+      </div>
+      <p className="mt-1 text-[11px] text-muted">
+        Custo: ~US$ 0,034 por imagem 1K (Nano Banana 3). Sem tier gratuito na API — a conta precisa de
+        billing ativo (mín. US$ 5 pré-pagos). A chave fica só nesta máquina e nunca é mostrada de volta.
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <input
+          type="password"
+          value={chave}
+          onChange={(e) => setChave(e.target.value)}
+          placeholder="Colar chave da API Gemini…"
+          className="input min-w-[240px] flex-1"
+          autoComplete="off"
+        />
+        <button
+          type="button"
+          disabled={guardando || !chave.trim()}
+          onClick={() => void guardar()}
+          className="touch-alvo rounded-[8px] bg-accent px-3 py-1.5 text-[12px] font-semibold text-bg disabled:opacity-50"
+        >
+          {guardando ? 'A guardar…' : 'Guardar chave'}
+        </button>
+      </div>
+      {msg && <p className="mt-1 text-[11px] text-ok">{msg}</p>}
+    </div>
+  )
+}
 
 export function Ajustes({ status }: { status?: AtendimentoStatus }) {
   const { prefs, sincronizando, atualizadoEm, atualizarHoje, restaurarPadrao } =
@@ -64,6 +163,15 @@ export function Ajustes({ status }: { status?: AtendimentoStatus }) {
             Versao: <b className="text-txt">{status?.versao ?? '--'}</b>
           </span>
         </div>
+      </section>
+
+      <section className="rounded-[12px] border border-line bg-panel p-4">
+        <h2 className="mb-1 font-semibold">Integrações externas</h2>
+        <p className="mb-3 text-[12px] text-muted">
+          Chaves de serviços externos ficam só nesta máquina (ficheiro local ignorado pelo git) e nunca
+          são mostradas de volta.
+        </p>
+        <IntegracaoGemini />
       </section>
 
       <section className="rounded-[12px] border border-line bg-panel p-4">

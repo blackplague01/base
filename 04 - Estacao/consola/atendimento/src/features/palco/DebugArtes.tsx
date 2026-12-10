@@ -522,6 +522,43 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     }
   }
 
+  const gerarGemini = async () => {
+    if (!aberta) return
+    if (
+      !window.confirm(
+        `Gerar imagem com Gemini (Nano Banana 3, ~US$ 0,034) a partir de ${aberta.nome} no formato ${draftFormatoMontar}? A original não é alterada.`,
+      )
+    )
+      return
+    setUnidadeGuardando(true)
+    try {
+      const tok = tokenDoPainel()
+      const resp = await fetch(urlArte('/ponte-admin/arte/gerar'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify({
+          grupo: aberta.grupo,
+          nome: aberta.nome,
+          formato: draftFormatoMontar,
+          titulo: draftTitulo.trim() || aberta.titulo || aberta.nome,
+        }),
+      })
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+      const dados = (await resp.json()) as { arquivo?: string; custo_usd?: number }
+      setUnidadeMsg(
+        `Gerada: ${dados.arquivo || ''}${dados.custo_usd ? ` (~US$ ${dados.custo_usd})` : ''}`,
+      )
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    } catch (e) {
+      setUnidadeMsg(`Falhou ao gerar: ${(e as Error).message || 'tenta de novo.'}`)
+    } finally {
+      setUnidadeGuardando(false)
+    }
+  }
+
   return (
     <section className="rounded-[12px] border border-line bg-panel p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1471,6 +1508,15 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       className="touch-alvo rounded-[7px] border border-accent/50 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent disabled:opacity-50"
                     >
                       Montar moldura
+                    </button>
+                    <button
+                      type="button"
+                      disabled={unidadeGuardando}
+                      onClick={() => void gerarGemini()}
+                      className="touch-alvo rounded-[7px] border border-dashed border-accent/50 bg-panel px-2.5 py-1 text-[11px] font-semibold text-accent disabled:opacity-50"
+                      title="Gera variação editada com Gemini (Nano Banana 3, ~US$ 0,034/imagem) — a original não é alterada"
+                    >
+                      Gerar com Gemini
                     </button>
                     {unidadeMsg && <span className="text-[11px] text-ok">{unidadeMsg}</span>}
                   </div>
