@@ -119,7 +119,7 @@ export function Mercurio({
     <section className="rounded-[12px] border border-line bg-panel p-4">
       <h2 className="mb-1 font-semibold">Tráfego Tailscale Funnel (muse_auditoria.log)</h2>
       <p className="mb-2.5 text-[11.5px] text-muted">
-        Registo determinístico de cada chamada recebida na porta :8775 (sem PII e sem expor tokens).
+        Registo determinístico de cada chamada recebida na porta :8776 (sem PII e sem expor tokens).
       </p>
 
       {!dados?.auditoria?.length ? (
@@ -237,7 +237,7 @@ export function Mercurio({
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <div className="rounded-[10px] border border-line bg-panel p-3 text-[11.5px]">
             <div className="text-muted">Ponte Funnel</div>
-            <div className="font-mono font-semibold text-txt">{dados?.ok ? 'Online (:8775)' : 'Offline'}</div>
+            <div className="font-mono font-semibold text-txt">{dados?.ok ? 'Online (:8776)' : 'Offline'}</div>
           </div>
           <div className="rounded-[10px] border border-line bg-panel p-3 text-[11.5px]">
             <div className="text-muted">Último contato externo</div>
@@ -308,7 +308,7 @@ export function Mercurio({
           <div className="rounded-[10px] border border-line bg-panel p-3 text-[11.5px]">
             <div className="text-muted">Drive &amp; Ponte</div>
             <div className="font-semibold text-ok">
-              {dados?.drive_conectado ? 'Drive conectado' : 'Drive local'} · Hub :8770 / Ponte :8775
+              {dados?.drive_conectado ? 'Drive conectado' : 'Drive local'} · Hub :8770 / Ponte :8776
             </div>
           </div>
         </div>
@@ -430,7 +430,7 @@ export function Mercurio({
 
       {painel.isError && (
         <div className="rounded-[10px] border border-warn/40 bg-warn/10 p-3 text-[12px] text-warn">
-          Ponte local (:8775) inacessível no momento: {(painel.error as Error)?.message}
+          Ponte local (:8776) inacessível no momento: {(painel.error as Error)?.message}
         </div>
       )}
 
