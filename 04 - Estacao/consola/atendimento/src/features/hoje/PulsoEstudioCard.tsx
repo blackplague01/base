@@ -1,13 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   AlertTriangle,
   AtSign,
   CalendarDays,
   Check,
-  CheckCircle2,
   Copy,
   MessageCircle,
   MessageSquarePlus,
+  Pause,
   Radio,
   RotateCcw,
   Wallet,
@@ -23,7 +23,7 @@ import type {
   Sessao,
 } from '../../types/api'
 import { useSalvarSessao } from '../agenda/useAgenda'
-import { useArgumentarChamado, useEditarChamado, useResolverChamado, type PainelMercurioDados } from '../mercurio/ponteMercurio'
+import { useArgumentarChamado, useEditarChamado, type PainelMercurioDados } from '../mercurio/ponteMercurio'
 import { ChamadoFotoThumb, ModalFotoChamado } from '../mercurio/ModalFotoChamado'
 
 export function RadarUrgenciasCard({
@@ -36,12 +36,16 @@ export function RadarUrgenciasCard({
   compacto?: boolean
 }) {
   const base = import.meta.env.BASE_URL || '/atendimento/'
-  const resolver = useResolverChamado()
   const editar = useEditarChamado()
   const argumentar = useArgumentarChamado()
   const [argumentos, setArgumentos] = useState<Record<string, string>>({})
   const [pagina, setPagina] = useState(0)
   const [expandidos, setExpandidos] = useState<Record<string, boolean>>({})
+  const [agora, setAgora] = useState(() => Date.now())
+  useEffect(() => {
+    const t = window.setInterval(() => setAgora(Date.now()), 30_000)
+    return () => window.clearInterval(t)
+  }, [])
   const [compositoresAbertos, setCompositoresAbertos] = useState<Record<string, boolean>>({})
   const [fotoModalId, setFotoModalId] = useState<string | null>(null)
   const [idCopiado, setIdCopiado] = useState<string | null>(null)
@@ -155,6 +159,15 @@ export function RadarUrgenciasCard({
             .find((r) => r.modo === 'passar' || !!(r.acao_requerida || '').trim())
           const vezAtual = ultimoPasse?.para || dono
           const outroAgente = vezAtual === 'Mercurio' ? 'Raven' : 'Mercurio'
+          const esperaMs = Math.max(0, agora - new Date(ch.quando).getTime())
+          const esperaMin = Math.floor(esperaMs / 60000)
+          const penalidadePts = Math.min(25, Math.floor(esperaMin / 30))
+          const esperaTexto =
+            esperaMin < 60
+              ? `${esperaMin}m`
+              : esperaMin < 60 * 48
+                ? `${Math.floor(esperaMin / 60)}h ${String(esperaMin % 60).padStart(2, '0')}m`
+                : `${Math.floor(esperaMin / 1440)}d ${Math.floor((esperaMin % 1440) / 60)}h`
           const corVez =
             vezAtual === 'Marcus'
               ? 'border-ok/40 bg-ok/15 text-ok'
@@ -364,18 +377,20 @@ export function RadarUrgenciasCard({
                 </div>
               </div>
 
-              <div className="flex shrink-0 flex-col items-end gap-1 rounded-[10px] border border-line/70 bg-panel/80 p-1.5">
-                <button
-                  type="button"
-                  disabled={resolver.isPending}
-                  onClick={() => resolver.mutate({ id: ch.id, resolvido: true })}
-                  className="touch-alvo inline-flex items-center gap-1.5 rounded-[8px] border border-ok/50 bg-ok/15 px-3 py-1.5 text-[11.5px] font-semibold text-ok shadow-sm transition hover:bg-ok/25"
-                  title="Marcar pendência como resolvida por Marcus"
+              <div className="flex shrink-0 flex-col items-center gap-1 rounded-[10px] border border-line/70 bg-panel/80 p-1.5">
+                <div
+                  role="status"
+                  aria-label="Pausado — a contar tempo de resolução"
+                  className="flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-full border-2 border-err/70 bg-err/15 text-err shadow-sm"
+                  title="Pausado — quem tem a vez finaliza ao responder/concluir; o resultado e a prova aparecem na Mesa"
                 >
-                  {renderAvatar('Marcus', 'sm')}
-                  <CheckCircle2 size={13} />
-                  <span>Resolver</span>
-                </button>
+                  <Pause size={20} />
+                  <span className="text-[10px] font-bold tabular-nums leading-none">{esperaTexto}</span>
+                </div>
+                <span className="text-center text-[9px] font-semibold leading-tight text-err">
+                  pausado
+                  <span className="block tabular-nums text-muted">-{penalidadePts} pts</span>
+                </span>
               </div>
             </div>
           )
