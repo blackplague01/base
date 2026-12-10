@@ -721,6 +721,7 @@ def cliente_interacao(payload: dict[str, Any]) -> dict[str, Any]:
                 direcao=direcao,
                 texto=str(payload.get("texto", "")),
                 quando=quando_dt,
+                classificacao=str(payload.get("classificacao", "") or ""),
             )
         else:
             item = interacoes_mod.registrar(
@@ -731,7 +732,27 @@ def cliente_interacao(payload: dict[str, Any]) -> dict[str, Any]:
                 direcao=direcao,
                 texto=str(payload.get("texto", "")),
                 quando=quando_dt,
+                classificacao=str(payload.get("classificacao", "") or ""),
             )
+    finally:
+        conn.close()
+    return {"ok": True, "interacao": item.to_json()}
+
+
+def classificar_interacao(payload: dict[str, Any]) -> dict[str, Any]:
+    """Classifica uma interacao que ja' existe (resposta que chegou).
+
+    So' vale para tipo='mensagem' e direcao='chegou'. O enum e' fechado:
+    interessado, respondeu, sem_interesse, sem_grana, duvida, reacao.
+    """
+    interacao_id = _inteiro(payload.get("id"), "id")
+    classificacao = str(payload.get("classificacao", "") or "")
+
+    conn = _conn()
+    try:
+        item = interacoes_mod.classificar(conn, interacao_id, classificacao)
+        if item is None:
+            raise ValueError("interacao nao encontrada")
     finally:
         conn.close()
     return {"ok": True, "interacao": item.to_json()}

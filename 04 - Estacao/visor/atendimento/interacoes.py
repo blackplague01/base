@@ -40,6 +40,19 @@ TIPOS = (
     "mudanca",
 )
 
+# Taxonomia fechada da classificacao de respostas (desenho aprovado §4).
+# So' vale para tipo='mensagem' E direcao='chegou' (uma resposta que chegou
+# do cliente). `sem_resposta` NAO e' um valor: e' '' + situacao 'aguardando'
+# (resposta da Raven, pergunta 1). '' = ainda sem classificacao.
+CLASSIFICACOES = (
+    "interessado",
+    "respondeu",
+    "sem_interesse",
+    "sem_grana",
+    "duvida",
+    "reacao",
+)
+
 _TABELA = """
 CREATE TABLE IF NOT EXISTS interacoes (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -50,7 +63,8 @@ CREATE TABLE IF NOT EXISTS interacoes (
     tipo            TEXT NOT NULL DEFAULT '',
     texto           TEXT NOT NULL DEFAULT '',
     situacao_antes  TEXT NOT NULL DEFAULT '',
-    situacao_depois TEXT NOT NULL DEFAULT ''
+    situacao_depois TEXT NOT NULL DEFAULT '',
+    classificacao   TEXT NOT NULL DEFAULT ''
 );
 """
 
@@ -78,10 +92,19 @@ class Interacao:
     texto: str = ""
     situacao_antes: str = ""
     situacao_depois: str = ""
+    classificacao: str = ""
 
     @classmethod
     def from_row(cls, row) -> "Interacao":
-        return cls(**{campo: row[campo] for campo in cls.__dataclass_fields__})
+        # Guarda para bancos antigos sem a coluna `classificacao` (a migracao
+        # em db.py cria-a, mas uma linha lida antes dela nao a tem).
+        chaves = row.keys()
+        return cls(
+            **{
+                campo: (row[campo] if campo in chaves else "")
+                for campo in cls.__dataclass_fields__
+            }
+        )
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -94,6 +117,7 @@ class Interacao:
             "texto": self.texto,
             "situacao_antes": self.situacao_antes,
             "situacao_depois": self.situacao_depois,
+            "classificacao": self.classificacao,
         }
 
 
@@ -102,6 +126,24 @@ def garantir_schema(conn) -> None:
     for indice in _INDICES:
         conn.execute(indice)
     conn.commit()
+
+
+def validar_classificacao(classificacao: str, tipo: str, direcao: str) -> str:
+    """Valida a classificacao de uma resposta.
+
+    So' vale para tipo='mensagem' E direcao='chegou'. '' = sem classificacao
+    (o caso de `sem_resposta`: fica '' + situacao 'aguardando').
+    """
+    valor = str(classificacao or "").strip().lower()
+    if not valor:
+        return ""
+    if valor not in CLASSIFICACOES:
+        raise ValueError(f"classificacao invalida: {classificacao}")
+    if tipo != "mensagem" or direcao != "chegou":
+        raise ValueError(
+            "classificacao so vale para tipo='mensagem' e direcao='chegou'"
+        )
+    return valor
 
 
 def registrar(
@@ -115,28 +157,62 @@ def registrar(
     quando=None,
     situacao_antes: str = "",
     situacao_depois: str = "",
+    classificacao: str = "",
 ) -> Interacao:
     """Grava uma interacao. `quando` vazio = agora."""
     if not cliente_id:
         raise ValueError("cliente_id obrigatorio")
+    tipo_norm = _campo(tipo, 20) or "nota"
+    direcao_norm = _campo(direcao, 10)
+    classificacao_norm = validar_classificacao(classificacao, tipo_norm, direcao_norm)
     cur = conn.execute(
         "INSERT INTO interacoes"
-        "(cliente_id, quando, canal, direcao, tipo, texto, situacao_antes, situacao_depois)"
-        " VALUES(?,?,?,?,?,?,?,?)",
+        "(cliente_id, quando, canal, direcao, tipo, texto, situacao_antes, situacao_depois, classificacao)"
+        " VALUES(?,?,?,?,?,?,?,?,?)",
         (
             int(cliente_id),
             db.iso(quando) if quando else db.iso(),
             _campo(canal, 20),
-            _campo(direcao, 10),
-            _campo(tipo, 20) or "nota",
+            direcao_norm,
+            tipo_norm,
             _campo(texto, 2000),
             _campo(situacao_antes, 40),
             _campo(situacao_depois, 40),
+            classificacao_norm,
         ),
     )
     conn.commit()
     row = conn.execute("SELECT * FROM interacoes WHERE id = ?", (cur.lastrowid,)).fetchone()
     return Interacao.from_row(row)
+
+
+def classificar(conn, interacao_id: int, classificacao: str) -> Interacao | None:
+    """Classifica uma interacao que ja' existe (resposta que chegou).
+
+    So' vale para tipo='mensagem' E direcao='chegou'. Devolve None quando a
+    interacao nao existe.
+    """
+    valor = str(classificacao or "").strip().lower()
+    if valor not in CLASSIFICACOES:
+        raise ValueError(f"classificacao invalida: {classificacao}")
+    row = conn.execute(
+        "SELECT * FROM interacoes WHERE id = ?", (int(interacao_id),)
+    ).fetchone()
+    if row is None:
+        return None
+    if row["tipo"] != "mensagem" or row["direcao"] != "chegou":
+        raise ValueError(
+            "classificacao so vale para tipo='mensagem' e direcao='chegou'"
+        )
+    conn.execute(
+        "UPDATE interacoes SET classificacao = ? WHERE id = ?",
+        (valor, int(interacao_id)),
+    )
+    conn.commit()
+    novo = conn.execute(
+        "SELECT * FROM interacoes WHERE id = ?", (int(interacao_id),)
+    ).fetchone()
+    return Interacao.from_row(novo)
 
 
 def listar(conn, cliente_id: int, limite: int = 100) -> list[Interacao]:
@@ -252,6 +328,7 @@ def registrar_idempotente(
     quando=None,
     situacao_antes: str = "",
     situacao_depois: str = "",
+    classificacao: str = "",
 ) -> tuple[Interacao, bool]:
     """Grava a interacao apenas se nao houver duplicata identica no cliente."""
     texto_limpo = _campo(texto, 2000)
@@ -285,6 +362,7 @@ def registrar_idempotente(
         quando=quando,
         situacao_antes=situacao_antes,
         situacao_depois=situacao_depois,
+        classificacao=classificacao,
     )
     return criada, True
 

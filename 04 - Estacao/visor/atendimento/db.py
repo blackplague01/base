@@ -166,6 +166,12 @@ _COLUNAS_PALACIO = {
     "dono_vez": "TEXT NOT NULL DEFAULT ''",
 }
 
+# Classificacao de respostas (desenho aprovado §4): taxonomia fechada para
+# as respostas que chegam (tipo='mensagem', direcao='chegou').
+_COLUNAS_INTERACOES = {
+    "classificacao": "TEXT NOT NULL DEFAULT ''",
+}
+
 # Os indices ficam fora do script das tabelas: num banco antigo a coluna
 # `situacao` pode ainda nao existir, e o CREATE INDEX falharia antes da
 # migracao ter chance de cria-la.
@@ -209,6 +215,15 @@ def _migrar(conn: sqlite3.Connection) -> list[str]:
             continue
         conn.execute(f"ALTER TABLE palacio_itens ADD COLUMN {coluna} {tipo}")
         criadas.append(f"palacio.{coluna}")
+
+    existentes_interacoes = {
+        linha["name"] for linha in conn.execute("PRAGMA table_info(interacoes)")
+    }
+    for coluna, tipo in _COLUNAS_INTERACOES.items():
+        if coluna in existentes_interacoes:
+            continue
+        conn.execute(f"ALTER TABLE interacoes ADD COLUMN {coluna} {tipo}")
+        criadas.append(f"interacoes.{coluna}")
     conn.commit()
     for indice in _INDICES:
         conn.execute(indice)

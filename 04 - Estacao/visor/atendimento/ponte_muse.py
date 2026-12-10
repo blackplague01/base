@@ -1958,6 +1958,7 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
             "/cliente/update": api.cliente_update,
             "/interacao": api.cliente_interacao,
             "/cliente/interacao": api.cliente_interacao,
+            "/cliente/interacao/classificar": api.classificar_interacao,
             "/cliente/publicacao/ligar": api.publicacao_ligar,
             "/cliente/publicacao/desligar": api.publicacao_desligar,
             "/mensagem": api.mensagem,

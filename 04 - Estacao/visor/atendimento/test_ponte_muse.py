@@ -802,6 +802,59 @@ def correr_testes() -> None:
                 cod == 200 and lista_vazia.get("publicacoes") == [],
                 "depois de desligar nao devia haver ligacoes",
             )
+
+            # 17. Classificacao de respostas: registar com classificacao e
+            # classificar depois, via HTTP; enum fechado e travas.
+            cod, resp_c = _req(
+                f"{base}/muse/cliente/interacao",
+                metodo="POST", token=token,
+                corpo={
+                    "cliente_id": cid_b, "tipo": "mensagem", "canal": "instagram",
+                    "direcao": "chegou", "texto": "Gostei, tudo lindo!",
+                    "classificacao": "sem_interesse",
+                },
+            )
+            ok(
+                cod == 200 and resp_c["interacao"]["classificacao"] == "sem_interesse",
+                "POST interacao com classificacao devia guardar",
+            )
+            cod, resp_s = _req(
+                f"{base}/muse/cliente/interacao",
+                metodo="POST", token=token,
+                corpo={
+                    "cliente_id": cid_b, "tipo": "mensagem", "canal": "instagram",
+                    "direcao": "chegou", "texto": "Vou pensar",
+                },
+            )
+            ok(
+                cod == 200 and resp_s["interacao"]["classificacao"] == "",
+                "POST interacao sem classificacao fica ''",
+            )
+            cod, clas_c = _req(
+                f"{base}/muse/cliente/interacao/classificar",
+                metodo="POST", token=token,
+                corpo={"id": resp_s["interacao"]["id"], "classificacao": "duvida"},
+            )
+            ok(
+                cod == 200 and clas_c["interacao"]["classificacao"] == "duvida",
+                "POST classificar devia classificar",
+            )
+            cod, clas_err = _req(
+                f"{base}/muse/cliente/interacao/classificar",
+                metodo="POST", token=token,
+                corpo={"id": resp_s["interacao"]["id"], "classificacao": "talvez"},
+            )
+            ok(cod == 400, "classificacao invalida devia dar 400")
+            cod, clas_saiu = _req(
+                f"{base}/muse/cliente/interacao",
+                metodo="POST", token=token,
+                corpo={
+                    "cliente_id": cid_b, "tipo": "mensagem", "canal": "instagram",
+                    "direcao": "saiu", "texto": "Oi!",
+                    "classificacao": "interessado",
+                },
+            )
+            ok(cod == 400, "classificar 'saiu' devia dar 400")
         finally:
             srv.shutdown()
             srv.server_close()

@@ -100,6 +100,15 @@ def gerar_openapi(public_base_url: str) -> dict[str, Any]:
                         "canal": {"type": "string", "enum": list(interacoes_mod.CANAIS), "default": "instagram"},
                         "direcao": {"type": "string", "enum": list(interacoes_mod.DIRECOES), "default": "chegou"},
                         "texto": {"type": "string"},
+                        "classificacao": {"type": "string", "enum": list(interacoes_mod.CLASSIFICACOES), "description": "Só para tipo='mensagem' e direcao='chegou'; '' = sem classificação"},
+                    },
+                },
+                "ClassificarInteracaoInput": {
+                    "type": "object",
+                    "required": ["id", "classificacao"],
+                    "properties": {
+                        "id": {"type": "integer"},
+                        "classificacao": {"type": "string", "enum": list(interacoes_mod.CLASSIFICACOES)},
                     },
                 },
                 "PublicacaoLigacaoInput": {
@@ -304,6 +313,17 @@ def gerar_openapi(public_base_url: str) -> dict[str, Any]:
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/InteracaoInput"}}},
                     },
                     "responses": {"200": {"description": "Interação registada"}},
+                }
+            },
+            "/cliente/interacao/classificar": {
+                "post": {
+                    "operationId": "classificarClienteInteracao",
+                    "summary": "Classifica uma interação que já existe (só tipo='mensagem' e direcao='chegou'; enum fechado)",
+                    "requestBody": {
+                        "required": True,
+                        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ClassificarInteracaoInput"}}},
+                    },
+                    "responses": {"200": {"description": "Interação classificada"}},
                 }
             },
             "/mensagem": {

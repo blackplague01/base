@@ -18,9 +18,9 @@ from urllib.parse import quote
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from atendimento import api, clientes, db
+    from atendimento import api, clientes, db, interacoes
 else:
-    from . import api, clientes, db
+    from . import api, clientes, db, interacoes
 
 VERIFICACOES = 0
 
@@ -33,7 +33,7 @@ COLUNAS = {
     ),
     "interacoes": (
         "id", "cliente_id", "quando", "canal", "direcao", "tipo", "texto",
-        "situacao_antes", "situacao_depois",
+        "situacao_antes", "situacao_depois", "classificacao",
     ),
     "sessoes": (
         "id", "cliente_id", "dia", "ordem", "hora", "duracao_min",
@@ -173,6 +173,109 @@ def testar_cliente_e_timeline() -> int:
     ok(any(i["tipo"] == "nota" for i in timeline), "nota sumiu da timeline")
 
     return cliente_id
+
+
+def testar_classificacao(cliente_id: int) -> None:
+    """Classificacao de respostas (desenho aprovado §4): enum fechado, so'
+    para tipo='mensagem' e direcao='chegou'; '' = sem classificacao."""
+    conn = db.connect(db.DB_PATH)
+    try:
+        # Registar ja' com classificacao (resposta que chegou).
+        chegada = interacoes.registrar(
+            conn,
+            cliente_id,
+            "mensagem",
+            canal="instagram",
+            direcao="chegou",
+            texto="Gostei, tudo lindo!",
+            classificacao="sem_interesse",
+        )
+        ok(chegada.classificacao == "sem_interesse", "registar com classificacao")
+        ok(chegada.to_json()["classificacao"] == "sem_interesse", "classificacao no json")
+
+        # Classificar uma que ja' existe.
+        outra = interacoes.registrar(
+            conn, cliente_id, "mensagem", canal="instagram", direcao="chegou",
+            texto="Dahora esse Krampus hein",
+        )
+        ok(outra.classificacao == "", "sem classificacao fica ''")
+        feita = interacoes.classificar(conn, outra.id, "interessado")
+        ok(feita is not None and feita.classificacao == "interessado", "classificar existente")
+        ok(interacoes.classificar(conn, 999999, "interessado") is None, "classificar inexistente devia dar None")
+
+        # Travas: enum invalido, e classificacao fora de mensagem+chegou.
+        try:
+            interacoes.registrar(
+                conn, cliente_id, "mensagem", canal="instagram", direcao="chegou",
+                texto="x", classificacao="talvez",
+            )
+            ok(False, "classificacao invalida devia levantar ValueError")
+        except ValueError:
+            ok(True, "classificacao invalida levanta ValueError")
+        try:
+            interacoes.registrar(
+                conn, cliente_id, "mensagem", canal="instagram", direcao="saiu",
+                texto="x", classificacao="interessado",
+            )
+            ok(False, "classificar 'saiu' devia levantar ValueError")
+        except ValueError:
+            ok(True, "classificar 'saiu' levanta ValueError")
+        try:
+            interacoes.registrar(
+                conn, cliente_id, "nota", canal="instagram", direcao="chegou",
+                texto="x", classificacao="interessado",
+            )
+            ok(False, "classificar 'nota' devia levantar ValueError")
+        except ValueError:
+            ok(True, "classificar 'nota' levanta ValueError")
+        nota = interacoes.registrar(
+            conn, cliente_id, "nota", canal="instagram", direcao="chegou", texto="y",
+        )
+        try:
+            interacoes.classificar(conn, nota.id, "interessado")
+            ok(False, "classificar nota existente devia levantar ValueError")
+        except ValueError:
+            ok(True, "classificar nota existente levanta ValueError")
+
+        # Via api: registar com classificacao e classificar depois.
+        via_api = api.cliente_interacao(
+            {
+                "cliente_id": cliente_id,
+                "tipo": "mensagem",
+                "canal": "instagram",
+                "direcao": "chegou",
+                "texto": "Quero fechar!",
+                "classificacao": "interessado",
+            }
+        )
+        ok(
+            via_api["interacao"]["classificacao"] == "interessado",
+            "api regista com classificacao",
+        )
+        sem = api.cliente_interacao(
+            {
+                "cliente_id": cliente_id,
+                "tipo": "mensagem",
+                "canal": "instagram",
+                "direcao": "chegou",
+                "texto": "Vou pensar",
+            }
+        )
+        ok(sem["interacao"]["classificacao"] == "", "api sem classificacao fica ''")
+        feita_api = api.classificar_interacao(
+            {"id": sem["interacao"]["id"], "classificacao": "duvida"}
+        )
+        ok(
+            feita_api["interacao"]["classificacao"] == "duvida",
+            "api classifica existente",
+        )
+        try:
+            api.classificar_interacao({"id": sem["interacao"]["id"], "classificacao": "nao_sei"})
+            ok(False, "api com classificacao invalida devia dar ValueError")
+        except ValueError:
+            ok(True, "api com classificacao invalida levanta ValueError")
+    finally:
+        conn.close()
 
 
 def testar_agenda(cliente_id: int) -> int:
@@ -601,6 +704,7 @@ def main() -> int:
         testar_dinheiro()
         testar_schema()
         cliente_id = testar_cliente_e_timeline()
+        testar_classificacao(cliente_id)
         sessao_id = testar_agenda(cliente_id)
         testar_mensagem()
         testar_status()
