@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Copy,
   MessageCircle,
+  MessageSquarePlus,
   Radio,
   RotateCcw,
   Wallet,
@@ -41,6 +42,7 @@ export function RadarUrgenciasCard({
   const [argumentos, setArgumentos] = useState<Record<string, string>>({})
   const [pagina, setPagina] = useState(0)
   const [expandidos, setExpandidos] = useState<Record<string, boolean>>({})
+  const [compositoresAbertos, setCompositoresAbertos] = useState<Record<string, boolean>>({})
   const [fotoModalId, setFotoModalId] = useState<string | null>(null)
   const [idCopiado, setIdCopiado] = useState<string | null>(null)
   const chamados = mercurio?.urgentes_lista ?? []
@@ -130,12 +132,6 @@ export function RadarUrgenciasCard({
           const aberto = !!expandidos[ch.id]
           const textoLongo = (ch.acao_requerida || '').length > 90 || (ch.mensagem || '').length > 140
           const dono = resolverDono(ch)
-          const corDono =
-            dono === 'Marcus'
-              ? 'border-ok/40 bg-ok/15 text-ok'
-              : dono.toLowerCase().includes('merc')
-                ? 'border-accent/40 bg-accent/15 text-accent'
-                : 'border-accent2/40 bg-accent2/15 text-accent2'
           const respostas = [...(mercurio?.mensagens ?? [])]
             .filter((m) => m.em_resposta_a === ch.id)
             .sort((a, b) => String(a.quando).localeCompare(String(b.quando)))
@@ -159,6 +155,12 @@ export function RadarUrgenciasCard({
             .find((r) => r.modo === 'passar' || !!(r.acao_requerida || '').trim())
           const vezAtual = ultimoPasse?.para || dono
           const outroAgente = vezAtual === 'Mercurio' ? 'Raven' : 'Mercurio'
+          const corVez =
+            vezAtual === 'Marcus'
+              ? 'border-ok/40 bg-ok/15 text-ok'
+              : vezAtual.toLowerCase().includes('merc')
+                ? 'border-accent/40 bg-accent/15 text-accent'
+                : 'border-accent2/40 bg-accent2/15 text-accent2'
           const vistoRavenEm = ultimoVistoDe('Raven')
           const vistoMercurioEm = ultimoVistoDe('Mercurio')
           const ultimoAgente =
@@ -197,12 +199,15 @@ export function RadarUrgenciasCard({
                     <span className="rounded bg-err px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
                       {ch.prioridade || 'urgente'}
                     </span>
-                    <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${corDono}`}>
-                      Falta: {vezAtual}
+                    <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${corVez}`}>
+                      Vez: {vezAtual}
                     </span>
-                    <span className="text-[10.5px] text-muted">de {ch.de}</span>
+                    <span className="text-[10.5px] text-muted">
+                      de {ch.de} · {dataHora(ch.quando)}
+                      {ch.prazo_em ? ` · prazo ${dataHora(ch.prazo_em)}` : ''}
+                    </span>
                   </div>
-                  <div className="mt-0.5 font-medium text-txt">{ch.assunto}</div>
+                  <div className="mt-0.5 text-[13px] font-semibold leading-snug text-txt">{ch.assunto}</div>
                   <div className="mt-0.5 flex items-center gap-1">
                     <span className="font-mono text-[10px] text-muted">{ch.id}</span>
                     <button
@@ -243,7 +248,7 @@ export function RadarUrgenciasCard({
                       Anexar foto do post
                     </button>
                   )}
-                  <div className="mt-1.5 flex items-center gap-1.5 rounded-[7px] border border-line/70 bg-panel/70 px-2 py-1">
+                  <div className="mt-1.5 flex items-center gap-1.5 rounded-[7px] border border-line/70 border-l-2 border-l-accent2/70 bg-panel/70 px-2 py-1">
                     <span className="flex shrink-0 items-center">
                       {(autoresResposta.length ? autoresResposta : [ch.de]).map((nome, idx) => (
                         <span
@@ -259,7 +264,7 @@ export function RadarUrgenciasCard({
                         </span>
                       ))}
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-[10.5px] text-muted">
+                    <span className="min-w-0 flex-1 text-[10.5px] leading-snug text-muted line-clamp-2">
                       {ultimaResposta ? (
                         <>
                           <b className="text-txt">{ultimaResposta.de}</b>{' '}
@@ -298,6 +303,18 @@ export function RadarUrgenciasCard({
                         </span>
                       </div>
                     ))}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCompositoresAbertos((e) => ({ ...e, [ch.id]: !e[ch.id] }))
+                    }
+                    className="mt-1.5 inline-flex items-center gap-1 rounded-[7px] border border-accent/40 bg-accent/10 px-2 py-1 text-[10.5px] font-medium text-accent hover:bg-accent/20"
+                  >
+                    <MessageSquarePlus size={12} />
+                    {compositoresAbertos[ch.id] ? 'Fechar argumento' : 'Argumentar'}
+                  </button>
+                  {compositoresAbertos[ch.id] && (
+                    <>
                   <form
                     className="mt-1.5 flex flex-wrap items-center gap-1.5"
                     onSubmit={(e) => {
@@ -332,6 +349,8 @@ export function RadarUrgenciasCard({
                   </form>
                   {argumentar.isError && argumentar.variables?.id === ch.id && (
                     <p className="text-[11px] text-err">{String(argumentar.error)}</p>
+                  )}
+                    </>
                   )}
                   {textoLongo && (
                     <button
