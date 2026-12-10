@@ -68,6 +68,13 @@
 - **Campanhas:** item tipo `campanha` (prazo = dia + 30) é pai via `subtarefa_de`; cada publicação filha recebe `post_ref` = `Post N/total` por ordem cronológica na campanha (formato do item define a palavra: Post/Story/Reel/Carrossel).
 - **Apresentação (frontend):** vista geral = pilhas por categoria (acervo, story por dia, posts por dia, campanha, grupos) + avulsas; cada arte aparece **uma só vez** (prévias JPG das artes do acervo e cópias em posts escondem-se na vista geral); `postado` = vínculo a publicação **feita** no Palácio (filtro "Só não postadas"); usadas/pilhas nomeadas do baralho são `localStorage` por browser (não sincronizam entre dispositivos).
 
+- **Pilhas por categoria (vista geral):** a lista geral abre em pilhas — acervo (transparentes, empilhadas como selos), storys por dia, posts por dia, campanha inteira e grupos (prévias/flash/curadoria/recortes/posts); imagens fora de pilha ficam em **Avulsas**. Dedupe na vista geral: prévias JPG de artes já no acervo e cópias em posts de ficheiros de outros grupos não se repetem avulsas.
+- **Campanhas:** item tipo `campanha` (prazo = dia + 30 ao criar pelo Debug) é pai via `subtarefa_de`; cada publicação filha recebe `post_ref` = `Post|Story|Reel|Carrossel N/total` por ordem cronológica na campanha.
+- **Unidade da imagem (2.0):** campos `valor` (R$) e `finalidade` (fotografia/desenho/post/composição) além de título/papel (capa/post/story/reel/lâmina); `agente` responsável e `correcao` — ao enviar, vira chamado direto ao agente (normal/urgente) via `POST /ponte-admin/arte/correcao` e fica ligado (`correcao_chamado_id`).
+- **Montar moldura:** `POST /ponte-admin/arte/montar {grupo, nome, formato: post|story|reel}` compõe a partir da arte (papel antigo + moldura oficial da série; fallback moldura desenhada) e grava `*-montado.png` em `chamados_fotos`.
+- **Árvore:** tabela `publicacao_imagens` (ordem/papel por imagem); foto+formato do item derivam da 1ª imagem (≥2 ⇒ `carrossel`; capa story ⇒ `story`; capa reel ⇒ `reels`). Criar/ligar pela Unidade usa o mesmo caminho (ficheiro copiado para `chamados_fotos` — exceto origem já em `chamados_fotos`, que se reutiliza).
+- **Postado/filtro:** `postado` = vínculo a publicação **feita** no Palácio (filtro "Só não postadas" cruza grelha/baralho/modal). Usadas/pilhas nomeadas do baralho são `localStorage` por browser.
+
 ---
 
 ## Como verificar

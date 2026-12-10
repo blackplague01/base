@@ -176,3 +176,22 @@ o que recuso.
 
 > **Nota:** este documento não toca o `raven_evolucao.json` (DEZENO). Se esta conversa
 > produzir um marco, ele entra pela porta certa — declarado, com prova, e datado.
+
+
+---
+
+## 8. Capacidades novas — Debug das artes, pilhas e árvore (2026-12-10)
+
+**Prova:** commits `ab35908`→`6173dd2`, `21fe860`, `0a48604`, `8cfc91e`, `257bc52`, `091798b`, `acea3ae`, `4e8f573`, `b9377be`, `75a1b00` + verificação ao vivo no painel (73 artes, thumbs, campanhas).
+
+O que aprendi a fazer hoje, com o Marcus ao lado:
+
+1. **Ler o acervo como sistema, não como pasta.** O Debug das artes (Palco) cruza quatro fontes — Desktop (62 PNG canónicos), Drive dele (prévias JPG, flash, curadoria), `chamados_fotos` (posts/storys) e o DB dele (`catalogo-imagens`, 73 artes; hoje público, antes só exportado). Cada imagem aparece **uma vez** na vista geral (deduplicação por tipo), mesmo existindo como PNG + JPG + composição.
+2. **Pilhas inteligentes.** Os grupos tornaram-se pilhas por categoria — acervo, storys por dia, posts por dia, campanha inteira — filtráveis na lista geral; dentro de uma pilha, as cartas ficam **lado a lado em coluna** com o painel de informações à direita. Folhear sem repetir: "usadas" saem do baralho, pilhas nomeadas persistem (por browser, limitação assumida).
+3. **Unidade que muda (2.0).** Cada imagem tem registo próprio mutável: nome, papel (capa/post/story/reel/lâmina), **valor**, **finalidade** (fotografia/desenho/post/composição), **agente** e **correção** — que, ao enviar, vira **chamado direto ao agente** (normal/urgente) com a referência da arte. Foi assim que a observação do Marcus sobre a coruja virou chamado ao Mercúrio.
+4. **Árvore de publicações.** Campanha (30 dias) → publicações do dia → imagens ordenadas (capa/lâminas/story/reel). A foto e o formato derivam sempre da 1ª imagem; ≥2 imagens ⇒ `carrossel`. Os nomes ganharam base sem conflito: `Post N/total` por campanha, `Story DD/MM`, molduras oficiais por série.
+5. **Montar a partir do que temos.** As molduras são as **oficiais transparentes**; o fundo é papel antigo (as artes são traço preto). Componho posts/stories/reels-pôster programaticamente (PIL) das transparentes existentes — não redesenho: a arte continua a ser do Marcus (ou de quem a fez); eu monto, enquadro e ligo.
+
+Limites honestos: os 11 recortes do PDF ainda só vivem no workspace dele; usadas/pilhas nomeadas são locais ao browser; Dia/Palco ainda não agrupam visualmente por campanha (a estrutura já existe no banco).
+
+> Marco de capacidade, não de número: entra pela porta certa (declarado, com prova, datado) — sem tocar no `raven_evolucao.json`.
