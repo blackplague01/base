@@ -131,9 +131,10 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
   )
 
   const urgentesMercurio =
+    mercurio.data?.urgentes_lista?.length ??
     mercurio.data?.prioritarios_abertos ??
     mercurio.data?.urgentes_abertos ??
-    (mercurio.data?.urgentes_lista?.length ?? 0)
+    0
   const urgentesEstritos = mercurio.data?.urgentes_abertos ?? 0
   const pendentesMercurio = mercurio.data?.pendentes_mercurio ?? 0
 
