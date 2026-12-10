@@ -63,6 +63,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const [draftValor, setDraftValor] = useState('')
   const [draftFinalidade, setDraftFinalidade] = useState('')
   const [draftCampanha, setDraftCampanha] = useState('')
+  const [draftAgente, setDraftAgente] = useState('')
+  const [draftCorrecao, setDraftCorrecao] = useState('')
+  const [draftPrioChamado, setDraftPrioChamado] = useState('normal')
   const [draftDia, setDraftDia] = useState(() => new Date().toLocaleDateString('en-CA'))
   const [unidadeMsg, setUnidadeMsg] = useState('')
   const [unidadeGuardando, setUnidadeGuardando] = useState(false)
@@ -273,6 +276,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     setDraftValor(aberta.valor != null ? String(aberta.valor) : '')
     setDraftFinalidade(aberta.finalidade || '')
     setDraftCampanha(aberta.campanha_id != null ? String(aberta.campanha_id) : '')
+    setDraftAgente(aberta.agente || '')
+    setDraftCorrecao(aberta.correcao || '')
     setUnidadeMsg('')
   }, [aberta?.grupo, aberta?.nome])
 
@@ -302,6 +307,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
           nome: aberta.nome,
           dia: draftDia || undefined,
                 titulo: draftTitulo.trim(),
+                agente: draftAgente || undefined,
+                correcao: draftCorrecao.trim(),
                 valor: draftValor.trim() ? Number(draftValor.replace(',', '.')) : '',
                 finalidade: draftFinalidade,
                 campanha_id: draftCampanha.trim() ? Number(draftCampanha) : undefined,
@@ -420,6 +427,41 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
         ? `Pilhas juntas em “${limpo}”`
         : `“${chaveArrastada.split(':').slice(1).join(':')}” entrou em “${limpo}”`,
     )
+  }
+
+  const enviarCorrecao = async () => {
+    if (!aberta || !draftCorrecao.trim() || !draftAgente) return
+    setUnidadeGuardando(true)
+    try {
+      const tok = tokenDoPainel()
+      const resp = await fetch(urlArte('/ponte-admin/arte/correcao'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify({
+          numero: aberta.numero ?? undefined,
+          arte_numero: aberta.arte_numero ?? undefined,
+          grupo: aberta.grupo,
+          nome: aberta.nome,
+          titulo: draftTitulo.trim() || aberta.titulo || aberta.nome,
+          agente: draftAgente,
+          correcao: draftCorrecao.trim(),
+          prioridade: draftPrioChamado,
+        }),
+      })
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+      const dados = (await resp.json()) as { chamado?: { id?: string } }
+      setUnidadeMsg(
+        `Correção enviada a ${draftAgente}${dados.chamado?.id ? ` (${dados.chamado.id})` : ''}`,
+      )
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    } catch (e) {
+      setUnidadeMsg(`Falhou ao enviar: ${(e as Error).message || 'tenta de novo.'}`)
+    } finally {
+      setUnidadeGuardando(false)
+    }
   }
 
   return (
@@ -618,6 +660,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   {deckItem.valor != null && !deckItem.preco ? ` · R$ ${deckItem.valor}` : ''}
                   {deckItem.finalidade ? ` · ${deckItem.finalidade}` : ''}
                   {deckItem.campanha_id != null ? ` · campanha #${deckItem.campanha_id}` : ''}
+                  {deckItem.agente ? ` · ${deckItem.agente}` : ''}
+                  {deckItem.correcao ? ' · correção' : ''}
                   {deckItem.post_ref ? ` · ${deckItem.post_ref.rotulo}` : ''}
                   {deckItem.palacio_id != null ? ` · #${deckItem.palacio_id}` : ''}
                   {deckItem.papel ? ` · ${deckItem.papel}` : ''}
@@ -833,6 +877,16 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                             {it.post_ref && (
                               <span className="rounded bg-panel px-1 py-0.5 text-[9px] font-bold text-txt">
                                 {it.post_ref.rotulo}
+                              </span>
+                            )}
+                            {it.agente && (
+                              <span className="rounded bg-panel px-1 py-0.5 text-[9px] font-semibold uppercase text-muted">
+                                {it.agente}
+                              </span>
+                            )}
+                            {it.correcao && (
+                              <span className="rounded-full border border-warn/50 bg-warn/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-warn">
+                                Correção
                               </span>
                             )}
                             {it.papel && (
@@ -1216,6 +1270,35 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                     </button>
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <select
+                      value={draftAgente}
+                      onChange={(e) => setDraftAgente(e.target.value)}
+                      className="rounded-[7px] border border-line bg-panel px-2 py-1 text-[11.5px] text-txt"
+                      aria-label="Agente responsável"
+                    >
+                      <option value="">Agente —</option>
+                      <option value="Raven">Raven</option>
+                      <option value="Mercurio">Mercúrio</option>
+                      <option value="Marcus">Marcus</option>
+                    </select>
+                    <select
+                      value={draftPrioChamado}
+                      onChange={(e) => setDraftPrioChamado(e.target.value)}
+                      className="rounded-[7px] border border-line bg-panel px-2 py-1 text-[11.5px] text-txt"
+                      aria-label="Prioridade do chamado"
+                    >
+                      <option value="normal">Normal</option>
+                      <option value="urgente">Urgente</option>
+                    </select>
+                    <textarea
+                      value={draftCorrecao}
+                      onChange={(e) => setDraftCorrecao(e.target.value)}
+                      placeholder="Correção pedida (ex.: valor errado, trocar imagem, corrigir nome…)"
+                      rows={2}
+                      className="input min-w-[220px] flex-1"
+                    />
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       disabled={unidadeGuardando}
@@ -1231,6 +1314,14 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       className="touch-alvo rounded-[7px] border border-accent/50 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent disabled:opacity-50"
                     >
                       Nova publicação com esta imagem
+                    </button>
+                    <button
+                      type="button"
+                      disabled={unidadeGuardando || !draftCorrecao.trim() || !draftAgente}
+                      onClick={() => void enviarCorrecao()}
+                      className="touch-alvo rounded-[7px] border border-warn/50 bg-warn/10 px-2.5 py-1 text-[11px] font-semibold text-warn disabled:opacity-50"
+                    >
+                      Enviar correção como chamado
                     </button>
                     <button
                       type="button"

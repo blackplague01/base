@@ -159,6 +159,14 @@ export interface ArtePublicacaoVinculo {
   ordem: number
 }
 
+export interface ArtePostRef {
+  campanha_id: number
+  campanha_nome: string
+  posicao: number
+  total: number
+  rotulo: string
+}
+
 export interface DebugArteItem {
   numero?: number | null
   nome: string
@@ -179,6 +187,10 @@ export interface DebugArteItem {
   valor?: number | null
   finalidade?: string
   campanha_id?: number | null
+  agente?: string
+  correcao?: string
+  correcao_chamado_id?: string
+  post_ref?: ArtePostRef | null
   papel?: string
   tamanho_bytes?: number
   thumb: string
