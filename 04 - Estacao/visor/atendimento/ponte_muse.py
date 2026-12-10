@@ -1272,6 +1272,83 @@ def listar_chamados(caminho: Path | None = None) -> dict[str, Any]:
     }
 
 
+def argumentar_chamado(
+    payload: dict[str, Any],
+    caminho: Path | None = None,
+) -> dict[str, Any]:
+    """Regista um argumento/resposta num chamado existente (compositor do Radar).
+
+    Modos: `comentar` (observador — sem acao_requerida, nao transfere a vez)
+    e `passar` (pede acao ao outro — transfere a obrigacao). Carimba no
+    chamado-pai o visto real de quem argumentou (`visto_por[autor]`).
+    """
+    alvo = Path(caminho) if caminho else CHAMADOS_PATH_PADRAO
+    parent_id = str(payload.get("id") or payload.get("em_resposta_a") or "").strip()
+    texto = str(payload.get("mensagem") or payload.get("texto") or "").strip()
+    if not parent_id:
+        raise ValueError("id do chamado obrigatorio")
+    if not texto:
+        raise ValueError("mensagem obrigatoria")
+    modo = str(payload.get("modo") or "comentar").strip().lower()
+    if modo not in ("comentar", "passar"):
+        raise ValueError("modo invalido (comentar|passar)")
+    autor = str(payload.get("autor") or "Marcus").strip() or "Marcus"
+    if autor not in ("Raven", "Mercurio", "Marcus"):
+        autor = "Marcus"
+
+    caixa = _ler_caixa_chamados(alvo)
+    pai = next((m for m in caixa.get("mensagens", []) if m.get("id") == parent_id), None)
+    if pai is None:
+        raise ValueError("chamado pai nao encontrado")
+
+    if autor == pai.get("de"):
+        para = str(pai.get("para") or "Mercurio")
+    elif autor == "Marcus":
+        para = str(pai.get("para") or pai.get("de") or "Raven")
+    else:
+        para = str(pai.get("de") or "Raven")
+
+    acao = ""
+    if modo == "passar":
+        acao = str(payload.get("acao_requerida") or texto)[:240]
+
+    item = {
+        "id": f"chm_{int(time.time())}_{secrets.token_hex(3)}",
+        "quando": db.iso(),
+        "de": autor,
+        "para": para,
+        "em_resposta_a": parent_id,
+        "prioridade": pai.get("prioridade") or "normal",
+        "categoria": pai.get("categoria") or "geral",
+        "acao_requerida": acao,
+        "prazo_em": str(payload.get("prazo_em") or pai.get("prazo_em") or ""),
+        "expira_em": "",
+        "foto": "",
+        "fotos": [],
+        "tipo_midia": "",
+        "cliente_id": pai.get("cliente_id"),
+        "cliente_nome": str(pai.get("cliente_name") or pai.get("cliente_nome") or ""),
+        "assunto": f"Re: {pai.get('assunto') or 'chamado'}"[:160],
+        "mensagem": texto[:4000],
+        "modo": modo,
+        "lido_por_mercurio": False,
+        "resolvido": False,
+    }
+    caixa.setdefault("mensagens", []).append(item)
+
+    vistos = dict(pai.get("visto_por") or {})
+    vistos[autor] = item["quando"]
+    pai["visto_por"] = vistos
+    pai["ultimo_visto_por"] = autor
+    pai["ultimo_visto_em"] = item["quando"]
+    if autor == "Mercurio":
+        pai["lido_por_mercurio"] = True
+        pai["lido_em"] = item["quando"]
+
+    _gravar_caixa_chamados(caixa, alvo)
+    return {"ok": True, "chamado": item, "registrado": item}
+
+
 def responder_chamado_mercurio(
     payload: dict[str, Any],
     caminho: Path | None = None,
@@ -1737,6 +1814,7 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
         if rota_bruta in (
             "/ponte-admin/chamado",
             "/ponte-admin/chamado/resolver",
+            "/ponte-admin/chamado/argumentar",
             "/ponte-admin/chamado/editar",
             "/ponte-admin/chamado/remover",
             "/ponte-admin/chamados/higienizar",
@@ -1761,6 +1839,8 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
                     res = salvar_mesa_debate({**payload, "autor": payload.get("autor") or "Marcus"})
                 elif rota_bruta == "/ponte-admin/chamado/resolver":
                     res = resolver_chamado({**payload, "autor": payload.get("autor") or "Marcus"})
+                elif rota_bruta == "/ponte-admin/chamado/argumentar":
+                    res = argumentar_chamado({**payload, "autor": payload.get("autor") or "Marcus"})
                 elif rota_bruta == "/ponte-admin/chamado/editar":
                     res = editar_chamado({**payload, "autor": payload.get("autor") or "Marcus"})
                 elif rota_bruta == "/ponte-admin/chamado/remover":

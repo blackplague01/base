@@ -156,19 +156,21 @@ def contar(conn, cliente_id: int) -> int:
 
 
 def contar_dms_hoje(conn) -> int:
-    """DMs do Instagram enviadas hoje (UTC).
+    """DMs do Instagram enviadas hoje (dia local do estudio, UTC-03).
 
     Conta interacoes tipo="mensagem", canal="instagram", direcao="saiu" com
-    `quando` no dia atual (UTC). O intervalo usa o indice idx_interacoes_quando.
+    `quando` (UTC) dentro da janela do dia local: [00:00-03, 00:00-03 do dia
+    seguinte) = [03:00Z, 03:00Z do dia seguinte). O intervalo usa o indice
+    idx_interacoes_quando.
     """
-    agora = db.utcnow()
-    hoje = agora.date().isoformat()
-    amanha = (agora + timedelta(days=1)).date().isoformat()
+    agora_local = db.utcnow() - timedelta(hours=3)
+    inicio_utc = f"{agora_local.date().isoformat()}T03:00:00+00:00"
+    fim_utc = f"{(agora_local.date() + timedelta(days=1)).isoformat()}T03:00:00+00:00"
     row = conn.execute(
         "SELECT COUNT(*) AS n FROM interacoes"
         " WHERE tipo = 'mensagem' AND canal = 'instagram' AND direcao = 'saiu'"
         " AND quando >= ? AND quando < ?",
-        (hoje, amanha),
+        (inicio_utc, fim_utc),
     ).fetchone()
     return int(row["n"])
 
