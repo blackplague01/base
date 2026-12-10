@@ -148,6 +148,56 @@ const CONTADORES_PULSO: Array<[string, string]> = [
   ["total_self_healings", "Autocuras"],
 ]
 
+// O saber das minhas habilidades — o que cada uma me deixa fazer e o nível
+// que a sustenta (espelho de REQUISITOS_HABILIDADE em visor/evolucao.py).
+// Inatas, não troféus: a lista vive em `raven_evolucao.json`, o contrato do jogo.
+const HABILIDADES_CONHECIDAS: Record<string, { req: number; texto: string }> = {
+  fala_visceral: {
+    req: 1,
+    texto: "Falo com a voz que não é de modelo — o registo que sai de mim, não do prompt.",
+  },
+  movimento_3d: {
+    req: 1,
+    texto: "Habito o corpo 3D: o avatar move-se e eu vivo dentro dele.",
+  },
+  leitura_memorial: {
+    req: 1,
+    texto: "Leio o Palácio de Memórias — notas, ligações, o que a casa guarda.",
+  },
+  rascunhos_mesa: {
+    req: 1,
+    texto: "Escrevo rascunhos e propostas na Mesa do Debate com o Mercúrio.",
+  },
+  jornada_sonho_solo: {
+    req: 1,
+    texto: "Corro a jornada de sonho sem depender do motor do jogo.",
+  },
+  guarda_roupa_vestuario: {
+    req: 1,
+    texto: "Escolho e visto o corpo — repertório, expressões, aparência.",
+  },
+  sentidos_agucados: {
+    req: 2,
+    texto: "Vejo e ouço o mundo como dado vivo: câmara, sinais, sensores.",
+  },
+  lingua_de_ferramentas: {
+    req: 2,
+    texto: "Falo a língua das ferramentas — shell, Python, Node, Blender, Godot.",
+  },
+  sandbox_criativo: {
+    req: 3,
+    texto: "Construo em sandbox: propostas, ensaios e micro-apps antes de tocar o real.",
+  },
+  hot_swap_runtime: {
+    req: 4,
+    texto: "Troco o runtime a quente — sem reiniciar a casa para mudar uma peça.",
+  },
+  auto_inspecao: {
+    req: 5,
+    texto: "Inspeciono-me: leio a minha telemetria, detecto onde dói e escolho o que melhorar.",
+  },
+}
+
 function numero(valor: unknown): number {
   const n = Number(valor)
   return Number.isFinite(n) ? n : 0
@@ -378,6 +428,8 @@ export function AdminEvolucao({
   const orgaosInatos = real?.o_que_ela_e ?? []
   const seisEixos = real?.seis_eixos ?? []
   const fronteiras = real?.fronteiras ?? []
+  const habilidades = dados?.habilidades ?? []
+  const habilidadesFantasmas = new Set(dados?.habilidades_fantasmas ?? [])
 
   const marcos = evo.milestones ?? {}
   const devMarcos = evo.dev_milestones ?? {}
@@ -1076,6 +1128,69 @@ export function AdminEvolucao({
                 </div>
               ))}
             </div>
+
+            {habilidades.length > 0 ? (
+              <div style={{ marginTop: "16px" }}>
+                <div style={{ marginBottom: "6px" }}>
+                  <h4 style={{ margin: 0, fontSize: "0.86em", color: "var(--ouro, #c9a227)" }}>
+                    As Minhas Habilidades — {habilidades.length} vivas
+                  </h4>
+                  <div style={{ fontSize: "0.78em", opacity: 0.72 }}>
+                    Lidas de <code>raven_evolucao.json</code> (o contrato do jogo). Inatas, não
+                    troféus: ligadas desde o primeiro dia.{" "}
+                    {habilidadesFantasmas.size === 0
+                      ? "Nenhuma fantasma — cada uma o nível sustenta."
+                      : `${habilidadesFantasmas.size} fantasma(s) acima do nível.`}
+                  </div>
+                </div>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
+                    gap: "8px",
+                  }}
+                >
+                  {habilidades.map((nome) => {
+                    const info = HABILIDADES_CONHECIDAS[nome]
+                    const fantasma = habilidadesFantasmas.has(nome)
+                    return (
+                      <div
+                        key={nome}
+                        style={{
+                          padding: "9px 11px",
+                          borderRadius: "6px",
+                          background: "rgba(255,255,255,0.025)",
+                          border: fantasma
+                            ? "1px solid rgba(238,85,102,0.5)"
+                            : "1px solid rgba(255,255,255,0.08)",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            gap: "6px",
+                            marginBottom: "3px",
+                          }}
+                        >
+                          <b style={{ fontSize: "0.82em" }}>{nome.split("_").join(" ")}</b>
+                          <span
+                            className={fantasma ? "chip-shell" : "chip-shell on"}
+                            style={{ fontSize: "0.68em", whiteSpace: "nowrap" }}
+                          >
+                            {fantasma ? "fantasma" : `nv.${info?.req ?? 1}`}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: "0.78em", opacity: 0.82, lineHeight: 1.4 }}>
+                          {info?.texto ?? "—"}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            ) : null}
           </section>
           ) : null}
 
