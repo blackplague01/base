@@ -148,11 +148,16 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
         if (c === 'acervo') push('acervo', it)
         else if (c === 'previas') {
           if (it.numero == null || !numerosAcervo.has(it.numero)) avulsas.push(it)
-        } else if (c === 'posts') {
-          const m = it.nome.match(/^story_(\d{4})(\d{2})(\d{2})_/)
-          if (m) push(`story-${m[1]}${m[2]}${m[3]}`, it)
+        } else if (c === 'posts' || c === 'flash') {
+          const mStory = it.nome.match(/^story_(\d{4})(\d{2})(\d{2})_/)
+          const mData = it.nome.match(/^(\d{2})-(\d{2})-story-/)
+          if (mStory) push(`story-${mStory[1]}${mStory[2]}${mStory[3]}`, it)
+          else if (it.formato === 'story' && it.dia_palacio)
+            push(`story-${it.dia_palacio.replaceAll('-', '')}`, it)
+          else if (mData) push(`story-2026${mData[2]}${mData[1]}`, it)
           else if (it.post_ref) push(`campanha-${it.post_ref.campanha_id}`, it)
           else if (it.dia_palacio) push(`postday-${it.dia_palacio}`, it)
+          else if (c === 'flash') push(c, it)
           else avulsas.push(it)
         } else push(c, it)
       }

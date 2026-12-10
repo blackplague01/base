@@ -1751,9 +1751,9 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
     try:
         with db.connect() as _conn:
             for r in _conn.execute(
-                "SELECT id, texto, dia, feito, foto FROM palacio_itens WHERE foto != ''"
+                "SELECT id, texto, dia, feito, formato, foto FROM palacio_itens WHERE foto != ''"
             ):
-                foto_txt = str(r[4] or "")
+                foto_txt = str(r[5] or "")
                 nome_arq = (
                     foto_txt.rsplit("arq=", 1)[-1].split("&")[0]
                     if "arq=" in foto_txt
@@ -1765,6 +1765,7 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                         "titulo": str(r[1] or ""),
                         "uso": f"Palácio #{int(r[0])} · {r[2]}",
                         "postado": bool(r[3]),
+                        "formato": str(r[4] or ""),
                         "dia_palacio": str(r[2] or ""),
                     }
     except Exception:
@@ -1826,6 +1827,8 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                         "proporcao": (meta or {}).get("proporcao", ""),
                         "uso": (meta or {}).get("uso", ""),
                         "postado": bool((meta or {}).get("postado")),
+                        "formato": (meta or {}).get("formato", "")
+                        or ("story" if "story" in arq.name.lower() else ""),
                         "dia_palacio": (meta or {}).get("dia_palacio", ""),
                         "observacao": (meta or {}).get("observacao", ""),
                         "tamanho_bytes": arq.stat().st_size,

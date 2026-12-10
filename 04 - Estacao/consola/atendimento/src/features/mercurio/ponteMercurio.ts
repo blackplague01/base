@@ -181,6 +181,7 @@ export interface DebugArteItem {
   observacao?: string
   postado?: boolean
   dia_palacio?: string
+  formato?: string
   palacio_id?: number | null
   publicacoes?: ArtePublicacaoVinculo[]
   arte_numero?: number | null
