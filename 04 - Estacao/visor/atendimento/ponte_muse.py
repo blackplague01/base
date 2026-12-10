@@ -711,7 +711,7 @@ def painel_admin_dados(
         "publicacoes_mercurio": hoje_blocos["publicacoes_mercurio"],
         "atividades_hoje": hoje_blocos["atividades_hoje"],
         "ultimo_contato_externo": ultimo_contato_externo,
-        "mensagens": ordenadas[:60],
+        "mensagens": ordenadas[:120],
         "auditoria": eventos,
         "mesa": mesa_info,
         "pauta_agenda": pauta_info,

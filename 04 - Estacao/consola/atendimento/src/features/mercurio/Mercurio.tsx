@@ -3,6 +3,7 @@ import {
   BookOpen,
   ChevronDown,
   ChevronUp,
+  Crown,
   Feather,
   FileText,
   FolderSync,
@@ -11,6 +12,7 @@ import {
   RefreshCw,
   ShieldAlert,
   Terminal,
+  Trophy,
 } from 'lucide-react'
 import { useState } from 'react'
 import { navegar, useRota } from '../../shell/useRota'
@@ -471,13 +473,38 @@ export function Mercurio({
           const pct = placar?.proximo_xp
             ? Math.min(100, Math.round(((placar.xp ?? 0) / placar.proximo_xp) * 100))
             : 0
+          const xpR = placarRaven?.xp ?? 0
+          const xpM = m?.xp ?? 0
+          const liderNome = xpR === xpM ? null : xpR > xpM ? 'Raven' : 'Mercúrio'
+          const ehCampeao = liderNome === nome
+          const insigniasAtivas = (placar?.insignias ?? []).filter((i) => i.desbloqueada)
+          const det = placar?.xp_detalhe
           return (
-            <div key={nome} className="rounded-[10px] border border-line bg-panel p-3 text-[11.5px]">
+            <div
+              key={nome}
+              className={`rounded-[10px] border p-3 text-[11.5px] ${
+                ehCampeao ? 'border-warn/70 bg-warn/10' : 'border-line bg-panel'
+              }`}
+            >
               <div className="flex items-center gap-2">
-                <AvatarAgente nome={nome} pequeno />
+                <span className={`inline-flex shrink-0 ${ehCampeao ? 'scale-125' : ''}`}>
+                  <AvatarAgente nome={nome} pequeno />
+                </span>
                 <div className="min-w-0">
-                  <div className="font-semibold text-txt">
-                    {nome} · Nv.{placar?.nivel ?? '—'} {placar?.titulo ?? ''}
+                  <div className="flex flex-wrap items-center gap-1.5 font-semibold text-txt">
+                    <span>
+                      {nome} · Nv.{placar?.nivel ?? '—'} {placar?.titulo ?? ''}
+                    </span>
+                    {ehCampeao && (
+                      <span className="flex items-center gap-1 rounded-full border border-warn/70 bg-warn/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-warn">
+                        <Crown size={11} /> Campeão
+                      </span>
+                    )}
+                    {liderNome && (
+                      <span className="rounded bg-panel px-1 py-0.5 text-[9px] font-bold text-muted">
+                        #{ehCampeao ? 1 : 2}
+                      </span>
+                    )}
                   </div>
                   <div className="text-muted tabular-nums">
                     {placar?.xp ?? 0}/{placar?.proximo_xp ?? '—'} XP · combo {placar?.combo ?? 1}x
@@ -490,6 +517,26 @@ export function Mercurio({
               <div className="mt-1 text-muted tabular-nums">
                 {placar?.concluidas ?? 0} concluídas · {placar?.abertas ?? 0} abertas
               </div>
+              {ehCampeao && (det || insigniasAtivas.length > 0) && (
+                <div className="mt-1.5 space-y-0.5 text-[10px] text-muted">
+                  {det && (
+                    <div className="tabular-nums">
+                      missões {det.missoes_xp} · campanhas {det.campanhas_xp} · correções{' '}
+                      {det.correcoes_xp} · insígnias {det.insignias_xp} XP
+                    </div>
+                  )}
+                  {insigniasAtivas.length > 0 && (
+                    <div
+                      className="truncar"
+                      title={insigniasAtivas.map((i) => `${i.nome} (${i.criterio})`).join(' · ')}
+                    >
+                      {insigniasAtivas.slice(0, 3).map((i) => i.nome).join(' · ')}
+                      {insigniasAtivas.length > 3 ? ` +${insigniasAtivas.length - 3}` : ''} (
+                      {insigniasAtivas.length} insígnias)
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )
         })}
@@ -633,11 +680,6 @@ export function Mercurio({
                             ? `Fechado por ${raiz.resolvido_por || '—'}${raiz.resolvido_em ? ` · ${formatarHora(raiz.resolvido_em)}` : ''}`
                             : 'Aberto'}
                         </span>
-                        {xpGanho > 0 && (
-                          <span className="rounded-full border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[9.5px] font-semibold text-accent">
-                            +{xpGanho} XP
-                          </span>
-                        )}
                       </div>
                       <div className="mt-0.5 text-[10.5px] text-muted">
                         {raiz.de} → {raiz.para} · aberto em {formatarHora(raiz.quando)}
@@ -685,6 +727,21 @@ export function Mercurio({
                           {fioAberto ? 'Recolher fio' : `Ver fio (${reps.length} resposta(s))`}
                         </button>
                       )}
+                    </div>
+                    <div
+                      className="flex w-[68px] shrink-0 flex-col items-end gap-0.5 pt-0.5 text-right"
+                      title="Pontos registados neste chamado (xp_bonus)"
+                    >
+                      <span
+                        className={`flex items-center gap-1 text-[11.5px] font-semibold tabular-nums ${
+                          xpGanho > 0 ? 'text-accent' : 'text-muted/70'
+                        }`}
+                      >
+                        <Trophy size={13} /> {xpGanho > 0 ? `+${xpGanho}` : '—'}
+                      </span>
+                      <span className="text-[9px] uppercase tracking-wide text-muted">
+                        {raiz.resolvido ? 'fechado' : 'em aberto'}
+                      </span>
                     </div>
                   </div>
                 </div>
