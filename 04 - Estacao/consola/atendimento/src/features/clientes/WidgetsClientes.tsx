@@ -1,5 +1,7 @@
 import { AlertCircle, CheckCircle2, Filter } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import { get } from '../../lib/api'
 import type { Cliente } from '../../types/api'
 
 interface WidgetsClientesProps {
@@ -52,7 +54,16 @@ export function WidgetsClientes({
     }
   }, [clientes])
 
+  const blocosQ = useQuery({
+    queryKey: ['blocos'],
+    queryFn: () =>
+      get<{ blocos?: Array<{ bloco: string; rotulo: string; total: number }> }>('/blocos'),
+    staleTime: 30_000,
+  })
+  const blocos = blocosQ.data?.blocos ?? []
+
   return (
+    <>
     <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">
       {/* 1. Funil */}
       <div className="rounded-[12px] border border-line bg-panel p-3">
@@ -145,5 +156,31 @@ export function WidgetsClientes({
         </div>
       </div>
     </section>
+
+      {/* 4. Blocos (vistas do backend) */}
+      <section className="rounded-[12px] border border-line bg-panel p-3">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-[12px] font-semibold text-txt">Blocos de cliente (vistas)</span>
+          <span className="text-[10.5px] text-muted">§5 · contagens ao vivo</span>
+        </div>
+        {blocos.length === 0 ? (
+          <p className="text-[11.5px] text-muted">
+            {blocosQ.isLoading ? 'A carregar blocos…' : 'Sem dados de blocos.'}
+          </p>
+        ) : (
+          <div className="flex flex-wrap gap-1.5 text-[11px]">
+            {blocos.map((b) => (
+              <span
+                key={b.bloco}
+                className="rounded-full border border-line bg-bg px-2 py-0.5 text-txt tabular-nums"
+                title={b.bloco}
+              >
+                {b.rotulo} <b>{b.total}</b>
+              </span>
+            ))}
+          </div>
+        )}
+      </section>
+    </>
   )
 }

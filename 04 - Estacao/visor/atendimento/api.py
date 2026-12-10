@@ -19,6 +19,7 @@ from urllib.parse import quote
 
 from . import __version__, agenda as agenda_mod, clientes as clientes_mod, db
 from . import interacoes as interacoes_mod, palacio as palacio_mod
+from . import blocos as blocos_mod, publicacoes as publicacoes_mod
 
 LOG = logging.getLogger("atendimento")
 
@@ -711,6 +712,7 @@ def cliente_interacao(payload: dict[str, Any]) -> dict[str, Any]:
         clientes_mod.garantir_schema(conn)
         if clientes_mod.pegar(conn, cliente_id) is None:
             raise ValueError("cliente nao encontrado")
+        classificacao = str(payload.get("classificacao", "") or "")
         if payload.get("idempotente"):
             item, _ = interacoes_mod.registrar_idempotente(
                 conn,
@@ -720,6 +722,7 @@ def cliente_interacao(payload: dict[str, Any]) -> dict[str, Any]:
                 direcao=direcao,
                 texto=str(payload.get("texto", "")),
                 quando=quando_dt,
+                classificacao=classificacao,
             )
         else:
             item = interacoes_mod.registrar(
@@ -730,10 +733,136 @@ def cliente_interacao(payload: dict[str, Any]) -> dict[str, Any]:
                 direcao=direcao,
                 texto=str(payload.get("texto", "")),
                 quando=quando_dt,
+                classificacao=classificacao,
+            )
+        # Regra §6: uma resposta classificada e confirmada muda o estado.
+        # `reacao` e '' nao mudam; `perdido`/`bloqueado` nunca sao automaticos.
+        situacao_nova = None
+        if classificacao:
+            situacao_nova = clientes_mod.aplicar_classificacao(
+                conn, cliente_id, classificacao
             )
     finally:
         conn.close()
-    return {"ok": True, "interacao": item.to_json()}
+    resposta: dict[str, Any] = {"ok": True, "interacao": item.to_json()}
+    if situacao_nova:
+        resposta["situacao_nova"] = situacao_nova
+    return resposta
+
+
+def classificar_interacao(payload: dict[str, Any]) -> dict[str, Any]:
+    """Classifica uma interacao que ja' existe (resposta que chegou).
+
+    So' vale para tipo='mensagem' e direcao='chegou'. O enum e' fechado:
+    interessado, respondeu, sem_interesse, sem_grana, duvida, reacao.
+    """
+    interacao_id = _inteiro(payload.get("id"), "id")
+    classificacao = str(payload.get("classificacao", "") or "")
+
+    conn = _conn()
+    try:
+        item = interacoes_mod.classificar(conn, interacao_id, classificacao)
+        if item is None:
+            raise ValueError("interacao nao encontrada")
+        # Regra §6: a classificacao confirmada muda o estado da ficha.
+        situacao_nova = clientes_mod.aplicar_classificacao(
+            conn, item.cliente_id, classificacao
+        )
+    finally:
+        conn.close()
+    resposta: dict[str, Any] = {"ok": True, "interacao": item.to_json()}
+    if situacao_nova:
+        resposta["situacao_nova"] = situacao_nova
+    return resposta
+
+
+def blocos(payload: dict[str, Any]) -> dict[str, Any]:
+    """Os 8 blocos de cliente (§5) — vistas, nao tabelas.
+
+    Sem `bloco`: o resumo com a contagem de cada bloco. Com `bloco`:
+    os clientes desse bloco (no "Responderam", com `ultima_classificacao`).
+    """
+    conn = _conn()
+    try:
+        bloco = str(payload.get("bloco", "") or "").strip()
+        if not bloco:
+            return {"ok": True, **blocos_mod.resumo_blocos(conn)}
+        if not blocos_mod.bloco_valido(bloco):
+            raise ValueError(f"bloco invalido: {bloco}")
+        return {
+            "ok": True,
+            "bloco": bloco,
+            "rotulo": blocos_mod.ROTULOS[bloco],
+            "clientes": blocos_mod.listar_bloco(conn, bloco),
+        }
+    finally:
+        conn.close()
+
+
+def publicacao_ligar(payload: dict[str, Any]) -> dict[str, Any]:
+    """Liga um cliente a uma publicacao do Palacio (#ID).
+
+    Idempotente: a mesma tripla (cliente, publicacao, papel) nao duplica.
+    Devolve 400 quando o cliente ou a publicacao nao existem.
+    """
+    cliente_id = _inteiro(payload.get("cliente_id"), "cliente_id")
+    palacio_id = _inteiro(payload.get("palacio_id"), "palacio_id")
+
+    conn = _conn()
+    try:
+        ligacao = publicacoes_mod.ligar(
+            conn,
+            cliente_id,
+            palacio_id,
+            papel=str(payload.get("papel", "projeto") or "projeto"),
+            estado=str(payload.get("estado", "agendada") or "agendada"),
+        )
+        if ligacao is None:
+            raise ValueError(
+                "cliente ou publicacao nao encontrado, ou ligacao ja existe"
+            )
+    finally:
+        conn.close()
+    return {"ok": True, "ligacao": ligacao}
+
+
+def publicacao_desligar(payload: dict[str, Any]) -> dict[str, Any]:
+    """Desliga um cliente de uma publicacao (ou so' um papel, se informado)."""
+    cliente_id = _inteiro(payload.get("cliente_id"), "cliente_id")
+    palacio_id = _inteiro(payload.get("palacio_id"), "palacio_id")
+
+    conn = _conn()
+    try:
+        apagadas = publicacoes_mod.desligar(
+            conn,
+            cliente_id,
+            palacio_id,
+            papel=str(payload.get("papel") or "") or None,
+        )
+    finally:
+        conn.close()
+    return {"ok": True, "removidas": apagadas}
+
+
+def publicacoes(payload: dict[str, Any]) -> dict[str, Any]:
+    """Lista as ligacoes cliente <-> publicacao.
+
+    Com `cliente_id`: as publicacoes ligadas ao cliente (com dia/hora/texto).
+    Com `palacio_id`: os clientes ligados a publicacao (com nome e @).
+    """
+    conn = _conn()
+    try:
+        if payload.get("cliente_id") is not None:
+            cliente_id = _inteiro(payload.get("cliente_id"), "cliente_id")
+            ligacoes = publicacoes_mod.listar_do_cliente(conn, cliente_id)
+            return {"ok": True, "cliente_id": cliente_id, "publicacoes": ligacoes}
+        if payload.get("palacio_id") is not None:
+            palacio_id = _inteiro(payload.get("palacio_id"), "palacio_id")
+            ligacoes = publicacoes_mod.listar_da_publicacao(conn, palacio_id)
+            return {"ok": True, "palacio_id": palacio_id, "clientes": ligacoes}
+        raise ValueError("informe cliente_id ou palacio_id")
+    finally:
+        conn.close()
 
 
 def sessao_add(payload: dict[str, Any]) -> dict[str, Any]:

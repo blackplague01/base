@@ -112,6 +112,18 @@ CREATE TABLE IF NOT EXISTS tarefa_passes (
     quando      TEXT NOT NULL,
     pontos      REAL NOT NULL
 );
+
+-- Ligacao cliente <-> publicacao do Palacio (desenho aprovado, tema b).
+-- Sem FOREIGN KEY declarada (padrao do codigo): integridade no Python
+-- com cascata explicita em `clientes.remover` e `palacio.remover`.
+CREATE TABLE IF NOT EXISTS cliente_publicacoes (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    cliente_id  INTEGER NOT NULL,
+    palacio_id  INTEGER NOT NULL,
+    papel       TEXT NOT NULL DEFAULT 'projeto',
+    estado      TEXT NOT NULL DEFAULT 'agendada',
+    criado_em   TEXT NOT NULL DEFAULT ''
+);
 """
 
 # Colunas que nasceram depois da primeira versao do banco. SQLite nao tem
@@ -154,6 +166,12 @@ _COLUNAS_PALACIO = {
     "dono_vez": "TEXT NOT NULL DEFAULT ''",
 }
 
+# Classificacao de respostas (desenho aprovado §4): taxonomia fechada para
+# as respostas que chegam (tipo='mensagem', direcao='chegou').
+_COLUNAS_INTERACOES = {
+    "classificacao": "TEXT NOT NULL DEFAULT ''",
+}
+
 # Os indices ficam fora do script das tabelas: num banco antigo a coluna
 # `situacao` pode ainda nao existir, e o CREATE INDEX falharia antes da
 # migracao ter chance de cria-la.
@@ -163,6 +181,8 @@ _INDICES = (
     "CREATE INDEX IF NOT EXISTS idx_interacoes_cliente"
     " ON interacoes(cliente_id, quando DESC)",
     "CREATE INDEX IF NOT EXISTS idx_interacoes_quando ON interacoes(quando DESC)",
+    "CREATE INDEX IF NOT EXISTS idx_interacoes_classificacao"
+    " ON interacoes(classificacao, quando DESC)",
     "CREATE INDEX IF NOT EXISTS idx_sessoes_dia ON sessoes(dia, ordem)",
     "CREATE INDEX IF NOT EXISTS idx_sessoes_cliente ON sessoes(cliente_id, dia)",
     "CREATE INDEX IF NOT EXISTS idx_palacio_dia ON palacio_itens(dia, tipo, ordem)",
@@ -171,6 +191,12 @@ _INDICES = (
     " ON tarefa_passes(tarefa_id, quando DESC)",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_tarefa_passes_chamado_unico"
     " ON tarefa_passes(tarefa_id, chamado_id) WHERE chamado_id != ''",
+    "CREATE INDEX IF NOT EXISTS idx_cliente_publicacoes_cliente"
+    " ON cliente_publicacoes(cliente_id)",
+    "CREATE INDEX IF NOT EXISTS idx_cliente_publicacoes_publicacao"
+    " ON cliente_publicacoes(palacio_id)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_cliente_publicacoes_unico"
+    " ON cliente_publicacoes(cliente_id, palacio_id, papel)",
 )
 
 
@@ -191,6 +217,15 @@ def _migrar(conn: sqlite3.Connection) -> list[str]:
             continue
         conn.execute(f"ALTER TABLE palacio_itens ADD COLUMN {coluna} {tipo}")
         criadas.append(f"palacio.{coluna}")
+
+    existentes_interacoes = {
+        linha["name"] for linha in conn.execute("PRAGMA table_info(interacoes)")
+    }
+    for coluna, tipo in _COLUNAS_INTERACOES.items():
+        if coluna in existentes_interacoes:
+            continue
+        conn.execute(f"ALTER TABLE interacoes ADD COLUMN {coluna} {tipo}")
+        criadas.append(f"interacoes.{coluna}")
     conn.commit()
     for indice in _INDICES:
         conn.execute(indice)

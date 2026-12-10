@@ -150,7 +150,9 @@ ROTAS_GET_AUTENTICADAS = frozenset(
     {
         "/status",
         "/clientes",
+        "/clientes/blocos",
         "/cliente/interacoes",
+        "/cliente/publicacoes",
         "/agenda",
         "/chamados",
         "/mesa",
@@ -1372,7 +1374,9 @@ def _registrar_passe_do_chamado(item: dict[str, Any]) -> dict[str, Any] | None:
     (banco fechado, tarefa inexistente) nunca quebra o chamado.
     """
     try:
-        conn = db.connect()
+        # Passar db.DB_PATH explicito: o default de db.connect() fica preso
+        # ao valor do import, e o teste aponta db.DB_PATH para um banco temp.
+        conn = db.connect(db.DB_PATH)
     except Exception:
         return None
     try:
@@ -1809,9 +1813,23 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
                     rota=rota,
                     detalhe=f"clientes={len(res.get('clientes', []))}",
                 )
+            elif rota == "/clientes/blocos":
+                bloco = (params.get("bloco") or [""])[0]
+                res = api.blocos({"bloco": bloco})
+                self._responder_json(res, 200, rota=rota, detalhe=f"bloco={bloco or 'resumo'}")
             elif rota == "/cliente/interacoes":
                 cid = (params.get("id") or ["0"])[0]
                 res = api.cliente_interacoes(int(cid))
+                self._responder_json(res, 200, rota=rota, detalhe=f"cliente_id={cid}")
+            elif rota == "/cliente/publicacoes":
+                cid = (params.get("id") or [None])[0]
+                pid = (params.get("palacio_id") or [None])[0]
+                if cid is not None:
+                    res = api.publicacoes({"cliente_id": int(cid)})
+                elif pid is not None:
+                    res = api.publicacoes({"palacio_id": int(pid)})
+                else:
+                    res = {"ok": False, "error": "informe id (cliente) ou palacio_id"}
                 self._responder_json(res, 200, rota=rota, detalhe=f"cliente_id={cid}")
             elif rota == "/agenda":
                 res = api.agenda_unificada(params)
@@ -1945,6 +1963,9 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
             "/cliente/update": api.cliente_update,
             "/interacao": api.cliente_interacao,
             "/cliente/interacao": api.cliente_interacao,
+            "/cliente/interacao/classificar": api.classificar_interacao,
+            "/cliente/publicacao/ligar": api.publicacao_ligar,
+            "/cliente/publicacao/desligar": api.publicacao_desligar,
             "/mensagem": api.mensagem,
             "/sessao/add": api.sessao_add,
             "/sessao/update": api.sessao_update,

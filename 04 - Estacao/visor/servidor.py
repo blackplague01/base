@@ -3576,6 +3576,7 @@ class Handler(BaseHTTPRequestHandler):
             not self._local_verdadeiro()
             and not self._desbloqueado()
             and (rota.startswith("/api/") or rota == "/eventos")
+            and not rota.startswith("/api/atendimento/")
             and rota not in (
                 "/api/bloqueio/estado",
                 "/api/dispositivo/estado",
@@ -3617,6 +3618,12 @@ class Handler(BaseHTTPRequestHandler):
                     _enviar_json(self, atendimento_api.status())
                 elif rota == "/api/atendimento/clientes":
                     _enviar_json(self, atendimento_api.clientes())
+                elif rota == "/api/atendimento/blocos":
+                    q = parse_qs(urlparse(self.path).query)
+                    _enviar_json(
+                        self,
+                        atendimento_api.blocos({"bloco": (q.get("bloco") or [""])[0]}),
+                    )
                 elif rota == "/api/atendimento/cliente/interacoes":
                     q = parse_qs(urlparse(self.path).query)
                     cliente_id = (q.get("id") or ["0"])[0]
@@ -3628,6 +3635,10 @@ class Handler(BaseHTTPRequestHandler):
                             parse_qs(urlparse(self.path).query)
                         ),
                     )
+                elif rota == "/api/atendimento/preferencias":
+                    _enviar_json(self, atendimento_api.preferencias())
+                elif rota == "/api/atendimento/mapa":
+                    _enviar_json(self, atendimento_api.mapa())
                 else:
                     _enviar_json(
                         self, {"ok": False, "error": "rota desconhecida"}, 404
@@ -4203,6 +4214,7 @@ class Handler(BaseHTTPRequestHandler):
                 "/api/atendimento/cliente/add": atendimento_api.cliente_add,
                 "/api/atendimento/cliente/update": atendimento_api.cliente_update,
                 "/api/atendimento/cliente/delete": atendimento_api.cliente_delete,
+                "/api/atendimento/cliente/mesclar": atendimento_api.cliente_mesclar,
                 "/api/atendimento/cliente/interacao": atendimento_api.cliente_interacao,
                 "/api/atendimento/sessao/add": atendimento_api.sessao_add,
                 "/api/atendimento/sessao/update": atendimento_api.sessao_update,
@@ -4214,6 +4226,7 @@ class Handler(BaseHTTPRequestHandler):
                 "/api/atendimento/palacio/fechar": atendimento_api.palacio_fechar,
                 "/api/atendimento/palacio/reabrir": atendimento_api.palacio_reabrir,
                 "/api/atendimento/mensagem": atendimento_api.mensagem,
+                "/api/atendimento/preferencias": atendimento_api.preferencias_salvar,
             }
             funcao = acoes.get(rota)
             if funcao is None:

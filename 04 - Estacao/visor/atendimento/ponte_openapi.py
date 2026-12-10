@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from . import __version__, chamados_store, clientes as clientes_mod, interacoes as interacoes_mod
+from . import publicacoes as publicacoes_mod
 
 
 def gerar_openapi(public_base_url: str) -> dict[str, Any]:
@@ -99,6 +100,25 @@ def gerar_openapi(public_base_url: str) -> dict[str, Any]:
                         "canal": {"type": "string", "enum": list(interacoes_mod.CANAIS), "default": "instagram"},
                         "direcao": {"type": "string", "enum": list(interacoes_mod.DIRECOES), "default": "chegou"},
                         "texto": {"type": "string"},
+                        "classificacao": {"type": "string", "enum": list(interacoes_mod.CLASSIFICACOES), "description": "Só para tipo='mensagem' e direcao='chegou'; '' = sem classificação"},
+                    },
+                },
+                "ClassificarInteracaoInput": {
+                    "type": "object",
+                    "required": ["id", "classificacao"],
+                    "properties": {
+                        "id": {"type": "integer"},
+                        "classificacao": {"type": "string", "enum": list(interacoes_mod.CLASSIFICACOES)},
+                    },
+                },
+                "PublicacaoLigacaoInput": {
+                    "type": "object",
+                    "required": ["cliente_id", "palacio_id"],
+                    "properties": {
+                        "cliente_id": {"type": "integer"},
+                        "palacio_id": {"type": "integer", "description": "ID do item do Palácio (#ID)"},
+                        "papel": {"type": "string", "enum": list(publicacoes_mod.PAPEIS), "default": "projeto"},
+                        "estado": {"type": "string", "enum": list(publicacoes_mod.ESTADOS), "default": "agendada"},
                     },
                 },
                 "MensagemAtoInput": {
@@ -196,6 +216,16 @@ def gerar_openapi(public_base_url: str) -> dict[str, Any]:
                     "responses": {"200": {"description": "Lista filtrada de clientes e contagens"}},
                 }
             },
+            "/clientes/blocos": {
+                "get": {
+                    "operationId": "listClientesBlocos",
+                    "summary": "Os 8 blocos de cliente (§5) como vistas; sem bloco devolve o resumo com as contagens",
+                    "parameters": [
+                        {"name": "bloco", "in": "query", "schema": {"type": "string", "enum": ["aguardando_resposta", "responderam", "em_andamento", "tatuaram", "publicacao_agendada", "projeto_publicado", "sem_grana", "fora"]}, "description": "Nome do bloco; omitido = resumo"},
+                    ],
+                    "responses": {"200": {"description": "Resumo dos blocos ou clientes de um bloco"}},
+                }
+            },
             "/cliente/interacoes": {
                 "get": {
                     "operationId": "getClienteTimeline",
@@ -204,6 +234,39 @@ def gerar_openapi(public_base_url: str) -> dict[str, Any]:
                         {"name": "id", "in": "query", "required": True, "schema": {"type": "integer"}},
                     ],
                     "responses": {"200": {"description": "Timeline do cliente"}},
+                }
+            },
+            "/cliente/publicacoes": {
+                "get": {
+                    "operationId": "getClientePublicacoes",
+                    "summary": "Lista as ligações cliente <-> publicação do Palácio (por id do cliente ou por palacio_id)",
+                    "parameters": [
+                        {"name": "id", "in": "query", "schema": {"type": "integer"}, "description": "ID do cliente"},
+                        {"name": "palacio_id", "in": "query", "schema": {"type": "integer"}, "description": "ID do item do Palácio"},
+                    ],
+                    "responses": {"200": {"description": "Ligações cliente-publicação"}},
+                }
+            },
+            "/cliente/publicacao/ligar": {
+                "post": {
+                    "operationId": "ligarClientePublicacao",
+                    "summary": "Liga um cliente a uma publicação do Palácio (#ID), com papel e estado (idempotente)",
+                    "requestBody": {
+                        "required": True,
+                        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PublicacaoLigacaoInput"}}},
+                    },
+                    "responses": {"200": {"description": "Ligação criada"}},
+                }
+            },
+            "/cliente/publicacao/desligar": {
+                "post": {
+                    "operationId": "desligarClientePublicacao",
+                    "summary": "Desliga um cliente de uma publicação do Palácio (ou só um papel, se informado)",
+                    "requestBody": {
+                        "required": True,
+                        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PublicacaoLigacaoInput"}}},
+                    },
+                    "responses": {"200": {"description": "Ligação removida"}},
                 }
             },
             "/agenda": {
@@ -260,6 +323,17 @@ def gerar_openapi(public_base_url: str) -> dict[str, Any]:
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/InteracaoInput"}}},
                     },
                     "responses": {"200": {"description": "Interação registada"}},
+                }
+            },
+            "/cliente/interacao/classificar": {
+                "post": {
+                    "operationId": "classificarClienteInteracao",
+                    "summary": "Classifica uma interação que já existe (só tipo='mensagem' e direcao='chegou'; enum fechado)",
+                    "requestBody": {
+                        "required": True,
+                        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ClassificarInteracaoInput"}}},
+                    },
+                    "responses": {"200": {"description": "Interação classificada"}},
                 }
             },
             "/mensagem": {

@@ -642,7 +642,7 @@ def correr_testes() -> None:
 
             # 15. Jogo do passe: chamado em resposta com acao + palacio_id regista
             # o passe; observado/informativo e comentar nunca contam.
-            conn_p = db.connect()
+            conn_p = db.connect(db.DB_PATH)
             try:
                 tarefa_p = palacio.adicionar(
                     conn_p,
@@ -726,6 +726,191 @@ def correr_testes() -> None:
                 ok(passes.pontos_total(conn_p, tid) == 2.5, "pontos_total 2 + 0.25 + 0.25")
             finally:
                 conn_p.close()
+
+            # 16. cliente_publicacoes: ligar/desligar/listar via HTTP e a
+            # transicao agendada -> publicada ao publicar o #ID.
+            conn_b = db.connect(db.DB_PATH)
+            try:
+                cli_b = clientes.adicionar(conn_b, "Cliente Pub")
+                pub_b = palacio.adicionar(
+                    conn_b,
+                    {"dia": "2026-12-09", "tipo": "publicacao", "texto": "Post pub",
+                     "estado_post": "agendado"},
+                )
+                cid_b, pid_b = cli_b.id, pub_b["id"]
+            finally:
+                conn_b.close()
+            cod, lig_b = _req(
+                f"{base}/muse/cliente/publicacao/ligar",
+                metodo="POST", token=token,
+                corpo={"cliente_id": cid_b, "palacio_id": pid_b, "papel": "projeto"},
+            )
+            ok(
+                cod == 200 and lig_b.get("ok") is True
+                and lig_b["ligacao"]["estado"] == "agendada",
+                "POST ligar devia criar a ligacao agendada",
+            )
+            cod, dup_b = _req(
+                f"{base}/muse/cliente/publicacao/ligar",
+                metodo="POST", token=token,
+                corpo={"cliente_id": cid_b, "palacio_id": pid_b, "papel": "projeto"},
+            )
+            ok(cod == 400, "ligar a mesma tripla devia dar 400")
+            cod, lista_b = _req(
+                f"{base}/muse/cliente/publicacoes?id={cid_b}", token=token
+            )
+            ok(
+                cod == 200 and len(lista_b.get("publicacoes", [])) == 1
+                and lista_b["publicacoes"][0]["texto"] == "Post pub",
+                "GET publicacoes do cliente devia trazer o #ID",
+            )
+            cod, pub_cli = _req(
+                f"{base}/muse/cliente/publicacoes?palacio_id={pid_b}", token=token
+            )
+            ok(
+                cod == 200 and len(pub_cli.get("clientes", [])) == 1
+                and pub_cli["clientes"][0]["nome"] == "Cliente Pub",
+                "GET publicacoes do #ID devia trazer o cliente",
+            )
+            cod, pub_upd = _req(
+                f"{base}/muse/palacio/update",
+                metodo="POST", token=token,
+                corpo={"id": pid_b, "estado_post": "publicado"},
+            )
+            ok(cod == 200 and pub_upd.get("ok") is True, "POST palacio/update publicado")
+            cod, lista_pub = _req(
+                f"{base}/muse/cliente/publicacoes?id={cid_b}", token=token
+            )
+            ok(
+                cod == 200
+                and lista_pub["publicacoes"][0]["estado"] == "publicada",
+                "publicar o #ID devia passar a ligacao a publicada",
+            )
+            cod, des_b = _req(
+                f"{base}/muse/cliente/publicacao/desligar",
+                metodo="POST", token=token,
+                corpo={"cliente_id": cid_b, "palacio_id": pid_b},
+            )
+            ok(
+                cod == 200 and des_b.get("ok") is True and des_b.get("removidas") == 1,
+                "POST desligar devia remover a ligacao",
+            )
+            cod, lista_vazia = _req(
+                f"{base}/muse/cliente/publicacoes?id={cid_b}", token=token
+            )
+            ok(
+                cod == 200 and lista_vazia.get("publicacoes") == [],
+                "depois de desligar nao devia haver ligacoes",
+            )
+
+            # 17. Classificacao de respostas: registar com classificacao e
+            # classificar depois, via HTTP; enum fechado e travas.
+            cod, resp_c = _req(
+                f"{base}/muse/cliente/interacao",
+                metodo="POST", token=token,
+                corpo={
+                    "cliente_id": cid_b, "tipo": "mensagem", "canal": "instagram",
+                    "direcao": "chegou", "texto": "Gostei, tudo lindo!",
+                    "classificacao": "sem_interesse",
+                },
+            )
+            ok(
+                cod == 200 and resp_c["interacao"]["classificacao"] == "sem_interesse",
+                "POST interacao com classificacao devia guardar",
+            )
+            cod, resp_s = _req(
+                f"{base}/muse/cliente/interacao",
+                metodo="POST", token=token,
+                corpo={
+                    "cliente_id": cid_b, "tipo": "mensagem", "canal": "instagram",
+                    "direcao": "chegou", "texto": "Vou pensar",
+                },
+            )
+            ok(
+                cod == 200 and resp_s["interacao"]["classificacao"] == "",
+                "POST interacao sem classificacao fica ''",
+            )
+            cod, clas_c = _req(
+                f"{base}/muse/cliente/interacao/classificar",
+                metodo="POST", token=token,
+                corpo={"id": resp_s["interacao"]["id"], "classificacao": "duvida"},
+            )
+            ok(
+                cod == 200 and clas_c["interacao"]["classificacao"] == "duvida",
+                "POST classificar devia classificar",
+            )
+            cod, clas_err = _req(
+                f"{base}/muse/cliente/interacao/classificar",
+                metodo="POST", token=token,
+                corpo={"id": resp_s["interacao"]["id"], "classificacao": "talvez"},
+            )
+            ok(cod == 400, "classificacao invalida devia dar 400")
+            cod, clas_saiu = _req(
+                f"{base}/muse/cliente/interacao",
+                metodo="POST", token=token,
+                corpo={
+                    "cliente_id": cid_b, "tipo": "mensagem", "canal": "instagram",
+                    "direcao": "saiu", "texto": "Oi!",
+                    "classificacao": "interessado",
+                },
+            )
+            ok(cod == 400, "classificar 'saiu' devia dar 400")
+
+            # 18. Blocos de cliente (§5): resumo com 8 blocos e um bloco via HTTP.
+            # Um cliente em 'aguardando' que responde com interesse vai para
+            # 'respondeu' (regra §6) e aparece no bloco com a classificacao.
+            cod, novo_b = _req(
+                f"{base}/muse/cliente/add",
+                metodo="POST", token=token,
+                corpo={"nome": "Cliente Bloco", "categoria": "novos_leads"},
+            )
+            ok(cod == 200 and novo_b.get("ok") is True, "POST cliente/add para o bloco")
+            cid_bloco = novo_b["cliente"]["id"]
+            cod, upd_b = _req(
+                f"{base}/muse/cliente/update",
+                metodo="POST", token=token,
+                corpo={"id": cid_bloco, "situacao": "aguardando"},
+            )
+            ok(cod == 200 and upd_b["cliente"]["situacao"] == "aguardando", "cliente em aguardando")
+            cod, resp_bloco = _req(
+                f"{base}/muse/cliente/interacao",
+                metodo="POST", token=token,
+                corpo={
+                    "cliente_id": cid_bloco, "tipo": "mensagem", "canal": "instagram",
+                    "direcao": "chegou", "texto": "Quero fechar!",
+                    "classificacao": "interessado",
+                },
+            )
+            ok(
+                cod == 200 and resp_bloco.get("situacao_nova") == "respondeu",
+                "resposta com interesse devia mudar para respondeu",
+            )
+            cod, resumo_b = _req(f"{base}/muse/clientes/blocos", token=token)
+            ok(
+                cod == 200 and len(resumo_b.get("blocos", [])) == 8,
+                "GET clientes/blocos devia trazer 8 blocos",
+            )
+            ok(
+                resumo_b["totais"].get("responderam", 0) >= 1,
+                "resumo devia contar os que responderam",
+            )
+            cod, bloco_b = _req(
+                f"{base}/muse/clientes/blocos?bloco=responderam", token=token
+            )
+            ok(
+                cod == 200 and bloco_b.get("bloco") == "responderam"
+                and any(c["id"] == cid_bloco for c in bloco_b.get("clientes", [])),
+                "GET bloco responderam devia trazer o cliente",
+            )
+            alvo_b = [c for c in bloco_b["clientes"] if c["id"] == cid_bloco]
+            ok(
+                alvo_b and alvo_b[0].get("ultima_classificacao") == "interessado",
+                "responderam devia trazer a ultima_classificacao",
+            )
+            cod, bloco_err = _req(
+                f"{base}/muse/clientes/blocos?bloco=nao_existe", token=token
+            )
+            ok(cod == 400, "bloco invalido devia dar 400")
         finally:
             srv.shutdown()
             srv.server_close()
