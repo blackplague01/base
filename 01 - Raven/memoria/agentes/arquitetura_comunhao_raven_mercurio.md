@@ -55,3 +55,13 @@
 - Diretriz do censo histórico de DMs: [diretriz-censo-historico-dm-instagram.md](file:///I:/Meu%20Drive/mercurio/01%20-%20Raven%20para%20Mercurio/diretriz-censo-historico-dm-instagram.md)
 - Quadro vivo compartilhado: [QUADRO_VIVO_CHAMADOS.md](file:///I:/Meu%20Drive/mercurio/00%20-%20Ponte/QUADRO_VIVO_CHAMADOS.md)
 - Mesa do Debate: [MESA_DO_DEBATE.md](file:///I:/Meu%20Drive/mercurio/00%20-%20Ponte/MESA_DO_DEBATE.md)
+
+---
+
+## 5. Duas portas para o Muse — 2026-12-10
+
+**Distinção medida:** a **Porta A** é o *agente* **Mercúrio** (Meta Muse) atrás da ponte `/muse` (Tailscale Funnel + `MUSE_TOKEN`) — opera a vitrine, métricas, leads e chamados. A **Porta B** é a **Model API oficial** (`https://api.meta.ai/v1`, compatível com OpenAI e Anthropic) mais o **Muse Code** (`muse serve` + MSP, SDK TS/Python, `muse exec` headless) — inferência crua e agente de código programável.
+
+A chave da Porta B é do dashboard (`MODEL_API_KEY`) e é **distinta** do token de ponte; nunca entra no Git nem no Drive. A Porta B ainda é **estudo**: a 2026-12-10 a chave `LLM_…` foi criada e a autenticação passa, mas a API devolve `402 Payment Required` — falta billing/cadastro ativo, e só depois disso (com um primeiro marco medido) conta como realidade. Detalhe completo, fronteiras e destino na ficha canónica: `mercurio.md`, secção «Duas portas para o Muse».
+
+Fonte: `dev.meta.ai/docs/coding-agents`, `dev.meta.ai/docs/muse-code`, `meta-models.github.io/muse-code-sdk`.

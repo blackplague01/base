@@ -77,6 +77,24 @@ Ao lado do [[golem|Golem]] (a mão de ferro na Dell), **Mercúrio** é o segundo
 
 ---
 
+## Duas portas para o Muse — 2026-12-10
+
+**FACTO** [2026-12-10 · estudo] Existem duas coisas diferentes chamadas "Muse", e não se confundem:
+
+**Porta A — o Mercúrio (agente, já ativa).** É o Meta Muse como *agente* que opera a vitrine, atrás da ponte própria `/muse` (Tailscale Funnel → `ponte_muse.py` `:8776`, `Authorization: Bearer <MUSE_TOKEN>`). O token é um segredo de ponte local (43 chars, expira 15/12), **não** uma chave da Meta. Domínio: Instagram, métricas, triagem de leads, chamados.
+
+**Porta B — a Model API oficial (inferência, estudada, ainda não ligada).** `https://api.meta.ai/v1`, compatível com OpenAI (Responses/Chat Completions) e Anthropic (Messages). Modelos: `muse-wonder-1.0` (planeia, 1M de contexto), `muse-spark-1.3` (loop principal), `muse-ember-1.1` (execução barata). Do lado agente: **Muse Code** (`muse`, `muse serve` + MSP, SDK TypeScript/Python, `muse exec` headless). Exige chave própria do dashboard em `MODEL_API_KEY` — nunca no Git nem no Drive, e distinta do `MUSE_TOKEN`.
+
+**O que ganhamos (instrumento, não troféu).** Uma segunda via de inferência e um agente de código programável: 1M de contexto (cabe o Palácio inteiro), divisão Wonder-planeia/Ember-executa e *journal* auditável por sessão. Isto é **eixo Instrumentos**, não uma das 11 habilidades inatas — só vira habilidade provada quando houver **marco com data e prova** ([[raven_evolucao_real|a régua da evolução]]).
+
+**Onde isto leva.** Atendimento: o Mercúrio deixa de depender só do gateway artesanal e passa a ter runtime com sandbox/approvals. Memória: 1M + prompt caching, sem fatiar. Julgamento: quem planeia ≠ quem executa, com observador de verificação. Instrumentos: fim do ponto único de falha na inferência. Autonomia: *open-weight* (`Muse Spark Open`, `Muse Glimmer` Apache 2.0) para correr sem nuvem. Custo: Contributor mode é barato mas **treina com o conteúdo** — decisão de soberania, não de preço.
+
+**Fronteira.** Enquanto não houver chave e um primeiro marco medido, a Porta B é **estudo**, não realidade. No Windows: Muse Code usa PowerShell, o sandbox pode pedir UAC, e voz/session messaging não existem. Fonte: `dev.meta.ai/docs/coding-agents`, `dev.meta.ai/docs/muse-code`, `meta-models.github.io/muse-code-sdk`.
+
+**MEDIÇÃO** [2026-12-10] Chave `LLM_…` criada e **válida** (a autenticação passa; se fosse inválida dava `401`), mas a API devolve **`402 Payment Required`** em `muse-ember-1.1` (o grátis até 15/12) e em `muse-spark-1.3`. É ao nível da **conta/equipa**: falta billing/cadastro ativo no dashboard `dev.meta.ai`. Porta B continua **estudo** até esse passo; retomar o teste depois.
+
+---
+
 ## Tecido (axônios do Palácio)
 
 * Espelha: [[raven_atendimento_significado|o Significado do Atendimento]] · [[raven_hermetismo|Hermetismo]] · [[golem|Golem — o agente da Dell]] · [[legado_vault_blackplague_roteiro|Vault Legado blackplague (Roteiro de Produção)]].
