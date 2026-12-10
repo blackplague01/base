@@ -1054,6 +1054,35 @@ def _unidades_artes() -> dict[int, dict[str, Any]]:
     }
 
 
+def _unidades_por_nome() -> dict[str, dict[str, Any]]:
+    try:
+        with db.connect() as con:
+            con.execute(
+                "CREATE TABLE IF NOT EXISTS arte_unidades_nome ("
+                "nome TEXT PRIMARY KEY, titulo TEXT NOT NULL DEFAULT '',"
+                " serie TEXT NOT NULL DEFAULT '', preco TEXT NOT NULL DEFAULT '',"
+                " arte_numero INTEGER, palacio_id INTEGER, papel TEXT NOT NULL DEFAULT '',"
+                " atualizado_em TEXT NOT NULL DEFAULT '')"
+            )
+            rows = con.execute(
+                "SELECT nome, titulo, serie, preco, arte_numero, palacio_id, papel"
+                " FROM arte_unidades_nome"
+            ).fetchall()
+    except Exception:
+        return {}
+    return {
+        str(r[0]).lower(): {
+            "titulo": r[1] or "",
+            "serie": r[2] or "",
+            "preco": r[3] or "",
+            "arte_numero": r[4],
+            "palacio_id": r[5],
+            "papel": r[6] or "",
+        }
+        for r in rows
+    }
+
+
 def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
     """Unidade mutavel da imagem: nome, papel (capa/post/story) e ligacao a publicacao."""
     try:
@@ -1062,11 +1091,12 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
         from atendimento import palacio as palacio_mod
 
     try:
-        numero = int(payload.get("numero") or 0)
+        bruto_numero = payload.get("numero")
+        numero = int(bruto_numero) if bruto_numero not in (None, "") else 0
     except (TypeError, ValueError) as exc:
         raise ValueError("numero invalido") from exc
-    if numero <= 0:
-        raise ValueError("numero obrigatorio")
+    if numero < 0:
+        raise ValueError("numero invalido")
     titulo = str(payload.get("titulo") or "").strip()[:200]
     papel = str(payload.get("papel") or "").strip().lower()
     if papel not in ("", "capa", "post", "story"):
@@ -1110,6 +1140,67 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
             if not destino.exists():
                 shutil.copy2(fonte, destino)
             return f"/ponte-admin/chamado/foto?arq={destino_nome}"
+
+        if numero <= 0:
+            if not nome:
+                raise ValueError("numero ou nome obrigatorio")
+            con.execute(
+                "CREATE TABLE IF NOT EXISTS arte_unidades_nome ("
+                "nome TEXT PRIMARY KEY, titulo TEXT NOT NULL DEFAULT '',"
+                " serie TEXT NOT NULL DEFAULT '', preco TEXT NOT NULL DEFAULT '',"
+                " arte_numero INTEGER, palacio_id INTEGER, papel TEXT NOT NULL DEFAULT '',"
+                " atualizado_em TEXT NOT NULL DEFAULT '')"
+            )
+            atual_n = con.execute(
+                "SELECT palacio_id FROM arte_unidades_nome WHERE nome = ?", (nome,)
+            ).fetchone()
+            if palacio_id is None and atual_n is not None:
+                palacio_id = atual_n[0]
+            serie_u = str(payload.get("serie") or "").strip()[:120]
+            preco_u = str(payload.get("preco") or "").strip()[:80]
+            bruto_arte = payload.get("arte_numero")
+            arte_numero: int | None = None
+            if bruto_arte not in (None, ""):
+                try:
+                    arte_numero = int(bruto_arte)
+                except (TypeError, ValueError) as exc:
+                    raise ValueError("arte_numero invalido") from exc
+            formato_nome = "story" if papel == "story" else "feed"
+            if payload.get("criar_publicacao"):
+                novo_n = palacio_mod.adicionar(
+                    con,
+                    {
+                        "dia": palacio_mod.hoje(),
+                        "tipo": "publicacao",
+                        "texto": titulo or nome,
+                        "formato": formato_nome,
+                        "foto": _copiar_foto(),
+                        "origem": "arte-unidade",
+                    },
+                )
+                palacio_id = int(novo_n["id"])
+            elif palacio_id is not None:
+                palacio_mod.atualizar(
+                    con, palacio_id, {"foto": _copiar_foto(), "formato": formato_nome}
+                )
+            con.execute(
+                "INSERT INTO arte_unidades_nome(nome, titulo, serie, preco, arte_numero, palacio_id, papel, atualizado_em)"
+                " VALUES(?,?,?,?,?,?,?,?)"
+                " ON CONFLICT(nome) DO UPDATE SET titulo=excluded.titulo,"
+                " serie=excluded.serie, preco=excluded.preco, arte_numero=excluded.arte_numero,"
+                " palacio_id=excluded.palacio_id, papel=excluded.papel,"
+                " atualizado_em=excluded.atualizado_em",
+                (nome, titulo, serie_u, preco_u, arte_numero, palacio_id, papel, db.iso()),
+            )
+            con.commit()
+            return {
+                "ok": True,
+                "numero": None,
+                "nome": nome,
+                "titulo": titulo,
+                "palacio_id": palacio_id,
+                "papel": papel,
+            }
 
         if payload.get("criar_publicacao"):
             novo = palacio_mod.adicionar(
@@ -1349,7 +1440,9 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     meta = None
                 itens.append(
                     {
-                        "numero": (meta or {}).get("numero") if meta else _numero_de_nome(arq.name),
+                        "numero": (meta or {}).get("numero")
+                        if meta
+                        else (_numero_de_nome(arq.name) if chave in ("acervo", "recortes") else None),
                         "nome": arq.name,
                         "titulo": (meta or {}).get("titulo", ""),
                         "grupo": chave,
@@ -1377,6 +1470,25 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     item["titulo"] = u["titulo"]
                 item["palacio_id"] = u["palacio_id"]
                 item["papel"] = u["papel"]
+    unidades_nome = _unidades_por_nome()
+    if unidades_nome:
+        for chave in ("flash", "curadoria", "posts"):
+            for item in grupos.get(chave, {}).get("itens", []):
+                u = unidades_nome.get(str(item.get("nome") or "").lower())
+                if not u:
+                    continue
+                if u["titulo"]:
+                    item["titulo"] = u["titulo"]
+                if u["serie"]:
+                    item["serie"] = u["serie"]
+                if u["preco"]:
+                    item["preco"] = u["preco"]
+                if u["arte_numero"] is not None:
+                    item["arte_numero"] = u["arte_numero"]
+                if u["palacio_id"] is not None:
+                    item["palacio_id"] = u["palacio_id"]
+                if u["papel"]:
+                    item["papel"] = u["papel"]
     return {
         "ok": True,
         "drive_ok": pasta_drive.is_dir(),

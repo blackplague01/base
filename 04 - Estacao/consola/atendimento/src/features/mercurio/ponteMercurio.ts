@@ -167,6 +167,7 @@ export interface DebugArteItem {
   observacao?: string
   postado?: boolean
   palacio_id?: number | null
+  arte_numero?: number | null
   papel?: string
   tamanho_bytes?: number
   thumb: string

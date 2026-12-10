@@ -57,6 +57,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const [draftTitulo, setDraftTitulo] = useState('')
   const [draftPapel, setDraftPapel] = useState('')
   const [draftPalacio, setDraftPalacio] = useState('')
+  const [draftSerie, setDraftSerie] = useState('')
+  const [draftPreco, setDraftPreco] = useState('')
+  const [draftArte, setDraftArte] = useState('')
   const [unidadeMsg, setUnidadeMsg] = useState('')
   const [unidadeGuardando, setUnidadeGuardando] = useState(false)
   const qc = useQueryClient()
@@ -227,11 +230,16 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     setDraftTitulo(aberta.titulo || '')
     setDraftPapel(aberta.papel || '')
     setDraftPalacio(aberta.palacio_id != null ? String(aberta.palacio_id) : '')
+    setDraftSerie(aberta.serie || '')
+    setDraftPreco(aberta.preco || '')
+    setDraftArte(aberta.arte_numero != null ? String(aberta.arte_numero) : '')
     setUnidadeMsg('')
   }, [aberta?.grupo, aberta?.nome])
 
   const guardarUnidade = async (criarPublicacao: boolean) => {
-    if (!aberta?.numero) return
+    if (!aberta) return
+    const porNome = !['acervo', 'previas', 'recortes'].includes(aberta.grupo)
+    if (!porNome && !aberta.numero) return
     setUnidadeGuardando(true)
     try {
       const tok = tokenDoPainel()
@@ -242,7 +250,13 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
           ...(tok ? { 'X-Panel-Token': tok } : {}),
         },
         body: JSON.stringify({
-          numero: aberta.numero,
+          ...(porNome
+            ? {
+                serie: draftSerie.trim(),
+                preco: draftPreco.trim(),
+                arte_numero: draftArte.trim() ? Number(draftArte) : undefined,
+              }
+            : { numero: aberta.numero }),
           grupo: aberta.grupo,
           nome: aberta.nome,
           titulo: draftTitulo.trim(),
@@ -407,7 +421,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   )}
                 </div>
                 <div className="text-[11px] text-muted">
-                  {deckItem.numero != null ? `#${deckItem.numero} · ` : ''}
+                  {(deckItem.arte_numero ?? deckItem.numero) != null
+                    ? `#${deckItem.arte_numero ?? deckItem.numero} · `
+                    : ''}
                   {deckItem.serie || 'Acervo PNG'}
                   {deckItem.preco ? ` · ${deckItem.preco}` : ''}
                   {deckItem.uso ? ` · ${deckItem.uso}` : ''}
@@ -610,9 +626,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                         )}
                         <div className="space-y-0.5 px-2 pb-2">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            {it.numero != null && (
+                            {(it.arte_numero ?? it.numero) != null && (
                               <span className="rounded bg-accent/15 px-1 py-0.5 font-mono text-[9.5px] font-bold text-accent">
-                                #{it.numero}
+                                #{it.arte_numero ?? it.numero}
                               </span>
                             )}
                             {it.serie && (
@@ -712,9 +728,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   )}
                   <div className="space-y-0.5 px-2 pb-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      {it.numero != null && (
+                      {(it.arte_numero ?? it.numero) != null && (
                         <span className="rounded bg-accent/15 px-1 py-0.5 font-mono text-[9.5px] font-bold text-accent">
-                          #{it.numero}
+                          #{it.arte_numero ?? it.numero}
                         </span>
                       )}
                       {it.serie && (
@@ -758,7 +774,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 </div>
                 <div className="text-[11px] text-muted">
                   {grupos[aberta.grupo]?.rotulo ?? aberta.grupo}
-                  {aberta.numero != null ? ` · #${aberta.numero}` : ''}
+                  {(aberta.arte_numero ?? aberta.numero) != null
+                    ? ` · #${aberta.arte_numero ?? aberta.numero}`
+                    : ''}
                   {idxModal >= 0 ? ` · ${idxModal + 1}/${listaModal.length}` : ''}
                   {aberta.postado ? ' · postado' : ''}
                 </div>
@@ -824,8 +842,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   </div>
                 ))}
             </dl>
-            {aberta.numero != null &&
-              ['acervo', 'previas', 'recortes'].includes(aberta.grupo) && (
+            {((aberta.numero != null &&
+              ['acervo', 'previas', 'recortes'].includes(aberta.grupo)) ||
+              ['flash', 'curadoria'].includes(aberta.grupo)) && (
                 <div className="mt-3 rounded-[8px] border border-line bg-panel2/50 p-2.5">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">
@@ -870,6 +889,32 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       inputMode="numeric"
                     />
                   </div>
+                  {!['acervo', 'previas', 'recortes'].includes(aberta.grupo) && (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      <input
+                        type="text"
+                        value={draftSerie}
+                        onChange={(e) => setDraftSerie(e.target.value)}
+                        placeholder="Série…"
+                        className="input w-[130px]"
+                      />
+                      <input
+                        type="text"
+                        value={draftPreco}
+                        onChange={(e) => setDraftPreco(e.target.value)}
+                        placeholder="Preço…"
+                        className="input w-[110px]"
+                      />
+                      <input
+                        type="text"
+                        value={draftArte}
+                        onChange={(e) => setDraftArte(e.target.value.replace(/^\D+/, ''))}
+                        placeholder="Arte #"
+                        className="input w-[80px]"
+                        inputMode="numeric"
+                      />
+                    </div>
+                  )}
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
