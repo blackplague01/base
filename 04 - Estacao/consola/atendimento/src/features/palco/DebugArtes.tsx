@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Images, Search, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Images, Pause, Play, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { tokenDoPainel } from '../../lib/api'
@@ -76,6 +76,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const [pilhaSelecionada, setPilhaSelecionada] = useState<string | null>(null)
   const [dragAlvo, setDragAlvo] = useState<string | null>(null)
   const [dragMsg, setDragMsg] = useState('')
+  const [tocando, setTocando] = useState(false)
 
   useEffect(() => {
     try {
@@ -94,7 +95,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
 
   useEffect(() => {
     setDeckIdx(0)
-  }, [grupo, serie, texto])
+    setTocando(false)
+  }, [grupo, serie, texto, pilhaSelecionada])
 
   const grupos = dados?.grupos ?? {}
   const chaves = Object.keys(grupos).filter((c) => (grupos[c]?.total ?? 0) > 0)
@@ -233,6 +235,14 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   }, [itens, grupo, verUsadas, usadas, pilhaAtiva, pilhasNomeadas, pilhaSelecionada, gruposPilha])
 
   const deckItem = listaDeck.length ? listaDeck[Math.min(deckIdx, listaDeck.length - 1)] : null
+
+  useEffect(() => {
+    if (!tocando || listaDeck.length < 2) return
+    const t = window.setInterval(() => {
+      setDeckIdx((i) => (i + 1) % listaDeck.length)
+    }, 2500)
+    return () => window.clearInterval(t)
+  }, [tocando, listaDeck.length])
   const listaModal = grupo === 'acervo' ? listaDeck : itens.filter(visivelNaGrelha)
   const idxModal = aberta
     ? listaModal.findIndex((i) => i.grupo === aberta.grupo && i.nome === aberta.nome)
@@ -750,6 +760,19 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   className="touch-alvo rounded-[7px] border border-line bg-panel px-2.5 py-1 text-[11px] text-muted hover:text-txt"
                 >
                   Próxima ›
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTocando((v) => !v)}
+                  className={`touch-alvo inline-flex items-center gap-1 rounded-[7px] border px-2.5 py-1 text-[11px] font-semibold ${
+                    tocando
+                      ? 'border-accent/60 bg-accent/15 text-accent'
+                      : 'border-line bg-panel text-muted hover:text-txt'
+                  }`}
+                  title={tocando ? 'Parar reprodução' : 'Reproduzir a pilha automaticamente'}
+                >
+                  {tocando ? <Pause size={12} /> : <Play size={12} />}
+                  {tocando ? 'Pausar' : 'Play'}
                 </button>
                 <button
                   type="button"
