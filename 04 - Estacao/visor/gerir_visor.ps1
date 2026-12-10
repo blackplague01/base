@@ -1,4 +1,4 @@
-# ============================================================
+﻿# ============================================================
 #   GERIR A ESTACAO DA RAVEN - o mordomo exterior
 #
 #   O problema: cada arranque do `servidor.py` cria um processo novo. No
@@ -21,7 +21,7 @@
 # ============================================================
 
 param(
-  [ValidateSet('', 'listar', 'parar', 'arrancar', 'reiniciar', 'voz',
+  [ValidateSet('', 'listar', 'parar', 'arrancar', 'reiniciar', 'voz', 'muse',
                'reiniciar_agente', 'parar_agente')]
   [string]$Acao = '',
   # A LAN: sobe o hub em 0.0.0.0 (alcancavel pelos outros nos). Decisao explicita
@@ -44,6 +44,56 @@ $PastaConsola = Join-Path $EstacaoDir 'consola'
 # Voz emancipada em 04 - Estacao\tts_bridge
 $PortaVoz = 8123
 $PortaConsola = 5173
+$PortaMuse = 8776
+$PastaAtendimento = Join-Path $Pasta 'atendimento'
+
+function Get-PontesMuse {
+  Get-CimInstance Win32_Process -Filter "Name = 'python.exe' OR Name = 'pythonw.exe'" |
+    Where-Object { $_.CommandLine -match 'ponte_muse' }
+}
+
+function Show-PonteMuse {
+  try {
+    $r = Invoke-WebRequest -Uri "http://127.0.0.1:$PortaMuse/muse/health" -UseBasicParsing -TimeoutSec 2
+    Write-Host ('  muse: viva (porta {0} -> Tailscale Funnel /muse)' -f $PortaMuse) -ForegroundColor Yellow
+  } catch {
+    Write-Host '  muse: (parada)' -ForegroundColor DarkGray
+  }
+}
+
+function Stop-PonteMuse {
+  $m = @(Get-PontesMuse)
+  if ($m.Count -eq 0) { return }
+  foreach ($p in $m) {
+    Stop-Process -Id $p.ProcessId -Force
+    Write-Host ('  parei ponte_muse pid ' + $p.ProcessId)
+  }
+  Start-Sleep -Seconds 1
+}
+
+function Start-PonteMuse {
+  try {
+    $r = Invoke-WebRequest -Uri "http://127.0.0.1:$PortaMuse/muse/health" -UseBasicParsing -TimeoutSec 2
+    Write-Host '  ponte_muse ja responde - mantida.' -ForegroundColor DarkGray
+    return
+  } catch { }
+  Stop-PonteMuse
+  $scriptMuse = Join-Path $PastaAtendimento 'ponte_muse.py'
+  if (-not (Test-Path -LiteralPath $scriptMuse)) { return }
+  $pyExe = Get-Python
+  $cmdLine = "`"$pyExe`" -m atendimento.ponte_muse --porta $PortaMuse"
+  Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+    CommandLine = $cmdLine
+    CurrentDirectory = $Pasta
+  } | Out-Null
+  Start-Sleep -Seconds 2
+  try {
+    $r = Invoke-WebRequest -Uri "http://127.0.0.1:$PortaMuse/muse/health" -UseBasicParsing -TimeoutSec 4
+    Write-Host ('  ponte_muse arrancou - health: ' + $r.StatusCode) -ForegroundColor Green
+  } catch {
+    Write-Host '  ponte_muse arrancou mas o health nao respondeu.' -ForegroundColor Red
+  }
+}
 
 function Start-Consola {
   try {
@@ -91,6 +141,7 @@ function Show-Servidores {
     }
   }
   Show-Voz
+  Show-PonteMuse
 }
 
 function Stop-Hubs {
@@ -116,6 +167,7 @@ function Stop-Voz {
 function Stop-Tudo {
   Stop-Hubs
   Stop-Voz
+  Stop-PonteMuse
 }
 
 function Get-Python {
@@ -142,9 +194,14 @@ function Start-Hub {
   $argumentos = @('servidor.py', '--porta', "$Porta")
   if ($Abrir) { $argumentos += '--abrir' }
   if ($Lan) { $argumentos += '--host'; $argumentos += '0.0.0.0' }
-  Start-Process -FilePath (Get-Python) `
-    -ArgumentList $argumentos `
-    -WorkingDirectory $Pasta -WindowStyle Hidden
+  $pyExe = Get-Python
+  $argStr = ($argumentos -join ' ')
+  $si = New-CimInstance -ClassName Win32_ProcessStartup -Property @{ ShowWindow = [uint16]0 } -ClientOnly
+  Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+    CommandLine = "`"$pyExe`" $argStr"
+    CurrentDirectory = $Pasta
+    ProcessStartupInformation = $si
+  } | Out-Null
   Start-Sleep -Seconds 3
   try {
     $r = Invoke-WebRequest -Uri "http://127.0.0.1:$Porta/health" -UseBasicParsing -TimeoutSec 5
@@ -185,9 +242,12 @@ function Start-Voz {
     Write-Host '  voz sem venv - rode 04 - Estacao\tts_bridge\instalar.ps1 (a boca fala, mas sem som).' -ForegroundColor Red
     return
   }
-  Start-Process -FilePath $py `
-    -ArgumentList @('tts_server.py', '--port', "$PortaVoz") `
-    -WorkingDirectory $PastaVoz -WindowStyle Hidden
+  $si = New-CimInstance -ClassName Win32_ProcessStartup -Property @{ ShowWindow = [uint16]0 } -ClientOnly
+  Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+    CommandLine = "`"$py`" tts_server.py --port $PortaVoz"
+    CurrentDirectory = $PastaVoz
+    ProcessStartupInformation = $si
+  } | Out-Null
   Write-Host '  voz a arrancar (pre-aquecendo o Kokoro)...' -ForegroundColor DarkGray
   for ($i = 0; $i -lt 40; $i++) {
     Start-Sleep -Seconds 2
@@ -239,9 +299,10 @@ if ($Acao) {
   switch ($Acao) {
     'listar'           { Show-Servidores; Write-Host ('  agente : {0} a correr' -f @(Get-Agentes).Count) -ForegroundColor DarkGray }
     'parar'            { Stop-Tudo }
-    'arrancar'         { Start-Consola; Start-Hub; Start-Voz }
-    'reiniciar'        { Start-Consola; Stop-Hubs; Start-Hub; Start-Voz }
+    'arrancar'         { Start-Consola; Start-Hub; Start-Voz; Start-PonteMuse }
+    'reiniciar'        { Start-Consola; Stop-Hubs; Stop-PonteMuse; Start-Hub; Start-Voz; Start-PonteMuse }
     'voz'              { Start-Voz }
+    'muse'             { Stop-PonteMuse; Start-PonteMuse }
     'parar_agente'     { Stop-Agentes }
     'reiniciar_agente' { Stop-Agentes; Start-Sleep -Milliseconds 800; Start-Agente }
   }

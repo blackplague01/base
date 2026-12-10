@@ -9,6 +9,13 @@
 > hub `test_parsear_fala.py` **48/48** + `test_evolucao.py` **90/90** · `tsc -b` + `vite build` verdes ·
 > hub `/health` **200** · macbunto `:8080/status` **200** (LAN + Tailnet).
 
+**Atendimento (10/12).** Ponte Mercúrio ↔ Raven alinhada para `127.0.0.1:8776` — a porta do Funnel e do
+código (`gerir_visor.ps1` lançava `:8775`; o Muse via `502`). Fechadas duas rachadelas no `GET /muse/chamados`:
+deixou de marcar lido (==ler não consome estado==) e passou a contar a caixa inteira, não a última página de 30
+(`abertos_total`, `nao_lidos_para_mercurio`). Provado: `8776/muse/health` **200**, Funnel **401→200**,
+`test_ponte_muse.py` **103/103**, as três bocas coincidem (**89** abertas, **63** prioritárias) e o hash do
+`canal_chamados_mercurio.json` fica igual depois de um `GET`.
+
 **Cura QDSAA (28/10).** O plano que manda é `00 - Plano Master (QDSAA).md` (raiz da casa). O que ele já
 mediu: **70** rotas (68 vivas, **0 mortas**), **106/106** módulos no fecho de importações (**0 órfãos**),
 CSS com **42 classes mortas** (184 linhas, 1%, *não apagadas*). Apagado: `visor/verificacao_e2e.json`

@@ -2,7 +2,7 @@
 
 **Fonte única deste lado.** O hub lê este ficheiro em `/api/atendimento/mapa` e a aba **Mercúrio → Mapa & Regras** mostra-o tal e qual. O espelho no Drive é **gerado**, não editado: uma seta, um sentido.
 
-**Última verificação:** 2026-12-09 16:20 · Raven, medido nesta máquina.
+**Última verificação:** 2026-12-10 · Raven, medido nesta máquina — porta da Ponte alinhada para `:8776` (a do Funnel e do código; o gestor lançava `:8775` e o Mercúrio ficava com 502).
 
 ---
 
@@ -14,7 +14,7 @@
 - Fonte do painel: `04 - Estacao\consola\atendimento`
 - Build servido: `04 - Estacao\visor\atendimento_web` (Vite `base: /atendimento/`)
 - Hub: `04 - Estacao\visor\servidor.py` → `127.0.0.1:8770`
-- Ponte Mercúrio: `04 - Estacao\visor\atendimento\ponte_muse.py` → `127.0.0.1:8775`
+- Ponte Mercúrio: `04 - Estacao\visor\atendimento\ponte_muse.py` → `127.0.0.1:8776`
 - Base de dados: `04 - Estacao\visor\atendimento\atendimento.db`
 - Token Bearer: `04 - Estacao\visor\atendimento\muse_token.txt`
 - Caixa de chamados: `04 - Estacao\visor\canal_chamados_mercurio.json`
@@ -53,6 +53,7 @@
 7. **Escrita repetível:** `POST` com `idempotente` devolve o mesmo id, não uma duplicata.
 8. **Publicação no Palácio não polui as tarefas do dia.** `publicacao` fica no cartão de publicações; `criacao` é trabalho e conta como tarefa.
 9. **Uma fábrica de dados, uma ficha.** O que é «quem ele é» vive no Palácio; o que é «onde está» vive aqui.
+10. **Ler não consome estado.** `GET` de chamados é só leitura: pendências e «novo» sobrevivem à ausência do agente e só a ação (`responder`/`resolver`) as fecha. Contagens correm sobre a caixa inteira e têm de coincidir entre `/muse/chamados`, `/muse/index` e o painel — um estado, N observadores.
 
 ---
 
@@ -63,7 +64,7 @@
 Invoke-RestMethod http://127.0.0.1:8770/api/atendimento/status
 
 # ponte (Bearer em muse_token.txt)
-Invoke-RestMethod http://127.0.0.1:8775/muse/status -Headers @{Authorization="Bearer <token>"}
+Invoke-RestMethod http://127.0.0.1:8776/muse/status -Headers @{Authorization="Bearer <token>"}
 
 # testes
 python "04 - Estacao\visor\atendimento\test_atendimento.py"

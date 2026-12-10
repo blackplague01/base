@@ -1256,26 +1256,30 @@ def emitir_chamado_raven(
 
 
 def listar_chamados(caminho: Path | None = None) -> dict[str, Any]:
+    """Lista a caixa. Um GET é só leitura: ==nunca marca como lido==.
+
+    Quem marca é a ação (responder/resolver). Assim «o que está pendente para
+    mim» sobrevive à ausência do agente — olhar não consome estado. E as
+    contagens correm sobre a caixa inteira, não sobre a última página, para que
+    `/chamados` e `/index` nunca discordem sobre a mesma verdade.
+    """
     alvo = caminho or CHAMADOS_PATH_PADRAO
     caixa = _ler_caixa_chamados(alvo)
     msgs = caixa.get("mensagens", [])
-    alterou = False
-    for m in msgs:
-        if m.get("para") == "Mercurio" and not m.get("lido_por_mercurio"):
-            m["lido_por_mercurio"] = True
-            m["lido_em"] = db.iso()
-            alterou = True
-    if alterou:
-        _gravar_caixa_chamados(caixa, alvo)
-    ordenadas = _ordenar_chamados(msgs[-30:])
-    urgentes = [m for m in ordenadas if _eh_urgente_real(m)]
-    prioritarios = [m for m in ordenadas if _eh_prioritario_aberto(m)]
+    abertas = [m for m in msgs if not m.get("resolvido")]
+    urgentes = [m for m in msgs if _eh_urgente_real(m)]
+    prioritarios = [m for m in msgs if _eh_prioritario_aberto(m)]
+    nao_lidos_para_mercurio = sum(
+        1 for m in abertas if m.get("para") == "Mercurio" and not m.get("lido_por_mercurio")
+    )
     return {
         "ok": True,
         "total": len(msgs),
+        "abertos_total": len(abertas),
         "urgentes_abertos": len(urgentes),
         "prioritarios_abertos": len(prioritarios),
-        "mensagens": ordenadas,
+        "nao_lidos_para_mercurio": nao_lidos_para_mercurio,
+        "mensagens": _ordenar_chamados(msgs[-30:]),
     }
 
 
