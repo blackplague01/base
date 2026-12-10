@@ -22,7 +22,7 @@ import type {
   Sessao,
 } from '../../types/api'
 import { useSalvarSessao } from '../agenda/useAgenda'
-import { useEditarChamado, useResolverChamado, type PainelMercurioDados } from '../mercurio/ponteMercurio'
+import { useArgumentarChamado, useEditarChamado, useResolverChamado, type PainelMercurioDados } from '../mercurio/ponteMercurio'
 import { ChamadoFotoThumb, ModalFotoChamado } from '../mercurio/ModalFotoChamado'
 
 export function RadarUrgenciasCard({
@@ -37,6 +37,8 @@ export function RadarUrgenciasCard({
   const base = import.meta.env.BASE_URL || '/atendimento/'
   const resolver = useResolverChamado()
   const editar = useEditarChamado()
+  const argumentar = useArgumentarChamado()
+  const [argumentos, setArgumentos] = useState<Record<string, string>>({})
   const [pagina, setPagina] = useState(0)
   const [expandidos, setExpandidos] = useState<Record<string, boolean>>({})
   const [fotoModalId, setFotoModalId] = useState<string | null>(null)
@@ -143,9 +145,35 @@ export function RadarUrgenciasCard({
             ...new Set(respostas.map((r) => r.de).filter((d) => d !== 'Raven')),
             ...(respostas.some((r) => r.de === 'Raven') ? ['Raven'] : []),
           ]
-          const vistoRaven = ch.de === 'Raven' || respostas.some((r) => r.de === 'Raven')
-          const vistoMercurio =
-            ch.de === 'Mercurio' || !!ch.lido_por_mercurio || respostas.some((r) => r.de === 'Mercurio')
+          const ultimoVistoDe = (nome: string): string | null => {
+            const candidatas = [
+              ch.visto_por?.[nome],
+              ...respostas.filter((r) => r.de === nome).map((r) => r.quando),
+              ch.de === nome ? ch.quando : undefined,
+              nome === 'Mercurio' ? ch.lido_em : undefined,
+            ].filter(Boolean) as string[]
+            return candidatas.length ? candidatas.sort().at(-1) ?? null : null
+          }
+          const vistoRavenEm = ultimoVistoDe('Raven')
+          const vistoMercurioEm = ultimoVistoDe('Mercurio')
+          const ultimoAgente =
+            vistoRavenEm && vistoMercurioEm
+              ? vistoRavenEm > vistoMercurioEm
+                ? 'Raven'
+                : 'Mercurio'
+              : vistoRavenEm
+                ? 'Raven'
+                : vistoMercurioEm
+                  ? 'Mercurio'
+                  : null
+          const enviarArgumento = (modo: 'comentar' | 'passar') => {
+            const txt = (argumentos[ch.id] || '').trim()
+            if (!txt || argumentar.isPending) return
+            argumentar.mutate(
+              { id: ch.id, mensagem: txt, modo },
+              { onSuccess: () => setArgumentos((e) => ({ ...e, [ch.id]: '' })) },
+            )
+          }
           return (
             <div
               key={ch.id}
@@ -214,7 +242,11 @@ export function RadarUrgenciasCard({
                       {(autoresResposta.length ? autoresResposta : [ch.de]).map((nome, idx) => (
                         <span
                           key={nome}
-                          className={idx > 0 ? '-ml-2 relative z-10' : ''}
+                          className={`inline-flex ${idx > 0 ? '-ml-2 relative z-10' : ''} ${
+                            nome === ultimoAgente && respostas.length
+                              ? 'rounded-full ring-2 ring-accent'
+                              : ''
+                          }`}
                           title={nome}
                         >
                           {renderAvatar(nome, 'sm')}
@@ -235,7 +267,17 @@ export function RadarUrgenciasCard({
                       )}
                     </span>
                     <span className="shrink-0 text-[10px] text-muted">
-                      Visto: Raven {vistoRaven ? '✓' : '—'} · Mercúrio {vistoMercurio ? '✓' : '—'}
+                      Visto:{' '}
+                      <span className={ultimoAgente === 'Raven' ? 'font-semibold text-txt' : undefined}>
+                        Raven {vistoRavenEm ? `${dataHora(vistoRavenEm)} ✓` : '—'}
+                      </span>{' '}
+                      ·{' '}
+                      <span className={ultimoAgente === 'Mercurio' ? 'font-semibold text-txt' : undefined}>
+                        Mercúrio {vistoMercurioEm ? `${dataHora(vistoMercurioEm)} ✓` : '—'}
+                      </span>
+                      {ultimoAgente && (
+                        <span className="ml-1 font-semibold text-accent">· último: {ultimoAgente}</span>
+                      )}
                     </span>
                   </div>
                   {aberto &&
@@ -250,6 +292,38 @@ export function RadarUrgenciasCard({
                         </span>
                       </div>
                     ))}
+                  <form
+                    className="mt-1.5 flex flex-wrap items-center gap-1.5"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      enviarArgumento('comentar')
+                    }}
+                  >
+                    <input
+                      type="text"
+                      value={argumentos[ch.id] || ''}
+                      onChange={(e) => setArgumentos((prev) => ({ ...prev, [ch.id]: e.target.value }))}
+                      placeholder="Argumentar: responder ou discordar…"
+                      className="min-w-[180px] flex-1 rounded-[7px] border border-line bg-panel px-2 py-1 text-[11px] text-txt outline-none focus:border-accent"
+                    />
+                    <button
+                      type="submit"
+                      disabled={argumentar.isPending || !(argumentos[ch.id] || '').trim()}
+                      className="rounded-[7px] border border-line bg-panel px-2 py-1 text-[10.5px] text-muted hover:text-txt disabled:opacity-50"
+                      title="Comentar como observador — não transfere a obrigação"
+                    >
+                      Comentar (observador)
+                    </button>
+                    <button
+                      type="button"
+                      disabled={argumentar.isPending || !(argumentos[ch.id] || '').trim()}
+                      onClick={() => enviarArgumento('passar')}
+                      className="rounded-[7px] border border-accent/40 bg-accent/10 px-2 py-1 text-[10.5px] font-semibold text-accent hover:bg-accent/20 disabled:opacity-50"
+                      title="Passar / pedir ação — transfere a obrigação ao outro"
+                    >
+                      Passar / pedir ação
+                    </button>
+                  </form>
                   {textoLongo && (
                     <button
                       type="button"

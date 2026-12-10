@@ -65,6 +65,10 @@ export interface MensagemPonte {
   mensagem: string
   lido_por_mercurio?: boolean
   lido_em?: string
+  visto_por?: Record<string, string>
+  ultimo_visto_por?: string
+  ultimo_visto_em?: string
+  modo?: string
   resolvido?: boolean
   resolvido_em?: string
   resolvido_por?: string
@@ -356,6 +360,26 @@ export function useEditarChamado() {
   return useMutation({
     mutationFn: (dados: EditarChamadoPayload) =>
       pedirPonte<{ ok: boolean; chamado: MensagemPonte }>('/chamado/editar', {
+        method: 'POST',
+        body: JSON.stringify({ ...dados, autor: 'Marcus' }),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+      qc.invalidateQueries({ queryKey: ['status'] })
+    },
+  })
+}
+
+export function useArgumentarChamado() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (dados: {
+      id: string
+      mensagem: string
+      modo: 'comentar' | 'passar'
+      acao_requerida?: string
+    }) =>
+      pedirPonte<{ ok: boolean }>('/chamado/argumentar', {
         method: 'POST',
         body: JSON.stringify({ ...dados, autor: 'Marcus' }),
       }),
