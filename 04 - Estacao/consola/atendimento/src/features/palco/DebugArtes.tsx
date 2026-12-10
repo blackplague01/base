@@ -54,6 +54,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   })
   const [verUsadas, setVerUsadas] = useState(false)
   const [soNaoPostadas, setSoNaoPostadas] = useState(false)
+  const [filtroPilha, setFiltroPilha] = useState<string | null>(null)
   const [pilhaAtiva, setPilhaAtiva] = useState('todas')
   const [draftTitulo, setDraftTitulo] = useState('')
   const [draftPapel, setDraftPapel] = useState('')
@@ -201,6 +202,13 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     return { pilhas, avulsas }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dados, pilhasNomeadas])
+
+  const pilhaFiltrada = filtroPilha
+    ? ((gruposPilha.pilhas.find((p) => p.chave === filtroPilha)?.itens ?? []).filter((it) =>
+        itens.includes(it),
+      ) as DebugArteItem[])
+    : null
+  const listaAvulsas = filtroPilha ? (pilhaFiltrada ?? []) : gruposPilha.avulsas
 
   const listaDeck = useMemo(() => {
     let base: DebugArteItem[]
@@ -837,13 +845,50 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   ))}
                 </div>
               </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-muted">Filtrar por pilha:</span>
+                <button
+                  type="button"
+                  onClick={() => setFiltroPilha(null)}
+                  className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                    filtroPilha === null
+                      ? 'border-accent/60 bg-accent/15 text-accent'
+                      : 'border-line bg-panel text-muted hover:text-txt'
+                  }`}
+                >
+                  Todas
+                </button>
+                {gruposPilha.pilhas.map((p) => (
+                  <button
+                    key={p.chave}
+                    type="button"
+                    onClick={() => setFiltroPilha(filtroPilha === p.chave ? null : p.chave)}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                      filtroPilha === p.chave
+                        ? 'border-accent/60 bg-accent/15 text-accent'
+                        : 'border-line bg-panel text-muted hover:text-txt'
+                    }`}
+                  >
+                    {p.rotulo} ({p.itens.length})
+                  </button>
+                ))}
+              </div>
               <div>
-                <h3 className="mb-2 text-[12px] font-semibold text-txt">Avulsas</h3>
-                {gruposPilha.avulsas.length === 0 ? (
-                  <p className="text-[12px] text-muted">Nenhuma imagem avulsa.</p>
+                <h3 className="mb-2 text-[12px] font-semibold text-txt">
+                  {filtroPilha
+                    ? (gruposPilha.pilhas.find((p) => p.chave === filtroPilha)?.rotulo ??
+                      filtroPilha)
+                    : 'Avulsas'}
+                </h3>
+                {listaAvulsas.length === 0 ? (
+                  <p className="text-[12px] text-muted">
+                    {filtroPilha
+                      ? 'Nenhuma imagem nesta pilha com estes filtros.'
+                      : 'Nenhuma imagem avulsa.'}
+                  </p>
                 ) : (
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                    {gruposPilha.avulsas.map((it) => (
+                    {listaAvulsas.map((it) => (
                       <button
                         key={`${it.grupo}:${it.nome}`}
                         type="button"
