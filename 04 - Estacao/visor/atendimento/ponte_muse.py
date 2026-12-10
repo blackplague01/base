@@ -62,6 +62,7 @@ def _pastas_artes_debug(pasta_drive: Path) -> dict[str, tuple[str, Path]]:
         "flash": ("Composições flash reais", pub / "composicoes-flash-reais-2026-12-11-31"),
         "curadoria": ("Curadoria", pub / "curadoria-catalogo-2026-12-10"),
         "recortes": ("Recortes do PDF", Path.home() / "Downloads" / "acervo-62-pngs"),
+        "posts": ("Storys e posts", CHAMADOS_FOTOS_PADRAO),
     }
 PORTA_PADRAO = 8776
 PUBLIC_BASE_URL_PADRAO = "https://blackplague.tail05a46b.ts.net/muse"
@@ -1175,6 +1176,27 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     })
         except (OSError, csv.Error):
             por_png = {}
+    foto_para_item: dict[str, dict[str, Any]] = {}
+    try:
+        with db.connect() as _conn:
+            for r in _conn.execute(
+                "SELECT id, texto, dia, foto FROM palacio_itens WHERE foto != ''"
+            ):
+                foto_txt = str(r[3] or "")
+                nome_arq = (
+                    foto_txt.rsplit("arq=", 1)[-1].split("&")[0]
+                    if "arq=" in foto_txt
+                    else Path(foto_txt).name
+                )
+                if nome_arq:
+                    foto_para_item[nome_arq.lower()] = {
+                        "numero": int(r[0]),
+                        "titulo": str(r[1] or ""),
+                        "uso": f"Palácio #{int(r[0])} · {r[2]}",
+                    }
+    except Exception:
+        foto_para_item = {}
+
     por_numero = {
         v["numero"]: v for v in por_png.values() if v.get("numero") is not None
     }
@@ -1210,12 +1232,15 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     meta = por_png.get(arq.name.lower()) or por_numero.get(
                         _numero_de_nome(arq.name) or -1
                     )
+                elif chave == "posts":
+                    meta = foto_para_item.get(arq.name.lower())
                 else:
                     meta = None
                 itens.append(
                     {
                         "numero": (meta or {}).get("numero") if meta else _numero_de_nome(arq.name),
                         "nome": arq.name,
+                        "titulo": (meta or {}).get("titulo", ""),
                         "grupo": chave,
                         "serie": (meta or {}).get("serie", ""),
                         "preco": (meta or {}).get("preco", ""),

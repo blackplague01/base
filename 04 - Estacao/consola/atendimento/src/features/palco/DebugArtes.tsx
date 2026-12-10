@@ -1,5 +1,5 @@
 import { Images, Search, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { DebugArteItem, DebugArtesDados } from '../mercurio/ponteMercurio'
 
 function urlArte(rel: string): string {
@@ -12,6 +12,11 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const [serie, setSerie] = useState('')
   const [grupo, setGrupo] = useState('')
   const [aberta, setAberta] = useState<DebugArteItem | null>(null)
+  const [deckIdx, setDeckIdx] = useState(0)
+
+  useEffect(() => {
+    setDeckIdx(0)
+  }, [grupo, serie, texto])
 
   const grupos = dados?.grupos ?? {}
   const chaves = Object.keys(grupos).filter((c) => (grupos[c]?.total ?? 0) > 0)
@@ -31,6 +36,15 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dados, grupo, serie, texto])
+
+  const deckItem =
+    grupo === 'acervo' && itens.length ? itens[Math.min(deckIdx, itens.length - 1)] : null
+  const avancarDeck = () => {
+    if (deckItem) setDeckIdx((i) => (i + 1) % itens.length)
+  }
+  const recuarDeck = () => {
+    if (deckItem) setDeckIdx((i) => (i - 1 + itens.length) % itens.length)
+  }
 
   return (
     <section className="rounded-[12px] border border-line bg-panel p-3.5">
@@ -101,6 +115,70 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
 
           {itens.length === 0 ? (
             <p className="mt-3 text-[12px] text-muted">Nenhuma peça com estes filtros.</p>
+          ) : deckItem ? (
+            <div className="mt-3">
+              <div className="relative mx-auto w-full max-w-[440px]">
+                <div className="absolute inset-0 rotate-[-2deg] rounded-[10px] border border-line bg-panel2" />
+                <div className="absolute inset-0 rotate-[1.5deg] rounded-[10px] border border-line bg-panel2/70" />
+                <button
+                  type="button"
+                  onClick={avancarDeck}
+                  className="relative block w-full overflow-hidden rounded-[10px] border border-line bg-panel2/50"
+                  title="Próxima carta"
+                >
+                  {deckItem.thumb ? (
+                    <img
+                      src={urlArte(deckItem.thumb)}
+                      alt={deckItem.nome}
+                      className="h-80 w-full bg-[#7a1414] object-contain p-3"
+                    />
+                  ) : (
+                    <span className="flex h-80 items-center justify-center bg-[#7a1414] text-[12px] text-white/85">
+                      sem arquivo local
+                    </span>
+                  )}
+                </button>
+              </div>
+              <div className="mt-2 text-center">
+                <div className="text-[12px] font-semibold text-txt">
+                  {deckItem.titulo || deckItem.nome}
+                </div>
+                <div className="text-[11px] text-muted">
+                  {deckItem.numero != null ? `#${deckItem.numero} · ` : ''}
+                  {deckItem.serie || 'Acervo PNG'}
+                  {deckItem.preco ? ` · ${deckItem.preco}` : ''}
+                </div>
+              </div>
+              <div className="mt-2 flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={recuarDeck}
+                  className="touch-alvo rounded-[7px] border border-line bg-panel px-2.5 py-1 text-[11px] text-muted hover:text-txt"
+                >
+                  ‹ Anterior
+                </button>
+                <span className="text-[11px] text-muted tabular-nums">
+                  {Math.min(deckIdx + 1, itens.length)}/{itens.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={avancarDeck}
+                  className="touch-alvo rounded-[7px] border border-line bg-panel px-2.5 py-1 text-[11px] text-muted hover:text-txt"
+                >
+                  Próxima ›
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAberta(deckItem)}
+                  className="touch-alvo rounded-[7px] border border-accent/50 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent"
+                >
+                  Ver grande
+                </button>
+              </div>
+              <p className="mt-1 text-center text-[10.5px] text-muted">
+                Pilhas de transparentes: uma carta de cada vez — clica na carta para avançar.
+              </p>
+            </div>
           ) : (
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {itens.map((it) => (
