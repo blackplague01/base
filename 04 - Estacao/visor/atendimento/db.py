@@ -207,6 +207,10 @@ _INDICES = (
     " serie TEXT NOT NULL DEFAULT '', preco TEXT NOT NULL DEFAULT '',"
     " arte_numero INTEGER, palacio_id INTEGER, papel TEXT NOT NULL DEFAULT '',"
     " atualizado_em TEXT NOT NULL DEFAULT '')",
+    "CREATE TABLE IF NOT EXISTS publicacao_imagens ("
+    "id INTEGER PRIMARY KEY, palacio_id INTEGER NOT NULL, ordem INTEGER NOT NULL,"
+    " arte_numero INTEGER, nome TEXT NOT NULL DEFAULT '', grupo TEXT NOT NULL DEFAULT '',"
+    " papel TEXT NOT NULL DEFAULT '', criado_em TEXT NOT NULL DEFAULT '')",
 )
 
 

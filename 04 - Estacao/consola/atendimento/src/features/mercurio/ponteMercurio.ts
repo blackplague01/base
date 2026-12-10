@@ -153,6 +153,12 @@ export interface EntregasManifesto {
   }>
 }
 
+export interface ArtePublicacaoVinculo {
+  palacio_id: number
+  papel: string
+  ordem: number
+}
+
 export interface DebugArteItem {
   numero?: number | null
   nome: string
@@ -168,6 +174,7 @@ export interface DebugArteItem {
   postado?: boolean
   dia_palacio?: string
   palacio_id?: number | null
+  publicacoes?: ArtePublicacaoVinculo[]
   arte_numero?: number | null
   papel?: string
   tamanho_bytes?: number

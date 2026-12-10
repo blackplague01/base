@@ -293,6 +293,44 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     }
   }
 
+  const acaoPublicacao = async (
+    acao: 'adicionar' | 'remover' | 'mover',
+    palacioId: number,
+    direcao?: number,
+  ) => {
+    if (!aberta) return
+    setUnidadeGuardando(true)
+    try {
+      const tok = tokenDoPainel()
+      const porNome = !['acervo', 'previas', 'recortes'].includes(aberta.grupo)
+      const resp = await fetch(urlArte('/ponte-admin/arte/unidade'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify({
+          acao,
+          palacio_id: palacioId,
+          numero: porNome ? undefined : (aberta.numero ?? undefined),
+          arte_numero:
+            aberta.arte_numero ?? (draftArte.trim() ? Number(draftArte) : undefined),
+          grupo: aberta.grupo,
+          nome: aberta.nome,
+          papel: draftPapel,
+          direcao,
+        }),
+      })
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+      setUnidadeMsg(acao === 'remover' ? 'Removida desta publicação' : 'Publicação atualizada')
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    } catch (e) {
+      setUnidadeMsg(`Falhou: ${(e as Error).message || 'tenta de novo.'}`)
+    } finally {
+      setUnidadeGuardando(false)
+    }
+  }
+
   return (
     <section className="rounded-[12px] border border-line bg-panel p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -475,6 +513,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   {deckItem.uso ? ` · ${deckItem.uso}` : ''}
                   {deckItem.palacio_id != null ? ` · #${deckItem.palacio_id}` : ''}
                   {deckItem.papel ? ` · ${deckItem.papel}` : ''}
+                  {deckItem.publicacoes && deckItem.publicacoes.length > 1
+                    ? ` · carrossel ×${deckItem.publicacoes.length}`
+                    : ''}
                 </div>
               </div>
               <div className="mt-2 flex items-center justify-center gap-2">
@@ -883,6 +924,50 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       </span>
                     )}
                   </div>
+                  {(aberta.publicacoes ?? []).length > 0 && (
+                    <div className="mt-2 space-y-1">
+                      {(aberta.publicacoes ?? []).map((v) => (
+                        <div
+                          key={v.palacio_id}
+                          className="flex flex-wrap items-center gap-1.5 text-[11px]"
+                        >
+                          <span className="rounded bg-accent/15 px-1 py-0.5 font-bold text-accent">
+                            #{v.palacio_id}
+                          </span>
+                          <span className="text-muted">
+                            {v.papel || '—'} · {v.ordem}ª imagem
+                          </span>
+                          <button
+                            type="button"
+                            disabled={unidadeGuardando}
+                            onClick={() => void acaoPublicacao('mover', v.palacio_id, -1)}
+                            className="rounded border border-line bg-panel px-1.5 py-0.5 text-muted hover:text-txt disabled:opacity-50"
+                            title="Subir na ordem"
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            disabled={unidadeGuardando}
+                            onClick={() => void acaoPublicacao('mover', v.palacio_id, 1)}
+                            className="rounded border border-line bg-panel px-1.5 py-0.5 text-muted hover:text-txt disabled:opacity-50"
+                            title="Descer na ordem"
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            disabled={unidadeGuardando}
+                            onClick={() => void acaoPublicacao('remover', v.palacio_id)}
+                            className="rounded border border-err/40 bg-err/10 px-1.5 py-0.5 text-err hover:bg-err/20 disabled:opacity-50"
+                            title="Remover desta publicação"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <input
                       type="text"
@@ -960,6 +1045,14 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       className="touch-alvo rounded-[7px] border border-accent/50 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent disabled:opacity-50"
                     >
                       Nova publicação com esta imagem
+                    </button>
+                    <button
+                      type="button"
+                      disabled={unidadeGuardando || !draftPalacio.trim()}
+                      onClick={() => void acaoPublicacao('adicionar', Number(draftPalacio))}
+                      className="touch-alvo rounded-[7px] border border-line bg-panel px-2.5 py-1 text-[11px] text-muted hover:text-txt disabled:opacity-50"
+                    >
+                      Adicionar a esta publicação
                     </button>
                     {unidadeMsg && <span className="text-[11px] text-ok">{unidadeMsg}</span>}
                   </div>
