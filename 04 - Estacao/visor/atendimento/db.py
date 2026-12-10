@@ -198,6 +198,10 @@ _INDICES = (
     " ON cliente_publicacoes(palacio_id)",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_cliente_publicacoes_unico"
     " ON cliente_publicacoes(cliente_id, palacio_id, papel)",
+    "CREATE TABLE IF NOT EXISTS arte_unidades ("
+    "numero INTEGER PRIMARY KEY, titulo TEXT NOT NULL DEFAULT '',"
+    " palacio_id INTEGER, papel TEXT NOT NULL DEFAULT '',"
+    " atualizado_em TEXT NOT NULL DEFAULT '')",
 )
 
 

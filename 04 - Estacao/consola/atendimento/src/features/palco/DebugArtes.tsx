@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Images, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { tokenDoPainel } from '../../lib/api'
 import type { DebugArteItem, DebugArtesDados } from '../mercurio/ponteMercurio'
 
@@ -53,6 +54,12 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   })
   const [verUsadas, setVerUsadas] = useState(false)
   const [pilhaAtiva, setPilhaAtiva] = useState('todas')
+  const [draftTitulo, setDraftTitulo] = useState('')
+  const [draftPapel, setDraftPapel] = useState('')
+  const [draftPalacio, setDraftPalacio] = useState('')
+  const [unidadeMsg, setUnidadeMsg] = useState('')
+  const [unidadeGuardando, setUnidadeGuardando] = useState(false)
+  const qc = useQueryClient()
   const [pilhaSelecionada, setPilhaSelecionada] = useState<string | null>(null)
 
   useEffect(() => {
@@ -215,6 +222,50 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     setDeckIdx(0)
   }
 
+  useEffect(() => {
+    if (!aberta) return
+    setDraftTitulo(aberta.titulo || '')
+    setDraftPapel(aberta.papel || '')
+    setDraftPalacio(aberta.palacio_id != null ? String(aberta.palacio_id) : '')
+    setUnidadeMsg('')
+  }, [aberta?.grupo, aberta?.nome])
+
+  const guardarUnidade = async (criarPublicacao: boolean) => {
+    if (!aberta?.numero) return
+    setUnidadeGuardando(true)
+    try {
+      const tok = tokenDoPainel()
+      const resp = await fetch(urlArte('/ponte-admin/arte/unidade'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify({
+          numero: aberta.numero,
+          grupo: aberta.grupo,
+          nome: aberta.nome,
+          titulo: draftTitulo.trim(),
+          papel: draftPapel,
+          palacio_id: draftPalacio.trim() ? Number(draftPalacio) : undefined,
+          criar_publicacao: criarPublicacao,
+        }),
+      })
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+      const dados = (await resp.json()) as { palacio_id?: number | null }
+      setUnidadeMsg(
+        criarPublicacao && dados.palacio_id != null
+          ? `Ligada à publicação #${dados.palacio_id}`
+          : 'Unidade guardada',
+      )
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    } catch {
+      setUnidadeMsg('Falhou ao guardar — tenta de novo.')
+    } finally {
+      setUnidadeGuardando(false)
+    }
+  }
+
   return (
     <section className="rounded-[12px] border border-line bg-panel p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -360,6 +411,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   {deckItem.serie || 'Acervo PNG'}
                   {deckItem.preco ? ` · ${deckItem.preco}` : ''}
                   {deckItem.uso ? ` · ${deckItem.uso}` : ''}
+                  {deckItem.palacio_id != null ? ` · #${deckItem.palacio_id}` : ''}
+                  {deckItem.papel ? ` · ${deckItem.papel}` : ''}
                 </div>
               </div>
               <div className="mt-2 flex items-center justify-center gap-2">
@@ -541,6 +594,16 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                             {it.postado && (
                               <span className="rounded-full border border-ok/40 bg-ok/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-ok">
                                 Postado
+                              </span>
+                            )}
+                            {it.palacio_id != null && (
+                              <span className="rounded bg-accent/15 px-1 py-0.5 text-[9px] font-bold text-accent">
+                                #{it.palacio_id}
+                              </span>
+                            )}
+                            {it.papel && (
+                              <span className="rounded bg-panel px-1 py-0.5 text-[9px] font-semibold uppercase text-muted">
+                                {it.papel}
                               </span>
                             )}
                           </div>
@@ -732,6 +795,77 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   </div>
                 ))}
             </dl>
+            {aberta.numero != null &&
+              ['acervo', 'previas', 'recortes'].includes(aberta.grupo) && (
+                <div className="mt-3 rounded-[8px] border border-line bg-panel2/50 p-2.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                      Unidade
+                    </span>
+                    {aberta.palacio_id != null && (
+                      <span className="rounded-full border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[9.5px] font-bold text-accent">
+                        Publicação #{aberta.palacio_id}
+                      </span>
+                    )}
+                    {aberta.papel && (
+                      <span className="rounded-full border border-line bg-panel px-1.5 py-0.5 text-[9.5px] font-bold uppercase text-muted">
+                        {aberta.papel}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={draftTitulo}
+                      onChange={(e) => setDraftTitulo(e.target.value)}
+                      placeholder="Nome/título da imagem…"
+                      className="input min-w-[170px] flex-1"
+                    />
+                    <select
+                      value={draftPapel}
+                      onChange={(e) => setDraftPapel(e.target.value)}
+                      className="rounded-[7px] border border-line bg-panel px-2 py-1 text-[11.5px] text-txt"
+                      aria-label="Papel"
+                    >
+                      <option value="">Sem papel</option>
+                      <option value="capa">Capa</option>
+                      <option value="post">Post</option>
+                      <option value="story">Story</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={draftPalacio}
+                      onChange={(e) => setDraftPalacio(e.target.value.replace(/^\D+/, ''))}
+                      placeholder="#ID publicação"
+                      className="input w-[110px]"
+                      inputMode="numeric"
+                    />
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={unidadeGuardando}
+                      onClick={() => void guardarUnidade(false)}
+                      className="touch-alvo rounded-[7px] bg-accent px-2.5 py-1 text-[11px] font-semibold text-bg disabled:opacity-50"
+                    >
+                      Guardar unidade
+                    </button>
+                    <button
+                      type="button"
+                      disabled={unidadeGuardando}
+                      onClick={() => void guardarUnidade(true)}
+                      className="touch-alvo rounded-[7px] border border-accent/50 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent disabled:opacity-50"
+                    >
+                      Nova publicação com esta imagem
+                    </button>
+                    {unidadeMsg && <span className="text-[11px] text-ok">{unidadeMsg}</span>}
+                  </div>
+                  <p className="mt-1 text-[10px] text-muted">
+                    Renomear, ligar à publicação #ID ou criar uma nova — define o papel (capa, post ou
+                    story).
+                  </p>
+                </div>
+              )}
             {aberta.observacao && (
               <p className="mt-2 whitespace-pre-wrap text-[11.5px] text-muted">{aberta.observacao}</p>
             )}

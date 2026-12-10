@@ -27,6 +27,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 import threading
@@ -1033,6 +1034,112 @@ def _numero_de_nome(nome: str) -> int | None:
     return int(achado.group(1)) if achado else None
 
 
+def _unidades_artes() -> dict[int, dict[str, Any]]:
+    try:
+        with db.connect() as con:
+            con.execute(
+                "CREATE TABLE IF NOT EXISTS arte_unidades ("
+                "numero INTEGER PRIMARY KEY, titulo TEXT NOT NULL DEFAULT '',"
+                " palacio_id INTEGER, papel TEXT NOT NULL DEFAULT '',"
+                " atualizado_em TEXT NOT NULL DEFAULT '')"
+            )
+            rows = con.execute(
+                "SELECT numero, titulo, palacio_id, papel FROM arte_unidades"
+            ).fetchall()
+    except Exception:
+        return {}
+    return {
+        int(r[0]): {"titulo": r[1] or "", "palacio_id": r[2], "papel": r[3] or ""}
+        for r in rows
+    }
+
+
+def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
+    """Unidade mutavel da imagem: nome, papel (capa/post/story) e ligacao a publicacao."""
+    try:
+        from . import palacio as palacio_mod
+    except ImportError:
+        from atendimento import palacio as palacio_mod
+
+    try:
+        numero = int(payload.get("numero") or 0)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("numero invalido") from exc
+    if numero <= 0:
+        raise ValueError("numero obrigatorio")
+    titulo = str(payload.get("titulo") or "").strip()[:200]
+    papel = str(payload.get("papel") or "").strip().lower()
+    if papel not in ("", "capa", "post", "story"):
+        raise ValueError("papel invalido")
+    bruto_pal = payload.get("palacio_id")
+    palacio_id: int | None = None
+    if bruto_pal not in (None, ""):
+        try:
+            palacio_id = int(bruto_pal)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("palacio_id invalido") from exc
+    grupo = str(payload.get("grupo") or "acervo").strip()
+    nome = Path(str(payload.get("nome") or "")).name
+
+    with db.connect() as con:
+        con.execute(
+            "CREATE TABLE IF NOT EXISTS arte_unidades ("
+            "numero INTEGER PRIMARY KEY, titulo TEXT NOT NULL DEFAULT '',"
+            " palacio_id INTEGER, papel TEXT NOT NULL DEFAULT '',"
+            " atualizado_em TEXT NOT NULL DEFAULT '')"
+        )
+        atual = con.execute(
+            "SELECT titulo, palacio_id, papel FROM arte_unidades WHERE numero = ?",
+            (numero,),
+        ).fetchone()
+        if palacio_id is None and atual is not None:
+            palacio_id = atual[1]
+        if not titulo and atual is not None:
+            titulo = atual[0] or ""
+        formato = "story" if papel == "story" else "feed"
+
+        def _copiar_foto() -> str:
+            base = _pastas_artes_debug(DRIVE_MERCURIO_PADRAO).get(grupo, (None, None))[1]
+            fonte = (base / nome) if base is not None and nome else None
+            if fonte is None or not fonte.is_file():
+                raise ValueError("arquivo da arte nao encontrado")
+            seguro = re.sub(r"[^A-Za-z0-9_.-]+", "-", fonte.stem).strip("-") or f"arte-{numero}"
+            destino_nome = f"arte-{numero}-{seguro}{fonte.suffix.lower()}"
+            destino = CHAMADOS_FOTOS_PADRAO / destino_nome
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            if not destino.exists():
+                shutil.copy2(fonte, destino)
+            return f"/ponte-admin/chamado/foto?arq={destino_nome}"
+
+        if payload.get("criar_publicacao"):
+            novo = palacio_mod.adicionar(
+                con,
+                {
+                    "dia": palacio_mod.hoje(),
+                    "tipo": "publicacao",
+                    "texto": titulo or nome,
+                    "formato": formato,
+                    "foto": _copiar_foto(),
+                    "origem": "arte-unidade",
+                },
+            )
+            palacio_id = int(novo["id"])
+        elif palacio_id is not None:
+            palacio_mod.atualizar(
+                con, palacio_id, {"foto": _copiar_foto(), "formato": formato}
+            )
+        con.execute(
+            "INSERT INTO arte_unidades(numero, titulo, palacio_id, papel, atualizado_em)"
+            " VALUES(?,?,?,?,?)"
+            " ON CONFLICT(numero) DO UPDATE SET titulo=excluded.titulo,"
+            " palacio_id=excluded.palacio_id, papel=excluded.papel,"
+            " atualizado_em=excluded.atualizado_em",
+            (numero, titulo, palacio_id, papel, db.iso()),
+        )
+        con.commit()
+    return {"ok": True, "numero": numero, "titulo": titulo, "palacio_id": palacio_id, "papel": papel}
+
+
 def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
     """Acervo para a seção Debug das artes do Palco: metadados do CSV + listagens do disco (só leitura)."""
     pasta_drive = pasta_drive or DRIVE_MERCURIO_PADRAO
@@ -1256,6 +1363,17 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     }
                 )
         grupos[chave] = {"rotulo": rotulo, "total": len(itens), "itens": itens}
+    unidades = _unidades_artes()
+    if unidades:
+        for chave in ("acervo", "previas", "recortes"):
+            for item in grupos.get(chave, {}).get("itens", []):
+                u = unidades.get(item.get("numero") or -1)
+                if not u:
+                    continue
+                if u["titulo"]:
+                    item["titulo"] = u["titulo"]
+                item["palacio_id"] = u["palacio_id"]
+                item["papel"] = u["papel"]
     return {
         "ok": True,
         "drive_ok": pasta_drive.is_dir(),
@@ -2266,6 +2384,7 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
             "/ponte-admin/palacio/foto",
             "/ponte-admin/ingerir-drive",
             "/ponte-admin/mesa",
+            "/ponte-admin/arte/unidade",
         ):
             if not self._exigir_auth_painel(rota_bruta):
                 return
@@ -2280,6 +2399,8 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
             try:
                 if rota_bruta == "/ponte-admin/ingerir-drive":
                     res = ingerir_lote_drive()
+                elif rota_bruta == "/ponte-admin/arte/unidade":
+                    res = _guardar_unidade_arte(payload)
                 elif rota_bruta == "/ponte-admin/mesa":
                     res = salvar_mesa_debate({**payload, "autor": payload.get("autor") or "Marcus"})
                 elif rota_bruta == "/ponte-admin/chamado/resolver":
