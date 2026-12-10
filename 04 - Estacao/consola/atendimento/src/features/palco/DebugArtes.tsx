@@ -1,4 +1,4 @@
-import { Images, Search, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Images, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { tokenDoPainel } from '../../lib/api'
 import type { DebugArteItem, DebugArtesDados } from '../mercurio/ponteMercurio'
@@ -120,6 +120,28 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   }
 
   const deckItem = listaDeck.length ? listaDeck[Math.min(deckIdx, listaDeck.length - 1)] : null
+  const listaModal = grupo === 'acervo' ? listaDeck : itens.filter(visivelNaGrelha)
+  const idxModal = aberta
+    ? listaModal.findIndex((i) => i.grupo === aberta.grupo && i.nome === aberta.nome)
+    : -1
+  const navegarModal = (dir: 1 | -1) => {
+    if (idxModal < 0 || !listaModal.length) return
+    const proximo = listaModal[(idxModal + dir + listaModal.length) % listaModal.length]
+    if (proximo) setAberta(proximo)
+  }
+
+  useEffect(() => {
+    if (!aberta) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') navegarModal(1)
+      else if (e.key === 'ArrowLeft') navegarModal(-1)
+      else if (e.key === 'Escape') setAberta(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aberta, listaModal])
+
   const avancarDeck = () => {
     if (deckItem) setDeckIdx((i) => (i + 1) % listaDeck.length)
   }
@@ -464,6 +486,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 <div className="text-[11px] text-muted">
                   {grupos[aberta.grupo]?.rotulo ?? aberta.grupo}
                   {aberta.numero != null ? ` · #${aberta.numero}` : ''}
+                  {idxModal >= 0 ? ` · ${idxModal + 1}/${listaModal.length}` : ''}
                 </div>
               </div>
               <button
@@ -475,17 +498,39 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 <X size={14} />
               </button>
             </div>
-            {aberta.full ? (
-              <ThumbImg
-                rel={aberta.full}
-                alt={aberta.nome}
-                className="max-h-[58vh] w-full rounded-[8px] bg-[#7a1414] object-contain"
-              />
-            ) : (
-              <div className="flex h-40 items-center justify-center rounded-[8px] bg-[#7a1414] text-[12px] text-white/85">
-                Sem arquivo local para esta peça (recorte do PDF ainda não sincronizado).
-              </div>
-            )}
+            <div className="relative">
+              {aberta.full ? (
+                <ThumbImg
+                  rel={aberta.full}
+                  alt={aberta.nome}
+                  className="max-h-[58vh] w-full rounded-[8px] bg-[#7a1414] object-contain"
+                />
+              ) : (
+                <div className="flex h-40 items-center justify-center rounded-[8px] bg-[#7a1414] text-[12px] text-white/85">
+                  Sem arquivo local para esta peça (recorte do PDF ainda não sincronizado).
+                </div>
+              )}
+              {listaModal.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => navegarModal(-1)}
+                    aria-label="Anterior"
+                    className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full border border-white/30 bg-black/50 p-1.5 text-white backdrop-blur transition hover:bg-black/70"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navegarModal(1)}
+                    aria-label="Próxima"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full border border-white/30 bg-black/50 p-1.5 text-white backdrop-blur transition hover:bg-black/70"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </>
+              )}
+            </div>
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[11.5px] sm:grid-cols-3">
               {(
                 [
