@@ -41,7 +41,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
           </h2>
           <p className="text-[11px] text-muted">
             Seleção ao vivo no Palco: grelha do acervo numerado com thumbs de 200px; clique para ver em
-            grande com metadados.
+            grande com metadados. Fundo vermelho = transparência (PNG); JPG cobre o fundo.
           </p>
         </div>
         <span className="rounded-full border border-line bg-bg px-2.5 py-1 text-[11.5px] text-txt tabular-nums">
@@ -114,7 +114,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                     src={urlArte(it.thumb)}
                     alt={it.nome}
                     loading="lazy"
-                    className="h-44 w-full bg-bg object-contain p-1.5"
+                    className="h-44 w-full bg-[#7a1414] object-contain p-1.5"
                   />
                   <div className="space-y-0.5 px-2 pb-2">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -172,7 +172,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
             <img
               src={urlArte(aberta.full)}
               alt={aberta.nome}
-              className="max-h-[58vh] w-full rounded-[8px] bg-bg object-contain"
+              className="max-h-[58vh] w-full rounded-[8px] bg-[#7a1414] object-contain"
             />
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[11.5px] sm:grid-cols-3">
               {(

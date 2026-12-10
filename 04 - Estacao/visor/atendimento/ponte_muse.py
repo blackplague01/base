@@ -1038,6 +1038,58 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
     grupos: dict[str, Any] = {}
     series: set[str] = set()
     por_png: dict[str, dict[str, Any]] = {}
+
+    def _campo(item: dict[str, Any], *nomes: str) -> str:
+        for nome in nomes:
+            valor = item.get(nome)
+            if valor not in (None, ""):
+                return str(valor)
+        return ""
+
+    # DB das imagens do Mercurio (catalogo-imagens.json, 73 artes): quando ele sincronizar
+    # para o Drive, tem prioridade sobre o CSV espelho de 62.
+    for cand in (
+        defs["previas"][1] / "catalogo-imagens.json",
+        defs["previas"][1].parent / "catalogo-imagens.json",
+    ):
+        if not cand.is_file():
+            continue
+        try:
+            bruto = json.loads(cand.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        lista = bruto if isinstance(bruto, list) else next(
+            (
+                bruto.get(k)
+                for k in ("itens", "artes", "catalogo", "imagens")
+                if isinstance(bruto.get(k), list)
+            ),
+            [],
+        )
+        for item in lista:
+            if not isinstance(item, dict):
+                continue
+            png = _campo(item, "png", "png_original", "arquivo_png")
+            jpg = _campo(item, "jpg", "arquivo_jpg")
+            nome = jpg or png or _campo(item, "nome", "arquivo", "file")
+            if not nome:
+                continue
+            serie = _campo(item, "serie", "série")
+            if serie and not serie.lower().startswith("a confirmar"):
+                series.add(serie)
+            numero_txt = _campo(item, "numero", "id", "n")
+            por_png[(png or nome).lower()] = {
+                "numero": int(numero_txt) if str(numero_txt).isdigit() else _numero_de_nome(png or nome),
+                "nome": nome,
+                "png": png,
+                "serie": serie,
+                "preco": _campo(item, "preco", "preço", "price"),
+                "dimensoes": _campo(item, "dimensoes", "dimensoes_originais"),
+                "proporcao": _campo(item, "proporcao", "proporcao_bbox"),
+                "uso": _campo(item, "uso", "uso_conhecido", "status", "estado"),
+                "observacao": _campo(item, "observacao", "observação"),
+            }
+        break
     csv_path = defs["previas"][1] / "catalogo-completo.csv"
     if csv_path.is_file():
         try:
@@ -1049,7 +1101,7 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     serie = str(row.get("serie_se_conhecida") or "").strip()
                     if serie and not serie.lower().startswith("a confirmar"):
                         series.add(serie)
-                    por_png[png.lower()] = {
+                    por_png.setdefault(png.lower(), {
                         "numero": int(numero_txt) if numero_txt.isdigit() else None,
                         "nome": jpg or png,
                         "png": png,
@@ -1059,7 +1111,7 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                         "proporcao": str(row.get("proporcao_bbox") or "").strip(),
                         "uso": str(row.get("uso_conhecido") or "").strip(),
                         "observacao": str(row.get("observacao") or "").strip(),
-                    }
+                    })
         except (OSError, csv.Error):
             por_png = {}
     for chave, (rotulo, pasta) in defs.items():
@@ -1068,12 +1120,21 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
             for item in sorted(
                 por_png.values(), key=lambda x: (x["numero"] is None, x["numero"] or 0, x["nome"])
             ):
+                arq_thumb = item["nome"]
+                g_thumb = "previas"
+                if (
+                    item.get("png")
+                    and not (defs["previas"][1] / arq_thumb).is_file()
+                    and (defs["acervo"][1] / item["png"]).is_file()
+                ):
+                    arq_thumb = item["png"]
+                    g_thumb = "acervo"
                 itens.append(
                     {
                         **item,
                         "grupo": chave,
-                        "thumb": f"/ponte-admin/arte/foto?g=previas&a={quote(item['nome'])}&w=200",
-                        "full": f"/ponte-admin/arte/foto?g=previas&a={quote(item['nome'])}&w=1200",
+                        "thumb": f"/ponte-admin/arte/foto?g={g_thumb}&a={quote(arq_thumb)}&w=200",
+                        "full": f"/ponte-admin/arte/foto?g={g_thumb}&a={quote(arq_thumb)}&w=1200",
                     }
                 )
         elif pasta.is_dir():
