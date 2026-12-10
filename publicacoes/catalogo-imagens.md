@@ -113,7 +113,7 @@ Estas 10 artes **não estão no PDF canônico**, então a série e o preço não
 
 - **#14 Bode dos crânios — VENDIDO.** Vendido por R$ 300 como Flash em 2026-12-10, cliente 'Sem nome' (Marcus). Peça única — não oferecer novamente.
 - **#18 Crânio com morcego — VENDIDO / TATUADO.** Tatuado no evento da Laia por R$ 300 (Marcus, 2026-12-10) — cliente não lembrado. Peça única — não oferecer novamente. Era o frame 20/20 da série de storys, com o 'EU QUERO' — precisa de outro fechamento.
-- **#55 Corvo com lírios — RESERVADO ao Pablo.** Projeto de corvos Série Principal R$ 500, combinado em 07/12, cobrança em 15/12. Nunca postar como Flash.
+- **#55 Corvo com lírios — RESERVADO (cliente, cobrança em 15/12).** Projeto de corvos Série Principal R$ 500, combinado em 07/12. Nunca postar como Flash.
 
 ## Achado: imagens do PDF que NÃO estão no acervo
 
