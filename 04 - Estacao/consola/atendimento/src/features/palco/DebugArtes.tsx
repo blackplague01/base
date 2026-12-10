@@ -1,5 +1,6 @@
 import { Images, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { tokenDoPainel } from '../../lib/api'
 import type { DebugArteItem, DebugArtesDados } from '../mercurio/ponteMercurio'
 
 function urlArte(rel: string): string {
@@ -7,12 +8,66 @@ function urlArte(rel: string): string {
   return window.location.port === '8770' ? `http://127.0.0.1:8776${rel}` : rel
 }
 
+function ThumbImg({ rel, alt, className }: { rel: string; alt: string; className?: string }) {
+  const [src, setSrc] = useState('')
+  useEffect(() => {
+    let cancelado = false
+    let url = ''
+    const tok = tokenDoPainel()
+    fetch(urlArte(rel), { headers: tok ? { 'X-Panel-Token': tok } : undefined })
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((blob) => {
+        if (cancelado) return
+        url = URL.createObjectURL(blob)
+        setSrc(url)
+      })
+      .catch(() => {})
+    return () => {
+      cancelado = true
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [rel])
+  if (!src) return <span className={className} aria-label={alt} />
+  return <img src={src} alt={alt} loading="lazy" className={className} />
+}
+
 export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const [texto, setTexto] = useState('')
   const [serie, setSerie] = useState('')
-  const [grupo, setGrupo] = useState('')
+  const [grupo, setGrupo] = useState('acervo')
   const [aberta, setAberta] = useState<DebugArteItem | null>(null)
   const [deckIdx, setDeckIdx] = useState(0)
+  const [usadas, setUsadas] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('debug-usadas-v1') || '[]') as string[]
+    } catch {
+      return []
+    }
+  })
+  const [pilhas, setPilhas] = useState<Record<string, string>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('debug-pilhas-v1') || '{}') as Record<string, string>
+    } catch {
+      return {}
+    }
+  })
+  const [verUsadas, setVerUsadas] = useState(false)
+  const [pilhaAtiva, setPilhaAtiva] = useState('todas')
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('debug-usadas-v1', JSON.stringify(usadas))
+    } catch {
+      /* sem persistência */
+    }
+  }, [usadas])
+  useEffect(() => {
+    try {
+      localStorage.setItem('debug-pilhas-v1', JSON.stringify(pilhas))
+    } catch {
+      /* sem persistência */
+    }
+  }, [pilhas])
 
   useEffect(() => {
     setDeckIdx(0)
@@ -37,13 +92,44 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dados, grupo, serie, texto])
 
-  const deckItem =
-    grupo === 'acervo' && itens.length ? itens[Math.min(deckIdx, itens.length - 1)] : null
+  const chaveItem = (it: DebugArteItem) => `${it.grupo}:${it.nome}`
+  const listaDeck = useMemo(() => {
+    if (grupo !== 'acervo') return []
+    let base = itens.filter((it) => verUsadas || !usadas.includes(chaveItem(it)))
+    if (pilhaAtiva !== 'todas')
+      base = base.filter((it) => pilhas[chaveItem(it)] === pilhaAtiva)
+    return base
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itens, grupo, verUsadas, usadas, pilhaAtiva, pilhas])
+  const nomesPilhas = useMemo(() => [...new Set(Object.values(pilhas))].sort(), [pilhas])
+  const acervoTodos = dados?.grupos?.acervo?.itens ?? []
+  const acervoRestantes = acervoTodos.filter((it) => !usadas.includes(chaveItem(it)))
+
+  const deckItem = listaDeck.length ? listaDeck[Math.min(deckIdx, listaDeck.length - 1)] : null
   const avancarDeck = () => {
-    if (deckItem) setDeckIdx((i) => (i + 1) % itens.length)
+    if (deckItem) setDeckIdx((i) => (i + 1) % listaDeck.length)
   }
   const recuarDeck = () => {
-    if (deckItem) setDeckIdx((i) => (i - 1 + itens.length) % itens.length)
+    if (deckItem) setDeckIdx((i) => (i - 1 + listaDeck.length) % listaDeck.length)
+  }
+  const usarEsta = () => {
+    if (!deckItem) return
+    const k = chaveItem(deckItem)
+    setUsadas((u) => (u.includes(k) ? u : [...u, k]))
+  }
+  const desusarEsta = () => {
+    if (!deckItem) return
+    const k = chaveItem(deckItem)
+    setUsadas((u) => u.filter((x) => x !== k))
+  }
+  const novaPilha = () => {
+    if (!deckItem) return
+    const nome = window.prompt('Nome da nova pilha para esta carta:')
+    const limpo = (nome || '').trim()
+    if (!limpo) return
+    setPilhas((p) => ({ ...p, [chaveItem(deckItem)]: limpo }))
+    setPilhaAtiva(limpo)
+    setDeckIdx(0)
   }
 
   return (
@@ -115,6 +201,24 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
 
           {itens.length === 0 ? (
             <p className="mt-3 text-[12px] text-muted">Nenhuma peça com estes filtros.</p>
+          ) : grupo === 'acervo' && listaDeck.length === 0 ? (
+            <div className="mt-3 rounded-[9px] border border-line bg-panel2/50 p-4 text-center">
+              <p className="text-[12px] text-muted">
+                Pilha vazia —{' '}
+                {verUsadas
+                  ? 'nada neste filtro.'
+                  : 'todas as cartas foram usadas ou estão noutras pilhas.'}
+              </p>
+              {!verUsadas && usadas.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setVerUsadas(true)}
+                  className="mt-2 rounded-full border border-accent/50 bg-accent/10 px-3 py-1 text-[11px] font-semibold text-accent"
+                >
+                  Ver usadas ({usadas.length})
+                </button>
+              )}
+            </div>
           ) : deckItem ? (
             <div className="mt-3">
               <div className="relative mx-auto w-full max-w-[440px]">
@@ -127,8 +231,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   title="Próxima carta"
                 >
                   {deckItem.thumb ? (
-                    <img
-                      src={urlArte(deckItem.thumb)}
+                    <ThumbImg
+                      rel={deckItem.thumb}
                       alt={deckItem.nome}
                       className="h-80 w-full bg-[#7a1414] object-contain p-3"
                     />
@@ -158,7 +262,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   ‹ Anterior
                 </button>
                 <span className="text-[11px] text-muted tabular-nums">
-                  {Math.min(deckIdx + 1, itens.length)}/{itens.length}
+                  {Math.min(deckIdx + 1, listaDeck.length)}/{listaDeck.length}
                 </span>
                 <button
                   type="button"
@@ -174,6 +278,63 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 >
                   Ver grande
                 </button>
+                {usadas.includes(chaveItem(deckItem)) ? (
+                  <button
+                    type="button"
+                    onClick={desusarEsta}
+                    className="touch-alvo rounded-[7px] border border-line bg-panel px-2.5 py-1 text-[11px] text-muted hover:text-txt"
+                  >
+                    Devolver à pilha
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={usarEsta}
+                    className="touch-alvo rounded-[7px] border border-ok/40 bg-ok/10 px-2.5 py-1 text-[11px] font-semibold text-ok hover:bg-ok/20"
+                  >
+                    Usar esta
+                  </button>
+                )}
+              </div>
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+                {['todas', ...nomesPilhas].map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => {
+                      setPilhaAtiva(p)
+                      setDeckIdx(0)
+                    }}
+                    className={`rounded-full border px-2.5 py-1 text-[10.5px] font-semibold ${
+                      pilhaAtiva === p
+                        ? 'border-accent/60 bg-accent/15 text-accent'
+                        : 'border-line bg-panel text-muted hover:text-txt'
+                    }`}
+                  >
+                    {p === 'todas' ? 'Todas as cartas' : p}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={novaPilha}
+                  className="rounded-full border border-dashed border-line bg-panel px-2.5 py-1 text-[10.5px] font-semibold text-muted hover:text-accent"
+                >
+                  + Nova pilha
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVerUsadas((v) => !v)
+                    setDeckIdx(0)
+                  }}
+                  className={`rounded-full border px-2.5 py-1 text-[10.5px] font-semibold ${
+                    verUsadas
+                      ? 'border-ok/50 bg-ok/15 text-ok'
+                      : 'border-line bg-panel text-muted hover:text-txt'
+                  }`}
+                >
+                  {verUsadas ? `Esconder usadas (${usadas.length})` : `Ver usadas (${usadas.length})`}
+                </button>
               </div>
               <p className="mt-1 text-center text-[10.5px] text-muted">
                 Pilhas de transparentes: uma carta de cada vez — clica na carta para avançar.
@@ -181,7 +342,36 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
             </div>
           ) : (
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {itens.map((it) => (
+              {grupo === '' && acervoTodos.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setGrupo('acervo')}
+                  className="group relative overflow-hidden rounded-[9px] border border-line bg-[#7a1414] p-2 text-left hover:border-accent/60"
+                  title="Folhear a pilha de transparentes"
+                >
+                  <div className="absolute inset-1 rotate-[-2deg] rounded-[8px] border border-white/20 bg-[#5f1010]" />
+                  <div className="absolute inset-1 rotate-[1.5deg] rounded-[8px] border border-white/15 bg-[#6d1212]" />
+                  <div className="relative flex h-44 flex-col items-center justify-center">
+                    <span className="text-[30px] font-bold leading-none text-white/95 tabular-nums">
+                      {acervoRestantes.length}
+                    </span>
+                    <span className="mt-1 text-[10px] uppercase tracking-wide text-white/75">
+                      cartas na pilha
+                    </span>
+                  </div>
+                  <div className="relative px-1 pb-1">
+                    <div className="text-[11px] font-medium text-white">
+                      Acervo PNG (transparentes)
+                    </div>
+                    <div className="text-[10px] text-white/70">
+                      {usadas.length} usada(s) · clica para folhear
+                    </div>
+                  </div>
+                </button>
+              )}
+              {itens
+                .filter((it) => grupo !== '' || it.grupo !== 'acervo')
+                .map((it) => (
                 <button
                   key={`${it.grupo}:${it.nome}`}
                   type="button"
@@ -189,10 +379,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   className="overflow-hidden rounded-[9px] border border-line bg-panel2/50 text-left hover:border-accent/50"
                 >
                   {it.thumb ? (
-                    <img
-                      src={urlArte(it.thumb)}
+                    <ThumbImg
+                      rel={it.thumb}
                       alt={it.nome}
-                      loading="lazy"
                       className="h-44 w-full bg-[#7a1414] object-contain p-1.5"
                     />
                   ) : (
@@ -256,8 +445,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
               </button>
             </div>
             {aberta.full ? (
-              <img
-                src={urlArte(aberta.full)}
+              <ThumbImg
+                rel={aberta.full}
                 alt={aberta.nome}
                 className="max-h-[58vh] w-full rounded-[8px] bg-[#7a1414] object-contain"
               />
