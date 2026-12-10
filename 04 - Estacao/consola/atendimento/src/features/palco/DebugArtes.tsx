@@ -136,7 +136,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       )}
                     </div>
                     <div className="truncar text-[11px] font-medium text-txt" title={it.nome}>
-                      {it.nome}
+                      {it.titulo || it.nome}
                     </div>
                     <div className="text-[10px] text-muted tabular-nums">
                       {it.preco || grupos[it.grupo]?.rotulo || it.grupo}
@@ -160,7 +160,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
           >
             <div className="mb-2 flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className="truncate text-[13px] font-semibold text-txt">{aberta.nome}</div>
+                <div className="truncate text-[13px] font-semibold text-txt">
+                  {aberta.titulo || aberta.nome}
+                </div>
                 <div className="text-[11px] text-muted">
                   {grupos[aberta.grupo]?.rotulo ?? aberta.grupo}
                   {aberta.numero != null ? ` · #${aberta.numero}` : ''}

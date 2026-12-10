@@ -1083,9 +1083,9 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
         for item in lista:
             if not isinstance(item, dict):
                 continue
-            png = _campo(item, "png", "png_original", "arquivo_png")
+            png = _campo(item, "png", "png_original", "arquivo_png", "arquivo")
             jpg = _campo(item, "jpg", "arquivo_jpg")
-            nome = jpg or png or _campo(item, "nome", "arquivo", "file")
+            nome = jpg or png
             if not nome:
                 continue
             serie = _campo(item, "serie", "série")
@@ -1095,9 +1095,10 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
             por_png[(png or nome).lower()] = {
                 "numero": int(numero_txt) if str(numero_txt).isdigit() else _numero_de_nome(png or nome),
                 "nome": nome,
+                "titulo": _campo(item, "nome", "titulo"),
                 "png": png,
                 "serie": serie,
-                "preco": _campo(item, "preco", "preço", "price"),
+                "preco": _campo(item, "preco_texto", "preco", "preço", "price"),
                 "dimensoes": _campo(item, "dimensoes", "dimensoes_originais"),
                 "proporcao": _campo(item, "proporcao", "proporcao_bbox"),
                 "uso": _campo(item, "uso", "uso_conhecido", "status", "estado"),
@@ -1132,7 +1133,9 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
             png_md = next((n for n in nomes_acervo if _numero_de_nome(n) == numero_md), "")
             jpg_md = next((n for n in nomes_previas if _numero_de_nome(n) == numero_md), "")
             chave_md = (png_md or jpg_md or nome_disp).lower()
-            if chave_md in por_png:
+            if chave_md in por_png or any(
+                v.get("numero") == numero_md for v in por_png.values()
+            ):
                 continue
             if serie and not serie.lower().startswith("a confirmar"):
                 series.add(serie)

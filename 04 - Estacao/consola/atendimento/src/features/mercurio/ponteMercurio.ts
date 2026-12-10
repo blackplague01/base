@@ -156,6 +156,7 @@ export interface EntregasManifesto {
 export interface DebugArteItem {
   numero?: number | null
   nome: string
+  titulo?: string
   png?: string
   grupo: string
   serie?: string
