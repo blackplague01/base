@@ -60,6 +60,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const [draftSerie, setDraftSerie] = useState('')
   const [draftPreco, setDraftPreco] = useState('')
   const [draftArte, setDraftArte] = useState('')
+  const [draftDia, setDraftDia] = useState(() => new Date().toLocaleDateString('en-CA'))
   const [unidadeMsg, setUnidadeMsg] = useState('')
   const [unidadeGuardando, setUnidadeGuardando] = useState(false)
   const qc = useQueryClient()
@@ -138,6 +139,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
         } else if (c === 'posts') {
           const m = it.nome.match(/^story_(\d{4})(\d{2})(\d{2})_/)
           if (m) push(`story-${m[1]}${m[2]}${m[3]}`, it)
+          else if (it.dia_palacio) push(`postday-${it.dia_palacio}`, it)
           else avulsas.push(it)
         } else push(c, it)
       }
@@ -146,6 +148,10 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
       if (k.startsWith('story-')) {
         const d = k.slice(6)
         return `Story ${d.slice(6, 8)}/${d.slice(4, 6)}`
+      }
+      if (k.startsWith('postday-')) {
+        const d = k.slice(8)
+        return `Posts ${d.slice(8, 10)}/${d.slice(5, 7)}`
       }
       return grupos[k]?.rotulo ?? k
     }
@@ -205,11 +211,6 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const recuarDeck = () => {
     if (deckItem) setDeckIdx((i) => (i - 1 + listaDeck.length) % listaDeck.length)
   }
-  const usarEsta = () => {
-    if (!deckItem) return
-    const k = chaveItem(deckItem)
-    setUsadas((u) => (u.includes(k) ? u : [...u, k]))
-  }
   const desusarEsta = () => {
     if (!deckItem) return
     const k = chaveItem(deckItem)
@@ -229,7 +230,13 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     if (!aberta) return
     setDraftTitulo(aberta.titulo || '')
     setDraftPapel(aberta.papel || '')
-    setDraftPalacio(aberta.palacio_id != null ? String(aberta.palacio_id) : '')
+    setDraftPalacio(
+      aberta.palacio_id != null
+        ? String(aberta.palacio_id)
+        : aberta.grupo === 'posts' && aberta.numero != null
+          ? String(aberta.numero)
+          : '',
+    )
     setDraftSerie(aberta.serie || '')
     setDraftPreco(aberta.preco || '')
     setDraftArte(aberta.arte_numero != null ? String(aberta.arte_numero) : '')
@@ -255,10 +262,12 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 serie: draftSerie.trim(),
                 preco: draftPreco.trim(),
                 arte_numero: draftArte.trim() ? Number(draftArte) : undefined,
+                dia: draftDia || undefined,
               }
             : { numero: aberta.numero }),
           grupo: aberta.grupo,
           nome: aberta.nome,
+          dia: draftDia || undefined,
           titulo: draftTitulo.trim(),
           papel: draftPapel,
           palacio_id: draftPalacio.trim() ? Number(draftPalacio) : undefined,
@@ -272,9 +281,13 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
           ? `Ligada à publicação #${dados.palacio_id}`
           : 'Unidade guardada',
       )
+      if (dados.palacio_id != null) {
+        const k = chaveItem(aberta)
+        setUsadas((u) => (u.includes(k) ? u : [...u, k]))
+      }
       void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
-    } catch {
-      setUnidadeMsg('Falhou ao guardar — tenta de novo.')
+    } catch (e) {
+      setUnidadeMsg(`Falhou ao guardar: ${(e as Error).message || 'tenta de novo.'}`)
     } finally {
       setUnidadeGuardando(false)
     }
@@ -386,10 +399,43 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   <span className="text-[11px] text-muted">
                     {gruposPilha.pilhas.find((p) => p.chave === pilhaSelecionada)?.rotulo ??
                       pilhaSelecionada}
+                    {` · ${gruposPilha.pilhas.find((p) => p.chave === pilhaSelecionada)?.itens.length ?? listaDeck.length} cartas`}
                   </span>
                 </div>
               )}
-              <div className="relative mx-auto w-full max-w-[440px]">
+              <div className="flex flex-col gap-3 lg:flex-row">
+                <div className="flex gap-1.5 overflow-x-auto pb-1 lg:max-h-[520px] lg:w-44 lg:shrink-0 lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto">
+                  {listaDeck.map((it, i) => (
+                    <button
+                      key={chaveItem(it)}
+                      type="button"
+                      onClick={() => setDeckIdx(i)}
+                      title={it.titulo || it.nome}
+                      className={`w-28 shrink-0 overflow-hidden rounded-[7px] border text-left lg:w-full ${
+                        i === Math.min(deckIdx, listaDeck.length - 1)
+                          ? 'border-accent'
+                          : 'border-line opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      {it.thumb ? (
+                        <ThumbImg
+                          rel={it.thumb}
+                          alt={it.nome}
+                          className="h-20 w-full bg-[#7a1414] object-contain p-1"
+                        />
+                      ) : (
+                        <span className="flex h-20 w-full items-center justify-center bg-[#7a1414] text-[9px] text-white/85">
+                          sem arquivo
+                        </span>
+                      )}
+                      <span className="block truncate px-1.5 py-1 text-[9.5px] text-txt">
+                        {it.titulo || it.nome}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <div className="min-w-0 flex-1">
+              <div className="relative">
                 <div className="absolute inset-0 rotate-[-2deg] rounded-[10px] border border-line bg-panel2" />
                 <div className="absolute inset-0 rotate-[1.5deg] rounded-[10px] border border-line bg-panel2/70" />
                 <button
@@ -467,10 +513,11 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 ) : (
                   <button
                     type="button"
-                    onClick={usarEsta}
+                    onClick={() => setAberta(deckItem)}
+                    title="Define papel e dia na Unidade para virar post/story"
                     className="touch-alvo rounded-[7px] border border-ok/40 bg-ok/10 px-2.5 py-1 text-[11px] font-semibold text-ok hover:bg-ok/20"
                   >
-                    Usar esta
+                    Usar esta…
                   </button>
                 )}
               </div>
@@ -514,38 +561,11 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   {verUsadas ? `Esconder usadas (${usadas.length})` : `Ver usadas (${usadas.length})`}
                 </button>
               </div>
-              {listaDeck.length > 1 && (
-                <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1">
-                  {listaDeck.map((it, i) => (
-                    <button
-                      key={chaveItem(it)}
-                      type="button"
-                      onClick={() => setDeckIdx(i)}
-                      title={it.titulo || it.nome}
-                      className={`shrink-0 overflow-hidden rounded-[6px] border ${
-                        i === Math.min(deckIdx, listaDeck.length - 1)
-                          ? 'border-accent'
-                          : 'border-line opacity-70 hover:opacity-100'
-                      }`}
-                    >
-                      {it.thumb ? (
-                        <ThumbImg
-                          rel={it.thumb}
-                          alt={it.nome}
-                          className="h-16 w-14 bg-[#7a1414] object-contain p-0.5"
-                        />
-                      ) : (
-                        <span className="flex h-16 w-14 items-center justify-center bg-[#7a1414] text-[9px] text-white/85">
-                          sem arquivo
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              )}
               <p className="mt-1 text-center text-[10.5px] text-muted">
                 Folheia carta a carta ou salta pela lista da pilha.
               </p>
+                </div>
+              </div>
             </div>
           ) : !pilhaSelecionada && grupo === '' ? (
             <div className="mt-3 space-y-4">
@@ -764,7 +784,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
           onClick={() => setAberta(null)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[12px] border border-line bg-panel p-3.5"
+            className="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-[12px] border border-line bg-panel p-3.5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 flex items-start justify-between gap-2">
@@ -790,7 +810,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 <X size={14} />
               </button>
             </div>
-            <div className="relative">
+            <div className="flex flex-col gap-3 lg:flex-row">
+              <div className="relative min-w-0 flex-1">
               {aberta.full ? (
                 <ThumbImg
                   rel={aberta.full}
@@ -823,7 +844,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 </>
               )}
             </div>
-            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[11.5px] sm:grid-cols-3">
+              <div className="w-full shrink-0 space-y-3 lg:w-80">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11.5px]">
               {(
                 [
                   ['Série', aberta.serie],
@@ -844,7 +866,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
             </dl>
             {((aberta.numero != null &&
               ['acervo', 'previas', 'recortes'].includes(aberta.grupo)) ||
-              ['flash', 'curadoria'].includes(aberta.grupo)) && (
+              ['flash', 'curadoria', 'posts'].includes(aberta.grupo)) && (
                 <div className="mt-3 rounded-[8px] border border-line bg-panel2/50 p-2.5">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">
@@ -887,6 +909,13 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       placeholder="#ID publicação"
                       className="input w-[110px]"
                       inputMode="numeric"
+                    />
+                    <input
+                      type="date"
+                      value={draftDia}
+                      onChange={(e) => setDraftDia(e.target.value)}
+                      className="input w-[135px]"
+                      title="Dia da publicação (usado ao criar nova)"
                     />
                   </div>
                   {!['acervo', 'previas', 'recortes'].includes(aberta.grupo) && (
@@ -941,8 +970,10 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 </div>
               )}
             {aberta.observacao && (
-              <p className="mt-2 whitespace-pre-wrap text-[11.5px] text-muted">{aberta.observacao}</p>
+              <p className="whitespace-pre-wrap text-[11.5px] text-muted">{aberta.observacao}</p>
             )}
+              </div>
+            </div>
           </div>
         </div>
       )}

@@ -1126,7 +1126,7 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
             palacio_id = atual[1]
         if not titulo and atual is not None:
             titulo = atual[0] or ""
-        formato = "story" if papel == "story" else "feed"
+        formato = "story" if papel == "story" else ("post" if papel == "post" else "feed")
 
         def _copiar_foto() -> str:
             base = _pastas_artes_debug(DRIVE_MERCURIO_PADRAO).get(grupo, (None, None))[1]
@@ -1134,7 +1134,7 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
             if fonte is None or not fonte.is_file():
                 raise ValueError("arquivo da arte nao encontrado")
             seguro = re.sub(r"[^A-Za-z0-9_.-]+", "-", fonte.stem).strip("-") or f"arte-{numero}"
-            destino_nome = f"arte-{numero}-{seguro}{fonte.suffix.lower()}"
+            destino_nome = f"{f'arte-{numero}-' if numero > 0 else 'arte-'}{seguro}{fonte.suffix.lower()}"
             destino = CHAMADOS_FOTOS_PADRAO / destino_nome
             destino.parent.mkdir(parents=True, exist_ok=True)
             if not destino.exists():
@@ -1165,12 +1165,12 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
                     arte_numero = int(bruto_arte)
                 except (TypeError, ValueError) as exc:
                     raise ValueError("arte_numero invalido") from exc
-            formato_nome = "story" if papel == "story" else "feed"
+            formato_nome = "story" if papel == "story" else ("post" if papel == "post" else "feed")
             if payload.get("criar_publicacao"):
                 novo_n = palacio_mod.adicionar(
                     con,
                     {
-                        "dia": palacio_mod.hoje(),
+                        "dia": palacio_mod.normalizar_dia(payload.get("dia")) or palacio_mod.hoje(),
                         "tipo": "publicacao",
                         "texto": titulo or nome,
                         "formato": formato_nome,
@@ -1181,7 +1181,13 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
                 palacio_id = int(novo_n["id"])
             elif palacio_id is not None:
                 palacio_mod.atualizar(
-                    con, palacio_id, {"foto": _copiar_foto(), "formato": formato_nome}
+                    con,
+                    palacio_id,
+                    {
+                        "foto": _copiar_foto(),
+                        "formato": formato_nome,
+                        **({"texto": titulo} if titulo else {}),
+                    },
                 )
             con.execute(
                 "INSERT INTO arte_unidades_nome(nome, titulo, serie, preco, arte_numero, palacio_id, papel, atualizado_em)"
@@ -1206,7 +1212,7 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
             novo = palacio_mod.adicionar(
                 con,
                 {
-                    "dia": palacio_mod.hoje(),
+                    "dia": palacio_mod.normalizar_dia(payload.get("dia")) or palacio_mod.hoje(),
                     "tipo": "publicacao",
                     "texto": titulo or nome,
                     "formato": formato,
@@ -1217,7 +1223,13 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
             palacio_id = int(novo["id"])
         elif palacio_id is not None:
             palacio_mod.atualizar(
-                con, palacio_id, {"foto": _copiar_foto(), "formato": formato}
+                con,
+                palacio_id,
+                {
+                    "foto": _copiar_foto(),
+                    "formato": formato,
+                    **({"texto": titulo} if titulo else {}),
+                },
             )
         con.execute(
             "INSERT INTO arte_unidades(numero, titulo, palacio_id, papel, atualizado_em)"
@@ -1392,6 +1404,7 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                         "titulo": str(r[1] or ""),
                         "uso": f"Palácio #{int(r[0])} · {r[2]}",
                         "postado": bool(r[3]),
+                        "dia_palacio": str(r[2] or ""),
                     }
     except Exception:
         foto_para_item = {}
@@ -1452,6 +1465,7 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                         "proporcao": (meta or {}).get("proporcao", ""),
                         "uso": (meta or {}).get("uso", ""),
                         "postado": bool((meta or {}).get("postado")),
+                        "dia_palacio": (meta or {}).get("dia_palacio", ""),
                         "observacao": (meta or {}).get("observacao", ""),
                         "tamanho_bytes": arq.stat().st_size,
                         "thumb": f"/ponte-admin/arte/foto?g={chave}&a={quote(arq.name)}&w=200",

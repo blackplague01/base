@@ -166,6 +166,7 @@ export interface DebugArteItem {
   uso?: string
   observacao?: string
   postado?: boolean
+  dia_palacio?: string
   palacio_id?: number | null
   arte_numero?: number | null
   papel?: string
