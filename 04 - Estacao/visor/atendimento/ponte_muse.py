@@ -420,7 +420,7 @@ def _classificar_obrigacoes_abertas(caixa: dict[str, Any]) -> dict[str, list[dic
             grupos["marcus"].append(item_resumo)
         if m.get("para") == "Mercurio":
             (grupos["mercurio"] if acionavel else grupos["mercurio_informativos"]).append(item_resumo)
-        elif m.get("de") == "Mercurio":
+        elif m.get("para") == "Raven" or m.get("de") == "Mercurio":
             (grupos["raven"] if acionavel else grupos["raven_informativos"]).append(item_resumo)
         else:
             (grupos["mercurio"] if acionavel else grupos["mercurio_informativos"]).append(item_resumo)
@@ -1772,10 +1772,17 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
         if rota in ("/", "/health"):
             caixa = _ler_caixa_chamados()
             msgs_h = caixa.get("mensagens", [])
-            pendentes = sum(
+            pendentes_raven = sum(
                 1
                 for m in msgs_h
-                if m.get("para") == "Mercurio" and not m.get("lido_por_mercurio")
+                if not m.get("resolvido") and m.get("para") == "Raven"
+            )
+            nao_lidos_mercurio = sum(
+                1
+                for m in msgs_h
+                if not m.get("resolvido")
+                and m.get("para") == "Mercurio"
+                and not m.get("lido_por_mercurio")
             )
             urgentes_h = sum(1 for m in msgs_h if _eh_urgente_real(m))
             prioritarios_h = sum(1 for m in msgs_h if _eh_prioritario_aberto(m))
@@ -1785,7 +1792,8 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
                     "servico": "ponte-muse-raven",
                     "agente_remoto": "Mercurio",
                     "versao": __version__,
-                    "chamados_pendentes_raven": pendentes,
+                    "chamados_pendentes_raven": pendentes_raven,
+                    "nao_lidos_para_mercurio": nao_lidos_mercurio,
                     "urgentes_abertos": urgentes_h,
                     "prioritarios_abertos": prioritarios_h,
                 },
