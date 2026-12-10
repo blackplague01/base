@@ -1921,6 +1921,21 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                 cid = submap.get(pid) if pid is not None else None
                 if cid is not None:
                     item["campanha_id"] = cid
+    if vinculos:
+        try:
+            with db.connect() as _conn:
+                feito_map = {
+                    int(r[0]): bool(r[1])
+                    for r in _conn.execute("SELECT id, feito FROM palacio_itens")
+                }
+        except Exception:
+            feito_map = {}
+        if feito_map:
+            for chave in ("acervo", "previas", "recortes", "flash", "curadoria", "posts"):
+                for item in grupos.get(chave, {}).get("itens", []):
+                    pubs = item.get("publicacoes") or []
+                    if any(feito_map.get(v["palacio_id"]) for v in pubs):
+                        item["postado"] = True
     try:
         with db.connect() as _conn:
             camps = {

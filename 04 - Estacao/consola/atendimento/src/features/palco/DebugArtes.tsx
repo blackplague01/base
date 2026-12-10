@@ -53,6 +53,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     }
   })
   const [verUsadas, setVerUsadas] = useState(false)
+  const [soNaoPostadas, setSoNaoPostadas] = useState(false)
   const [pilhaAtiva, setPilhaAtiva] = useState('todas')
   const [draftTitulo, setDraftTitulo] = useState('')
   const [draftPapel, setDraftPapel] = useState('')
@@ -104,18 +105,20 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     const q = texto.trim().toLowerCase()
     return base.filter((it) => {
       if (serie && it.serie !== serie) return false
+      if (soNaoPostadas && it.postado) return false
       if (!q) return true
       return `${it.numero ?? ''} ${it.nome} ${it.serie ?? ''} ${it.preco ?? ''} ${it.uso ?? ''}`
         .toLowerCase()
         .includes(q)
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dados, grupo, serie, texto])
+  }, [dados, grupo, serie, texto, soNaoPostadas])
 
   const chaveItem = (it: DebugArteItem) => `${it.grupo}:${it.nome}`
   const nomesPilhas = useMemo(() => [...new Set(Object.values(pilhasNomeadas))].sort(), [pilhasNomeadas])
   const acervoTodos = dados?.grupos?.acervo?.itens ?? []
   const acervoRestantes = acervoTodos.filter((it) => !usadas.includes(chaveItem(it)))
+  const acervoPostadas = acervoTodos.filter((it) => it.postado).length
   const numerosAcervo = new Set<number>()
   for (const i of acervoTodos) if (i.numero != null) numerosAcervo.add(i.numero)
   const nomesCanonicos = new Set<string>()
@@ -527,6 +530,21 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 : itens.length}{' '}
               a mostrar
             </span>
+            <button
+              type="button"
+              onClick={() => {
+                setSoNaoPostadas((v) => !v)
+                setDeckIdx(0)
+              }}
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                soNaoPostadas
+                  ? 'border-ok/50 bg-ok/15 text-ok'
+                  : 'border-line bg-panel text-muted hover:text-txt'
+              }`}
+              title="Esconde as artes já ligadas a publicações feitas no Palácio"
+            >
+              Só não postadas
+            </button>
           </div>
 
           {dragMsg && <p className="mt-1 text-[11px] text-ok">{dragMsg}</p>}
@@ -950,7 +968,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       Acervo PNG (transparentes)
                     </div>
                     <div className="text-[10px] text-white/70">
-                      {usadas.length} usada(s) · clica para folhear
+                      {usadas.length} usada(s) · {acervoPostadas} postada(s) · clica para folhear
                     </div>
                   </div>
                 </button>
