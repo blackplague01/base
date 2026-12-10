@@ -378,6 +378,7 @@ export interface PalacioItem {
   criado_em: string
   feito_em: string
   origem: string
+  subtarefa_de?: number | null
 }
 
 export interface PalacioContagens {

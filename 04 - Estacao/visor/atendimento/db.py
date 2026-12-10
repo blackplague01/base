@@ -164,6 +164,7 @@ _COLUNAS_PALACIO = {
     # e' a vez agora. O `pontos_total` e' derivado, nunca guardado.
     "pontos_base": "REAL NOT NULL DEFAULT 0",
     "dono_vez": "TEXT NOT NULL DEFAULT ''",
+    "subtarefa_de": "INTEGER",
 }
 
 # Classificacao de respostas (desenho aprovado §4): taxonomia fechada para

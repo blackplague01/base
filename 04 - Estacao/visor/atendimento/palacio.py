@@ -229,6 +229,9 @@ def item_json(row) -> dict[str, Any]:
         if "pontos_base" in row.keys()
         else 0.0,
         "dono_vez": row["dono_vez"] if "dono_vez" in row.keys() else "",
+        "subtarefa_de": int(row["subtarefa_de"])
+        if "subtarefa_de" in row.keys() and row["subtarefa_de"] is not None
+        else None,
         **_estado_prazo(prazo, bool(row["feito"]), hoje()),
         "status": row["status"],
         "feito": bool(row["feito"]),
@@ -394,6 +397,20 @@ def adicionar(conn, dados: dict[str, Any]) -> dict[str, Any]:
     if dono_vez and dono_vez not in passes.DONOS_VEZ:
         raise ValueError(f"dono_vez invalido: {dono_vez}")
 
+    subtarefa_de: int | None = None
+    bruto_sub = dados.get("subtarefa_de")
+    if bruto_sub not in (None, ""):
+        try:
+            subtarefa_de = int(bruto_sub)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("subtarefa_de invalido") from exc
+        if subtarefa_de <= 0:
+            subtarefa_de = None
+    if subtarefa_de is not None and conn.execute(
+        "SELECT id FROM palacio_itens WHERE id = ?", (subtarefa_de,)
+    ).fetchone() is None:
+        raise ValueError("subtarefa_de nao encontrado")
+
     garantir_dia(conn, dia)
     ordem_row = conn.execute(
         "SELECT COALESCE(MAX(ordem), 0) + 1 AS n FROM palacio_itens WHERE dia = ?",
@@ -405,8 +422,8 @@ def adicionar(conn, dados: dict[str, Any]) -> dict[str, Any]:
         " dia, tipo, texto, materia, alvo, prioridade, hora, aviso,"
         " observacao, prazo, link_publicado, formato, foto, estado_post,"
         " status, feito, ordem, criado_em, feito_em, origem,"
-        " pontos_base, dono_vez"
-        ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        " pontos_base, dono_vez, subtarefa_de"
+        ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             dia,
             tipo,
@@ -430,6 +447,7 @@ def adicionar(conn, dados: dict[str, Any]) -> dict[str, Any]:
             str(dados.get("origem") or "manual").strip()[:60],
             pontos_base,
             dono_vez,
+            subtarefa_de,
         ),
     )
     conn.commit()
@@ -500,6 +518,23 @@ def atualizar(conn, item_id: int, dados: dict[str, Any]) -> dict[str, Any]:
         if dono_novo and dono_novo not in passes.DONOS_VEZ:
             raise ValueError(f"dono_vez invalido: {dono_novo}")
         add("dono_vez", dono_novo)
+
+    if "subtarefa_de" in dados:
+        bruto_sub = dados.get("subtarefa_de")
+        if bruto_sub in (None, ""):
+            add("subtarefa_de", None)
+        else:
+            try:
+                sub_id = int(bruto_sub)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("subtarefa_de invalido") from exc
+            if sub_id == int(item_id):
+                raise ValueError("item nao pode ser subtarefa de si mesmo")
+            if conn.execute(
+                "SELECT id FROM palacio_itens WHERE id = ?", (sub_id,)
+            ).fetchone() is None:
+                raise ValueError("subtarefa_de nao encontrado")
+            add("subtarefa_de", sub_id)
 
     for coluna in ("materia", "alvo", "observacao", "link_publicado", "formato", "foto", "estado_post"):
         if coluna in dados:

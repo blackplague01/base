@@ -52,10 +52,19 @@ export function PalacioHojeCard({
   const [mostraFeitos, setMostraFeitos] = useState(false)
   const [notaFecho, setNotaFecho] = useState('')
   const [confirmarFecho, setConfirmarFecho] = useState(false)
+  const [subDraft, setSubDraft] = useState<Record<number, string>>({})
+  const [subAberta, setSubAberta] = useState<number | null>(null)
 
   const diaAtual = dia?.dia || hoje()
   const fechados = (dia?.itens ?? []).filter((i) => i.feito && i.tipo !== 'publicacao')
   const amanha = somarDias(diaAtual, 1)
+  const todosHoje = [...obrigacoes, ...tarefas, ...fechados]
+  const filhosDe = (paiId: number) => todosHoje.filter((i) => i.subtarefa_de === paiId)
+  const idsVisiveis = new Set([...obrigacoes, ...tarefas].map((i) => i.id))
+  const progressoDe = (item: PalacioItem) => {
+    const f = filhosDe(item.id)
+    return f.length ? `${f.filter((x) => x.feito).length}/${f.length} subtarefas` : ''
+  }
 
   const criarRapido = (ev: React.FormEvent) => {
     ev.preventDefault()
@@ -76,6 +85,91 @@ export function PalacioHojeCard({
           setMostraForm(false)
         },
       },
+    )
+  }
+
+  const criarSub = (ev: React.FormEvent, pai: PalacioItem) => {
+    ev.preventDefault()
+    const limpo = (subDraft[pai.id] || '').trim()
+    if (!limpo) return
+    adicionar.mutate(
+      {
+        dia: pai.dia,
+        tipo: pai.tipo,
+        texto: limpo,
+        prioridade: pai.prioridade,
+        subtarefa_de: pai.id,
+      },
+      {
+        onSuccess: () => setSubDraft((d) => ({ ...d, [pai.id]: '' })),
+      },
+    )
+  }
+
+  const blocoSubs = (pai: PalacioItem) => {
+    const filhos = filhosDe(pai.id)
+    return (
+      <div className="border-t border-line/40 bg-panel2/30 py-1 pl-10 pr-3.5">
+        {filhos.map((f) =>
+          f.feito ? (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => marcarFeito.mutate({ id: f.id, feito: false })}
+              className="flex items-center gap-2 py-1 text-left text-[11px] text-muted line-through hover:text-txt"
+              title="Clique para reabrir"
+            >
+              <Check size={11} className="shrink-0 text-ok" />
+              <span className="truncar">{f.texto}</span>
+            </button>
+          ) : (
+            <LinhaPalacio
+              key={f.id}
+              item={f}
+              etiqueta={`${f.prioridade} · sub de #${pai.id}`}
+              compacto
+              aoConcluir={() => marcarFeito.mutate({ id: f.id, feito: true })}
+              aoAdiar={() =>
+                atualizar.mutate({ id: f.id, dados: { dia: amanha, prazo: amanha } })
+              }
+            />
+          ),
+        )}
+        {subAberta === pai.id ? (
+          <form onSubmit={(e) => criarSub(e, pai)} className="mt-1 flex items-center gap-1.5 py-1">
+            <input
+              type="text"
+              value={subDraft[pai.id] ?? ''}
+              onChange={(e) => setSubDraft((d) => ({ ...d, [pai.id]: e.target.value }))}
+              placeholder="Nova subtarefa..."
+              className="input min-w-[160px] flex-1"
+              autoFocus
+            />
+            <button
+              type="submit"
+              disabled={adicionar.isPending || !(subDraft[pai.id] || '').trim()}
+              className="touch-alvo rounded-[8px] bg-accent px-2.5 py-1 text-[11px] font-semibold text-bg disabled:opacity-50"
+            >
+              Adicionar
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubAberta(null)}
+              className="touch-alvo rounded-[7px] border border-line bg-panel px-2 py-1 text-[11px] text-muted hover:text-txt"
+            >
+              Fechar
+            </button>
+          </form>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setSubAberta(pai.id)}
+            className="flex items-center gap-1 py-1 text-[11px] text-muted hover:text-accent"
+          >
+            <Plus size={11} /> Subtarefa
+          </button>
+        )}
+      </div>
     )
   }
 
@@ -148,27 +242,35 @@ export function PalacioHojeCard({
           </p>
         ) : (
           <>
-            {obrigacoes.map((o) => (
-              <LinhaPalacio
-                key={`o${o.id}`}
-                item={o}
-                etiqueta={`${o.hora || '--:--'} · obrigação`}
-                destaque
-                compacto={compacto}
-                aoConcluir={() => marcarFeito.mutate({ id: o.id, feito: true })}
-                aoAdiar={() => atualizar.mutate({ id: o.id, dados: { dia: amanha, prazo: amanha } })}
-              />
-            ))}
-            {tarefas.map((t) => (
-              <LinhaPalacio
-                key={`t${t.id}`}
-                item={t}
-                etiqueta={`${t.prioridade}${t.materia ? ` · ${t.materia}` : ''}`}
-                compacto={compacto}
-                aoConcluir={() => marcarFeito.mutate({ id: t.id, feito: true })}
-                aoAdiar={() => atualizar.mutate({ id: t.id, dados: { dia: amanha, prazo: amanha } })}
-              />
-            ))}
+            {obrigacoes
+              .filter((o) => !o.subtarefa_de || !idsVisiveis.has(o.subtarefa_de))
+              .map((o) => (
+                <div key={`o${o.id}`}>
+                  <LinhaPalacio
+                    item={o}
+                    etiqueta={`${o.subtarefa_de && !idsVisiveis.has(o.subtarefa_de) ? `↳ sub de #${o.subtarefa_de} · ` : ''}${o.hora || '--:--'} · obrigação${progressoDe(o) ? ` · ${progressoDe(o)}` : ''}`}
+                    destaque
+                    compacto={compacto}
+                    aoConcluir={() => marcarFeito.mutate({ id: o.id, feito: true })}
+                    aoAdiar={() => atualizar.mutate({ id: o.id, dados: { dia: amanha, prazo: amanha } })}
+                  />
+                  {blocoSubs(o)}
+                </div>
+              ))}
+            {tarefas
+              .filter((t) => !t.subtarefa_de || !idsVisiveis.has(t.subtarefa_de))
+              .map((t) => (
+                <div key={`t${t.id}`}>
+                  <LinhaPalacio
+                    item={t}
+                    etiqueta={`${t.subtarefa_de && !idsVisiveis.has(t.subtarefa_de) ? `↳ sub de #${t.subtarefa_de} · ` : ''}${t.prioridade}${t.materia ? ` · ${t.materia}` : ''}${progressoDe(t) ? ` · ${progressoDe(t)}` : ''}`}
+                    compacto={compacto}
+                    aoConcluir={() => marcarFeito.mutate({ id: t.id, feito: true })}
+                    aoAdiar={() => atualizar.mutate({ id: t.id, dados: { dia: amanha, prazo: amanha } })}
+                  />
+                  {blocoSubs(t)}
+                </div>
+              ))}
           </>
         )}
       </div>
