@@ -216,6 +216,16 @@ def gerar_openapi(public_base_url: str) -> dict[str, Any]:
                     "responses": {"200": {"description": "Lista filtrada de clientes e contagens"}},
                 }
             },
+            "/clientes/blocos": {
+                "get": {
+                    "operationId": "listClientesBlocos",
+                    "summary": "Os 8 blocos de cliente (§5) como vistas; sem bloco devolve o resumo com as contagens",
+                    "parameters": [
+                        {"name": "bloco", "in": "query", "schema": {"type": "string", "enum": ["aguardando_resposta", "responderam", "em_andamento", "tatuaram", "publicacao_agendada", "projeto_publicado", "sem_grana", "fora"]}, "description": "Nome do bloco; omitido = resumo"},
+                    ],
+                    "responses": {"200": {"description": "Resumo dos blocos ou clientes de um bloco"}},
+                }
+            },
             "/cliente/interacoes": {
                 "get": {
                     "operationId": "getClienteTimeline",

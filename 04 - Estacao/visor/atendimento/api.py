@@ -19,7 +19,7 @@ from urllib.parse import quote
 
 from . import __version__, agenda as agenda_mod, clientes as clientes_mod, db
 from . import interacoes as interacoes_mod, palacio as palacio_mod
-from . import publicacoes as publicacoes_mod
+from . import blocos as blocos_mod, publicacoes as publicacoes_mod
 
 LOG = logging.getLogger("atendimento")
 
@@ -712,6 +712,7 @@ def cliente_interacao(payload: dict[str, Any]) -> dict[str, Any]:
         clientes_mod.garantir_schema(conn)
         if clientes_mod.pegar(conn, cliente_id) is None:
             raise ValueError("cliente nao encontrado")
+        classificacao = str(payload.get("classificacao", "") or "")
         if payload.get("idempotente"):
             item, _ = interacoes_mod.registrar_idempotente(
                 conn,
@@ -721,7 +722,7 @@ def cliente_interacao(payload: dict[str, Any]) -> dict[str, Any]:
                 direcao=direcao,
                 texto=str(payload.get("texto", "")),
                 quando=quando_dt,
-                classificacao=str(payload.get("classificacao", "") or ""),
+                classificacao=classificacao,
             )
         else:
             item = interacoes_mod.registrar(
@@ -732,11 +733,21 @@ def cliente_interacao(payload: dict[str, Any]) -> dict[str, Any]:
                 direcao=direcao,
                 texto=str(payload.get("texto", "")),
                 quando=quando_dt,
-                classificacao=str(payload.get("classificacao", "") or ""),
+                classificacao=classificacao,
+            )
+        # Regra §6: uma resposta classificada e confirmada muda o estado.
+        # `reacao` e '' nao mudam; `perdido`/`bloqueado` nunca sao automaticos.
+        situacao_nova = None
+        if classificacao:
+            situacao_nova = clientes_mod.aplicar_classificacao(
+                conn, cliente_id, classificacao
             )
     finally:
         conn.close()
-    return {"ok": True, "interacao": item.to_json()}
+    resposta: dict[str, Any] = {"ok": True, "interacao": item.to_json()}
+    if situacao_nova:
+        resposta["situacao_nova"] = situacao_nova
+    return resposta
 
 
 def classificar_interacao(payload: dict[str, Any]) -> dict[str, Any]:
@@ -753,9 +764,39 @@ def classificar_interacao(payload: dict[str, Any]) -> dict[str, Any]:
         item = interacoes_mod.classificar(conn, interacao_id, classificacao)
         if item is None:
             raise ValueError("interacao nao encontrada")
+        # Regra §6: a classificacao confirmada muda o estado da ficha.
+        situacao_nova = clientes_mod.aplicar_classificacao(
+            conn, item.cliente_id, classificacao
+        )
     finally:
         conn.close()
-    return {"ok": True, "interacao": item.to_json()}
+    resposta: dict[str, Any] = {"ok": True, "interacao": item.to_json()}
+    if situacao_nova:
+        resposta["situacao_nova"] = situacao_nova
+    return resposta
+
+
+def blocos(payload: dict[str, Any]) -> dict[str, Any]:
+    """Os 8 blocos de cliente (§5) — vistas, nao tabelas.
+
+    Sem `bloco`: o resumo com a contagem de cada bloco. Com `bloco`:
+    os clientes desse bloco (no "Responderam", com `ultima_classificacao`).
+    """
+    conn = _conn()
+    try:
+        bloco = str(payload.get("bloco", "") or "").strip()
+        if not bloco:
+            return {"ok": True, **blocos_mod.resumo_blocos(conn)}
+        if not blocos_mod.bloco_valido(bloco):
+            raise ValueError(f"bloco invalido: {bloco}")
+        return {
+            "ok": True,
+            "bloco": bloco,
+            "rotulo": blocos_mod.ROTULOS[bloco],
+            "clientes": blocos_mod.listar_bloco(conn, bloco),
+        }
+    finally:
+        conn.close()
 
 
 def publicacao_ligar(payload: dict[str, Any]) -> dict[str, Any]:

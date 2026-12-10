@@ -1003,6 +1003,47 @@ def atualizar(conn, cliente_id: int, campos: dict[str, Any]) -> Cliente | None:
     return pegar(conn, cliente_id)
 
 
+def aplicar_classificacao(conn, cliente_id: int, classificacao: str) -> str | None:
+    """Regras de mudanca de estado (§6) a partir de uma resposta classificada.
+
+    A classificacao tem de ser confirmada (nao inventada) — quem chama ja'
+    a validou. Devolve a situacao nova, ou None quando nada muda.
+
+    Travas (nao negociar):
+    - `reacao` (curtida sozinha) e '' (sem classificacao) NAO mudam o estado.
+    - `perdido` e `bloqueado` NUNCA sao automaticos (so' com a palavra do Marcus).
+    - `valor_total` e `valor_pago` NUNCA mudam por resposta (esta funcao so'
+      toca na `situacao`, via `atualizar`, que grava a `mudanca` na timeline).
+    - A mudanca para `respondeu` so' vale de `aguardando`/`mostrei` (nao ha'
+      regressao de `combinado`/`pago`/`agendado` para tras).
+    """
+    valor = str(classificacao or "").strip().lower()
+    if valor in ("", "reacao"):
+        return None
+    alvo = pegar(conn, cliente_id)
+    if alvo is None:
+        return None
+    atual = alvo.situacao_valida
+
+    nova: str | None = None
+    if valor in ("interessado", "respondeu", "duvida"):
+        if atual in ("aguardando", "mostrei"):
+            nova = "respondeu"
+    elif valor == "sem_interesse":
+        if atual != "sem_interesse":
+            nova = "sem_interesse"
+    elif valor == "sem_grana":
+        if atual != "sem_grana":
+            nova = "sem_grana"
+    else:
+        return None
+
+    if nova is None or nova == atual:
+        return None
+    atualizado = atualizar(conn, cliente_id, {"situacao": nova})
+    return atualizado.situacao_valida if atualizado else None
+
+
 def remover(conn, cliente_id: int) -> bool:
     """Remove a ficha e o que pende dela.
 

@@ -150,6 +150,7 @@ ROTAS_GET_AUTENTICADAS = frozenset(
     {
         "/status",
         "/clientes",
+        "/clientes/blocos",
         "/cliente/interacoes",
         "/cliente/publicacoes",
         "/agenda",
@@ -1812,6 +1813,10 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
                     rota=rota,
                     detalhe=f"clientes={len(res.get('clientes', []))}",
                 )
+            elif rota == "/clientes/blocos":
+                bloco = (params.get("bloco") or [""])[0]
+                res = api.blocos({"bloco": bloco})
+                self._responder_json(res, 200, rota=rota, detalhe=f"bloco={bloco or 'resumo'}")
             elif rota == "/cliente/interacoes":
                 cid = (params.get("id") or ["0"])[0]
                 res = api.cliente_interacoes(int(cid))

@@ -175,6 +175,134 @@ def testar_cliente_e_timeline() -> int:
     return cliente_id
 
 
+def _criar_cliente_bloco(nome: str, situacao: str) -> int:
+    criado = api.cliente_add({"nome": nome, "categoria": "novos_leads"})
+    cid = criado["cliente"]["id"]
+    if situacao != "nao_contatado":
+        api.cliente_update({"id": cid, "situacao": situacao})
+    return cid
+
+
+def testar_blocos_e_regras() -> None:
+    """Os 8 blocos (§5) como vistas + as regras de estado (§6) com as travas."""
+    from atendimento import blocos, palacio, publicacoes
+
+    # Clientes em varias situacoes para os blocos de situacao.
+    c_aguard = _criar_cliente_bloco("Bloco Aguard", "aguardando")
+    c_mostrei = _criar_cliente_bloco("Bloco Mostrei", "mostrei")
+    c_resp = _criar_cliente_bloco("Bloco Resp", "respondeu")
+    c_comb = _criar_cliente_bloco("Bloco Comb", "combinado")
+    c_tat = _criar_cliente_bloco("Bloco Tat", "tatuei")
+    c_grana = _criar_cliente_bloco("Bloco Grana", "sem_grana")
+    c_fora = _criar_cliente_bloco("Bloco Fora", "perdido")
+
+    resumo = api.blocos({})
+    ok(resumo["ok"] is True and len(resumo["blocos"]) == 8, "resumo devia ter 8 blocos")
+    totais = resumo["totais"]
+    ok(totais["aguardando_resposta"] >= 2, "aguardando devia ter os 2")
+    ok(totais["responderam"] >= 1, "responderam devia ter 1")
+    ok(totais["em_andamento"] >= 1, "em andamento devia ter 1")
+    ok(totais["tatuaram"] >= 1, "tatuaram devia ter 1")
+    ok(totais["sem_grana"] >= 1, "sem grana devia ter 1")
+    ok(totais["fora"] >= 1, "fora devia ter 1")
+
+    aguard = api.blocos({"bloco": "aguardando_resposta"})
+    ok(
+        any(c["id"] == c_aguard for c in aguard["clientes"])
+        and any(c["id"] == c_mostrei for c in aguard["clientes"]),
+        "aguardando devia trazer aguardando + mostrei",
+    )
+    try:
+        api.blocos({"bloco": "nao_existe"})
+        ok(False, "bloco invalido devia levantar ValueError")
+    except ValueError:
+        ok(True, "bloco invalido levanta ValueError")
+
+    # Blocos de publicacao: ligar agendada e publicar o #ID.
+    conn = db.connect(db.DB_PATH)
+    try:
+        pub = palacio.adicionar(
+            conn,
+            {"dia": "2026-12-09", "tipo": "publicacao", "texto": "Post bloco",
+             "estado_post": "agendado"},
+        )
+        publicacoes.ligar(conn, c_resp, pub["id"], papel="projeto")
+    finally:
+        conn.close()
+    agendada = api.blocos({"bloco": "publicacao_agendada"})
+    ok(any(c["id"] == c_resp for c in agendada["clientes"]), "publicacao agendada devia trazer o cliente")
+    conn = db.connect(db.DB_PATH)
+    try:
+        palacio.atualizar(conn, pub["id"], {"estado_post": "publicado"})
+    finally:
+        conn.close()
+    publicada = api.blocos({"bloco": "projeto_publicado"})
+    ok(any(c["id"] == c_resp for c in publicada["clientes"]), "projeto publicado devia trazer o cliente")
+
+    # Regras §6: resposta classificada muda o estado; reacao nao muda.
+    conn = db.connect(db.DB_PATH)
+    try:
+        from atendimento import clientes as clientes_mod
+
+        ok(
+            clientes_mod.aplicar_classificacao(conn, c_aguard, "interessado") == "respondeu",
+            "aguardando + interessado devia ir para respondeu",
+        )
+        ok(
+            clientes_mod.aplicar_classificacao(conn, c_mostrei, "duvida") == "respondeu",
+            "mostrei + duvida devia ir para respondeu",
+        )
+        ok(
+            clientes_mod.aplicar_classificacao(conn, c_comb, "interessado") is None,
+            "combinado + interessado nao devia regredir",
+        )
+        ok(
+            clientes_mod.aplicar_classificacao(conn, c_resp, "reacao") is None,
+            "reacao sozinha nao devia mudar o estado",
+        )
+        ok(
+            clientes_mod.aplicar_classificacao(conn, c_resp, "") is None,
+            "sem classificacao nao devia mudar o estado",
+        )
+        # sem_interesse / sem_grana valem de qualquer estado.
+        ok(
+            clientes_mod.aplicar_classificacao(conn, c_comb, "sem_grana") == "sem_grana",
+            "combinado + sem_grana devia ir para sem_grana",
+        )
+        # O valor nunca muda por resposta: o cliente tinha valor fixo.
+        api.cliente_update({"id": c_tat, "valor_total": "500"})
+        antes = clientes_mod.pegar(conn, c_tat)
+        clientes_mod.aplicar_classificacao(conn, c_tat, "sem_interesse")
+        depois = clientes_mod.pegar(conn, c_tat)
+        ok(
+            antes.valor_total == depois.valor_total == "500",
+            "valor_total nao devia mudar por resposta",
+        )
+        ok(depois.situacao_valida == "sem_interesse", "tatuei + sem_interesse devia ir para sem_interesse")
+    finally:
+        conn.close()
+
+    # Via api: registar com classificacao devolve a situacao nova.
+    c_api = _criar_cliente_bloco("Bloco Api", "aguardando")
+    reg = api.cliente_interacao(
+        {
+            "cliente_id": c_api,
+            "tipo": "mensagem",
+            "canal": "instagram",
+            "direcao": "chegou",
+            "texto": "Quero!",
+            "classificacao": "interessado",
+        }
+    )
+    ok(reg.get("situacao_nova") == "respondeu", "api devia devolver situacao_nova=respondeu")
+    resp = api.blocos({"bloco": "responderam"})
+    alvo = [c for c in resp["clientes"] if c["id"] == c_api]
+    ok(
+        len(alvo) == 1 and alvo[0].get("ultima_classificacao") == "interessado",
+        "responderam devia trazer a ultima_classificacao",
+    )
+
+
 def testar_classificacao(cliente_id: int) -> None:
     """Classificacao de respostas (desenho aprovado §4): enum fechado, so'
     para tipo='mensagem' e direcao='chegou'; '' = sem classificacao."""
@@ -705,6 +833,7 @@ def main() -> int:
         testar_schema()
         cliente_id = testar_cliente_e_timeline()
         testar_classificacao(cliente_id)
+        testar_blocos_e_regras()
         sessao_id = testar_agenda(cliente_id)
         testar_mensagem()
         testar_status()

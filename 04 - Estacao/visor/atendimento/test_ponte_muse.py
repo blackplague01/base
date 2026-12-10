@@ -855,6 +855,62 @@ def correr_testes() -> None:
                 },
             )
             ok(cod == 400, "classificar 'saiu' devia dar 400")
+
+            # 18. Blocos de cliente (§5): resumo com 8 blocos e um bloco via HTTP.
+            # Um cliente em 'aguardando' que responde com interesse vai para
+            # 'respondeu' (regra §6) e aparece no bloco com a classificacao.
+            cod, novo_b = _req(
+                f"{base}/muse/cliente/add",
+                metodo="POST", token=token,
+                corpo={"nome": "Cliente Bloco", "categoria": "novos_leads"},
+            )
+            ok(cod == 200 and novo_b.get("ok") is True, "POST cliente/add para o bloco")
+            cid_bloco = novo_b["cliente"]["id"]
+            cod, upd_b = _req(
+                f"{base}/muse/cliente/update",
+                metodo="POST", token=token,
+                corpo={"id": cid_bloco, "situacao": "aguardando"},
+            )
+            ok(cod == 200 and upd_b["cliente"]["situacao"] == "aguardando", "cliente em aguardando")
+            cod, resp_bloco = _req(
+                f"{base}/muse/cliente/interacao",
+                metodo="POST", token=token,
+                corpo={
+                    "cliente_id": cid_bloco, "tipo": "mensagem", "canal": "instagram",
+                    "direcao": "chegou", "texto": "Quero fechar!",
+                    "classificacao": "interessado",
+                },
+            )
+            ok(
+                cod == 200 and resp_bloco.get("situacao_nova") == "respondeu",
+                "resposta com interesse devia mudar para respondeu",
+            )
+            cod, resumo_b = _req(f"{base}/muse/clientes/blocos", token=token)
+            ok(
+                cod == 200 and len(resumo_b.get("blocos", [])) == 8,
+                "GET clientes/blocos devia trazer 8 blocos",
+            )
+            ok(
+                resumo_b["totais"].get("responderam", 0) >= 1,
+                "resumo devia contar os que responderam",
+            )
+            cod, bloco_b = _req(
+                f"{base}/muse/clientes/blocos?bloco=responderam", token=token
+            )
+            ok(
+                cod == 200 and bloco_b.get("bloco") == "responderam"
+                and any(c["id"] == cid_bloco for c in bloco_b.get("clientes", [])),
+                "GET bloco responderam devia trazer o cliente",
+            )
+            alvo_b = [c for c in bloco_b["clientes"] if c["id"] == cid_bloco]
+            ok(
+                alvo_b and alvo_b[0].get("ultima_classificacao") == "interessado",
+                "responderam devia trazer a ultima_classificacao",
+            )
+            cod, bloco_err = _req(
+                f"{base}/muse/clientes/blocos?bloco=nao_existe", token=token
+            )
+            ok(cod == 400, "bloco invalido devia dar 400")
         finally:
             srv.shutdown()
             srv.server_close()
