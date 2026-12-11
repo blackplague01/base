@@ -25,8 +25,8 @@
 | Onde moram os dados | SQLite do hub + `preferencias_painel.json` sincronizadas PC/celular/iPad após pareamento/token |
 | Gaveta Fria | Caixa do Macbunto (:8080) com token/PWA; Estação puxa de 15 em 15 min para `memoria/entrada` |
 | Precedência mapa vs código | “O código vence o mapa — precedência: código > mapa > prosa.” |
-| Mesa do Debate | “A Mesa do Debate com o Mercúrio não consta deste retrato.” (fronteira honesta) |
-| Financeiro | “Financeiro não está neste retrato — vive no bloco financeiro/ponte do Atendimento.” |
+| Mesa do Debate | “#31 Gabriel Montebeleri: respondeu 08/12… Aguardar o envio da ideia. Aprovações: follow-up… prazo vencido, nada enviado sem aval.” (segmento MESA do retrato; antes: fronteira honesta) |
+| Financeiro | “total 7900 · pago 5300 · a receber 2600. Pendentes: Gustavo saldo 2100 VENCIDA; Pablo saldo 500.” (segmento FINANCEIRO; antes: fronteira honesta) |
 | Ciclo de chamados | “novo → aberto → responder → resolver (`resolvido_por`)… higiene expira/arquiva por mês para o Macbunto; aberto agora: `chm_…315fac`” |
 | Ficheiros do Atendimento | “código `*.py`, estado em `atendimento.db` + JSONs da pasta, guardado pelo hub 8770… eu, Goblin, só leio” |
 | Opinião sobre a Raven | “Pelo retrato: 5/25 postadas, #31 vencida com atraso de 1d e atrasadas abertas #74…#83 — trabalho por fechar.” (sem elogio genérico) |

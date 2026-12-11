@@ -50,7 +50,14 @@ aviso (aba **Dia**) do Atendimento.
    expira e arquiva por mês (o arquivo vai ao Macbunto) e a ponte espelha
    `QUADRO_VIVO_CHAMADOS.md` no Drive. Mapa de ficheiros do módulo:
    `AGENTS.md` desta pasta.
-4. **DB (só se as APIs falharem)** — `04 - Estacao/visor/atendimento/atendimento.db`,
+4. **Mesa do Debate** — ponte `GET /mesa` (8776) ou ficheiro local
+   `visor/mesa_debate.md` (espelho do Drive `MESA_DO_DEBATE.md`); secções
+   vivas: verificações de hoje, aprovações do Marcus, campanhas ativas,
+   decisões pendentes. No widget, um resumo destas secções entra no retrato.
+5. **Financeiro** — mesmo endpoint de agenda, campo `financeiro`
+   (`clientes_mod.resumo_financeiro`): total/pago/a receber e pendentes
+   com saldo e vencida. No widget, entra como segmento FINANCEIRO do retrato.
+6. **DB (só se as APIs falharem)** — `04 - Estacao/visor/atendimento/atendimento.db`,
    tabela `palacio_itens` com `tipo='publicacao'`. Critério de postada:
    `estado_post='publicado'` (neste lote sempre com `link_publicado` + `feito=1`).
 

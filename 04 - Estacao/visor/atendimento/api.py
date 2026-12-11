@@ -1339,6 +1339,42 @@ def _auditor_chamados_retrato() -> str:
     return f"{len(raizes)} aberto(s): " + " | ".join(partes)
 
 
+def _auditor_mesa_retrato() -> str:
+    """Resumo curto da Mesa do Debate (ficheiro local, atualizado pelo Mercurio)."""
+    caminho = Path(__file__).resolve().parent.parent / "mesa_debate.md"
+    try:
+        linhas = caminho.read_text(encoding="utf-8").splitlines()
+    except (OSError, ValueError):
+        return "sem leitura do ficheiro da mesa"
+
+    def bullets(prefixo: str, limite: int) -> list[str]:
+        for i, linha in enumerate(linhas):
+            if linha.startswith(prefixo):
+                out: list[str] = []
+                for resto in linhas[i + 1 :]:
+                    if resto.startswith("## "):
+                        break
+                    if resto.strip().startswith("- "):
+                        out.append(resto.strip()[2:][:110])
+                    if len(out) >= limite:
+                        break
+                return out
+        return []
+
+    atual = next((l.strip() for l in linhas[1:4] if "Atualizado" in l), "")
+    dec = bullets("## Decis", 3)
+    apr = bullets("## Aprova", 2)
+    camp = bullets("## Campanhas", 2)
+    partes = []
+    if dec:
+        partes.append("decisoes pendentes: " + " | ".join(dec))
+    if apr:
+        partes.append("aprovacoes: " + " | ".join(apr))
+    if camp:
+        partes.append("campanhas: " + " | ".join(camp))
+    return f"{atual} " + " | ".join(partes) if partes else "sem decisoes registadas"
+
+
 def _auditor_retrato() -> str:
     """Retrato vivo para o Goblin responder sem ferramentas.
 
@@ -1390,6 +1426,18 @@ def _auditor_retrato() -> str:
         ) or "nenhuma"
         sem_data_txt = ", ".join(_nome_curto(c) for c in sem_data[:5]) or "nenhum"
         agenda_txt = f"sessoes {len(ses)} ({ses_txt}); clientes sem data {len(sem_data)} ({sem_data_txt})"
+        fin = clientes_mod.resumo_financeiro(conn)
+        pend_fin = fin.get("pendentes") or []
+        nomes_pend = ", ".join(
+            f"{_nome_curto(p)} saldo {float(p.get('saldo') or 0):g}"
+            + (" VENCIDA" if p.get("vencida") else "")
+            for p in pend_fin[:4]
+        ) or "nenhum"
+        fin_txt = (
+            f"total {float(fin.get('total') or 0):g}, pago {float(fin.get('pago') or 0):g}, "
+            f"a receber {float(fin.get('a_receber') or 0):g} "
+            f"({fin.get('a_receber_count') or 0} pendentes: {nomes_pend})"
+        )
     finally:
         conn.close()
 
@@ -1438,6 +1486,8 @@ def _auditor_retrato() -> str:
         f"fora da campanha: {aud['fora_campanha']}; "
         f"inconsistencias: {aud['inconsistencias'] or 'nenhuma'}; "
         f"CHAMADOS ABERTOS do Palacio: {_auditor_chamados_retrato()}; "
+        f"MESA DO DEBATE (ficheiro local mesa_debate.md): {_auditor_mesa_retrato()}; "
+        f"FINANCEIRO (hub): {fin_txt}; "
         f"TAREFAS de hoje (abertas={cont.get('abertas')}, feitas={cont.get('feitas')}, "
         f"atrasadas={cont.get('atrasadas')}): {tarefas_txt}; "
         f"ATRASADAS ABERTAS (dias anteriores, nao feitas, mais antigas primeiro): {recentes_txt}; "
@@ -1554,9 +1604,10 @@ def _widget_contexto() -> str:
         "retrato/contexto (ex.: auditoria sempre calculada alimenta-te sem "
         "leres nada; tarefas atrasadas e vencidas sao o trabalho por "
         "fechar) — nunca elogio generico nem critica sem #ID/numero que o "
-        "prove. Mesa do Debate, Financeiro, Sessoes, Clientes e Agenda "
-        "vivem nos seus blocos/ponte e NAO vem neste retrato: a essas "
-        "perguntas responde so isso, uma frase. Segredos nunca em ficheiros nem mensagens."
+        "prove. Mesa do Debate e Financeiro vem nos segmentos proprios "
+        "do retrato; Sessoes, Clientes e Agenda vivem nos seus blocos e "
+        "NAO vem neste retrato: a essas perguntas responde so isso, uma "
+        "frase. Segredos nunca em ficheiros nem mensagens."
     )
 
 
@@ -1616,7 +1667,9 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
         "dizeres que um dado nao esta no retrato, procura em TODAS as secoes "
         "dele. Contagens e estados saem do retrato fresco (medicao), nunca "
         "da tua memoria; hub responder nao prova provider vivo — so uma "
-        "corrida (ultimo/Testar) o confirma. Pergunta sobre provider/"
+        "corrida (ultimo/Testar) o confirma. Mesa do Debate e Financeiro "
+        "respondem-se dos segmentos MESA DO DEBATE e FINANCEIRO do retrato "
+        "(resumo fiel, sem inventar alem das linhas deles). Pergunta sobre provider/"
         "modelo/estas ativo: responde o modelo do contexto e que ESTA "
         "resposta e a corrida que o confirma vivo agora. Se a pergunta exigir um dado "
         "que nao esta no retrato, diz em uma frase que esse dado "
