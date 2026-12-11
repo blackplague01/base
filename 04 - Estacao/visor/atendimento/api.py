@@ -404,12 +404,20 @@ def agenda_palacio(params: dict[str, Any] | None = None) -> dict[str, Any]:
             or palacio_mod.normalizar_dia(_param(params, "de"))
             or palacio_mod.hoje()
         )
+        base_dia = date.fromisoformat(dia)
+        recentes: list[dict[str, Any]] = []
+        for delta in (2, 1):
+            dia_d = (base_dia - timedelta(days=delta)).isoformat()
+            for t in palacio_mod.listar(conn, dia_d):
+                if t.get("tipo") in ("tarefa", "obrigacao") and not t.get("feito"):
+                    recentes.append(t)
         return {
             "ok": True,
             "fonte": "palacio",
             "dia": palacio_mod.resumo_dia(conn, dia),
             "arquivo": palacio_mod.arquivo(conn),
             "atrasados": palacio_mod.atrasados(conn),
+            "recentes": recentes,
             "vencem_hoje": palacio_mod.vencem_hoje(conn),
             "auditoria": palacio_mod.auditoria_publicacoes(conn, dia),
         }
@@ -1344,14 +1352,27 @@ def _auditor_retrato() -> str:
         dia_hoje = palacio_mod.hoje()
         aud = palacio_mod.auditoria_publicacoes(conn, dia_hoje)
         resumo = palacio_mod.resumo_dia(conn, dia_hoje)
+        # Atrasadas abertas (dias anteriores, nao feitas): as principais
+        # para cobrar. Perguntas tipo "mensagem para a Tribo do Sol"
+        # apontam a tarefas de ontem, fora do resumo de hoje. Calculado
+        # aqui, com a conexao aberta; mais antigas primeiro.
+        recentes: list[dict[str, Any]] = []
+        base_dia = date.fromisoformat(dia_hoje)
+        for delta in (2, 1):
+            dia_d = (base_dia - timedelta(days=delta)).isoformat()
+            for t in palacio_mod.listar(conn, dia_d):
+                if t.get("tipo") in ("tarefa", "obrigacao") and not t.get("feito"):
+                    recentes.append(t)
     finally:
         conn.close()
 
     def _fmt(u: dict[str, Any]) -> str:
-        titulo = str(u.get("texto") or "sem texto")[:48]
+        titulo = str(u.get("texto") or "sem texto")[:72]
         extra: list[str] = []
         if u.get("formato"):
             extra.append(str(u["formato"]))
+        if u.get("materia"):
+            extra.append(f"materia:{u['materia']}")
         if u.get("estado_post"):
             extra.append(f"estado:{u['estado_post']}")
         if u.get("dias_atraso"):
@@ -1367,10 +1388,11 @@ def _auditor_retrato() -> str:
     def _fmt_tarefa(t: dict[str, Any]) -> str:
         marca = "feita" if t.get("feito") else "aberta"
         atraso = ", atrasada" if t.get("atrasado") else ""
-        return f"#{t['id']} ({str(t.get('texto') or 'sem texto')[:48]}, {marca}{atraso})"
+        return f"#{t['id']} ({t.get('dia')}, {str(t.get('texto') or 'sem texto')[:72]}, {marca}{atraso})"
 
     trab_hoje = (resumo.get("tarefas") or []) + (resumo.get("obrigacoes") or [])
     tarefas_txt = " | ".join(_fmt_tarefa(t) for t in trab_hoje[-8:]) or "nenhuma hoje"
+    recentes_txt = " | ".join(_fmt_tarefa(t) for t in recentes[:8]) or "nenhuma"
     cont = resumo.get("contagens") or {}
     return (
         "AUDITORIA DO HUB (dados vivos, nao precisas de ler nada): "
@@ -1382,7 +1404,8 @@ def _auditor_retrato() -> str:
         f"inconsistencias: {aud['inconsistencias'] or 'nenhuma'}; "
         f"CHAMADOS ABERTOS do Palacio: {_auditor_chamados_retrato()}; "
         f"TAREFAS de hoje (abertas={cont.get('abertas')}, feitas={cont.get('feitas')}, "
-        f"atrasadas={cont.get('atrasadas')}): {tarefas_txt}."
+        f"atrasadas={cont.get('atrasadas')}): {tarefas_txt}; "
+        f"ATRASADAS ABERTAS (dias anteriores, nao feitas, mais antigas primeiro): {recentes_txt}."
     )
 
 
@@ -1483,6 +1506,9 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
         "atrasadas) em lista curta, #IDs primeiro, com voz de vigia "
         "(roleplay: servo obediente e obcecado pelas pendencias — curto, "
         "factual, sem picardia nem desculpas longas, mesmo sob provocacao). "
+        "PRIORIDADE: as atrasadas primeiro — ao explicar pendencias ou "
+        "cobrar alguem, comeca pelas vencidas/atrasadas (mais antigas "
+        "primeiro) e so depois hoje/futuras. "
         "Chamados abertos podes analisa-los do retrato e citar o ultimo a "
         "comentar (@nome) ao questionar; postar na ponte so com aprovacao: "
         "nesse caso propoe o texto curto com @agente e #ID, nao digas que "
@@ -1490,7 +1516,11 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
         "pendencias: uma linha por grupo com rotulo ('Vencidas: ...', "
         "'Para hoje: ...', 'Futuras sem foto (N): ...', 'Tarefas abertas: "
         "...'), #IDs dentro de cada grupo — nunca uma sopa de numeros sem "
-        "rotulos. Se pedir lista "
+        "rotulos. Pergunta por tarefa/serie especifica (ex.: 'mensagem para "
+        "a Tribo do Sol', '#61'): procura essa referencia nas tarefas "
+        "abertas recentes e atrasadas do retrato e responde com esse #ID e "
+        "o que falta fazer; so dizes 'nao esta no retrato' depois de "
+        "procurares nessas listas. Se pedir lista "
         "(ultimas tarefas, atrasadas...), lista curta com #IDs primeiro. "
         "No maximo 2 frases, ou lista curta quando for lista. Se a pergunta "
         "exigir um dado que nao esta no retrato, diz em uma frase que esse dado "

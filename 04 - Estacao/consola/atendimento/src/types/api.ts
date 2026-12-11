@@ -432,6 +432,7 @@ export interface PalacioResponse {
   dia: PalacioDia
   arquivo: PalacioArquivo[]
   atrasados?: PalacioItem[]
+  recentes?: PalacioItem[]
   vencem_hoje?: PalacioItem[]
   auditoria?: PalacioAuditoria
 }

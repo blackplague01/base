@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AlertTriangle,
@@ -113,6 +113,14 @@ const MSG = {
     `Atenção: ${ids.map((id) => `#${id}`).join(', ')} ${ids.length === 1 ? 'está' : 'estão'} sem postar — ${postadas}/${total} postadas.`,
   formatarTudoEmDia: (postadas: number, total: number) =>
     `Tudo em dia: ${postadas}/${total} publicações postadas, sem urgências.`,
+  publicacoesEmDia: (postadas: number, total: number) =>
+    `Publicações em dia: ${postadas}/${total} postadas.`,
+  formatarTarefasAtrasadas: (
+    itens: Array<{ id: number; dia: string; texto: string }>,
+  ) =>
+    `Tarefas atrasadas: ${itens
+      .map((t) => `#${t.id} (${t.dia} ${t.texto.length > 48 ? `${t.texto.slice(0, 48)}…` : t.texto})`)
+      .join(', ')}.`,
 }
 
 /** Relatorio completo do /oi: vencidas, de hoje, futuras sem foto e resto da auditoria. */
@@ -208,6 +216,8 @@ export function PalacioHojeCard({
   obrigacoes,
   tarefas,
   auditoria,
+  atrasadas,
+  recentes,
   erroLigacao,
   agente,
   compacto,
@@ -216,6 +226,8 @@ export function PalacioHojeCard({
   obrigacoes: PalacioItem[]
   tarefas: PalacioItem[]
   auditoria?: PalacioAuditoria
+  atrasadas?: PalacioItem[]
+  recentes?: PalacioItem[]
   /** Query do Palácio em erro (hub desligado): o vigia avisa em vez de carregar para sempre. */
   erroLigacao?: boolean
   agente?: boolean
@@ -267,6 +279,16 @@ export function PalacioHojeCard({
         }
       : null
   const somMensagens = modelosQ.data?.som_mensagens !== false
+  // Tarefas/obrigacoes atrasadas (atrasados do hub + abertas recentes de
+  // dias anteriores): disparam alerta e relatorio SEM chamar o provider —
+  // zero token ate o utilizador perguntar no chat.
+  const tarefasAtrasadas = useMemo(() => {
+    const mapa = new Map<number, PalacioItem>()
+    for (const t of [...(atrasadas ?? []), ...(recentes ?? [])]) {
+      if ((t.tipo === 'tarefa' || t.tipo === 'obrigacao') && !t.feito) mapa.set(t.id, t)
+    }
+    return [...mapa.values()].sort((a, b) => a.dia.localeCompare(b.dia) || a.id - b.id)
+  }, [atrasadas, recentes])
   const rotuloEstado =
     erroLigacao && estadoAgente === 'online'
       ? 'sem ligação ao hub'
@@ -493,26 +515,30 @@ export function PalacioHojeCard({
   useEffect(() => {
     if (!auditoria) return
     const ids = auditoria.urgentes.map((u) => String(u.id))
-    const chave = ids.join(',')
+    const tids = tarefasAtrasadas.map((t) => String(t.id))
+    const chave = `${ids.join(',')}|${tids.join(',')}`
     chaveUrgentesRef.current = chave
     somLigadoRef.current = somLigado
     const antes = urgentesAntesRef.current
     urgentesAntesRef.current = chave
-    if (!somLigado || ids.length === 0) {
-      if (ids.length === 0) ultimoSomRef.current = 0
+    const temPendencia = ids.length > 0 || tids.length > 0
+    if (!somLigado || !temPendencia) {
+      if (!temPendencia) ultimoSomRef.current = 0
       return
     }
     const agora = Date.now()
-    const antesSet = new Set((antes ?? '').split(',').filter(Boolean))
-    // Alerta na primeira carga e quando entra uma urgencia nova; depois,
-    // lembrete a cada 1 min enquanto houver atrasados por resolver.
-    const nova = antes === null || ids.some((id) => !antesSet.has(id))
+    const antesSet = new Set((antes ?? '').split(/[|,]/).filter(Boolean))
+    // Alerta na primeira carga e quando entra pendencia nova (publicacao
+    // urgente OU tarefa atrasada); depois, lembrete a cada 1 min enquanto
+    // houver pendencias por resolver. Zero token: nao chama o provider.
+    const nova =
+      antes === null || [...ids, ...tids].some((id) => !antesSet.has(id))
     if (nova || agora - ultimoSomRef.current >= REPETE_ALERTA_MS) {
       tocarSinal(() => {
         ultimoSomRef.current = Date.now()
       })
     }
-  }, [auditoria, somLigado])
+  }, [auditoria, somLigado, tarefasAtrasadas])
 
   // Lembrete do vigia: relogio proprio de 1 min que so toca se houverem
   // urgentes, som ligado e ja ter passado 1 min desde o ultimo alerta.
@@ -550,7 +576,8 @@ export function PalacioHojeCard({
   useEffect(() => {
     if (!auditoria || erroLigacao) return
     const ids = auditoria.urgentes.map((u) => String(u.id))
-    const chave = ids.join(',')
+    const tids = tarefasAtrasadas.map((t) => String(t.id))
+    const chave = `${ids.join(',')}|${tids.join(',')}`
     if (ultimoRelatorioRef.current === null) {
       try {
         ultimoRelatorioRef.current =
@@ -566,11 +593,16 @@ export function PalacioHojeCard({
     } catch {
       /* sem persistencia local */
     }
-    const texto = ids.length
+    const textoBase = ids.length
       ? MSG.formatarAlerta(ids, auditoria.postadas, auditoria.total)
-      : MSG.formatarTudoEmDia(auditoria.postadas, auditoria.total)
+      : tarefasAtrasadas.length
+        ? MSG.publicacoesEmDia(auditoria.postadas, auditoria.total)
+        : MSG.formatarTudoEmDia(auditoria.postadas, auditoria.total)
+    const texto = tarefasAtrasadas.length
+      ? `${textoBase}\n${MSG.formatarTarefasAtrasadas(tarefasAtrasadas)}`
+      : textoBase
     setThread((prev) => [...prev, { quem: 'auditor', texto }])
-  }, [auditoria, erroLigacao])
+  }, [auditoria, erroLigacao, tarefasAtrasadas])
 
   // Provider/modelo em erro (ultima corrida): avisa uma vez por falha, mesmo
   // sem o utilizador escrever nada — le do ultimo resultado guardado, nao
@@ -1060,6 +1092,7 @@ export function PalacioHojeCard({
 
       {auditoria &&
         (auditoria.urgentes.length > 0 ||
+          tarefasAtrasadas.length > 0 ||
           auditoria.inconsistencias.length > 0 ||
           auditoria.futuras_sem_foto.length > 0) && (
           <div className="mx-3.5 mt-2.5 rounded-[8px] border border-warn/40 bg-warn/10 p-2.5">
@@ -1096,6 +1129,12 @@ export function PalacioHojeCard({
               <div key={item.id} className="mt-1 truncate text-[11px] text-txt">
                 <span className="font-mono font-bold">#{item.id}</span> {item.dia} · {item.texto}{' '}
                 <span className="text-muted">({item.estado_post || 'não postada'})</span>
+              </div>
+            ))}
+            {tarefasAtrasadas.map((item) => (
+              <div key={`t-${item.id}`} className="mt-1 truncate text-[11px] text-txt">
+                <span className="font-mono font-bold">#{item.id}</span> {item.dia} · {item.texto}{' '}
+                <span className="text-muted">(tarefa aberta)</span>
               </div>
             ))}
             {auditoria.inconsistencias.map((inc) => (
