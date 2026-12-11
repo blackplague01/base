@@ -35,6 +35,10 @@ aviso (aba **Dia**) do Atendimento.
 3. **Chamados abertos** — `GET http://127.0.0.1:8776/ponte-admin/painel`
    Em `mensagens`, filtrar não resolvidos (`resolvido` falso) relacionados
    ao Palácio: `palacio_id != null` ou assunto `/(pal[aá]cio|publica)/i`.
+   O **último a comentar** de cada chamado é a mensagem mais recente da
+   thread (seguir `em_resposta_a` até à raiz; autor = campo `de`): cita-o
+   como `@de` ao analisar/questionar. No widget, estes chamados também
+   entram no retrato (`CHAMADOS ABERTOS do Palacio`, com o último a comentar).
    Fallback só leitura: `04 - Estacao/visor/canal_chamados_mercurio.json`
    (nunca editar este ficheiro).
 4. **DB (só se as APIs falharem)** — `04 - Estacao/visor/atendimento/atendimento.db`,
@@ -88,6 +92,9 @@ está aqui. Perguntas sobre ele/widget/melhorias respondem-se desse contexto
 
 - **Nunca** publicar, apagar, marcar feito ou alterar `estado_post` sem
   aprovação explícita do Marcus no turno.
+- Ao analisar chamados, podes citar o último a comentar (`@agente`) e
+  **propor** o texto da cobrança; postar menção na ponte exige aprovação
+  explícita/cota (§4) — nunca afirmar que enviaste sem ter enviado.
 - **Nunca** inventar link, `media_fbid`, estado ou contagens: só o que as
   fontes devolveram. Se uma fonte falhar, dizer que não alcança e qual.
 - Não escrever no canal nem criar itens do Palácio salvo pedido explícito

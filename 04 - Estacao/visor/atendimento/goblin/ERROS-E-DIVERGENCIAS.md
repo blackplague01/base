@@ -124,8 +124,7 @@ decisão ou de mudança em código) · `OK` (verificado, está certo).
 | Onde | `Hoje.tsx:251` (wrapper `id={`hoje-bloco-${id}`}`) e `PalacioHojeCard.tsx` (`section id="hoje-bloco-palacio"`) |
 | Errado | os dois elementos ficam com o **mesmo `id`** no DOM |
 | Real | confirmado no browser em 2026-12-11: `#hoje-bloco-palacio` devolve 2 elementos (o wrapper e a section). O `rolarPara` usa `getElementById`, que devolve o primeiro — por isso o scroll funciona, mas o id é inválido e qualquer seletor por id falha |
-| Estado | **PENDENTE** |
-| Correção | dar ao wrapper um id diferente (`hoje-bloco-palacio-caixa`) ou tirar o id da section |
+| Estado | **CORRIGIDO 2026-12-11** — o `id` saiu da `section` do chat (fica o wrapper do Hoje como alvo do scroll); o banner da Dia mantém o seu (único nessa página) |
 
 ---
 

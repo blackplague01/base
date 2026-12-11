@@ -927,10 +927,7 @@ export function PalacioHojeCard({
             : MSG.formatarTudoEmDia(auditoria.postadas, auditoria.total)
           : MSG.aCarregar
     return (
-      <section
-        id="hoje-bloco-palacio"
-        className="rounded-[12px] border border-line bg-panel"
-      >
+      <section className="rounded-[12px] border border-line bg-panel">
         <header className="flex items-center gap-2.5 border-b border-line px-3.5 py-2.5">
           <AvatarGoblin tamanho="grande" estado={estadoVisivel} rotulo={rotuloEstado} />
           <div className="min-w-0">

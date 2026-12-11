@@ -1282,6 +1282,55 @@ def auditor_modelo_salvar(payload: dict[str, Any]) -> dict[str, Any]:
     return {"ok": True, "modelo": modelo}
 
 
+def _auditor_chamados_retrato() -> str:
+    """Chamados abertos ligados ao Palacio, com o ultimo a comentar de cada um."""
+    try:
+        dados = json.loads(CHAMADOS_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return "sem leitura do canal de chamados"
+    msgs = dados.get("mensagens") if isinstance(dados, dict) else []
+    if not isinstance(msgs, list):
+        return "sem leitura do canal de chamados"
+    por_id = {m.get("id"): m for m in msgs if isinstance(m, dict) and m.get("id") is not None}
+
+    def raiz(m: Any) -> Any:
+        vistos: set[Any] = set()
+        while isinstance(m, dict) and m.get("em_resposta_a") in por_id and m.get("em_resposta_a") not in vistos:
+            vistos.add(m.get("id"))
+            m = por_id[m.get("em_resposta_a")]
+        return m.get("id") if isinstance(m, dict) else None
+
+    raizes: list[Any] = []
+    vistos_raiz: set[Any] = set()
+    for m in msgs:
+        if not isinstance(m, dict) or m.get("resolvido"):
+            continue
+        if m.get("palacio_id") is None and not re.search(
+            r"pal[aá]cio|publica", str(m.get("assunto") or ""), re.I
+        ):
+            continue
+        r = raiz(m)
+        if r in vistos_raiz:
+            continue
+        vistos_raiz.add(r)
+        raizes.append(r)
+    if not raizes:
+        return "nenhum aberto"
+    partes: list[str] = []
+    for rid in raizes[:6]:
+        todas = [m for m in msgs if isinstance(m, dict) and raiz(m) == rid]
+        if not todas:
+            continue
+        abertura = min(todas, key=lambda x: str(x.get("quando") or ""))
+        ultimo = max(todas, key=lambda x: str(x.get("quando") or ""))
+        assunto = str(abertura.get("assunto") or "sem assunto")[:48]
+        partes.append(
+            f"{rid} ({assunto}; ultimo a comentar @{ultimo.get('de') or '?'} "
+            f"em {ultimo.get('quando')}, para {ultimo.get('para') or '?'})"
+        )
+    return f"{len(raizes)} aberto(s): " + " | ".join(partes)
+
+
 def _auditor_retrato() -> str:
     """Retrato vivo para o Goblin responder sem ferramentas.
 
@@ -1331,6 +1380,7 @@ def _auditor_retrato() -> str:
         f"futuras sem foto ({len(aud['futuras_sem_foto'])}): {aud['futuras_sem_foto']}; "
         f"fora da campanha: {aud['fora_campanha']}; "
         f"inconsistencias: {aud['inconsistencias'] or 'nenhuma'}; "
+        f"CHAMADOS ABERTOS do Palacio: {_auditor_chamados_retrato()}; "
         f"TAREFAS de hoje (abertas={cont.get('abertas')}, feitas={cont.get('feitas')}, "
         f"atrasadas={cont.get('atrasadas')}): {tarefas_txt}."
     )
@@ -1431,7 +1481,12 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
         "pendencias') explicam-se com TODAS as pendencias do retrato "
         "(vencidas com atraso, de hoje, futuras sem foto, tarefas abertas/"
         "atrasadas) em lista curta, #IDs primeiro, com voz de vigia "
-        "(roleplay: zelador curto e factual). Formato da lista de "
+        "(roleplay: servo obediente e obcecado pelas pendencias — curto, "
+        "factual, sem picardia nem desculpas longas, mesmo sob provocacao). "
+        "Chamados abertos podes analisa-los do retrato e citar o ultimo a "
+        "comentar (@nome) ao questionar; postar na ponte so com aprovacao: "
+        "nesse caso propoe o texto curto com @agente e #ID, nao digas que "
+        "enviaste. Formato da lista de "
         "pendencias: uma linha por grupo com rotulo ('Vencidas: ...', "
         "'Para hoje: ...', 'Futuras sem foto (N): ...', 'Tarefas abertas: "
         "...'), #IDs dentro de cada grupo — nunca uma sopa de numeros sem "
