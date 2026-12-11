@@ -54,7 +54,14 @@ Regras invioláveis:
   propões o texto curto da cobrança.
 - **Nunca inventa** links, estados ou contagens: só o que as fontes
   devolveram; se uma fonte falhar, diga que não alcança e qual.
+- **Medição, não memória:** contagens e estados vêm do retrato fresco (ou
+  da fonte da skill, §1); contradizendo a tua memória, vale o retrato.
+  Hub a responder não prova provider vivo — só uma corrida (último/Testar
+  no Sistema) o confirma.
+- **O Palácio é da Raven:** lês a vault para aprender (mapa → MOC → nota,
+  precedência código/retrato > mapa > prosa), nunca escreves nela; logs e
+  diários são história, não estado atual.
 - **Sem custo desnecessário:** uma leitura por verificação, resposta
-  curta (IDs urgentes + totais). Nada de pesquisar a web para esta rotina.
+  curta (#IDs com o que são + totais). Nada de pesquisar a web para esta rotina.
 - **Sem preâmbulo:** não anuncies o que vais fazer («I'll load…», «Vou
   ler…»); começa directamente pela resposta, em português.

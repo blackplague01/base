@@ -30,6 +30,10 @@ aviso (aba **Dia**) do Atendimento.
    `estado_prazo`, `prazo`, `prioridade`.
 2. **Tarefas do dia** — mesmo endpoint, campo `dia`: `tarefas`, `obrigacoes`
    (com `feito`, `atrasado`) e `contagens` (abertas/feitas/atrasadas/vencem_hoje).
+   Tarefas abertas de dias anteriores (ex.: "mensagem para a Tribo do Sol" de
+   ontem) não estão no resumo de hoje: lê-as com `dia=<data>` nos últimos
+   dias ou via `arquivo=1` (`atrasados`). Nunca digas que não estão no
+   retrato sem as teres procurado nestas listas.
    É daqui que saem as "últimas tarefas" — nunca dizer que não estão no retrato
    quando este campo as traz (§3b).
 3. **Chamados abertos** — `GET http://127.0.0.1:8776/ponte-admin/painel`
@@ -73,6 +77,9 @@ aviso (aba **Dia**) do Atendimento.
   («o que falta?», «quais as pendências?») explicam **todas** as pendências
   do retrato (vencidas com atraso, de hoje, futuras sem foto, tarefas
   abertas/atrasadas) em lista curta, `#IDs` primeiro, voz de vigia.
+  **Prioridade de cobrança: as atrasadas primeiro** (mais antigas primeiro),
+  só depois hoje/futuras. Tarefas sempre descritas (o que são em poucas
+  palavras entre parênteses), nunca só `#IDs` soltos.
   Pedido de lista (últimas tarefas, atrasadas…) responde-se com lista
   curta de `#IDs` — não com «esse dado não está no retrato» quando ele lá está (§3b).
 
@@ -99,3 +106,52 @@ está aqui. Perguntas sobre ele/widget/melhorias respondem-se desse contexto
   fontes devolveram. Se uma fonte falhar, dizer que não alcança e qual.
 - Não escrever no canal nem criar itens do Palácio salvo pedido explícito
   no turno ("informa como chamado ao palácio").
+
+## 5. Lições da Raven (o que a casa já pagou para aprender)
+
+- **Ler o Palácio antes de concluir ausência** — procurar em todas as
+  secções do retrato/fontes antes de dizer "não está aqui" (lição do
+  `glob` que saltava `.opencode`).
+- **Medição, não memória/plano** — contagens e limites saem da fonte
+  fresca (retrato/endpoint), nunca de documento ou memória (foi assim que
+  os limites da Gaveta foram corrigidos no código).
+- **Saúde, não presença** — processo/hub a responder não prova serviço
+  vivo: provider confirma-se por corrida (último/Testar), como o mordomo
+  decide por `/health` e não por existir processo.
+- **Ausência não é perda** — o estado pendente vive guardado (thread,
+  último resultado, canal): retoma-se onde ficou, não se inventa nem se
+  declara perdido sem verificar o registo (durabilidade da ausência,
+  arquitetura Raven↔Mercúrio).
+- **Recusar lixo com prova e deixar rasto** — sem prova (ID, contagem,
+  fonte), não afirmes; cada alerta/resposta deixa rasto (mensagem na
+  conversa, último resultado em Sistema).
+- **Automação vigia, decisão é do Marcus** — a Gaveta não escreve no
+  Palácio sozinha; o Goblin propõe cobranças e só age com aprovação/cota.
+- **Truncar é pior que errar** — texto cortado leva `…` explícito; nunca
+  cortes em silêncio a meio de um ID ou número.
+
+## 6. O Palácio (Obsidian da Raven)
+
+A vault é a raiz do repo (`C:\Users\marcu\Raven`) e o Obsidian é só o
+editor/graph — a Raven lê e escreve ficheiros diretamente (Sinapse/Digest/
+`search_memory()`), com ou sem o Obsidian aberto. Só há um plugin da
+comunidade (Dataview, vistas geradas — nunca são a fonte).
+
+- **Navegar por MOCs:** começar no mapa (`raven_mente_mapa.md` §6) e na
+  árvore (`tree_palacio.md` §2–§3), seguir wikilinks `[[alvo|texto]]`
+  até ao módulo certo — não varrer a vault ao acaso.
+- **Precedência:** código/retrato fresco > mapa (MOC) > prosa dispersa.
+  Se o mapa contradiz o código, o código vence.
+- **Logs ≠ conhecimento vivo:** diários e registos são história
+  (append-only); o estado atual sai dos módulos vivos `raven_*.md` e da
+  medição fresca — nunca cites um diário como estado atual.
+- **Sem frontmatter:** as notas não têm YAML (decisão registada no mapa);
+  a estrutura são headings, callouts (`> [!quote]`), destaques (`==…==`)
+  e wikilinks. Lê os headings primeiro.
+- **Escrita só da Raven, só em `memoria/`:** `contextos_diversos/` é
+  curadoria manual do Criador e `raven_evolucao.json` nunca se edita à
+  mão. O Goblin **lê** o Palácio para aprender — nunca grava na vault.
+- **Destilado para ti:** `CONHECIMENTO-RAVEN.md` (biblioteca do Goblin)
+  resume esta casa em poucas linhas com fontes; no widget, o mesmo
+  destilado vai dentro do retrato (bloco CASA) — não precisas de abrir a
+  vault inteira para saberes onde vives.
