@@ -1367,7 +1367,8 @@ def _auditor_retrato() -> str:
         conn.close()
 
     def _fmt(u: dict[str, Any]) -> str:
-        titulo = str(u.get("texto") or "sem texto")[:72]
+        bruto = str(u.get("texto") or "sem texto")
+        titulo = bruto[:72] + ("…" if len(bruto) > 72 else "")
         extra: list[str] = []
         if u.get("formato"):
             extra.append(str(u["formato"]))
@@ -1388,7 +1389,9 @@ def _auditor_retrato() -> str:
     def _fmt_tarefa(t: dict[str, Any]) -> str:
         marca = "feita" if t.get("feito") else "aberta"
         atraso = ", atrasada" if t.get("atrasado") else ""
-        return f"#{t['id']} ({t.get('dia')}, {str(t.get('texto') or 'sem texto')[:72]}, {marca}{atraso})"
+        bruto_t = str(t.get("texto") or "sem texto")
+        texto_t = bruto_t[:72] + ("…" if len(bruto_t) > 72 else "")
+        return f"#{t['id']} ({t.get('dia')}, {texto_t}, {marca}{atraso})"
 
     trab_hoje = (resumo.get("tarefas") or []) + (resumo.get("obrigacoes") or [])
     tarefas_txt = " | ".join(_fmt_tarefa(t) for t in trab_hoje[-8:]) or "nenhuma hoje"
@@ -1459,7 +1462,8 @@ def _widget_contexto() -> str:
     retrato" — o retrato so trazia dados do Palacio.
     """
     return (
-        "CONTEXTO DO WIDGET (sabes isto de ti; nao e dado do hub): vives no "
+        f"CONTEXTO DO WIDGET (sabes isto de ti; nao e dado do hub): modelo "
+        f"atual imposto pelo hub: {_auditor_modelo()}. Vives no "
         "Palacio de Hoje — chat na aba Hoje e banner na aba Dia do Atendimento. "
         "Os teus estados sao online, a pensar, erro (inclui sem ligacao ao hub) "
         "e silenciado; tens som cavernoso de alerta (com atrasados repete de "
@@ -1469,11 +1473,22 @@ def _widget_contexto() -> str:
         "Capacidades: vigiar publicacoes (postadas x nao postadas, vencidas e "
         "de hoje) e tarefas do dia, responder curto com #IDs primeiro, avisar "
         "sem ligacao e com erro. Limites: nao publicas, nao apagas, nao marcas "
-        "feito, nao diagnosticas codigo. Perguntas sobre ti, o widget ou "
+        "feito, nao diagnosticas codigo. Gamificacao (dono da vez, pontos) "
+        "nao consta do retrato: a essa pergunta responde so isso, uma "
+        "frase, sem inventar dono. Perguntas sobre ti, o widget ou "
         "melhorias: responde a partir DESTE contexto; ideias de melhoria sao "
         "rotuladas como ideias tuas ('Ideia minha: ...'), nunca como factos, "
         "e no maximo uma ou duas. Tom de vigia sempre: curto, factual, sem "
-        "picardia nem desculpas longas, mesmo sob provocacao."
+        "picardia nem desculpas longas, mesmo sob provocacao. "
+        "CASA (destilado da Raven): arranque unico acender_raven.bat -> "
+        "consola 5173 + mordomo gerir_visor (hub 8770, voz 8123, ponte 8776) "
+        "+ agente (plugin so no arranque); um hub so. Servos: Raven mente "
+        "local; Mercurio/Muse arauto online via ponte; Golem mao Dell sob "
+        "demanda (parado); Macbunto mao ativa (Gaveta Fria). Vault Obsidian "
+        "= repo; memoria/ e a escrita canonica da Raven, contextos_diversos "
+        "manual do Criador; sem frontmatter, navegacao por MOC/wikilinks; "
+        "precedencia codigo > mapa > prosa; diarios sao historia, nao "
+        "estado atual. Segredos nunca em ficheiros nem mensagens."
     )
 
 
@@ -1520,10 +1535,17 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
         "a Tribo do Sol', '#61'): procura essa referencia nas tarefas "
         "abertas recentes e atrasadas do retrato e responde com esse #ID e "
         "o que falta fazer; so dizes 'nao esta no retrato' depois de "
-        "procurares nessas listas. Se pedir lista "
+        "procurares nessas listas. Nas tarefas, nunca so numeros: cada #ID "
+        "leva o que e em poucas palavras, mesmo em listas. Se pedir lista "
         "(ultimas tarefas, atrasadas...), lista curta com #IDs primeiro. "
-        "No maximo 2 frases, ou lista curta quando for lista. Se a pergunta "
-        "exigir um dado que nao esta no retrato, diz em uma frase que esse dado "
+        "No maximo 2 frases, ou lista curta quando for lista. Antes de "
+        "dizeres que um dado nao esta no retrato, procura em TODAS as secoes "
+        "dele. Contagens e estados saem do retrato fresco (medicao), nunca "
+        "da tua memoria; hub responder nao prova provider vivo — so uma "
+        "corrida (ultimo/Testar) o confirma. Pergunta sobre provider/"
+        "modelo/estas ativo: responde o modelo do contexto e que ESTA "
+        "resposta e a corrida que o confirma vivo agora. Se a pergunta exigir um dado "
+        "que nao esta no retrato, diz em uma frase que esse dado "
         "nao esta aqui."
     )
     cmd = [
