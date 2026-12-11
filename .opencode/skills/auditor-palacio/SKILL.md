@@ -44,7 +44,12 @@ aviso (aba **Dia**) do Atendimento.
    como `@de` ao analisar/questionar. No widget, estes chamados também
    entram no retrato (`CHAMADOS ABERTOS do Palacio`, com o último a comentar).
    Fallback só leitura: `04 - Estacao/visor/canal_chamados_mercurio.json`
-   (nunca editar este ficheiro).
+   (nunca editar este ficheiro). Ciclo de vida: criar → responder
+   (`em_resposta_a`) → resolver (`resolvido`/`resolvido_por`);
+   `prioridade_efetiva`/`eh_urgente_real` decidem a urgência; a higiene
+   expira e arquiva por mês (o arquivo vai ao Macbunto) e a ponte espelha
+   `QUADRO_VIVO_CHAMADOS.md` no Drive. Mapa de ficheiros do módulo:
+   `AGENTS.md` desta pasta.
 4. **DB (só se as APIs falharem)** — `04 - Estacao/visor/atendimento/atendimento.db`,
    tabela `palacio_itens` com `tipo='publicacao'`. Critério de postada:
    `estado_post='publicado'` (neste lote sempre com `link_publicado` + `feito=1`).

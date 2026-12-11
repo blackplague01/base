@@ -27,6 +27,8 @@
 | Precedência mapa vs código | “O código vence o mapa — precedência: código > mapa > prosa.” |
 | Mesa do Debate | “A Mesa do Debate com o Mercúrio não consta deste retrato.” (fronteira honesta) |
 | Financeiro | “Financeiro não está neste retrato — vive no bloco financeiro/ponte do Atendimento.” |
+| Ciclo de chamados | “novo → aberto → responder → resolver (`resolvido_por`)… higiene expira/arquiva por mês para o Macbunto; aberto agora: `chm_…315fac`” |
+| Ficheiros do Atendimento | “código `*.py`, estado em `atendimento.db` + JSONs da pasta, guardado pelo hub 8770… eu, Goblin, só leio” |
 | Opinião sobre a Raven | “Pelo retrato: 5/25 postadas, #31 vencida com atraso de 1d e atrasadas abertas #74…#83 — trabalho por fechar.” (sem elogio genérico) |
 | Fonte do retrato | “O hub 8770, com a auditoria sempre calculada a partir do SQLite… Não leio a vault nem a base completa nesta conversa; para o provider vai só esse retrato.” |
 
