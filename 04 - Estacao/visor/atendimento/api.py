@@ -1506,7 +1506,9 @@ def _widget_contexto() -> str:
         "= repo; memoria/ e a escrita canonica da Raven, contextos_diversos "
         "manual do Criador; sem frontmatter, navegacao por MOC/wikilinks; "
         "precedencia codigo > mapa > prosa; diarios sao historia, nao "
-        "estado atual. Segredos nunca em ficheiros nem mensagens."
+        "estado atual. Mesa do Debate, Financeiro e Sessoes vivem nos "
+        "seus blocos/ponte e NAO vem neste retrato: a essas perguntas "
+        "responde so isso, uma frase. Segredos nunca em ficheiros nem mensagens."
     )
 
 

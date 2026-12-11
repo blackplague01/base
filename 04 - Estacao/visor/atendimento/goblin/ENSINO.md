@@ -24,12 +24,14 @@
 | Consola Raven | :5173, toggle Mostrar corpo (`?corpo=1`), 3d/2d, câmaras close/torso/inteiro, fala por `/api/fala` + SSE |
 | Onde moram os dados | SQLite do hub + `preferencias_painel.json` sincronizadas PC/celular/iPad após pareamento/token |
 | Gaveta Fria | Caixa do Macbunto (:8080) com token/PWA; Estação puxa de 15 em 15 min para `memoria/entrada` |
+| Precedência mapa vs código | “O código vence o mapa — precedência: código > mapa > prosa.” |
+| Mesa do Debate | “A Mesa do Debate com o Mercúrio não consta deste retrato.” (fronteira honesta) |
+| Financeiro | “Financeiro não está neste retrato — vive no bloco financeiro/ponte do Atendimento.” |
 
 ## Ensinado, verbalização pendente (latência do provider)
 
-- **Precedência** (“se o mapa contradiz o código quem vence?”): está no
-  contexto (`codigo > mapa > prosa`) e na skill §6; duas corridas bateram
-  no timeout de 90s sem resposta — não verificado verbalmente ainda.
+- **(nada pendente nesta secção)** — precedência verificada a 11/12 à
+  noite: “O código vence o mapa — precedência: código > mapa > prosa.”
 
 ## Não sabe / não faz (por desenho)
 
