@@ -1363,6 +1363,33 @@ def _auditor_retrato() -> str:
             for t in palacio_mod.listar(conn, dia_d):
                 if t.get("tipo") in ("tarefa", "obrigacao") and not t.get("feito"):
                     recentes.append(t)
+        cont_dono = {
+            str(r[0]): int(r[1])
+            for r in conn.execute(
+                "SELECT dono_vez, COUNT(*) FROM palacio_itens "
+                "WHERE feito = 0 AND dono_vez IN ('Marcus','Raven','Mercurio') GROUP BY dono_vez"
+            ).fetchall()
+        }
+        gov_txt = " · ".join(
+            f"{d} {cont_dono.get(d, 0)}" for d in ("Marcus", "Raven", "Mercurio")
+        )
+        try:
+            ag = agenda({"dia": dia_hoje})
+            ses = ((ag.get("dia") or {}).get("sessoes") or []) if isinstance(ag, dict) else []
+            sem_data = ag.get("a_agendar") or []
+        except Exception:
+            ses, sem_data = [], []
+
+        def _nome_curto(item: dict[str, Any]) -> str:
+            nome = str(item.get("cliente_nome") or item.get("nome") or f"#{item.get('id')}").strip()
+            partes = nome.split()
+            return partes[0] if partes else "?"
+
+        ses_txt = " | ".join(
+            f"{s.get('hora') or s.get('inicio') or '?'} {_nome_curto(s)}" for s in ses[:6]
+        ) or "nenhuma"
+        sem_data_txt = ", ".join(_nome_curto(c) for c in sem_data[:5]) or "nenhum"
+        agenda_txt = f"sessoes {len(ses)} ({ses_txt}); clientes sem data {len(sem_data)} ({sem_data_txt})"
     finally:
         conn.close()
 
@@ -1376,6 +1403,10 @@ def _auditor_retrato() -> str:
             extra.append(f"materia:{u['materia']}")
         if u.get("estado_post"):
             extra.append(f"estado:{u['estado_post']}")
+        if u.get("dono_vez"):
+            extra.append(f"dono:{u['dono_vez']}")
+        if u.get("pontos_total"):
+            extra.append(f"pontos:{u['pontos_total']:g}")
         if u.get("dias_atraso"):
             extra.append(f"atraso:{u['dias_atraso']}d")
         if not str(u.get("foto") or "").strip():
@@ -1391,7 +1422,8 @@ def _auditor_retrato() -> str:
         atraso = ", atrasada" if t.get("atrasado") else ""
         bruto_t = str(t.get("texto") or "sem texto")
         texto_t = bruto_t[:72] + ("…" if len(bruto_t) > 72 else "")
-        return f"#{t['id']} ({t.get('dia')}, {texto_t}, {marca}{atraso})"
+        dono_t = f", dono:{t['dono_vez']}" if t.get("dono_vez") else ""
+        return f"#{t['id']} ({t.get('dia')}, {texto_t}, {marca}{atraso}{dono_t})"
 
     trab_hoje = (resumo.get("tarefas") or []) + (resumo.get("obrigacoes") or [])
     tarefas_txt = " | ".join(_fmt_tarefa(t) for t in trab_hoje[-8:]) or "nenhuma hoje"
@@ -1408,7 +1440,9 @@ def _auditor_retrato() -> str:
         f"CHAMADOS ABERTOS do Palacio: {_auditor_chamados_retrato()}; "
         f"TAREFAS de hoje (abertas={cont.get('abertas')}, feitas={cont.get('feitas')}, "
         f"atrasadas={cont.get('atrasadas')}): {tarefas_txt}; "
-        f"ATRASADAS ABERTAS (dias anteriores, nao feitas, mais antigas primeiro): {recentes_txt}."
+        f"ATRASADAS ABERTAS (dias anteriores, nao feitas, mais antigas primeiro): {recentes_txt}; "
+        f"GOVERNANCA dono da vez (abertas com dono): {gov_txt}; "
+        f"AGENDA HOJE: {agenda_txt}."
     )
 
 
@@ -1555,6 +1589,11 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
         "atrasadas) em lista curta, #IDs primeiro, com voz de vigia "
         "(roleplay: servo obediente e obcecado pelas pendencias — curto, "
         "factual, sem picardia nem desculpas longas, mesmo sob provocacao). "
+        "GOVERNANCA e AGENDA HOJE respondem-se dos segmentos do retrato "
+        "com esses nomes: dono da vez vai as contagens desse segmento, e "
+        "o dono de um item concreto sai da entrada dele (sem dono "
+        "registado = diz isso desse item) — nunca digas que a governanca "
+        "nao consta havendo o segmento. "
         "PRIORIDADE: as atrasadas primeiro — ao explicar pendencias ou "
         "cobrar alguem, comeca pelas vencidas/atrasadas (mais antigas "
         "primeiro) e so depois hoje/futuras. "

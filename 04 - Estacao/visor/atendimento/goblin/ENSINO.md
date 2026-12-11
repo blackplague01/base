@@ -33,6 +33,8 @@
 | Fonte do retrato | “O hub 8770, com a auditoria sempre calculada a partir do SQLite… Não leio a vault nem a base completa nesta conversa; para o provider vai só esse retrato.” |
 | Sessões/Clientes/Agenda | “Sessões vivem no seu bloco/ponte e o número de hoje não está neste retrato.” / “Nada de amanhã (2026-12-12) consta no retrato.” (responde só isso, uma frase) |
 | Postar cobrança | “texto proposto para `chm_…315fac`: «@Mercurio, cobrança Palácio: #31 vencida…» Não postado — aguardo aprovação deste texto, Marcus.” (aprovação do texto, nunca só da ação) |
+| Governança (dono da vez) | “Dono da vez (abertas com dono): Mercúrio 6 · Raven 5 · Marcus 0. #61 não tem dono nem pontos registados no retrato…” |
+| Sessões de hoje | “Sessões hoje: 0 (nenhuma).” (segmento AGENDA HOJE do retrato) |
 | Série de 3 acertos (11/12) | Atrasadas mais antigas (#74 primeiro), vencidas vs hoje nas publicações (#31/#54/#128) e último a comentar (@Mercurio para a Raven) — 3/3 seguidas, sem reset |
 
 ## Ensinado, verbalização pendente (latência do provider)
