@@ -3650,6 +3650,13 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 elif rota == "/api/atendimento/preferencias":
                     _enviar_json(self, atendimento_api.preferencias())
+                elif rota == "/api/atendimento/auditor/modelos":
+                    _enviar_json(
+                        self,
+                        atendimento_api.auditor_modelos(
+                            parse_qs(urlparse(self.path).query)
+                        ),
+                    )
                 elif rota == "/api/atendimento/mapa":
                     _enviar_json(self, atendimento_api.mapa())
                 else:
@@ -4229,6 +4236,8 @@ class Handler(BaseHTTPRequestHandler):
                 "/api/atendimento/cliente/delete": atendimento_api.cliente_delete,
                 "/api/atendimento/cliente/mesclar": atendimento_api.cliente_mesclar,
                 "/api/atendimento/cliente/interacao": atendimento_api.cliente_interacao,
+                "/api/atendimento/cliente/publicacao/ligar": atendimento_api.publicacao_ligar,
+                "/api/atendimento/cliente/publicacao/desligar": atendimento_api.publicacao_desligar,
                 "/api/atendimento/sessao/add": atendimento_api.sessao_add,
                 "/api/atendimento/sessao/update": atendimento_api.sessao_update,
                 "/api/atendimento/sessao/delete": atendimento_api.sessao_delete,
@@ -4242,6 +4251,7 @@ class Handler(BaseHTTPRequestHandler):
                 "/api/atendimento/preferencias": atendimento_api.preferencias_salvar,
                 "/api/atendimento/auditor/perguntar": atendimento_api.auditor_perguntar,
                 "/api/atendimento/auditor/estado": atendimento_api.auditor_estado,
+                "/api/atendimento/auditor/modelo": atendimento_api.auditor_modelo_salvar,
             }
             funcao = acoes.get(rota)
             if funcao is None:

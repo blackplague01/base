@@ -726,13 +726,19 @@ const Avatar = memo(function Avatar() {
   const [versaoVrm, setVersaoVrm] = useState(0)
   useEffect(() => {
     let ultimo = 0
+    let ultimaRecarga = 0
     const ler = async () => {
       try {
         const r = await fetch("/api/expressoes")
         if (!r.ok) return
         const d = (await r.json()) as { vrm_mtime?: number }
         const m = Number(d.vrm_mtime || 0)
-        if (ultimo && m && m !== ultimo) setVersaoVrm(Date.now())
+        // Debounce: gravações seguidas do estúdio não podem tocar em reload
+        // a cada 5 s (a cara some no fallback e o layout pisca).
+        if (ultimo && m && m !== ultimo && Date.now() - ultimaRecarga > 30000) {
+          ultimaRecarga = Date.now()
+          setVersaoVrm(ultimaRecarga)
+        }
         ultimo = m || ultimo
       } catch {
         /* hub offline: o corpo fica o que está */

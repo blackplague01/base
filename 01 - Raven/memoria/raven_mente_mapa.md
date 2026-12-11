@@ -47,6 +47,7 @@ palácio (01 - Raven/)           ← leitura = todo o Palácio
 ├── memoria/                     ← escrita = só aqui (canônico)
 │   ├── raven_*.md              ← 12 módulos de conhecimento vivo
 │   ├── npcs/                   ← dossiês de personagens
+│   ├── agentes/                ← fichas dos servos nomeados (mercurio · golem · goblin)
 │   ├── raven_diario_de_elias.md ← diário do Criador (F0, quota própria)
 │   └── raven_evolucao.json      ← telemetria de mérito (nunca editar à mão)
 │
@@ -62,7 +63,7 @@ palácio (01 - Raven/)           ← leitura = todo o Palácio
 
 FORA do palácio (em `C:\Users\marcu\Raven\` e `C:\Users\marcu\Documents\abismo\`):
 ├── 02 - ArtOfBlackPlague/      ← o Ofício profissional de Marcus (`00 - ESTADO.md`)
-├── 03 - Estudo-ACT/            ← fichas e simulados do concurso (`INDEX.md`)
+├── 03 - Estudo-ACT/            ← as duas frentes de concurso (`INDEX.md`): `itapoa/` (ACT 039/2026) e `garuva/` (010/2026)
 ├── 04 - Estacao/               ← Consola + Hub + Voz + Planos/Arquitetura da Estação (`00 - ESTADO.md`)
 ├── 05 - Raven-Addon/           ← Planos (34) e Arquitetura (7) do Produto Addon (`00 - ESTADO.md`)
 └── C:\Users\marcu\Documents\abismo\Docs_abismo\ ← Documentação do Jogo (`MOC.md`)
@@ -236,6 +237,8 @@ DeepSeek (pago) → Gemini → Groq → OpenCode big-pickle (free, 100/dia) → 
 | `PropSpawnerSubsystem` | Spawn de props | ✅ |
 | `ProximityInteractionSubsystem` | Interação por proximidade | ✅ |
 | `PeleVivaSubsystem` | (ver 4g) | ✅ |
+
+> **Árvore de processos, conexões e agentes:** ver [[raven_arvore_processos_conexoes_agentes]] — quem arranca quem (`acender_raven.bat` → consola 5173, hub 8770, voz 8123, ponte 8776, agente), quem fala com quem e quem é cada agente (Marcus, Raven, Mercúrio, Goblin, Golem). É o mapa que se consulta antes de diagnosticar servidores.
 
 ---
 

@@ -32,6 +32,8 @@ LOG = logging.getLogger("atendimento")
 # a fachada nao le configuracao externa para continuar testavel sozinha.
 HORAS_POR_DIA = 8
 PREFERENCIAS_PATH = db.DB_PATH.with_name("preferencias_painel.json")
+MODELOS_PATH = db.DB_PATH.with_name("modelos_goblin.json")
+AUDITOR_ULTIMO_PATH = db.DB_PATH.with_name("auditor_ultimo.json")
 MAPA_PATH = Path(__file__).resolve().parent / "MAPA_E_REGRAS.md"
 CHAMADOS_PATH = Path(__file__).resolve().parent.parent / "canal_chamados_mercurio.json"
 
@@ -64,6 +66,7 @@ _PREFERENCIAS_PADRAO: dict[str, Any] = {
         "ocultos": [],
     },
     "aparencia": None,
+    "goblin": {"modelo": "opencode/deepseek-v4.1-flash-free"},
 }
 
 
@@ -87,6 +90,7 @@ def _ler_preferencias_brutas() -> dict[str, Any]:
         "versao": _PREFERENCIAS_PADRAO["versao"],
         "hoje": dict(_PREFERENCIAS_PADRAO["hoje"]),
         "aparencia": None,
+        "goblin": dict(_PREFERENCIAS_PADRAO["goblin"]),
         "atualizado_em": "",
     }
     try:
@@ -99,6 +103,11 @@ def _ler_preferencias_brutas() -> dict[str, Any]:
         base["hoje"].update(raw["hoje"])
     if isinstance(raw.get("aparencia"), dict):
         base["aparencia"] = raw["aparencia"]
+    if isinstance(raw.get("goblin"), dict):
+        for chave in _PREFERENCIAS_PADRAO["goblin"]:
+            valor = raw["goblin"].get(chave)
+            if isinstance(valor, str) and valor.strip():
+                base["goblin"][chave] = valor.strip()
     base["atualizado_em"] = str(raw.get("atualizado_em") or "")
     return base
 
@@ -1105,6 +1114,163 @@ def palacio_delete(payload: dict[str, Any]) -> dict[str, Any]:
 _AUDITOR_JOBS: dict[str, dict[str, Any]] = {}
 _AUDITOR_LOCK = threading.Lock()
 
+_RE_MODELO = re.compile(r"^[^\s/][^\r\n]*/[^\r\n]+$")
+_RE_LINHA_MODELO = re.compile(r"^[A-Za-z0-9_.\-]+/\S")
+AUDITOR_TIMEOUT_S = 90
+
+
+_RE_COTA = re.compile(
+    r"(429|rate.?limit|quota|exhaust|too many requests|insufficient|credit|espera|overload)",
+    re.I,
+)
+_RE_MODELO_AUSENTE = re.compile(
+    r"(model.?not.?found|no such model|unknown model|ProviderModelNotFound|invalid model)",
+    re.I,
+)
+
+
+def _classificar_erro(detalhe: str) -> str:
+    """Da um nome util ao erro do provider (cota, modelo, outro)."""
+    texto = (detalhe or "").strip() or "erro desconhecido"
+    if _RE_COTA.search(texto):
+        return f"limite/cota do provider — {texto}"
+    if _RE_MODELO_AUSENTE.search(texto):
+        return f"modelo indisponivel — {texto}"
+    return texto
+
+
+def _modelo_goblin_valido(modelo: Any) -> str:
+    """Valida um id `provider/modelo` aceite por `opencode run --model`."""
+    limpo = str(modelo or "").strip()
+    if not limpo or len(limpo) > 200 or "\n" in limpo or "\r" in limpo:
+        raise ValueError("modelo invalido")
+    if not _RE_MODELO.match(limpo):
+        raise ValueError("modelo deve ser provider/modelo")
+    return limpo
+
+
+def _auditor_modelo() -> str:
+    """Modelo configurado para o Goblin (preferencias sincronizadas do painel)."""
+    return _ler_preferencias_brutas()["goblin"]["modelo"]
+
+
+def _ler_catalogo_modelos() -> dict[str, Any] | None:
+    try:
+        dados = json.loads(MODELOS_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(dados, dict) or not isinstance(dados.get("modelos"), list):
+        return None
+    modelos = [m for m in dados["modelos"] if isinstance(m, str) and "/" in m]
+    if not modelos:
+        return None
+    return {"modelos": modelos, "gerado_em": str(dados.get("gerado_em") or "")}
+
+
+def _correr_opencode_modelos(exe: Path) -> list[str]:
+    proc = subprocess.run(
+        [str(exe), "models"],
+        cwd=str(Path(__file__).resolve().parents[3]),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=45,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    vistos: dict[str, None] = {}
+    for linha in (proc.stdout or "").splitlines():
+        linha = linha.strip()
+        if _RE_LINHA_MODELO.match(linha):
+            vistos[linha] = None
+    return sorted(vistos)
+
+
+def _auditor_registar_ultimo(job: dict[str, Any]) -> None:
+    """Guarda o ultimo resultado em disco, para o painel o mostrar apos reiniciar."""
+    resumo = {
+        "id": str(job.get("id") or ""),
+        "estado": str(job.get("estado") or ""),
+        "modelo": str(job.get("modelo") or ""),
+        "erro": str(job.get("erro") or "")[:600],
+        "quando": db.iso(),
+    }
+    try:
+        AUDITOR_ULTIMO_PATH.write_text(
+            json.dumps(resumo, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    except OSError:
+        pass
+
+
+def _ler_ultimo_auditor() -> dict[str, Any]:
+    try:
+        dados = json.loads(AUDITOR_ULTIMO_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return dados if isinstance(dados, dict) else {}
+
+
+def auditor_modelos(payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Catalogo de modelos do opencode (cache de 6h) + modelo atual do Goblin."""
+    bruto = (payload or {}).get("forcar")
+    if isinstance(bruto, list):
+        bruto = bruto[0] if bruto else ""
+    forcar = str(bruto or "").strip().lower() in ("1", "true", "sim", "yes")
+    cache = _ler_catalogo_modelos()
+    fresco = False
+    if cache:
+        try:
+            idade = datetime.now().timestamp() - MODELOS_PATH.stat().st_mtime
+            fresco = idade < 6 * 3600
+        except OSError:
+            fresco = False
+    erro = ""
+    if forcar or not cache or not fresco:
+        exe = _auditor_opencode()
+        modelos: list[str] = []
+        if exe is None:
+            erro = "opencode.exe nao encontrado"
+        else:
+            try:
+                modelos = _correr_opencode_modelos(exe)
+            except subprocess.TimeoutExpired:
+                erro = "opencode models demorou mais de 45s"
+            except Exception as exc:  # noqa: BLE001
+                erro = f"{type(exc).__name__}: {exc}"
+        if modelos:
+            cache = {"modelos": modelos, "gerado_em": db.iso()}
+            try:
+                MODELOS_PATH.write_text(
+                    json.dumps(cache, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8",
+                )
+            except OSError:
+                erro = erro or "nao consegui gravar o cache do catalogo"
+        elif cache:
+            erro = erro or "catalogo desatualizado"
+    if not cache:
+        raise ValueError(erro or "nao foi possivel ler os modelos do opencode")
+    return {
+        "ok": True,
+        "atual": _auditor_modelo(),
+        "modelos": cache["modelos"],
+        "gerado_em": cache["gerado_em"],
+        "erro": erro,
+        "ultimo": _ler_ultimo_auditor(),
+    }
+
+
+def auditor_modelo_salvar(payload: dict[str, Any]) -> dict[str, Any]:
+    """Grava o provider/modelo do Goblin nas preferencias do painel."""
+    modelo = _modelo_goblin_valido(payload.get("modelo"))
+    cache = _ler_catalogo_modelos()
+    if cache and modelo not in cache["modelos"]:
+        raise ValueError(f"modelo desconhecido: {modelo} (usa atualizar catalogo)")
+    preferencias_salvar({"goblin": {"modelo": modelo}})
+    return {"ok": True, "modelo": modelo}
+
 
 def _auditor_retrato() -> str:
     """Retrato curto da auditoria, para o Goblin responder sem chamar ferramentas."""
@@ -1132,10 +1298,15 @@ def _auditor_retrato() -> str:
 
 
 def _auditor_atualizar(job_id: str, **campos: Any) -> None:
+    final: dict[str, Any] | None = None
     with _AUDITOR_LOCK:
         job = _AUDITOR_JOBS.get(job_id)
         if job is not None:
             job.update(campos)
+            if job.get("estado") in ("ok", "erro"):
+                final = dict(job)
+    if final is not None:
+        _auditor_registar_ultimo(final)
 
 
 def _auditor_opencode() -> Path | None:
@@ -1154,11 +1325,32 @@ def _auditor_opencode() -> Path | None:
     return candidato if candidato.is_file() else None
 
 
+def _modelo_do_evento(evento: Any) -> str:
+    """Extrai `provider/modelo` de um evento do `--format json`, quando vem."""
+    candidatos = [evento]
+    if isinstance(evento, dict) and isinstance(evento.get("part"), dict):
+        candidatos.append(evento["part"])
+    for item in candidatos:
+        if not isinstance(item, dict):
+            continue
+        modelo = item.get("modelID")
+        provider = item.get("providerID")
+        if isinstance(modelo, str) and isinstance(provider, str) and modelo and provider:
+            return f"{provider}/{modelo}"
+    return ""
+
+
 def _auditor_correr(job_id: str, mensagem: str) -> None:
     """Pergunta ao agente Goblin (opencode) e devolve so o texto final."""
+    modelo = _auditor_modelo()
     exe = _auditor_opencode()
     if exe is None:
-        _auditor_atualizar(job_id, estado="erro", erro="opencode.exe nao encontrado")
+        _auditor_atualizar(
+            job_id,
+            estado="erro",
+            erro="opencode.exe nao encontrado",
+            modelo=modelo,
+        )
         return
     raiz = Path(__file__).resolve().parents[3]
     pedido = (
@@ -1168,26 +1360,76 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
         "chamar ferramentas: usa so o retrato acima. Se a pergunta exigir um dado "
         "que nao esta no retrato, diz em uma frase que esse dado nao esta aqui."
     )
-    cmd = [str(exe), "run", "--agent", "goblin", "--format", "json", pedido]
+    cmd = [
+        str(exe),
+        "run",
+        "--agent",
+        "goblin",
+        "--format",
+        "json",
+        "--model",
+        modelo,
+        pedido,
+    ]
     try:
-        proc = subprocess.run(
+        proc = subprocess.Popen(
             cmd,
             cwd=str(raiz),
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
             encoding="utf-8",
             errors="replace",
-            timeout=240,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            creationflags=(
+                getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+            ),
         )
+    except Exception as exc:  # noqa: BLE001
+        _auditor_atualizar(
+            job_id,
+            estado="erro",
+            erro=_classificar_erro(f"{type(exc).__name__}: {exc}"),
+            modelo=modelo,
+        )
+        return
+    try:
+        stdout, stderr = proc.communicate(timeout=AUDITOR_TIMEOUT_S)
     except subprocess.TimeoutExpired:
-        _auditor_atualizar(job_id, estado="erro", erro="o Goblin demorou mais de 4 minutos")
+        # O opencode pode deixar filhos com os pipes abertos: matar a arvore
+        # inteira, senao o communicate fica pendurado para sempre (o job nunca
+        # sai de a_correr e o widget fica preso em "a escrever").
+        try:
+            subprocess.run(
+                ["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                capture_output=True,
+                timeout=15,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+        except Exception:
+            pass
+        try:
+            stdout, stderr = proc.communicate(timeout=10)
+        except Exception:
+            stdout, stderr = "", ""
+        _auditor_atualizar(
+            job_id,
+            estado="erro",
+            erro=f"o Goblin demorou mais de {AUDITOR_TIMEOUT_S} segundos",
+            modelo=modelo,
+        )
         return
     except Exception as exc:  # noqa: BLE001
-        _auditor_atualizar(job_id, estado="erro", erro=f"{type(exc).__name__}: {exc}")
+        _auditor_atualizar(
+            job_id,
+            estado="erro",
+            erro=_classificar_erro(f"{type(exc).__name__}: {exc}"),
+            modelo=modelo,
+        )
         return
     partes: list[str] = []
-    for linha in (proc.stdout or "").splitlines():
+    modelo_real = ""
+    for linha in (stdout or "").splitlines():
         linha = linha.strip()
         if not linha.startswith("{"):
             continue
@@ -1195,6 +1437,8 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
             evento = json.loads(linha)
         except json.JSONDecodeError:
             continue
+        if not modelo_real:
+            modelo_real = _modelo_do_evento(evento)
         if evento.get("type") != "text":
             continue
         texto = str((evento.get("part") or {}).get("text") or "").strip()
@@ -1202,13 +1446,23 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
             partes.append(texto)
     resposta = "\n\n".join(partes).strip()
     if resposta:
-        _auditor_atualizar(job_id, estado="ok", resposta=resposta, modelo="opencode-go/minimax-m4")
+        _auditor_atualizar(
+            job_id,
+            estado="ok",
+            resposta=resposta,
+            modelo=modelo_real or modelo,
+        )
         return
     cauda = [
-        l for l in (proc.stderr or "").splitlines() if l.strip() and "omniroute-plugin" not in l
+        l for l in (stderr or "").splitlines() if l.strip() and "omniroute-plugin" not in l
     ]
     detalhe = " | ".join(cauda[-3:])[:400] or f"saida {proc.returncode}"
-    _auditor_atualizar(job_id, estado="erro", erro=f"sem resposta do Goblin ({detalhe})")
+    _auditor_atualizar(
+        job_id,
+        estado="erro",
+        erro=f"sem resposta do Goblin — {_classificar_erro(detalhe)}",
+        modelo=modelo_real or modelo,
+    )
 
 
 def auditor_perguntar(payload: dict[str, Any]) -> dict[str, Any]:
@@ -1298,6 +1552,13 @@ def preferencias_salvar(payload: dict[str, Any]) -> dict[str, Any]:
     if "aparencia" in origem:
         if origem["aparencia"] is None or isinstance(origem["aparencia"], dict):
             atual["aparencia"] = origem["aparencia"]
+
+    if isinstance(origem.get("goblin"), dict):
+        goblin_cfg = dict(atual["goblin"])
+        modelo = str(origem["goblin"].get("modelo") or "").strip()
+        if modelo:
+            goblin_cfg["modelo"] = _modelo_goblin_valido(modelo)
+        atual["goblin"] = goblin_cfg
 
     atual["atualizado_em"] = db.iso()
     PREFERENCIAS_PATH.parent.mkdir(parents=True, exist_ok=True)

@@ -556,16 +556,12 @@ export const usarLoja = create<Loja>((set) => ({
   statsAba: null,
   statsPorAba: {},
   abaAtiva: "",
-  // ==Por omissão, a LISTA (o modelo é o «plus»):== o corpo só aparece quando o
-  // ligas (o `ON` no topo).
-  // O GLB é pesado; a consola nasce com a LISTA (leve) e só carrega o busto
-  // quando o Criador o pede. ==O modelo é o «plus», não o arranque.==
+  // ==A consola é onde o corpo aparece:== nasce LIGADO (ordem do Criador,
+  // 2026-12-11). Só fica desligado se ele o desligar explicitamente no toggle
+  // («Esconder corpo» grava "0"); "?vrm"/"?corpo" continuam a forçar ligado.
   corpoAtivo:
     typeof window !== "undefined" &&
-    (new URLSearchParams(window.location.search).has("vrm") ||
-      new URLSearchParams(window.location.search).has("corpo") ||
-      new URLSearchParams(window.location.search).has("captura") ||
-      localStorage.getItem("consola_corpo_ativo") === "1"),
+    localStorage.getItem("consola_corpo_ativo") !== "0",
   controlesAvatar: lerControlesAvatar(),
   fixadas: lerFixadas(),
   paineis: lerPaineis(),

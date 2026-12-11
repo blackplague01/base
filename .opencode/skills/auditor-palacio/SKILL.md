@@ -2,10 +2,11 @@
 name: auditor-palacio
 description: >-
   Use when auditing Palácio publications (postadas x nao postadas), checking
-  urgencias in the Dia widget (PalacioHojeCard), or listing open chamados
+  urgencias in the Hoje chat widget and the Dia banner (PalacioHojeCard), or
+  listing open chamados
   related to the Palácio. Fixed routine of the Goblin, the Auditor do
-  Palácio agent (modelo opencode-go/minimax-m4, executado pelo hub via
-  `opencode run --agent goblin`): read-only audit via hub agenda
+  Palácio agent (modelo escolhido no painel Sistema → Ajustes e imposto pelo
+  hub via `opencode run --agent goblin --model <id>`): read-only audit via hub agenda
   auditoria + ponte painel chamados, report urgencies with sound/visual
   notice in the open page. Never publish, delete or mark done without
   Marcus approval.
@@ -16,7 +17,8 @@ description: >-
 O **Goblin** (o Auditor do Palácio) é um agente **só de leitura e aviso**. A auditoria
 determinística vive no servidor (`palacio.auditoria_publicacoes`, sempre
 calculada); o agente lê esse resultado, cruza com os chamados abertos e
-informa no widget **Palácio de hoje** (aba Dia/Hoje do Atendimento Atendimento).
+informa no widget **Palácio de hoje** (chat da aba **Hoje**) e no banner de
+aviso (aba **Dia**) do Atendimento.
 
 ## 1. Fontes (nunca de memória)
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import {
   AlertTriangle,
   CalendarClock,
@@ -16,7 +17,7 @@ import {
 import { hoje } from '../../lib/format'
 import { navegar } from '../../shell/useRota'
 import type { PalacioAuditoria, PalacioDia, PalacioItem } from '../../types/api'
-import { post } from '../../lib/api'
+import { get, post } from '../../lib/api'
 import {
   useAddPalacio,
   useFecharPalacio,
@@ -34,11 +35,142 @@ function somarDias(baseIso: string, dias: number): string {
   return `${ano}-${mes}-${dia}`
 }
 
+type EstadoGoblin = 'online' | 'pensando' | 'erro' | 'silenciado'
+
+/** Intervalo entre lembretes sonoros enquanto houver urgentes por resolver. */
+const REPETE_ALERTA_MS = 60_000
+
+const ESTADO_COR: Record<EstadoGoblin, string> = {
+  online: 'bg-emerald-400',
+  pensando: 'bg-accent animate-pulse',
+  erro: 'bg-err',
+  silenciado: 'bg-muted',
+}
+
+const ESTADO_ROTULO: Record<EstadoGoblin, string> = {
+  online: 'online',
+  pensando: 'a pensar',
+  erro: 'erro na última resposta',
+  silenciado: 'aviso sonoro desligado',
+}
+
+/**
+ * Todas as frases do widget num sitio so: para mudar um texto (alerta,
+ * recados, erros, legendas), edita-se aqui — o resto do ficheiro so chama
+ * estas funcoes/constantes. Os dois formatos de relatorio (bolha de thread e
+ * comentario do topo) partilham os mesmos formatadores.
+ *
+ * Erros e pausas longas tem VARIAS frases possiveis (personalidade do Goblin):
+ * a escolhida e sorteada por episodio — nunca a mesma voz mecanica a repetir.
+ */
+const escolher = <T,>(opcoes: readonly T[]): T =>
+  opcoes[Math.floor(Math.random() * opcoes.length)]
+const MSG = {
+  aCarregar: 'A carregar a auditoria do Palácio…',
+  semLigacaoVariantes: [
+    'Sem ligação ao hub — o vigia está em pausa; volto a tentar a cada 30 s.',
+    'Perdi o fio do hub — vigia em pausa; retento a cada 30 s.',
+    'Hub mudo, vigia cego — tento de novo a cada 30 s.',
+  ],
+  semLigacaoTitulo: 'Goblin sem ligação ao hub',
+  semLigacaoBannerVariantes: [
+    'Não consigo vigiar agora — volto a tentar a cada 30 s.',
+    'Sem fio ao hub — a retentar já já.',
+    'Vigia cego por instantes — a retentar.',
+  ],
+  subtituloChat: 'Vigia publicações e chamados abertos — comenta aqui, eu respondo.',
+  subtituloBanner:
+    'Vigia publicações postadas/não postadas e chamados abertos — avisa com som e sinal visual.',
+  tituloUrgencias: 'Urgências publicações',
+  aEscreverVariantes: [
+    'Goblin a escrever…',
+    'Goblin a farejar as publicações…',
+    'Goblin a contar atrasadas…',
+    'Goblin de olho nas datas…',
+  ],
+  placeholder: 'Responder ao Goblin…',
+  rodape: 'As tuas respostas ficam guardadas no Palácio de hoje. /clear limpa · /oi lista atualizada.',
+  aindaAPensarVariantes: [
+    'Ainda a pensar — pergunta de novo daqui a pouco.',
+    'Demoro, mas não fujo: pergunta outra vez daqui a pouco.',
+    'A minha resposta enrolou-se — pergunta de novo daqui a pouco.',
+  ],
+  naoContactouVariantes: [
+    'Não consegui contactar o Goblin agora.',
+    'Perdi o rasto do Goblin — não consegui contactar agora.',
+    'O Goblin não atendeu — tenta outra vez daqui a pouco.',
+  ],
+  naoRespondeu: (erro: string) =>
+    escolher([
+      `Não consegui responder agora (${erro}).`,
+      `Tropecei a responder (${erro}). Tenta outra vez.`,
+      `A resposta escapou-me (${erro}). Pergunta de novo.`,
+    ]),
+  provedorTitulo: 'Provider do Goblin com erro',
+  provedorFalhou: (modelo: string, erro: string) =>
+    `Provider ${modelo} falhou por último (${erro}) — testa em Sistema → Ajustes.`,
+  formatarAlerta: (ids: string[], postadas: number, total: number) =>
+    `Atenção: ${ids.map((id) => `#${id}`).join(', ')} ${ids.length === 1 ? 'está' : 'estão'} sem postar — ${postadas}/${total} postadas.`,
+  formatarTudoEmDia: (postadas: number, total: number) =>
+    `Tudo em dia: ${postadas}/${total} publicações postadas, sem urgências.`,
+}
+
+/**
+ * Avatar do Goblin. A arte é traço preto sobre transparente, por isso vive
+ * sempre sobre a placa de papel mineral (#ded8cc) — nunca direto no painel,
+ * onde o traço desapareceria no tema escuro. A placa não depende do tema.
+ */
+function AvatarGoblin({
+  tamanho,
+  estado,
+  rotulo,
+}: {
+  tamanho: 'grande' | 'pequeno'
+  estado: EstadoGoblin
+  /** Texto do estado quando difere do rotulo padrao (ex.: sem ligacao ao hub). */
+  rotulo?: string
+}) {
+  const [semArte, setSemArte] = useState(false)
+  const base = import.meta.env.BASE_URL || '/atendimento/'
+  const dimensao = tamanho === 'grande' ? 'h-11 w-11' : 'h-7 w-7'
+  const ponto = tamanho === 'grande' ? 'h-3 w-3' : 'h-2.5 w-2.5'
+  return (
+    <div
+      className={`relative ${dimensao} shrink-0`}
+      role="img"
+      aria-label={`Goblin — ${rotulo ?? ESTADO_ROTULO[estado]}`}
+    >
+      <div className="h-full w-full overflow-hidden rounded-full border border-accent/60 bg-[#ded8cc]">
+        {semArte ? (
+          <span className="flex h-full w-full items-center justify-center text-[#1c212b]">
+            <ShieldCheck size={tamanho === 'grande' ? 20 : 14} />
+          </span>
+        ) : (
+          <img
+            src={`${base}avatars/goblin.png`}
+            alt=""
+            className="h-full w-full object-cover object-center"
+            loading="lazy"
+            decoding="async"
+            onError={() => setSemArte(true)}
+          />
+        )}
+      </div>
+      <span
+        aria-hidden="true"
+        className={`absolute -right-0.5 -top-0.5 rounded-full border-2 border-panel ${ponto} ${ESTADO_COR[estado]}`}
+        title={ESTADO_ROTULO[estado]}
+      />
+    </div>
+  )
+}
+
 export function PalacioHojeCard({
   dia,
   obrigacoes,
   tarefas,
   auditoria,
+  erroLigacao,
   agente,
   compacto,
 }: {
@@ -46,6 +178,8 @@ export function PalacioHojeCard({
   obrigacoes: PalacioItem[]
   tarefas: PalacioItem[]
   auditoria?: PalacioAuditoria
+  /** Query do Palácio em erro (hub desligado): o vigia avisa em vez de carregar para sempre. */
+  erroLigacao?: boolean
   agente?: boolean
   compacto?: boolean
 }) {
@@ -63,9 +197,64 @@ export function PalacioHojeCard({
   const [confirmarFecho, setConfirmarFecho] = useState(false)
   const [subDraft, setSubDraft] = useState<Record<number, string>>({})
   const [subAberta, setSubAberta] = useState<number | null>(null)
-  const [somLigado, setSomLigado] = useState(true)
+  const [somLigado, setSomLigado] = useState(() => {
+    try {
+      return localStorage.getItem('auditor-palacio-som') !== '0'
+    } catch {
+      return true
+    }
+  })
+  const [fraseSemLigacao] = useState(() => escolher(MSG.semLigacaoVariantes))
+  const [fraseSemLigacaoBanner] = useState(() => escolher(MSG.semLigacaoBannerVariantes))
   const [esperando, setEsperando] = useState(false)
+  const [segundosEspera, setSegundosEspera] = useState(0)
+  const [estadoAgente, setEstadoAgente] = useState<EstadoGoblin>('online')
+  const modelosQ = useQuery({
+    queryKey: ['auditor-modelos'],
+    queryFn: () =>
+      get<{ ultimo?: { estado?: string; modelo?: string; erro?: string; quando?: string } }>(
+        '/auditor/modelos',
+      ),
+    staleTime: 60_000,
+  })
+  const ultimoAuditor = modelosQ.data?.ultimo
+  const ultimoErro =
+    ultimoAuditor?.estado === 'erro'
+      ? {
+          modelo: ultimoAuditor.modelo || '',
+          erro: ultimoAuditor.erro || 'erro desconhecido',
+          quando: ultimoAuditor.quando || '',
+        }
+      : null
+  const rotuloEstado =
+    erroLigacao && estadoAgente === 'online'
+      ? 'sem ligação ao hub'
+      : ultimoErro && estadoAgente === 'online'
+        ? 'provider com erro'
+        : undefined
+  const estadoVisivel: EstadoGoblin =
+    estadoAgente === 'pensando'
+      ? 'pensando'
+      : erroLigacao && estadoAgente === 'online'
+        ? 'erro'
+        : ultimoErro && estadoAgente === 'online'
+          ? 'erro'
+          : !somLigado
+            ? 'silenciado'
+            : estadoAgente
   const urgentesAntesRef = useRef<string | null>(null)
+  const audioCtxRef = useRef<AudioContext | null>(null)
+  const ultimoSomRef = useRef(0)
+  const agendadoRef = useRef(0)
+  const impulsoRef = useRef<AudioBuffer | null>(null)
+  const chaveUrgentesRef = useRef('')
+  const somLigadoRef = useRef(somLigado)
+  const erroLigacaoRef = useRef(false)
+  const ligacaoAlertadaRef = useRef(false)
+  const threadScrollRef = useRef<HTMLDivElement | null>(null)
+  const ultimoErroRef = useRef<{ modelo: string; erro: string; quando: string } | null>(null)
+  const provedorAlertadoRef = useRef('')
+  const ultimoRelatorioRef = useRef<string | null>(null)
   const tituloBaseRef = useRef<string | null>(null)
   const [draftMsg, setDraftMsg] = useState('')
   const [thread, setThread] = useState<Array<{ quem: 'marcus' | 'auditor'; texto: string }>>(() => {
@@ -84,41 +273,261 @@ export function PalacioHojeCard({
     }
   }, [thread])
 
-  const tocarSinal = () => {
+  useEffect(() => {
     try {
-      const Janela = window as unknown as {
-        AudioContext?: typeof AudioContext
-        webkitAudioContext?: typeof AudioContext
+      localStorage.setItem('auditor-palacio-som', somLigado ? '1' : '0')
+    } catch {
+      /* sem persistencia local */
+    }
+  }, [somLigado])
+
+  // Contador visivel enquanto espera: a bolha "a escrever" nunca fica muda
+  // em tempo — o utilizador ve os segundos a correr ate haver resposta/erro.
+  useEffect(() => {
+    if (!esperando) {
+      setSegundosEspera(0)
+      return
+    }
+    const id = window.setInterval(() => setSegundosEspera((s) => s + 1), 1000)
+    return () => window.clearInterval(id)
+  }, [esperando])
+
+  // Scroll proprio da conversa: mantem a ultima mensagem visivel sempre que
+  // a thread muda (relatorio automatico, resposta, bolha de espera, comandos).
+  useEffect(() => {
+    const el = threadScrollRef.current
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+  }, [thread, esperando])
+
+  const copiarContextoAudio = () => {
+    const Janela = window as unknown as {
+      AudioContext?: typeof AudioContext
+      webkitAudioContext?: typeof AudioContext
+    }
+    const Ctx = Janela.AudioContext || Janela.webkitAudioContext
+    if (!Ctx) return null
+    if (!audioCtxRef.current) audioCtxRef.current = new Ctx()
+    return audioCtxRef.current
+  }
+
+  // O som do Goblin: dois chamados graves de descida dentro de uma caverna
+  // (convolver com impulso gerado em memoria — sem ficheiros nem rede).
+  // E o som DE ALERTA: mais alto que um aviso normal, curto e automatico.
+  // Agenda os chirps mesmo com o contexto suspenso: pede o resume e, quando
+  // ele corre de facto, toca e avisa via `aoTocar` (o carimbo do ultimo alerta
+  // so e posto depois de tocar — antes perdia-se o alerta sem gesto previo).
+  const tocarSinal = (aoTocar?: () => void, interno = false): boolean => {
+    try {
+      const agoraMs = Date.now()
+      if (!interno && agoraMs - agendadoRef.current < 1500) return false
+      agendadoRef.current = agoraMs
+      const ctx = copiarContextoAudio()
+      if (!ctx) return false
+      if (ctx.state !== 'running') {
+        void ctx
+          .resume()
+          .then(() => {
+            if (ctx.state === 'running') tocarSinal(aoTocar, true)
+          })
+          .catch(() => {})
+        return false
       }
-      const Ctx = Janela.AudioContext || Janela.webkitAudioContext
-      if (!Ctx) return
-      const ctx = new Ctx()
-      void ctx.resume()
-      const osc = ctx.createOscillator()
-      const ganho = ctx.createGain()
-      osc.type = 'sine'
-      osc.frequency.value = 880
-      ganho.gain.setValueAtTime(0.06, ctx.currentTime)
-      ganho.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22)
-      osc.connect(ganho)
-      ganho.connect(ctx.destination)
-      osc.start()
-      osc.stop(ctx.currentTime + 0.25)
+      if (!impulsoRef.current) {
+        const dur = 1.6
+        const taxa = ctx.sampleRate
+        const buffer = ctx.createBuffer(2, Math.floor(taxa * dur), taxa)
+        for (let canal = 0; canal < 2; canal++) {
+          const dados = buffer.getChannelData(canal)
+          for (let i = 0; i < dados.length; i++) {
+            // Ruido branco a cair exponencialmente: a "pedra" a ecoar.
+            dados[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / dados.length, 2.8)
+          }
+        }
+        impulsoRef.current = buffer
+      }
+      const saida = ctx.createGain()
+      saida.gain.value = 0.16
+      const verbo = ctx.createConvolver()
+      verbo.buffer = impulsoRef.current
+      const molhado = ctx.createGain()
+      molhado.gain.value = 0.55
+      saida.connect(ctx.destination)
+      saida.connect(verbo)
+      verbo.connect(molhado)
+      molhado.connect(ctx.destination)
+      const chirp = (inicio: number, de: number, para: number, dur: number) => {
+        const osc = ctx.createOscillator()
+        const ganho = ctx.createGain()
+        osc.type = 'triangle'
+        osc.frequency.setValueAtTime(de, inicio)
+        osc.frequency.exponentialRampToValueAtTime(para, inicio + dur)
+        ganho.gain.setValueAtTime(0.0001, inicio)
+        ganho.gain.exponentialRampToValueAtTime(1, inicio + 0.02)
+        ganho.gain.exponentialRampToValueAtTime(0.001, inicio + dur + 0.06)
+        osc.connect(ganho)
+        ganho.connect(saida)
+        osc.start(inicio)
+        osc.stop(inicio + dur + 0.1)
+      }
+      const t0 = ctx.currentTime + 0.01
+      chirp(t0, 520, 170, 0.16)
+      chirp(t0 + 0.19, 660, 210, 0.2)
+      aoTocar?.()
+      return true
     } catch {
       /* audio indisponivel sem gesto do utilizador */
+      return false
     }
   }
+
+  // Desbloqueia o audio no primeiro gesto (politica do browser): sem isto o
+  // sinal nasce suspenso e o vigia fica mudo mesmo com som ligado. Ao
+  // desbloquear, se houver urgentes por alertar, toca uma vez.
+  useEffect(() => {
+    const desbloquear = () => {
+      try {
+        const ctx = copiarContextoAudio()
+        if (!ctx) return
+        void ctx
+          .resume()
+          .then(() => {
+            if (ctx.state !== 'running' || !somLigadoRef.current) return
+            const chave = chaveUrgentesRef.current
+            const agora = Date.now()
+            if (chave && (ultimoSomRef.current === 0 || agora - ultimoSomRef.current >= REPETE_ALERTA_MS)) {
+              tocarSinal(() => {
+                ultimoSomRef.current = Date.now()
+              })
+              return
+            }
+            if (erroLigacaoRef.current && !ligacaoAlertadaRef.current) {
+              tocarSinal(() => {
+                ligacaoAlertadaRef.current = true
+              })
+            }
+            if (
+              ultimoErroRef.current &&
+              !erroLigacaoRef.current &&
+              provedorAlertadoRef.current !== ultimoErroRef.current.quando
+            ) {
+              const quando = ultimoErroRef.current.quando
+              tocarSinal(() => {
+                provedorAlertadoRef.current = quando
+              })
+            }
+          })
+          .catch(() => {})
+      } catch {
+        /* sem audio disponivel */
+      }
+    }
+    window.addEventListener('pointerdown', desbloquear)
+    window.addEventListener('keydown', desbloquear)
+    return () => {
+      window.removeEventListener('pointerdown', desbloquear)
+      window.removeEventListener('keydown', desbloquear)
+    }
+  }, [])
 
   useEffect(() => {
     if (!auditoria) return
     const ids = auditoria.urgentes.map((u) => String(u.id))
     const chave = ids.join(',')
+    chaveUrgentesRef.current = chave
+    somLigadoRef.current = somLigado
     const antes = urgentesAntesRef.current
     urgentesAntesRef.current = chave
-    if (antes === null || antes === chave) return
-    const antesSet = new Set(antes.split(',').filter(Boolean))
-    if (somLigado && ids.some((id) => !antesSet.has(id))) tocarSinal()
+    if (!somLigado || ids.length === 0) {
+      if (ids.length === 0) ultimoSomRef.current = 0
+      return
+    }
+    const agora = Date.now()
+    const antesSet = new Set((antes ?? '').split(',').filter(Boolean))
+    // Alerta na primeira carga e quando entra uma urgencia nova; depois,
+    // lembrete a cada 1 min enquanto houver atrasados por resolver.
+    const nova = antes === null || ids.some((id) => !antesSet.has(id))
+    if (nova || agora - ultimoSomRef.current >= REPETE_ALERTA_MS) {
+      tocarSinal(() => {
+        ultimoSomRef.current = Date.now()
+      })
+    }
   }, [auditoria, somLigado])
+
+  // Lembrete do vigia: relogio proprio de 1 min que so toca se houverem
+  // urgentes, som ligado e ja ter passado 1 min desde o ultimo alerta.
+  // (Independente da identidade dos dados: o React Query pode nao mudar a
+  // referencia quando a leva e a mesma, e o efeito acima nao correria.)
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (!somLigadoRef.current || !chaveUrgentesRef.current) return
+      const agora = Date.now()
+      if (agora - ultimoSomRef.current < REPETE_ALERTA_MS) return
+      tocarSinal(() => {
+        ultimoSomRef.current = Date.now()
+      })
+    }, 60_000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  // Sem ligação ao hub: avisa UMA vez com o som do Goblin (não repete a cada
+  // polling) e volta a estar armado quando a ligação regressa.
+  useEffect(() => {
+    erroLigacaoRef.current = Boolean(erroLigacao)
+    if (!erroLigacao) {
+      ligacaoAlertadaRef.current = false
+      return
+    }
+    if (somLigado && !ligacaoAlertadaRef.current) {
+      tocarSinal(() => {
+        ligacaoAlertadaRef.current = true
+      })
+    }
+  }, [erroLigacao, somLigado])
+
+  // O ultimo relatorio entra como MENSAGEM na conversa (uma vez por leva):
+  // na primeira auditoria carregada e a cada mudanca do conjunto de urgentes.
+  useEffect(() => {
+    if (!auditoria || erroLigacao) return
+    const ids = auditoria.urgentes.map((u) => String(u.id))
+    const chave = ids.join(',')
+    if (ultimoRelatorioRef.current === null) {
+      try {
+        ultimoRelatorioRef.current =
+          localStorage.getItem('auditor-palacio-relatorio-v1') ?? '__nunca__'
+      } catch {
+        ultimoRelatorioRef.current = '__nunca__'
+      }
+    }
+    if (ultimoRelatorioRef.current === chave) return
+    ultimoRelatorioRef.current = chave
+    try {
+      localStorage.setItem('auditor-palacio-relatorio-v1', chave)
+    } catch {
+      /* sem persistencia local */
+    }
+    const texto = ids.length
+      ? MSG.formatarAlerta(ids, auditoria.postadas, auditoria.total)
+      : MSG.formatarTudoEmDia(auditoria.postadas, auditoria.total)
+    setThread((prev) => [...prev, { quem: 'auditor', texto }])
+  }, [auditoria, erroLigacao])
+
+  // Provider/modelo em erro (ultima corrida): avisa uma vez por falha, mesmo
+  // sem o utilizador escrever nada — le do ultimo resultado guardado, nao
+  // gasta chamadas ao modelo.
+  useEffect(() => {
+    ultimoErroRef.current = ultimoErro
+    if (!ultimoErro) {
+      provedorAlertadoRef.current = ''
+      return
+    }
+    if (somLigado && provedorAlertadoRef.current !== ultimoErro.quando) {
+      const quando = ultimoErro.quando
+      tocarSinal(() => {
+        provedorAlertadoRef.current = quando
+      })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ultimoErro?.quando, somLigado])
 
   useEffect(() => {
     if (tituloBaseRef.current === null) tituloBaseRef.current = document.title
@@ -133,10 +542,49 @@ export function PalacioHojeCard({
   const enviarParaAgente = async (ev: React.FormEvent) => {
     ev.preventDefault()
     const limpo = draftMsg.trim()
-    if (!limpo || esperando) return
+    if (!limpo) return
+    // /clear: limpa a conversa local (a leva atual fica marcada como ja
+    // relatada, para o relatorio nao reaparecer de imediato).
+    if (limpo === '/clear') {
+      setThread([])
+      setDraftMsg('')
+      if (auditoria) {
+        const chave = auditoria.urgentes.map((u) => String(u.id)).join(',')
+        ultimoRelatorioRef.current = chave
+        try {
+          localStorage.setItem('auditor-palacio-relatorio-v1', chave)
+        } catch {
+          /* sem persistencia local */
+        }
+      }
+      return
+    }
+    // /oi: forca a ultima lista atualizada como mensagem, mesmo sem mudanca.
+    if (limpo === '/oi') {
+      setDraftMsg('')
+      if (erroLigacao) {
+        setThread((prev) => [...prev, { quem: 'auditor', texto: fraseSemLigacao }])
+      } else if (auditoria) {
+        const ids = auditoria.urgentes.map((u) => String(u.id))
+        const chave = ids.join(',')
+        ultimoRelatorioRef.current = chave
+        try {
+          localStorage.setItem('auditor-palacio-relatorio-v1', chave)
+        } catch {
+          /* sem persistencia local */
+        }
+        const texto = ids.length
+          ? MSG.formatarAlerta(ids, auditoria.postadas, auditoria.total)
+          : MSG.formatarTudoEmDia(auditoria.postadas, auditoria.total)
+        setThread((prev) => [...prev, { quem: 'auditor', texto }])
+      }
+      return
+    }
+    if (esperando) return
     setThread((prev) => [...prev, { quem: 'marcus', texto: limpo }])
     setDraftMsg('')
     setEsperando(true)
+    setEstadoAgente('pensando')
     adicionar.mutate({
       dia: diaAtual,
       tipo: 'tarefa',
@@ -156,13 +604,15 @@ export function PalacioHojeCard({
         ultimo = est.estado
         if (est.estado === 'ok') {
           setThread((prev) => [...prev, { quem: 'auditor', texto: est.resposta || '' }])
+          setEstadoAgente('online')
           break
         }
         if (est.estado === 'erro') {
           setThread((prev) => [
             ...prev,
-            { quem: 'auditor', texto: `Não consegui responder agora (${est.erro || 'erro desconhecido'}).` },
+            { quem: 'auditor', texto: MSG.naoRespondeu(est.erro || 'erro desconhecido') },
           ])
+          setEstadoAgente('erro')
           break
         }
         await new Promise((r) => setTimeout(r, 2000))
@@ -170,16 +620,18 @@ export function PalacioHojeCard({
       if (ultimo === 'a_correr') {
         setThread((prev) => [
           ...prev,
-          { quem: 'auditor', texto: 'Ainda a pensar — pergunta de novo daqui a pouco.' },
+          { quem: 'auditor', texto: escolher(MSG.aindaAPensarVariantes) },
         ])
       }
     } catch {
       setThread((prev) => [
         ...prev,
-        { quem: 'auditor', texto: 'Não consegui contactar o Goblin agora.' },
+        { quem: 'auditor', texto: escolher(MSG.naoContactouVariantes) },
       ])
+      setEstadoAgente('erro')
     } finally {
       setEsperando(false)
+      setEstadoAgente((atual) => (atual === 'pensando' ? 'online' : atual))
     }
   }
   const fechados = (dia?.itens ?? []).filter((i) => i.feito && i.tipo !== 'publicacao')
@@ -300,25 +752,30 @@ export function PalacioHojeCard({
   }
 
   if (agente) {
-    const comentarioAgente = auditoria
-      ? auditoria.urgentes.length
-        ? `Atenção: ${auditoria.urgentes.map((u) => `#${u.id}`).join(', ')} ${auditoria.urgentes.length === 1 ? 'está' : 'estão'} sem postar — ${auditoria.postadas}/${auditoria.total} postadas.`
-        : `Tudo em dia: ${auditoria.postadas}/${auditoria.total} publicações postadas, sem urgências.`
-      : 'A carregar a auditoria do Palácio…'
+    const comentarioAgente = erroLigacao
+      ? fraseSemLigacao
+      : ultimoErro
+        ? MSG.provedorFalhou(ultimoErro.modelo, ultimoErro.erro)
+        : auditoria
+          ? auditoria.urgentes.length
+            ? MSG.formatarAlerta(
+                auditoria.urgentes.map((u) => String(u.id)),
+                auditoria.postadas,
+                auditoria.total,
+              )
+            : MSG.formatarTudoEmDia(auditoria.postadas, auditoria.total)
+          : MSG.aCarregar
     return (
       <section
         id="hoje-bloco-palacio"
         className="rounded-[12px] border border-line bg-panel"
       >
         <header className="flex items-center gap-2.5 border-b border-line px-3.5 py-2.5">
-          <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent/50 bg-accent/15 text-accent">
-            <ShieldCheck size={20} />
-            <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-panel bg-emerald-400" />
-          </div>
+          <AvatarGoblin tamanho="grande" estado={estadoVisivel} rotulo={rotuloEstado} />
           <div className="min-w-0">
             <div className="truncate text-[13px] font-semibold text-txt">Goblin</div>
             <div className="truncate text-[10px] text-muted">
-              Vigia publicações e chamados abertos — comenta aqui, eu respondo.
+              {MSG.subtituloChat}
             </div>
           </div>
           <span className="ml-auto rounded-full bg-accent/15 px-1.5 py-0.5 text-[9px] font-bold text-accent">
@@ -338,10 +795,13 @@ export function PalacioHojeCard({
             {somLigado ? <Volume2 size={12} /> : <VolumeX size={12} />}
           </button>
         </header>
-        <div className="space-y-2 px-3.5 py-3">
-          <div className="max-w-[92%] rounded-[10px] rounded-tl-sm bg-panel2 px-2.5 py-2 text-[12px] text-txt">
-            {comentarioAgente}
-          </div>
+        <div className="px-3.5 py-3">
+          <div ref={threadScrollRef} className="max-h-[300px] space-y-2 overflow-y-auto pr-1">
+          {(!auditoria || erroLigacao || ultimoErro) && (
+            <div className="max-w-[92%] rounded-[10px] rounded-tl-sm bg-panel2 px-2.5 py-2 text-[12px] text-txt">
+              {comentarioAgente}
+            </div>
+          )}
           {thread.map((m, i) => (
             <div
               key={i}
@@ -356,16 +816,17 @@ export function PalacioHojeCard({
           ))}
           {esperando && (
             <div className="max-w-[92%] animate-pulse rounded-[10px] rounded-tl-sm bg-panel2 px-2.5 py-2 text-[12px] text-muted">
-              Goblin a escrever…
+              {`${MSG.aEscreverVariantes[Math.floor(segundosEspera / 15) % MSG.aEscreverVariantes.length]}${segundosEspera > 0 ? ` ${segundosEspera}s` : ''}`}
             </div>
           )}
-          <form onSubmit={enviarParaAgente} className="flex items-center gap-1.5 pt-1">
+          </div>
+          <form onSubmit={enviarParaAgente} className="mt-2 flex items-center gap-1.5">
             <input
               value={draftMsg}
               onChange={(e) => setDraftMsg(e.target.value)}
-              placeholder="Responder ao Goblin…"
+              placeholder={MSG.placeholder}
               className="input min-w-0 flex-1"
-              aria-label="Responder ao Goblin"
+              aria-label={MSG.placeholder}
             />
             <button
               type="submit"
@@ -376,7 +837,7 @@ export function PalacioHojeCard({
             </button>
           </form>
           <div className="text-[10px] text-muted">
-            As tuas respostas ficam guardadas no Palácio de hoje.
+            {MSG.rodape}
           </div>
         </div>
       </section>
@@ -415,12 +876,37 @@ export function PalacioHojeCard({
         </div>
       </header>
 
+      {erroLigacao && (
+        <div className="mx-3.5 mt-2.5 rounded-[8px] border border-err/40 bg-err/10 p-2.5">
+          <div className="flex items-center gap-1.5">
+            <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} />
+            <span className="text-[11px] font-semibold text-err">{MSG.semLigacaoTitulo}</span>
+          </div>
+          <div className="mt-0.5 text-[10px] text-err/80">
+            {fraseSemLigacaoBanner}
+          </div>
+        </div>
+      )}
+
+      {ultimoErro && !erroLigacao && (
+        <div className="mx-3.5 mt-2.5 rounded-[8px] border border-err/40 bg-err/10 p-2.5">
+          <div className="flex items-center gap-1.5">
+            <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} />
+            <span className="text-[11px] font-semibold text-err">{MSG.provedorTitulo}</span>
+          </div>
+          <div className="mt-0.5 text-[10px] text-err/80">
+            {MSG.provedorFalhou(ultimoErro.modelo, ultimoErro.erro)}
+          </div>
+        </div>
+      )}
+
       {auditoria &&
         (auditoria.urgentes.length > 0 ||
           auditoria.inconsistencias.length > 0 ||
           auditoria.futuras_sem_foto.length > 0) && (
           <div className="mx-3.5 mt-2.5 rounded-[8px] border border-warn/40 bg-warn/10 p-2.5">
             <div className="flex items-center gap-1.5">
+              <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} />
               <span className="text-[11px] font-semibold text-txt">Goblin</span>
               <span className="rounded-full bg-accent/15 px-1.5 py-0.5 text-[9px] font-bold text-accent">
                 AO VIVO
@@ -440,11 +926,10 @@ export function PalacioHojeCard({
               </button>
             </div>
             <div className="mt-0.5 text-[10px] text-muted">
-              Vigia publicações postadas/não postadas e chamados abertos — avisa com som e sinal
-              visual.
+              {MSG.subtituloBanner}
             </div>
             <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-warn">
-              <AlertTriangle size={12} /> Urgências publicações
+              <AlertTriangle size={12} /> {MSG.tituloUrgencias}
               <span className="ml-auto text-[10px] font-normal text-muted">
                 {auditoria.postadas}/{auditoria.total} postadas
               </span>

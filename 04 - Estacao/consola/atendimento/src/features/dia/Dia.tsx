@@ -133,6 +133,7 @@ export function Dia() {
             obrigacoes={obrigacoes.filter((o) => !o.feito && !o.atrasado)}
             tarefas={tarefas.filter((t) => !t.feito && !t.atrasado)}
             auditoria={palacio.data?.auditoria}
+            erroLigacao={palacio.isError}
           />
           <PalacioAtrasadosCard atrasados={atrasados} recolherApos={20} />
         </div>

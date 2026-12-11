@@ -41,7 +41,7 @@ A **Consola da Raven** é a estação de trabalho soberana (`04 - Estacao`) — 
 | **F2** | A cara (híbrida: o R3F monta a cena, o `Face.tsx` corre o `passo()` imperativo) | ✅ |
 | **F3** | Chat + Input (o nervo `POST /api/fala` + o SSE `/eventos`) | ✅ |
 | **F4** | Os Sistemas — metade ✅: rota `GET /api/estado_jogo`, contrato `estado_jogo.exemplo.json`, painel vivo | ⏳ **falta o MOTOR publicar** |
-| **F5** | Os Servidores (o mordomo `gerir_visor.ps1` + `POST /admin/mordomo`) | ✅ **gere hub + voz** |
+| **F5** | Os Servidores (o mordomo `gerir_visor.ps1` + `POST /admin/mordomo`) | ✅ **gere consola + hub + voz + ponte** (ver [[raven_arvore_processos_conexoes_agentes]]) |
 | **F6** | A retirada do visor antigo (`rosto.js`, `rosto3d.js`, `visao.js`, `escuta.js`, `visor/index.html`) | ✅ **feita a 2026-10-23** (`GET /` → `302` `:5173`) |
 | **F7** | O corpo VRM (2026-10-20): VRM 1.0 ativo, 24 expressões, visemas, gestos `.vrma`, idle e palco por hora | 🟢 |
 
@@ -66,10 +66,11 @@ A **Consola da Raven** é a estação de trabalho soberana (`04 - Estacao`) — 
 
 * **hub** — `python servidor.py --porta 8770` (na pasta `visor/`) → `127.0.0.1:8770`
 * **a voz** — `04 - Estacao/tts_bridge/iniciar.ps1` (venv `.venv`) → `127.0.0.1:8123` (Kokoro `pf_dora`)
+* **a ponte** — `python -m atendimento.ponte_muse --porta 8776` (via mordomo `Start-PonteMuse`) → `127.0.0.1:8776`
 * **a consola** — `npm run dev` (na pasta `consola/`) → `5173` (escuta na LAN; no iPad: `http://<ip-do-pc>:5173`)
 * **o mordomo** — `visor/gerir_visor.ps1` (menu, ou `-Acao listar|parar|arrancar|reiniciar`). Na consola há o botão **Reboot Mordomo**. ==Deixa diário em `visor/mordomo.log`.==
 * **o plugin (o nervo)** — `.opencode/plugin/visor_raven.ts`, em `C:\Users\marcu\Raven\.opencode\` (e espelhado no `abismo`). ==É o TODO da ponte: publica a fala, o 💭, a atividade, o provider, as stats e os MCP; e lê a fala do Criador (`fala_usuario.json`).== **Só carrega no arranque do opencode** — mudá-lo exige reiniciar. ==O `glob`/`rg` salta a dotfolder `.opencode`: ler o ficheiro, nunca concluir pela ausência.==
-* **Ordem ao reiniciar:** (1) a voz; (2) o hub (ou o mordomo, que sobe **hub + voz**); (3) `npm run dev`; (4) reiniciar o **opencode** (para o plugin); (5) ligar o plugin do `raven_copilot` e correr o jogo (para a F4).
+* **Ordem canónica:** `visor/acender_raven.bat` (porta única) — (1) consola; (2) mordomo (`reiniciar`: hub + voz + ponte); (3) agente opencode (para o plugin). Manual só em diagnóstico. Mapa completo e comparação com os docs antigos em [[raven_arvore_processos_conexoes_agentes]].
 
 ---
 

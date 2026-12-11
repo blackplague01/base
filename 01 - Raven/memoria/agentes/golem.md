@@ -4,6 +4,7 @@
 
 **Nome:** **Golem**.
 **Casa:** o nó **`no:DESKTOP-SKS8FD7`** — a máquina Dell. Campo em `C:\Users\Dell\abismo`; o projeto do jogo em `C:\Users\Dell\abismo\projeto\abismo`.
+**Estado (2026-12-11):** **desativado no Dell por ora** — não é mão viva na Administração (vivas: nativa + macbunto). A função mantém-se; reativa-se correndo `no_agente.bat` na Dell. Ver [[raven_arvore_processos_conexoes_agentes]].
 
 ## O que é
 

@@ -16,6 +16,7 @@ import {
   usePreferenciasPainel,
 } from '../hoje/preferenciasHoje'
 import { navegar } from '../../shell/useRota'
+import { ModeloGoblin } from './ModeloGoblin'
 
 function urlPonte(rel: string): string {
   if (typeof window === 'undefined') return rel
@@ -163,6 +164,16 @@ export function Ajustes({ status }: { status?: AtendimentoStatus }) {
             Versao: <b className="text-txt">{status?.versao ?? '--'}</b>
           </span>
         </div>
+      </section>
+
+      <section className="rounded-[12px] border border-line bg-panel p-4">
+        <h2 className="mb-1 font-semibold">Agente Goblin</h2>
+        <p className="mb-3 text-[12px] text-muted">
+          Provider e modelo usados quando o widget do Palácio pergunta ao Goblin.
+          A escolha fica sincronizada nas preferências do painel e é forçada na
+          chamada, não depende do frontmatter do agente.
+        </p>
+        <ModeloGoblin />
       </section>
 
       <section className="rounded-[12px] border border-line bg-panel p-4">

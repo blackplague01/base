@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blackplague.local/goblin/ficha-dia.schema.json",
+  "title": "Ficha do Dia — contrato do Goblin",
+  "description": "Ficha estruturada que o backend do Atendimento deve emitir para o Goblin ler, em vez do retrato em texto corrido de api.py:_auditor_retrato(). Todos os campos sao derivados de palacio.py (resumo_dia, item_json, auditoria_publicacoes), de passes.py e de ponte_muse.py (painel_admin_dados). Proposta: 2026-12-11. Ainda nao implementada.",
+  "type": "object",
+  "required": ["versao", "gerado_em", "dia_referencia", "fontes"],
+  "additionalProperties": false,
+  "properties": {
+    "versao": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Versao do contrato. Subir quando um campo mudar de significado."
+    },
+    "gerado_em": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Quando a ficha foi montada (ISO 8601, fuso local)."
+    },
+    "dia_referencia": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "O dia tratado como 'hoje'. E o mesmo dia_referencia da auditoria."
+    },
+    "agente": {
+      "type": "object",
+      "description": "Quem vai ler esta ficha.",
+      "additionalProperties": false,
+      "properties": {
+        "nome": { "type": "string", "const": "goblin" },
+        "modelo": { "type": "string", "description": "Lido do modelID do evento da execucao; quando o evento nao traz, usa o modelo gravado nas preferencias do painel (goblin.modelo) e imposto com --model. Nunca uma constante no codigo." },
+        "sessao": { "type": "string", "description": "session.id do opencode, para cruzar com o log." }
+      }
+    },
+
+    "dia": {
+      "type": "object",
+      "description": "palacio.py:resumo_dia(conn, dia).",
+      "additionalProperties": false,
+      "properties": {
+        "disponivel": { "type": "boolean" },
+        "dia": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "fechado": { "type": "boolean" },
+        "fechado_em": { "type": "string" },
+        "conclusoes": { "type": "array", "items": { "type": "string" } },
+        "contagens": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tarefas": { "type": "integer", "minimum": 0 },
+            "obrigacoes": { "type": "integer", "minimum": 0 },
+            "criacoes": { "type": "integer", "minimum": 0 },
+            "abertas": { "type": "integer", "minimum": 0 },
+            "feitas": { "type": "integer", "minimum": 0 },
+            "atrasadas": { "type": "integer", "minimum": 0 },
+            "vencem_hoje": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+
+    "itens": {
+      "type": "array",
+      "description": "Todos os itens do dia, sem truncagem. palacio.py:item_json().",
+      "items": { "$ref": "#/$defs/item" }
+    },
+    "publicacoes": {
+      "type": "array",
+      "description": "Atalho: os itens de 'itens' com tipo == 'publicacao'.",
+      "items": { "$ref": "#/$defs/item" }
+    },
+    "atrasados": {
+      "type": "array",
+      "description": "palacio.py:atrasados(conn). Itens abertos com prazo vencido.",
+      "items": { "$ref": "#/$defs/item" }
+    },
+    "vencem_hoje": {
+      "type": "array",
+      "description": "palacio.py:vencem_hoje(conn).",
+      "items": { "$ref": "#/$defs/item" }
+    },
+
+    "auditoria": {
+      "type": "object",
+      "description": "palacio.py:auditoria_publicacoes(conn, dia). Deterministica e sempre atual.",
+      "required": ["dia_referencia", "total", "postadas", "urgentes", "vencidas", "hoje_nao_postadas", "futuras_sem_foto", "fora_campanha", "inconsistencias"],
+      "additionalProperties": false,
+      "properties": {
+        "dia_referencia": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "total": { "type": "integer", "minimum": 0 },
+        "postadas": { "type": "integer", "minimum": 0 },
+        "urgentes": {
+          "type": "array",
+          "description": "vencidas + hoje_nao_postadas. Mantido por compatibilidade; para classificar use os dois campos separados.",
+          "items": { "$ref": "#/$defs/item" }
+        },
+        "vencidas": {
+          "type": "array",
+          "description": "Vermelho: dia < hoje e nao publicada.",
+          "items": { "$ref": "#/$defs/item" }
+        },
+        "hoje_nao_postadas": {
+          "type": "array",
+          "description": "Ambar: dia == hoje e nao publicada.",
+          "items": { "$ref": "#/$defs/item" }
+        },
+        "futuras_sem_foto": {
+          "type": "array",
+          "description": "Info: IDs de futuras (dia >= hoje) sem foto.",
+          "items": { "type": "integer" }
+        },
+        "fora_campanha": {
+          "type": "array",
+          "description": "Info: IDs com subtarefa_de nulo.",
+          "items": { "type": "integer" }
+        },
+        "inconsistencias": {
+          "type": "array",
+          "description": "Vermelho: strings ja formatadas pelo servidor.",
+          "items": { "type": "string" }
+        }
+      }
+    },
+
+    "chamados": {
+      "type": "object",
+      "description": "Recorte de ponte_muse.py:painel_admin_dados() (/ponte-admin/painel). So os que interessam ao Palacio.",
+      "additionalProperties": false,
+      "properties": {
+        "abertos_total": { "type": "integer", "minimum": 0 },
+        "urgentes_abertos": { "type": "integer", "minimum": 0, "description": "Estrito: prioridade == 'urgente'." },
+        "prioritarios_abertos": { "type": "integer", "minimum": 0, "description": "'urgente' + 'alta'." },
+        "lista": {
+          "type": "array",
+          "description": "Chamados nao resolvidos com palacio_id != null ou assunto de Palacio.",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "id": { "type": "string" },
+              "de": { "type": "string" },
+              "para": { "type": "string" },
+              "assunto": { "type": "string" },
+              "prioridade": { "type": "string", "enum": ["urgente", "alta", "normal", "baixa"] },
+              "acao_requerida": { "type": "string" },
+              "palacio_id": { "type": ["integer", "null"] },
+              "em_resposta_a": { "type": "string" },
+              "quando": { "type": "string" },
+              "prazo_em": { "type": "string" },
+              "resolvido": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+
+    "goblin": {
+      "type": "object",
+      "description": "Estado de cota do Goblin. Ver LIMITES-E-GAMIFICACAO.md.",
+      "required": ["cota_acoes_por_hora", "acoes_usadas_na_hora", "pode_agir"],
+      "additionalProperties": false,
+      "properties": {
+        "cota_acoes_por_hora": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "1 hoje; 2 e 3 conforme gamificacao."
+        },
+        "acoes_usadas_na_hora": { "type": "integer", "minimum": 0 },
+        "pode_agir": { "type": "boolean" },
+        "proxima_acao_em": { "type": ["string", "null"], "format": "date-time" },
+        "nivel": { "type": "integer", "minimum": 1 },
+        "titulo": { "type": "string" },
+        "xp": { "type": "number", "minimum": 0 }
+      }
+    },
+
+    "acoes_sugeridas": {
+      "type": "array",
+      "description": "O que o Goblin pode fazer com a cota. Ordenadas por risco crescente; o Goblin escolhe no maximo uma por hora.",
+      "items": {
+        "type": "object",
+        "required": ["id", "tipo", "alvo", "descricao", "risco", "reversivel"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "description": "Estavel, para a acao ser referenciada no registo." },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "criar_tarefa",
+              "atualizar_item",
+              "marcar_feito",
+              "abrir_chamado",
+              "responder_chamado",
+              "corrigir_estado_post",
+              "ligar_publicacao_cliente",
+              "aviso_no_widget"
+            ]
+          },
+          "alvo": {
+            "type": "object",
+            "description": "O que a acao toca. Ex.: {\"palacio_id\": 54} ou {\"chamado_id\": \"msg_…\"}.",
+            "additionalProperties": true
+          },
+          "descricao": { "type": "string", "description": "Uma frase, em portugues, do que a acao faz." },
+          "risco": { "type": "string", "enum": ["baixo", "medio", "alto"] },
+          "reversivel": { "type": "boolean" },
+          "exige_aprovacao_marcus": { "type": "boolean", "default": false },
+          "rota": { "type": "string", "description": "Rota do hub que executa a acao." },
+          "payload": { "type": "object", "additionalProperties": true }
+        }
+      }
+    },
+
+    "fontes": {
+      "type": "array",
+      "description": "Cada fonte diz se respondeu. Se falhar, o Goblin diz que nao alcanca e qual — nunca inventa.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["nome", "ok"],
+        "additionalProperties": false,
+        "properties": {
+          "nome": { "type": "string", "examples": ["palacio_dia", "auditoria", "chamados", "status"] },
+          "rota": { "type": "string" },
+          "ok": { "type": "boolean" },
+          "erro": { "type": "string" },
+          "consultado_em": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  },
+
+  "$defs": {
+    "item": {
+      "type": "object",
+      "description": "palacio.py:item_json(). Nenhum campo e truncado.",
+      "required": ["id", "dia", "tipo", "texto", "feito"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "integer", "description": "#ID canonico (palacio_id)." },
+        "dia": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "tipo": { "type": "string", "enum": ["tarefa", "obrigacao", "publicacao", "criacao", "campanha"] },
+        "texto": { "type": "string", "maxLength": 500 },
+        "materia": { "type": "string", "maxLength": 120 },
+        "alvo": { "type": "string", "maxLength": 120 },
+        "prioridade": { "type": "string", "enum": ["alta", "media", "baixa"] },
+        "hora": { "type": "string", "pattern": "^$|^\\d{1,2}:\\d{2}$" },
+        "aviso": { "type": "string", "pattern": "^$|^\\d{1,2}:\\d{2}$" },
+        "observacao": { "type": "string", "maxLength": 2000 },
+        "prazo": { "type": "string" },
+        "atrasado": { "type": "boolean" },
+        "dias_atraso": { "type": "integer", "minimum": 0 },
+        "vence_hoje": { "type": "boolean" },
+        "estado_prazo": { "type": "string", "enum": ["feito", "sem_prazo", "atrasado", "vence_hoje", "futuro"] },
+        "status": { "type": "string", "enum": ["aberto", "fazendo", "feito", "cancelado"] },
+        "feito": { "type": "boolean" },
+        "link_publicado": { "type": "string", "maxLength": 500 },
+        "formato": { "type": "string", "maxLength": 40 },
+        "foto": { "type": "string", "maxLength": 2000 },
+        "estado_post": {
+          "type": "string",
+          "description": "planejado | agendado | publicado. 'agendado' exige prova no Instagram.",
+          "maxLength": 40
+        },
+        "pontos_base": { "type": "number", "minimum": 0 },
+        "pontos_total": { "type": "number", "minimum": 0, "description": "Derivado: pontos_base + soma dos passes." },
+        "dono_vez": { "type": "string", "enum": ["", "Marcus", "Raven", "Mercurio"] },
+        "subtarefa_de": { "type": ["integer", "null"] },
+        "ordem": { "type": "integer", "minimum": 0 },
+        "criado_em": { "type": "string" },
+        "feito_em": { "type": "string" },
+        "origem": { "type": "string" },
+        "passes": {
+          "type": "array",
+          "description": "So vem no item individual (palacio.py:_anexar_pontos), nao na lista.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "integer" },
+              "tarefa_id": { "type": "integer" },
+              "chamado_id": { "type": "string" },
+              "de": { "type": "string" },
+              "para": { "type": "string" },
+              "quando": { "type": "string" },
+              "pontos": { "type": "number" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -33,6 +33,8 @@ atendimento/muse_token.txt
 atendimento/gemini_key.txt
 atendimento/preferencias_painel.json
 preferencias_painel.json
+atendimento/modelos_goblin.json
+atendimento/auditor_ultimo.json
 muse_token.txt
 gemini_key.txt
 

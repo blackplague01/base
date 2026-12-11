@@ -54,7 +54,8 @@ import {
 import { avatarCtl } from "./avatarCtl"
 // O oficial é o VRM com as 24 expressões injetadas (2026-10-27). O `raven.vrm`
 // fica como base do VRoid, intacto.
-const VRM_PADRAO = "/assets/raven_oficial.vrm"
+// Teste realista temporário como padrão (2026-11-28) — oficial: "/assets/raven_oficial.vrm"
+const VRM_PADRAO = "/assets/raven_realista_teste.vrm"
 const VRM_TESTE = "/assets/raven_teste.vrm"
 /** O prefixo das expressões que o injetor grava no próprio VRM. */
 const PREFIXO = "Raven_"
@@ -62,9 +63,16 @@ const PREFIXO = "Raven_"
 /** O `?vrm=` ainda manda (ensaio pontual); sem ele, a LOJA decide o corpo. */
 function urlVrm(modelo: "oficial" | "teste"): string {
   if (typeof window === "undefined") return VRM_PADRAO
+  const padrao = modelo === "teste" ? VRM_TESTE : VRM_PADRAO
   const daQuery = new URLSearchParams(window.location.search).get("vrm")
-  if (daQuery) return daQuery
-  return modelo === "teste" ? VRM_TESTE : VRM_PADRAO
+  if (!daQuery) return padrao
+  // ?vrm=1 / ?vrm=true são só o interruptor de ligar o corpo — nunca um URL
+  // (tratá-los como caminho fazia o loader ler o index.html e apagar a cara).
+  const v = daQuery.trim().toLowerCase()
+  if (v === "1" || v === "true" || v === "on") return padrao
+  if (v === "oficial") return "/assets/raven_oficial.vrm"
+  if (v === "teste") return VRM_TESTE
+  return daQuery
 }
 type AlvoMorph = { malha: THREE.Mesh; indice: number }
 
