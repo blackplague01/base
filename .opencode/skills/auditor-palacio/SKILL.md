@@ -77,9 +77,12 @@ aviso (aba **Dia**) do Atendimento.
 No widget o Goblin **não carrega esta skill nem chama ferramentas**: o hub
 monta o retrato (`_auditor_retrato`) a partir da mesma auditoria/tarefas
 acima e dilui-o no prompt, já separado por `VENCIDAS`, `PARA HOJE` e
-`TAREFAS de hoje` (com estado, atraso e foto por item). Aí ele só retira
-desse conteúdo: responde só com o que lá está; se faltar um dado, diz em
-uma frase que esse dado não está aqui.
+`TAREFAS de hoje` (com estado, atraso e foto por item), mais o bloco
+estático `CONTEXTO DO WIDGET` (onde vive, estados, som, comandos `/oi` e
+`/clear`, capacidades e limites). Aí ele só retira desse conteúdo: responde
+só com o que lá está; se faltar um dado, diz em uma frase que esse dado não
+está aqui. Perguntas sobre ele/widget/melhorias respondem-se desse contexto
+— ideias de melhoria rotuladas como ideias suas, nunca como factos.
 
 ## 4. Limites duros
 

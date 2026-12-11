@@ -30,6 +30,9 @@ import time
 import urllib.error
 import urllib.request
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 
 def chamar(metodo: str, url: str, corpo: dict | None = None, timeout: int = 30):
     dados = json.dumps(corpo).encode("utf-8") if corpo is not None else None

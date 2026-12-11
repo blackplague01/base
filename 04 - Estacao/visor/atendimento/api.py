@@ -1379,6 +1379,31 @@ def _modelo_do_evento(evento: Any) -> str:
     return ""
 
 
+def _widget_contexto() -> str:
+    """Contexto estatico do proprio widget, para o Goblin saber onde vive.
+
+    Sem isto, perguntas sobre si/widget caiam no "esse dado nao esta no
+    retrato" — o retrato so trazia dados do Palacio.
+    """
+    return (
+        "CONTEXTO DO WIDGET (sabes isto de ti; nao e dado do hub): vives no "
+        "Palacio de Hoje — chat na aba Hoje e banner na aba Dia do Atendimento. "
+        "Os teus estados sao online, a pensar, erro (inclui sem ligacao ao hub) "
+        "e silenciado; tens som cavernoso de alerta (com atrasados repete de "
+        "minuto em minuto; em cada mensagem tua, desligavel em Sistema -> "
+        "Ajustes) e o botao de silencio no cabecalho. Comandos do utilizador: "
+        "/oi = lista detalhada atualizada na hora; /clear = limpa a conversa. "
+        "Capacidades: vigiar publicacoes (postadas x nao postadas, vencidas e "
+        "de hoje) e tarefas do dia, responder curto com #IDs primeiro, avisar "
+        "sem ligacao e com erro. Limites: nao publicas, nao apagas, nao marcas "
+        "feito, nao diagnosticas codigo. Perguntas sobre ti, o widget ou "
+        "melhorias: responde a partir DESTE contexto; ideias de melhoria sao "
+        "rotuladas como ideias tuas ('Ideia minha: ...'), nunca como factos, "
+        "e no maximo uma ou duas. Tom de vigia sempre: curto, factual, sem "
+        "picardia nem desculpas longas, mesmo sob provocacao."
+    )
+
+
 def _auditor_correr(job_id: str, mensagem: str) -> None:
     """Pergunta ao agente Goblin (opencode) e devolve so o texto final."""
     modelo = _auditor_modelo()
@@ -1394,6 +1419,7 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
     raiz = Path(__file__).resolve().parents[3]
     pedido = (
         f"{_auditor_retrato()}\n\n"
+        f"{_widget_contexto()}\n\n"
         f"Pergunta do Marcus: {mensagem}\n\n"
         "Responde JA, em portugues, SEM carregar skills nem chamar ferramentas: "
         "usa SO os dados do retrato acima. Saudacao ('oi', 'ola') cumprimenta "
