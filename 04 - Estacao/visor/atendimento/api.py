@@ -10,8 +10,13 @@ from __future__ import annotations
 import calendar
 import json
 import logging
+import os
 import re
+import shutil
 import socket
+import subprocess
+import threading
+import uuid
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -380,6 +385,7 @@ def agenda_palacio(params: dict[str, Any] | None = None) -> dict[str, Any]:
                 "arquivo": palacio_mod.arquivo(conn),
                 "atrasados": palacio_mod.atrasados(conn),
                 "vencem_hoje": palacio_mod.vencem_hoje(conn),
+                "auditoria": palacio_mod.auditoria_publicacoes(conn),
             }
         dia = (
             palacio_mod.normalizar_dia(_param(params, "dia"))
@@ -393,6 +399,7 @@ def agenda_palacio(params: dict[str, Any] | None = None) -> dict[str, Any]:
             "arquivo": palacio_mod.arquivo(conn),
             "atrasados": palacio_mod.atrasados(conn),
             "vencem_hoje": palacio_mod.vencem_hoje(conn),
+            "auditoria": palacio_mod.auditoria_publicacoes(conn, dia),
         }
     finally:
         conn.close()
@@ -1093,6 +1100,143 @@ def palacio_delete(payload: dict[str, Any]) -> dict[str, Any]:
     finally:
         conn.close()
     return {"ok": True}
+
+
+_AUDITOR_JOBS: dict[str, dict[str, Any]] = {}
+_AUDITOR_LOCK = threading.Lock()
+
+
+def _auditor_retrato() -> str:
+    """Retrato curto da auditoria, para o Goblin responder sem chamar ferramentas."""
+    conn = _conn()
+    try:
+        clientes_mod.garantir_schema(conn)
+        aud = palacio_mod.auditoria_publicacoes(conn)
+    finally:
+        conn.close()
+    urg = (
+        " | ".join(
+            f"#{u['id']} ({str(u.get('texto') or 'sem texto')[:40]}) previsto {u['dia']}"
+            for u in aud["urgentes"]
+        )
+        or "nenhuma"
+    )
+    return (
+        "AUDITORIA DO HUB (dados vivos, nao precisas de ler nada): "
+        f"{aud['postadas']}/{aud['total']} postadas; urgentes (vencidas ou de hoje AINDA NAO "
+        f"publicadas; a data e o dia PREVISTO, nunca o dia em que foram publicadas): {urg}; "
+        f"futuras sem foto ({len(aud['futuras_sem_foto'])}): {aud['futuras_sem_foto']}; "
+        f"fora da campanha: {aud['fora_campanha']}; "
+        f"inconsistencias: {aud['inconsistencias'] or 'nenhuma'}."
+    )
+
+
+def _auditor_atualizar(job_id: str, **campos: Any) -> None:
+    with _AUDITOR_LOCK:
+        job = _AUDITOR_JOBS.get(job_id)
+        if job is not None:
+            job.update(campos)
+
+
+def _auditor_opencode() -> Path | None:
+    """Localiza o binario do opencode que carrega o agente Goblin."""
+    exe = shutil.which("opencode.exe")
+    if exe:
+        return Path(exe)
+    candidato = (
+        Path(os.environ.get("APPDATA", ""))
+        / "npm"
+        / "node_modules"
+        / "opencode-ai"
+        / "bin"
+        / "opencode.exe"
+    )
+    return candidato if candidato.is_file() else None
+
+
+def _auditor_correr(job_id: str, mensagem: str) -> None:
+    """Pergunta ao agente Goblin (opencode) e devolve so o texto final."""
+    exe = _auditor_opencode()
+    if exe is None:
+        _auditor_atualizar(job_id, estado="erro", erro="opencode.exe nao encontrado")
+        return
+    raiz = Path(__file__).resolve().parents[3]
+    pedido = (
+        f"{_auditor_retrato()}\n\n"
+        f"Pergunta do Marcus: {mensagem}\n\n"
+        "Responde JA, em portugues, no maximo 2 frases, sem carregar skills nem "
+        "chamar ferramentas: usa so o retrato acima. Se a pergunta exigir um dado "
+        "que nao esta no retrato, diz em uma frase que esse dado nao esta aqui."
+    )
+    cmd = [str(exe), "run", "--agent", "goblin", "--format", "json", pedido]
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(raiz),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=240,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except subprocess.TimeoutExpired:
+        _auditor_atualizar(job_id, estado="erro", erro="o Goblin demorou mais de 4 minutos")
+        return
+    except Exception as exc:  # noqa: BLE001
+        _auditor_atualizar(job_id, estado="erro", erro=f"{type(exc).__name__}: {exc}")
+        return
+    partes: list[str] = []
+    for linha in (proc.stdout or "").splitlines():
+        linha = linha.strip()
+        if not linha.startswith("{"):
+            continue
+        try:
+            evento = json.loads(linha)
+        except json.JSONDecodeError:
+            continue
+        if evento.get("type") != "text":
+            continue
+        texto = str((evento.get("part") or {}).get("text") or "").strip()
+        if texto:
+            partes.append(texto)
+    resposta = "\n\n".join(partes).strip()
+    if resposta:
+        _auditor_atualizar(job_id, estado="ok", resposta=resposta, modelo="opencode-go/minimax-m4")
+        return
+    cauda = [
+        l for l in (proc.stderr or "").splitlines() if l.strip() and "omniroute-plugin" not in l
+    ]
+    detalhe = " | ".join(cauda[-3:])[:400] or f"saida {proc.returncode}"
+    _auditor_atualizar(job_id, estado="erro", erro=f"sem resposta do Goblin ({detalhe})")
+
+
+def auditor_perguntar(payload: dict[str, Any]) -> dict[str, Any]:
+    mensagem = str(payload.get("mensagem") or "").strip()
+    if not mensagem:
+        raise ValueError("mensagem obrigatoria")
+    job_id = uuid.uuid4().hex[:12]
+    with _AUDITOR_LOCK:
+        _AUDITOR_JOBS[job_id] = {
+            "id": job_id,
+            "estado": "a_correr",
+            "mensagem": mensagem,
+            "resposta": "",
+            "erro": "",
+        }
+        while len(_AUDITOR_JOBS) > 50:
+            _AUDITOR_JOBS.pop(next(iter(_AUDITOR_JOBS)))
+    threading.Thread(target=_auditor_correr, args=(job_id, mensagem), daemon=True).start()
+    return {"ok": True, "id": job_id, "estado": "a_correr"}
+
+
+def auditor_estado(payload: dict[str, Any]) -> dict[str, Any]:
+    job_id = str(payload.get("id") or "")
+    with _AUDITOR_LOCK:
+        job = dict(_AUDITOR_JOBS.get(job_id) or {})
+    if not job:
+        raise ValueError("trabalho nao encontrado")
+    return {"ok": True, **job}
 
 
 def palacio_fechar(payload: dict[str, Any]) -> dict[str, Any]:

@@ -39,7 +39,8 @@ def _parse_iso(valor: str) -> datetime | None:
 
 def _eh_observado_sem_acao(m: dict[str, Any]) -> bool:
     assunto = str(m.get("assunto") or "").strip().lower()
-    if not assunto.startswith("observado:"):
+    corpo = str(m.get("mensagem") or "").strip().lower()
+    if not (assunto.startswith("observado:") or corpo.startswith("observado")):
         return False
     cat = str(m.get("categoria") or "geral").strip().lower()
     if cat in {"aprovacao", "incidente", "lead_quente"}:

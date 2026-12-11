@@ -195,6 +195,8 @@ export interface DebugArteItem {
   pausas?: Array<{ de: string; ate: string | null; por?: string }>
   post_ref?: ArtePostRef | null
   papel?: string
+  estado_arte?: string
+  transparente_pct?: number
   tamanho_bytes?: number
   thumb: string
   full: string
@@ -206,12 +208,30 @@ export interface DebugArtesGrupo {
   itens: DebugArteItem[]
 }
 
+export interface DebugArtesPilha {
+  chave: string
+  rotulo: string
+  tipo?: string
+  campanha_id?: number | null
+  pais?: string[]
+  palacio_ids?: number[]
+  posts?: number
+  stories?: number
+  cartas?: number
+  itens: DebugArteItem[]
+  postados?: number
+}
+
 export interface DebugArtesDados {
   ok: boolean
   drive_ok: boolean
   gerado_em?: string
   grupos: Record<string, DebugArtesGrupo>
   series?: string[]
+  pilhas?: DebugArtesPilha[]
+  subpilhas?: DebugArtesPilha[]
+  avulsas?: DebugArteItem[]
+  confirmados?: string[]
 }
 
 export interface InsigniaAgente {

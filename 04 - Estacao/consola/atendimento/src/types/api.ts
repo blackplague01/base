@@ -414,6 +414,18 @@ export interface PalacioArquivo {
   fechado_em: string
 }
 
+export interface PalacioAuditoria {
+  dia_referencia: string
+  total: number
+  postadas: number
+  urgentes: PalacioItem[]
+  vencidas: PalacioItem[]
+  hoje_nao_postadas: PalacioItem[]
+  futuras_sem_foto: number[]
+  fora_campanha: number[]
+  inconsistencias: string[]
+}
+
 export interface PalacioResponse {
   ok: boolean
   fonte: 'palacio'
@@ -421,6 +433,7 @@ export interface PalacioResponse {
   arquivo: PalacioArquivo[]
   atrasados?: PalacioItem[]
   vencem_hoje?: PalacioItem[]
+  auditoria?: PalacioAuditoria
 }
 
 // --- atendimento --------------------------------------------------------

@@ -17,6 +17,7 @@ export default defineConfig({
   },
   build: {
     outDir: '../../visor/atendimento_web',
-    emptyOutDir: true,
+    // Nao limpar: abas abertas referenciam chunks com hash antigos.
+    emptyOutDir: false,
   },
 })

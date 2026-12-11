@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   AlertTriangle,
   CalendarClock,
@@ -8,10 +8,15 @@ import {
   Lock,
   Plus,
   RotateCcw,
+  Send,
+  ShieldCheck,
+  Volume2,
+  VolumeX,
 } from 'lucide-react'
 import { hoje } from '../../lib/format'
 import { navegar } from '../../shell/useRota'
-import type { PalacioDia, PalacioItem } from '../../types/api'
+import type { PalacioAuditoria, PalacioDia, PalacioItem } from '../../types/api'
+import { post } from '../../lib/api'
 import {
   useAddPalacio,
   useFecharPalacio,
@@ -33,11 +38,15 @@ export function PalacioHojeCard({
   dia,
   obrigacoes,
   tarefas,
+  auditoria,
+  agente,
   compacto,
 }: {
   dia?: PalacioDia
   obrigacoes: PalacioItem[]
   tarefas: PalacioItem[]
+  auditoria?: PalacioAuditoria
+  agente?: boolean
   compacto?: boolean
 }) {
   const marcarFeito = useFeitoPalacio()
@@ -54,8 +63,125 @@ export function PalacioHojeCard({
   const [confirmarFecho, setConfirmarFecho] = useState(false)
   const [subDraft, setSubDraft] = useState<Record<number, string>>({})
   const [subAberta, setSubAberta] = useState<number | null>(null)
+  const [somLigado, setSomLigado] = useState(true)
+  const [esperando, setEsperando] = useState(false)
+  const urgentesAntesRef = useRef<string | null>(null)
+  const tituloBaseRef = useRef<string | null>(null)
+  const [draftMsg, setDraftMsg] = useState('')
+  const [thread, setThread] = useState<Array<{ quem: 'marcus' | 'auditor'; texto: string }>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('auditor-palacio-thread-v1') || '[]')
+    } catch {
+      return []
+    }
+  })
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('auditor-palacio-thread-v1', JSON.stringify(thread))
+    } catch {
+      /* sem persistencia local */
+    }
+  }, [thread])
+
+  const tocarSinal = () => {
+    try {
+      const Janela = window as unknown as {
+        AudioContext?: typeof AudioContext
+        webkitAudioContext?: typeof AudioContext
+      }
+      const Ctx = Janela.AudioContext || Janela.webkitAudioContext
+      if (!Ctx) return
+      const ctx = new Ctx()
+      void ctx.resume()
+      const osc = ctx.createOscillator()
+      const ganho = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.value = 880
+      ganho.gain.setValueAtTime(0.06, ctx.currentTime)
+      ganho.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22)
+      osc.connect(ganho)
+      ganho.connect(ctx.destination)
+      osc.start()
+      osc.stop(ctx.currentTime + 0.25)
+    } catch {
+      /* audio indisponivel sem gesto do utilizador */
+    }
+  }
+
+  useEffect(() => {
+    if (!auditoria) return
+    const ids = auditoria.urgentes.map((u) => String(u.id))
+    const chave = ids.join(',')
+    const antes = urgentesAntesRef.current
+    urgentesAntesRef.current = chave
+    if (antes === null || antes === chave) return
+    const antesSet = new Set(antes.split(',').filter(Boolean))
+    if (somLigado && ids.some((id) => !antesSet.has(id))) tocarSinal()
+  }, [auditoria, somLigado])
+
+  useEffect(() => {
+    if (tituloBaseRef.current === null) tituloBaseRef.current = document.title
+    const base = tituloBaseRef.current
+    document.title = auditoria && auditoria.urgentes.length > 0 ? `(!) ${base}` : base
+    return () => {
+      document.title = base
+    }
+  }, [auditoria])
 
   const diaAtual = dia?.dia || hoje()
+  const enviarParaAgente = async (ev: React.FormEvent) => {
+    ev.preventDefault()
+    const limpo = draftMsg.trim()
+    if (!limpo || esperando) return
+    setThread((prev) => [...prev, { quem: 'marcus', texto: limpo }])
+    setDraftMsg('')
+    setEsperando(true)
+    adicionar.mutate({
+      dia: diaAtual,
+      tipo: 'tarefa',
+      texto: `Marcus → Auditor: ${limpo}`,
+      prioridade: 'media',
+    })
+    try {
+      const criado = await post<{ ok: boolean; id: string }>('/auditor/perguntar', {
+        mensagem: limpo,
+      })
+      let ultimo = ''
+      for (let i = 0; i < 130; i++) {
+        const est = await post<{ ok: boolean; estado: string; resposta?: string; erro?: string }>(
+          '/auditor/estado',
+          { id: criado.id },
+        )
+        ultimo = est.estado
+        if (est.estado === 'ok') {
+          setThread((prev) => [...prev, { quem: 'auditor', texto: est.resposta || '' }])
+          break
+        }
+        if (est.estado === 'erro') {
+          setThread((prev) => [
+            ...prev,
+            { quem: 'auditor', texto: `Não consegui responder agora (${est.erro || 'erro desconhecido'}).` },
+          ])
+          break
+        }
+        await new Promise((r) => setTimeout(r, 2000))
+      }
+      if (ultimo === 'a_correr') {
+        setThread((prev) => [
+          ...prev,
+          { quem: 'auditor', texto: 'Ainda a pensar — pergunta de novo daqui a pouco.' },
+        ])
+      }
+    } catch {
+      setThread((prev) => [
+        ...prev,
+        { quem: 'auditor', texto: 'Não consegui contactar o Goblin agora.' },
+      ])
+    } finally {
+      setEsperando(false)
+    }
+  }
   const fechados = (dia?.itens ?? []).filter((i) => i.feito && i.tipo !== 'publicacao')
   const amanha = somarDias(diaAtual, 1)
   const todosHoje = [...obrigacoes, ...tarefas, ...fechados]
@@ -173,6 +299,90 @@ export function PalacioHojeCard({
     )
   }
 
+  if (agente) {
+    const comentarioAgente = auditoria
+      ? auditoria.urgentes.length
+        ? `Atenção: ${auditoria.urgentes.map((u) => `#${u.id}`).join(', ')} ${auditoria.urgentes.length === 1 ? 'está' : 'estão'} sem postar — ${auditoria.postadas}/${auditoria.total} postadas.`
+        : `Tudo em dia: ${auditoria.postadas}/${auditoria.total} publicações postadas, sem urgências.`
+      : 'A carregar a auditoria do Palácio…'
+    return (
+      <section
+        id="hoje-bloco-palacio"
+        className="rounded-[12px] border border-line bg-panel"
+      >
+        <header className="flex items-center gap-2.5 border-b border-line px-3.5 py-2.5">
+          <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent/50 bg-accent/15 text-accent">
+            <ShieldCheck size={20} />
+            <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-panel bg-emerald-400" />
+          </div>
+          <div className="min-w-0">
+            <div className="truncate text-[13px] font-semibold text-txt">Goblin</div>
+            <div className="truncate text-[10px] text-muted">
+              Vigia publicações e chamados abertos — comenta aqui, eu respondo.
+            </div>
+          </div>
+          <span className="ml-auto rounded-full bg-accent/15 px-1.5 py-0.5 text-[9px] font-bold text-accent">
+            AO VIVO
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              const novo = !somLigado
+              setSomLigado(novo)
+              if (novo) tocarSinal()
+            }}
+            aria-label={somLigado ? 'Silenciar aviso sonoro' : 'Ativar aviso sonoro'}
+            title={somLigado ? 'Silenciar aviso sonoro' : 'Ativar aviso sonoro'}
+            className="inline-flex items-center rounded-[6px] border border-line bg-panel2 px-2 py-1 text-muted hover:text-txt"
+          >
+            {somLigado ? <Volume2 size={12} /> : <VolumeX size={12} />}
+          </button>
+        </header>
+        <div className="space-y-2 px-3.5 py-3">
+          <div className="max-w-[92%] rounded-[10px] rounded-tl-sm bg-panel2 px-2.5 py-2 text-[12px] text-txt">
+            {comentarioAgente}
+          </div>
+          {thread.map((m, i) => (
+            <div
+              key={i}
+              className={
+                m.quem === 'marcus'
+                  ? 'ml-auto max-w-[92%] rounded-[10px] rounded-tr-sm bg-accent/15 px-2.5 py-2 text-[12px] text-txt'
+                  : 'max-w-[92%] rounded-[10px] rounded-tl-sm bg-panel2 px-2.5 py-2 text-[12px] text-txt'
+              }
+            >
+              {m.texto}
+            </div>
+          ))}
+          {esperando && (
+            <div className="max-w-[92%] animate-pulse rounded-[10px] rounded-tl-sm bg-panel2 px-2.5 py-2 text-[12px] text-muted">
+              Goblin a escrever…
+            </div>
+          )}
+          <form onSubmit={enviarParaAgente} className="flex items-center gap-1.5 pt-1">
+            <input
+              value={draftMsg}
+              onChange={(e) => setDraftMsg(e.target.value)}
+              placeholder="Responder ao Goblin…"
+              className="input min-w-0 flex-1"
+              aria-label="Responder ao Goblin"
+            />
+            <button
+              type="submit"
+              disabled={!draftMsg.trim() || adicionar.isPending || esperando}
+              className="touch-alvo inline-flex items-center gap-1 rounded-[8px] bg-accent px-2.5 py-1.5 text-[11px] font-semibold text-bg disabled:opacity-50"
+            >
+              <Send size={12} /> Responder
+            </button>
+          </form>
+          <div className="text-[10px] text-muted">
+            As tuas respostas ficam guardadas no Palácio de hoje.
+          </div>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section
       id="hoje-bloco-palacio"
@@ -204,6 +414,58 @@ export function PalacioHojeCard({
           </button>
         </div>
       </header>
+
+      {auditoria &&
+        (auditoria.urgentes.length > 0 ||
+          auditoria.inconsistencias.length > 0 ||
+          auditoria.futuras_sem_foto.length > 0) && (
+          <div className="mx-3.5 mt-2.5 rounded-[8px] border border-warn/40 bg-warn/10 p-2.5">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] font-semibold text-txt">Goblin</span>
+              <span className="rounded-full bg-accent/15 px-1.5 py-0.5 text-[9px] font-bold text-accent">
+                AO VIVO
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const novo = !somLigado
+                  setSomLigado(novo)
+                  if (novo) tocarSinal()
+                }}
+                aria-label={somLigado ? 'Silenciar aviso sonoro' : 'Ativar aviso sonoro'}
+                title={somLigado ? 'Silenciar aviso sonoro' : 'Ativar aviso sonoro'}
+                className="ml-auto inline-flex items-center rounded-[6px] border border-line bg-panel p-1 text-muted hover:text-txt"
+              >
+                {somLigado ? <Volume2 size={12} /> : <VolumeX size={12} />}
+              </button>
+            </div>
+            <div className="mt-0.5 text-[10px] text-muted">
+              Vigia publicações postadas/não postadas e chamados abertos — avisa com som e sinal
+              visual.
+            </div>
+            <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-warn">
+              <AlertTriangle size={12} /> Urgências publicações
+              <span className="ml-auto text-[10px] font-normal text-muted">
+                {auditoria.postadas}/{auditoria.total} postadas
+              </span>
+            </div>
+            {auditoria.urgentes.map((item) => (
+              <div key={item.id} className="mt-1 truncate text-[11px] text-txt">
+                <span className="font-mono font-bold">#{item.id}</span> {item.dia} · {item.texto}{' '}
+                <span className="text-muted">({item.estado_post || 'não postada'})</span>
+              </div>
+            ))}
+            {auditoria.inconsistencias.map((inc) => (
+              <div key={inc} className="mt-1 text-[11px] font-semibold text-red-300">
+                {inc}
+              </div>
+            ))}
+            <div className="mt-1 text-[10px] text-muted">
+              {auditoria.futuras_sem_foto.length} futuras sem foto ·{' '}
+              {auditoria.fora_campanha.length} fora da campanha
+            </div>
+          </div>
+        )}
 
       {mostraForm && (
         <form

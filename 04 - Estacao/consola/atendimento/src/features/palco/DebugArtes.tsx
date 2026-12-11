@@ -9,6 +9,46 @@ function urlArte(rel: string): string {
   return window.location.port === '8770' ? `http://127.0.0.1:8776${rel}` : rel
 }
 
+function tipoDaPilha(p: { chave: string; tipo?: string }): string {
+  if (p.tipo) return p.tipo
+  if (p.chave.startsWith('story-')) return 'story'
+  if (p.chave.startsWith('campanha-')) return 'campanha'
+  if (p.chave.startsWith('minha:') || p.chave.startsWith('pilha-')) return 'minha'
+  return 'post'
+}
+
+function rotuloTipoPilha(tipo: string): string {
+  if (tipo === 'campanha') return 'CAMPANHA'
+  if (tipo === 'story') return 'STORY'
+  if (tipo === 'minha') return 'SUA PILHA'
+  return 'POST'
+}
+
+function classeTipoPilha(tipo: string): string {
+  if (tipo === 'campanha') return 'border-amber-300/70 bg-[#3a2a0a] ring-1 ring-amber-300/50'
+  if (tipo === 'story') return 'border-fuchsia-300/60 bg-[#2b0f30] ring-1 ring-fuchsia-300/40'
+  if (tipo === 'minha') return 'border-dashed border-white/50 bg-[#7a1414]'
+  return 'border-sky-300/60 bg-[#0f2438] ring-1 ring-sky-300/40'
+}
+
+function estadoArteDe(it: DebugArteItem): string {
+  if (it.estado_arte === 'final') return 'final'
+  if (it.estado_arte === 'matriz' && (it.palacio_id != null || (it.publicacoes?.length ?? 0) > 0))
+    return 'formacao'
+  return 'matriz'
+}
+
+function rotuloEstadoArte(estado: string): string {
+  if (estado === 'final') return 'FINAL'
+  if (estado === 'formacao') return 'EM FORMAÇÃO'
+  return 'MATRIZ'
+}
+
+function fundoArte(it: DebugArteItem): string {
+  // Vermelho = transparente sem moldura; escuro proprio = moldura ja incluida.
+  return estadoArteDe(it) === 'final' ? 'bg-[#0c0d13]' : 'bg-[#7a1414]'
+}
+
 function ThumbImg({ rel, alt, className }: { rel: string; alt: string; className?: string }) {
   const [src, setSrc] = useState('')
   useEffect(() => {
@@ -76,6 +116,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const [unidadeGuardando, setUnidadeGuardando] = useState(false)
   const qc = useQueryClient()
   const [pilhaSelecionada, setPilhaSelecionada] = useState<string | null>(null)
+  const [origemPilha, setOrigemPilha] = useState<string | null>(null)
   const [dragAlvo, setDragAlvo] = useState<string | null>(null)
   const [dragMsg, setDragMsg] = useState('')
   const [tocando, setTocando] = useState(false)
@@ -93,6 +134,20 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     } catch {
       /* sem persistência */
     }
+  }, [pilhasNomeadas])
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const tok = tokenDoPainel()
+      fetch(urlArte('/ponte-admin/arte/pilhas-sync'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify({ pilhas: pilhasNomeadas }),
+      }).catch(() => {})
+    }, 800)
+    return () => window.clearTimeout(t)
   }, [pilhasNomeadas])
 
   useEffect(() => {
@@ -141,6 +196,75 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   }
 
   const gruposPilha = useMemo(() => {
+    if (dados?.pilhas?.length) {
+      const canonico = new Map<string, DebugArteItem>()
+      for (const c of Object.keys(grupos)) {
+        for (const it of grupos[c]?.itens ?? []) canonico.set(chaveItem(it), it)
+      }
+      const resolver = (it: DebugArteItem) => canonico.get(chaveItem(it)) ?? it
+      const resolveLista = (lst?: DebugArteItem[]) =>
+        (lst ?? []).map(resolver).sort((a, b) => a.nome.localeCompare(b.nome))
+      const pilhas = (dados.pilhas ?? []).map((p) => {
+        const itens = resolveLista(p.itens)
+        return {
+          chave: p.chave,
+          rotulo: p.rotulo,
+          tipo: tipoDaPilha(p),
+          campanha_id: p.campanha_id ?? null,
+          pais: p.pais ?? [],
+          palacio_ids: p.palacio_ids ?? [],
+          posts: p.posts,
+          stories: p.stories,
+          cartas: p.cartas,
+          itens,
+          postados: p.postados ?? itens.filter((i) => i.postado).length,
+        }
+      })
+      const subpilhas = (dados.subpilhas ?? []).map((p) => {
+        const itens = resolveLista(p.itens)
+        return {
+          chave: p.chave,
+          rotulo: p.rotulo,
+          tipo: tipoDaPilha(p),
+          campanha_id: p.campanha_id ?? null,
+          pais: p.pais ?? [],
+          palacio_ids: p.palacio_ids ?? [],
+          posts: p.posts,
+          stories: p.stories,
+          cartas: p.cartas,
+          itens,
+          postados: p.postados ?? itens.filter((i) => i.postado).length,
+        }
+      })
+      const porNomeSrv = new Map<string, DebugArteItem[]>()
+      for (const [k, nomePilha] of Object.entries(pilhasNomeadas)) {
+        const sep = k.indexOf(':')
+        if (sep < 0) continue
+        const encontrado = canonico.get(k)
+        if (!encontrado) continue
+        const arr = porNomeSrv.get(nomePilha) ?? []
+        arr.push(encontrado)
+        porNomeSrv.set(nomePilha, arr)
+      }
+      for (const [nomePilha, lst] of porNomeSrv) {
+        if (pilhas.some((x) => x.rotulo === nomePilha)) continue
+        pilhas.push({
+          chave: `minha:${nomePilha}`,
+          rotulo: nomePilha,
+          tipo: 'minha',
+          campanha_id: null,
+          pais: [],
+          palacio_ids: [],
+          posts: undefined,
+          stories: undefined,
+          cartas: undefined,
+          itens: [...lst].sort((a, b) => a.nome.localeCompare(b.nome)),
+          postados: lst.filter((i) => i.postado).length,
+        })
+      }
+      pilhas.sort((a, b) => a.rotulo.localeCompare(b.rotulo))
+      return { pilhas, subpilhas, avulsas: (dados.avulsas ?? []).map(resolver) }
+    }
     const mapa = new Map<string, DebugArteItem[]>()
     const avulsas: DebugArteItem[] = []
     const push = (k: string, it: DebugArteItem) => {
@@ -185,6 +309,13 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     const pilhas = [...mapa.entries()].map(([chave, lst]) => ({
       chave,
       rotulo: rotuloDe(chave),
+      tipo: tipoDaPilha({ chave }),
+      campanha_id: null as number | null,
+      pais: [] as string[],
+      palacio_ids: [] as number[],
+      posts: undefined as number | undefined,
+      stories: undefined as number | undefined,
+      cartas: undefined as number | undefined,
       itens: [...lst].sort((a, b) => a.nome.localeCompare(b.nome)),
       postados: lst.filter((i) => i.postado).length,
     }))
@@ -204,18 +335,36 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
       pilhas.push({
         chave: `minha:${nomePilha}`,
         rotulo: nomePilha,
+        tipo: 'minha',
+        campanha_id: null,
+        pais: [],
+        palacio_ids: [],
+        posts: undefined,
+        stories: undefined,
+        cartas: undefined,
         itens: [...lst].sort((a, b) => a.nome.localeCompare(b.nome)),
         postados: lst.filter((i) => i.postado).length,
       })
     }
     pilhas.sort((a, b) => a.rotulo.localeCompare(b.rotulo))
-    return { pilhas, avulsas }
+    return { pilhas, subpilhas: [] as typeof pilhas, avulsas }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dados, pilhasNomeadas])
 
+  const pilhaAtual = pilhaSelecionada
+    ? [...gruposPilha.pilhas, ...(gruposPilha.subpilhas ?? [])].find(
+        (p) => p.chave === pilhaSelecionada,
+      )
+    : undefined
+  const ehCampanhaSelecionada = !!pilhaAtual && tipoDaPilha(pilhaAtual) === 'campanha'
+  const filhasDaCampanha = ehCampanhaSelecionada
+    ? (gruposPilha.subpilhas ?? []).filter((sp) => sp.pais?.includes(pilhaSelecionada as string))
+    : []
+
+  const chavesItens = useMemo(() => new Set(itens.map(chaveItem)), [itens])
   const pilhaFiltrada = filtroPilha
     ? ((gruposPilha.pilhas.find((p) => p.chave === filtroPilha)?.itens ?? []).filter((it) =>
-        itens.includes(it),
+        chavesItens.has(chaveItem(it)),
       ) as DebugArteItem[])
     : null
   const listaAvulsas = filtroPilha ? (pilhaFiltrada ?? []) : gruposPilha.avulsas
@@ -223,7 +372,10 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const listaDeck = useMemo(() => {
     let base: DebugArteItem[]
     if (pilhaSelecionada) {
-      base = gruposPilha.pilhas.find((p) => p.chave === pilhaSelecionada)?.itens ?? []
+      base =
+        [...gruposPilha.pilhas, ...(gruposPilha.subpilhas ?? [])].find(
+          (p) => p.chave === pilhaSelecionada,
+        )?.itens ?? []
     } else if (grupo === 'acervo') {
       base = itens
     } else {
@@ -286,6 +438,44 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     setPilhasNomeadas((p) => ({ ...p, [chaveItem(deckItem)]: limpo }))
     setPilhaAtiva(limpo)
     setDeckIdx(0)
+  }
+  const enviarPng = (file: File | null) => {
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      window.alert('Selecione um arquivo de imagem.')
+      return
+    }
+    if (file.size > 2500000) {
+      window.alert('Imagem acima de 2,5 MB.')
+      return
+    }
+    const leitor = new FileReader()
+    leitor.onload = async () => {
+      const resultado = typeof leitor.result === 'string' ? leitor.result : ''
+      const b64 = resultado.includes(',') ? resultado.split(',').slice(1).join(',') : resultado
+      if (!b64) {
+        window.alert('Falha ao ler o arquivo.')
+        return
+      }
+      try {
+        const tok = tokenDoPainel()
+        const resp = await fetch(urlArte('/ponte-admin/arte/upload'), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(tok ? { 'X-Panel-Token': tok } : {}),
+          },
+          body: JSON.stringify({ nome: file.name, base64: b64 }),
+        })
+        const j = await resp.json().catch(() => null)
+        if (!resp.ok || !j?.ok) throw new Error(j?.error || `HTTP ${resp.status}`)
+        setDragMsg(`PNG enviado: ${j.nome}`)
+        qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+      } catch (err) {
+        window.alert(err instanceof Error ? err.message : 'Erro no upload')
+      }
+    }
+    leitor.readAsDataURL(file)
   }
 
   useEffect(() => {
@@ -575,7 +765,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
           </h2>
           <p className="text-[11px] text-muted">
             Seleção ao vivo no Palco: grelha do acervo numerado com thumbs de 200px; clique para ver em
-            grande com metadados. Fundo vermelho = transparência (PNG); JPG cobre o fundo.
+            grande com metadados. Fundo vermelho = matriz transparente (sem moldura); fundo escuro
+            próprio = design final com moldura já incluída.
           </p>
         </div>
         <span className="rounded-full border border-line bg-bg px-2.5 py-1 text-[11.5px] text-txt tabular-nums">
@@ -657,6 +848,84 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
 
           {itens.length === 0 ? (
             <p className="mt-3 text-[12px] text-muted">Nenhuma peça com estes filtros.</p>
+          ) : ehCampanhaSelecionada ? (
+            <div className="mt-3 space-y-4">
+              <div className="flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPilhaSelecionada(null)
+                    setOrigemPilha(null)
+                  }}
+                  className="text-[11px] font-semibold text-accent hover:underline"
+                >
+                  ‹ Todas as pilhas
+                </button>
+                <span className="text-[11px] text-muted">
+                  {pilhaAtual?.rotulo ?? pilhaSelecionada} · {filhasDaCampanha.length} pilha(s) dentro
+                </span>
+              </div>
+              {filhasDaCampanha.length === 0 ? (
+                <p className="text-[12px] text-muted">Nenhum post/story nesta campanha.</p>
+              ) : (
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                  {filhasDaCampanha.map((sp) => (
+                    <button
+                      key={sp.chave}
+                      type="button"
+                      onClick={() => {
+                        setOrigemPilha(pilhaSelecionada)
+                        setPilhaSelecionada(sp.chave)
+                        setDeckIdx(0)
+                      }}
+                      className={`group relative overflow-hidden rounded-[9px] border p-2 text-left hover:border-accent/60 ${classeTipoPilha(tipoDaPilha(sp))}`}
+                      title={`Folhear ${sp.rotulo}`}
+                    >
+                      <div className="relative h-44">
+                        {sp.itens.slice(0, 3).map((it, idx) => (
+                          <span
+                            key={it.nome}
+                            className="absolute left-1/2 top-1/2 shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
+                            style={{
+                              transform: `translate(-50%,-55%) rotate(${(idx - 1) * 5}deg) translateX(${(idx - 1) * 30}px)`,
+                            }}
+                          >
+                            {it.thumb ? (
+                              <ThumbImg
+                                rel={it.thumb}
+                                alt={it.nome}
+                                className={`h-32 w-28 rounded-[6px] border border-white/30 ${fundoArte(it)} object-contain ${estadoArteDe(it) === 'final' ? 'p-0' : 'p-1'}`}
+                              />
+                            ) : (
+                              <span className="block h-32 w-28 rounded-[6px] border border-white/30 bg-[#7a1414]" />
+                            )}
+                          </span>
+                        ))}
+                        <span className="absolute bottom-1 left-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                          {rotuloTipoPilha(tipoDaPilha(sp))}
+                        </span>
+                        <span className="absolute bottom-1 right-1 rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-[#7a1414] tabular-nums">
+                          {sp.itens.length} cartas
+                        </span>
+                      </div>
+                      <div className="relative px-1 pb-1">
+                        <div className="truncate text-[11px] font-medium text-white">{sp.rotulo}</div>
+                        <div
+                          className={`text-[10px] ${sp.itens.length > 0 && sp.postados === sp.itens.length ? 'font-bold text-emerald-300' : 'text-white/70'}`}
+                        >
+                          {sp.itens.length > 0 && sp.postados === sp.itens.length
+                            ? 'TUDO POSTADO · '
+                            : sp.postados > 0
+                              ? `${sp.postados}/${sp.itens.length} postados · `
+                              : 'NADA POSTADO · '}
+                          clica para folhear
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           ) : (grupo === 'acervo' || pilhaSelecionada) && listaDeck.length === 0 ? (
             <div className="mt-3 rounded-[9px] border border-line bg-panel2/50 p-4 text-center">
               <p className="text-[12px] text-muted">
@@ -681,15 +950,19 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 <div className="mb-2 flex items-center justify-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setPilhaSelecionada(null)}
+                    onClick={() => {
+                      const destino = origemPilha ?? pilhaAtual?.pais?.[0] ?? null
+                      setPilhaSelecionada(destino)
+                      if (!destino) setOrigemPilha(null)
+                      setDeckIdx(0)
+                    }}
                     className="text-[11px] font-semibold text-accent hover:underline"
                   >
-                    ‹ Todas as pilhas
+                    {pilhaAtual?.pais?.length ? '‹ Voltar à campanha' : '‹ Todas as pilhas'}
                   </button>
                   <span className="text-[11px] text-muted">
-                    {gruposPilha.pilhas.find((p) => p.chave === pilhaSelecionada)?.rotulo ??
-                      pilhaSelecionada}
-                    {` · ${gruposPilha.pilhas.find((p) => p.chave === pilhaSelecionada)?.itens.length ?? listaDeck.length} cartas`}
+                    {pilhaAtual?.rotulo ?? pilhaSelecionada}
+                    {` · ${pilhaAtual?.itens.length ?? listaDeck.length} cartas`}
                   </span>
                 </div>
               )}
@@ -722,7 +995,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                         <ThumbImg
                           rel={it.thumb}
                           alt={it.nome}
-                          className="h-20 w-full bg-[#7a1414] object-contain p-1"
+                          className={`h-20 w-full ${fundoArte(it)} object-contain ${estadoArteDe(it) === 'final' ? 'p-0' : 'p-1'}`}
                         />
                       ) : (
                         <span className="flex h-20 w-full items-center justify-center bg-[#7a1414] text-[9px] text-white/85">
@@ -749,7 +1022,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                     <ThumbImg
                       rel={deckItem.thumb}
                       alt={deckItem.nome}
-                      className="h-80 w-full bg-[#7a1414] object-contain p-3"
+                      className={`h-80 w-full ${fundoArte(deckItem)} object-contain ${estadoArteDe(deckItem) === 'final' ? 'p-0' : 'p-3'}`}
                     />
                   ) : (
                     <span className="flex h-80 items-center justify-center bg-[#7a1414] text-[12px] text-white/85">
@@ -778,7 +1051,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   {deckItem.finalidade ? ` · ${deckItem.finalidade}` : ''}
                   {deckItem.campanha_id != null ? ` · campanha #${deckItem.campanha_id}` : ''}
                   {deckItem.agente ? ` · ${deckItem.agente}` : ''}
-                  {deckItem.correcao ? ' · correção' : ''}
+                  {` · ${rotuloEstadoArte(estadoArteDe(deckItem))}${deckItem.estado_arte === 'matriz' && deckItem.transparente_pct != null ? ` (${deckItem.transparente_pct}% transp.)` : ''}`}
+                  {deckItem.correcao ? ` · ${deckItem.correcao}` : ''}
                   {deckItem.post_ref ? ` · ${deckItem.post_ref.rotulo}` : ''}
                   {deckItem.palacio_id != null ? ` · #${deckItem.palacio_id}` : ''}
                   {deckItem.papel ? ` · ${deckItem.papel}` : ''}
@@ -869,6 +1143,19 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 >
                   + Nova pilha
                 </button>
+                <label className="rounded-full border border-accent/50 bg-accent/10 px-2.5 py-1 text-[10.5px] font-semibold text-accent hover:text-txt cursor-pointer">
+                  Enviar PNG
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] ?? null
+                      e.currentTarget.value = ''
+                      enviarPng(f)
+                    }}
+                  />
+                </label>
                 <button
                   type="button"
                   onClick={() => {
@@ -900,6 +1187,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       key={p.chave}
                       type="button"
                       onClick={() => {
+                        setOrigemPilha(null)
                         setPilhaSelecionada(p.chave)
                         setDeckIdx(0)
                       }}
@@ -909,7 +1197,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       }}
                       onDragLeave={() => setDragAlvo(null)}
                       onDrop={(e) => largarSobre(e)}
-                      className={`group relative overflow-hidden rounded-[9px] border bg-[#7a1414] p-2 text-left hover:border-accent/60 ${dragAlvo === p.chave ? 'border-accent ring-2 ring-accent/60' : 'border-line'}`}
+                      className={`group relative overflow-hidden rounded-[9px] border p-2 text-left hover:border-accent/60 ${classeTipoPilha(tipoDaPilha(p))} ${dragAlvo === p.chave ? 'ring-2 ring-accent/70' : ''}`}
                       title={`Folhear ${p.rotulo}`}
                     >
                       <div className="absolute inset-1 rotate-[-2deg] rounded-[8px] border border-white/20 bg-[#5f1010]" />
@@ -927,21 +1215,35 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                               <ThumbImg
                                 rel={it.thumb}
                                 alt={it.nome}
-                                className="h-32 w-28 rounded-[6px] border border-white/30 bg-[#7a1414] object-contain p-1"
+                                className={`h-32 w-28 rounded-[6px] border border-white/30 ${fundoArte(it)} object-contain ${estadoArteDe(it) === 'final' ? 'p-0' : 'p-1'}`}
                               />
                             ) : (
                               <span className="block h-32 w-28 rounded-[6px] border border-white/30 bg-[#7a1414]" />
                             )}
                           </span>
                         ))}
+                        <span className="absolute bottom-1 left-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                          {rotuloTipoPilha(tipoDaPilha(p))}
+                        </span>
                         <span className="absolute bottom-1 right-1 rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-[#7a1414] tabular-nums">
                           {p.itens.length} cartas
                         </span>
                       </div>
                       <div className="relative px-1 pb-1">
                         <div className="truncate text-[11px] font-medium text-white">{p.rotulo}</div>
-                        <div className="text-[10px] text-white/70">
-                          {p.postados > 0 ? `${p.postados}/${p.itens.length} postados · ` : ''}
+                        {(p.posts != null || p.stories != null) && (
+                          <div className="text-[10px] text-white/85">
+                            {`${p.cartas ?? p.itens.length} cartas · ${p.posts ?? 0} post(s) · ${p.stories ?? 0} story(s)`}
+                          </div>
+                        )}
+                        <div
+                          className={`text-[10px] ${p.itens.length > 0 && p.postados === p.itens.length ? 'font-bold text-emerald-300' : 'text-white/70'}`}
+                        >
+                          {p.itens.length > 0 && p.postados === p.itens.length
+                            ? 'TUDO POSTADO · '
+                            : p.postados > 0
+                              ? `${p.postados}/${p.itens.length} postados · `
+                              : 'NADA POSTADO · '}
                           clica para folhear
                         </div>
                       </div>
@@ -1012,7 +1314,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                           <ThumbImg
                             rel={it.thumb}
                             alt={it.nome}
-                            className="h-44 w-full bg-[#7a1414] object-contain p-1.5"
+                            className={`h-44 w-full ${fundoArte(it)} object-contain ${estadoArteDe(it) === 'final' ? 'p-0' : 'p-1.5'}`}
                           />
                         ) : (
                           <div className="flex h-44 w-full items-center justify-center bg-[#7a1414] text-[11px] text-white/85">
@@ -1026,6 +1328,26 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                                 #{it.arte_numero ?? it.numero}
                               </span>
                             )}
+                            <span
+                              className={`rounded px-1 py-0.5 text-[9px] font-bold ${
+                                estadoArteDe(it) === 'final'
+                                  ? 'bg-amber-300/20 text-amber-200'
+                                  : estadoArteDe(it) === 'formacao'
+                                    ? 'bg-sky-300/20 text-sky-200'
+                                    : 'bg-white/10 text-white/80'
+                              }`}
+                            >
+                              {rotuloEstadoArte(estadoArteDe(it))}
+                            </span>
+                            {it.formato === 'story' ? (
+                              <span className="rounded bg-fuchsia-300/20 px-1 py-0.5 text-[9px] font-bold text-fuchsia-200">
+                                STORY
+                              </span>
+                            ) : ['post', 'feed', 'carrossel', 'reels'].includes(it.formato || '') ? (
+                              <span className="rounded bg-sky-300/20 px-1 py-0.5 text-[9px] font-bold text-sky-200">
+                                POST
+                              </span>
+                            ) : null}
                             {it.serie && (
                               <span className="rounded bg-panel px-1 py-0.5 text-[9px] font-semibold uppercase text-muted">
                                 {it.serie}
@@ -1104,7 +1426,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                         <ThumbImg
                           rel={it.thumb}
                           alt={it.nome}
-                          className="h-32 w-28 rounded-[6px] border border-white/30 bg-[#7a1414] object-contain p-1"
+                          className={`h-32 w-28 rounded-[6px] border border-white/30 ${fundoArte(it)} object-contain ${estadoArteDe(it) === 'final' ? 'p-0' : 'p-1'}`}
                         />
                       </span>
                     ))}
@@ -1144,7 +1466,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                     <ThumbImg
                       rel={it.thumb}
                       alt={it.nome}
-                      className="h-44 w-full bg-[#7a1414] object-contain p-1.5"
+                      className={`h-44 w-full ${fundoArte(it)} object-contain ${estadoArteDe(it) === 'final' ? 'p-0' : 'p-1.5'}`}
                     />
                   ) : (
                     <div className="flex h-44 w-full items-center justify-center bg-[#7a1414] text-[11px] text-white/85">
@@ -1222,7 +1544,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 <ThumbImg
                   rel={aberta.full}
                   alt={aberta.nome}
-                  className="max-h-[58vh] w-full rounded-[8px] bg-[#7a1414] object-contain"
+                  className={`max-h-[58vh] w-full rounded-[8px] ${fundoArte(aberta)} object-contain`}
                 />
               ) : (
                 <div className="flex h-40 items-center justify-center rounded-[8px] bg-[#7a1414] text-[12px] text-white/85">
@@ -1251,6 +1573,56 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
               )}
             </div>
               <div className="w-full shrink-0 space-y-3 lg:w-80">
+            <div className="rounded-[8px] border border-line bg-panel2/50 p-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                  Estado
+                </span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[9.5px] font-bold uppercase ${
+                    estadoArteDe(aberta) === 'final'
+                      ? 'bg-amber-300/20 text-amber-200'
+                      : estadoArteDe(aberta) === 'formacao'
+                        ? 'bg-sky-300/20 text-sky-200'
+                        : 'bg-white/10 text-white/85'
+                  }`}
+                >
+                  {rotuloEstadoArte(estadoArteDe(aberta))}
+                </span>
+                {aberta.estado_arte === 'matriz' && aberta.transparente_pct != null && (
+                  <span className="text-[10px] text-muted">{aberta.transparente_pct}% transp.</span>
+                )}
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[10px]">
+                {(
+                  [
+                    ['matriz', '1 Matriz'],
+                    ['formacao', '2 Em formação'],
+                    ['final', '3 Final'],
+                  ] as const
+                ).map(([valor, texto], idx, arr) => (
+                  <span key={valor} className="flex items-center gap-1">
+                    <span
+                      className={
+                        estadoArteDe(aberta) === valor
+                          ? 'font-bold text-accent'
+                          : 'text-muted'
+                      }
+                    >
+                      {texto}
+                    </span>
+                    {idx < arr.length - 1 && <span className="text-muted">›</span>}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-1 text-[11px] text-muted">
+                {estadoArteDe(aberta) === 'final'
+                  ? 'Design final com moldura/fundo embutido — usar só como frame do post, não como matriz.'
+                  : estadoArteDe(aberta) === 'formacao'
+                    ? 'Matriz já ligada a uma publicação, ainda sem fundo — montar a moldura em baixo para finalizar.'
+                    : 'Matriz transparente — ligar a uma publicação e montar a moldura em baixo.'}
+              </p>
+            </div>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11.5px]">
               {(
                 [

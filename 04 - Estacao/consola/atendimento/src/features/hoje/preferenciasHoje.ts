@@ -30,6 +30,7 @@ export interface PreferenciasHoje {
   recolher_atrasados_apos: number
   sidebar_ipad: 'compacta' | 'expandida'
   ordem_blocos: BlocoHojeId[]
+  ordem_versao?: number
   ocultos: BlocoHojeId[]
 }
 
@@ -51,8 +52,8 @@ export const ORDEM_BLOCOS_PADRAO: BlocoHojeId[] = [
   'sessoes',
   'agendar',
   'financeiro',
-  'atividades',
   'palacio',
+  'atividades',
   'atrasados',
   'mercurio',
   'retoques',
@@ -82,6 +83,7 @@ export const PREFERENCIAS_HOJE_PADRAO: PreferenciasHoje = {
   recolher_atrasados_apos: 3,
   sidebar_ipad: 'compacta',
   ordem_blocos: [...ORDEM_BLOCOS_PADRAO],
+  ordem_versao: 2,
   ocultos: [],
 }
 
@@ -102,6 +104,14 @@ export function normalizarPreferenciasHoje(bruto: unknown): PreferenciasHoje {
   const adiar = Number(src.dias_adiar_padrao)
   const recolher = Number(src.recolher_atrasados_apos)
   const validos = new Set<BlocoHojeId>(ORDEM_BLOCOS_PADRAO)
+  const ordemVersao = Number(src.ordem_versao)
+  let ordem = normalizarOrdem(src.ordem_blocos)
+  if (!Number.isFinite(ordemVersao) || ordemVersao < 2) {
+    ordem = ordem.filter((id) => id !== 'palacio')
+    const idxAtividades = ordem.indexOf('atividades')
+    if (idxAtividades >= 0) ordem.splice(idxAtividades, 0, 'palacio')
+    else ordem.push('palacio')
+  }
   return {
     layout: src.layout === 'focado' ? 'focado' : 'colunas',
     densidade: src.densidade === 'compacta' ? 'compacta' : 'confortavel',
@@ -111,7 +121,8 @@ export function normalizarPreferenciasHoje(bruto: unknown): PreferenciasHoje {
     recolher_atrasados_apos:
       Number.isFinite(recolher) && recolher >= 0 && recolher <= 20 ? Math.round(recolher) : 3,
     sidebar_ipad: src.sidebar_ipad === 'expandida' ? 'expandida' : 'compacta',
-    ordem_blocos: normalizarOrdem(src.ordem_blocos),
+    ordem_blocos: ordem,
+    ordem_versao: 2,
     ocultos: Array.isArray(src.ocultos)
       ? src.ocultos.filter((x): x is BlocoHojeId => typeof x === 'string' && validos.has(x as BlocoHojeId))
       : [],

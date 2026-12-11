@@ -1246,6 +1246,126 @@ def _unidades_artes() -> dict[int, dict[str, Any]]:
     }
 
 
+_ESTADO_ARTE_CACHE: dict[tuple[str, int], tuple[str, float]] = {}
+
+
+def _estado_e_transparencia(caminho: Path, grupo: str) -> tuple[str, float]:
+    """Estado pelo conteudo: 'matriz' (PNG transparente) ou 'final' (design opaco com moldura)."""
+    if grupo == "previas":
+        return "matriz", 0.0
+    try:
+        chave_cache = (str(caminho), caminho.stat().st_mtime_ns)
+    except OSError:
+        chave_cache = (str(caminho), 0)
+    if chave_cache in _ESTADO_ARTE_CACHE:
+        return _ESTADO_ARTE_CACHE[chave_cache]
+    resultado = ("final" if grupo in ("posts", "flash", "curadoria") else "matriz", 0.0)
+    try:
+        from PIL import Image
+
+        with Image.open(caminho) as img:
+            if "A" not in img.getbands():
+                resultado = ("final", 0.0)
+            else:
+                alpha = img.getchannel("A")
+                extrema = alpha.getextrema()
+                if extrema == (255, 255):
+                    resultado = ("final", 0.0)
+                else:
+                    histograma = alpha.histogram()
+                    total_px = img.width * img.height
+                    pct = round(100.0 * histograma[0] / total_px, 1) if total_px else 0.0
+                    resultado = ("matriz" if extrema[0] == 0 else "final", pct)
+    except Exception:
+        pass
+    if len(_ESTADO_ARTE_CACHE) > 400:
+        _ESTADO_ARTE_CACHE.pop(next(iter(_ESTADO_ARTE_CACHE)))
+    _ESTADO_ARTE_CACHE[chave_cache] = resultado
+    return resultado
+
+
+def _nomes_arte_confirmada() -> set[str]:
+    """Ficheiros validados (acervo PNG + Story 09/12). Conjunto vazio = sem filtro."""
+    try:
+        with db.connect() as con:
+            con.execute(
+                "CREATE TABLE IF NOT EXISTS arte_confirmada ("
+                "nome TEXT PRIMARY KEY, nota TEXT NOT NULL DEFAULT '',"
+                " criado_em TEXT NOT NULL DEFAULT '')"
+            )
+            return {str(r[0]).lower() for r in con.execute("SELECT nome FROM arte_confirmada")}
+    except Exception:
+        return set()
+
+
+def _garantir_tabelas_pilhas(con: Any) -> None:
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS pilhas_arte ("
+        "chave TEXT PRIMARY KEY, rotulo TEXT NOT NULL,"
+        " criado_em TEXT NOT NULL DEFAULT '', atualizado_em TEXT NOT NULL DEFAULT '')"
+    )
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS pilhas_arte_itens ("
+        "chave TEXT NOT NULL, grupo TEXT NOT NULL, nome TEXT NOT NULL,"
+        " ordem INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (chave, grupo, nome))"
+    )
+
+
+def _pilhas_arte_bd() -> list[dict[str, Any]]:
+    try:
+        with db.connect() as con:
+            _garantir_tabelas_pilhas(con)
+            rotulos = {str(r[0]): str(r[1] or "") for r in con.execute("SELECT chave, rotulo FROM pilhas_arte")}
+            itens: dict[str, list[str]] = {}
+            for r in con.execute("SELECT chave, grupo, nome FROM pilhas_arte_itens ORDER BY ordem, nome"):
+                itens.setdefault(str(r[0]), []).append(f"{r[1]}:{r[2]}")
+            return [
+                {"chave": k, "rotulo": rotulos.get(k, k), "itens": v}
+                for k, v in itens.items()
+                if k in rotulos
+            ]
+    except Exception:
+        return []
+
+
+def _sincronizar_pilhas(payload: dict[str, Any]) -> dict[str, Any]:
+    """Upsert das pilhas combinadas criadas no painel (mapa 'grupo:nome' -> rotulo)."""
+    mapa = payload.get("pilhas") if isinstance(payload, dict) else None
+    if not isinstance(mapa, dict):
+        raise ValueError("pilhas obrigatorio (mapa grupo:nome -> rotulo)")
+    por_rotulo: dict[str, list[str]] = {}
+    for chave_item, rotulo in mapa.items():
+        rot = str(rotulo or "").strip()[:80]
+        ci = str(chave_item or "").strip()
+        if not rot or ":" not in ci:
+            continue
+        por_rotulo.setdefault(rot, []).append(ci)
+    if not por_rotulo:
+        return {"ok": True, "pilhas": 0}
+    agora = db.iso()
+    with db.connect() as con:
+        _garantir_tabelas_pilhas(con)
+        for rotulo, itens_p in por_rotulo.items():
+            existente = con.execute("SELECT chave FROM pilhas_arte WHERE rotulo=?", (rotulo,)).fetchone()
+            if existente:
+                chave_p = str(existente[0])
+            else:
+                chave_p = "pilha-" + hashlib.sha1(f"{rotulo}|{agora}".encode("utf-8")).hexdigest()[:10]
+                con.execute(
+                    "INSERT INTO pilhas_arte (chave, rotulo, criado_em, atualizado_em) VALUES (?,?,?,?)",
+                    (chave_p, rotulo, agora, agora),
+                )
+            for ordem, ci in enumerate(itens_p):
+                grupo_i, nome_i = ci.split(":", 1)
+                con.execute(
+                    "INSERT OR IGNORE INTO pilhas_arte_itens (chave, grupo, nome, ordem) VALUES (?,?,?,?)",
+                    (chave_p, grupo_i.strip(), nome_i.strip(), ordem),
+                )
+            con.execute("UPDATE pilhas_arte SET atualizado_em=? WHERE chave=?", (agora, chave_p))
+        con.commit()
+    return {"ok": True, "pilhas": len(por_rotulo)}
+
+
 def _unidades_por_nome() -> dict[str, dict[str, Any]]:
     try:
         with db.connect() as con:
@@ -1595,6 +1715,104 @@ def _criar_chamado_correcao(payload: dict[str, Any]) -> dict[str, Any]:
             )
         con.commit()
     return {"ok": True, "chamado": item}
+
+
+MAX_ARTE_UPLOAD_BYTES = 2_500_000
+_EXTS_ARTE_UPLOAD = {".png", ".jpg", ".jpeg", ".webp"}
+
+
+def _guardar_arte_upload(payload: dict[str, Any]) -> dict[str, Any]:
+    """Recebe um PNG/JPG/WEBP em base64, grava no acervo local e confirma a carta."""
+    nome_txt = str(payload.get("nome") or "").strip()
+    b64 = str(payload.get("base64") or "").strip()
+    if not nome_txt or not b64:
+        raise ValueError("nome e base64 obrigatorios")
+    if b64.lower().startswith("data:") and "," in b64:
+        b64 = b64.split(",", 1)[1]
+    try:
+        dados = base64.b64decode(b64, validate=True)
+    except Exception as exc:
+        raise ValueError("base64 invalido") from exc
+    if not dados:
+        raise ValueError("arquivo vazio")
+    if len(dados) > MAX_ARTE_UPLOAD_BYTES:
+        raise ValueError("arquivo acima de 2,5 MB")
+    sufixo = Path(nome_txt).suffix.lower()
+    if sufixo not in _EXTS_ARTE_UPLOAD:
+        raise ValueError("formato nao suportado (png, jpg, webp)")
+    palacio_alvo: int | None = None
+    bruto_pal_up = payload.get("palacio_id")
+    if bruto_pal_up not in (None, ""):
+        try:
+            palacio_alvo = int(bruto_pal_up)  # type: ignore[arg-type]
+        except (TypeError, ValueError) as exc:
+            raise ValueError("palacio_id invalido") from exc
+        with db.connect() as _con_up:
+            if (
+                _con_up.execute(
+                    "SELECT id FROM palacio_itens WHERE id=?", (palacio_alvo,)
+                ).fetchone()
+                is None
+            ):
+                raise ValueError("publicacao nao encontrada")
+    try:
+        from io import BytesIO
+
+        from PIL import Image
+
+        with Image.open(BytesIO(dados)) as img:
+            img.verify()
+    except ImportError:
+        pass
+    except Exception as exc:
+        raise ValueError("arquivo nao e uma imagem valida") from exc
+    base = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(nome_txt).stem).strip("._-")[:60] or "arte"
+    ARTE_DESKTOP_PADRAO.mkdir(parents=True, exist_ok=True)
+    alvo = ARTE_DESKTOP_PADRAO / f"{base}{sufixo}"
+    indice = 2
+    while alvo.exists():
+        alvo = ARTE_DESKTOP_PADRAO / f"{base}_{indice}{sufixo}"
+        indice += 1
+    alvo.write_bytes(dados)
+    with db.connect() as con:
+        con.execute(
+            "CREATE TABLE IF NOT EXISTS arte_confirmada ("
+            "nome TEXT PRIMARY KEY, nota TEXT NOT NULL DEFAULT '',"
+            " criado_em TEXT NOT NULL DEFAULT '')"
+        )
+        con.execute(
+            "INSERT OR REPLACE INTO arte_confirmada (nome, nota, criado_em) VALUES (?,?,?)",
+            (alvo.name.lower(), "upload do painel", db.iso()),
+        )
+        if palacio_alvo is not None:
+            con.execute(
+                "CREATE TABLE IF NOT EXISTS publicacao_imagens ("
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, palacio_id INTEGER NOT NULL,"
+                " ordem INTEGER NOT NULL DEFAULT 1, arte_numero INTEGER,"
+                " nome TEXT NOT NULL DEFAULT '', grupo TEXT NOT NULL DEFAULT 'acervo',"
+                " papel TEXT NOT NULL DEFAULT 'capa', criado_em TEXT NOT NULL DEFAULT '')"
+            )
+            numero_alvo = _numero_de_nome(alvo.name)
+            capa_ex = con.execute(
+                "SELECT id FROM publicacao_imagens WHERE palacio_id=? AND papel='capa' ORDER BY ordem LIMIT 1",
+                (palacio_alvo,),
+            ).fetchone()
+            if capa_ex:
+                con.execute(
+                    "UPDATE publicacao_imagens SET nome=?, grupo='acervo', arte_numero=? WHERE id=?",
+                    (alvo.name, numero_alvo, capa_ex[0]),
+                )
+            else:
+                con.execute(
+                    "INSERT INTO publicacao_imagens (palacio_id, ordem, arte_numero, nome, grupo, papel, criado_em)"
+                    " VALUES (?,?,?,?,?,?,?)",
+                    (palacio_alvo, 1, numero_alvo, alvo.name, "acervo", "capa", db.iso()),
+                )
+        con.commit()
+    retorno_up: dict[str, Any] = {"ok": True, "nome": alvo.name, "bytes": len(dados), "grupo": "acervo"}
+    if palacio_alvo is not None:
+        retorno_up["palacio_id"] = palacio_alvo
+    return retorno_up
 
 
 def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
@@ -2041,7 +2259,7 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
     try:
         with db.connect() as _conn:
             for r in _conn.execute(
-                "SELECT id, texto, dia, feito, formato, foto FROM palacio_itens WHERE foto != ''"
+                "SELECT id, texto, dia, feito, formato, foto, observacao FROM palacio_itens WHERE foto != ''"
             ):
                 foto_txt = str(r[5] or "")
                 nome_arq = (
@@ -2057,6 +2275,8 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                         "postado": bool(r[3]),
                         "formato": str(r[4] or ""),
                         "dia_palacio": str(r[2] or ""),
+                        "observacao": str(r[6] or ""),
+                        "palacio_id": int(r[0]),
                     }
     except Exception:
         foto_para_item = {}
@@ -2080,10 +2300,17 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     arq_thumb = item["png"]
                     g_thumb = "acervo"
                 tem_arquivo = (defs[g_thumb][1] / arq_thumb).is_file()
+                estado_i, pct_i = (
+                    _estado_e_transparencia(defs[g_thumb][1] / arq_thumb, chave)
+                    if tem_arquivo
+                    else ("matriz", 0.0)
+                )
                 itens.append(
                     {
                         **item,
                         "grupo": chave,
+                        "estado_arte": estado_i,
+                        "transparente_pct": pct_i,
                         "thumb": f"/ponte-admin/arte/foto?g={g_thumb}&a={quote(arq_thumb)}&w=200" if tem_arquivo else "",
                         "full": f"/ponte-admin/arte/foto?g={g_thumb}&a={quote(arq_thumb)}&w=1200" if tem_arquivo else "",
                     }
@@ -2103,6 +2330,7 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     meta = por_numero.get(int(achado.group(1))) if achado else None
                 else:
                     meta = None
+                estado_i, pct_i = _estado_e_transparencia(arq, chave)
                 itens.append(
                     {
                         "numero": (meta or {}).get("numero")
@@ -2111,6 +2339,8 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                         "nome": arq.name,
                         "titulo": (meta or {}).get("titulo", ""),
                         "grupo": chave,
+                        "estado_arte": estado_i,
+                        "transparente_pct": pct_i,
                         "serie": (meta or {}).get("serie", ""),
                         "preco": (meta or {}).get("preco", ""),
                         "dimensoes": (meta or {}).get("dimensoes", ""),
@@ -2121,6 +2351,7 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                         or ("story" if "story" in arq.name.lower() else ""),
                         "dia_palacio": (meta or {}).get("dia_palacio", ""),
                         "observacao": (meta or {}).get("observacao", ""),
+                        "palacio_id": (meta or {}).get("palacio_id"),
                         "tamanho_bytes": arq.stat().st_size,
                         "thumb": f"/ponte-admin/arte/foto?g={chave}&a={quote(arq.name)}&w=200",
                         "full": f"/ponte-admin/arte/foto?g={chave}&a={quote(arq.name)}&w=1200",
@@ -2275,12 +2506,178 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                 ref = _ref_post(pid)
                 if ref:
                     item["post_ref"] = ref
+    confirmados = _nomes_arte_confirmada()
+    if confirmados:
+        for chave in ("previas", "recortes", "flash", "curadoria", "posts"):
+            g = grupos.get(chave)
+            if not g:
+                continue
+            g["itens"] = [
+                it
+                for it in g["itens"]
+                if str(it.get("nome") or "").lower() in confirmados
+            ]
+            g["total"] = len(g["itens"])
+    pilhas_debug: list[dict[str, Any]] = []
+    avulsas_debug: list[dict[str, Any]] = grupos.get("acervo", {}).get("itens", [])
+
+    def _pilha(
+        chave_p: str, rotulo_p: str, itens_p: list[dict[str, Any]], tipo_p: str = "post"
+    ) -> dict[str, Any]:
+        return {
+            "chave": chave_p,
+            "rotulo": rotulo_p,
+            "tipo": tipo_p,
+            "itens": sorted(itens_p, key=lambda x: str(x.get("nome") or "")),
+            "postados": sum(1 for it in itens_p if it.get("postado")),
+        }
+
+    for chave, g in grupos.items():
+        if chave == "acervo" or not g["total"]:
+            continue
+        if chave == "posts":
+            continue
+        else:
+            pilhas_debug.append(_pilha(chave, g["rotulo"], g["itens"], "post"))
+
+    try:
+        with db.connect() as _conn_sub:
+            texto_map = {
+                int(r[0]): str(r[1] or "")
+                for r in _conn_sub.execute("SELECT id, texto FROM palacio_itens")
+            }
+            dia_map = {
+                int(r[0]): str(r[1] or "")
+                for r in _conn_sub.execute("SELECT id, dia FROM palacio_itens")
+            }
+    except Exception:
+        texto_map, dia_map = {}, {}
+
+    subpilhas: list[dict[str, Any]] = []
+    try:
+        por_pid2: dict[int, list[dict[str, Any]]] = {}
+        for _g in grupos.values():
+            for _it in _g["itens"]:
+                _pid = _it.get("palacio_id")
+                if _pid is not None:
+                    por_pid2.setdefault(int(_pid), []).append(_it)
+
+        def _montar_sub(
+            chave_s: str,
+            rotulo_s: str,
+            tipo_s: str,
+            pids_s: list[int],
+            itens_s: list[dict[str, Any]],
+        ) -> dict[str, Any]:
+            d = _pilha(chave_s, rotulo_s, itens_s, tipo_s)
+            d["campanha_id"] = submap.get(pids_s[0]) if pids_s else None
+            d["pais"] = sorted({f"campanha-{submap[p]}" for p in pids_s if p in submap})
+            d["palacio_ids"] = sorted(pids_s)
+            return d
+
+        grupos_story: dict[str, list[int]] = {}
+        for _pid in por_pid2:
+            if fmt_map.get(_pid) == "story":
+                _dia = dia_map.get(_pid, "")
+                _chave_story = f"story-{_dia.replace('-', '')}" if _dia else f"story-{_pid}"
+                grupos_story.setdefault(_chave_story, []).append(_pid)
+        for _chave_story, _pids in grupos_story.items():
+            _itens_story: list[dict[str, Any]] = []
+            _vistos_story: set[str] = set()
+            for _pid in _pids:
+                for _it in por_pid2[_pid]:
+                    _marca = f'{_it.get("grupo")}:{_it.get("nome")}'
+                    if _marca not in _vistos_story:
+                        _vistos_story.add(_marca)
+                        _itens_story.append(_it)
+            _dia0 = dia_map.get(_pids[0], "") if _pids else ""
+            _rot_story = f"Story {_dia0[8:10]}/{_dia0[5:7]}" if len(_dia0) >= 10 else "Story"
+            subpilhas.append(
+                _montar_sub(_chave_story, _rot_story, "story", sorted(_pids), _itens_story)
+            )
+        _pids_story = {p for _lst in grupos_story.values() for p in _lst}
+        for _pid in sorted(por_pid2):
+            if _pid in _pids_story:
+                continue
+            _fmt = fmt_map.get(_pid, "post")
+            _tipo_post = "story" if _fmt == "story" else "post"
+            _rot_post = (texto_map.get(_pid, "") or f"#{_pid}")[:48]
+            subpilhas.append(
+                _montar_sub(f"post-{_pid}", _rot_post, _tipo_post, [_pid], por_pid2[_pid])
+            )
+    except Exception:
+        subpilhas = []
+
+    if camps and filhos_camp:
+        _rotulos_bd = {str(pb.get("rotulo") or "") for pb in _pilhas_arte_bd()}
+        _final_ano_existe = "Campanha Final de Ano" in _rotulos_bd
+        por_pid: dict[int, list[dict[str, Any]]] = {}
+        for g in grupos.values():
+            for it in g["itens"]:
+                pid = it.get("palacio_id")
+                if pid is None:
+                    continue
+                por_pid.setdefault(int(pid), []).append(it)
+        for cid, nome_camp in camps.items():
+            itens_c: list[dict[str, Any]] = []
+            vistos: set[str] = set()
+            for pid in filhos_camp.get(cid, []):
+                for it in por_pid.get(int(pid), []):
+                    marca = f'{it.get("grupo")}:{it.get("nome")}'
+                    if marca in vistos:
+                        continue
+                    vistos.add(marca)
+                    itens_c.append(it)
+            if itens_c and not (cid == 96 and _final_ano_existe):
+                pilhas_debug.append(_pilha(f"campanha-{cid}", nome_camp, itens_c, "campanha"))
+
+    try:
+        pilhas_bd = _pilhas_arte_bd()
+    except Exception:
+        pilhas_bd = []
+    if pilhas_bd:
+        por_item: dict[str, dict[str, Any]] = {}
+        for g in grupos.values():
+            for it in g["itens"]:
+                por_item[f'{it.get("grupo")}:{it.get("nome")}'] = it
+        for pb in pilhas_bd:
+            itens_b = [por_item[m] for m in pb["itens"] if m in por_item]
+            if not itens_b:
+                continue
+            tipo_b = (
+                "campanha"
+                if str(pb["rotulo"]).strip().lower().startswith("campanha")
+                else "minha"
+            )
+            pilhas_debug.append(_pilha(pb["chave"], pb["rotulo"], itens_b, tipo_b))
+
+    for _p in pilhas_debug:
+        if _p.get("tipo") not in ("campanha", "minha"):
+            continue
+        _marcas_pilha = {f'{_it.get("grupo")}:{_it.get("nome")}' for _it in _p["itens"]}
+        for _sp in subpilhas:
+            _marcas_sp = {f'{_it.get("grupo")}:{_it.get("nome")}' for _it in _sp["itens"]}
+            if _marcas_sp and _marcas_sp <= _marcas_pilha and _p["chave"] not in _sp["pais"]:
+                _sp["pais"] = sorted([*_sp["pais"], _p["chave"]])
+    for _sp in subpilhas:
+        if not _sp["pais"]:
+            pilhas_debug.append(_sp)
+    for _p in pilhas_debug:
+        _filhas = [_sp for _sp in subpilhas if _p["chave"] in _sp.get("pais", [])]
+        _p["cartas"] = len(_p["itens"])
+        _p["posts"] = sum(1 for _sp in _filhas if _sp.get("tipo") == "post")
+        _p["stories"] = sum(1 for _sp in _filhas if _sp.get("tipo") == "story")
+
     return {
         "ok": True,
         "drive_ok": pasta_drive.is_dir(),
         "gerado_em": db.iso(),
         "grupos": grupos,
         "series": sorted(series),
+        "pilhas": pilhas_debug,
+        "subpilhas": subpilhas,
+        "avulsas": avulsas_debug,
+        "confirmados": sorted(confirmados),
     }
 
 
@@ -2923,7 +3320,7 @@ def higienizar_chamados(
     resumo = chamados_higiene.higienizar_caixa(
         caixa,
         manter_resolvidos=int(opts.get("manter_resolvidos", 12)),
-        forcar_observados=bool(opts.get("forcar_observados", True)),
+        forcar_observados=bool(opts.get("forcar_observados", False)),
         historico_dir=historico_dir,
         sincronizar_macbunto=bool(opts.get("sincronizar_macbunto", True)),
     )
@@ -3362,12 +3759,19 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
             "/ponte-admin/arte/gerar",
             "/ponte-admin/arte/montar",
             "/ponte-admin/arte/correcao",
+            "/ponte-admin/arte/upload",
+            "/ponte-admin/arte/pilhas-sync",
         ):
             if not self._exigir_auth_painel(rota_bruta):
                 return
             limite = (
                 MAX_ADMIN_BODY_BYTES
-                if rota_bruta in ("/ponte-admin/chamado", "/ponte-admin/chamado/editar", "/ponte-admin/palacio/foto")
+                if rota_bruta in (
+                    "/ponte-admin/chamado",
+                    "/ponte-admin/chamado/editar",
+                    "/ponte-admin/palacio/foto",
+                    "/ponte-admin/arte/upload",
+                )
                 else MAX_BODY_BYTES
             )
             payload = self._ler_json(rota_bruta, limite_bytes=limite)
@@ -3390,6 +3794,10 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
                     res = _criar_chamado_correcao(payload)
                 elif rota_bruta == "/ponte-admin/arte/unidade":
                     res = _guardar_unidade_arte(payload)
+                elif rota_bruta == "/ponte-admin/arte/upload":
+                    res = _guardar_arte_upload(payload)
+                elif rota_bruta == "/ponte-admin/arte/pilhas-sync":
+                    res = _sincronizar_pilhas(payload)
                 elif rota_bruta == "/ponte-admin/mesa":
                     res = salvar_mesa_debate({**payload, "autor": payload.get("autor") or "Marcus"})
                 elif rota_bruta == "/ponte-admin/chamado/resolver":

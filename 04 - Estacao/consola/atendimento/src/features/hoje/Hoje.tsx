@@ -212,6 +212,8 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
             dia={palacio.data?.dia}
             obrigacoes={obrigacoesPalacio}
             tarefas={tarefasPalacio}
+            auditoria={palacio.data?.auditoria}
+            agente
             compacto={compacto}
           />
         )

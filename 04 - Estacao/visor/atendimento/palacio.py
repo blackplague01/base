@@ -295,6 +295,55 @@ def vencem_hoje(conn, dia: str | None = None) -> list[dict[str, Any]]:
     return _anexar_pontos_totais(conn, [item_json(r) for r in rows])
 
 
+def auditoria_publicacoes(conn, dia: str | None = None) -> dict[str, Any]:
+    """Auditoria sempre atual das publicacoes: postadas x nao postadas e urgencias."""
+    hoje_str = dia or hoje()
+    rows = conn.execute(
+        "SELECT * FROM palacio_itens WHERE tipo = 'publicacao' ORDER BY dia, id"
+    ).fetchall()
+    postadas = 0
+    vencidas: list[dict[str, Any]] = []
+    hoje_nao: list[dict[str, Any]] = []
+    sem_foto: list[int] = []
+    fora_campanha: list[int] = []
+    inconsistencias: list[str] = []
+    for row in rows:
+        j = item_json(row)
+        est = str(j.get("estado_post") or "").strip().lower()
+        is_pub = est == "publicado"
+        if is_pub:
+            postadas += 1
+        elif j["dia"] < hoje_str:
+            vencidas.append(j)
+        elif j["dia"] == hoje_str:
+            hoje_nao.append(j)
+        if not is_pub and j["dia"] >= hoje_str and not str(j.get("foto") or "").strip():
+            sem_foto.append(int(j["id"]))
+        if j.get("subtarefa_de") in (None, ""):
+            fora_campanha.append(int(j["id"]))
+        if is_pub and not str(j.get("link_publicado") or "").strip():
+            inconsistencias.append(f"publicado sem link #{j['id']}")
+        if j.get("feito") and not is_pub:
+            inconsistencias.append(f"feito sem publicado #{j['id']}")
+        if is_pub and not j.get("feito"):
+            inconsistencias.append(f"publicado sem feito #{j['id']}")
+        if is_pub and j["dia"] > hoje_str:
+            inconsistencias.append(f"publicado no futuro #{j['id']} ({j['dia']})")
+        if est == "agendado":
+            inconsistencias.append(f"agendado exige prova no IG #{j['id']}")
+    return {
+        "dia_referencia": hoje_str,
+        "total": len(rows),
+        "postadas": postadas,
+        "urgentes": vencidas + hoje_nao,
+        "vencidas": vencidas,
+        "hoje_nao_postadas": hoje_nao,
+        "futuras_sem_foto": sem_foto,
+        "fora_campanha": fora_campanha,
+        "inconsistencias": inconsistencias,
+    }
+
+
 def resumo_dia(conn, dia: str) -> dict[str, Any]:
     if not _RE_DATA.match(dia or ""):
         raise ValueError("dia invalido (use YYYY-MM-DD)")

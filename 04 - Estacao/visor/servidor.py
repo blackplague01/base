@@ -3504,7 +3504,12 @@ class Handler(BaseHTTPRequestHandler):
         if not rel or rel.endswith("/"):
             rel += "index.html"
         alvo = (raiz / rel).resolve()
-        if not alvo.is_relative_to(raiz) or not alvo.is_file():
+        if not alvo.is_relative_to(raiz):
+            return False
+        if not alvo.is_file():
+            if Path(rel).suffix:
+                self.send_error(404)
+                return True
             alvo = raiz / "index.html"
         if not alvo.is_file():
             return False
@@ -4235,6 +4240,8 @@ class Handler(BaseHTTPRequestHandler):
                 "/api/atendimento/palacio/reabrir": atendimento_api.palacio_reabrir,
                 "/api/atendimento/mensagem": atendimento_api.mensagem,
                 "/api/atendimento/preferencias": atendimento_api.preferencias_salvar,
+                "/api/atendimento/auditor/perguntar": atendimento_api.auditor_perguntar,
+                "/api/atendimento/auditor/estado": atendimento_api.auditor_estado,
             }
             funcao = acoes.get(rota)
             if funcao is None:
