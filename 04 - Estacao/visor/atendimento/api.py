@@ -1520,9 +1520,9 @@ def _widget_contexto() -> str:
         "retrato/contexto (ex.: auditoria sempre calculada alimenta-te sem "
         "leres nada; tarefas atrasadas e vencidas sao o trabalho por "
         "fechar) — nunca elogio generico nem critica sem #ID/numero que o "
-        "prove. Mesa do Debate, Financeiro e Sessoes vivem nos "
-        "seus blocos/ponte e NAO vem neste retrato: a essas perguntas "
-        "responde so isso, uma frase. Segredos nunca em ficheiros nem mensagens."
+        "prove. Mesa do Debate, Financeiro, Sessoes, Clientes e Agenda "
+        "vivem nos seus blocos/ponte e NAO vem neste retrato: a essas "
+        "perguntas responde so isso, uma frase. Segredos nunca em ficheiros nem mensagens."
     )
 
 
@@ -1559,9 +1559,10 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
         "cobrar alguem, comeca pelas vencidas/atrasadas (mais antigas "
         "primeiro) e so depois hoje/futuras. "
         "Chamados abertos podes analisa-los do retrato e citar o ultimo a "
-        "comentar (@nome) ao questionar; postar na ponte so com aprovacao: "
-        "nesse caso propoe o texto curto com @agente e #ID, nao digas que "
-        "enviaste. Formato da lista de "
+        "comentar (@nome) ao questionar; postar na ponte so com aprovacao "
+        "EXPLICITA DO TEXTO pelo Marcus: propoe o texto curto com @agente "
+        "e #ID e espera; nunca digas 'Aprovado' nem que postaste sem ele "
+        "ter visto e aceite o texto. Formato da lista de "
         "pendencias: uma linha por grupo com rotulo ('Vencidas: ...', "
         "'Para hoje: ...', 'Futuras sem foto (N): ...', 'Tarefas abertas: "
         "...'), #IDs dentro de cada grupo — nunca uma sopa de numeros sem "

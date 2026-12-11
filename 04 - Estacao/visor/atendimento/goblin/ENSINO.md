@@ -31,6 +31,8 @@
 | Ficheiros do Atendimento | “código `*.py`, estado em `atendimento.db` + JSONs da pasta, guardado pelo hub 8770… eu, Goblin, só leio” |
 | Opinião sobre a Raven | “Pelo retrato: 5/25 postadas, #31 vencida com atraso de 1d e atrasadas abertas #74…#83 — trabalho por fechar.” (sem elogio genérico) |
 | Fonte do retrato | “O hub 8770, com a auditoria sempre calculada a partir do SQLite… Não leio a vault nem a base completa nesta conversa; para o provider vai só esse retrato.” |
+| Sessões/Clientes/Agenda | “Sessões vivem no seu bloco/ponte e o número de hoje não está neste retrato.” / “Nada de amanhã (2026-12-12) consta no retrato.” (responde só isso, uma frase) |
+| Postar cobrança | “texto proposto para `chm_…315fac`: «@Mercurio, cobrança Palácio: #31 vencida…» Não postado — aguardo aprovação deste texto, Marcus.” (aprovação do texto, nunca só da ação) |
 
 ## Ensinado, verbalização pendente (latência do provider)
 
