@@ -43,7 +43,7 @@ decisão ou de mudança em código) · `OK` (verificado, está certo).
 |---|---|
 | Onde | `api.py:1109 _auditor_retrato()` |
 | Errado | trunca `texto` a 40 chars, **não envia `estado_post`**, não envia `formato`/`foto`/`link_publicado`/`prioridade`/`prazo`, junta `vencidas` e `hoje_nao_postadas` em `urgentes`, e não mostra tarefas nem chamados |
-| Estado | **PENDENTE** |
+| Estado | **CORRIGIDO PARCIAL 2026-12-11** — retrato separa vencidas/hoje (com `estado_post`, atraso, foto, formato) e inclui as tarefas do dia; verificado ao vivo. Falta: ficha estruturada JSON completa e chamados da ponte no retrato |
 | Correção | emitir a ficha estruturada de `ficha-dia.schema.json` |
 
 ## 5. O Goblin não tem ficha no Palácio

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AlertTriangle,
   CalendarClock,
@@ -115,6 +115,44 @@ const MSG = {
     `Tudo em dia: ${postadas}/${total} publicações postadas, sem urgências.`,
 }
 
+/** Relatorio completo do /oi: vencidas, de hoje, futuras sem foto e resto da auditoria. */
+function formatarListaDetalhada(aud: PalacioAuditoria): string {
+  const diaFmt = (iso: string) => {
+    const p = iso.split('-')
+    return p.length === 3 ? `${p[2]}/${p[1]}` : iso
+  }
+  const linha = (item: PalacioItem) => {
+    const partes = [`#${item.id}`, diaFmt(item.dia)]
+    if (item.formato) partes.push(item.formato)
+    if (item.hora) partes.push(item.hora)
+    if (item.texto) partes.push(item.texto.length > 64 ? `${item.texto.slice(0, 64)}…` : item.texto)
+    const estado =
+      item.estado_prazo === 'atrasado'
+        ? `atrasada há ${item.dias_atraso}d`
+        : item.estado_prazo === 'vence_hoje'
+          ? 'vence hoje'
+          : item.estado_post || item.estado_prazo
+    return `${partes.join(' · ')} — ${estado}, ${item.foto ? 'com foto' : 'sem foto'}`
+  }
+  const linhas = [
+    `Lista de agora (${new Date().toLocaleTimeString('pt-BR')}) — ${aud.postadas}/${aud.total} postadas.`,
+  ]
+  if (aud.vencidas.length) linhas.push(`Vencidas (${aud.vencidas.length}):`, ...aud.vencidas.map(linha))
+  if (aud.hoje_nao_postadas.length)
+    linhas.push(`Para hoje (${aud.hoje_nao_postadas.length}):`, ...aud.hoje_nao_postadas.map(linha))
+  if (!aud.vencidas.length && !aud.hoje_nao_postadas.length && aud.urgentes.length)
+    linhas.push(...aud.urgentes.map(linha))
+  if (!aud.urgentes.length) linhas.push('Tudo em dia: sem urgências.')
+  if (aud.futuras_sem_foto.length)
+    linhas.push(
+      `Futuras sem foto (${aud.futuras_sem_foto.length}): ${aud.futuras_sem_foto.map((id) => `#${id}`).join(', ')}`,
+    )
+  if (aud.fora_campanha.length)
+    linhas.push(`Fora da campanha: ${aud.fora_campanha.map((id) => `#${id}`).join(', ')}`)
+  if (aud.inconsistencias.length) linhas.push(`Inconsistências: ${aud.inconsistencias.join('; ')}`)
+  return linhas.join('\n')
+}
+
 /**
  * Avatar do Goblin. A arte é traço preto sobre transparente, por isso vive
  * sempre sobre a placa de papel mineral (#ded8cc) — nunca direto no painel,
@@ -209,13 +247,15 @@ export function PalacioHojeCard({
   const [esperando, setEsperando] = useState(false)
   const [segundosEspera, setSegundosEspera] = useState(0)
   const [estadoAgente, setEstadoAgente] = useState<EstadoGoblin>('online')
+  const queryClient = useQueryClient()
   const modelosQ = useQuery({
     queryKey: ['auditor-modelos'],
     queryFn: () =>
-      get<{ ultimo?: { estado?: string; modelo?: string; erro?: string; quando?: string } }>(
+      get<{ som_mensagens?: boolean; ultimo?: { estado?: string; modelo?: string; erro?: string; quando?: string } }>(
         '/auditor/modelos',
       ),
     staleTime: 60_000,
+    refetchInterval: 60_000,
   })
   const ultimoAuditor = modelosQ.data?.ultimo
   const ultimoErro =
@@ -226,6 +266,7 @@ export function PalacioHojeCard({
           quando: ultimoAuditor.quando || '',
         }
       : null
+  const somMensagens = modelosQ.data?.som_mensagens !== false
   const rotuloEstado =
     erroLigacao && estadoAgente === 'online'
       ? 'sem ligação ao hub'
@@ -251,6 +292,9 @@ export function PalacioHojeCard({
   const somLigadoRef = useRef(somLigado)
   const erroLigacaoRef = useRef(false)
   const ligacaoAlertadaRef = useRef(false)
+  const somMensagensRef = useRef(true)
+  const auditorMsgsRef = useRef<number | null>(null)
+  const auditorAlertadoRef = useRef(0)
   const threadScrollRef = useRef<HTMLDivElement | null>(null)
   const ultimoErroRef = useRef<{ modelo: string; erro: string; quando: string } | null>(null)
   const provedorAlertadoRef = useRef('')
@@ -415,17 +459,34 @@ export function PalacioHojeCard({
                 provedorAlertadoRef.current = quando
               })
             }
+            // Mensagem que chegou com a aba oculta/suspensa: ao voltar (ou no
+            // proximo gesto) toca o atraso uma vez, em vez de se perder.
+            if (
+              somMensagensRef.current &&
+              auditorMsgsRef.current !== null &&
+              auditorAlertadoRef.current < auditorMsgsRef.current
+            ) {
+              const qtd = auditorMsgsRef.current
+              tocarSinal(() => {
+                auditorAlertadoRef.current = qtd
+              })
+            }
           })
           .catch(() => {})
       } catch {
         /* sem audio disponivel */
       }
     }
+    const aoVoltar = () => {
+      if (document.visibilityState === 'visible') desbloquear()
+    }
     window.addEventListener('pointerdown', desbloquear)
     window.addEventListener('keydown', desbloquear)
+    document.addEventListener('visibilitychange', aoVoltar)
     return () => {
       window.removeEventListener('pointerdown', desbloquear)
       window.removeEventListener('keydown', desbloquear)
+      document.removeEventListener('visibilitychange', aoVoltar)
     }
   }, [])
 
@@ -529,6 +590,25 @@ export function PalacioHojeCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ultimoErro?.quando, somLigado])
 
+  // Som do Goblin a cada mensagem SUA que entra na conversa (resposta,
+  // relatorio, /oi...), se o Sistema permitir e o widget nao estiver mudo.
+  useEffect(() => {
+    somMensagensRef.current = somMensagens
+    const qtd = thread.filter((m) => m.quem === 'auditor').length
+    if (auditorMsgsRef.current === null) {
+      auditorMsgsRef.current = qtd
+      auditorAlertadoRef.current = qtd
+      return
+    }
+    const cresceu = qtd > auditorMsgsRef.current
+    auditorMsgsRef.current = qtd
+    if (cresceu && somLigadoRef.current && somMensagensRef.current) {
+      tocarSinal(() => {
+        auditorAlertadoRef.current = qtd
+      })
+    }
+  }, [thread, somMensagens])
+
   useEffect(() => {
     if (tituloBaseRef.current === null) tituloBaseRef.current = document.title
     const base = tituloBaseRef.current
@@ -539,68 +619,28 @@ export function PalacioHojeCard({
   }, [auditoria])
 
   const diaAtual = dia?.dia || hoje()
-  const enviarParaAgente = async (ev: React.FormEvent) => {
-    ev.preventDefault()
-    const limpo = draftMsg.trim()
-    if (!limpo) return
-    // /clear: limpa a conversa local (a leva atual fica marcada como ja
-    // relatada, para o relatorio nao reaparecer de imediato).
-    if (limpo === '/clear') {
-      setThread([])
-      setDraftMsg('')
-      if (auditoria) {
-        const chave = auditoria.urgentes.map((u) => String(u.id)).join(',')
-        ultimoRelatorioRef.current = chave
-        try {
-          localStorage.setItem('auditor-palacio-relatorio-v1', chave)
-        } catch {
-          /* sem persistencia local */
-        }
-      }
-      return
-    }
-    // /oi: forca a ultima lista atualizada como mensagem, mesmo sem mudanca.
-    if (limpo === '/oi') {
-      setDraftMsg('')
-      if (erroLigacao) {
-        setThread((prev) => [...prev, { quem: 'auditor', texto: fraseSemLigacao }])
-      } else if (auditoria) {
-        const ids = auditoria.urgentes.map((u) => String(u.id))
-        const chave = ids.join(',')
-        ultimoRelatorioRef.current = chave
-        try {
-          localStorage.setItem('auditor-palacio-relatorio-v1', chave)
-        } catch {
-          /* sem persistencia local */
-        }
-        const texto = ids.length
-          ? MSG.formatarAlerta(ids, auditoria.postadas, auditoria.total)
-          : MSG.formatarTudoEmDia(auditoria.postadas, auditoria.total)
-        setThread((prev) => [...prev, { quem: 'auditor', texto }])
-      }
-      return
-    }
-    if (esperando) return
-    setThread((prev) => [...prev, { quem: 'marcus', texto: limpo }])
-    setDraftMsg('')
-    setEsperando(true)
-    setEstadoAgente('pensando')
-    adicionar.mutate({
-      dia: diaAtual,
-      tipo: 'tarefa',
-      texto: `Marcus → Auditor: ${limpo}`,
-      prioridade: 'media',
-    })
+  // Sonda um job do auditor ate concluir (2 em 2 s, ate 130x). Usado ao
+  // enviar E ao retomar apos F5: a resposta entra na conversa nos dois casos.
+  const acompanharJob = async (jobId: string) => {
+    let ultimo = ''
+    let falhasSeguidas = 0
     try {
-      const criado = await post<{ ok: boolean; id: string }>('/auditor/perguntar', {
-        mensagem: limpo,
-      })
-      let ultimo = ''
       for (let i = 0; i < 130; i++) {
-        const est = await post<{ ok: boolean; estado: string; resposta?: string; erro?: string }>(
-          '/auditor/estado',
-          { id: criado.id },
-        )
+        let est: { ok: boolean; estado: string; resposta?: string; erro?: string }
+        try {
+          est = await post<{ ok: boolean; estado: string; resposta?: string; erro?: string }>(
+            '/auditor/estado',
+            { id: jobId },
+          )
+          falhasSeguidas = 0
+        } catch {
+          // Falha transitoria de sondagem (hub a piscar, rede) nao pode matar
+          // a espera: so desiste apos 5 falhas seguidas (~10 s).
+          falhasSeguidas++
+          if (falhasSeguidas >= 5) throw new Error('sondagem falhou 5 vezes seguidas')
+          await new Promise((r) => setTimeout(r, 2000))
+          continue
+        }
         ultimo = est.estado
         if (est.estado === 'ok') {
           setThread((prev) => [...prev, { quem: 'auditor', texto: est.resposta || '' }])
@@ -629,7 +669,128 @@ export function PalacioHojeCard({
         { quem: 'auditor', texto: escolher(MSG.naoContactouVariantes) },
       ])
       setEstadoAgente('erro')
+    }
+  }
+
+  // Retoma a espera se houve F5 a meio de uma pergunta: o id do job fica
+  // guardado ao enviar e e limpo ao concluir (o hub continua o job mesmo com
+  // a pagina recarregada; sem isto a resposta perdia-se na conversa).
+  useEffect(() => {
+    let jobId: string | null = null
+    try {
+      jobId = localStorage.getItem('auditor-palacio-job-v1')
+    } catch {
+      jobId = null
+    }
+    if (!jobId) return
+    let cancelado = false
+    setEsperando(true)
+    setEstadoAgente('pensando')
+    void (async () => {
+      await acompanharJob(jobId as string)
+      if (cancelado) return
+      try {
+        localStorage.removeItem('auditor-palacio-job-v1')
+      } catch {
+        /* sem persistencia local */
+      }
+      setEsperando(false)
+      setEstadoAgente((atual) => (atual === 'pensando' ? 'online' : atual))
+    })()
+    return () => {
+      cancelado = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const enviarParaAgente = async (ev: React.FormEvent) => {
+    ev.preventDefault()
+    const limpo = draftMsg.trim()
+    if (!limpo) return
+    // /clear: limpa a conversa local (a leva atual fica marcada como ja
+    // relatada, para o relatorio nao reaparecer de imediato).
+    if (limpo === '/clear') {
+      setThread([])
+      setDraftMsg('')
+      if (auditoria) {
+        const chave = auditoria.urgentes.map((u) => String(u.id)).join(',')
+        ultimoRelatorioRef.current = chave
+        try {
+          localStorage.setItem('auditor-palacio-relatorio-v1', chave)
+          localStorage.removeItem('auditor-palacio-job-v1')
+        } catch {
+          /* sem persistencia local */
+        }
+      }
+      return
+    }
+    // /oi: refresh a serio — busca a auditoria fresca ao hub (nao o cache do
+    // polling), sincroniza a query do pai e junta o estado do provider.
+    if (limpo === '/oi') {
+      setDraftMsg('')
+      try {
+        const fresco = await get<{ auditoria?: PalacioAuditoria }>(
+          `/agenda?fonte=palacio&dia=${encodeURIComponent(diaAtual)}`,
+        )
+        const aud = fresco.auditoria
+        if (!aud) throw new Error('sem auditoria')
+        const ids = aud.urgentes.map((u) => String(u.id))
+        const chave = ids.join(',')
+        ultimoRelatorioRef.current = chave
+        try {
+          localStorage.setItem('auditor-palacio-relatorio-v1', chave)
+        } catch {
+          /* sem persistencia local */
+        }
+        queryClient.setQueryData<{ auditoria?: PalacioAuditoria }>(['palacio', diaAtual], (anterior) =>
+          anterior ? { ...anterior, auditoria: aud } : anterior,
+        )
+        const linhaProvider = ultimoErro
+          ? `\n${MSG.provedorFalhou(ultimoErro.modelo, ultimoErro.erro)}`
+          : ''
+        const texto = formatarListaDetalhada(aud) + linhaProvider
+        setThread((prev) => [...prev, { quem: 'auditor', texto }])
+      } catch {
+        setThread((prev) => [
+          ...prev,
+          { quem: 'auditor', texto: escolher(MSG.semLigacaoVariantes) },
+        ])
+      }
+      return
+    }
+    if (esperando) return
+    setThread((prev) => [...prev, { quem: 'marcus', texto: limpo }])
+    setDraftMsg('')
+    setEsperando(true)
+    setEstadoAgente('pensando')
+    adicionar.mutate({
+      dia: diaAtual,
+      tipo: 'tarefa',
+      texto: `Marcus → Auditor: ${limpo}`,
+      prioridade: 'media',
+    })
+    try {
+      const criado = await post<{ ok: boolean; id: string }>('/auditor/perguntar', {
+        mensagem: limpo,
+      })
+      try {
+        localStorage.setItem('auditor-palacio-job-v1', criado.id)
+      } catch {
+        /* sem persistencia local */
+      }
+      await acompanharJob(criado.id)
+    } catch {
+      setThread((prev) => [
+        ...prev,
+        { quem: 'auditor', texto: escolher(MSG.naoContactouVariantes) },
+      ])
+      setEstadoAgente('erro')
     } finally {
+      try {
+        localStorage.removeItem('auditor-palacio-job-v1')
+      } catch {
+        /* sem persistencia local */
+      }
       setEsperando(false)
       setEstadoAgente((atual) => (atual === 'pensando' ? 'online' : atual))
     }
@@ -798,7 +959,7 @@ export function PalacioHojeCard({
         <div className="px-3.5 py-3">
           <div ref={threadScrollRef} className="max-h-[300px] space-y-2 overflow-y-auto pr-1">
           {(!auditoria || erroLigacao || ultimoErro) && (
-            <div className="max-w-[92%] rounded-[10px] rounded-tl-sm bg-panel2 px-2.5 py-2 text-[12px] text-txt">
+            <div className="max-w-[92%] rounded-[10px] rounded-tl-sm bg-panel2 px-2.5 py-2 text-[12px] text-txt whitespace-pre-wrap">
               {comentarioAgente}
             </div>
           )}
@@ -808,7 +969,7 @@ export function PalacioHojeCard({
               className={
                 m.quem === 'marcus'
                   ? 'ml-auto max-w-[92%] rounded-[10px] rounded-tr-sm bg-accent/15 px-2.5 py-2 text-[12px] text-txt'
-                  : 'max-w-[92%] rounded-[10px] rounded-tl-sm bg-panel2 px-2.5 py-2 text-[12px] text-txt'
+                  : 'max-w-[92%] rounded-[10px] rounded-tl-sm bg-panel2 px-2.5 py-2 text-[12px] text-txt whitespace-pre-wrap'
               }
             >
               {m.texto}

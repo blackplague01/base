@@ -191,24 +191,23 @@ Rotas registadas em `servidor.py:4243-4244`. Base do cliente: `lib/api.ts` →
 
 ---
 
-## 6. O que a ficha atual **não** entrega (e porquê importa)
+## 6. O que a ficha atual entrega (e o que ainda falta)
 
-`api.py:1109 _auditor_retrato()` monta um texto corrido. O que se perde:
+`api.py _auditor_retrato()` monta um texto corrido — enriquecido a 11/12/2026:
 
-| Perdido | Consequência |
-|---|---|
-| `texto` truncado a 40 chars | o Goblin não sabe do que trata a publicação |
-| **`estado_post` por item** | não distingue `planejado` de `agendado` — a classificação âmbar fica cega |
-| `formato`, `foto`, `link_publicado` | não sabe se é story/post/reel, nem se há arte, nem se há prova |
-| `prioridade`, `prazo`, `estado_prazo` | não sabe o que é urgente de verdade |
-| `vencidas` vs `hoje_nao_postadas` | `urgentes` vem junta; vermelho e âmbar viram a mesma cor |
-| `pontos_total`, `dono_vez`, `subtarefa_de` | não sabe de quem é a vez nem se a peça pertence a uma campanha |
-| itens que **não** são publicação | o retrato só fala de publicações; tarefas e obrigações do dia ficam invisíveis |
-| `atrasados` / `vencem_hoje` do Palácio | não aparecem no retrato |
-| chamados abertos | só chegam se o Goblin for buscar (skill) — o retrato não os traz |
-| limite de «no máximo 2 frases» | corta a resposta antes de a pergunta ser respondida |
+| Campo | No retrato (11/12) | Ainda falta |
+|---|---|---|
+| `texto`, `dia`, `formato` | sim (texto ≤48 chars) | título completo |
+| `estado_post`, `dias_atraso`, `foto` | sim, por item | `link_publicado` (prova) |
+| `vencidas` vs `hoje_nao_postadas` | sim, separadas | — |
+| tarefas/obrigações do dia | sim (últimas 8 + contagens) | histórico completo |
+| `atrasadas` / `vencem_hoje` | contagens + atraso por item | lista global de atrasados |
+| `prioridade`, `prazo`, `estado_prazo` | parcial (atraso em dias) | campos crus por item |
+| `pontos_total`, `dono_vez`, `subtarefa_de` | não | gamificação por item |
+| chamados abertos (ponte) | não (só via skill, §1) | retrato sem rede |
+| limite de resposta | 2 frases ou lista curta quando pedem lista | — |
 
-O contrato que resolve isto está em `ficha-dia.schema.json`: uma ficha do dia
+O contrato completo continua em `ficha-dia.schema.json`: uma ficha do dia
 estruturada, com `fontes` (cada fonte diz se respondeu ou falhou) e
 `acoes_sugeridas` (para a cota de 1 ação/hora).
 

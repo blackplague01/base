@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { get, post } from '../../lib/api'
 
 type Ultimo = {
@@ -23,6 +24,7 @@ type Catalogo = {
   modelos: string[]
   gerado_em?: string
   erro?: string
+  som_mensagens?: boolean
   ultimo?: Ultimo
 }
 
@@ -32,6 +34,7 @@ const URL_PERGUNTAR = '/auditor/perguntar'
 const URL_ESTADO = '/auditor/estado'
 
 export function ModeloGoblin() {
+  const queryClient = useQueryClient()
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null)
   const [provider, setProvider] = useState('')
   const [modelo, setModelo] = useState('')
@@ -40,6 +43,7 @@ export function ModeloGoblin() {
   const [carregando, setCarregando] = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [testando, setTestando] = useState(false)
+  const [somMensagens, setSomMensagens] = useState<boolean | null>(null)
 
   const carregar = async (forcar = false) => {
     setCarregando(true)
@@ -49,6 +53,7 @@ export function ModeloGoblin() {
       setCatalogo(dados)
       setProvider(dados.atual.split('/')[0] || '')
       setModelo(dados.atual)
+      setSomMensagens(dados.som_mensagens ?? true)
       if (dados.erro) setErro(dados.erro)
     } catch (e) {
       setErro((e as Error).message || 'falhou ao ler o catalogo de modelos')
@@ -93,6 +98,25 @@ export function ModeloGoblin() {
       setErro((e as Error).message || 'falhou ao guardar o modelo')
     } finally {
       setGuardando(false)
+    }
+  }
+
+  const guardarSom = async (valor: boolean) => {
+    const anterior = somMensagens
+    setSomMensagens(valor)
+    setMsg('')
+    setErro('')
+    try {
+      await post('/preferencias', { goblin: { som_mensagens: valor } })
+      void queryClient.invalidateQueries({ queryKey: ['auditor-modelos'] })
+      setMsg(
+        valor
+          ? 'Som ligado: o Goblin apita a cada mensagem dele.'
+          : 'Som desligado: o Goblin fica mudo nas mensagens (o alerta de urgentes continua).',
+      )
+    } catch (e) {
+      setSomMensagens(anterior)
+      setErro((e as Error).message || 'falhou ao guardar a preferencia de som')
     }
   }
 
@@ -229,6 +253,17 @@ export function ModeloGoblin() {
           {testando ? 'A testar…' : 'Testar modelo guardado'}
         </button>
       </div>
+
+      <label className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-txt">
+        <input
+          type="checkbox"
+          checked={somMensagens !== false}
+          disabled={carregando || guardando}
+          onChange={(e) => void guardarSom(e.target.checked)}
+        />
+        <span>Som em cada mensagem do Goblin</span>
+        <span className="text-muted">(o alerta de urgentes continua; o botao do widget manda no som local)</span>
+      </label>
 
       {carregando && <p className="mt-1 text-[11px] text-muted">a ler o catalogo…</p>}
       {catalogo?.ultimo?.estado && (

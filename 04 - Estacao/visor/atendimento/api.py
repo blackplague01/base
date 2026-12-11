@@ -66,7 +66,7 @@ _PREFERENCIAS_PADRAO: dict[str, Any] = {
         "ocultos": [],
     },
     "aparencia": None,
-    "goblin": {"modelo": "opencode/deepseek-v4.1-flash-free"},
+    "goblin": {"modelo": "opencode/deepseek-v4.1-flash-free", "som_mensagens": True},
 }
 
 
@@ -106,7 +106,10 @@ def _ler_preferencias_brutas() -> dict[str, Any]:
     if isinstance(raw.get("goblin"), dict):
         for chave in _PREFERENCIAS_PADRAO["goblin"]:
             valor = raw["goblin"].get(chave)
-            if isinstance(valor, str) and valor.strip():
+            if chave == "som_mensagens":
+                if isinstance(valor, bool):
+                    base["goblin"][chave] = valor
+            elif isinstance(valor, str) and valor.strip():
                 base["goblin"][chave] = valor.strip()
     base["atualizado_em"] = str(raw.get("atualizado_em") or "")
     return base
@@ -1154,6 +1157,12 @@ def _auditor_modelo() -> str:
     return _ler_preferencias_brutas()["goblin"]["modelo"]
 
 
+def _auditor_som_mensagens() -> bool:
+    """Se o Goblin deve tocar a cada mensagem sua (preferencia do painel)."""
+    valor = _ler_preferencias_brutas()["goblin"].get("som_mensagens", True)
+    return valor if isinstance(valor, bool) else True
+
+
 def _ler_catalogo_modelos() -> dict[str, Any] | None:
     try:
         dados = json.loads(MODELOS_PATH.read_text(encoding="utf-8"))
@@ -1255,6 +1264,7 @@ def auditor_modelos(payload: dict[str, Any] | None = None) -> dict[str, Any]:
     return {
         "ok": True,
         "atual": _auditor_modelo(),
+        "som_mensagens": _auditor_som_mensagens(),
         "modelos": cache["modelos"],
         "gerado_em": cache["gerado_em"],
         "erro": erro,
@@ -1273,27 +1283,56 @@ def auditor_modelo_salvar(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def _auditor_retrato() -> str:
-    """Retrato curto da auditoria, para o Goblin responder sem chamar ferramentas."""
+    """Retrato vivo para o Goblin responder sem ferramentas.
+
+    Auditoria separada por vencidas/hoje (com estado e atraso de cada item)
+    mais as tarefas do dia — sem isto, perguntas de estado saiam genericas
+    ("paz e forca") e as de tarefas nao tinham dados para responder.
+    """
     conn = _conn()
     try:
         clientes_mod.garantir_schema(conn)
-        aud = palacio_mod.auditoria_publicacoes(conn)
+        dia_hoje = palacio_mod.hoje()
+        aud = palacio_mod.auditoria_publicacoes(conn, dia_hoje)
+        resumo = palacio_mod.resumo_dia(conn, dia_hoje)
     finally:
         conn.close()
-    urg = (
-        " | ".join(
-            f"#{u['id']} ({str(u.get('texto') or 'sem texto')[:40]}) previsto {u['dia']}"
-            for u in aud["urgentes"]
-        )
-        or "nenhuma"
-    )
+
+    def _fmt(u: dict[str, Any]) -> str:
+        titulo = str(u.get("texto") or "sem texto")[:48]
+        extra: list[str] = []
+        if u.get("formato"):
+            extra.append(str(u["formato"]))
+        if u.get("estado_post"):
+            extra.append(f"estado:{u['estado_post']}")
+        if u.get("dias_atraso"):
+            extra.append(f"atraso:{u['dias_atraso']}d")
+        if not str(u.get("foto") or "").strip():
+            extra.append("sem foto")
+        sufixo = f" [{' · '.join(extra)}]" if extra else ""
+        return f"#{u['id']} ({titulo}, previsto {u['dia']}{sufixo})"
+
+    vencidas = " | ".join(_fmt(u) for u in aud["vencidas"]) or "nenhuma"
+    de_hoje = " | ".join(_fmt(u) for u in aud["hoje_nao_postadas"]) or "nenhuma"
+
+    def _fmt_tarefa(t: dict[str, Any]) -> str:
+        marca = "feita" if t.get("feito") else "aberta"
+        atraso = ", atrasada" if t.get("atrasado") else ""
+        return f"#{t['id']} ({str(t.get('texto') or 'sem texto')[:48]}, {marca}{atraso})"
+
+    trab_hoje = (resumo.get("tarefas") or []) + (resumo.get("obrigacoes") or [])
+    tarefas_txt = " | ".join(_fmt_tarefa(t) for t in trab_hoje[-8:]) or "nenhuma hoje"
+    cont = resumo.get("contagens") or {}
     return (
         "AUDITORIA DO HUB (dados vivos, nao precisas de ler nada): "
-        f"{aud['postadas']}/{aud['total']} postadas; urgentes (vencidas ou de hoje AINDA NAO "
-        f"publicadas; a data e o dia PREVISTO, nunca o dia em que foram publicadas): {urg}; "
+        f"{aud['postadas']}/{aud['total']} postadas; "
+        f"VENCIDAS por postar (a data e o dia PREVISTO, nunca o da publicacao): {vencidas}; "
+        f"PARA HOJE por postar: {de_hoje}; "
         f"futuras sem foto ({len(aud['futuras_sem_foto'])}): {aud['futuras_sem_foto']}; "
         f"fora da campanha: {aud['fora_campanha']}; "
-        f"inconsistencias: {aud['inconsistencias'] or 'nenhuma'}."
+        f"inconsistencias: {aud['inconsistencias'] or 'nenhuma'}; "
+        f"TAREFAS de hoje (abertas={cont.get('abertas')}, feitas={cont.get('feitas')}, "
+        f"atrasadas={cont.get('atrasadas')}): {tarefas_txt}."
     )
 
 
@@ -1356,9 +1395,25 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
     pedido = (
         f"{_auditor_retrato()}\n\n"
         f"Pergunta do Marcus: {mensagem}\n\n"
-        "Responde JA, em portugues, no maximo 2 frases, sem carregar skills nem "
-        "chamar ferramentas: usa so o retrato acima. Se a pergunta exigir um dado "
-        "que nao esta no retrato, diz em uma frase que esse dado nao esta aqui."
+        "Responde JA, em portugues, SEM carregar skills nem chamar ferramentas: "
+        "usa SO os dados do retrato acima. Saudacao ('oi', 'ola') cumprimenta "
+        "curto com voz de vigia ('Ola, Marcus.') e junta o resumo real do "
+        "retrato (postadas/total e TODOS os IDs urgentes, vencidas e de hoje, "
+        "sem omitir nenhum) — nunca so numeros secos, "
+        "nunca generalidades ('tudo calmo', 'paz e forca'). 'Como estao as "
+        "coisas' e perguntas sobre pendencias ('o que falta', 'quais as "
+        "pendencias') explicam-se com TODAS as pendencias do retrato "
+        "(vencidas com atraso, de hoje, futuras sem foto, tarefas abertas/"
+        "atrasadas) em lista curta, #IDs primeiro, com voz de vigia "
+        "(roleplay: zelador curto e factual). Formato da lista de "
+        "pendencias: uma linha por grupo com rotulo ('Vencidas: ...', "
+        "'Para hoje: ...', 'Futuras sem foto (N): ...', 'Tarefas abertas: "
+        "...'), #IDs dentro de cada grupo — nunca uma sopa de numeros sem "
+        "rotulos. Se pedir lista "
+        "(ultimas tarefas, atrasadas...), lista curta com #IDs primeiro. "
+        "No maximo 2 frases, ou lista curta quando for lista. Se a pergunta "
+        "exigir um dado que nao esta no retrato, diz em uma frase que esse dado "
+        "nao esta aqui."
     )
     cmd = [
         str(exe),
@@ -1558,6 +1613,8 @@ def preferencias_salvar(payload: dict[str, Any]) -> dict[str, Any]:
         modelo = str(origem["goblin"].get("modelo") or "").strip()
         if modelo:
             goblin_cfg["modelo"] = _modelo_goblin_valido(modelo)
+        if isinstance(origem["goblin"].get("som_mensagens"), bool):
+            goblin_cfg["som_mensagens"] = origem["goblin"]["som_mensagens"]
         atual["goblin"] = goblin_cfg
 
     atual["atualizado_em"] = db.iso()

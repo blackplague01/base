@@ -25,13 +25,19 @@ aviso (aba **Dia**) do Atendimento.
 1. **Auditoria (fonte principal)** — `GET http://127.0.0.1:8770/api/atendimento/agenda?fonte=palacio&dia=<YYYY-MM-DD de hoje>`
    Campo `auditoria`: `total`, `postadas`, `urgentes` (vencidas não postadas +
    hoje não postadas), `vencidas`, `hoje_nao_postadas`, `futuras_sem_foto`
-   (IDs), `fora_campanha` (IDs), `inconsistencias` (strings).
-2. **Chamados abertos** — `GET http://127.0.0.1:8776/ponte-admin/painel`
+   (IDs), `fora_campanha` (IDs), `inconsistencias` (strings). Por item:
+   `texto`, `dia`, `formato`, `estado_post`, `foto`, `atrasado`, `dias_atraso`,
+   `estado_prazo`, `prazo`, `prioridade`.
+2. **Tarefas do dia** — mesmo endpoint, campo `dia`: `tarefas`, `obrigacoes`
+   (com `feito`, `atrasado`) e `contagens` (abertas/feitas/atrasadas/vencem_hoje).
+   É daqui que saem as "últimas tarefas" — nunca dizer que não estão no retrato
+   quando este campo as traz (§3b).
+3. **Chamados abertos** — `GET http://127.0.0.1:8776/ponte-admin/painel`
    Em `mensagens`, filtrar não resolvidos (`resolvido` falso) relacionados
    ao Palácio: `palacio_id != null` ou assunto `/(pal[aá]cio|publica)/i`.
    Fallback só leitura: `04 - Estacao/visor/canal_chamados_mercurio.json`
    (nunca editar este ficheiro).
-3. **DB (só se as APIs falharem)** — `04 - Estacao/visor/atendimento/atendimento.db`,
+4. **DB (só se as APIs falharem)** — `04 - Estacao/visor/atendimento/atendimento.db`,
    tabela `palacio_itens` com `tipo='publicacao'`. Critério de postada:
    `estado_post='publicado'` (neste lote sempre com `link_publicado` + `feito=1`).
 
@@ -49,11 +55,31 @@ aviso (aba **Dia**) do Atendimento.
 
 - O bloco **Urgências publicações** no widget Palácio de Hoje é a
   notificação visual permanente enquanto a página estiver aberta.
-- Se surgirem urgências **novas** desde a última leitura (IDs que não
-  estavam em `urgentes`), o widget toca um sinal sonoro curto
-  (WebAudio, com botão de silêncio) e o título da aba ganha prefixo `(!)`.
+- O widget re-verifica a auditoria a cada 30 s. Com urgentes atrasadas por
+  resolver, toca o som cavernoso do Goblin na primeira carga, em urgência
+  nova e repete de minuto em minuto (WebAudio, com botão de silêncio
+  persistido); o título da aba ganha prefixo `(!)`. Cada mensagem nova do
+  Goblin na conversa também apita, salvo se desligado em Sistema → Ajustes
+  («Som em cada mensagem do Goblin»).
 - Texto curto em português: primeiro as urgentes (`#ID dia texto (estado)`),
   depois `postadas/total`, `N futuras sem foto`, `N fora da campanha`.
+- Saudação («oi», «olá») abre com cumprimento curto de vigia e junta o
+  resumo real (postadas/total e IDs vencidas/hoje) — nunca só números
+  secos, nunca generalidades. «Como estão as coisas» e pendências
+  («o que falta?», «quais as pendências?») explicam **todas** as pendências
+  do retrato (vencidas com atraso, de hoje, futuras sem foto, tarefas
+  abertas/atrasadas) em lista curta, `#IDs` primeiro, voz de vigia.
+  Pedido de lista (últimas tarefas, atrasadas…) responde-se com lista
+  curta de `#IDs` — não com «esse dado não está no retrato» quando ele lá está (§3b).
+
+### 3b. Modo widget — o retrato diluído
+
+No widget o Goblin **não carrega esta skill nem chama ferramentas**: o hub
+monta o retrato (`_auditor_retrato`) a partir da mesma auditoria/tarefas
+acima e dilui-o no prompt, já separado por `VENCIDAS`, `PARA HOJE` e
+`TAREFAS de hoje` (com estado, atraso e foto por item). Aí ele só retira
+desse conteúdo: responde só com o que lá está; se faltar um dado, diz em
+uma frase que esse dado não está aqui.
 
 ## 4. Limites duros
 
