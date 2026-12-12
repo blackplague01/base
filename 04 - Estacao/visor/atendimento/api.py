@@ -25,6 +25,7 @@ from urllib.parse import quote
 from . import __version__, agenda as agenda_mod, clientes as clientes_mod, db
 from . import interacoes as interacoes_mod, palacio as palacio_mod
 from . import blocos as blocos_mod, publicacoes as publicacoes_mod
+from . import chamados_store as chamados_store_mod
 
 LOG = logging.getLogger("atendimento")
 
@@ -411,6 +412,7 @@ def agenda_palacio(params: dict[str, Any] | None = None) -> dict[str, Any]:
             for t in palacio_mod.listar(conn, dia_d):
                 if t.get("tipo") in ("tarefa", "obrigacao") and not t.get("feito"):
                     recentes.append(t)
+        _, chamados_abertos, _ = _auditor_chamados_lista()
         return {
             "ok": True,
             "fonte": "palacio",
@@ -418,6 +420,7 @@ def agenda_palacio(params: dict[str, Any] | None = None) -> dict[str, Any]:
             "arquivo": palacio_mod.arquivo(conn),
             "atrasados": palacio_mod.atrasados(conn),
             "recentes": recentes,
+            "chamados_abertos": chamados_abertos or [],
             "vencem_hoje": palacio_mod.vencem_hoje(conn),
             "auditoria": palacio_mod.auditoria_publicacoes(conn, dia),
         }
@@ -1290,15 +1293,18 @@ def auditor_modelo_salvar(payload: dict[str, Any]) -> dict[str, Any]:
     return {"ok": True, "modelo": modelo}
 
 
-def _auditor_chamados_retrato() -> str:
-    """Chamados abertos ligados ao Palacio, com o ultimo a comentar de cada um."""
+def _auditor_chamados_lista() -> tuple[int, list[dict[str, Any]] | None, int]:
+    """(total de mensagens, abertos do Palacio com ultimo a comentar, n.o de raizes).
+
+    Lista vazia = nenhum aberto; None = sem leitura do canal.
+    """
     try:
         dados = json.loads(CHAMADOS_PATH.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return "sem leitura do canal de chamados"
+        return 0, None, 0
     msgs = dados.get("mensagens") if isinstance(dados, dict) else []
     if not isinstance(msgs, list):
-        return "sem leitura do canal de chamados"
+        return 0, None, 0
     por_id = {m.get("id"): m for m in msgs if isinstance(m, dict) and m.get("id") is not None}
 
     def raiz(m: Any) -> Any:
@@ -1322,21 +1328,38 @@ def _auditor_chamados_retrato() -> str:
             continue
         vistos_raiz.add(r)
         raizes.append(r)
-    if not raizes:
-        return "nenhum aberto"
-    partes: list[str] = []
+    abertos: list[dict[str, Any]] = []
     for rid in raizes[:6]:
         todas = [m for m in msgs if isinstance(m, dict) and raiz(m) == rid]
         if not todas:
             continue
         abertura = min(todas, key=lambda x: str(x.get("quando") or ""))
         ultimo = max(todas, key=lambda x: str(x.get("quando") or ""))
-        assunto = str(abertura.get("assunto") or "sem assunto")[:48]
-        partes.append(
-            f"{rid} ({assunto}; ultimo a comentar @{ultimo.get('de') or '?'} "
-            f"em {ultimo.get('quando')}, para {ultimo.get('para') or '?'})"
+        abertos.append(
+            {
+                "id": str(rid),
+                "assunto": str(abertura.get("assunto") or "sem assunto")[:48],
+                "ultimo_de": str(ultimo.get("de") or "?"),
+                "ultimo_quando": str(ultimo.get("quando") or ""),
+                "para": str(ultimo.get("para") or "?"),
+            }
         )
-    return f"{len(raizes)} aberto(s) de {len(msgs)} mensagens no canal: " + " | ".join(partes)
+    return len(msgs), abertos, len(raizes)
+
+
+def _auditor_chamados_retrato() -> str:
+    """Chamados abertos ligados ao Palacio, com o ultimo a comentar de cada um."""
+    total, abertos, n_raizes = _auditor_chamados_lista()
+    if abertos is None:
+        return "sem leitura do canal de chamados"
+    if not abertos:
+        return "nenhum aberto"
+    partes = [
+        f"{c['id']} ({c['assunto']}; ultimo a comentar @{c['ultimo_de']} "
+        f"em {c['ultimo_quando']}, para {c['para']})"
+        for c in abertos
+    ]
+    return f"{n_raizes} aberto(s) de {total} mensagens no canal: " + " | ".join(partes)
 
 
 def _auditor_mesa_retrato() -> str:
@@ -1413,6 +1436,14 @@ def _auditor_retrato() -> str:
         gov_txt = " · ".join(
             f"{d} {cont_dono.get(d, 0)}" for d in ("Marcus", "Raven", "Mercurio")
         )
+        # Exclusivos do Marcus (Fase 0/1): itens abertos com dono_vez=Marcus.
+        # A Raven nao avanca sem ele — o Goblin lista-os primeiro (skill §7).
+        precisa_rows = conn.execute(
+            "SELECT id, texto, dia, prazo FROM palacio_itens "
+            "WHERE feito = 0 AND dono_vez = 'Marcus' "
+            "AND texto NOT LIKE 'Marcus → Auditor:%' "
+            "ORDER BY COALESCE(NULLIF(prazo,''), dia), id"
+        ).fetchall()
         try:
             ag = agenda({"dia": dia_hoje})
             ses = ((ag.get("dia") or {}).get("sessoes") or []) if isinstance(ag, dict) else []
@@ -1432,6 +1463,22 @@ def _auditor_retrato() -> str:
         ) or "nenhuma"
         sem_data_txt = ", ".join(_nome_curto(c) for c in sem_data[:5]) or "nenhum"
         agenda_txt = f"sessoes {len(ses)} ({ses_txt}); clientes sem data {len(sem_data)} ({sem_data_txt})"
+        try:
+            caixa_ch = json.loads(CHAMADOS_PATH.read_text(encoding="utf-8"))
+            cons = chamados_store_mod.publicacoes_e_atividades_hoje(
+                caixa_ch if isinstance(caixa_ch, dict) else {}, dia_hoje
+            )
+            atv = cons.get("atividades_hoje") or {}
+
+            def _fmt_atv(itens: list[dict[str, Any]]) -> str:
+                return " | ".join(
+                    f"{i.get('horario') or '?'} {str(i.get('titulo') or '')[:44]} ({i.get('estado')})"
+                    for i in itens[:4]
+                ) or "sem atividade hoje"
+
+            atv_txt = f"Mercurio: {_fmt_atv(atv.get('mercurio') or [])}; Raven: {_fmt_atv(atv.get('raven') or [])}"
+        except Exception:
+            atv_txt = "sem leitura"
         fin = clientes_mod.resumo_financeiro(conn)
         pend_fin = fin.get("pendentes") or []
         nomes_pend = ", ".join(
@@ -1452,6 +1499,14 @@ def _auditor_retrato() -> str:
             return txt
         corte = txt[:limite].rsplit(" ", 1)[0].rstrip(" ·—-,;:")
         return (corte or txt[:limite]) + "…"
+
+    precisa_txt = (
+        " | ".join(
+            f"#{r['id']} ({r['dia']}, {_cortar(str(r['texto'] or ''), 60)})"
+            for r in precisa_rows
+        )
+        or "nenhum"
+    )
 
     def _fmt(u: dict[str, Any]) -> str:
         bruto = str(u.get("texto") or "sem texto")
@@ -1485,7 +1540,8 @@ def _auditor_retrato() -> str:
         bruto_t = str(t.get("texto") or "sem texto")
         texto_t = _cortar(bruto_t, 72)
         dono_t = f", dono:{t['dono_vez']}" if t.get("dono_vez") else ""
-        return f"#{t['id']} ({t.get('dia')}, {texto_t}, {marca}{atraso}{dono_t})"
+        pontos_t = f", pontos:{t['pontos_total']:g}" if t.get("pontos_total") is not None else ""
+        return f"#{t['id']} ({t.get('dia')}, {texto_t}, {marca}{atraso}{dono_t}{pontos_t})"
 
     trab_hoje = [
         t
@@ -1504,12 +1560,14 @@ def _auditor_retrato() -> str:
         f"fora da campanha: {aud['fora_campanha']}; "
         f"inconsistencias: {aud['inconsistencias'] or 'nenhuma'}; "
         f"CHAMADOS ABERTOS do Palacio: {_auditor_chamados_retrato()}; "
+        f"ATIVIDADES DOS AGENTES HOJE (bloco atividades): {atv_txt}; "
         f"MESA DO DEBATE (ficheiro local mesa_debate.md): {_auditor_mesa_retrato()}; "
         f"FINANCEIRO (hub): {fin_txt}; "
         f"TAREFAS de hoje (abertas={cont.get('abertas')}, feitas={cont.get('feitas')}, "
         f"atrasadas={cont.get('atrasadas')}): {tarefas_txt}; "
         f"ATRASADAS ABERTAS (dias anteriores, nao feitas, mais antigas primeiro): {recentes_txt}; "
         f"GOVERNANCA dono da vez (abertas com dono): {gov_txt}; "
+        f"PRECISA DO MARCUS (exclusivos, a Raven nao avanca): {precisa_txt}; "
         f"AGENDA HOJE: {agenda_txt}."
     )
 
@@ -1568,16 +1626,19 @@ def _widget_contexto() -> str:
         f"atual imposto pelo hub: {_auditor_modelo()}. Vives no "
         "Palacio de Hoje — chat na aba Hoje e banner na aba Dia do Atendimento. "
         "Os teus estados sao online (verde), a pensar (pulsante), erro (vermelho, inclui sem ligacao ao hub) "
-        "e silenciado (cinzento); tens som cavernoso de alerta (com atrasados repete de "
+        "e silenciado (cinzento); na consola o corpo nasce ligado salvo toggle desligado antes guardado; tens som cavernoso de alerta (com atrasados repete de "
         "minuto em minuto; em cada mensagem tua, desligavel em Sistema -> "
         "Ajustes) e o botao de silencio no cabecalho. Comandos do utilizador: "
-        "/oi = lista detalhada atualizada na hora; /clear = limpa a conversa. "
+        "/oi = lista detalhada atualizada na hora (busca fresca ao hub, "
+        "zero tokens); /clear = limpa a conversa. Pergunta normal gasta "
+        "tokens (corrida ao provider). "
         "F5 a meio de uma pergunta nao perde a resposta: o job fica guardado "
         "e a espera retoma sozinha, a resposta entra uma vez. "
         "O token do painel fica no browser (localStorage "
         "raven_atendimento_token, sem expiracao por codigo); a tua "
         "conversa vive neste browser (localStorage da thread), nao no "
         "hub — o job em curso e que fica no hub ate concluir. "
+        "A auditoria e re-verificada a cada 30 s (polling zero-token). "
         "A auditoria e re-verificada a cada 30 s (polling zero-token). "
         "Capacidades: vigiar publicacoes (postadas x nao postadas, vencidas e "
         "de hoje) e tarefas do dia, responder curto com #IDs primeiro, avisar "
@@ -1595,7 +1656,7 @@ def _widget_contexto() -> str:
         "entre assuntos so pelas fontes citadas — o resto e 'nao consta', "
         "nunca frase inventada com verbo bonito. "
         "CASA (destilado da Raven): arranque unico acender_raven.bat -> "
-        "consola 5173 + mordomo gerir_visor (hub 8770, voz 8123, ponte 8776; saude por /health; Kokoro demora dezenas de segundos a carregar) "
+        "consola 5173 + mordomo gerir_visor (hub 8770, voz 8123, ponte 8776; saude por /health; servidor vivo prova-se por /health, provider so por corrida; Kokoro demora dezenas de segundos a carregar) "
         "+ agente (plugin so no arranque); um hub so (SO_REUSEADDR deixa dois ligarem-se a mesma porta no Windows: dividem "
         "estado e o browser fala com um ao acaso). Duplicado para-se com o mordomo a reiniciar (mata pelos command lines e sobe um limpo); a consola nunca se mata a si mesma — a limpeza mantem vivo o que a atende. O Palacio de memorias e a vault da Raven (mapa dela: mente_mapa, o MOC mais alto). Servos: Raven mente "
         "local; Mercurio/Muse arauto online via ponte (duas portas: A agente via ponte /muse que opera vitrine/chamados/mesa e atualiza a Mesa 2x/dia; B Model API oficial api.meta.ai em estudo, 402 em 10/12; nao edita codigo local nem publica sem aval); Golem mao Dell sob "
@@ -1693,6 +1754,10 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
         "o dono de um item concreto sai da entrada dele (sem dono "
         "registado = diz isso desse item) — nunca digas que a governanca "
         "nao consta havendo o segmento. "
+        "PRECISA DO MARCUS lista os exclusivos dele (decisao/aprovacao/"
+        "envio externo/desenho): quando perguntarem o que falta ao Marcus "
+        "ou o que so ele faz, responde DESSE segmento com os #IDs, antes "
+        "de qualquer outro grupo — a Raven nao avanca sem ele. "
         "PRIORIDADE: as atrasadas primeiro — ao explicar pendencias ou "
         "cobrar alguem, comeca pelas vencidas/atrasadas (mais antigas "
         "primeiro) e so depois hoje/futuras. "

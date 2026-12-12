@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { hoje } from '../../lib/format'
 import { navegar } from '../../shell/useRota'
-import type { PalacioAuditoria, PalacioDia, PalacioItem } from '../../types/api'
+import type { ChamadoAbertoResumo, PalacioAuditoria, PalacioDia, PalacioItem } from '../../types/api'
 import { get, post } from '../../lib/api'
 import {
   useAddPalacio,
@@ -121,10 +121,18 @@ const MSG = {
     `Tarefas atrasadas: ${itens
       .map((t) => `#${t.id} (${t.dia} ${t.texto.length > 48 ? `${t.texto.slice(0, 48)}…` : t.texto})`)
       .join(', ')}.`,
+  formatarChamadosAbertos: (
+    itens: Array<{ id: string; assunto: string; ultimo_de: string; ultimo_quando: string; para: string }>,
+  ) =>
+    `Chamados abertos (${itens.length}): ${itens.map((c) => `${c.id} (${c.assunto}; último @${c.ultimo_de} em ${c.ultimo_quando}, para ${c.para})`).join(' | ')}`,
 }
 
 /** Relatorio completo do /oi: vencidas, de hoje, futuras sem foto e resto da auditoria. */
-function formatarListaDetalhada(aud: PalacioAuditoria): string {
+function formatarListaDetalhada(
+  aud: PalacioAuditoria,
+  tarefasAtrasadas: PalacioItem[] = [],
+  chamadosAbertos: ChamadoAbertoResumo[] = [],
+): string {
   const diaFmt = (iso: string) => {
     const p = iso.split('-')
     return p.length === 3 ? `${p[2]}/${p[1]}` : iso
@@ -146,6 +154,8 @@ function formatarListaDetalhada(aud: PalacioAuditoria): string {
     `Lista de agora (${new Date().toLocaleTimeString('pt-BR')}) — ${aud.postadas}/${aud.total} postadas.`,
   ]
   if (aud.vencidas.length) linhas.push(`Vencidas (${aud.vencidas.length}):`, ...aud.vencidas.map(linha))
+  if (tarefasAtrasadas.length)
+    linhas.push(`Tarefas atrasadas (${tarefasAtrasadas.length}):`, ...tarefasAtrasadas.map(linha))
   if (aud.hoje_nao_postadas.length)
     linhas.push(`Para hoje (${aud.hoje_nao_postadas.length}):`, ...aud.hoje_nao_postadas.map(linha))
   if (!aud.vencidas.length && !aud.hoje_nao_postadas.length && aud.urgentes.length)
@@ -157,6 +167,7 @@ function formatarListaDetalhada(aud: PalacioAuditoria): string {
     )
   if (aud.fora_campanha.length)
     linhas.push(`Fora da campanha: ${aud.fora_campanha.map((id) => `#${id}`).join(', ')}`)
+  if (chamadosAbertos.length) linhas.push(MSG.formatarChamadosAbertos(chamadosAbertos))
   if (aud.inconsistencias.length) linhas.push(`Inconsistências: ${aud.inconsistencias.join('; ')}`)
   return linhas.join('\n')
 }
@@ -218,6 +229,7 @@ export function PalacioHojeCard({
   auditoria,
   atrasadas,
   recentes,
+  chamadosAbertos,
   erroLigacao,
   agente,
   compacto,
@@ -228,6 +240,7 @@ export function PalacioHojeCard({
   auditoria?: PalacioAuditoria
   atrasadas?: PalacioItem[]
   recentes?: PalacioItem[]
+  chamadosAbertos?: ChamadoAbertoResumo[]
   /** Query do Palácio em erro (hub desligado): o vigia avisa em vez de carregar para sempre. */
   erroLigacao?: boolean
   agente?: boolean
@@ -285,7 +298,7 @@ export function PalacioHojeCard({
   const tarefasAtrasadas = useMemo(() => {
     const mapa = new Map<number, PalacioItem>()
     for (const t of [...(atrasadas ?? []), ...(recentes ?? [])]) {
-      if ((t.tipo === 'tarefa' || t.tipo === 'obrigacao') && !t.feito) mapa.set(t.id, t)
+      if ((t.tipo === 'tarefa' || t.tipo === 'obrigacao') && !t.feito && !t.texto.startsWith('Marcus → Auditor')) mapa.set(t.id, t)
     }
     return [...mapa.values()].sort((a, b) => a.dia.localeCompare(b.dia) || a.id - b.id)
   }, [atrasadas, recentes])
@@ -516,12 +529,13 @@ export function PalacioHojeCard({
     if (!auditoria) return
     const ids = auditoria.urgentes.map((u) => String(u.id))
     const tids = tarefasAtrasadas.map((t) => String(t.id))
-    const chave = `${ids.join(',')}|${tids.join(',')}`
+    const cids = (chamadosAbertos ?? []).map((c) => `${c.id}@${c.ultimo_quando}`)
+    const chave = `${ids.join(',')}|${tids.join(',')}|${cids.join(',')}`
     chaveUrgentesRef.current = chave
     somLigadoRef.current = somLigado
     const antes = urgentesAntesRef.current
     urgentesAntesRef.current = chave
-    const temPendencia = ids.length > 0 || tids.length > 0
+    const temPendencia = ids.length > 0 || tids.length > 0 || cids.length > 0
     if (!somLigado || !temPendencia) {
       if (!temPendencia) ultimoSomRef.current = 0
       return
@@ -529,16 +543,17 @@ export function PalacioHojeCard({
     const agora = Date.now()
     const antesSet = new Set((antes ?? '').split(/[|,]/).filter(Boolean))
     // Alerta na primeira carga e quando entra pendencia nova (publicacao
-    // urgente OU tarefa atrasada); depois, lembrete a cada 1 min enquanto
-    // houver pendencias por resolver. Zero token: nao chama o provider.
+    // urgente, tarefa atrasada ou comentario novo em chamado); depois,
+    // lembrete a cada 1 min enquanto houver pendencias por resolver.
+    // Zero token: nao chama o provider.
     const nova =
-      antes === null || [...ids, ...tids].some((id) => !antesSet.has(id))
+      antes === null || [...ids, ...tids, ...cids].some((id) => !antesSet.has(id))
     if (nova || agora - ultimoSomRef.current >= REPETE_ALERTA_MS) {
       tocarSinal(() => {
         ultimoSomRef.current = Date.now()
       })
     }
-  }, [auditoria, somLigado, tarefasAtrasadas])
+  }, [auditoria, somLigado, tarefasAtrasadas, chamadosAbertos])
 
   // Lembrete do vigia: relogio proprio de 1 min que so toca se houverem
   // urgentes, som ligado e ja ter passado 1 min desde o ultimo alerta.
@@ -577,7 +592,8 @@ export function PalacioHojeCard({
     if (!auditoria || erroLigacao) return
     const ids = auditoria.urgentes.map((u) => String(u.id))
     const tids = tarefasAtrasadas.map((t) => String(t.id))
-    const chave = `${ids.join(',')}|${tids.join(',')}`
+    const cids = (chamadosAbertos ?? []).map((c) => `${c.id}@${c.ultimo_quando}`)
+    const chave = `${ids.join(',')}|${tids.join(',')}|${cids.join(',')}`
     if (ultimoRelatorioRef.current === null) {
       try {
         ultimoRelatorioRef.current =
@@ -598,11 +614,14 @@ export function PalacioHojeCard({
       : tarefasAtrasadas.length
         ? MSG.publicacoesEmDia(auditoria.postadas, auditoria.total)
         : MSG.formatarTudoEmDia(auditoria.postadas, auditoria.total)
-    const texto = tarefasAtrasadas.length
-      ? `${textoBase}\n${MSG.formatarTarefasAtrasadas(tarefasAtrasadas)}`
-      : textoBase
+    const partesTexto = [textoBase]
+    if (tarefasAtrasadas.length)
+      partesTexto.push(MSG.formatarTarefasAtrasadas(tarefasAtrasadas))
+    if (chamadosAbertos?.length)
+      partesTexto.push(MSG.formatarChamadosAbertos(chamadosAbertos))
+    const texto = partesTexto.join('\n')
     setThread((prev) => [...prev, { quem: 'auditor', texto }])
-  }, [auditoria, erroLigacao, tarefasAtrasadas])
+  }, [auditoria, erroLigacao, tarefasAtrasadas, chamadosAbertos])
 
   // Provider/modelo em erro (ultima corrida): avisa uma vez por falha, mesmo
   // sem o utilizador escrever nada — le do ultimo resultado guardado, nao
@@ -780,7 +799,7 @@ export function PalacioHojeCard({
         const linhaProvider = ultimoErro
           ? `\n${MSG.provedorFalhou(ultimoErro.modelo, ultimoErro.erro)}`
           : ''
-        const texto = formatarListaDetalhada(aud) + linhaProvider
+        const texto = formatarListaDetalhada(aud, tarefasAtrasadas, chamadosAbertos ?? []) + linhaProvider
         setThread((prev) => [...prev, { quem: 'auditor', texto }])
       } catch {
         setThread((prev) => [
@@ -1093,6 +1112,7 @@ export function PalacioHojeCard({
       {auditoria &&
         (auditoria.urgentes.length > 0 ||
           tarefasAtrasadas.length > 0 ||
+          (chamadosAbertos?.length ?? 0) > 0 ||
           auditoria.inconsistencias.length > 0 ||
           auditoria.futuras_sem_foto.length > 0) && (
           <div className="mx-3.5 mt-2.5 rounded-[8px] border border-warn/40 bg-warn/10 p-2.5">
@@ -1135,6 +1155,14 @@ export function PalacioHojeCard({
               <div key={`t-${item.id}`} className="mt-1 truncate text-[11px] text-txt">
                 <span className="font-mono font-bold">#{item.id}</span> {item.dia} · {item.texto}{' '}
                 <span className="text-muted">(tarefa aberta)</span>
+              </div>
+            ))}
+            {(chamadosAbertos ?? []).map((c) => (
+              <div key={c.id} className="mt-1 truncate text-[11px] text-txt">
+                <span className="font-mono font-bold">{c.id}</span> {c.assunto}{' '}
+                <span className="text-muted">
+                  (último @{c.ultimo_de} em {c.ultimo_quando}, para {c.para})
+                </span>
               </div>
             ))}
             {auditoria.inconsistencias.map((inc) => (

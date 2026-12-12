@@ -426,6 +426,14 @@ export interface PalacioAuditoria {
   inconsistencias: string[]
 }
 
+export interface ChamadoAbertoResumo {
+  id: string
+  assunto: string
+  ultimo_de: string
+  ultimo_quando: string
+  para: string
+}
+
 export interface PalacioResponse {
   ok: boolean
   fonte: 'palacio'
@@ -433,6 +441,7 @@ export interface PalacioResponse {
   arquivo: PalacioArquivo[]
   atrasados?: PalacioItem[]
   recentes?: PalacioItem[]
+  chamados_abertos?: ChamadoAbertoResumo[]
   vencem_hoje?: PalacioItem[]
   auditoria?: PalacioAuditoria
 }
