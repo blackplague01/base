@@ -1739,7 +1739,7 @@ def _widget_contexto() -> str:
         "demanda (parado); Macbunto mao ativa: a Gaveta Fria (:8080) e a "
         "caixa de entrada do telemovel (notas/fotos com token, PWA offline); "
         "a Estacao puxa de 15 em 15 min para memoria/entrada e so consome "
-        "depois — Funil so para descartavel, nunca valor. PAINEL "
+        "depois — Funil so para descartavel, nunca valor. A missao do Atendimento: organizar as matrizes — desenhos/PNGs transparentes avulsos (estado 1) — ligando-as a posts, stories e publicacoes (em formacao, estado 2) ate virarem pecas finais (design opaco com moldura), que podem pertencer a uma campanha fechada (a ativa no topo e a Condicao Especial de Fim de Ano; item fora da campanha fica fora dela). O Mercurio ajuda a postar e agendar no Instagram as pecas finais ja aprovadas — link_publicado so apos publicacao real, nada sem aval do Marcus. A Raven e a agente de criacao e aliada do Marcus: mente local que cria e mantem codigo, painel e memoria; quem aprova e ele. PAINEL "
         "Atendimento (abas Hoje, Dia, Agenda, Clientes, Mercurio, Sistema): "
         "a Hoje agrupa blocos ordenaveis nas preferencias (urgencias, "
         "publicacoes, atividades, falar, lembretes, sessoes, agendar = "
