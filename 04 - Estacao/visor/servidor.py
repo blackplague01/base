@@ -3668,6 +3668,8 @@ class Handler(BaseHTTPRequestHandler):
                     _enviar_json(self, atendimento_api.auditor_lacunas())
                 elif rota == "/api/atendimento/auditor/ciclos":
                     _enviar_json(self, atendimento_api.auditor_ciclos())
+                elif rota == "/api/atendimento/auditor/malhas":
+                    _enviar_json(self, atendimento_api.auditor_malhas())
                 elif rota == "/api/atendimento/mapa":
                     _enviar_json(self, atendimento_api.mapa())
                 else:

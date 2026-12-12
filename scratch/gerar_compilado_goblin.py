@@ -50,7 +50,7 @@ ARMAZENAMENTO = {
     "estado_atendimento": "visor/atendimento/atendimento.db + preferencias_painel.json (SQLite/JSON do hub)",
     "canal_chamados": "visor/canal_chamados_mercurio.json (canal local mediado pela ponte 8776)",
     "mesa_debate": "visor/mesa_debate.md (indice vivo da Mesa; o pulso le-o a cada batida)",
-    "biblioteca_professor": "visor/atendimento/goblin/*.md (28 docs; o Goblin nao os le em corrida)",
+    "biblioteca_professor": "visor/atendimento/goblin/*.md (biblioteca do professor; o Goblin nao os le em corrida)",
     "resultados_brutos_ciclos": r"C:\Users\marcu\AppData\Local\Temp\opencode\*.jsonl (efemeros; o resumo vai para ciclos.json)",
 }
 
@@ -71,6 +71,52 @@ def _texto_de_no(no) -> str:
     if isinstance(no, ast.Tuple):
         return "".join(_texto_de_no(e) for e in no.elts)
     return ""
+
+
+def _ler_malha() -> list[dict[str, object]]:
+    """Fichas Markdown da Teia Viva (mesmo formato lido por api.auditor_malhas)."""
+    caminho = PASTA / "goblin" / "MALHA-DE-CONTEUDOS.md"
+    try:
+        texto = caminho.read_text(encoding="utf-8")
+    except OSError:
+        return []
+    mapa = {
+        "titulo": "titulo",
+        "icone": "icone",
+        "gatilhos": "gatilhos",
+        "quando usar": "quando_usar",
+        "fontes": "fontes",
+        "rotina": "rotina",
+        "nao inventar": "nao_inventar",
+        "exemplo": "exemplo",
+    }
+    malhas: list[dict[str, object]] = []
+    atual: dict[str, object] | None = None
+    for linha in texto.splitlines():
+        m = re.match(r"^## malha:([a-z0-9-]+)\s*$", linha.strip())
+        if m:
+            if atual is not None:
+                malhas.append(atual)
+            atual = {"id": m.group(1), "segmentos": [], "slots_vivos": []}
+            continue
+        if atual is None:
+            continue
+        m2 = re.match(r"^-\s+([^:]+):\s*(.*)$", linha.strip())
+        if not m2:
+            continue
+        chave = m2.group(1).strip().lower()
+        valor = m2.group(2).strip()
+        if chave == "segmentos":
+            atual["segmentos"] = [s.strip() for s in valor.split(";") if s.strip()]
+        elif chave in mapa:
+            atual[mapa[chave]] = valor
+    if atual is not None:
+        malhas.append(atual)
+    for malha in malhas:
+        for campo in ("titulo", "icone", "gatilhos", "quando_usar", "fontes", "rotina", "nao_inventar", "exemplo"):
+            malha.setdefault(campo, "")
+        malha["titulo"] = malha["titulo"] or str(malha["id"])
+    return malhas
 
 
 def main() -> int:
@@ -131,6 +177,8 @@ def main() -> int:
     except (OSError, ValueError):
         ciclos = []
 
+    malha = _ler_malha()
+
     secoes = {
         "nucleo": nucleo,
         "blocos": blocos,
@@ -140,6 +188,12 @@ def main() -> int:
         "zpd": ZPD,
         "armazenamento": ARMAZENAMENTO,
         "ciclos": ciclos,
+        "teia_viva": {
+            "nome": "Teia Viva do Goblin",
+            "versao": "0.1.0",
+            "fonte": "visor/atendimento/goblin/MALHA-DE-CONTEUDOS.md",
+            "malhas": malha,
+        },
         "biblioteca": docs,
     }
     hashes = {
@@ -154,10 +208,11 @@ def main() -> int:
     compilado = {
         "meta": {
             "nome": "Goblin compilado (fonte para destilacao GoblinXX)",
-            "versao": "0.1.0",
+            "versao": "0.2.0",
             "gerado_em": gerado_em,
             "fontes": ["visor/atendimento/api.py", "consola/atendimento/src/features/hoje/PalacioHojeCard.tsx",
-                       "visor/atendimento/goblin/ciclos.json", "visor/atendimento/goblin/*.md"],
+                       "visor/atendimento/goblin/ciclos.json", "visor/atendimento/goblin/MALHA-DE-CONTEUDOS.md",
+                       "visor/atendimento/goblin/*.md"],
             "hashes": hashes,
             "totais_chars": {
                 "nucleo": len(nucleo),
@@ -171,7 +226,7 @@ def main() -> int:
     SAIDA.write_text(texto, encoding="utf-8")
     print(f"compilado: {SAIDA}")
     print(f"nucleo={len(nucleo)} blocos={len(blocos)} ({sum(len(v) for v in blocos.values())} chars) "
-          f"pedido={len(pedido)} chars intencoes_locais={len(padroes)} docs={len(docs)} ciclos={len(ciclos)}")
+          f"pedido={len(pedido)} chars intencoes_locais={len(padroes)} docs={len(docs)} ciclos={len(ciclos)} malhas={len(malha)}")
     print("hashes:", hashes)
     return 0
 

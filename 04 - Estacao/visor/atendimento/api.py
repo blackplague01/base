@@ -2730,6 +2730,96 @@ def auditor_ciclos(payload: dict[str, Any] | None = None) -> dict[str, Any]:
     return {"ok": True, "ciclos": ciclos if isinstance(ciclos, list) else []}
 
 
+_MALHA_PATH = Path(__file__).resolve().parent / "goblin" / "MALHA-DE-CONTEUDOS.md"
+
+
+def _ler_malha_conteudos() -> list[dict[str, Any]]:
+    """Fichas Markdown da Teia Viva (goblin/MALHA-DE-CONTEUDOS.md), por assunto."""
+    try:
+        texto = _MALHA_PATH.read_text(encoding="utf-8")
+    except OSError:
+        return []
+    mapa = {
+        "titulo": "titulo",
+        "icone": "icone",
+        "gatilhos": "gatilhos",
+        "quando usar": "quando_usar",
+        "fontes": "fontes",
+        "rotina": "rotina",
+        "nao inventar": "nao_inventar",
+        "exemplo": "exemplo",
+    }
+    malhas: list[dict[str, Any]] = []
+    atual: dict[str, Any] | None = None
+    for linha in texto.splitlines():
+        m = re.match(r"^## malha:([a-z0-9-]+)\s*$", linha.strip())
+        if m:
+            if atual is not None:
+                malhas.append(atual)
+            atual = {"id": m.group(1), "segmentos": [], "slots_vivos": []}
+            continue
+        if atual is None:
+            continue
+        m2 = re.match(r"^-\s+([^:]+):\s*(.*)$", linha.strip())
+        if not m2:
+            continue
+        chave = m2.group(1).strip().lower()
+        valor = m2.group(2).strip()
+        if chave == "segmentos":
+            atual["segmentos"] = [s.strip() for s in valor.split(";") if s.strip()]
+        elif chave in mapa:
+            atual[mapa[chave]] = valor
+    if atual is not None:
+        malhas.append(atual)
+    for malha in malhas:
+        for campo in ("titulo", "icone", "gatilhos", "quando_usar", "fontes", "rotina", "nao_inventar", "exemplo"):
+            malha.setdefault(campo, "")
+        malha["titulo"] = malha["titulo"] or malha["id"]
+    return malhas
+
+
+def auditor_malhas(payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Teia Viva: fichas por assunto com os slots vivos do pulso certo.
+
+    O pulso nao le o Markdown e nao inventa rotinas: esta rota junta a ficha
+    Markdown (fonte da Raven) aos segmentos frescos do snapshot quente
+    (<=60s, senao bate de novo) para o painel mostrar/montar a resposta.
+    """
+    malhas = _ler_malha_conteudos()
+    retrato = _pulso_retrato()
+    with _PULSO_LOCK:
+        quando = str(_PULSO.get("quando") or "")
+        batidas = int(_PULSO.get("batidas") or 0)
+        diff = str(_PULSO.get("diff") or "")
+        seg = dict(_PULSO.get("segmentos") or {})
+    if not seg:
+        seg = _pulso_segmentos(retrato)
+    lacunas = _ler_lacunas_store()
+    for malha in malhas:
+        slots: list[dict[str, str]] = []
+        for nome in malha.get("segmentos") or []:
+            texto_slot = diff if nome == "DIFF" else str(seg.get(nome) or "")
+            if texto_slot:
+                slots.append({"segmento": nome, "texto": texto_slot[:1200]})
+        if malha.get("id") == "ensinar-goblin":
+            for item in (lacunas.get("correcoes") or [])[:3]:
+                if item.get("correcao"):
+                    slots.append({"segmento": "CORRECOES", "texto": str(item["correcao"])[:300]})
+            for item in (lacunas.get("lacunas") or [])[:3]:
+                if item.get("pergunta"):
+                    slots.append({"segmento": "LACUNAS", "texto": str(item["pergunta"])[:300]})
+        malha["slots_vivos"] = slots
+    return {
+        "ok": True,
+        "nome": "Teia Viva do Goblin",
+        "versao": "0.1.0",
+        "quando": quando,
+        "batidas": batidas,
+        "ficheiro": "goblin/MALHA-DE-CONTEUDOS.md",
+        "malhas": malhas,
+    }
+
+
 def palacio_fechar(payload: dict[str, Any]) -> dict[str, Any]:
     dia = palacio_mod.normalizar_dia(payload.get("dia")) or palacio_mod.hoje()
     conclusoes = payload.get("conclusoes")

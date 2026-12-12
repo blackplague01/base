@@ -180,8 +180,9 @@ export function Ajustes({ status }: { status?: AtendimentoStatus }) {
       <section className="rounded-[12px] border border-line bg-panel p-4">
         <h2 className="mb-1 font-semibold">Pulso do Goblin</h2>
         <p className="mb-3 text-[12px] text-muted">
-          Batimento zero-token do retrato quente, emergências do pulso, mapa de
-          ZPD por tema, lacunas e correções registadas e histórico de ciclos.
+          Batimento zero-token do retrato quente, Teia Viva (malha de conteúdos por
+          assunto em ícones/pilhas, atualizados pelo pulso), emergências do pulso,
+          mapa de ZPD por tema, lacunas e correções registadas e histórico de ciclos.
           Plano em <span className="text-txt">goblin/PAGINA-PULSO-PLANO.md</span>.
         </p>
         <PulsoGoblin />

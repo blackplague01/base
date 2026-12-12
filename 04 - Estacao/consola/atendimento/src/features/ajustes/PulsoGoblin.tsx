@@ -5,6 +5,7 @@
  */
 import { useQuery } from '@tanstack/react-query'
 import { get } from '../../lib/api'
+import { MalhaConteudos } from './MalhaConteudos'
 
 type PulsoResp = {
   quando?: string
@@ -118,6 +119,11 @@ export function PulsoGoblin() {
             </p>
           </>
         )}
+      </section>
+
+      <section>
+        <Titulo>Teia Viva do Goblin — malha de conteúdos</Titulo>
+        <MalhaConteudos />
       </section>
 
       <section>

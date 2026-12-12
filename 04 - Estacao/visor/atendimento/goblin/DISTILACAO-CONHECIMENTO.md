@@ -134,6 +134,12 @@ O método acima lido pelas duas teorias que o explicam:
 
 A **página em pulso** é o instrumento mediador que torna isto visível e accionável: batimento e diff (o que mudou), mapa de ZPD por tema (próximo alvo), esquemas e acomodações (o que mudou e porquê), desequilíbrios em aberto (o que falta reequilibrar) e internalização (quanto ele já responde sozinho). Plano completo, mapa inicial de ZPD e persistência necessária: `PAGINA-PULSO-PLANO.md`. Destilação para modelo local (GoblinXX) a partir do compilado-fonte: `DESTILAR-GOBLINXX-PLANO.md`. O portão de fases continua a mandar: `EVOLUCAO-GOBLIN-FASES.md`.
 
+## 13. Teia Viva — malha de conteúdos por assunto (12/12)
+
+Nome da rede de conteúdos do Goblin: **Teia Viva**. Antes, o conhecimento estava organizado por ficheiro/bloco; a Teia organiza por **assunto consultável**: cada nó é uma ficha Markdown curta em `MALHA-DE-CONTEUDOS.md` (quando usar, fontes, segmentos do pulso, rotina pré-aprovada, guarda “não inventar”, exemplo). O Goblin **não lê a pasta em corrida**: o hub é que monta a ficha certa com os slots vivos do pulso certo (`GET /auditor/malhas`, snapshot ≤60s ou nova batida) — Markdown é a fonte da Raven; o compilado (`teia_viva` em `compilado.json`, gerado) guarda a mesma malha para o GoblinXX.
+
+Leitura Piaget/Vygotsky: cada nó é um esquema nomeado; o pulso atualiza os **valores** dos slots e o diff, nunca a lógica da rotina. Rotina nova ou corrigida só entra por destilação da Raven + infiltração no sítio certo (retrato/bloco/intenção local/pulso) + reteste da mesma pergunta. Visual na página em pulso (Sistema → Ajustes): modo **Ícones** (nós sobre fundo de malha) e modo **Pilhas** (cartas sobrepostas como no Palco); clicar abre a ficha completa num box com rotina e slots vivos. Primeiras malhas: pendências, emergências, chamados & foto, placar, ligações, palco & post, novidades do pulso e ensinar/corrigir o Goblin.
+
 ---
 
 **Resumo de bolso:** pergunta → avalia ao vivo → classifica a gaveta → destila uma frase para o sítio certo → reinicia → retesta a mesma pergunta → regista no `ENSINO.md` → commita o lote. Sem prompt novo, não há Goblin novo.
