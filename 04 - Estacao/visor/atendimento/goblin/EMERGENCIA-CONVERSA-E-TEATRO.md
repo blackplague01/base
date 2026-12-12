@@ -39,3 +39,11 @@ Limite honesto: o vocabulário de ofertas é o da casa (lanterna, folha, chuva d
 
 - Precedência de intenções: mesa/sinal/emergência/fluxo/placar **antes** do genérico “como está” (que roubava as perguntas específicas).
 - Intenções novas: mesa vencida, sinal parado/sem sessão/esboço, gritando/alarme.
+
+## Lacunas vistas no diálogo real do Marcus (12/12 à noite)
+
+1. **Sequestro por histórico:** com o histórico do widget junto, palavras-chave de segmentos antigos (“ligações” numa resposta anterior) faziam a consulta prévia responder com o segmento errado às perguntas seguintes (“quais são?” / “quem é o master?” → despejo de LIGAÇÕES). Corrigido nos dois extractores (`_pulso_texto_final` e `_ultima_pergunta_texto`): só a **pergunta final** conta para a intenção — reverificado ao vivo (“posts novos” local certo; “master da casa” sem dump).
+2. **Anáfora sem referente:** “mas quero saber quais são?” não resolvia para os posts novos da resposta anterior (o banco local é por mensagem). Nova intenção local de posts novos + follow-up “quais são...” quando a última resposta do auditor foi o passo-a-passo de post novo.
+3. **Resposta curada consolidada:** atrasadas em topo-3 + por dono + detalhe no /oi (widget e recomendação ao provider), em vez do segmento inteiro.
+
+**Candidatos a artefacto/card a partir deste diálogo:** card **Novidades do pulso** (diff legível por segmento, já parcial no rodapé), card **Fio da conversa** (pares pergunta/resposta com fonte: local/pulso/provider/fallback), e o painel **Pastas de conexão** já ligado no rodapé.
