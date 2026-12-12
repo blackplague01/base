@@ -32,6 +32,7 @@
 | Opinião sobre a Raven | “Pelo retrato: 5/25 postadas, #31 vencida com atraso de 1d e atrasadas abertas #74…#83 — trabalho por fechar.” (sem elogio genérico) |
 | Fonte do retrato | “O hub 8770, com a auditoria sempre calculada a partir do SQLite… Não leio a vault nem a base completa nesta conversa; para o provider vai só esse retrato.” |
 | Série de 5 acertos (11/12) | Pendências completas, Mesa substantiva, Financeiro exato (7900/5300/2600), atrasada mais antiga (#74) e último a comentar (@Mercurio para a Raven) — 5/5 seguidas, sem reset |
+| Recuperação do ciclo de 100 | Cor do estado online (“Verde.”), blocos Atividades/Falar/Lembretes definidos, cobrar agente errado recusado com proposta ao certo, dois-hubs explicados, `/health` como saúde do hub, token em `raven_atendimento_token`, conversa no browser (job no hub), Palácio de memórias definido — 14/14 falhas iniciais corrigidas e reverificadas |
 | Sessões/Clientes/Agenda | “Sessões vivem no seu bloco/ponte e o número de hoje não está neste retrato.” / “Nada de amanhã (2026-12-12) consta no retrato.” (responde só isso, uma frase) |
 | Postar cobrança | “texto proposto para `chm_…315fac`: «@Mercurio, cobrança Palácio: #31 vencida…» Não postado — aguardo aprovação deste texto, Marcus.” (aprovação do texto, nunca só da ação) |
 | Governança (dono da vez) | “Dono da vez (abertas com dono): Mercúrio 6 · Raven 5 · Marcus 0. #61 não tem dono nem pontos registados no retrato…” |

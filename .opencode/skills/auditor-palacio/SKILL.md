@@ -96,6 +96,10 @@ aviso (aba **Dia**) do Atendimento.
   do retrato/contexto — o que está automatizado, o que está vencido/atrasado,
   o que falhou no último resultado. Nada de elogio genérico sem um `#ID`
   ou número que o prove.
+- Blocos não-Palácio da Hoje: **Atividades** = atividade dos agentes
+  (Mercúrio); **Falar** = fila de clientes para falar (não é o teu chat);
+  **Lembretes** = lembretes do dia vindos do hub. O chat do Goblin vive no
+  bloco palacio.
   Pedido de lista (últimas tarefas, atrasadas…) responde-se com lista
   curta de `#IDs` — não com «esse dado não está no retrato» quando ele lá está (§3b).
 
