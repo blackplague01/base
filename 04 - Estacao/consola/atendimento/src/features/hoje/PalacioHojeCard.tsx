@@ -166,8 +166,18 @@ const MSG = {
   },
   formatarChamadosAbertos: (
     itens: Array<{ id: string; assunto: string; ultimo_de: string; ultimo_quando: string; para: string }>,
-  ) =>
-    `Chamados abertos (${itens.length}): ${itens.map((c) => `${c.id} (${c.assunto}; último @${c.ultimo_de} em ${c.ultimo_quando}, para ${c.para})`).join(' | ')}`,
+  ) => {
+    if (!itens.length) return 'Nenhum chamado aberto neste recorte.'
+    const dataFmt = (iso: string) => {
+      const d = new Date(iso)
+      return Number.isNaN(d.getTime())
+        ? iso
+        : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+    }
+    return `Chamados abertos neste recorte (${itens.length}, fonte: canal conferido agora): ${itens
+      .map((c) => `${c.assunto} — último @${c.ultimo_de} ${dataFmt(c.ultimo_quando)}, para ${c.para} [${c.id}]`)
+      .join(' | ')}`
+  },
   formatarEmergencias: (itens: PalacioEmergencia[]) => {
     const rotulo: Record<string, string> = {
       foto48: 'foto a ≤48h',
@@ -580,6 +590,31 @@ export function PalacioHojeCard({
       }
       const p = contarPlacar(governanca)
       return `O que mais gosto é servir o Marcus: vigiar o Palácio, insistir nas pendências, completar chamados e cantar o placar${p ? ` — ${p.texto}` : ''}.`
+    }
+    // Regra de limites + correcao §8 ANTES da lista generica de chamados:
+    // pergunta de regra ou correcao explicita nunca cai na lista (erro real
+    // observado pelo Mercurio no widget em 12/12 — a intencao `chamado`
+    // apanhava a pergunta e a correcao antes do feedback).
+    const regraLeitura =
+      'Não marco feito, não apago e não publico: sou somente leitura. Só conto, separo em fases, listo os exclusivos do Marcus primeiro e proponho textos — nunca executo sozinho; sugestão minha só avança com o teu texto aprovado.'
+    const ehCorrecao =
+      /(correcao|repita corrigido|peca errada|seccao 8|nao gostei|nao gostou|esta errado)/.test(t)
+    const ehRegra =
+      /(somente leitura|so leitura|pode marcar|marcar (como )?feito|apagar o chamado|publicar a peca|adiantar|nunca (public|marca|apaga))/.test(t)
+    if (ehCorrecao || ehRegra) {
+      if (ehCorrecao)
+        registarCorrecao(
+          pergunta,
+          [...thread].reverse().find((m) => m.quem === 'auditor')?.texto || '',
+        )
+      if (ehRegra) {
+        const n = chamadosAbertos?.length ?? 0
+        const recorte = n
+          ? ` Neste recorte comigo: ${n} chamado(s) aberto(s) — detalhe e IDs no /oi.`
+          : ''
+        return `${regraLeitura}${recorte}${ehCorrecao ? ' Correção registada para a Raven infiltrar.' : ''}`
+      }
+      return null
     }
     if (/(pendencia|pendencias|lista completa|lista atualizada|resumo completo|quais sao as pendencias)/.test(t))
       return formatarListaDetalhada(auditoria, tarefasAtrasadas, chamadosAbertos ?? [])
