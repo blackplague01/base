@@ -1613,6 +1613,12 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         "tem foto", "foto tem", "foto ligada", "sem foto", "qual foto",
         "mostra foto", "mostra a foto", "foto do", "foto da", "foto de",
     )
+    if _tem("link") and _tem("estado", "foto") and not _foto_explicita:
+        return cab + (
+            "estado/link vem primeiro: a foto liga-se pelo campo foto e "
+            "link_publicado so existe apos publicacao real; sem pedido explicito "
+            "de foto, nao desvio para a lista sem foto."
+        )
     if (
         _tem("publicada", "publicadas", "postada", "postadas", "publicou")
         or (_tem("link") and _tem("estado", "foto"))
