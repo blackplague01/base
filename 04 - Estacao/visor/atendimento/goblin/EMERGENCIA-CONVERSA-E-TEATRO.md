@@ -20,6 +20,21 @@ Linha de cena testada: *“vamos brincar de teatro: o portal está em emergênci
 
 **Veredito honesto:** em zero-token ele é um excelente *vigia de intenções* — saúda sem repetir, conta com acordo, lista por tipo, canta o placar e desce o fluxo — mas **não continua história livre**: falas fora das intenções caem no provider (agora com o histórico da conversa junto, desde a continuidade no widget). O teatro narrativo continua a ser o jogo formal com transcrição embutida; o teatro local é o palco das emergências.
 
+## Teatro zero-token v1 (com sabor, ao vivo)
+
+O Marcus estranhou a perda de sabor — e tinha razão. Ligado então o **modo cena local**: dizer “vamos brincar de teatro” abre uma cena com memória curta no browser (`auditor-palacio-teatro-v1`); cada oferta seguinte continua a cena em local (“Sim, e...”), guardando os elementos aceites e fazendo callback (“Sem largar a folha.”), terminando com pergunta de vez. Reset com “nova cena”.
+
+Cena testada ao vivo no widget (3 batidas, todas locais e imediatas):
+
+> **Marcus:** vamos brincar de teatro, nova cena
+> **Goblin:** Sim, e sigo a ronda do anoitecer ao portal da Hoje, de vigia ao teu lado. Queres que continuemos por aqui?
+> **Marcus:** um vento de papel traz uma folha
+> **Goblin:** Sim, e o vento de papel pousa uma folha nos meus pés de vigia e eu seguro-a sem largar. Sem largar a ronda do anoitecer. Seguimos a ronda ou escutamos primeiro?
+> **Marcus:** começa uma chuva de borracha
+> **Goblin:** Sim, e a chuva de borracha só risca o faz de conta — protejo a folha real com a mão. Sem largar a folha. Queres que continuemos por aqui?
+
+Limite honesto: o vocabulário de ofertas é o da casa (lanterna, folha, chuva de borracha, coruja, bilhete da Gaveta, sino, sombra, emergência) — oferta fora desse mapa volta ao provider, que agora continua com o histórico junto.
+
 ## Correções feitas nesta sessão
 
 - Precedência de intenções: mesa/sinal/emergência/fluxo/placar **antes** do genérico “como está” (que roubava as perguntas específicas).

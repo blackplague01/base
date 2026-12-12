@@ -405,6 +405,66 @@ export function PalacioHojeCard({
       : ''
     const horaAtual = new Date().getHours()
     const saudacaoHora = horaAtual < 12 ? 'Bom dia' : horaAtual < 18 ? 'Boa tarde' : 'Boa noite'
+    // Teatro zero-token: continuacao local da cena (memoria curta no browser,
+    // callbacks dos elementos ja aceites, passagem de vez ao Marcus).
+    const continuarTeatro = (): string => {
+      let cena = { elementos: [] as string[], rodada: 0 }
+      try {
+        cena = JSON.parse(
+          localStorage.getItem('auditor-palacio-teatro-v1') || '{"elementos":[],"rodada":0}',
+        ) as { elementos: string[]; rodada: number }
+      } catch {
+        /* cena nova */
+      }
+      if (/(outra vez|nova cena|recomec)/.test(t)) cena = { elementos: [], rodada: 0 }
+      const achado =
+        (/lanterna/.test(t) && { frase: 'a lanterna de papel mineral acende no limiar', rotulo: 'a lanterna' }) ||
+        (/vento|folha/.test(t) && {
+          frase: 'o vento de papel pousa uma folha nos meus pés de vigia e eu seguro-a sem largar',
+          rotulo: 'a folha',
+        }) ||
+        (/chuva|borracha/.test(t) && {
+          frase: 'a chuva de borracha só risca o faz de conta — protejo a folha real com a mão',
+          rotulo: 'a chuva de borracha',
+        }) ||
+        (/coruja/.test(t) && {
+          frase: 'a coruja de hoje pousa no portal, de olho na data',
+          rotulo: 'a coruja',
+        }) ||
+        (/bilhete|gaveta/.test(t) && {
+          frase: 'apanho o bilhete sem remetente que escorregou da Gaveta Fria',
+          rotulo: 'o bilhete',
+        }) ||
+        (/sino|relogio|sinal cavernoso/.test(t) && {
+          frase: 'o sino cavernoso toca os seus sessenta segundos e eu volto à tocaia',
+          rotulo: 'o sino',
+        }) ||
+        (/sombra|pablo|cliente/.test(t) && {
+          frase: 'faço sombra no umbral para quem bate à porta respirar antes de entrar',
+          rotulo: 'a sombra no umbral',
+        }) ||
+        (/emergencia/.test(t) && {
+          frase: `o portal acende em emergência: ${emergencias?.length ?? 0} sinais na mesa`,
+          rotulo: 'a emergência',
+        }) || { frase: 'sigo a ronda do anoitecer ao portal da Hoje, de vigia ao teu lado', rotulo: 'a ronda do anoitecer' }
+      const anterior = [...cena.elementos].reverse().find((e) => e !== achado.rotulo)
+      const elementos = [...new Set([...cena.elementos, achado.rotulo])].slice(-8)
+      try {
+        localStorage.setItem(
+          'auditor-palacio-teatro-v1',
+          JSON.stringify({ elementos, rodada: cena.rodada + 1 }),
+        )
+      } catch {
+        /* sem persistencia local */
+      }
+      const perguntaVez = sortearSemRepetir('teatro-vez', [
+        'O que entra agora pela porta?',
+        'Seguimos a ronda ou escutamos primeiro?',
+        'Queres que continuemos por aqui?',
+      ])
+      return `Sim, e ${achado.frase}.${anterior ? ` Sem largar ${anterior}.` : ''} ${perguntaVez}`
+    }
+    if (/(brincar de teatro|jogo de teatro|faz de conta|era uma vez)/.test(t)) return continuarTeatro()
     if (/^(oi|ola|bom dia|boa tarde|boa noite)(\s+goblin)?$/.test(t)) {
       const abertura = t.startsWith('bom dia')
         ? 'Bom dia, Marcus.'
@@ -468,6 +528,15 @@ export function PalacioHojeCard({
       return u
         ? `Ultima corrida registada: ${u.estado || '?'} · ${u.modelo || '?'}${u.quando ? ` (${u.quando})` : ''}. Esta resposta foi local (zero-token) — quem confirma o provider vivo e a proxima corrida.`
         : 'Ainda sem corrida registada; o modelo vem de Sistema → Ajustes.'
+    }
+    // Cena de teatro aberta: a oferta seguinte continua a cena em local.
+    try {
+      const cenaAtiva = JSON.parse(
+        localStorage.getItem('auditor-palacio-teatro-v1') || '{"rodada":0}',
+      ) as { rodada?: number }
+      if (cenaAtiva.rodada) return continuarTeatro()
+    } catch {
+      /* sem cena aberta */
     }
     return null
   }
