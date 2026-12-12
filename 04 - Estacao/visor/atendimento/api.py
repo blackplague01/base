@@ -1351,11 +1351,19 @@ def _pulso_bater() -> dict[str, Any]:
 
 
 def _pulso_retrato() -> str:
-    """Retrato quente do pulso; forma um na hora se ainda nao houve batida."""
+    """Retrato quente do pulso; bate de novo se o snapshot passar de 60s."""
     with _PULSO_LOCK:
         quente = str(_PULSO.get("retrato") or "")
-    if quente:
-        return quente
+        quando = str(_PULSO.get("quando") or "")
+    if quente and quando:
+        try:
+            q = datetime.fromisoformat(quando.replace("Z", "+00:00"))
+            if q.tzinfo is None:
+                q = q.replace(tzinfo=timezone.utc)
+            if (datetime.now(timezone.utc) - q).total_seconds() <= 60:
+                return quente
+        except (TypeError, ValueError):
+            pass
     return _pulso_bater()["retrato"]
 
 
@@ -1367,8 +1375,8 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
     nao couber nos segmentos do pulso, diz isso em uma frase — nunca
     inventa o que o pulso nao tem.
     """
+    retrato = _pulso_retrato()
     with _PULSO_LOCK:
-        retrato = str(_PULSO.get("retrato") or "")
         quando = str(_PULSO.get("quando") or "")
         diff = str(_PULSO.get("diff") or "")
         if via:
@@ -1377,11 +1385,6 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
             _PULSO["emergencias"] = _cont
     if via:
         _guardar_pulso_persistido()
-    if not retrato:
-        retrato = _pulso_bater()["retrato"]
-        with _PULSO_LOCK:
-            quando = str(_PULSO.get("quando") or "")
-            diff = str(_PULSO.get("diff") or "")
     seg = _pulso_segmentos(retrato)
     t = (mensagem or "").lower()
 
