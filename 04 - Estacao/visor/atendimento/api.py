@@ -1225,6 +1225,123 @@ _RE_MODELO = re.compile(r"^[^\s/][^\r\n]*/[^\r\n]+$")
 _RE_LINHA_MODELO = re.compile(r"^[A-Za-z0-9_.\-]+/\S")
 AUDITOR_TIMEOUT_S = 90
 
+# --- Pulso do Goblin (formacao instantanea) --------------------------------
+# A cada batida (polling zero-token da tela, ~30s) o hub forma o retrato
+# quente UMA vez e guarda-o com o seu diff face a batida anterior: o que
+# mudou (atualizacoes) e as conexoes computadas (ligacoes/emergencias).
+# Pergunta normal usa esse snapshot (nao recomputa do zero); se o provider
+# demorar/falhar, a resposta de EMERGENCIA e formada desse pulso — so factos
+# do snapshot, rotulada como emergencia, nunca silencio nem invencao.
+_PULSO_LOCK = threading.Lock()
+_PULSO: dict[str, Any] = {"retrato": "", "quando": "", "diff": "", "batidas": 0}
+_PULSO_SEGMENTOS = (
+    "VENCIDAS por postar",
+    "PARA HOJE por postar",
+    "CHAMADOS ABERTOS do Palacio",
+    "LIGACOES chamado->publicacao",
+    "EMERGENCIAS",
+    "FASES ABERTAS",
+    "PRECISA DO MARCUS",
+)
+
+
+def _pulso_segmentos(retrato: str) -> dict[str, str]:
+    """Fatias nomeadas do retrato, para o diff por batida ser legivel."""
+    out: dict[str, str] = {}
+    for nome in _PULSO_SEGMENTOS:
+        ini = retrato.find(nome)
+        if ini < 0:
+            continue
+        fim = len(retrato)
+        for outro in _PULSO_SEGMENTOS:
+            if outro == nome:
+                continue
+            j = retrato.find(outro, ini + len(nome))
+            if 0 <= j < fim:
+                fim = j
+        out[nome] = retrato[ini:fim].strip().rstrip(";").strip()
+    return out
+
+
+def _pulso_bater() -> dict[str, Any]:
+    """Uma batida: forma o retrato, guarda quente e calcula o diff."""
+    retrato = _auditor_retrato()
+    seg = _pulso_segmentos(retrato)
+    with _PULSO_LOCK:
+        anterior = _pulso_segmentos(_PULSO.get("retrato") or "")
+        mudancas: list[str] = []
+        for nome in _PULSO_SEGMENTOS:
+            novo = seg.get(nome, "")
+            velho = anterior.get(nome, "")
+            if novo and novo != velho:
+                mudancas.append(f"{nome}: {novo[:220]}")
+        _PULSO["retrato"] = retrato
+        _PULSO["quando"] = db.iso()
+        _PULSO["diff"] = " | ".join(mudancas) if mudancas else "sem mudancas face a batida anterior"
+        _PULSO["batidas"] = int(_PULSO.get("batidas") or 0) + 1
+        return dict(_PULSO)
+
+
+def _pulso_retrato() -> str:
+    """Retrato quente do pulso; forma um na hora se ainda nao houve batida."""
+    with _PULSO_LOCK:
+        quente = str(_PULSO.get("retrato") or "")
+    if quente:
+        return quente
+    return _pulso_bater()["retrato"]
+
+
+def _pulso_resposta_emergencia(mensagem: str) -> str:
+    """Resposta de emergencia formada SO do pulso quente (zero-token).
+
+    Sem provider: le o snapshot da ultima batida e responde a intencao
+    com os factos que la estao, rotulada como emergencia. Se a intencao
+    nao couber nos segmentos do pulso, diz isso em uma frase — nunca
+    inventa o que o pulso nao tem.
+    """
+    with _PULSO_LOCK:
+        retrato = str(_PULSO.get("retrato") or "")
+        quando = str(_PULSO.get("quando") or "")
+        diff = str(_PULSO.get("diff") or "")
+    if not retrato:
+        retrato = _pulso_bater()["retrato"]
+        with _PULSO_LOCK:
+            quando = str(_PULSO.get("quando") or "")
+            diff = str(_PULSO.get("diff") or "")
+    seg = _pulso_segmentos(retrato)
+    t = (mensagem or "").lower()
+
+    def _tem(*palavras: str) -> bool:
+        return any(p in t for p in palavras)
+
+    cab = (
+        "Resposta de emergencia do pulso (o provider demorou; formei-a do "
+        f"retrato quente das {quando or 'agora'}): "
+    )
+    if _tem("pendencia", "pendencias", "o que falta", "estado", "como esta", "como estao", "resumo", "oi", "ola"):
+        partes = [seg.get("VENCIDAS por postar", ""), seg.get("PARA HOJE por postar", ""),
+                  seg.get("CHAMADOS ABERTOS do Palacio", "")]
+        corpo = " | ".join(p for p in partes if p)
+        return cab + (corpo or "sem pendencias registadas no pulso.")
+    if _tem("emergencia", "emergencias", "urgente", "urgentes"):
+        return cab + (seg.get("EMERGENCIAS") or "sem emergencias no pulso.")
+    if _tem("fase", "fases"):
+        return cab + (seg.get("FASES ABERTAS") or "sem fases abertas no pulso.")
+    if _tem("marcus", "precisa", "exclusivo", "so ele", "falta ao marcus"):
+        return cab + (seg.get("PRECISA DO MARCUS") or "nada exclusivo do Marcus no pulso.")
+    if _tem("liga", "ligacao", "ligado", "chamado"):
+        return cab + (seg.get("LIGACOES chamado->publicacao") or "sem ligacoes computadas no pulso.")
+    if _tem("mudou", "mudanca", "novidade", "atualizac"):
+        return cab + (diff or "sem mudancas face a batida anterior.")
+    m_id = re.search(r"#(\d+)", mensagem or "")
+    if m_id:
+        alvo = f"#{m_id.group(1)}"
+        for nome, texto in seg.items():
+            if alvo in texto:
+                return cab + f"{alvo} consta em {nome}: {texto[:300]}"
+        return cab + f"{alvo} nao consta nos segmentos do pulso."
+    return cab + "a intencao nao cabe nos segmentos do pulso; reformula ou pede as pendencias."
+
 
 _RE_COTA = re.compile(
     r"(429|rate.?limit|quota|exhaust|too many requests|insufficient|credit|espera|overload)",
@@ -2061,7 +2178,7 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
         else ""
     )
     pedido = (
-        f"{_auditor_retrato()}\n\n"
+        f"{_pulso_retrato()}\n\n"
         f"{_widget_contexto(mensagem)}\n\n"
         f"{_bloco_ultima}"
         f"Pergunta do Marcus: {mensagem}\n\n"
@@ -2172,10 +2289,14 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
             stdout, stderr = proc.communicate(timeout=10)
         except Exception:
             stdout, stderr = "", ""
+        # Emergencia formada do pulso: o provider demorou, mas o retrato
+        # quente da ultima batida ja esta formado — responde-se dele,
+        # rotulado, em vez de devolver silencio/erro ao Marcus.
         _auditor_atualizar(
             job_id,
-            estado="erro",
-            erro=f"o Goblin demorou mais de {AUDITOR_TIMEOUT_S} segundos",
+            estado="ok",
+            resposta=_pulso_resposta_emergencia(mensagem),
+            erro=f"emergencia do pulso: provider demorou mais de {AUDITOR_TIMEOUT_S}s",
             modelo=modelo,
         )
         return
@@ -2217,10 +2338,13 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
         l for l in (stderr or "").splitlines() if l.strip() and "omniroute-plugin" not in l
     ]
     detalhe = " | ".join(cauda[-3:])[:400] or f"saida {proc.returncode}"
+    # Emergencia do pulso tambem aqui: corrida sem texto (provider caiu a
+    # meio) nao devolve silencio — responde-se do retrato quente, rotulado.
     _auditor_atualizar(
         job_id,
-        estado="erro",
-        erro=f"sem resposta do Goblin — {_classificar_erro(detalhe)}",
+        estado="ok",
+        resposta=_pulso_resposta_emergencia(mensagem),
+        erro=f"emergencia do pulso: sem resposta do Goblin — {_classificar_erro(detalhe)}",
         modelo=modelo_real or modelo,
     )
 
@@ -2251,6 +2375,33 @@ def auditor_estado(payload: dict[str, Any]) -> dict[str, Any]:
     if not job:
         raise ValueError("trabalho nao encontrado")
     return {"ok": True, **job}
+
+
+def auditor_pulso(payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Batida do pulso: forma o retrato quente e devolve o diff.
+
+    Sem payload (ou forcar=1) bate agora; sem forcar, devolve o estado
+    da ultima batida. E o coracao zero-token que a tela consulta a cada
+    ~30s: formacao instantanea a partir do que ja foi conferido.
+    """
+    bruto = (payload or {}).get("forcar")
+    if isinstance(bruto, list):
+        bruto = bruto[0] if bruto else ""
+    forcar = str(bruto or "").strip().lower() in ("1", "true", "sim", "yes")
+    with _PULSO_LOCK:
+        quente = bool(_PULSO.get("retrato"))
+    if forcar or not quente:
+        estado = _pulso_bater()
+    else:
+        with _PULSO_LOCK:
+            estado = dict(_PULSO)
+    return {
+        "ok": True,
+        "quando": estado.get("quando") or "",
+        "batidas": int(estado.get("batidas") or 0),
+        "diff": estado.get("diff") or "",
+        "retrato_chars": len(estado.get("retrato") or ""),
+    }
 
 
 def palacio_fechar(payload: dict[str, Any]) -> dict[str, Any]:
