@@ -317,6 +317,25 @@ export function PalacioHojeCard({
   // atrasadas, chamados, ultima corrida) ANTES de acordar o provider.
   // So quando o banco local nao cobre e que a pergunta vai ao modelo;
   // se a corrida falha, a pergunta fica registada como lacuna a ensinar.
+  // Combinatoria local (sem LLM): sorteio de fragmentos sem repetir a
+  // ultima escolha da mesma intencao + acordos singular/plural. Assim o
+  // mesmo estado nao volta com a mesma frase mecanica a cada visita.
+  const escolherSemRepetir = (chave: string, opcoes: readonly string[]): string => {
+    if (!opcoes.length) return ''
+    try {
+      const mapa = JSON.parse(
+        localStorage.getItem('auditor-palacio-frases-v1') || '{}',
+      ) as Record<string, number>
+      let idx = Math.floor(Math.random() * opcoes.length)
+      if (opcoes.length > 1 && mapa[chave] === idx) idx = (idx + 1) % opcoes.length
+      mapa[chave] = idx
+      localStorage.setItem('auditor-palacio-frases-v1', JSON.stringify(mapa))
+      return opcoes[idx]
+    } catch {
+      return escolher(opcoes)
+    }
+  }
+  const itemN = (n: number, sing: string, plur: string): string => `${n} ${n === 1 ? sing : plur}`
   const resumoVigia = (): string => {
     if (!auditoria) return ''
     const ids = auditoria.urgentes.map((u) => String(u.id))
@@ -356,10 +375,39 @@ export function PalacioHojeCard({
     const contagens =
       `Vencidas: ${auditoria.vencidas.length} · Atrasadas/recentes abertas: ${tarefasAtrasadas.length} · ` +
       `Para hoje: ${auditoria.hoje_nao_postadas.length} · Chamados abertos: ${chamadosAbertos?.length ?? 0}`
-    if (/^(oi|ola|bom dia|boa tarde|boa noite)(\s+goblin)?$/.test(t))
-      return `${escolher(MSG.aberturasSaudacao)} Resumo do Palacio agora: ${tituloEstado}. ${contagens}. Pede as pendencias ou /oi para a lista completa.`
+    const partesContagem = [
+      auditoria.vencidas.length
+        ? `ha ${itemN(auditoria.vencidas.length, 'vencida', 'vencidas')}`
+        : '',
+      tarefasAtrasadas.length
+        ? `ha ${itemN(tarefasAtrasadas.length, 'tarefa atrasada/recente aberta', 'tarefas atrasadas/recentes abertas')}`
+        : '',
+      auditoria.hoje_nao_postadas.length
+        ? `ha ${itemN(auditoria.hoje_nao_postadas.length, 'publicacao para hoje', 'publicacoes para hoje')}`
+        : '',
+      chamadosAbertos?.length
+        ? `ha ${itemN(chamadosAbertos.length, 'chamado aberto', 'chamados abertos')}`
+        : '',
+    ].filter(Boolean)
+    const contagensFrase = partesContagem.length ? partesContagem.join('; ') : 'nada vencido nem aberto'
+    const maisAntiga = tarefasAtrasadas[0]
+    const destaque = maisAntiga
+      ? ` Mais antiga: #${maisAntiga.id} (${maisAntiga.dia})${maisAntiga.dias_atraso ? ` ha ${maisAntiga.dias_atraso}d` : ''}.`
+      : ''
+    const horaAtual = new Date().getHours()
+    const saudacaoHora = horaAtual < 12 ? 'Bom dia' : horaAtual < 18 ? 'Boa tarde' : 'Boa noite'
+    if (/^(oi|ola|bom dia|boa tarde|boa noite)(\s+goblin)?$/.test(t)) {
+      const abertura = t.startsWith('bom dia')
+        ? 'Bom dia, Marcus.'
+        : t.startsWith('boa tarde')
+          ? 'Boa tarde, Marcus.'
+          : t.startsWith('boa noite')
+            ? 'Boa noite, Marcus.'
+            : escolherSemRepetir('saudacao', [`${saudacaoHora}, Marcus.`, ...MSG.aberturasSaudacao])
+      return `${abertura} Resumo do Palacio agora: ${tituloEstado}. ${contagens}.${destaque} Pede as pendencias ou /oi para a lista completa.`
+    }
     if (/(tudo bem|como vai|como vc esta|como voce esta)/.test(t))
-      return `${escolher(MSG.conversaBemVariantes)} Resumo rapido: ${tituloEstado}; ${contagens}.`
+      return `${escolherSemRepetir('conversa-bem', MSG.conversaBemVariantes)} Resumo rapido: ${tituloEstado}; ${contagensFrase}.${destaque}`
     if (/(pendencia|pendencias|lista completa|lista atualizada|resumo completo|quais sao as pendencias)/.test(t))
       return formatarListaDetalhada(auditoria, tarefasAtrasadas, chamadosAbertos ?? [])
     if (/(como estao|como esta|novidades)/.test(t)) return resumoVigia()
