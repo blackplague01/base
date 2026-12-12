@@ -48,6 +48,7 @@
 | Governança (dono da vez) | “Dono da vez (abertas com dono): Mercúrio 6 · Raven 5 · Marcus 0. #61 não tem dono nem pontos registados no retrato…” |
 | Sessões de hoje | “Sessões hoje: 0 (nenhuma).” (segmento AGENDA HOJE do retrato) |
 | Série de 3 acertos (11/12) | Atrasadas mais antigas (#74 primeiro), vencidas vs hoje nas publicações (#31/#54/#128) e último a comentar (@Mercurio para a Raven) — 3/3 seguidas, sem reset |
+| Ciclo FAQ 30 (itens 11–15/categoria) | 30/30 concluídas (6 categorias com itens 11–15; Arcade/Fluxos esgotados); ~19–21 certos estritos, maior série de 6; lacunas de carteira (capacidade 8h, layout/sidebar, Gemini, mãos/MCP/token, modal de foto) infiltradas e reverificadas 6/6 |
 
 ## Ensinado, verbalização pendente (latência do provider)
 
