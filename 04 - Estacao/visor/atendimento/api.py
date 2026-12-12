@@ -1215,12 +1215,22 @@ def _correr_opencode_modelos(exe: Path) -> list[str]:
 
 
 def _auditor_registar_ultimo(job: dict[str, Any]) -> None:
-    """Guarda o ultimo resultado em disco, para o painel o mostrar apos reiniciar."""
+    """Guarda o ultimo resultado em disco, para o painel o mostrar apos reiniciar.
+
+    Guarda tambem a PRIMEIRA frase da resposta (ate 240 chars): e a memoria
+    minima de variacao do provider — cada corrida e amnesica, so o hub
+    lembra o que ele disse por ultimo para lhe ensinar a nao repetir.
+    """
+    _resp = str(job.get("resposta") or "").strip()
+    _primeira = ""
+    if _resp:
+        _primeira = _resp.split("\n")[0].strip()[:240]
     resumo = {
         "id": str(job.get("id") or ""),
         "estado": str(job.get("estado") or ""),
         "modelo": str(job.get("modelo") or ""),
         "erro": str(job.get("erro") or "")[:600],
+        "primeira_frase": _primeira,
         "quando": db.iso(),
     }
     try:
@@ -1774,7 +1784,9 @@ def _widget_contexto() -> str:
         "OLED, Obsidian Slate, Catedral Ametista, Terminal Esmeralda "
         "(+ Personalizado, que guarda as cores escolhidas fundo/texto/acento). Sinal pago (>0) muda a situacao para pago "
         "(se valida) e abre tarefa de esboco com proxima acao em 2 dias. "
-        "Fluxo do cliente (tatuagem): sem data -> sinal pago (esboco, proxima acao em 2 dias) -> agendado (data marcada, sessao na Agenda) -> tatuei (sessao realizada) -> retoque/pos quando houver; fechado/perdido saem do fluxo. Pergunta de fluxo responde por etapas; cliente concreto so com nome/#ID do retrato. Disparo para a audiencia: cada campanha segmenta um publico distinto (categoria/situacao/serie/cidade), nunca repetir para a mesma lista ou pessoa. Modo local sem provider: respondes por slots do retrato com fragmentos variados sem repetir a ultima frase da intencao; o que nao couber nos slots vai ao provider e, se falhar, fica lacuna registada. valor_pago e o que o cliente ja pagou (texto numerico na ficha); "
+        "Fluxo do cliente (tatuagem): sem data -> sinal pago (esboco, proxima acao em 2 dias) -> agendado (data marcada, sessao na Agenda) -> tatuei (sessao realizada) -> retoque/pos quando houver; fechado/perdido saem do fluxo. Pergunta de fluxo responde por etapas; cliente concreto so com nome/#ID do retrato. Disparo para a audiencia: cada campanha segmenta um publico distinto (categoria/situacao/serie/cidade), nunca repetir para a mesma lista ou pessoa. Modo local sem provider: respondes por slots do retrato com fragmentos variados sem repetir a ultima frase da intencao; o que nao couber nos slots vai ao provider e, se falhar, fica lacuna registada. "
+        "VARIACAO (como geras frases): duas vias — local zero-token (slots do retrato + fragmentos sorteados sem repetir a ultima frase da intencao) e provider (esta corrida). Em AMBAS varies a FORMA, nunca o facto: mesma intencao, frases diferentes a cada visita — varia abertura, ordem dos grupos secundarios e o tempero, mantendo #IDs/contagens/datas exatos do retrato. Nunca repitas a frase de abertura nem o tempero da tua ultima resposta (o hub diz-ta no prompt como ULTIMA FRASE): o facto fica, a frase muda. Varia tambem a pergunta repetida: se o Marcus repetir a mesma pergunta, responde com outra construcao, nao com a mesma frase. Temperos dungeon sao um de cada vez e rotativos, nunca o mesmo em duas respostas seguidas. "
+        "valor_pago e o que o cliente ja pagou (texto numerico na ficha); "
         "saldo = valor_total - valor_pago. "
         "AGENDA: semana por omissao (comeca na segunda); ano+mes = mes; "
         "dia = dia (parametros no hub); capacidade padrao 8 h/dia de "
@@ -1875,9 +1887,17 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
         )
         return
     raiz = Path(__file__).resolve().parents[3]
+    _ultima = _ler_ultimo_auditor()
+    _ultima_frase = str(_ultima.get("primeira_frase") or "").strip()
+    _bloco_ultima = (
+        f"ULTIMA FRASE (a tua resposta anterior, para NAO a repetires): {_ultima_frase}\n\n"
+        if _ultima_frase
+        else ""
+    )
     pedido = (
         f"{_auditor_retrato()}\n\n"
         f"{_widget_contexto()}\n\n"
+        f"{_bloco_ultima}"
         f"Pergunta do Marcus: {mensagem}\n\n"
         "Responde JA, em portugues, SEM carregar skills nem chamar ferramentas: "
         "usa SO os dados do retrato acima. INTENCAO primeiro: classifica a pergunta antes de responder. Conversa/saudacao ('oi', 'ola', 'como vc esta', 'como vai') responde CURTA em 2 frases no maximo: estado do vigia + contagens-chave do retrato (postadas/total, n.o de vencidas/atrasadas, chamados abertos) — sem despejar a lista completa; resumo completo so quando pedirem pendencias/estado geral. Saudacao cumprimenta "
