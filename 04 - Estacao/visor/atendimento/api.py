@@ -1302,7 +1302,7 @@ def _pulso_texto_final(mensagem: str) -> str:
     texto = mensagem or ""
     melhor = -1
     corte = 0
-    for marcador in ("\nRaven:", "\nProfessora Raven:", "Pergunta do Marcus:"):
+    for marcador in ("\nRaven:", "\nProfessora Raven:", "Pergunta do Marcus:", "\nMarcus:"):
         pos = texto.rfind(marcador)
         if pos > melhor:
             melhor = pos
@@ -1463,6 +1463,17 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
                 return cab + f"{alvo} consta em {nome}: {texto[:300]}"
         return cab + f"{alvo} nao consta nos segmentos do pulso. Farejei os segmentos e nao achei — livro certo para isto: o retrato completo (pergunta ao provider) ou o /oi."
     return cab + "a intencao nao cabe nos segmentos do pulso; reformula ou pede as pendencias. Sou pequeno para isto sem o livro certo: sugere-me a consulta (pendencias, emergencias, ligacoes, diff) ou pede o excerto a Raven."
+
+
+def _ultima_pergunta_texto(mensagem: str) -> str:
+    """So a pergunta final conta para a intencao (o resto e historico/excerto)."""
+    texto = mensagem or ""
+    melhor = (-1, "")
+    for marcador in ("\nRaven:", "\nProfessora Raven:", "Pergunta do Marcus:", "\nMarcus:"):
+        _pos = texto.rfind(marcador)
+        if _pos > melhor[0]:
+            melhor = (_pos, marcador)
+    return texto[melhor[0] + len(melhor[1]):] if melhor[0] >= 0 else texto
 
 
 def _pulso_consulta_previa(mensagem: str) -> str | None:
@@ -2615,6 +2626,11 @@ def auditor_pulso(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         "emergencias_pulso": estado.get("emergencias") or {},
         "segmentos": estado.get("segmentos") or {},
         "historico": (estado.get("historico") or [])[-10:],
+        "a_correr": sum(1 for j in _AUDITOR_JOBS.values() if j.get("estado") == "a_correr"),
+        "ultima_pergunta": next(
+            (str(j.get("mensagem") or "")[:160] for j in reversed(list(_AUDITOR_JOBS.values())) if j.get("estado") == "a_correr"),
+            "",
+        ),
     }
 
 

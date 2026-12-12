@@ -632,6 +632,12 @@ export function PalacioHojeCard({
         return 'Story: publicação vertical 9:16 (1080×1920), montada como story/reel; capa story marca o item como story.'
       return 'Post: publicação de feed 4:5 (1408×1760) com dia/hora/formato e #ID; com 2+ imagens ligadas vira carrossel.'
     }
+    if (
+      /(posts novos|quais sao os posts|posts de hoje)/.test(t) ||
+      (/^quais sao/.test(t) &&
+        thread.some((m) => m.quem === 'auditor' && m.texto.includes('Post novo, passo a passo')))
+    )
+      return `Posts novos (ainda nao sairam): hoje ${listarIdsCompacto(auditoria.hoje_nao_postadas.map((u) => u.id)) || 'nenhum'}; futuras sem foto ${listarIdsCompacto(auditoria.futuras_sem_foto) || 'nenhuma'}. Lista completa no /oi.`
     if (/(post novo|novo post|criar um post|fazer um post|post do zero)/.test(t))
       return 'Post novo, passo a passo: 1 escolhe a matriz no Debug das artes; 2 cria/liga a publicação com dia/hora/formato (ganha #ID); 3 fundo opcional (Enviar fundo); 4 moldura da série ou Camadas, sempre com Ensaio antes; 5 Salvar final ligado ao #ID (matriz intacta); 6 a tua aprovação; 7 o Mercúrio posta/agenda e o link só entra após publicação real.'
     if (/(suger|sugest|prioriz|por onde comec|o que faco primeiro|proxima acao)/.test(t)) {
