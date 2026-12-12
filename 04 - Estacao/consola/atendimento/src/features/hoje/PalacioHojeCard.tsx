@@ -335,7 +335,7 @@ export function PalacioHojeCard({
   const modelosQ = useQuery({
     queryKey: ['auditor-modelos'],
     queryFn: () =>
-      get<{ som_mensagens?: boolean; ultimo?: { estado?: string; modelo?: string; erro?: string; quando?: string } }>(
+      get<{ som_mensagens?: boolean; atual?: string; ultimo?: { estado?: string; modelo?: string; erro?: string; quando?: string } }>(
         '/auditor/modelos',
       ),
     staleTime: 60_000,
@@ -354,6 +354,7 @@ export function PalacioHojeCard({
   })
   const pulsoDiff = pulsoQ.data?.diff || ''
   const pulsoLacuna = pulsoQ.data?.lacuna_tempo || ''
+  const [perguntaPesada, setPerguntaPesada] = useState('')
   const [pastaAberta, setPastaAberta] = useState<string | null>(null)
   const ultimoAuditor = modelosQ.data?.ultimo
   const ultimoErro =
@@ -1076,11 +1077,23 @@ export function PalacioHojeCard({
   const acompanharJob = async (jobId: string, pergunta?: string) => {
     let ultimo = ''
     let falhasSeguidas = 0
+    const concluirResposta = (texto: string) => {
+      setThread((prev) => {
+        const idx = prev
+          .map((m, i) => ({ m, i }))
+          .reverse()
+          .find((x) => x.m.quem === 'auditor' && x.m.texto.startsWith('A farejar isto'))?.i
+        if (idx === undefined) return [...prev, { quem: 'auditor', texto }]
+        const novo = [...prev]
+        novo[idx] = { quem: 'auditor', texto }
+        return novo
+      })
+    }
     try {
       for (let i = 0; i < 130; i++) {
-        let est: { ok: boolean; estado: string; resposta?: string; erro?: string }
+        let est: { ok: boolean; estado: string; resposta?: string; erro?: string; modelo?: string }
         try {
-          est = await post<{ ok: boolean; estado: string; resposta?: string; erro?: string }>(
+          est = await post<{ ok: boolean; estado: string; resposta?: string; erro?: string; modelo?: string }>(
             '/auditor/estado',
             { id: jobId },
           )
@@ -1095,21 +1108,19 @@ export function PalacioHojeCard({
         }
         ultimo = est.estado
         if (est.estado === 'ok') {
-          setThread((prev) => [...prev, { quem: 'auditor', texto: est.resposta || '' }])
+          if (pergunta && est.modelo && modelosQ.data?.atual && est.modelo !== modelosQ.data.atual) {
+            registarLacuna(pergunta, `respondeu via fallback ${est.modelo} (configurado ${modelosQ.data.atual} falhou)`)
+          }
+          concluirResposta(est.resposta || '')
           setEstadoAgente('online')
           break
         }
         if (est.estado === 'erro') {
           if (pergunta) registarLacuna(pergunta, est.erro || 'erro do provider')
-          setThread((prev) => [
-            ...prev,
-            {
-              quem: 'auditor',
-              texto:
-                MSG.naoRespondeu(est.erro || 'erro desconhecido') +
-                (pergunta ? `\n${escolher(MSG.lacunaAnotadaVariantes)}` : ''),
-            },
-          ])
+          concluirResposta(
+            MSG.naoRespondeu(est.erro || 'erro desconhecido') +
+              (pergunta ? `\n${escolher(MSG.lacunaAnotadaVariantes)}` : ''),
+          )
           setEstadoAgente('erro')
           break
         }
@@ -1117,27 +1128,17 @@ export function PalacioHojeCard({
       }
       if (ultimo === 'a_correr') {
         if (pergunta) registarLacuna(pergunta, 'timeout de sondagem (110s+)')
-        setThread((prev) => [
-          ...prev,
-          {
-            quem: 'auditor',
-            texto:
-              escolher(MSG.aindaAPensarVariantes) +
-              (pergunta ? `\n${escolher(MSG.lacunaAnotadaVariantes)}` : ''),
-          },
-        ])
+        concluirResposta(
+          escolher(MSG.aindaAPensarVariantes) +
+            (pergunta ? `\n${escolher(MSG.lacunaAnotadaVariantes)}` : ''),
+        )
       }
     } catch {
       if (pergunta) registarLacuna(pergunta, 'sondagem falhou (hub/rede)')
-      setThread((prev) => [
-        ...prev,
-        {
-          quem: 'auditor',
-          texto:
-            escolher(MSG.naoContactouVariantes) +
-            (pergunta ? `\n${escolher(MSG.lacunaAnotadaVariantes)}` : ''),
-        },
-      ])
+      concluirResposta(
+        escolher(MSG.naoContactouVariantes) +
+          (pergunta ? `\n${escolher(MSG.lacunaAnotadaVariantes)}` : ''),
+      )
       setEstadoAgente('erro')
     }
   }
@@ -1268,6 +1269,21 @@ export function PalacioHojeCard({
     const mensagemAoHub = historico
       ? `Historico recente da conversa (so para continuidade; responde apenas a pergunta nova):\n${historico}\nMarcus: ${limpo}`
       : limpo
+    const textoNorm = limpo.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    const pesada =
+      limpo.length > 140 ||
+      /(detalhe|plano|analisa|producao|montar|como criar|como fazer|passo a passo)/.test(textoNorm)
+    if (pesada) {
+      setPerguntaPesada(limpo.slice(0, 80))
+      setThread((prev) => [
+        ...prev,
+        {
+          quem: 'auditor',
+          texto:
+            'A farejar isto com o pulso marcado — conteúdo grande, Marcus: vou pesquisar nos segmentos, avaliar e montar a resposta aqui no fio. Se demorar, fica «a processar» no pulso.',
+        },
+      ])
+    }
     try {
       const criado = await post<{ ok: boolean; id: string }>('/auditor/perguntar', {
         mensagem: mensagemAoHub,
@@ -1294,6 +1310,7 @@ export function PalacioHojeCard({
       } catch {
         /* sem persistencia local */
       }
+      setPerguntaPesada('')
       setEsperando(false)
       setEstadoAgente((atual) => (atual === 'pensando' ? 'online' : atual))
     }
@@ -1498,6 +1515,11 @@ export function PalacioHojeCard({
             </button>
           </form>
           <div className="text-[10px] text-muted">
+            {perguntaPesada ? (
+              <span className="mb-0.5 block font-semibold text-warn">
+                A processar no pulso: “{perguntaPesada}…” — a resposta montada entra neste fio.
+              </span>
+            ) : null}
             {MSG.rodape}
             <span className="mt-0.5 block text-cat-teal" title={pulsoLacuna || undefined}>
               {pulsoQ.isFetching
