@@ -383,22 +383,25 @@ export function PalacioHojeCard({
       `Para hoje: ${auditoria.hoje_nao_postadas.length} · Chamados abertos: ${chamadosAbertos?.length ?? 0}`
     const partesContagem = [
       auditoria.vencidas.length
-        ? `ha ${itemN(auditoria.vencidas.length, 'vencida', 'vencidas')}`
+        ? `há ${itemN(auditoria.vencidas.length, 'vencida', 'vencidas')}`
         : '',
       tarefasAtrasadas.length
-        ? `ha ${itemN(tarefasAtrasadas.length, 'tarefa atrasada/recente aberta', 'tarefas atrasadas/recentes abertas')}`
+        ? `há ${itemN(tarefasAtrasadas.length, 'tarefa atrasada/recente aberta', 'tarefas atrasadas/recentes abertas')}`
         : '',
       auditoria.hoje_nao_postadas.length
-        ? `ha ${itemN(auditoria.hoje_nao_postadas.length, 'publicacao para hoje', 'publicacoes para hoje')}`
+        ? `há ${itemN(auditoria.hoje_nao_postadas.length, 'publicação para hoje', 'publicações para hoje')}`
         : '',
       chamadosAbertos?.length
-        ? `ha ${itemN(chamadosAbertos.length, 'chamado aberto', 'chamados abertos')}`
+        ? `há ${itemN(chamadosAbertos.length, 'chamado aberto', 'chamados abertos')}`
         : '',
     ].filter(Boolean)
     const contagensFrase = partesContagem.length ? partesContagem.join('; ') : 'nada vencido nem aberto'
     const maisAntiga = tarefasAtrasadas[0]
+    const diasMaisAntiga = maisAntiga
+      ? Math.round((Date.parse(`${hoje()}T00:00:00`) - Date.parse(`${maisAntiga.dia}T00:00:00`)) / 86400000)
+      : 0
     const destaque = maisAntiga
-      ? ` Mais antiga: #${maisAntiga.id} (${maisAntiga.dia})${maisAntiga.dias_atraso ? ` ha ${maisAntiga.dias_atraso}d` : ''}.`
+      ? ` Mais antiga: #${maisAntiga.id} (${maisAntiga.dia})${diasMaisAntiga > 0 ? ` há ${diasMaisAntiga}d` : ''}.`
       : ''
     const horaAtual = new Date().getHours()
     const saudacaoHora = horaAtual < 12 ? 'Bom dia' : horaAtual < 18 ? 'Boa tarde' : 'Boa noite'
@@ -410,10 +413,10 @@ export function PalacioHojeCard({
           : t.startsWith('boa noite')
             ? 'Boa noite, Marcus.'
             : sortearSemRepetir('saudacao', [`${saudacaoHora}, Marcus.`, ...MSG.aberturasSaudacao])
-      return `${abertura} Resumo do Palacio agora: ${tituloEstado}. ${contagens}.${destaque} Pede as pendencias ou /oi para a lista completa.`
+      return `${abertura} Resumo do Palácio agora: ${tituloEstado}. ${contagens}.${destaque} Pede as pendências ou /oi para a lista completa.`
     }
     if (/(tudo bem|como vai|como vc esta|como voce esta)/.test(t))
-      return `${sortearSemRepetir('conversa-bem', MSG.conversaBemVariantes)} Resumo rapido: ${tituloEstado}; ${contagensFrase}.${destaque}`
+      return `${sortearSemRepetir('conversa-bem', MSG.conversaBemVariantes)} Resumo rápido: ${tituloEstado}; ${contagensFrase}.${destaque}`
     if (/(pendencia|pendencias|lista completa|lista atualizada|resumo completo|quais sao as pendencias)/.test(t))
       return formatarListaDetalhada(auditoria, tarefasAtrasadas, chamadosAbertos ?? [])
     if (/(como estao|como esta|novidades)/.test(t)) return resumoVigia()

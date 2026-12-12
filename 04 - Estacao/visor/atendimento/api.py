@@ -1605,6 +1605,15 @@ def _auditor_retrato() -> str:
                     and not str(t.get("texto") or "").startswith("Marcus → Auditor")
                 ):
                     recentes.append(t)
+        _ids_recentes = {int(t["id"]) for t in recentes}
+        _ids_atrasadas_front = {
+            int(t["id"])
+            for t in palacio_mod.atrasados(conn)
+            if t.get("tipo") in ("tarefa", "obrigacao")
+            and not t.get("feito")
+            and not str(t.get("texto") or "").startswith("Marcus → Auditor")
+        }
+        total_atrasadas = len(_ids_recentes | _ids_atrasadas_front)
         cont_dono = {
             str(r[0]): int(r[1])
             for r in conn.execute(
@@ -1832,7 +1841,7 @@ def _auditor_retrato() -> str:
         f"FINANCEIRO (hub): {fin_txt}; "
         f"TAREFAS de hoje (abertas={cont.get('abertas')}, feitas={cont.get('feitas')}, "
         f"atrasadas={cont.get('atrasadas')}): {tarefas_txt}; "
-        f"ATRASADAS ABERTAS (total {len(recentes)} nos ultimos 2 dias, a mostrar as primeiras {min(8, len(recentes))}; dias anteriores, nao feitas, mais antigas primeiro): {recentes_txt}; "
+        f"ATRASADAS ABERTAS (total {total_atrasadas} abertas no radar, a mostrar as primeiras {min(8, len(recentes))} dos ultimos 2 dias; dias anteriores, nao feitas, mais antigas primeiro): {recentes_txt}; "
         f"GOVERNANCA dono da vez (abertas com dono): {gov_txt}; "
         f"PRECISA DO MARCUS (exclusivos, a Raven nao avanca): {precisa_txt}; "
         f"EMERGENCIAS (sinal amarelo zero-token — foto48, sinal parado, mesa vencida; nao e estado do avatar): {emergencias_txt}; "
