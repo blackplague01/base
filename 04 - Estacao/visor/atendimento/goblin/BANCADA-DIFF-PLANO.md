@@ -52,7 +52,20 @@ Cada fase: entrega pequena, verificação na mesma peça, commit próprio. Port�
 - **Entrega:** foto+diff do dia partilhados por chamado; o Mercúrio retesta no widget (pergunta a pergunta) e confirma as lacunas fechadas; a Raven destila o que faltar e regista no `ENSINO.md`. Se uma peça não fechar, vira lacuna nomeada — não vergonha escondida (regra dele).
 - **Verificação:** ciclo completo fechado com reteste dele; só então a Bancada passa de proposta a rotina diária.
 
-## 3. O que fica fora (por desenho)
+## 3. Adenda do Marcus (12/12 à noite) — chat, sugestões e fichas
+
+Decidido pelo Marcus; passa a fazer parte das Fases 1–2 (execução continua depois da observação do Mercúrio):
+
+1. **Fase 1 também serve como box de sugestões.** Além de estado/diff/lacuna/passo, cada peça pode trazer **sugestões do Goblin** (texto proposto, nunca executado) e **imagens do acervo** (miniaturas da Debug das artes/Palco) dentro da ficha — o Goblin sugere e mostra; quem aprova é o Marcus.
+2. **O mesmo box vale no chat dele.** As respostas do Goblin no widget ganham estilo melhor:
+   - **Markdown como formato** (preferência do Marcus): títulos, listas, tabelas e citações renderizam corretamente; HTML cru do modelo nunca — imagem/grafo só como bloco gerado pelo hub e sanitizado.
+   - **Grafos simples** gerados pelo hub a partir dos slots (ex.: barras do placar, contagens da ronda) — o modelo não desenha números, o hub gera o gráfico dos valores do pulso.
+   - **Botões Sim/Não e confirmações**: quando a resposta termina em pedido de aprovação (“Aprovas que eu…?”), o chat mostra **[Sim] [Não]**; clicar envia a resposta curta ao fio e vale como aprovação **do texto proposto** — nunca execução autónoma. Ação externa continua a exigir a aprovação explícita do Marcus.
+3. **Atividade junto ao avatar.** A linha “Pulso #N quieto — farejei…” e o “A farejar o pulso…” saem de baixo do formulário e passam para o **cabeçalho, ao lado do avatar**: estado online visível em todos os momentos (a farejar / a pensar / a processar no pulso / quieto + batida), substituindo a etiqueta estática.
+4. **Chips de segmentos fora; fichas no lugar.** Os botões atuais debaixo do chat (Vencidas, Para hoje, Chamados, Ligações, Emergências, Fases, Precisa de ti, Atrasadas, Placar, Novidades) são removidos e dão o lugar a **mini-fichas da Teia** (ícones com selo de pulso vivo) que abrem a ficha completa em Markdown no box — o mesmo componente da página em pulso, dentro do chat.
+5. **Critério de aceitação atualizado (Fases 1–2):** Markdown renderiza tabelas/listas sem partir o layout; imagem de acervo carrega na ficha; grafo sai dos valores do pulso (não do texto do modelo); botões Sim/Não só para aprovação de texto proposto; atividade do pulso visível junto ao avatar nos estados a_correr/pensando/quieto/erro.
+
+## 4. O que fica fora (por desenho)
 
 - Nenhuma escrita externa automática: a Bancada **mostra**; quem age continua a ser Marcus/Raven/Mercúrio com aprovação.
 - O Goblin **comenta** a bancada (resume diff/lacuna na linguagem dele); nunca executa por ela.

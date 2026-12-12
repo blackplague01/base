@@ -31,9 +31,9 @@
    "sha256": "bb531b4629154dda"
   },
   {
-   "bytes": 6235,
+   "bytes": 8623,
    "ficheiro": "BANCADA-DIFF-PLANO.md",
-   "sha256": "f326fd3b42f2e18b"
+   "sha256": "6a93acb18870e37d"
   },
   {
    "bytes": 28064,
@@ -76,9 +76,9 @@
    "sha256": "900c5e43fe6823ad"
   },
   {
-   "bytes": 39168,
+   "bytes": 39465,
    "ficheiro": "ENSINO.md",
-   "sha256": "926c7fd25538d2af"
+   "sha256": "820c435d8b5a042f"
   },
   {
    "bytes": 9100,
@@ -342,10 +342,10 @@
    "visor/atendimento/goblin/MALHA-DE-CONTEUDOS.md",
    "visor/atendimento/goblin/*.md"
   ],
-  "gerado_em": "2026-12-12T22:07:51.255988+00:00",
+  "gerado_em": "2026-12-12T22:25:44.327220+00:00",
   "hashes": {
    "armazenamento": "1e71f913b455d44e",
-   "biblioteca": "93a2102c58bb8db5",
+   "biblioteca": "448cf3f773b9c5d9",
    "blocos": "92347ddac4eeb33e",
    "ciclos": "fe84e8359a649bd9",
    "instrucoes_corrida": "beeeb9ae32e02f35",
