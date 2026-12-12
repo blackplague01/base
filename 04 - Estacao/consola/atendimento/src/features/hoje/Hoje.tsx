@@ -6,7 +6,7 @@
  * personalizaveis e sincronizados entre PC, Mobile e iPad.
  */
 
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode, type DragEvent } from 'react'
 import { hoje } from '../../lib/format'
 import { navegar } from '../../shell/useRota'
 import type { Cliente } from '../../types/api'
@@ -22,7 +22,9 @@ import { PalacioAtrasadosCard, PalacioHojeCard } from './PalacioHojeCard'
 import { PersonalizarHojeDrawer } from './PersonalizarHojeDrawer'
 import {
   usePreferenciasPainel,
+  ORDEM_BLOCOS_PADRAO,
   type BlocoHojeId,
+  type ColunaBloco,
 } from './preferenciasHoje'
 import {
   AAgendarCard,
@@ -38,7 +40,7 @@ import {
   PublicacoesHojeCard,
 } from './PublicacoesAtividadesHoje'
 
-const BLOCOS_ESQUERDA = new Set<BlocoHojeId>([
+const BLOCOS_ESQUERDA_PADRAO = new Set<BlocoHojeId>([
   'urgencias',
   'publicacoes',
   'falar',
@@ -143,6 +145,66 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
 
   const compacto = prefs.densidade === 'compacta'
   const permitidosPorFiltro = FILTRO_BLOCOS[filtro]
+
+  const colunaDe = (id: BlocoHojeId): ColunaBloco => {
+    const salvo = prefs.colunas?.[id]
+    if (salvo) return salvo
+    return BLOCOS_ESQUERDA_PADRAO.has(id) ? 'esquerda' : 'direita'
+  }
+
+  const [arrastandoId, setArrastandoId] = useState<BlocoHojeId | null>(null)
+  const [sobreId, setSobreId] = useState<BlocoHojeId | null>(null)
+  const [sobreColuna, setSobreColuna] = useState<ColunaBloco | null>(null)
+
+  const moverBlocoPara = (origem: BlocoHojeId, destino: BlocoHojeId, colunaDestino?: ColunaBloco) => {
+    if (origem === destino && !colunaDestino) return
+    const novaOrdem = [...prefs.ordem_blocos]
+    const idxOrigem = novaOrdem.indexOf(origem)
+    const idxDestino = novaOrdem.indexOf(destino)
+    if (idxOrigem < 0 || idxDestino < 0) return
+    novaOrdem.splice(idxOrigem, 1)
+    const novoIdxDestino = novaOrdem.indexOf(destino)
+    novaOrdem.splice(novoIdxDestino, 0, origem)
+    const novasColunas = { ...prefs.colunas }
+    if (colunaDestino) novasColunas[origem] = colunaDestino
+    atualizarHoje({ ordem_blocos: novaOrdem, colunas: novasColunas })
+  }
+
+  const aoArrastarInicio = (e: DragEvent, id: BlocoHojeId) => {
+    setArrastandoId(id)
+    e.dataTransfer.effectAllowed = 'move'
+    e.dataTransfer.setData('text/plain', id)
+  }
+  const aoArrastarFim = () => {
+    setArrastandoId(null)
+    setSobreId(null)
+    setSobreColuna(null)
+  }
+  const aoArrastarSobreBloco = (e: DragEvent, id: BlocoHojeId) => {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'move'
+    if (arrastandoId && arrastandoId !== id) setSobreId(id)
+  }
+  const aoSoltarSobreBloco = (e: DragEvent, destino: BlocoHojeId) => {
+    e.preventDefault()
+    const origem = arrastandoId || (e.dataTransfer.getData('text/plain') as BlocoHojeId)
+    if (origem && origem !== destino) moverBlocoPara(origem, destino, colunaDe(destino))
+    aoArrastarFim()
+  }
+  const aoArrastarSobreColuna = (e: DragEvent, coluna: ColunaBloco) => {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'move'
+    setSobreColuna(coluna)
+  }
+  const aoSoltarSobreColuna = (e: DragEvent, coluna: ColunaBloco) => {
+    e.preventDefault()
+    const origem = arrastandoId || (e.dataTransfer.getData('text/plain') as BlocoHojeId)
+    if (origem) {
+      const novasColunas = { ...prefs.colunas, [origem]: coluna }
+      atualizarHoje({ colunas: novasColunas })
+    }
+    aoArrastarFim()
+  }
 
   const blocoVisivel = (id: BlocoHojeId): boolean => {
     if (prefs.ocultos.includes(id)) return false
@@ -251,16 +313,51 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
     const conteudo = renderBlocoConteudo(id)
     if (!conteudo) return null
     const casa = CASA_DO_BLOCO[id]
+    const isOculto = prefs.ocultos.includes(id)
+    const estaArrastando = arrastandoId === id
+    const estaSobre = sobreId === id && arrastandoId !== null && arrastandoId !== id
     return (
-      <div key={id} id={`hoje-bloco-${id}`} className="flex flex-col gap-1">
-        <div className="flex items-center justify-end px-1">
+      <div
+        key={id}
+        id={`hoje-bloco-${id}`}
+        className={`flex flex-col gap-1 rounded-[10px] transition ${
+          estaArrastando ? 'opacity-40 outline outline-dashed outline-accent/60' : ''
+        } ${estaSobre ? 'outline outline-2 outline-accent bg-accent/5' : ''}`}
+        onDragOver={(e) => aoArrastarSobreBloco(e, id)}
+        onDrop={(e) => aoSoltarSobreBloco(e, id)}
+      >
+        <div
+          draggable
+          onDragStart={(e) => aoArrastarInicio(e, id)}
+          onDragEnd={aoArrastarFim}
+          className="flex cursor-grab items-center justify-between px-1 active:cursor-grabbing"
+          title="Arraste para reordenar ou mudar de coluna"
+        >
           <button
             type="button"
-            onClick={() => navegar(casa.area, casa.vista)}
+            draggable={false}
+            onClick={() =>
+              atualizarHoje({
+                ocultos: isOculto
+                  ? prefs.ocultos.filter(i => i !== id)
+                  : [...prefs.ocultos, id],
+              })}
             className="rounded-full border border-line bg-panel px-2 py-0.5 text-[10px] font-medium text-muted transition hover:border-accent hover:text-txt"
+            title={isOculto ? 'Mostrar bloco' : 'Ocultar bloco'}
+          >
+            {isOculto ? '☰' : '×'}
+          </button>
+          <span className="text-[9px] font-medium text-muted select-none">
+            ⠿ {casa.nome}
+          </span>
+          <button
+            type="button"
+            draggable={false}
+            onClick={() => navegar(casa.area, casa.vista)}
+            className="ml-2 rounded-full border border-line bg-panel px-1.5 py-0.5 text-[8px] font-medium text-muted transition hover:border-accent hover:text-txt"
             title={`Abrir casa ${casa.nome}`}
           >
-            Casa: {casa.nome} →
+            →
           </button>
         </div>
         {conteudo}
@@ -274,11 +371,11 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
   }
 
   const esquerda = prefs.ordem_blocos
-    .filter((id) => BLOCOS_ESQUERDA.has(id))
+    .filter((id) => colunaDe(id) === 'esquerda')
     .map(renderBloco)
     .filter(Boolean)
   const direita = prefs.ordem_blocos
-    .filter((id) => !BLOCOS_ESQUERDA.has(id))
+    .filter((id) => colunaDe(id) === 'direita')
     .map(renderBloco)
     .filter(Boolean)
   const listaUnica = prefs.ordem_blocos.map(renderBloco).filter(Boolean)
@@ -306,13 +403,50 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
         aoIrParaBloco={rolarPara}
       />
 
+      {/* Toggle global mostrar/ocultar todos os blocos */}
+      <div className="flex items-center gap-2 text-[10px] text-muted">
+        <button
+          type="button"
+          onClick={() =>
+            atualizarHoje({
+              ocultos:
+                prefs.ocultos.length === ORDEM_BLOCOS_PADRAO.length
+                  ? []
+                  : [...ORDEM_BLOCOS_PADRAO],
+            })}
+          className="rounded border border-line bg-panel px-2 py-0.5 transition hover:border-accent hover:text-txt"
+          title="Mostrar ou ocultar todos os blocos"
+        >
+          {prefs.ocultos.length === ORDEM_BLOCOS_PADRAO.length ? '☰ Mostrar todos' : '× Ocultar todos'}
+        </button>
+        <span>
+          ({prefs.ocultos.length} de {ORDEM_BLOCOS_PADRAO.length} ocultos)
+        </span>
+      </div>
+
       {prefs.layout === 'colunas' && filtro === 'tudo' ? (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start">
-          <div className="flex min-w-0 flex-col gap-3">
+          <div
+            className={`flex min-w-0 flex-col gap-3 rounded-[10px] transition ${
+              sobreColuna === 'esquerda' ? 'bg-accent/5 outline outline-dashed outline-accent/50' : ''
+            }`}
+            onDragOver={(e) => aoArrastarSobreColuna(e, 'esquerda')}
+            onDragLeave={() => setSobreColuna(null)}
+            onDrop={(e) => aoSoltarSobreColuna(e, 'esquerda')}
+          >
             <CirculoAgentes mercurio={mercurio.data} atualizadoEm={atualizadoEm} />
             {esquerda}
           </div>
-          <div className="flex min-w-0 flex-col gap-3">{direita}</div>
+          <div
+            className={`flex min-w-0 flex-col gap-3 rounded-[10px] transition ${
+              sobreColuna === 'direita' ? 'bg-accent/5 outline outline-dashed outline-accent/50' : ''
+            }`}
+            onDragOver={(e) => aoArrastarSobreColuna(e, 'direita')}
+            onDragLeave={() => setSobreColuna(null)}
+            onDrop={(e) => aoSoltarSobreColuna(e, 'direita')}
+          >
+            {direita}
+          </div>
         </div>
       ) : (
         <div className="flex flex-col gap-3">

@@ -21,6 +21,8 @@ export type BlocoHojeId =
   | 'financeiro'
   | 'retoques'
 
+export type ColunaBloco = 'esquerda' | 'direita'
+
 export interface PreferenciasHoje {
   layout: 'colunas' | 'focado'
   densidade: 'confortavel' | 'compacta'
@@ -32,6 +34,7 @@ export interface PreferenciasHoje {
   ordem_blocos: BlocoHojeId[]
   ordem_versao?: number
   ocultos: BlocoHojeId[]
+  colunas: Partial<Record<BlocoHojeId, ColunaBloco>>
 }
 
 export interface PreferenciasPainelRemoto {
@@ -85,6 +88,7 @@ export const PREFERENCIAS_HOJE_PADRAO: PreferenciasHoje = {
   ordem_blocos: [...ORDEM_BLOCOS_PADRAO],
   ordem_versao: 2,
   ocultos: [],
+  colunas: {},
 }
 
 function normalizarOrdem(bruto: unknown): BlocoHojeId[] {
@@ -126,6 +130,16 @@ export function normalizarPreferenciasHoje(bruto: unknown): PreferenciasHoje {
     ocultos: Array.isArray(src.ocultos)
       ? src.ocultos.filter((x): x is BlocoHojeId => typeof x === 'string' && validos.has(x as BlocoHojeId))
       : [],
+    colunas: (() => {
+      const bruto = (src as any).colunas
+      if (!bruto || typeof bruto !== 'object') return {}
+      const out: Partial<Record<BlocoHojeId, ColunaBloco>> = {}
+      for (const id of ORDEM_BLOCOS_PADRAO) {
+        const v = bruto[id]
+        if (v === 'esquerda' || v === 'direita') out[id] = v
+      }
+      return out
+    })(),
   }
 }
 

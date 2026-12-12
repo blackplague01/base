@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp, Eye, EyeOff, RotateCcw, X } from 'lucide-react'
 import {
   ROTULOS_BLOCOS,
   type BlocoHojeId,
+  type ColunaBloco,
   type PreferenciasHoje,
 } from './preferenciasHoje'
 
@@ -44,6 +45,20 @@ export function PersonalizarHojeDrawer({
         ? prefs.ocultos.filter((x) => x !== id)
         : [...prefs.ocultos, id],
     })
+  }
+
+  const BLOCOS_ESQUERDA_PADRAO = new Set<BlocoHojeId>([
+    'urgencias', 'publicacoes', 'falar', 'lembretes', 'sessoes', 'agendar',
+  ])
+  const colunaDe = (id: BlocoHojeId): ColunaBloco => {
+    const salvo = prefs.colunas?.[id]
+    if (salvo) return salvo
+    return BLOCOS_ESQUERDA_PADRAO.has(id) ? 'esquerda' : 'direita'
+  }
+  const alternarColuna = (id: BlocoHojeId) => {
+    const atual = colunaDe(id)
+    const proxima: ColunaBloco = atual === 'esquerda' ? 'direita' : 'esquerda'
+    aoAtualizar({ colunas: { ...prefs.colunas, [id]: proxima } })
   }
 
   return (
@@ -191,6 +206,7 @@ export function PersonalizarHojeDrawer({
             </div>
             {prefs.ordem_blocos.map((id, idx) => {
               const oculto = prefs.ocultos.includes(id)
+              const coluna = colunaDe(id)
               return (
                 <div
                   key={id}
@@ -200,8 +216,19 @@ export function PersonalizarHojeDrawer({
                 >
                   <span className="truncar flex-1 text-[12px] text-txt">
                     {ROTULOS_BLOCOS[id]}
+                    <span className="ml-1.5 text-[9px] font-medium uppercase tracking-wider text-muted">
+                      · {coluna}
+                    </span>
                   </span>
                   <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => alternarColuna(id)}
+                      className="rounded px-1 py-0.5 text-[9px] font-medium text-muted hover:text-txt"
+                      title={coluna === 'esquerda' ? 'Mover para a direita' : 'Mover para a esquerda'}
+                    >
+                      {coluna === 'esquerda' ? '◧' : '◨'}
+                    </button>
                     <button
                       type="button"
                       disabled={idx === 0}
