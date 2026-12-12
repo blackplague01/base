@@ -386,6 +386,89 @@ def agenda(params: dict[str, Any] | None = None) -> dict[str, Any]:
     }
 
 
+def _calcular_emergencias(conn, dia_hoje: str) -> list[dict[str, Any]]:
+    """Sinais de emergencia da casa (zero-token, calculados pelo hub).
+
+    Tres gatilhos demonstráveis: foto em falta a <=48h, sinal parado
+    (esboco vencido ou pago sem sessao futura) e Mesa com prazo vencido.
+    """
+    saida: list[dict[str, Any]] = []
+    try:
+        base = date.fromisoformat(dia_hoje)
+    except ValueError:
+        return saida
+    limite48 = (base + timedelta(days=2)).isoformat()
+    for r in conn.execute(
+        "SELECT id, texto FROM palacio_itens WHERE tipo='publicacao' AND feito=0"
+        " AND LOWER(COALESCE(estado_post,'')) != 'publicado'"
+        " AND COALESCE(foto,'')='' AND dia>=? AND dia<=? ORDER BY dia, id",
+        (dia_hoje, limite48),
+    ).fetchall():
+        saida.append({"kind": "foto48", "id": int(r[0]), "texto": str(r[1] or "")[:60]})
+    for r in conn.execute(
+        "SELECT id, texto FROM palacio_itens WHERE tipo IN ('tarefa','obrigacao')"
+        " AND feito=0 AND dia<? ORDER BY dia, id",
+        (dia_hoje,),
+    ).fetchall():
+        if str(r[1] or "").startswith("Esboço (sinal pago)"):
+            saida.append({"kind": "sinal", "id": int(r[0]), "texto": str(r[1])[:60]})
+    tem_sessoes = conn.execute(
+        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='sessoes'"
+    ).fetchone()[0]
+    if tem_sessoes:
+        for r in conn.execute(
+            "SELECT id, nome, valor_pago FROM clientes WHERE situacao='pago'"
+        ).fetchall():
+            if (clientes_mod.valor_numerico(str(r[2] or "")) or 0) <= 0:
+                continue
+            futura = conn.execute(
+                "SELECT COUNT(*) FROM sessoes WHERE cliente_id=? AND status != 'cancelada' AND dia>=?",
+                (int(r[0]), dia_hoje),
+            ).fetchone()[0]
+            if not futura:
+                nome_bruto = str(r[1] or "").strip()
+                nome_cli = (
+                    nome_bruto
+                    if nome_bruto and not nome_bruto.lower().startswith("sem")
+                    else f"cliente #{int(r[0])}"
+                )
+                saida.append({
+                    "kind": "sinal", "id": None,
+                    "texto": f"sinal pago sem sessao futura: {nome_cli[:40]}",
+                })
+    caminho_mesa = Path(__file__).resolve().parent.parent / "mesa_debate.md"
+    try:
+        linhas_mesa = caminho_mesa.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        linhas_mesa = []
+    for idx_m, linha_m in enumerate(linhas_mesa):
+        baixa = linha_m.lower()
+        if not any(k in baixa for k in ("próxima ação", "proxima acao", "prazo vencido")):
+            continue
+        m_data = re.search(r"(\d{4})-(\d{2})-(\d{2})", linha_m) or re.search(
+            r"\b(\d{2})/(\d{2})\b", linha_m
+        )
+        vencida = "prazo vencido" in baixa
+        if m_data and not vencida:
+            try:
+                if len(m_data.group(0)) == 10:
+                    data_m = date(int(m_data.group(1)), int(m_data.group(2)), int(m_data.group(3)))
+                else:
+                    data_m = date(base.year, int(m_data.group(2)), int(m_data.group(1)))
+            except ValueError:
+                continue
+            vencida = data_m < base
+        if not vencida:
+            continue
+        m_id = re.search(r"#(\d+)", linha_m) or re.search(r"\bID\s*(\d+)", linha_m)
+        saida.append({
+            "kind": "mesa",
+            "id": int(m_id.group(1)) if m_id else None,
+            "texto": linha_m.strip()[:90],
+        })
+    return saida[:20]
+
+
 def agenda_palacio(params: dict[str, Any] | None = None) -> dict[str, Any]:
     """Agenda do Palacio no mesmo contrato da agenda do estudio."""
     conn = _conn()
@@ -429,6 +512,7 @@ def agenda_palacio(params: dict[str, Any] | None = None) -> dict[str, Any]:
             "recentes": recentes,
             "chamados_abertos": chamados_abertos or [],
             "governanca": governanca,
+            "emergencias": _calcular_emergencias(conn, dia),
             "vencem_hoje": palacio_mod.vencem_hoje(conn),
             "auditoria": palacio_mod.auditoria_publicacoes(conn, dia),
         }
@@ -1414,25 +1498,35 @@ def _auditor_ligacoes_retrato() -> str:
 
     partes: list[str] = []
     for rid, todas in raizes.items():
-        pids: set[int] = set()
+        # Ligacao FORTE: palacio_id explicito em qualquer mensagem da thread.
+        # Citacao no assunto conta como forte (titulo do chamado). Citacao
+        # so no corpo da mensagem e FRACA: uma lista de IDs no texto nao e
+        # ligacao — entra como 'citados', nunca como 'ligado a'.
+        fortes: set[int] = set()
+        fracos: set[int] = set()
         for m in todas:
             pid = m.get("palacio_id")
             if pid is not None:
                 try:
-                    pids.add(int(pid))
+                    fortes.add(int(pid))
                 except (TypeError, ValueError):
                     pass
-            for campo in ("assunto", "mensagem"):
-                texto = str(m.get(campo) or "")
-                for achado in re.findall(r"#(\d+)", texto):
-                    pids.add(int(achado))
-        if not pids:
+            for achado in re.findall(r"#(\d+)", str(m.get("assunto") or "")):
+                fortes.add(int(achado))
+            for achado in re.findall(r"#(\d+)", str(m.get("mensagem") or "")):
+                fracos.add(int(achado))
+        fracos -= fortes
+        if not fortes and not fracos:
             continue
         ultimo = max(todas, key=lambda x: str(x.get("quando") or ""))
-        ligs = ", ".join(f"#{p}" for p in sorted(pids))
+        rotulos: list[str] = []
+        if fortes:
+            rotulos.append("ligado a " + ", ".join(f"#{p}" for p in sorted(fortes)[:6]))
+        if fracos:
+            rotulos.append("citados " + ", ".join(f"#{p}" for p in sorted(fracos)[:6]))
         partes.append(
             f"{rid} (ultimo a comentar @{ultimo.get('de') or '?'} "
-            f"em {ultimo.get('quando') or '?'}) -> {ligs}"
+            f"em {ultimo.get('quando') or '?'}) -> {'; '.join(rotulos)}"
         )
     if not partes:
         return "nenhuma ligacao registada"
@@ -1447,6 +1541,14 @@ def _auditor_mesa_retrato() -> str:
     except (OSError, ValueError):
         return "sem leitura do ficheiro da mesa"
 
+    def _cortar_mesa(txt: str, limite: int = 110) -> str:
+        # Corte em fronteira de palavra com reticencias explicitas — nunca
+        # a meio de uma frase (regra de truncar da casa).
+        if len(txt) <= limite:
+            return txt
+        corte = txt[:limite].rsplit(" ", 1)[0].rstrip(" ·—-,;:")
+        return (corte or txt[:limite]) + "…"
+
     def bullets(prefixo: str, limite: int) -> list[str]:
         for i, linha in enumerate(linhas):
             if linha.startswith(prefixo):
@@ -1455,7 +1557,7 @@ def _auditor_mesa_retrato() -> str:
                     if resto.startswith("## "):
                         break
                     if resto.strip().startswith("- "):
-                        out.append(resto.strip()[2:][:110])
+                        out.append(_cortar_mesa(resto.strip()[2:]))
                     if len(out) >= limite:
                         break
                 return out
@@ -1623,6 +1725,10 @@ def _auditor_retrato() -> str:
             f"a receber {float(fin.get('a_receber') or 0):g} "
             f"({fin.get('a_receber_count') or 0} pendentes: {nomes_pend})"
         )
+        # Emergencias calculadas com a conexao AINDA aberta: chamar
+        # _calcular_emergencias depois do close rebentava em silencio
+        # (segmento EMERGENCIAS saia vazio sem rasto).
+        _emerg = _calcular_emergencias(conn, dia_hoje)
     finally:
         conn.close()
 
@@ -1681,8 +1787,36 @@ def _auditor_retrato() -> str:
         if not str(t.get("texto") or "").startswith("Marcus → Auditor")
     ]
     tarefas_txt = " | ".join(_fmt_tarefa(t) for t in trab_hoje[-8:]) or "nenhuma hoje"
+    # Restantes declaradas: o Goblin sabe que ha mais atrasadas alem das 8
+    # mostradas (e quantas), em vez de contar so o que ve.
+    _resto_atras = [t for t in recentes[8:]]
+    _resto_ids = ", ".join(f"#{t['id']}" for t in _resto_atras[:12])
     recentes_txt = " | ".join(_fmt_tarefa(t) for t in recentes[:8]) or "nenhuma"
+    if _resto_atras:
+        recentes_txt += (
+            f" [+{len(_resto_atras)} restantes nao mostradas: {_resto_ids}"
+            f"{', …' if len(_resto_atras) > 12 else ''}]"
+        )
+    # FASES abertas (itens FASE N): janela/prazo/dono declarados no retrato.
+    # Antes liam-se as linhas e nunca entravam — pergunta de fase caia em
+    # 'nao consta' apesar de o hub as ter computado.
+    fases_txt = (
+        " | ".join(
+            f"#{r['id']} ({_cortar(str(r['texto'] or ''), 60)}"
+            f"{', prazo ' + str(r['prazo']) if r['prazo'] else ''}"
+            f"{', dono:' + str(r['dono_vez']) if r['dono_vez'] else ''})"
+            for r in fases_rows
+        )
+        or "nenhuma aberta"
+    )
     cont = resumo.get("contagens") or {}
+    emergencias_txt = (
+        " | ".join(
+            f"{e['kind']} #{e['id']} {e['texto']}" if e.get("id") else f"{e['kind']} {e['texto']}"
+            for e in _emerg
+        )
+        or "nenhuma"
+    )
     return (
         "AUDITORIA DO HUB (dados vivos, nao precisas de ler nada): "
         f"{aud['postadas']}/{aud['total']} postadas; "
@@ -1692,7 +1826,7 @@ def _auditor_retrato() -> str:
         f"fora da campanha: {aud['fora_campanha']}; "
         f"inconsistencias: {aud['inconsistencias'] or 'nenhuma'}; "
         f"CHAMADOS ABERTOS do Palacio: {_auditor_chamados_retrato()}; "
-        f"LIGACOES chamado->publicacao (computadas pelo hub, so afirmar estas): {_auditor_ligacoes_retrato()}; "
+        f"LIGACOES chamado->publicacao (computadas pelo hub; 'ligado a' = palacio_id ou #ID no assunto, so afirmar estas como ligacao; 'citados' = #IDs so no corpo, nao sao ligacao): {_auditor_ligacoes_retrato()}; "
         f"ATIVIDADES DOS AGENTES HOJE (bloco atividades): {atv_txt}; "
         f"MESA DO DEBATE (ficheiro local mesa_debate.md): {_auditor_mesa_retrato()}; "
         f"FINANCEIRO (hub): {fin_txt}; "
@@ -1701,6 +1835,8 @@ def _auditor_retrato() -> str:
         f"ATRASADAS ABERTAS (total {len(recentes)} nos ultimos 2 dias, a mostrar as primeiras {min(8, len(recentes))}; dias anteriores, nao feitas, mais antigas primeiro): {recentes_txt}; "
         f"GOVERNANCA dono da vez (abertas com dono): {gov_txt}; "
         f"PRECISA DO MARCUS (exclusivos, a Raven nao avanca): {precisa_txt}; "
+        f"EMERGENCIAS (sinal amarelo zero-token — foto48, sinal parado, mesa vencida; nao e estado do avatar): {emergencias_txt}; "
+        f"FASES ABERTAS (itens FASE N do Palacio): {fases_txt}; "
         f"AGENDA HOJE: {agenda_txt}."
     )
 

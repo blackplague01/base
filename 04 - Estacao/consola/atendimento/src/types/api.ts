@@ -434,6 +434,12 @@ export interface ChamadoAbertoResumo {
   para: string
 }
 
+export interface PalacioEmergencia {
+  kind: 'foto48' | 'sinal' | 'mesa' | string
+  id: number | null
+  texto: string
+}
+
 export interface PalacioResponse {
   ok: boolean
   fonte: 'palacio'
@@ -443,6 +449,7 @@ export interface PalacioResponse {
   recentes?: PalacioItem[]
   chamados_abertos?: ChamadoAbertoResumo[]
   governanca?: { Marcus: number; Raven: number; Mercurio: number }
+  emergencias?: PalacioEmergencia[]
   vencem_hoje?: PalacioItem[]
   auditoria?: PalacioAuditoria
 }

@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { hoje } from '../../lib/format'
 import { navegar } from '../../shell/useRota'
-import type { ChamadoAbertoResumo, PalacioAuditoria, PalacioDia, PalacioItem } from '../../types/api'
+import type { ChamadoAbertoResumo, PalacioAuditoria, PalacioDia, PalacioEmergencia, PalacioItem } from '../../types/api'
 import { get, post } from '../../lib/api'
 import { contarPlacar, itemN, listarIdsCompacto, sortearSemRepetir } from './respostaLocal'
 import {
@@ -137,6 +137,16 @@ const MSG = {
     itens: Array<{ id: string; assunto: string; ultimo_de: string; ultimo_quando: string; para: string }>,
   ) =>
     `Chamados abertos (${itens.length}): ${itens.map((c) => `${c.id} (${c.assunto}; último @${c.ultimo_de} em ${c.ultimo_quando}, para ${c.para})`).join(' | ')}`,
+  formatarEmergencias: (itens: PalacioEmergencia[]) => {
+    const rotulo: Record<string, string> = {
+      foto48: 'foto a ≤48h',
+      sinal: 'sinal parado',
+      mesa: 'Mesa vencida',
+    }
+    return `Emergências (${itens.length}): ${itens
+      .map((e) => `${rotulo[e.kind] || e.kind} ${e.id != null ? `#${e.id} ` : ''}${e.texto}`)
+      .join(' · ')}`
+  },
 }
 
 /** Relatorio completo do /oi: vencidas, de hoje, futuras sem foto e resto da auditoria. */
@@ -243,6 +253,7 @@ export function PalacioHojeCard({
   recentes,
   chamadosAbertos,
   governanca,
+  emergencias,
   erroLigacao,
   agente,
   compacto,
@@ -255,6 +266,7 @@ export function PalacioHojeCard({
   recentes?: PalacioItem[]
   chamadosAbertos?: ChamadoAbertoResumo[]
   governanca?: { Marcus: number; Raven: number; Mercurio: number }
+  emergencias?: PalacioEmergencia[]
   /** Query do Palácio em erro (hub desligado): o vigia avisa em vez de carregar para sempre. */
   erroLigacao?: boolean
   agente?: boolean
@@ -418,6 +430,10 @@ export function PalacioHojeCard({
         'sem data -> sinal pago (abre esboco, proxima acao em 2 dias) -> agendado (data marcada, sessao na Agenda) -> tatuei (sessao realizada) -> retoque/pos quando houver; fechado/perdido saem do fluxo'
       return `Fluxo do cliente na casa: ${etapas}. Agora: ${contagensFrase}.${destaque} Cliente concreto: da-me nome ou #ID que eu procuro no retrato.`
     }
+    if (/(emergencia|emergencias|gritando|sinal parado)/.test(t))
+      return emergencias?.length
+        ? MSG.formatarEmergencias(emergencias)
+        : 'Nenhuma emergência agora: sem foto a ≤48h, sinal parado nem Mesa vencida.'
     if (/(placar|dono da vez|gamificacao|quem esta ganhando|quem.*ganhando)/.test(t)) {
       const placar = contarPlacar(governanca)
       if (placar) {
@@ -662,12 +678,13 @@ export function PalacioHojeCard({
     const ids = auditoria.urgentes.map((u) => String(u.id))
     const tids = tarefasAtrasadas.map((t) => String(t.id))
     const cids = (chamadosAbertos ?? []).map((c) => `${c.id}@${c.ultimo_quando}`)
-    const chave = `${ids.join(',')}|${tids.join(',')}|${cids.join(',')}`
+    const eids = (emergencias ?? []).map((e) => `${e.kind}:${e.id ?? ''}:${e.texto}`)
+    const chave = `${ids.join(',')}|${tids.join(',')}|${cids.join(',')}|${eids.join(',')}`
     chaveUrgentesRef.current = chave
     somLigadoRef.current = somLigado
     const antes = urgentesAntesRef.current
     urgentesAntesRef.current = chave
-    const temPendencia = ids.length > 0 || tids.length > 0 || cids.length > 0
+    const temPendencia = ids.length > 0 || tids.length > 0 || cids.length > 0 || eids.length > 0
     if (!somLigado || !temPendencia) {
       if (!temPendencia) ultimoSomRef.current = 0
       return
@@ -679,13 +696,13 @@ export function PalacioHojeCard({
     // lembrete a cada 1 min enquanto houver pendencias por resolver.
     // Zero token: nao chama o provider.
     const nova =
-      antes === null || [...ids, ...tids, ...cids].some((id) => !antesSet.has(id))
+      antes === null || [...ids, ...tids, ...cids, ...eids].some((id) => !antesSet.has(id))
     if (nova || agora - ultimoSomRef.current >= REPETE_ALERTA_MS) {
       tocarSinal(() => {
         ultimoSomRef.current = Date.now()
       })
     }
-  }, [auditoria, somLigado, tarefasAtrasadas, chamadosAbertos])
+  }, [auditoria, somLigado, tarefasAtrasadas, chamadosAbertos, emergencias])
 
   // Lembrete do vigia: relogio proprio de 1 min que so toca se houverem
   // urgentes, som ligado e ja ter passado 1 min desde o ultimo alerta.
@@ -725,7 +742,8 @@ export function PalacioHojeCard({
     const ids = auditoria.urgentes.map((u) => String(u.id))
     const tids = tarefasAtrasadas.map((t) => String(t.id))
     const cids = (chamadosAbertos ?? []).map((c) => `${c.id}@${c.ultimo_quando}`)
-    const chave = `${ids.join(',')}|${tids.join(',')}|${cids.join(',')}`
+    const eids = (emergencias ?? []).map((e) => `${e.kind}:${e.id ?? ''}:${e.texto}`)
+    const chave = `${ids.join(',')}|${tids.join(',')}|${cids.join(',')}|${eids.join(',')}`
     if (ultimoRelatorioRef.current === null) {
       try {
         ultimoRelatorioRef.current =
@@ -751,9 +769,10 @@ export function PalacioHojeCard({
       partesTexto.push(MSG.formatarTarefasAtrasadas(tarefasAtrasadas))
     if (chamadosAbertos?.length)
       partesTexto.push(MSG.formatarChamadosAbertos(chamadosAbertos))
+    if (emergencias?.length) partesTexto.push(MSG.formatarEmergencias(emergencias))
     const texto = partesTexto.join('\n')
     setThread((prev) => [...prev, { quem: 'auditor', texto }])
-  }, [auditoria, erroLigacao, tarefasAtrasadas, chamadosAbertos])
+  }, [auditoria, erroLigacao, tarefasAtrasadas, chamadosAbertos, emergencias])
 
   // Provider/modelo em erro (ultima corrida): avisa uma vez por falha, mesmo
   // sem o utilizador escrever nada — le do ultimo resultado guardado, nao
@@ -795,11 +814,14 @@ export function PalacioHojeCard({
   useEffect(() => {
     if (tituloBaseRef.current === null) tituloBaseRef.current = document.title
     const base = tituloBaseRef.current
-    document.title = auditoria && auditoria.urgentes.length > 0 ? `(!) ${base}` : base
+    document.title =
+      auditoria && (auditoria.urgentes.length > 0 || (emergencias?.length ?? 0) > 0)
+        ? `(!) ${base}`
+        : base
     return () => {
       document.title = base
     }
-  }, [auditoria])
+  }, [auditoria, emergencias])
 
   const diaAtual = dia?.dia || hoje()
   // Sonda um job do auditor ate concluir (2 em 2 s, ate 130x). Usado ao
