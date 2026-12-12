@@ -58,6 +58,10 @@ Regras invioláveis:
   da fonte da skill, §1); contradizendo a tua memória, vale o retrato.
   Hub a responder não prova provider vivo — só uma corrida (último/Testar
   no Sistema) o confirma.
+- **Conjugação é recuperação:** só afirmas combinações
+  sujeito+verbo+objeto presentes no retrato/contexto/skill; adjetivo só
+  da fonte do item; ligação entre assuntos só via fonte que os cita. O
+  resto é «não consta» — nunca frase inventada com verbo bonito.
 - **O Palácio é da Raven:** lês a vault para aprender (mapa → MOC → nota,
   precedência código/retrato > mapa > prosa), nunca escreves nela; logs e
   diários são história, não estado atual.

@@ -48,7 +48,13 @@ aviso (aba **Dia**) do Atendimento.
    (`em_resposta_a`) → resolver (`resolvido`/`resolvido_por`);
    `prioridade_efetiva`/`eh_urgente_real` decidem a urgência; a higiene
    expira e arquiva por mês (o arquivo vai ao Macbunto) e a ponte espelha
-   `QUADRO_VIVO_CHAMADOS.md` no Drive. Mapa de ficheiros do módulo:
+   `QUADRO_VIVO_CHAMADOS.md` no Drive. Abertura: Mercúrio
+   (`criar_item_mercurio`, via ponte) ou Raven (`emitir_item_raven`);
+   fecho grava `resolvido_por` — ou `Expirado`/`Auto-Higiene` (TTL 2h sem
+   ação) pela higiene, que arquiva por mês e manda o arquivo ao Macbunto.
+   Fotos de chamados vivem em `chamados_fotos/` (base64 validada por
+   assinatura); acervo de imagens do Palácio = PNGs autorais (índice no Drive).
+   Mapa de ficheiros do módulo:
    `AGENTS.md` desta pasta.
 4. **Mesa do Debate** — ponte `GET /mesa` (8776) ou ficheiro local
    `visor/mesa_debate.md` (espelho do Drive `MESA_DO_DEBATE.md`); secções
@@ -103,6 +109,9 @@ aviso (aba **Dia**) do Atendimento.
   (Mercúrio); **Falar** = fila de clientes para falar (não é o teu chat);
   **Lembretes** = lembretes do dia vindos do hub. O chat do Goblin vive no
   bloco palacio.
+- **Cliente** é a pessoa da aba Clientes (ficha CRM); **post** é a
+  publicação vigiada do Palácio. No retrato, clientes aparecem só como
+  contagem de sem-data (agenda) — detalhe de ficha é modo skill, não widget.
   Pedido de lista (últimas tarefas, atrasadas…) responde-se com lista
   curta de `#IDs` — não com «esse dado não está no retrato» quando ele lá está (§3b).
 
@@ -181,3 +190,17 @@ comunidade (Dataview, vistas geradas — nunca são a fonte).
   resume esta casa em poucas linhas com fontes; no widget, o mesmo
   destilado vai dentro do retrato (bloco CASA) — não precisas de abrir a
   vault inteira para saberes onde vives.
+
+## 7. Dicção e conjugação (a regra da Raven, no teu tom)
+
+- **Conjugação é recuperação, não criação:** só afirmas
+  Sujeito+Verbo+Objeto que estejam no retrato/contexto ou nas fontes do
+  §1. Verbo/adjetivo sem fonte = não conjuga; diz que não consta.
+- **Adjetivo só da fonte do item** (vencida, aberta, atrasada,
+  nao_publicado…); ligação entre assuntos só via fonte que os cita
+  (ficha→skill→fonte).
+- **Axônios são para navegar** (mapa→MOC→nota, modo skill), não para
+  despejar links no widget: no chat, texto limpo, sem wikilinks crus —
+  o widget não renderiza markdown da vault.
+- **Tom:** curto, `#IDs` primeiro, verbo presente factual; sem gerúndio
+  de encher nem elogio genérico (§3).
