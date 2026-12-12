@@ -325,7 +325,7 @@ export function PalacioHojeCard({
   const pulsoQ = useQuery({
     queryKey: ['auditor-pulso'],
     queryFn: () =>
-      get<{ batidas?: number; diff?: string; quando?: string; duracao_s?: number; lacuna_tempo?: string }>(
+      get<{ batidas?: number; diff?: string; quando?: string; duracao_s?: number; lacuna_tempo?: string; segmentos?: Record<string, string> }>(
         '/auditor/pulso?forcar=1',
       ),
     staleTime: PULSO_INTERVALO_MS,
@@ -333,6 +333,7 @@ export function PalacioHojeCard({
   })
   const pulsoDiff = pulsoQ.data?.diff || ''
   const pulsoLacuna = pulsoQ.data?.lacuna_tempo || ''
+  const [pastaAberta, setPastaAberta] = useState<string | null>(null)
   const ultimoAuditor = modelosQ.data?.ultimo
   const ultimoErro =
     ultimoAuditor?.estado === 'erro'
@@ -1480,11 +1481,60 @@ export function PalacioHojeCard({
           </form>
           <div className="text-[10px] text-muted">
             {MSG.rodape}
-            {pulsoDiff ? (
-              <span className="mt-0.5 block text-cat-teal" title={pulsoLacuna || undefined}>
-                Pulso #{pulsoQ.data?.batidas ?? 0}: {pulsoDiff}
+            <span className="mt-0.5 block text-cat-teal" title={pulsoLacuna || undefined}>
+              {pulsoQ.isFetching
+                ? 'A farejar o pulso…'
+                : pulsoDiff && pulsoDiff !== 'sem mudancas face a batida anterior'
+                  ? `Farejei: ${pulsoDiff}`
+                  : `Pulso #${pulsoQ.data?.batidas ?? 0} quieto — farejei e nada mudou.`}
+            </span>
+            <span className="mt-1 flex flex-wrap gap-1">
+              {Object.entries(pulsoQ.data?.segmentos || {}).map(([nome, texto]) => {
+                const rotulos: Record<string, string> = {
+                  'VENCIDAS por postar': 'Vencidas',
+                  'PARA HOJE por postar': 'Para hoje',
+                  'CHAMADOS ABERTOS do Palacio': 'Chamados',
+                  'LIGACOES chamado->publicacao': 'Ligações',
+                  EMERGENCIAS: 'Emergências',
+                  'FASES ABERTAS': 'Fases',
+                  'PRECISA DO MARCUS': 'Precisa de ti',
+                }
+                const ativa = pastaAberta === nome
+                return (
+                  <button
+                    key={nome}
+                    type="button"
+                    onClick={() => setPastaAberta(ativa ? null : nome)}
+                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                      ativa
+                        ? 'border-accent/50 bg-accent/10 text-accent'
+                        : 'border-line bg-panel text-muted hover:text-txt'
+                    }`}
+                    title={texto.slice(0, 120)}
+                  >
+                    {rotulos[nome] || nome}
+                  </button>
+                )
+              })}
+              <button
+                type="button"
+                onClick={() => setPastaAberta(pastaAberta === '__diff__' ? null : '__diff__')}
+                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                  pastaAberta === '__diff__'
+                    ? 'border-accent/50 bg-accent/10 text-accent'
+                    : 'border-line bg-panel text-muted hover:text-txt'
+                }`}
+              >
+                Novidades
+              </button>
+            </span>
+            {pastaAberta && (
+              <span className="mt-1 block max-h-44 overflow-y-auto whitespace-pre-wrap break-words rounded-[8px] border border-line bg-panel2 p-2 text-[11px] text-muted">
+                {pastaAberta === '__diff__'
+                  ? pulsoDiff || 'sem mudancas face a batida anterior'
+                  : pulsoQ.data?.segmentos?.[pastaAberta] || 'vazia nesta batida'}
               </span>
-            ) : null}
+            )}
           </div>
         </div>
       </section>

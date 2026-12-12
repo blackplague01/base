@@ -1416,8 +1416,8 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
         for nome, texto in seg.items():
             if alvo in texto:
                 return cab + f"{alvo} consta em {nome}: {texto[:300]}"
-        return cab + f"{alvo} nao consta nos segmentos do pulso."
-    return cab + "a intencao nao cabe nos segmentos do pulso; reformula ou pede as pendencias."
+        return cab + f"{alvo} nao consta nos segmentos do pulso. Farejei os segmentos e nao achei — livro certo para isto: o retrato completo (pergunta ao provider) ou o /oi."
+    return cab + "a intencao nao cabe nos segmentos do pulso; reformula ou pede as pendencias. Sou pequeno para isto sem o livro certo: sugere-me a consulta (pendencias, emergencias, ligacoes, diff) ou pede o excerto a Raven."
 
 
 def _pulso_consulta_previa(mensagem: str) -> str | None:
@@ -2537,6 +2537,7 @@ def auditor_pulso(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         "lacuna_tempo": estado.get("lacuna_tempo") or "",
         "travessia": estado.get("travessia") or "",
         "emergencias_pulso": estado.get("emergencias") or {},
+        "segmentos": estado.get("segmentos") or {},
         "historico": (estado.get("historico") or [])[-10:],
     }
 
