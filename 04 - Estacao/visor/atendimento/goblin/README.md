@@ -25,6 +25,7 @@ O que é «quem ele é» vive no Palácio (`01 - Raven\memoria\agentes\`); o que
 | 6 | `PLANO-VISUAL-V2.md` | evolução visual dos dois widgets: avatar, estados, chips, proposta de ação |
 | 7 | `ERROS-E-DIVERGENCIAS.md` | o que estava errado, o que já foi corrigido, o que continua pendente |
 | 8 | `DISTILACAO-CONHECIMENTO.md` | **método de ensino**: como o conhecimento entra no Goblin (retrato/contexto/skill), pipeline de 8 passos, instrumentos e checklist para continuar noutro contexto |
+| 9 | `TOM-DUNGEON.md` | os 20 temperos de voz do Goblin (objetos/adjetivos/expressões/mânias da casa) e as regras de dose: exatamente um em gosto/placar/conversa, nunca em vez de factos |
 
 ---
 
