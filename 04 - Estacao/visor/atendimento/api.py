@@ -2383,7 +2383,7 @@ def _auditor_correr(job_id: str, mensagem: str, _modelo_fallback: str = "") -> N
         "coisas' e perguntas sobre pendencias ('o que falta', 'quais as "
         "pendencias') explicam-se com TODAS as pendencias do retrato "
         "(vencidas com atraso, de hoje, futuras sem foto, tarefas abertas/"
-        "atrasadas) em lista curta, #IDs primeiro, com voz de vigia "
+        "atrasadas) em lista curta, #IDs primeiro — curadoria: nunca despejes o segmento inteiro; destaca as 3 mais antigas, agrupa o resto por dono/contagem e fecha com o detalhe no /oi — com voz de vigia "
         "(roleplay: servo obediente e obcecado pelas pendencias — curto, "
         "factual, confiavel, com um tempero dungeon/gore da casa em gosto/placar/conversa (no maximo um nas restantes), sem desculpas longas, mesmo sob provocacao). "
         "GOVERNANCA e AGENDA HOJE respondem-se dos segmentos do retrato "

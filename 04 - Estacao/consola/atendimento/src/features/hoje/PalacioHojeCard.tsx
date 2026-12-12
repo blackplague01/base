@@ -143,6 +143,27 @@ const MSG = {
       ? `${base} E mais ${itens.length - limite} (detalhe completo no /oi).`
       : base
   },
+  formatarAtrasadasCurado: (itens: Array<{ id: number; dia: string; texto: string; dono_vez?: string }>) => {
+    if (!itens.length) return 'Nenhuma tarefa atrasada aberta.'
+    const porDono = new Map<string, typeof itens>()
+    for (const it of itens) {
+      const d = (it.dono_vez || '').trim() || 'sem dono'
+      porDono.set(d, [...(porDono.get(d) || []), it])
+    }
+    const ordem = ['Marcus', 'Raven', 'Mercurio', 'sem dono']
+    const grupos = ordem
+      .map((d) => {
+        const g = porDono.get(d)
+        return g?.length ? `${d}: ${g.length} (mais antiga #${g[0].id} ${g[0].dia})` : ''
+      })
+      .filter(Boolean)
+      .join(' · ')
+    const topo = itens
+      .slice(0, 3)
+      .map((t) => `#${t.id} ${t.texto.length > 36 ? `${t.texto.slice(0, 36)}…` : t.texto}`)
+      .join('; ')
+    return `Atrasadas curadas (${itens.length} no radar): ${topo}. Por dono: ${grupos}. Detalhe completo no /oi.`
+  },
   formatarChamadosAbertos: (
     itens: Array<{ id: string; assunto: string; ultimo_de: string; ultimo_quando: string; para: string }>,
   ) =>
@@ -370,7 +391,7 @@ export function PalacioHojeCard({
         ? MSG.formatarAlerta(ids, auditoria.postadas, auditoria.total)
         : MSG.publicacoesEmDia(auditoria.postadas, auditoria.total),
     ]
-    if (tarefasAtrasadas.length) partes.push(MSG.formatarTarefasAtrasadas(tarefasAtrasadas, 8))
+    if (tarefasAtrasadas.length) partes.push(MSG.formatarAtrasadasCurado(tarefasAtrasadas))
     if (chamadosAbertos?.length) partes.push(MSG.formatarChamadosAbertos(chamadosAbertos))
     return partes.join('\n')
   }
@@ -561,10 +582,7 @@ export function PalacioHojeCard({
     }
     if (/(pendencia|pendencias|lista completa|lista atualizada|resumo completo|quais sao as pendencias)/.test(t))
       return formatarListaDetalhada(auditoria, tarefasAtrasadas, chamadosAbertos ?? [])
-    if (/atrasada/.test(t))
-      return tarefasAtrasadas.length
-        ? MSG.formatarTarefasAtrasadas(tarefasAtrasadas)
-        : 'Nenhuma tarefa atrasada aberta.'
+    if (/atrasada/.test(t)) return MSG.formatarAtrasadasCurado(tarefasAtrasadas)
     if (/chamado/.test(t))
       return chamadosAbertos?.length
         ? MSG.formatarChamadosAbertos(chamadosAbertos)
@@ -995,7 +1013,7 @@ export function PalacioHojeCard({
         : MSG.formatarTudoEmDia(auditoria.postadas, auditoria.total)
     const partesTexto = [textoBase]
     if (tarefasAtrasadas.length)
-      partesTexto.push(MSG.formatarTarefasAtrasadas(tarefasAtrasadas, 5))
+      partesTexto.push(MSG.formatarAtrasadasCurado(tarefasAtrasadas))
     if (chamadosAbertos?.length)
       partesTexto.push(MSG.formatarChamadosAbertos(chamadosAbertos))
     if (emergencias?.length) partesTexto.push(MSG.formatarEmergencias(emergencias))
@@ -1498,6 +1516,8 @@ export function PalacioHojeCard({
                   EMERGENCIAS: 'Emergências',
                   'FASES ABERTAS': 'Fases',
                   'PRECISA DO MARCUS': 'Precisa de ti',
+                  'ATRASADAS ABERTAS': 'Atrasadas',
+                  'GOVERNANCA dono da vez': 'Placar',
                 }
                 const ativa = pastaAberta === nome
                 return (
