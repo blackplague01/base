@@ -84,6 +84,11 @@ const MSG = {
   tituloUrgencias: 'Urgências publicações',
   aberturasAlerta: ['Atenção, Marcus —', 'Vigia atento:', 'Olho aberto, Marcus:', 'A registar:'],
   aberturasSaudacao: ['Olá, Marcus.', 'Marcus — aqui estou.', 'Vigia presente.'],
+  conversaBemVariantes: [
+    'Tudo vigiado por aqui, Marcus.',
+    'Na vigia, como sempre — nada escapou.',
+    'Tudo sob olho, Marcus.',
+  ],
   lacunaAnotadaVariantes: [
     'Esgotei o que sei sem gastar provider — anotei esta lacuna para me ensinarem.',
     'Aqui o meu saber local acabou; registei a pergunta como lacuna para ensino.',
@@ -341,14 +346,23 @@ export function PalacioHojeCard({
     if (!auditoria) return null
     const t = pergunta
       .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[̀-ͯ]/g, '')
       .toLowerCase()
       .trim()
       .replace(/\?+$/, '')
+    // Saudacao e conversa CURTAS: so o titulo do estado, nunca o relatorio
+    // inteiro (a lista completa e so quando pedida mesmo).
+    const tituloEstado = `${auditoria.postadas}/${auditoria.total} postadas`
+    const contagens =
+      `Vencidas: ${auditoria.vencidas.length} · Atrasadas abertas: ${tarefasAtrasadas.length} · ` +
+      `Para hoje: ${auditoria.hoje_nao_postadas.length} · Chamados abertos: ${chamadosAbertos?.length ?? 0}`
     if (/^(oi|ola|bom dia|boa tarde|boa noite)$/.test(t))
-      return `${escolher(MSG.aberturasSaudacao)} ${resumoVigia()}`
-    if (/(pendencia|pendencias|tudo|lista|estado|resumo|como estao|como esta)/.test(t))
+      return `${escolher(MSG.aberturasSaudacao)} Resumo do Palacio agora: ${tituloEstado}. ${contagens}. Pede as pendencias ou /oi para a lista completa.`
+    if (/(tudo bem|como vai|como vc esta|como voce esta)/.test(t))
+      return `${escolher(MSG.conversaBemVariantes)} Resumo rapido: ${tituloEstado}; ${contagens}.`
+    if (/(pendencia|pendencias|lista completa|lista atualizada|resumo completo|quais sao as pendencias)/.test(t))
       return formatarListaDetalhada(auditoria, tarefasAtrasadas, chamadosAbertos ?? [])
+    if (/(como estao|como esta|novidades)/.test(t)) return resumoVigia()
     if (/atrasada/.test(t))
       return tarefasAtrasadas.length
         ? MSG.formatarTarefasAtrasadas(tarefasAtrasadas)
