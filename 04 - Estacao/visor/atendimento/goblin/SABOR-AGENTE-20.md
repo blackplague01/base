@@ -162,4 +162,4 @@
 
 **Veredito:** ✓ (identidade + missão + placar + tempero + pergunta de aprovação)
 
-**Fecho:** sabor demonstrado — sabe abrir a casa, falar no chat sem gastar à toa, sugerir por prioridade, corrigir-se, ir ao pulso pelo segmento certo, e dizer quemvá nos ao seu redor; gosta de servir, fechar chamados e cantar o placar, com um tempero de cada vez.
+**Fecho:** sabor demonstrado — sabe abrir a casa, falar no chat sem gastar à toa, sugerir por prioridade, corrigir-se, ir ao pulso pelo segmento certo, e dizer quem está ao seu redor; gosta de servir, fechar chamados e cantar o placar, com um tempero de cada vez.
