@@ -67,12 +67,13 @@ def _pastas_artes_debug(pasta_drive: Path) -> dict[str, tuple[str, Path]]:
         "curadoria": ("Curadoria", pub / "curadoria-catalogo-2026-12-10"),
         "recortes": ("Recortes do PDF", Path.home() / "Downloads" / "acervo-62-pngs"),
         "posts": ("Storys e posts", CHAMADOS_FOTOS_PADRAO),
+        "fundos": ("Fundos e texturas", CHAMADOS_FOTOS_PADRAO / "fundos"),
     }
 PORTA_PADRAO = 8776
 PUBLIC_BASE_URL_PADRAO = "https://blackplague.tail05a46b.ts.net/muse"
 
 MAX_BODY_BYTES = 262_144  # 256 KB
-MAX_ADMIN_BODY_BYTES = 4_194_304  # 4 MB para upload de foto no painel local
+MAX_ADMIN_BODY_BYTES = 20_000_000  # 20 MB de corpo (base64) para upload de imagem no painel local
 RATE_LIMIT_JANELA_S = 60.0
 RATE_LIMIT_MAX_REQ = 120
 
@@ -1143,11 +1144,35 @@ def _vinculos_publicacao() -> dict[tuple[str, Any], list[dict[str, Any]]]:
                 "SELECT palacio_id, ordem, arte_numero, nome, papel"
                 " FROM publicacao_imagens ORDER BY palacio_id, ordem"
             ).fetchall()
+            pubs_vinc = {
+                int(rp[0]): {
+                    "dia": rp[1] or "",
+                    "hora": rp[2] or "",
+                    "formato": rp[3] or "",
+                    "estado_post": rp[4] or "",
+                    "feito": bool(rp[5]),
+                    "texto": rp[6] or "",
+                }
+                for rp in con.execute(
+                    "SELECT id, dia, hora, formato, estado_post, feito, texto FROM palacio_itens"
+                ).fetchall()
+            }
     except Exception:
         return {}
     vinculos: dict[tuple[str, Any], list[dict[str, Any]]] = {}
     for r in rows:
-        entrada = {"palacio_id": int(r[0]), "ordem": int(r[1]), "papel": r[4] or ""}
+        entrada = {
+            "palacio_id": int(r[0]),
+            "ordem": int(r[1]),
+            "papel": r[4] or "",
+            "dia": "",
+            "hora": "",
+            "formato": "",
+            "estado_post": "",
+            "feito": False,
+            "texto": "",
+            **pubs_vinc.get(int(r[0]), {}),
+        }
         if r[2] is not None:
             vinculos.setdefault(("numero", int(r[2])), []).append(entrada)
         if r[3]:
@@ -1425,7 +1450,27 @@ def _montar_composicao(payload: dict[str, Any]) -> dict[str, Any]:
     papel = (238, 231, 212)
     tinta = (32, 26, 18)
     osso = (232, 220, 195)
-    tela = Image.new("RGB", (largura, altura), papel)
+    fundo_nome = Path(str(payload.get("fundo") or "")).name
+    fundo_escuro = False
+    if fundo_nome:
+        caminho_fundo = _pasta_fundos() / fundo_nome
+        if not caminho_fundo.is_file():
+            raise ValueError("fundo nao encontrado - envia o fundo primeiro")
+        fundo_img = Image.open(caminho_fundo).convert("RGB")
+        proporcao_alvo = largura / altura
+        proporcao_fundo = fundo_img.width / fundo_img.height
+        if proporcao_fundo > proporcao_alvo:
+            nova_largura = int(fundo_img.height * proporcao_alvo)
+            x0 = (fundo_img.width - nova_largura) // 2
+            fundo_img = fundo_img.crop((x0, 0, x0 + nova_largura, fundo_img.height))
+        elif proporcao_fundo < proporcao_alvo:
+            nova_altura = int(fundo_img.width / proporcao_alvo)
+            y0 = (fundo_img.height - nova_altura) // 2
+            fundo_img = fundo_img.crop((0, y0, fundo_img.width, y0 + nova_altura))
+        tela = fundo_img.resize((largura, altura), Image.LANCZOS)
+        fundo_escuro = tela.convert("L").resize((1, 1)).getpixel((0, 0)) < 110
+    else:
+        tela = Image.new("RGB", (largura, altura), papel)
     arte = Image.open(fonte).convert("RGBA")
     bbox = arte.getbbox()
     if bbox:
@@ -1478,8 +1523,9 @@ def _montar_composicao(payload: dict[str, Any]) -> dict[str, Any]:
         tela.paste(mol, (0, 0), mol)
     else:
         d0 = ImageDraw.Draw(tela)
-        d0.rectangle([36, 36, largura - 37, altura - 37], outline=tinta, width=4)
-        d0.rectangle([52, 52, largura - 53, altura - 53], outline=tinta, width=2)
+        linha_moldura = osso if fundo_escuro else tinta
+        d0.rectangle([36, 36, largura - 37, altura - 37], outline=linha_moldura, width=4)
+        d0.rectangle([52, 52, largura - 53, altura - 53], outline=linha_moldura, width=2)
     d = ImageDraw.Draw(tela)
     rotulo = " ".join(x for x in [serie.upper() if serie else "", preco] if x).strip(" ·")
     if rotulo:
@@ -1502,16 +1548,465 @@ def _montar_composicao(payload: dict[str, Any]) -> dict[str, Any]:
             ((largura - twt) // 2 - caixa_t[0], altura - 118 - caixa_t[1]),
             titulo.upper(),
             font=f_tit,
-            fill=tinta,
+            fill=(osso if fundo_escuro else tinta),
         )
     seguro = re.sub(r"[^A-Za-z0-9_.-]+", "-", fonte.stem).strip("-") or "arte"
-    destino_nome = f"{seguro}-{formato}-montado.png"
+    sufixo_destino = "fundo" if fundo_nome else "montado"
+    destino_nome = f"{seguro}-{formato}-{sufixo_destino}.png"
     destino = CHAMADOS_FOTOS_PADRAO / destino_nome
     destino.parent.mkdir(parents=True, exist_ok=True)
     buf = BytesIO()
     tela.save(buf, format="PNG", optimize=True)
     destino.write_bytes(buf.getvalue())
-    return {"ok": True, "arquivo": destino_nome, "formato": formato}
+    con_cf = db.connect(db.DB_PATH)
+    try:
+        con_cf.execute(
+            "CREATE TABLE IF NOT EXISTS arte_confirmada ("
+            "nome TEXT PRIMARY KEY, nota TEXT NOT NULL DEFAULT '',"
+            " criado_em TEXT NOT NULL DEFAULT '')"
+        )
+        con_cf.execute(
+            "INSERT OR REPLACE INTO arte_confirmada (nome, nota, criado_em) VALUES (?,?,?)",
+            (
+                destino_nome.lower(),
+                "montado no Palco com fundo" if fundo_nome else "montado no Palco",
+                db.iso(),
+            ),
+        )
+        con_cf.commit()
+    finally:
+        con_cf.close()
+    palacio_id_montar: int | None = None
+    bruto_pal_montar = payload.get("palacio_id")
+    if bruto_pal_montar not in (None, ""):
+        try:
+            palacio_id_montar = int(bruto_pal_montar)  # type: ignore[arg-type]
+        except (TypeError, ValueError) as exc:
+            raise ValueError("palacio_id invalido") from exc
+        papel_montar = str(payload.get("papel") or "capa").strip().lower()
+        if papel_montar not in ("capa", "post", "story", "reel"):
+            raise ValueError("papel invalido")
+        con_pm = db.connect(db.DB_PATH)
+        try:
+            if (
+                con_pm.execute(
+                    "SELECT id FROM palacio_itens WHERE id=?", (palacio_id_montar,)
+                ).fetchone()
+                is None
+            ):
+                raise ValueError("publicacao nao encontrada")
+            con_pm.execute(
+                "CREATE TABLE IF NOT EXISTS publicacao_imagens ("
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, palacio_id INTEGER NOT NULL,"
+                " ordem INTEGER NOT NULL DEFAULT 1, arte_numero INTEGER,"
+                " nome TEXT NOT NULL DEFAULT '', grupo TEXT NOT NULL DEFAULT 'posts',"
+                " papel TEXT NOT NULL DEFAULT 'capa', criado_em TEXT NOT NULL DEFAULT '')"
+            )
+            if papel_montar == "capa":
+                capa_ex_pm = con_pm.execute(
+                    "SELECT id FROM publicacao_imagens WHERE palacio_id=? AND papel='capa' ORDER BY ordem LIMIT 1",
+                    (palacio_id_montar,),
+                ).fetchone()
+                if capa_ex_pm:
+                    con_pm.execute(
+                        "UPDATE publicacao_imagens SET nome=?, grupo='posts', arte_numero=NULL WHERE id=?",
+                        (destino_nome, capa_ex_pm[0]),
+                    )
+                else:
+                    con_pm.execute(
+                        "INSERT INTO publicacao_imagens (palacio_id, ordem, arte_numero, nome, grupo, papel, criado_em)"
+                        " VALUES (?,?,?,?,?,?,?)",
+                        (palacio_id_montar, 1, None, destino_nome, "posts", "capa", db.iso()),
+                    )
+            else:
+                ordem_pm = con_pm.execute(
+                    "SELECT COALESCE(MAX(ordem),0)+1 FROM publicacao_imagens WHERE palacio_id=?",
+                    (palacio_id_montar,),
+                ).fetchone()[0]
+                con_pm.execute(
+                    "INSERT INTO publicacao_imagens (palacio_id, ordem, arte_numero, nome, grupo, papel, criado_em)"
+                    " VALUES (?,?,?,?,?,?,?)",
+                    (palacio_id_montar, int(ordem_pm), None, destino_nome, "posts", papel_montar, db.iso()),
+                )
+            con_pm.commit()
+        finally:
+            con_pm.close()
+    retorno_montar: dict[str, Any] = {
+        "ok": True,
+        "arquivo": destino_nome,
+        "formato": formato,
+    }
+    if fundo_nome:
+        retorno_montar["fundo"] = fundo_nome
+    if palacio_id_montar is not None:
+        retorno_montar["palacio_id"] = palacio_id_montar
+    return retorno_montar
+
+
+_CORES_CAMADA = {"papel": (238, 231, 212), "tinta": (32, 26, 18), "osso": (232, 220, 195)}
+
+
+def _frac_cam(v: Any, padrao: float) -> float:
+    try:
+        return max(0.0, min(1.0, float(v)))
+    except (TypeError, ValueError):
+        return padrao
+
+
+def _cor_camada(valor: Any, padrao: tuple[int, int, int]) -> tuple[int, int, int]:
+    txt = str(valor or "").strip().lower()
+    if txt in _CORES_CAMADA:
+        return _CORES_CAMADA[txt]
+    if re.fullmatch(r"#[0-9a-f]{6}", txt):
+        return (int(txt[1:3], 16), int(txt[3:5], 16), int(txt[5:7], 16))
+    return padrao
+
+
+def _fonte_camada(size: int):
+    from PIL import ImageFont
+
+    for nome_f in ("arialbd.ttf", "DejaVuSans-Bold.ttf"):
+        try:
+            return ImageFont.truetype(nome_f, size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
+
+def _resolver_imagem_camada(grupo: str, nome: str) -> Path:
+    seguro = Path(str(nome or "")).name
+    if not seguro:
+        raise ValueError("camada sem nome de ficheiro")
+    if grupo == "fundos":
+        base = _pasta_fundos()
+    else:
+        base = _pastas_artes_debug(DRIVE_MERCURIO_PADRAO).get(grupo, (None, None))[1]
+    caminho = (base / seguro) if base is not None else None
+    if caminho is None or not caminho.is_file():
+        raise ValueError(f"imagem da camada nao encontrada: {grupo}:{seguro}")
+    return caminho
+
+
+def _desenhar_moldura_e_rotulos(tela, serie: str, preco: str, titulo: str, fundo_escuro: bool) -> None:
+    from PIL import Image, ImageDraw
+
+    largura, altura = tela.size
+    papel = (238, 231, 212)
+    tinta = (32, 26, 18)
+    osso = (232, 220, 195)
+    moldura_nome = (
+        "05b_moldura_serie_principal_TRANSPARENTE.png"
+        if "principal" in serie.lower()
+        else "06b_moldura_serie_300_TRANSPARENTE.png"
+    )
+    raiz_repo = PASTA_VISOR.parent.parent
+    pasta_moldura = None
+    for cand_mol in (
+        raiz_repo / "02 - ArtOfBlackPlague" / "criacoes" / "laia-flash-2026-12" / "templates_limpos" / moldura_nome,
+        DRIVE_MERCURIO_PADRAO / "01 - Raven para Mercurio" / "laia-flash-2026-12" / "transparentes" / moldura_nome,
+    ):
+        if cand_mol.is_file():
+            pasta_moldura = cand_mol
+            break
+    if pasta_moldura is not None:
+        mol = Image.open(pasta_moldura).convert("RGBA").resize((largura, altura), Image.LANCZOS)
+        tela.paste(mol, (0, 0), mol)
+    else:
+        d0 = ImageDraw.Draw(tela)
+        linha_moldura = osso if fundo_escuro else tinta
+        d0.rectangle([36, 36, largura - 37, altura - 37], outline=linha_moldura, width=4)
+        d0.rectangle([52, 52, largura - 53, altura - 53], outline=linha_moldura, width=2)
+    d = ImageDraw.Draw(tela)
+    rotulo = " ".join(x for x in [serie.upper() if serie else "", preco] if x).strip(" ·")
+    if rotulo:
+        f_selo = _fonte_camada(max(20, largura // 46))
+        caixa = d.textbbox((0, 0), rotulo, font=f_selo)
+        tw = caixa[2] - caixa[0]
+        th = caixa[3] - caixa[1]
+        pad = 14
+        sx1 = largura - 64 - tw - pad * 2
+        sy1 = 64
+        sx2 = largura - 64
+        sy2 = sy1 + th + pad * 2
+        d.rounded_rectangle([sx1, sy1, sx2, sy2], radius=10, fill=tinta, outline=tinta, width=2)
+        d.text((sx1 + pad - caixa[0], sy1 + pad - caixa[1]), rotulo, font=f_selo, fill=papel)
+    if titulo:
+        f_tit = _fonte_camada(max(24, largura // 34))
+        caixa_t = d.textbbox((0, 0), titulo.upper(), font=f_tit)
+        twt = caixa_t[2] - caixa_t[0]
+        d.text(
+            ((largura - twt) // 2 - caixa_t[0], altura - 118 - caixa_t[1]),
+            titulo.upper(),
+            font=f_tit,
+            fill=(osso if fundo_escuro else tinta),
+        )
+
+
+def _render_camadas(payload: dict[str, Any]):
+    """Renderiza fundo -> matriz -> camadas. Nunca escreve no disco."""
+    from PIL import Image, ImageDraw
+
+    grupo = str(payload.get("grupo") or "").strip()
+    nome = Path(str(payload.get("nome") or "")).name
+    formato = str(payload.get("formato") or "post").strip().lower()
+    if formato not in ("post", "story", "reel"):
+        raise ValueError("formato invalido")
+    fonte = _resolver_imagem_camada(grupo, nome)
+    serie = str(payload.get("serie") or "").strip()
+    preco = str(payload.get("preco") or "").strip()
+    titulo = str(payload.get("titulo") or fonte.stem).strip()[:120]
+    largura, altura = (1408, 1760) if formato == "post" else (1080, 1920)
+    papel = (238, 231, 212)
+    tinta = (32, 26, 18)
+    fundo_escuro = False
+    fundo_nome = Path(str(payload.get("fundo") or "")).name
+    if fundo_nome:
+        caminho_fundo = _pasta_fundos() / fundo_nome
+        if not caminho_fundo.is_file():
+            raise ValueError("fundo nao encontrado - envia o fundo primeiro")
+        fundo_img = Image.open(caminho_fundo).convert("RGB")
+        proporcao_alvo = largura / altura
+        proporcao_fundo = fundo_img.width / fundo_img.height
+        if proporcao_fundo > proporcao_alvo:
+            nova_largura = int(fundo_img.height * proporcao_alvo)
+            x0 = (fundo_img.width - nova_largura) // 2
+            fundo_img = fundo_img.crop((x0, 0, x0 + nova_largura, fundo_img.height))
+        elif proporcao_fundo < proporcao_alvo:
+            nova_altura = int(fundo_img.width / proporcao_alvo)
+            y0 = (fundo_img.height - nova_altura) // 2
+            fundo_img = fundo_img.crop((0, y0, fundo_img.width, y0 + nova_altura))
+        tela = fundo_img.resize((largura, altura), Image.LANCZOS)
+        fundo_escuro = tela.convert("L").resize((1, 1)).getpixel((0, 0)) < 110
+    else:
+        tela = Image.new("RGB", (largura, altura), papel)
+    arte = Image.open(fonte).convert("RGBA")
+    bbox = arte.getbbox()
+    if bbox:
+        arte = arte.crop(bbox)
+    margem = int(largura * 0.085)
+    alvo_w = largura - margem * 2
+    escala = alvo_w / arte.width
+    nova_h = int(arte.height * escala)
+    max_h = int(altura * 0.72)
+    if nova_h > max_h:
+        escala = max_h / arte.height
+        alvo_w = int(arte.width * escala)
+        nova_h = max_h
+    arte_r = arte.resize((alvo_w, nova_h), Image.LANCZOS)
+    tela.paste(arte_r, ((largura - alvo_w) // 2, int(altura * 0.16)), arte_r)
+
+    camadas = payload.get("camadas") or []
+    if not isinstance(camadas, list) or len(camadas) > 12:
+        raise ValueError("camadas invalidas (lista de ate 12)")
+    viu_moldura = False
+    for camada in camadas:
+        if not isinstance(camada, dict):
+            raise ValueError("camada invalida")
+        tipo = str(camada.get("tipo") or "").strip().lower()
+        if tipo == "imagem":
+            caminho = _resolver_imagem_camada(
+                str(camada.get("grupo") or "posts").strip(),
+                str(camada.get("nome") or ""),
+            )
+            sobre = Image.open(caminho).convert("RGBA")
+            bbox_s = sobre.getbbox()
+            if bbox_s:
+                sobre = sobre.crop(bbox_s)
+            frac_larg = _frac_cam(camada.get("largura"), 0.3) or 0.3
+            alvo_w_s = max(8, int(largura * frac_larg))
+            alvo_h_s = max(8, int(sobre.height * alvo_w_s / max(1, sobre.width)))
+            sobre = sobre.resize((alvo_w_s, alvo_h_s), Image.LANCZOS)
+            opacidade = _frac_cam(camada.get("opacidade"), 1.0)
+            if opacidade < 1.0:
+                alfa = sobre.split()[3].point(lambda p: int(p * opacidade))
+                sobre.putalpha(alfa)
+            cx = int(largura * _frac_cam(camada.get("x"), 0.5))
+            cy = int(altura * _frac_cam(camada.get("y"), 0.5))
+            tela.paste(sobre, (cx - alvo_w_s // 2, cy - alvo_h_s // 2), sobre)
+        elif tipo == "texto":
+            texto_c = str(camada.get("texto") or "").strip()[:200]
+            if not texto_c:
+                raise ValueError("camada de texto vazia")
+            try:
+                tam = int(camada.get("tamanho") or max(24, largura // 34))
+            except (TypeError, ValueError):
+                tam = max(24, largura // 34)
+            tam = max(12, min(220, tam))
+            cor_c = _cor_camada(camada.get("cor"), tinta)
+            f_c = _fonte_camada(tam)
+            d_c = ImageDraw.Draw(tela)
+            caixa_c = d_c.textbbox((0, 0), texto_c, font=f_c)
+            tw_c = caixa_c[2] - caixa_c[0]
+            px = int(largura * _frac_cam(camada.get("x"), 0.5)) - tw_c // 2 - caixa_c[0]
+            py = int(altura * _frac_cam(camada.get("y"), 0.5))
+            d_c.text((px, py), texto_c, font=f_c, fill=cor_c)
+        elif tipo == "moldura":
+            _desenhar_moldura_e_rotulos(tela, serie, preco, titulo, fundo_escuro)
+            viu_moldura = True
+        else:
+            raise ValueError(f"tipo de camada invalido: {tipo}")
+    if not viu_moldura:
+        _desenhar_moldura_e_rotulos(tela, serie, preco, titulo, fundo_escuro)
+    return tela
+
+
+def _compor_camadas(payload: dict[str, Any], gravar: bool) -> dict[str, Any]:
+    """Preview (gravar=False) nao escreve nada; salvar regista versao."""
+    from io import BytesIO
+
+    import json as _json
+
+    tela = _render_camadas(payload)
+    formato = str(payload.get("formato") or "post").strip().lower()
+    buf = BytesIO()
+    tela.save(buf, format="PNG", optimize=True)
+    dados_png = buf.getvalue()
+    if not gravar:
+        return {
+            "ok": True,
+            "preview": True,
+            "formato": formato,
+            "imagem_base64": base64.b64encode(dados_png).decode("ascii"),
+        }
+    fonte = _resolver_imagem_camada(
+        str(payload.get("grupo") or "").strip(),
+        Path(str(payload.get("nome") or "")).name,
+    )
+    seguro = re.sub(r"[^A-Za-z0-9_.-]+", "-", fonte.stem).strip("-") or "arte"
+    destino_nome = f"{seguro}-{formato}-camadas.png"
+    destino = CHAMADOS_FOTOS_PADRAO / destino_nome
+    versao = 1
+    while destino.is_file():
+        versao += 1
+        destino_nome = f"{seguro}-{formato}-camadas-v{versao}.png"
+        destino = CHAMADOS_FOTOS_PADRAO / destino_nome
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_bytes(dados_png)
+
+    palacio_id_c: int | None = None
+    bruto_pal = payload.get("palacio_id")
+    if bruto_pal not in (None, ""):
+        try:
+            palacio_id_c = int(bruto_pal)  # type: ignore[arg-type]
+        except (TypeError, ValueError) as exc:
+            raise ValueError("palacio_id invalido") from exc
+    papel_c = str(payload.get("papel") or "capa").strip().lower()
+    if papel_c not in ("capa", "post", "story", "reel"):
+        raise ValueError("papel invalido")
+
+    con_cv = db.connect(db.DB_PATH)
+    try:
+        con_cv.execute(
+            "CREATE TABLE IF NOT EXISTS arte_confirmada ("
+            "nome TEXT PRIMARY KEY, nota TEXT NOT NULL DEFAULT '',"
+            " criado_em TEXT NOT NULL DEFAULT '')"
+        )
+        con_cv.execute(
+            "INSERT OR REPLACE INTO arte_confirmada (nome, nota, criado_em) VALUES (?,?,?)",
+            (destino_nome.lower(), "composto por camadas no Palco", db.iso()),
+        )
+        con_cv.execute(
+            "CREATE TABLE IF NOT EXISTS arte_versoes ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, palacio_id INTEGER,"
+            " arquivo TEXT NOT NULL DEFAULT '', payload TEXT NOT NULL DEFAULT '',"
+            " autor TEXT NOT NULL DEFAULT '', criado_em TEXT NOT NULL DEFAULT '')"
+        )
+        con_cv.execute(
+            "INSERT INTO arte_versoes (palacio_id, arquivo, payload, autor, criado_em)"
+            " VALUES (?,?,?,?,?)",
+            (
+                palacio_id_c,
+                destino_nome,
+                _json.dumps(payload, ensure_ascii=False)[:8000],
+                str(payload.get("autor") or "painel")[:60],
+                db.iso(),
+            ),
+        )
+        if palacio_id_c is not None:
+            if con_cv.execute("SELECT id FROM palacio_itens WHERE id=?", (palacio_id_c,)).fetchone() is None:
+                raise ValueError("publicacao nao encontrada")
+            con_cv.execute(
+                "CREATE TABLE IF NOT EXISTS publicacao_imagens ("
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, palacio_id INTEGER NOT NULL,"
+                " ordem INTEGER NOT NULL DEFAULT 1, arte_numero INTEGER,"
+                " nome TEXT NOT NULL DEFAULT '', grupo TEXT NOT NULL DEFAULT 'posts',"
+                " papel TEXT NOT NULL DEFAULT 'capa', criado_em TEXT NOT NULL DEFAULT '')"
+            )
+            if papel_c == "capa":
+                capa_ex = con_cv.execute(
+                    "SELECT id FROM publicacao_imagens WHERE palacio_id=? AND papel='capa' ORDER BY ordem LIMIT 1",
+                    (palacio_id_c,),
+                ).fetchone()
+                if capa_ex:
+                    con_cv.execute(
+                        "UPDATE publicacao_imagens SET nome=?, grupo='posts', arte_numero=NULL WHERE id=?",
+                        (destino_nome, capa_ex[0]),
+                    )
+                else:
+                    con_cv.execute(
+                        "INSERT INTO publicacao_imagens (palacio_id, ordem, arte_numero, nome, grupo, papel, criado_em)"
+                        " VALUES (?,?,?,?,?,?,?)",
+                        (palacio_id_c, 1, None, destino_nome, "posts", "capa", db.iso()),
+                    )
+            else:
+                ordem_c = con_cv.execute(
+                    "SELECT COALESCE(MAX(ordem),0)+1 FROM publicacao_imagens WHERE palacio_id=?",
+                    (palacio_id_c,),
+                ).fetchone()[0]
+                con_cv.execute(
+                    "INSERT INTO publicacao_imagens (palacio_id, ordem, arte_numero, nome, grupo, papel, criado_em)"
+                    " VALUES (?,?,?,?,?,?,?)",
+                    (palacio_id_c, int(ordem_c), None, destino_nome, "posts", papel_c, db.iso()),
+                )
+        con_cv.commit()
+    finally:
+        con_cv.close()
+    retorno_cv: dict[str, Any] = {
+        "ok": True,
+        "arquivo": destino_nome,
+        "formato": formato,
+        "versao": versao,
+    }
+    if palacio_id_c is not None:
+        retorno_cv["palacio_id"] = palacio_id_c
+    return retorno_cv
+
+
+def _listar_versoes(payload: dict[str, Any]) -> dict[str, Any]:
+    """Lista as ultimas versoes de composicao (sem o payload pesado)."""
+    bruto = payload.get("palacio_id")
+    con_vs = db.connect(db.DB_PATH)
+    try:
+        con_vs.execute(
+            "CREATE TABLE IF NOT EXISTS arte_versoes ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, palacio_id INTEGER,"
+            " arquivo TEXT NOT NULL DEFAULT '', payload TEXT NOT NULL DEFAULT '',"
+            " autor TEXT NOT NULL DEFAULT '', criado_em TEXT NOT NULL DEFAULT '')"
+        )
+        if bruto not in (None, ""):
+            try:
+                pid = int(bruto)  # type: ignore[arg-type]
+            except (TypeError, ValueError) as exc:
+                raise ValueError("palacio_id invalido") from exc
+            linhas = con_vs.execute(
+                "SELECT id, palacio_id, arquivo, autor, criado_em FROM arte_versoes"
+                " WHERE palacio_id=? ORDER BY id DESC LIMIT 10",
+                (pid,),
+            ).fetchall()
+        else:
+            linhas = con_vs.execute(
+                "SELECT id, palacio_id, arquivo, autor, criado_em FROM arte_versoes"
+                " ORDER BY id DESC LIMIT 10"
+            ).fetchall()
+    finally:
+        con_vs.close()
+    return {
+        "ok": True,
+        "versoes": [
+            {"id": r[0], "palacio_id": r[1], "arquivo": r[2], "autor": r[3], "criado_em": r[4]}
+            for r in linhas
+        ],
+    }
 
 
 def _ler_gemini_key() -> str:
@@ -1717,7 +2212,7 @@ def _criar_chamado_correcao(payload: dict[str, Any]) -> dict[str, Any]:
     return {"ok": True, "chamado": item}
 
 
-MAX_ARTE_UPLOAD_BYTES = 2_500_000
+MAX_ARTE_UPLOAD_BYTES = 12_000_000
 _EXTS_ARTE_UPLOAD = {".png", ".jpg", ".jpeg", ".webp"}
 
 
@@ -1736,7 +2231,7 @@ def _guardar_arte_upload(payload: dict[str, Any]) -> dict[str, Any]:
     if not dados:
         raise ValueError("arquivo vazio")
     if len(dados) > MAX_ARTE_UPLOAD_BYTES:
-        raise ValueError("arquivo acima de 2,5 MB")
+        raise ValueError("arquivo acima de 12 MB")
     sufixo = Path(nome_txt).suffix.lower()
     if sufixo not in _EXTS_ARTE_UPLOAD:
         raise ValueError("formato nao suportado (png, jpg, webp)")
@@ -1815,6 +2310,382 @@ def _guardar_arte_upload(payload: dict[str, Any]) -> dict[str, Any]:
     return retorno_up
 
 
+def _pasta_fundos() -> Path:
+    pasta = CHAMADOS_FOTOS_PADRAO / "fundos"
+    pasta.mkdir(parents=True, exist_ok=True)
+    return pasta
+
+
+def _guardar_fundo_upload(payload: dict[str, Any]) -> dict[str, Any]:
+    """Recebe um fundo de post em base64 e guarda em chamados_fotos/fundos.
+
+    O fundo nao e uma carta do acervo: nao entra em arte_confirmada nem em
+    publicacao_imagens. So e usado quando nomeado no campo `fundo` de
+    _montar_composicao (endpoint /ponte-admin/arte/montar).
+    """
+    nome_txt = str(payload.get("nome") or "").strip()
+    b64 = str(payload.get("base64") or "").strip()
+    if not nome_txt or not b64:
+        raise ValueError("nome e base64 obrigatorios")
+    if b64.lower().startswith("data:") and "," in b64:
+        b64 = b64.split(",", 1)[1]
+    try:
+        dados = base64.b64decode(b64, validate=True)
+    except Exception as exc:
+        raise ValueError("base64 invalido") from exc
+    if not dados:
+        raise ValueError("arquivo vazio")
+    if len(dados) > MAX_ARTE_UPLOAD_BYTES:
+        raise ValueError("arquivo acima de 12 MB")
+    sufixo = Path(nome_txt).suffix.lower()
+    if sufixo not in _EXTS_ARTE_UPLOAD:
+        raise ValueError("formato nao suportado (png, jpg, webp)")
+    try:
+        from io import BytesIO
+
+        from PIL import Image
+
+        with Image.open(BytesIO(dados)) as img:
+            img.verify()
+    except ImportError:
+        pass
+    except Exception as exc:
+        raise ValueError("arquivo nao e uma imagem valida") from exc
+    base = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(nome_txt).stem).strip("._-")[:60] or "fundo"
+    pasta = _pasta_fundos()
+    alvo = pasta / f"{base}{sufixo}"
+    indice = 2
+    while alvo.exists():
+        alvo = pasta / f"{base}_{indice}{sufixo}"
+        indice += 1
+    alvo.write_bytes(dados)
+    return {"ok": True, "nome": alvo.name, "bytes": len(dados), "grupo": "fundos"}
+
+
+def _apagar_arte(payload: dict[str, Any]) -> dict[str, Any]:
+    """Apaga uma imagem da pasta do seu grupo (o inverso do upload).
+
+    So painel local. Bloqueia quando a imagem esta ligada a uma publicacao
+    (publicacao_imagens, foto de item do Palacio ou unidade com palacio_id):
+    primeiro desliga-se, depois apaga-se. Nome sem caminho (basename) e
+    extensao de imagem; o ficheiro tem de estar dentro da pasta do grupo.
+    """
+    grupo = str(payload.get("grupo") or "").strip()
+    nome = Path(str(payload.get("nome") or "")).name
+    if not grupo or not nome:
+        raise ValueError("grupo e nome obrigatorios")
+    if Path(nome).suffix.lower() not in _EXTS_ARTE_UPLOAD:
+        raise ValueError("formato nao suportado (png, jpg, webp)")
+    pasta = _pastas_artes_debug(DRIVE_MERCURIO_PADRAO).get(grupo, (None, None))[1]
+    if pasta is None:
+        raise ValueError("grupo desconhecido")
+    alvo = pasta / nome
+    if not alvo.is_file():
+        raise ValueError("arquivo nao encontrado")
+
+    def _existe(sql: str, params: tuple) -> bool:
+        con_ap = db.connect(db.DB_PATH)
+        try:
+            return con_ap.execute(sql, params).fetchone() is not None
+        except Exception:
+            return False
+        finally:
+            con_ap.close()
+
+    ligado = _existe(
+        "SELECT 1 FROM publicacao_imagens WHERE lower(nome) = ? LIMIT 1",
+        (nome.lower(),),
+    ) or _existe(
+        "SELECT 1 FROM palacio_itens WHERE foto LIKE ? LIMIT 1",
+        (f"%{nome}%",),
+    )
+    if ligado:
+        raise ValueError(
+            "imagem ligada a uma publicacao - desliga-a primeiro e depois apaga"
+        )
+    tamanho = alvo.stat().st_size
+    alvo.unlink()
+    con_ap_del = None
+    try:
+        con_ap_del = db.connect(db.DB_PATH)
+        con_ap_del.execute(
+            "DELETE FROM arte_confirmada WHERE nome = ?", (nome.lower(),)
+        )
+        con_ap_del.commit()
+    except Exception:
+        pass
+    finally:
+        if con_ap_del is not None:
+            con_ap_del.close()
+    return {"ok": True, "nome": nome, "grupo": grupo, "bytes": tamanho}
+
+
+def _copiar_arte(payload: dict[str, Any]) -> dict[str, Any]:
+    """Copia uma imagem na mesma pasta do grupo (o original fica intacto).
+
+    A copia nasce confirmada e sem ligacao a publicacao: renomear,
+    categorizar e vincular a copia nao mexe no ficheiro fechado/original.
+    """
+    grupo = str(payload.get("grupo") or "").strip()
+    nome = Path(str(payload.get("nome") or "")).name
+    if not grupo or not nome:
+        raise ValueError("grupo e nome obrigatorios")
+    if Path(nome).suffix.lower() not in _EXTS_ARTE_UPLOAD:
+        raise ValueError("formato nao suportado (png, jpg, webp)")
+    pasta = _pastas_artes_debug(DRIVE_MERCURIO_PADRAO).get(grupo, (None, None))[1]
+    if pasta is None:
+        raise ValueError("grupo desconhecido")
+    origem = pasta / nome
+    if not origem.is_file():
+        raise ValueError("arquivo nao encontrado")
+    sufixo = Path(nome).suffix.lower()
+    bruto_novo = str(payload.get("nome_novo") or "").strip()
+    if bruto_novo:
+        base_nova = (
+            re.sub(r"[^A-Za-z0-9._-]+", "_", Path(bruto_novo).stem).strip("._-")[:80]
+            or "imagem"
+        )
+        alvo = pasta / f"{base_nova}{sufixo}"
+        if alvo.exists():
+            raise ValueError("ja existe um ficheiro com esse nome nesta pasta")
+    else:
+        base = Path(nome).stem
+        alvo = pasta / f"{base}_copia{sufixo}"
+        indice = 2
+        while alvo.exists():
+            alvo = pasta / f"{base}_copia_{indice}{sufixo}"
+            indice += 1
+    dados_copia = origem.read_bytes()
+    alvo.write_bytes(dados_copia)
+    con_cp = db.connect(db.DB_PATH)
+    try:
+        con_cp.execute(
+            "CREATE TABLE IF NOT EXISTS arte_confirmada ("
+            "nome TEXT PRIMARY KEY, nota TEXT NOT NULL DEFAULT '',"
+            " criado_em TEXT NOT NULL DEFAULT '')"
+        )
+        con_cp.execute(
+            "INSERT OR REPLACE INTO arte_confirmada (nome, nota, criado_em) VALUES (?,?,?)",
+            (alvo.name.lower(), "copia no Palco", db.iso()),
+        )
+        con_cp.commit()
+    finally:
+        con_cp.close()
+    return {"ok": True, "nome": alvo.name, "nome_antigo": nome, "grupo": grupo, "bytes": len(dados_copia)}
+
+
+def _renomear_arte(payload: dict[str, Any]) -> dict[str, Any]:
+    """Renomeia o ficheiro fisico da carta e guarda a categoria no mesmo gesto.
+
+    A pasta e a verdade: depois disto o ficheiro chama-se `nome_novo` na pasta
+    do grupo e todas as referencias no banco apontam para o nome novo
+    (publicacao_imagens, arte_confirmada, arte_unidades_nome, foto do item).
+    A extensao fica a mesma. Categoria opcional (titulo, serie, preco,
+    arte_numero, finalidade, valor) e gravada nas unidades (nome e numero).
+    """
+    grupo = str(payload.get("grupo") or "").strip()
+    nome_atual = Path(str(payload.get("nome_atual") or payload.get("nome") or "")).name
+    nome_pedido = Path(str(payload.get("nome_novo") or "")).name
+    if not grupo or not nome_atual or not nome_pedido:
+        raise ValueError("grupo, nome_atual e nome_novo obrigatorios")
+    if Path(nome_atual).suffix.lower() not in _EXTS_ARTE_UPLOAD:
+        raise ValueError("formato nao suportado (png, jpg, webp)")
+    pasta = _pastas_artes_debug(DRIVE_MERCURIO_PADRAO).get(grupo, (None, None))[1]
+    if pasta is None:
+        raise ValueError("grupo desconhecido")
+    origem = pasta / nome_atual
+    if not origem.is_file():
+        raise ValueError("arquivo nao encontrado")
+    sufixo_atual = Path(nome_atual).suffix.lower()
+    sufixo_pedido = Path(nome_pedido).suffix.lower()
+    if sufixo_pedido and sufixo_pedido != sufixo_atual:
+        raise ValueError("a extensao fica a mesma")
+    base_nova = (
+        re.sub(r"[^A-Za-z0-9._-]+", "_", Path(nome_pedido).stem).strip("._-")[:80]
+        or "imagem"
+    )
+    nome_novo = f"{base_nova}{sufixo_atual}"
+    destino = pasta / nome_novo
+    renomeado = nome_novo.lower() != nome_atual.lower()
+    if renomeado and destino.exists():
+        raise ValueError("ja existe um ficheiro com esse nome nesta pasta")
+    if renomeado:
+        origem.rename(destino)
+        con_rn = db.connect(db.DB_PATH)
+        try:
+            con_rn.execute(
+                "CREATE TABLE IF NOT EXISTS publicacao_imagens ("
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, palacio_id INTEGER NOT NULL,"
+                " ordem INTEGER NOT NULL DEFAULT 1, arte_numero INTEGER,"
+                " nome TEXT NOT NULL DEFAULT '', grupo TEXT NOT NULL DEFAULT 'posts',"
+                " papel TEXT NOT NULL DEFAULT 'capa', criado_em TEXT NOT NULL DEFAULT '')"
+            )
+            con_rn.execute(
+                "CREATE TABLE IF NOT EXISTS arte_confirmada ("
+                "nome TEXT PRIMARY KEY, nota TEXT NOT NULL DEFAULT '',"
+                " criado_em TEXT NOT NULL DEFAULT '')"
+            )
+            con_rn.execute(
+                "UPDATE publicacao_imagens SET nome = ? WHERE lower(nome) = ?",
+                (nome_novo, nome_atual.lower()),
+            )
+            con_rn.execute(
+                "DELETE FROM arte_confirmada WHERE nome = ?", (nome_novo.lower(),)
+            )
+            con_rn.execute(
+                "UPDATE arte_confirmada SET nome = ? WHERE nome = ?",
+                (nome_novo.lower(), nome_atual.lower()),
+            )
+            try:
+                con_rn.execute(
+                    "UPDATE arte_unidades_nome SET nome = ? WHERE lower(nome) = ?",
+                    (nome_novo, nome_atual.lower()),
+                )
+            except Exception:
+                pass
+            for _id_foto, _foto in con_rn.execute(
+                "SELECT id, foto FROM palacio_itens WHERE foto LIKE ?",
+                (f"%{nome_atual}%",),
+            ).fetchall():
+                con_rn.execute(
+                    "UPDATE palacio_itens SET foto = ? WHERE id = ?",
+                    (str(_foto).replace(nome_atual, nome_novo), _id_foto),
+                )
+            con_rn.commit()
+        finally:
+            con_rn.close()
+    categoria: dict[str, Any] = {}
+    for _chave in ("titulo", "serie", "preco", "arte_numero", "finalidade", "valor"):
+        if _chave in payload:
+            categoria[_chave] = payload.get(_chave)
+    if categoria:
+        numero_cat = _numero_de_nome(nome_novo)
+        con_cat = db.connect(db.DB_PATH)
+        try:
+            _garantir_tabelas_unidade(con_cat)
+            atual_cat = con_cat.execute(
+                "SELECT titulo, serie, preco, arte_numero, valor, finalidade"
+                " FROM arte_unidades_nome WHERE nome = ?",
+                (nome_novo,),
+            ).fetchone()
+
+            def _cat(chave: str, idx: int, padrao=None):
+                if chave in categoria:
+                    return categoria.get(chave)
+                return atual_cat[idx] if atual_cat is not None else padrao
+
+            valor_cat = _cat("valor", 4)
+            if valor_cat in (None, ""):
+                valor_cat = None
+            else:
+                valor_cat = float(str(valor_cat).replace(",", "."))
+            con_cat.execute(
+                "INSERT INTO arte_unidades_nome(nome, titulo, serie, preco, arte_numero, valor, finalidade, atualizado_em)"
+                " VALUES(?,?,?,?,?,?,?,?)"
+                " ON CONFLICT(nome) DO UPDATE SET titulo=excluded.titulo,"
+                " serie=excluded.serie, preco=excluded.preco,"
+                " arte_numero=excluded.arte_numero, valor=excluded.valor,"
+                " finalidade=excluded.finalidade, atualizado_em=excluded.atualizado_em",
+                (
+                    nome_novo,
+                    str(_cat("titulo", 0, "") or "")[:200],
+                    str(_cat("serie", 1, "") or "")[:120],
+                    str(_cat("preco", 2, "") or "")[:80],
+                    _cat("arte_numero", 3),
+                    valor_cat,
+                    str(_cat("finalidade", 5, "") or "").strip().lower(),
+                    db.iso(),
+                ),
+            )
+            if numero_cat is not None:
+                atual_u = con_cat.execute(
+                    "SELECT titulo, palacio_id, papel, valor, finalidade"
+                    " FROM arte_unidades WHERE numero = ?",
+                    (numero_cat,),
+                ).fetchone()
+                titulo_u = (
+                    categoria.get("titulo")
+                    if "titulo" in categoria
+                    else (atual_u[0] if atual_u is not None else "")
+                )
+                valor_u = (
+                    valor_cat
+                    if "valor" in categoria
+                    else (atual_u[3] if atual_u is not None else None)
+                )
+                finalidade_u = (
+                    categoria.get("finalidade")
+                    if "finalidade" in categoria
+                    else (atual_u[4] if atual_u is not None else "")
+                )
+                con_cat.execute(
+                    "INSERT INTO arte_unidades(numero, titulo, palacio_id, papel, valor, finalidade, atualizado_em)"
+                    " VALUES(?,?,?,?,?,?,?)"
+                    " ON CONFLICT(numero) DO UPDATE SET titulo=excluded.titulo,"
+                    " valor=excluded.valor, finalidade=excluded.finalidade,"
+                    " atualizado_em=excluded.atualizado_em",
+                    (
+                        numero_cat,
+                        str(titulo_u or "")[:200],
+                        atual_u[1] if atual_u is not None else None,
+                        atual_u[2] if atual_u is not None else "",
+                        valor_u,
+                        str(finalidade_u or "").strip().lower(),
+                        db.iso(),
+                    ),
+                )
+            con_cat.commit()
+        finally:
+            con_cat.close()
+    palacio_id_int: int | None = None
+    bruto_pal_int = payload.get("palacio_id")
+    if bruto_pal_int not in (None, ""):
+        try:
+            palacio_id_int = int(bruto_pal_int)  # type: ignore[arg-type]
+        except (TypeError, ValueError) as exc:
+            raise ValueError("palacio_id invalido") from exc
+        papel_int = str(payload.get("papel") or "").strip().lower()
+        if papel_int not in ("", "capa", "post", "story", "reel", "lamina"):
+            raise ValueError("papel invalido")
+        try:
+            from . import palacio as palacio_mod
+        except ImportError:
+            from atendimento import palacio as palacio_mod
+        con_int = db.connect(db.DB_PATH)
+        try:
+            if (
+                con_int.execute(
+                    "SELECT id FROM palacio_itens WHERE id=?", (palacio_id_int,)
+                ).fetchone()
+                is None
+            ):
+                raise ValueError("publicacao nao encontrada")
+            _adicionar_membership(
+                con_int,
+                palacio_id_int,
+                _numero_de_nome(nome_novo),
+                nome_novo,
+                grupo,
+                papel_int,
+                palacio_mod,
+                "",
+            )
+            con_int.commit()
+        finally:
+            con_int.close()
+    retorno_ren: dict[str, Any] = {
+        "ok": True,
+        "nome_antigo": nome_atual,
+        "nome": nome_novo,
+        "grupo": grupo,
+        "renomeado": renomeado,
+        "numero": _numero_de_nome(nome_novo),
+    }
+    if palacio_id_int is not None:
+        retorno_ren["palacio_id"] = palacio_id_int
+    return retorno_ren
+
+
 def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
     """Unidade mutavel da imagem: nome, papel (capa/post/story) e ligacao a publicacao."""
     try:
@@ -1843,7 +2714,7 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
         if valor < 0:
             raise ValueError("valor invalido")
     finalidade = str(payload.get("finalidade") or "").strip().lower()
-    if finalidade not in ("", "fotografia", "desenho", "post", "composicao"):
+    if finalidade not in ("", "fotografia", "desenho", "post", "composicao", "textura", "fundo", "frame"):
         raise ValueError("finalidade invalida")
     bruto_camp = payload.get("campanha_id")
     campanha_id: int | None = None
@@ -1926,6 +2797,29 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
                 )
                 _recompactar_publicacao(con, palacio_id)
                 _sincronizar_publicacao(con, palacio_id, palacio_mod)
+                if (
+                    con.execute(
+                        "SELECT 1 FROM publicacao_imagens WHERE lower(nome) = ? LIMIT 1",
+                        (nome.lower(),),
+                    ).fetchone()
+                    is None
+                ):
+                    con.execute(
+                        "UPDATE arte_unidades_nome SET palacio_id = NULL, papel = ''"
+                        " WHERE lower(nome) = ?",
+                        (nome.lower(),),
+                    )
+                if arte_numero is not None and (
+                    con.execute(
+                        "SELECT 1 FROM publicacao_imagens WHERE arte_numero = ? LIMIT 1",
+                        (arte_numero,),
+                    ).fetchone()
+                    is None
+                ):
+                    con.execute(
+                        "UPDATE arte_unidades SET palacio_id = NULL, papel = '' WHERE numero = ?",
+                        (arte_numero,),
+                    )
             else:
                 direcao = int(payload.get("direcao") or 1)
                 rows = con.execute(
@@ -2287,9 +3181,45 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
     for chave, (rotulo, pasta) in defs.items():
         itens: list[dict[str, Any]] = []
         if chave == "previas" and por_png:
+            vistos_num_pv: set[int] = set()
+            if pasta.is_dir():
+                for arq in sorted(pasta.iterdir(), key=lambda p: p.name.lower()):
+                    if not arq.is_file() or arq.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
+                        continue
+                    numero_pv = _numero_de_nome(arq.name)
+                    meta_pv = por_numero.get(numero_pv or -1) or {}
+                    estado_i, pct_i = _estado_e_transparencia(arq, chave)
+                    itens.append(
+                        {
+                            "numero": numero_pv,
+                            "nome": arq.name,
+                            "titulo": meta_pv.get("titulo", ""),
+                            "grupo": chave,
+                            "pasta": str(pasta),
+                            "estado_arte": estado_i,
+                            "transparente_pct": pct_i,
+                            "serie": meta_pv.get("serie", ""),
+                            "preco": meta_pv.get("preco", ""),
+                            "dimensoes": meta_pv.get("dimensoes", ""),
+                            "proporcao": meta_pv.get("proporcao", ""),
+                            "uso": meta_pv.get("uso", ""),
+                            "postado": False,
+                            "formato": "",
+                            "dia_palacio": "",
+                            "observacao": meta_pv.get("observacao", ""),
+                            "palacio_id": None,
+                            "tamanho_bytes": arq.stat().st_size,
+                            "thumb": f"/ponte-admin/arte/foto?g={chave}&a={quote(arq.name)}&w=200",
+                            "full": f"/ponte-admin/arte/foto?g={chave}&a={quote(arq.name)}&w=1200",
+                        }
+                    )
+                    if numero_pv is not None:
+                        vistos_num_pv.add(numero_pv)
             for item in sorted(
                 por_png.values(), key=lambda x: (x["numero"] is None, x["numero"] or 0, x["nome"])
             ):
+                if item.get("numero") is not None and item.get("numero") in vistos_num_pv:
+                    continue
                 arq_thumb = item["nome"]
                 g_thumb = "previas"
                 if (
@@ -2300,6 +3230,8 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     arq_thumb = item["png"]
                     g_thumb = "acervo"
                 tem_arquivo = (defs[g_thumb][1] / arq_thumb).is_file()
+                if not tem_arquivo:
+                    continue
                 estado_i, pct_i = (
                     _estado_e_transparencia(defs[g_thumb][1] / arq_thumb, chave)
                     if tem_arquivo
@@ -2311,8 +3243,41 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                         "grupo": chave,
                         "estado_arte": estado_i,
                         "transparente_pct": pct_i,
+                        "pasta": str(defs[g_thumb][1]),
                         "thumb": f"/ponte-admin/arte/foto?g={g_thumb}&a={quote(arq_thumb)}&w=200" if tem_arquivo else "",
                         "full": f"/ponte-admin/arte/foto?g={g_thumb}&a={quote(arq_thumb)}&w=1200" if tem_arquivo else "",
+                    }
+                )
+            nomes_vistos_pv = {str(it.get("nome") or "").lower() for it in itens}
+            numeros_vistos_pv = {it.get("numero") for it in itens}
+            for arq in sorted(pasta.iterdir() if pasta.is_dir() else [], key=lambda p: p.name.lower()):
+                if not arq.is_file() or arq.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
+                    continue
+                if arq.name.lower() in nomes_vistos_pv or _numero_de_nome(arq.name) in numeros_vistos_pv:
+                    continue
+                estado_i, pct_i = _estado_e_transparencia(arq, chave)
+                itens.append(
+                    {
+                        "numero": _numero_de_nome(arq.name),
+                        "nome": arq.name,
+                        "titulo": "",
+                        "grupo": chave,
+                        "pasta": str(pasta),
+                        "estado_arte": estado_i,
+                        "transparente_pct": pct_i,
+                        "serie": "",
+                        "preco": "",
+                        "dimensoes": "",
+                        "proporcao": "",
+                        "uso": "",
+                        "postado": False,
+                        "formato": "",
+                        "dia_palacio": "",
+                        "observacao": "",
+                        "palacio_id": None,
+                        "tamanho_bytes": arq.stat().st_size,
+                        "thumb": f"/ponte-admin/arte/foto?g={chave}&a={quote(arq.name)}&w=200",
+                        "full": f"/ponte-admin/arte/foto?g={chave}&a={quote(arq.name)}&w=1200",
                     }
                 )
         elif pasta.is_dir():
@@ -2339,6 +3304,7 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                         "nome": arq.name,
                         "titulo": (meta or {}).get("titulo", ""),
                         "grupo": chave,
+                        "pasta": str(pasta),
                         "estado_arte": estado_i,
                         "transparente_pct": pct_i,
                         "serie": (meta or {}).get("serie", ""),
@@ -2381,7 +3347,7 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     item["correcao_chamado_id"] = u["correcao_chamado_id"]
     unidades_nome = _unidades_por_nome()
     if unidades_nome:
-        for chave in ("flash", "curadoria", "posts"):
+        for chave in ("acervo", "previas", "recortes", "flash", "curadoria", "posts"):
             for item in grupos.get(chave, {}).get("itens", []):
                 u = unidades_nome.get(str(item.get("nome") or "").lower())
                 if not u:
@@ -2424,6 +3390,29 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     item["palacio_id"] = lst[0]["palacio_id"]
                     if not item.get("papel"):
                         item["papel"] = lst[0]["papel"]
+    try:
+        with db.connect() as _conn:
+            _pub_map = {
+                int(rp[0]): {
+                    "palacio_id": int(rp[0]),
+                    "dia": rp[1] or "",
+                    "hora": rp[2] or "",
+                    "formato": rp[3] or "",
+                    "estado_post": rp[4] or "",
+                    "feito": bool(rp[5]),
+                    "texto": rp[6] or "",
+                }
+                for rp in _conn.execute(
+                    "SELECT id, dia, hora, formato, estado_post, feito, texto FROM palacio_itens"
+                ).fetchall()
+            }
+        for _g_pub in grupos.values():
+            for _item_pub in _g_pub.get("itens", []):
+                _pid_pub = _item_pub.get("palacio_id")
+                if _pid_pub is not None and int(_pid_pub) in _pub_map:
+                    _item_pub["pub"] = _pub_map[int(_pid_pub)]
+    except Exception:
+        pass
     try:
         with db.connect() as _conn:
             submap = {
@@ -2506,20 +3495,19 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                 ref = _ref_post(pid)
                 if ref:
                     item["post_ref"] = ref
+    # Verdade do Palco = conteudo das pastas (decisao do Marcus, 11/12): nada
+    # se esconde por allowlist. `confirmados` segue no retorno so como
+    # metadado (quem o upload/montagem marcou), nunca como filtro.
     confirmados = _nomes_arte_confirmada()
-    if confirmados:
-        for chave in ("previas", "recortes", "flash", "curadoria", "posts"):
-            g = grupos.get(chave)
-            if not g:
-                continue
-            g["itens"] = [
-                it
-                for it in g["itens"]
-                if str(it.get("nome") or "").lower() in confirmados
-            ]
-            g["total"] = len(g["itens"])
     pilhas_debug: list[dict[str, Any]] = []
-    avulsas_debug: list[dict[str, Any]] = grupos.get("acervo", {}).get("itens", [])
+    avulsas_debug: list[dict[str, Any]] = list(grupos.get("acervo", {}).get("itens", []))
+    for _it_posts in grupos.get("posts", {}).get("itens", []):
+        _pid_posts = _it_posts.get("palacio_id")
+        if _pid_posts is None:
+            _pid_posts = _it_posts.get("numero")
+        if _pid_posts is None and not _it_posts.get("publicacoes"):
+            avulsas_debug.append(_it_posts)
+    avulsas_debug.extend(grupos.get("fundos", {}).get("itens", []))
 
     def _pilha(
         chave_p: str, rotulo_p: str, itens_p: list[dict[str, Any]], tipo_p: str = "post"
@@ -2535,10 +3523,10 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
     for chave, g in grupos.items():
         if chave == "acervo" or not g["total"]:
             continue
-        if chave == "posts":
+        if chave in ("posts", "fundos"):
             continue
         else:
-            pilhas_debug.append(_pilha(chave, g["rotulo"], g["itens"], "post"))
+            pilhas_debug.append(_pilha(chave, g["rotulo"], g["itens"], "colecao"))
 
     try:
         with db.connect() as _conn_sub:
@@ -2573,6 +3561,22 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
             d["campanha_id"] = submap.get(pids_s[0]) if pids_s else None
             d["pais"] = sorted({f"campanha-{submap[p]}" for p in pids_s if p in submap})
             d["palacio_ids"] = sorted(pids_s)
+            if not d["pais"] and tipo_s == "post" and pids_s:
+                _pid0 = pids_s[0]
+                _dia0 = dia_map.get(_pid0, "")
+                _dia_curto = f"{_dia0[8:10]}/{_dia0[5:7]}" if len(_dia0) >= 10 else ""
+                _base0 = (texto_map.get(_pid0, "") or "").strip()
+                _palavra0 = {"story": "Story", "reels": "Reel", "carrossel": "Carrossel"}.get(
+                    fmt_map.get(_pid0, ""), "Post"
+                )
+                if _dia_curto and not _base0.lower().startswith(
+                    ("post", "carrossel", "story", "reel")
+                ):
+                    d["rotulo"] = (
+                        f"{_palavra0} dia {_dia_curto} — {_base0[:48]}"
+                        if _base0
+                        else f"{_palavra0} dia {_dia_curto} (#{_pid0})"
+                    )
             return d
 
         grupos_story: dict[str, list[int]] = {}
@@ -2651,13 +3655,48 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
             )
             pilhas_debug.append(_pilha(pb["chave"], pb["rotulo"], itens_b, tipo_b))
 
+    _camp_bd: dict[str, int] = {}
+    for _p in pilhas_debug:
+        if _p.get("tipo") != "campanha":
+            continue
+        _rot_camp = str(_p.get("rotulo") or "").strip().lower()
+        for _cid_camp, _nome_camp in (camps or {}).items():
+            _nc_camp = str(_nome_camp).strip().lower()
+            if _rot_camp and _nc_camp and (
+                _rot_camp in _nc_camp
+                or _nc_camp in _rot_camp
+                or ("final de ano" in _rot_camp and "fim de ano" in _nc_camp)
+            ):
+                _camp_bd[_p["chave"]] = int(_cid_camp)
+                break
     for _p in pilhas_debug:
         if _p.get("tipo") not in ("campanha", "minha"):
             continue
         _marcas_pilha = {f'{_it.get("grupo")}:{_it.get("nome")}' for _it in _p["itens"]}
+        _pids_pilha = {
+            int(_it["palacio_id"])
+            for _it in _p["itens"]
+            if _it.get("palacio_id") is not None
+        }
+        _cid_vinculado = _camp_bd.get(_p["chave"])
+        if _cid_vinculado is not None:
+            _p["campanha_id"] = _cid_vinculado
         for _sp in subpilhas:
             _marcas_sp = {f'{_it.get("grupo")}:{_it.get("nome")}' for _it in _sp["itens"]}
-            if _marcas_sp and _marcas_sp <= _marcas_pilha and _p["chave"] not in _sp["pais"]:
+            _pids_sp = {int(x) for x in (_sp.get("palacio_ids") or [])}
+            _mesma_campanha = _cid_vinculado is not None and (
+                _sp.get("campanha_id") == _cid_vinculado
+                or f"campanha-{_cid_vinculado}" in (_sp.get("pais") or [])
+            )
+            if (
+                _marcas_sp
+                and (
+                    _marcas_sp <= _marcas_pilha
+                    or (_pids_sp and _pids_sp & _pids_pilha)
+                    or _mesma_campanha
+                )
+                and _p["chave"] not in _sp["pais"]
+            ):
                 _sp["pais"] = sorted([*_sp["pais"], _p["chave"]])
     for _sp in subpilhas:
         if not _sp["pais"]:
@@ -3758,8 +4797,14 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
             "/ponte-admin/arte/chave-gemini",
             "/ponte-admin/arte/gerar",
             "/ponte-admin/arte/montar",
+            "/ponte-admin/arte/preview",
+            "/ponte-admin/arte/versoes",
             "/ponte-admin/arte/correcao",
             "/ponte-admin/arte/upload",
+            "/ponte-admin/arte/fundo/upload",
+            "/ponte-admin/arte/apagar",
+            "/ponte-admin/arte/renomear",
+            "/ponte-admin/arte/copiar",
             "/ponte-admin/arte/pilhas-sync",
         ):
             if not self._exigir_auth_painel(rota_bruta):
@@ -3771,6 +4816,7 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
                     "/ponte-admin/chamado/editar",
                     "/ponte-admin/palacio/foto",
                     "/ponte-admin/arte/upload",
+                    "/ponte-admin/arte/fundo/upload",
                 )
                 else MAX_BODY_BYTES
             )
@@ -3788,14 +4834,29 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
                     res = {"ok": True, "configurada": True}
                 elif rota_bruta == "/ponte-admin/arte/gerar":
                     res = _gerar_imagem(payload)
+                elif rota_bruta == "/ponte-admin/arte/preview":
+                    res = _compor_camadas(payload, gravar=False)
+                elif rota_bruta == "/ponte-admin/arte/versoes":
+                    res = _listar_versoes(payload)
                 elif rota_bruta == "/ponte-admin/arte/montar":
-                    res = _montar_composicao(payload)
+                    if isinstance(payload.get("camadas"), list) and payload.get("camadas"):
+                        res = _compor_camadas(payload, gravar=True)
+                    else:
+                        res = _montar_composicao(payload)
                 elif rota_bruta == "/ponte-admin/arte/correcao":
                     res = _criar_chamado_correcao(payload)
                 elif rota_bruta == "/ponte-admin/arte/unidade":
                     res = _guardar_unidade_arte(payload)
                 elif rota_bruta == "/ponte-admin/arte/upload":
                     res = _guardar_arte_upload(payload)
+                elif rota_bruta == "/ponte-admin/arte/fundo/upload":
+                    res = _guardar_fundo_upload(payload)
+                elif rota_bruta == "/ponte-admin/arte/apagar":
+                    res = _apagar_arte(payload)
+                elif rota_bruta == "/ponte-admin/arte/renomear":
+                    res = _renomear_arte(payload)
+                elif rota_bruta == "/ponte-admin/arte/copiar":
+                    res = _copiar_arte(payload)
                 elif rota_bruta == "/ponte-admin/arte/pilhas-sync":
                     res = _sincronizar_pilhas(payload)
                 elif rota_bruta == "/ponte-admin/mesa":

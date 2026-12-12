@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Images, Pause, Play, Search, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { tokenDoPainel } from '../../lib/api'
+import { post, tokenDoPainel } from '../../lib/api'
 import type { DebugArteItem, DebugArtesDados } from '../mercurio/ponteMercurio'
 
 function urlArte(rel: string): string {
@@ -21,12 +21,26 @@ function rotuloTipoPilha(tipo: string): string {
   if (tipo === 'campanha') return 'CAMPANHA'
   if (tipo === 'story') return 'STORY'
   if (tipo === 'minha') return 'SUA PILHA'
+  if (tipo === 'colecao') return 'ORIGEM'
   return 'POST'
+}
+
+function secaoDePilha(tipo: string): string {
+  if (tipo === 'campanha') return 'Campanhas'
+  if (tipo === 'colecao') return 'Coleções de origem'
+  return 'Posts, stories e reels'
+}
+
+function ordemSecaoPilha(tipo: string): number {
+  if (tipo === 'campanha') return 0
+  if (tipo === 'colecao') return 2
+  return 1
 }
 
 function classeTipoPilha(tipo: string): string {
   if (tipo === 'campanha') return 'border-amber-300/70 bg-[#3a2a0a] ring-1 ring-amber-300/50'
   if (tipo === 'story') return 'border-fuchsia-300/60 bg-[#2b0f30] ring-1 ring-fuchsia-300/40'
+  if (tipo === 'colecao') return 'border-dashed border-white/25 bg-[#171a22]'
   if (tipo === 'minha') return 'border-dashed border-white/50 bg-[#7a1414]'
   return 'border-sky-300/60 bg-[#0f2438] ring-1 ring-sky-300/40'
 }
@@ -42,6 +56,34 @@ function rotuloEstadoArte(estado: string): string {
   if (estado === 'final') return 'FINAL'
   if (estado === 'formacao') return 'EM FORMAÇÃO'
   return 'MATRIZ'
+}
+
+function rotuloEstadoPost(
+  v?: { estado_post?: string; feito?: boolean } | null,
+  postado?: boolean,
+): string {
+  if (postado || v?.feito || v?.estado_post === 'publicado') return 'Postado'
+  if (v?.estado_post === 'agendado') return 'Agendado'
+  if (v?.estado_post === 'nao_publicado') return 'Não publicado'
+  if (v?.estado_post === 'ideia') return 'Ideia'
+  return v ? 'Planejado' : ''
+}
+
+const ORDEM_ESTADO_ARTE: Record<string, number> = { matriz: 0, formacao: 1, final: 2 }
+
+const CABECALHO_LINHA_AVULSA: Record<string, { rotulo: string; detalhe: string }> = {
+  matriz: {
+    rotulo: 'Matrizes transparentes',
+    detalhe: 'PNG transparente, sem moldura — arrasta duas cartas e nasce uma pilha nova',
+  },
+  formacao: {
+    rotulo: 'Em formação',
+    detalhe: 'matriz já ligada a uma publicação, ainda sem fundo',
+  },
+  final: {
+    rotulo: 'Finais com moldura',
+    detalhe: 'fundo e moldura já colocados, prontos a associar',
+  },
 }
 
 function fundoArte(it: DebugArteItem): string {
@@ -69,7 +111,7 @@ function ThumbImg({ rel, alt, className }: { rel: string; alt: string; className
     }
   }, [rel])
   if (!src) return <span className={className} aria-label={alt} />
-  return <img src={src} alt={alt} loading="lazy" className={className} />
+  return <img src={src} alt={alt} loading="lazy" draggable={false} className={className} />
 }
 
 export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
@@ -77,6 +119,19 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const [serie, setSerie] = useState('')
   const [grupo, setGrupo] = useState('acervo')
   const [aberta, setAberta] = useState<DebugArteItem | null>(null)
+  const [abertaGrande, setAbertaGrande] = useState(false)
+  const abrirEditor = (it: DebugArteItem | null) => {
+    setAbertaGrande(false)
+    setAberta(it)
+  }
+  const abrirGrande = (it: DebugArteItem | null) => {
+    setAbertaGrande(true)
+    setAberta(it)
+  }
+  const fecharAberta = () => {
+    setAberta(null)
+    setAbertaGrande(false)
+  }
   const [deckIdx, setDeckIdx] = useState(0)
   const [usadas, setUsadas] = useState<string[]>(() => {
     try {
@@ -96,7 +151,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const [soNaoPostadas, setSoNaoPostadas] = useState(false)
   const [filtroPilha, setFiltroPilha] = useState<string | null>(null)
   const [pilhaAtiva, setPilhaAtiva] = useState('todas')
+  const [orgPilhas, setOrgPilhas] = useState<'secoes' | 'espalhadas'>('secoes')
   const [draftTitulo, setDraftTitulo] = useState('')
+  const [draftNomeFicheiro, setDraftNomeFicheiro] = useState('')
   const [draftPapel, setDraftPapel] = useState('')
   const [draftPalacio, setDraftPalacio] = useState('')
   const [draftSerie, setDraftSerie] = useState('')
@@ -111,6 +168,22 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const [draftProvedor, setDraftProvedor] = useState('gemini')
   const [draftPrompt, setDraftPrompt] = useState('')
   const [draftFormatoMontar, setDraftFormatoMontar] = useState('post')
+  const [draftFundoNome, setDraftFundoNome] = useState('')
+  const [camadas, setCamadas] = useState<Array<{
+    tipo: 'imagem' | 'texto'
+    nome?: string
+    grupo?: string
+    texto?: string
+    x: number
+    y: number
+    largura?: number
+    opacidade?: number
+    tamanho?: number
+    cor?: string
+  }>>([])
+  const [novaCamadaTexto, setNovaCamadaTexto] = useState('')
+  const [previewCamadasSrc, setPreviewCamadasSrc] = useState('')
+  const [versoesCamadas, setVersoesCamadas] = useState<Array<{ id: number; arquivo: string; palacio_id: number | null; autor: string; criado_em: string }>>([])
   const [draftDia, setDraftDia] = useState(() => new Date().toLocaleDateString('en-CA'))
   const [unidadeMsg, setUnidadeMsg] = useState('')
   const [unidadeGuardando, setUnidadeGuardando] = useState(false)
@@ -247,7 +320,17 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
         porNomeSrv.set(nomePilha, arr)
       }
       for (const [nomePilha, lst] of porNomeSrv) {
-        if (pilhas.some((x) => x.rotulo === nomePilha)) continue
+        const existenteSrv = pilhas.find((x) => x.rotulo === nomePilha)
+        if (existenteSrv) {
+          const chavesExist = new Set(existenteSrv.itens.map(chaveItem))
+          for (const itNomeada of lst) {
+            if (!chavesExist.has(chaveItem(itNomeada))) existenteSrv.itens.push(itNomeada)
+          }
+          existenteSrv.itens.sort((a, b) => a.nome.localeCompare(b.nome))
+          existenteSrv.postados = existenteSrv.itens.filter((i) => i.postado).length
+          existenteSrv.cartas = existenteSrv.itens.length
+          continue
+        }
         pilhas.push({
           chave: `minha:${nomePilha}`,
           rotulo: nomePilha,
@@ -332,6 +415,16 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
       porNome.set(nomePilha, arr)
     }
     for (const [nomePilha, lst] of porNome) {
+      const existenteFb = pilhas.find((x) => x.rotulo === nomePilha)
+      if (existenteFb) {
+        const chavesExistFb = new Set(existenteFb.itens.map(chaveItem))
+        for (const itNomeada of lst) {
+          if (!chavesExistFb.has(chaveItem(itNomeada))) existenteFb.itens.push(itNomeada)
+        }
+        existenteFb.itens.sort((a, b) => a.nome.localeCompare(b.nome))
+        existenteFb.postados = existenteFb.itens.filter((i) => i.postado).length
+        continue
+      }
       pilhas.push({
         chave: `minha:${nomePilha}`,
         rotulo: nomePilha,
@@ -368,6 +461,79 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
       ) as DebugArteItem[])
     : null
   const listaAvulsas = filtroPilha ? (pilhaFiltrada ?? []) : gruposPilha.avulsas
+  const linhasAvulsas = useMemo(
+    () =>
+      filtroPilha
+        ? listaAvulsas
+        : [...listaAvulsas].sort(
+            (a, b) =>
+              (ORDEM_ESTADO_ARTE[estadoArteDe(a)] ?? 9) -
+                (ORDEM_ESTADO_ARTE[estadoArteDe(b)] ?? 9) || a.nome.localeCompare(b.nome),
+          ),
+    [filtroPilha, listaAvulsas],
+  )
+
+  const sugestoesPublicacoes = useMemo(() => {
+    const mapa = new Map<number, string>()
+    const rotuloCampanha = (cid?: number | null, chaveCamp?: string): string => {
+      if (chaveCamp) {
+        const p = (dados?.pilhas ?? []).find((x) => x.chave === chaveCamp)
+        if (p) return p.rotulo
+      }
+      if (cid != null) {
+        const p = (dados?.pilhas ?? []).find((x) => x.campanha_id === cid)
+        if (p) return p.rotulo
+      }
+      return ''
+    }
+    const tipoDe = (fmt?: string, tipoPilha?: string): string => {
+      const f = (fmt || '').toLowerCase()
+      if (f === 'story' || tipoPilha === 'story') return 'STORY'
+      if (f === 'reels' || f === 'reel' || tipoPilha === 'reel') return 'REEL'
+      if (f === 'carrossel') return 'CARROSSEL'
+      return 'POST'
+    }
+    for (const sp of dados?.subpilhas ?? []) {
+      for (const pid of sp.palacio_ids ?? []) {
+        if (mapa.has(pid)) continue
+        const it = sp.itens.find((x) => x.palacio_id === pid) ?? sp.itens[0]
+        const base = it?.post_ref?.rotulo || sp.rotulo
+        const camp =
+          rotuloCampanha(sp.campanha_id, sp.pais?.[0]) || it?.post_ref?.campanha_nome || ''
+        mapa.set(pid, camp ? `${tipoDe(it?.formato, sp.tipo)} — ${base} · ${camp}` : `${tipoDe(it?.formato, sp.tipo)} — ${base}`)
+      }
+    }
+    for (const g of Object.values(dados?.grupos ?? {})) {
+      for (const it of g.itens ?? []) {
+        const pid = it.palacio_id ?? it.publicacoes?.[0]?.palacio_id
+        if (pid == null || mapa.has(pid)) continue
+        const camp = it.post_ref?.campanha_nome || rotuloCampanha(it.campanha_id)
+        const base = it.post_ref?.rotulo || it.titulo || it.nome
+        mapa.set(pid, camp ? `${tipoDe(it.formato)} — ${base} · ${camp}` : `${tipoDe(it.formato)} — ${base}`)
+      }
+    }
+    return [...mapa.entries()].sort((a, b) => a[0] - b[0])
+  }, [dados])
+
+  const primitivasDe = (it: DebugArteItem): DebugArteItem[] => {
+    const stem = it.nome.replace(/\.[^.]+$/, '')
+    const base = stem
+      .replace(/-(post|story|reel)-(montado|fundo|gemini|pollinations)$/i, '')
+      .toLowerCase()
+    const achados: DebugArteItem[] = []
+    for (const g of Object.values(dados?.grupos ?? {})) {
+      for (const x of g.itens ?? []) {
+        if (x.grupo === 'posts' || x.grupo === 'fundos') continue
+        if (x.grupo === it.grupo && x.nome === it.nome) continue
+        const stemX = x.nome.replace(/\.[^.]+$/, '').toLowerCase()
+        const mesmoNumero =
+          it.arte_numero != null &&
+          (x.numero === it.arte_numero || x.arte_numero === it.arte_numero)
+        if ((base !== stem.toLowerCase() && stemX === base) || mesmoNumero) achados.push(x)
+      }
+    }
+    return achados
+  }
 
   const listaDeck = useMemo(() => {
     let base: DebugArteItem[]
@@ -381,14 +547,37 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     } else {
       return []
     }
-    base = base.filter((it) => verUsadas || !usadas.includes(chaveItem(it)))
-    if (pilhaAtiva !== 'todas')
-      base = base.filter((it) => pilhasNomeadas[chaveItem(it)] === pilhaAtiva)
+    if (!pilhaSelecionada) {
+      base = base.filter((it) => verUsadas || !usadas.includes(chaveItem(it)))
+      if (pilhaAtiva !== 'todas')
+        base = base.filter((it) => pilhasNomeadas[chaveItem(it)] === pilhaAtiva)
+    }
     return base
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itens, grupo, verUsadas, usadas, pilhaAtiva, pilhasNomeadas, pilhaSelecionada, gruposPilha])
 
   const deckItem = listaDeck.length ? listaDeck[Math.min(deckIdx, listaDeck.length - 1)] : null
+  const pubDoDeck = deckItem?.pub ?? deckItem?.publicacoes?.[0]
+  const pidDoDeck =
+    deckItem?.palacio_id ?? pubDoDeck?.palacio_id ?? pilhaAtual?.palacio_ids?.[0]
+  const tipoDoDeck = deckItem
+    ? deckItem.finalidade ||
+      (deckItem.grupo === 'fundos'
+        ? 'fundo/textura'
+        : estadoArteDe(deckItem) === 'final'
+          ? 'frame final'
+          : 'desenho/matriz')
+    : ''
+  const pubDaPilha =
+    pubDoDeck ??
+    (pidDoDeck != null
+      ? Object.values(dados?.grupos ?? {})
+          .flatMap((g) => g.itens ?? [])
+          .find((x) => x.palacio_id === pidDoDeck && (x.pub || x.publicacoes?.length))?.pub ??
+        Object.values(dados?.grupos ?? {})
+          .flatMap((g) => g.itens ?? [])
+          .find((x) => x.palacio_id === pidDoDeck && x.publicacoes?.length)?.publicacoes?.[0]
+      : undefined)
 
   useEffect(() => {
     if (!tocando || listaDeck.length < 2) return
@@ -412,7 +601,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') navegarModal(1)
       else if (e.key === 'ArrowLeft') navegarModal(-1)
-      else if (e.key === 'Escape') setAberta(null)
+      else if (e.key === 'Escape') fecharAberta()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -445,8 +634,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
       window.alert('Selecione um arquivo de imagem.')
       return
     }
-    if (file.size > 2500000) {
-      window.alert('Imagem acima de 2,5 MB.')
+    if (file.size > 12000000) {
+      window.alert('Imagem acima de 12 MB.')
       return
     }
     const leitor = new FileReader()
@@ -481,6 +670,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   useEffect(() => {
     if (!aberta) return
     setDraftTitulo(aberta.titulo || '')
+    setDraftNomeFicheiro(aberta.nome)
     setDraftPapel(aberta.papel || '')
     setDraftPalacio(
       aberta.palacio_id != null
@@ -503,7 +693,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const guardarUnidade = async (criarPublicacao: boolean) => {
     if (!aberta) return
     const porNome = !['acervo', 'previas', 'recortes'].includes(aberta.grupo)
-    if (!porNome && !aberta.numero) return
+    if (!porNome && !aberta.numero && !aberta.nome) return
     setUnidadeGuardando(true)
     try {
       const tok = tokenDoPainel()
@@ -593,6 +783,35 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     }
   }
 
+  const vincularItemAPublicacao = async (it: DebugArteItem, palacioId: number) => {
+    setUnidadeGuardando(true)
+    try {
+      const tok = tokenDoPainel()
+      const resp = await fetch(urlArte('/ponte-admin/arte/unidade'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify({
+          acao: 'adicionar',
+          palacio_id: palacioId,
+          numero: it.numero ?? undefined,
+          arte_numero: it.arte_numero ?? it.numero ?? undefined,
+          grupo: it.grupo,
+          nome: it.nome,
+        }),
+      })
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+      setDragMsg(`Ligada ao #${palacioId}: ${it.nome}`)
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    } catch (e) {
+      setDragMsg(`Falhou ao ligar ao #${palacioId}: ${(e as Error).message || 'tenta de novo.'}`)
+    } finally {
+      setUnidadeGuardando(false)
+    }
+  }
+
   const criarCampanha = async () => {
     setUnidadeGuardando(true)
     try {
@@ -646,6 +865,43 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
         ? `Pilhas juntas em “${limpo}”`
         : `“${chaveArrastada.split(':').slice(1).join(':')}” entrou em “${limpo}”`,
     )
+    if (
+      !gruposPilha.pilhas.some((x) => x.rotulo === limpo) &&
+      !(gruposPilha.subpilhas ?? []).some((x) => x.rotulo === limpo)
+    ) {
+      setOrigemPilha(null)
+      setPilhaSelecionada(`minha:${limpo}`)
+      setDeckIdx(0)
+    }
+    void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+  }
+
+  const juntarPilhasArrasto = (chaveOrigem: string, chaveDestino: string) => {
+    const todas = [...gruposPilha.pilhas, ...(gruposPilha.subpilhas ?? [])]
+    const origem = todas.find((x) => x.chave === chaveOrigem)
+    const destino = todas.find((x) => x.chave === chaveDestino)
+    if (!origem || !destino || origem.chave === destino.chave) return
+    const nomePilha = window.prompt(
+      'Nome da nova pilha para estas duas pilhas:',
+      `${destino.rotulo} + ${origem.rotulo}`,
+    )
+    const limpo = (nomePilha || '').trim()
+    if (!limpo) return
+    setPilhasNomeadas((prev) => {
+      const novo = { ...prev }
+      for (const it of [...origem.itens, ...destino.itens]) novo[chaveItem(it)] = limpo
+      return novo
+    })
+    setDragMsg(`Pilhas juntas em “${limpo}”`)
+    if (
+      !gruposPilha.pilhas.some((x) => x.rotulo === limpo) &&
+      !(gruposPilha.subpilhas ?? []).some((x) => x.rotulo === limpo)
+    ) {
+      setOrigemPilha(null)
+      setPilhaSelecionada(`minha:${limpo}`)
+      setDeckIdx(0)
+    }
+    void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
   }
 
   const enviarCorrecao = async () => {
@@ -709,6 +965,353 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
       void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
     } catch (e) {
       setUnidadeMsg(`Falhou ao montar: ${(e as Error).message || 'tenta de novo.'}`)
+    } finally {
+      setUnidadeGuardando(false)
+    }
+  }
+
+  const enviarFundo = (file: File | null, comoSobreposicao = false) => {
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      window.alert('Selecione um arquivo de imagem.')
+      return
+    }
+    if (file.size > 12000000) {
+      window.alert('Fundo acima de 12 MB.')
+      return
+    }
+    const leitor = new FileReader()
+    leitor.onload = async () => {
+      const resultado = typeof leitor.result === 'string' ? leitor.result : ''
+      const b64 = resultado.includes(',') ? resultado.split(',').slice(1).join(',') : resultado
+      if (!b64) {
+        window.alert('Falha ao ler o arquivo.')
+        return
+      }
+      try {
+        const tok = tokenDoPainel()
+        const resp = await fetch(urlArte('/ponte-admin/arte/fundo/upload'), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(tok ? { 'X-Panel-Token': tok } : {}),
+          },
+          body: JSON.stringify({ nome: file.name, base64: b64 }),
+        })
+        const j = await resp.json().catch(() => null)
+        if (!resp.ok || !j?.ok) throw new Error(j?.error || `HTTP ${resp.status}`)
+        if (comoSobreposicao) {
+          setCamadas((prev) => [
+            ...prev,
+            { tipo: 'imagem', grupo: 'fundos', nome: j.nome, x: 0.5, y: 0.5, largura: 0.3, opacidade: 1 },
+          ])
+          setUnidadeMsg(`Sobreposição pronta: ${j.nome} — ajusta x/y/largura e ensaia.`)
+        } else {
+          setDraftFundoNome(j.nome)
+          setUnidadeMsg(`Fundo pronto: ${j.nome} — combina com a matriz aberta.`)
+        }
+      } catch (err) {
+        window.alert(err instanceof Error ? err.message : 'Erro no upload do fundo')
+      }
+    }
+    leitor.readAsDataURL(file)
+  }
+
+  const combinarFundo = async () => {
+    if (!aberta || !draftFundoNome) return
+    setUnidadeGuardando(true)
+    try {
+      const tok = tokenDoPainel()
+      const resp = await fetch(urlArte('/ponte-admin/arte/montar'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify({
+          grupo: aberta.grupo,
+          nome: aberta.nome,
+          formato: draftFormatoMontar,
+          titulo: draftTitulo.trim() || aberta.titulo || aberta.nome,
+          serie: draftSerie.trim() || aberta.serie || '',
+          preco: draftPreco.trim() || aberta.preco || '',
+          fundo: draftFundoNome,
+          palacio_id: draftPalacio.trim() ? Number(draftPalacio) : undefined,
+          papel: draftPapel || undefined,
+        }),
+      })
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+      const dados = (await resp.json()) as { arquivo?: string; palacio_id?: number | null }
+      setUnidadeMsg(
+        `Combinada com o fundo (${draftFormatoMontar}): ${dados.arquivo || ''}${
+          dados.palacio_id != null ? ` — ligada ao #${dados.palacio_id}` : ''
+        }`,
+      )
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    } catch (e) {
+      setUnidadeMsg(`Falhou ao combinar: ${(e as Error).message || 'tenta de novo.'}`)
+    } finally {
+      setUnidadeGuardando(false)
+    }
+  }
+
+  const payloadCamadas = () => ({
+    grupo: aberta?.grupo,
+    nome: aberta?.nome,
+    formato: draftFormatoMontar,
+    titulo: draftTitulo.trim() || aberta?.titulo || aberta?.nome || '',
+    serie: draftSerie.trim() || aberta?.serie || '',
+    preco: draftPreco.trim() || aberta?.preco || '',
+    fundo: draftFundoNome || undefined,
+    camadas,
+    palacio_id: draftPalacio.trim() ? Number(draftPalacio) : undefined,
+    papel: draftPapel || undefined,
+  })
+
+  const ensaiarCamadas = async () => {
+    if (!aberta || !camadas.length) return
+    setUnidadeGuardando(true)
+    try {
+      const tok = tokenDoPainel()
+      const resp = await fetch(urlArte('/ponte-admin/arte/preview'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify(payloadCamadas()),
+      })
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+      const dados = (await resp.json()) as { imagem_base64?: string }
+      if (!dados.imagem_base64) throw new Error('resposta sem imagem')
+      setPreviewCamadasSrc(`data:image/png;base64,${dados.imagem_base64}`)
+      setUnidadeMsg('Ensaio pronto — nada foi gravado. Ajusta e salva quando estiver certo.')
+    } catch (e) {
+      setUnidadeMsg(`Falhou ao ensaiar: ${(e as Error).message || 'tenta de novo.'}`)
+    } finally {
+      setUnidadeGuardando(false)
+    }
+  }
+
+  const salvarCamadas = async () => {
+    if (!aberta || !camadas.length) return
+    setUnidadeGuardando(true)
+    try {
+      const tok = tokenDoPainel()
+      const resp = await fetch(urlArte('/ponte-admin/arte/montar'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify(payloadCamadas()),
+      })
+      const dados = (await resp.json().catch(() => null)) as {
+        ok?: boolean
+        arquivo?: string
+        versao?: number
+        palacio_id?: number | null
+        error?: string
+      } | null
+      if (!resp.ok || !dados?.ok) throw new Error(dados?.error || `HTTP ${resp.status}`)
+      setUnidadeMsg(
+        `Camadas salvas: ${dados.arquivo || ''} (versão ${dados.versao ?? '?'})${
+          dados.palacio_id != null ? ` — ligadas ao #${dados.palacio_id}` : ''
+        }. Matriz intacta.`,
+      )
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    } catch (e) {
+      setUnidadeMsg(`Falhou ao salvar camadas: ${(e as Error).message || 'tenta de novo.'}`)
+    } finally {
+      setUnidadeGuardando(false)
+    }
+  }
+
+  const verVersoes = async () => {
+    setUnidadeGuardando(true)
+    try {
+      const tok = tokenDoPainel()
+      const resp = await fetch(urlArte('/ponte-admin/arte/versoes'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify({
+          palacio_id: draftPalacio.trim() ? Number(draftPalacio) : undefined,
+        }),
+      })
+      const dados = (await resp.json().catch(() => null)) as {
+        ok?: boolean
+        versoes?: Array<{ id: number; arquivo: string; palacio_id: number | null; autor: string; criado_em: string }>
+        error?: string
+      } | null
+      if (!resp.ok || !dados?.ok) throw new Error(dados?.error || `HTTP ${resp.status}`)
+      const listaVersoes = dados.versoes || []
+      setVersoesCamadas(listaVersoes)
+      setUnidadeMsg(
+        listaVersoes.length
+          ? `${listaVersoes.length} versão(ões) registada(s) abaixo.`
+          : 'Nenhuma versão de camadas registada ainda.',
+      )
+    } catch (e) {
+      setUnidadeMsg(`Falhou ao listar versões: ${(e as Error).message || 'tenta de novo.'}`)
+    } finally {
+      setUnidadeGuardando(false)
+    }
+  }
+
+  const copiarItem = async (it: DebugArteItem): Promise<DebugArteItem> => {
+    const tok = tokenDoPainel()
+    const resp = await fetch(urlArte('/ponte-admin/arte/copiar'), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(tok ? { 'X-Panel-Token': tok } : {}),
+      },
+      body: JSON.stringify({ grupo: it.grupo, nome: it.nome }),
+    })
+    const j = await resp.json().catch(() => null)
+    if (!resp.ok || !j?.ok) throw new Error(j?.error || `HTTP ${resp.status}`)
+    return {
+      ...it,
+      nome: j.nome,
+      palacio_id: undefined,
+      publicacoes: [],
+      postado: false,
+      thumb: it.thumb?.replace(it.nome, j.nome),
+      full: it.full?.replace(it.nome, j.nome),
+    }
+  }
+
+  const copiarAberta = async () => {
+    if (!aberta) return
+    const nomeAntigo = aberta.nome
+    setUnidadeGuardando(true)
+    try {
+      const copia = await copiarItem(aberta)
+      setAberta(copia)
+      setDraftNomeFicheiro(copia.nome)
+      setUnidadeMsg(
+        `Cópia criada: ${copia.nome} (de ${nomeAntigo}) — o original fica intacto; renomeia, categoriza e vincula a cópia.`,
+      )
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    } catch (e) {
+      setUnidadeMsg(`Falhou ao copiar: ${(e as Error).message || 'tenta de novo.'}`)
+    } finally {
+      setUnidadeGuardando(false)
+    }
+  }
+
+  const apagarItem = async (it: DebugArteItem): Promise<boolean> => {
+    if (
+      !window.confirm(
+        `Apagar o ficheiro ${it.nome} da pasta ${it.grupo}? O ficheiro sai da pasta e deixa de aparecer no Palco. Se estiver ligada a uma publicação, o apagar fica bloqueado. Isto NÃO apaga o story/post.`,
+      )
+    )
+      return false
+    setUnidadeGuardando(true)
+    try {
+      const tok = tokenDoPainel()
+      const resp = await fetch(urlArte('/ponte-admin/arte/apagar'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify({ grupo: it.grupo, nome: it.nome }),
+      })
+      const j = await resp.json().catch(() => null)
+      if (!resp.ok || !j?.ok) throw new Error(j?.error || `HTTP ${resp.status}`)
+      setDragMsg(`Imagem apagada: ${it.nome}`)
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+      return true
+    } catch (e) {
+      const msgErro = (e as Error).message || 'tenta de novo.'
+      setUnidadeMsg(`Falhou ao apagar a imagem: ${msgErro}`)
+      window.alert(`Falhou ao apagar a imagem: ${msgErro}`)
+      return false
+    } finally {
+      setUnidadeGuardando(false)
+    }
+  }
+
+  const apagarAberta = async () => {
+    if (!aberta) return
+    if (await apagarItem(aberta)) fecharAberta()
+  }
+
+  const excluirPublicacao = async (pid: number, rotuloHint?: string) => {
+    const rotuloPub =
+      rotuloHint || pilhaAtual?.rotulo || deckItem?.titulo || aberta?.titulo || `#${pid}`
+    if (
+      !window.confirm(
+        `Excluir o story/post #${pid} (${rotuloPub}) do Palácio?\nRemove o registo da publicação e as ligações às imagens. Os ficheiros ficam nas pastas — para apagar um ficheiro, usa Excluir imagem.`,
+      )
+    )
+      return
+    try {
+      await post('/palacio/delete', { id: pid })
+      fecharAberta()
+      setPilhaSelecionada(null)
+      setOrigemPilha(null)
+      setDeckIdx(0)
+      setDragMsg(`Publicação #${pid} excluída do Palácio (imagens mantidas nas pastas).`)
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    } catch (e) {
+      window.alert(`Falhou ao excluir a publicação: ${(e as Error).message || 'tenta de novo.'}`)
+    }
+  }
+
+  const renomearECategorizar = async () => {
+    if (!aberta || !draftNomeFicheiro.trim()) return
+    setUnidadeGuardando(true)
+    try {
+      const tok = tokenDoPainel()
+      const resp = await fetch(urlArte('/ponte-admin/arte/renomear'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify({
+          grupo: aberta.grupo,
+          nome_atual: aberta.nome,
+          nome_novo: draftNomeFicheiro.trim(),
+          titulo: draftTitulo.trim(),
+          serie: draftSerie.trim(),
+          preco: draftPreco.trim(),
+          arte_numero: draftArte.trim() ? Number(draftArte) : undefined,
+          finalidade: draftFinalidade || undefined,
+          valor: draftValor.trim() ? Number(draftValor.replace(',', '.')) : '',
+          palacio_id: draftPalacio.trim() ? Number(draftPalacio) : undefined,
+          papel: draftPapel || undefined,
+        }),
+      })
+      const j = await resp.json().catch(() => null)
+      if (!resp.ok || !j?.ok) throw new Error(j?.error || `HTTP ${resp.status}`)
+      const nomeAntigo = aberta.nome
+      setAberta({
+        ...aberta,
+        nome: j.nome,
+        titulo: draftTitulo.trim() || aberta.titulo,
+        serie: draftSerie.trim() || aberta.serie,
+        preco: draftPreco.trim() || aberta.preco,
+        arte_numero: draftArte.trim() ? Number(draftArte) : aberta.arte_numero,
+        finalidade: draftFinalidade || aberta.finalidade,
+        valor: draftValor.trim() ? Number(draftValor.replace(',', '.')) : aberta.valor,
+        thumb: aberta.thumb?.replace(nomeAntigo, j.nome),
+        full: aberta.full?.replace(nomeAntigo, j.nome),
+      })
+      setDraftNomeFicheiro(j.nome)
+      setUnidadeMsg(
+        `${j.renomeado ? `Ficheiro renomeado: ${nomeAntigo} → ${j.nome} (categoria guardada)` : `Categoria guardada em ${j.nome}`}${
+          j.palacio_id != null ? ` — integrada ao #${j.palacio_id}` : ''
+        }`,
+      )
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    } catch (e) {
+      setUnidadeMsg(`Falhou ao renomear: ${(e as Error).message || 'tenta de novo.'}`)
     } finally {
       setUnidadeGuardando(false)
     }
@@ -849,8 +1452,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
           {itens.length === 0 ? (
             <p className="mt-3 text-[12px] text-muted">Nenhuma peça com estes filtros.</p>
           ) : ehCampanhaSelecionada ? (
-            <div className="mt-3 space-y-4">
-              <div className="flex items-center justify-center gap-2">
+            <div className="mt-3 flex flex-col gap-3 lg:flex-row">
+              <div className="min-w-0 flex-1 space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -861,8 +1465,12 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 >
                   ‹ Todas as pilhas
                 </button>
+                <span className="text-[12px] font-semibold text-txt">
+                  {pilhaAtual?.rotulo ?? pilhaSelecionada}
+                </span>
                 <span className="text-[11px] text-muted">
-                  {pilhaAtual?.rotulo ?? pilhaSelecionada} · {filhasDaCampanha.length} pilha(s) dentro
+                  {filhasDaCampanha.length} pilha(s) dentro ·{' '}
+                  {filhasDaCampanha.reduce((soma, sp) => soma + sp.itens.length, 0)} cartas
                 </span>
               </div>
               {filhasDaCampanha.length === 0 ? (
@@ -878,7 +1486,33 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                         setPilhaSelecionada(sp.chave)
                         setDeckIdx(0)
                       }}
-                      className={`group relative overflow-hidden rounded-[9px] border p-2 text-left hover:border-accent/60 ${classeTipoPilha(tipoDaPilha(sp))}`}
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('text/plain', `pilha:${sp.chave}`)
+                        e.dataTransfer.effectAllowed = 'move'
+                      }}
+                      onDragOver={(e) => {
+                        e.preventDefault()
+                        setDragAlvo(sp.chave)
+                      }}
+                      onDragLeave={() => setDragAlvo(null)}
+                      onDrop={(e) => {
+                        e.preventDefault()
+                        const chaveArrastada = e.dataTransfer.getData('text/plain')
+                        setDragAlvo(null)
+                        if (chaveArrastada.startsWith('pilha:')) {
+                          juntarPilhasArrasto(chaveArrastada.slice('pilha:'.length), sp.chave)
+                          return
+                        }
+                        const pidDestino = sp.palacio_ids?.[0]
+                        const fonte = [...listaAvulsas, ...itens].find(
+                          (x) => chaveItem(x) === chaveArrastada,
+                        )
+                        if (fonte && pidDestino != null)
+                          void vincularItemAPublicacao(fonte, pidDestino)
+                        else largarSobre(e, sp.itens[0])
+                      }}
+                      className={`group relative overflow-hidden rounded-[9px] border p-2 text-left hover:border-accent/60 ${classeTipoPilha(tipoDaPilha(sp))} ${dragAlvo === sp.chave ? 'ring-2 ring-accent/70' : ''} ${sp.itens.length > 0 && sp.postados === sp.itens.length ? 'shadow-[0_0_14px_rgba(52,211,153,0.35)]' : ''}`}
                       title={`Folhear ${sp.rotulo}`}
                     >
                       <div className="relative h-44">
@@ -904,6 +1538,21 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                         <span className="absolute bottom-1 left-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
                           {rotuloTipoPilha(tipoDaPilha(sp))}
                         </span>
+                        <span
+                          className={`absolute right-1 top-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase backdrop-blur ${
+                            sp.itens.length > 0 && sp.postados === sp.itens.length
+                              ? 'bg-emerald-400/25 text-emerald-200 ring-1 ring-emerald-300/60 shadow-[0_0_10px_rgba(52,211,153,0.65)]'
+                              : (sp.postados ?? 0) > 0
+                                ? 'bg-amber-300/20 text-amber-200'
+                                : 'bg-sky-300/20 text-sky-200'
+                          }`}
+                        >
+                          {sp.itens.length > 0 && sp.postados === sp.itens.length
+                            ? 'Postado'
+                            : (sp.postados ?? 0) > 0
+                              ? 'Parcial'
+                              : 'Planejado'}
+                        </span>
                         <span className="absolute bottom-1 right-1 rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-[#7a1414] tabular-nums">
                           {sp.itens.length} cartas
                         </span>
@@ -925,6 +1574,79 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   ))}
                 </div>
               )}
+              </div>
+              <aside className="w-full shrink-0 space-y-2 lg:w-72">
+                <div className="rounded-[8px] border border-line bg-panel2/50 p-2.5">
+                  <div className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                    Informações da campanha
+                  </div>
+                  <div className="mt-1 text-[12px] font-semibold text-txt">
+                    {pilhaAtual?.rotulo ?? pilhaSelecionada}
+                  </div>
+                  <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11.5px]">
+                    {(
+                      [
+                        [
+                          'Campanha #',
+                          pilhaAtual?.campanha_id != null
+                            ? `#${pilhaAtual.campanha_id}`
+                            : filhasDaCampanha[0]?.campanha_id != null
+                              ? `#${filhasDaCampanha[0].campanha_id}`
+                              : '—',
+                        ],
+                        ['Pilhas dentro', String(filhasDaCampanha.length)],
+                        [
+                          'Posts/reels',
+                          String(
+                            filhasDaCampanha.filter((sp) => tipoDaPilha(sp) !== 'story').length,
+                          ),
+                        ],
+                        [
+                          'Stories',
+                          String(
+                            filhasDaCampanha.filter((sp) => tipoDaPilha(sp) === 'story').length,
+                          ),
+                        ],
+                        [
+                          'Cartas',
+                          String(filhasDaCampanha.reduce((soma, sp) => soma + sp.itens.length, 0)),
+                        ],
+                        [
+                          'Postadas',
+                          String(filhasDaCampanha.reduce((soma, sp) => soma + (sp.postados ?? 0), 0)),
+                        ],
+                        ['Chave', String(pilhaSelecionada ?? '')],
+                      ] as const
+                    ).map(([k, v]) => (
+                      <div key={k}>
+                        <dt className="text-[10px] uppercase tracking-wide text-muted">{k}</dt>
+                        <dd className="break-words text-txt">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div className="mt-2 space-y-1 border-t border-line pt-2">
+                    {filhasDaCampanha.map((sp) => (
+                      <button
+                        key={sp.chave}
+                        type="button"
+                        onClick={() => {
+                          setOrigemPilha(pilhaSelecionada)
+                          setPilhaSelecionada(sp.chave)
+                          setDeckIdx(0)
+                        }}
+                        className="flex w-full items-center justify-between gap-2 rounded-[6px] px-1.5 py-1 text-left text-[11px] text-muted hover:bg-accent/10 hover:text-txt"
+                      title={`Folhear ${sp.rotulo} — arrasta para outra pilha para juntar as duas`}
+                      >
+                        <span className="truncate">{sp.rotulo}</span>
+                        <span className="shrink-0 tabular-nums">{sp.itens.length} cartas</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <p className="text-[10.5px] text-muted">
+                  Clica numa pilha da grelha ou desta lista para folhear as suas cartas.
+                </p>
+              </aside>
             </div>
           ) : (grupo === 'acervo' || pilhaSelecionada) && listaDeck.length === 0 ? (
             <div className="mt-3 rounded-[9px] border border-line bg-panel2/50 p-4 text-center">
@@ -972,7 +1694,11 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                     <button
                       key={chaveItem(it)}
                       type="button"
-                      onClick={() => setDeckIdx(i)}
+                      onClick={() => {
+                        if (i === Math.min(deckIdx, listaDeck.length - 1)) abrirEditor(it)
+                        else setDeckIdx(i)
+                      }}
+                      title="Clica para selecionar; clica outra vez na carta já aberta para ver a imagem individual"
                       draggable
                       onDragStart={(e) => iniciarArrasto(e, it)}
                       onDragEnd={() => setDragAlvo(null)}
@@ -982,7 +1708,6 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       }}
                       onDragLeave={() => setDragAlvo(null)}
                       onDrop={(e) => largarSobre(e, it)}
-                      title={it.titulo || it.nome}
                       className={`w-28 shrink-0 overflow-hidden rounded-[7px] border text-left lg:w-full ${
                         i === Math.min(deckIdx, listaDeck.length - 1)
                           ? 'border-accent'
@@ -1014,9 +1739,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 <div className="absolute inset-0 rotate-[1.5deg] rounded-[10px] border border-line bg-panel2/70" />
                 <button
                   type="button"
-                  onClick={avancarDeck}
+                  onClick={() => abrirEditor(deckItem)}
                   className="relative block w-full overflow-hidden rounded-[10px] border border-line bg-panel2/50"
-                  title="Próxima carta"
+                  title="Abrir imagem individual"
                 >
                   {deckItem.thumb ? (
                     <ThumbImg
@@ -1040,25 +1765,9 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                     </span>
                   )}
                 </div>
-                <div className="text-[11px] text-muted">
-                  {(deckItem.arte_numero ?? deckItem.numero) != null
-                    ? `#${deckItem.arte_numero ?? deckItem.numero} · `
-                    : ''}
-                  {deckItem.serie || 'Acervo PNG'}
-                  {deckItem.preco ? ` · ${deckItem.preco}` : ''}
-                  {deckItem.uso ? ` · ${deckItem.uso}` : ''}
-                  {deckItem.valor != null && !deckItem.preco ? ` · R$ ${deckItem.valor}` : ''}
-                  {deckItem.finalidade ? ` · ${deckItem.finalidade}` : ''}
-                  {deckItem.campanha_id != null ? ` · campanha #${deckItem.campanha_id}` : ''}
-                  {deckItem.agente ? ` · ${deckItem.agente}` : ''}
-                  {` · ${rotuloEstadoArte(estadoArteDe(deckItem))}${deckItem.estado_arte === 'matriz' && deckItem.transparente_pct != null ? ` (${deckItem.transparente_pct}% transp.)` : ''}`}
-                  {deckItem.correcao ? ` · ${deckItem.correcao}` : ''}
-                  {deckItem.post_ref ? ` · ${deckItem.post_ref.rotulo}` : ''}
-                  {deckItem.palacio_id != null ? ` · #${deckItem.palacio_id}` : ''}
-                  {deckItem.papel ? ` · ${deckItem.papel}` : ''}
-                  {deckItem.publicacoes && deckItem.publicacoes.length > 1
-                    ? ` · carrossel ×${deckItem.publicacoes.length}`
-                    : ''}
+                <div className="text-[11px] text-muted tabular-nums">
+                  {Math.min(deckIdx + 1, listaDeck.length)}/{listaDeck.length} ·{' '}
+                  {rotuloEstadoArte(estadoArteDe(deckItem))}
                 </div>
               </div>
               <div className="mt-2 flex items-center justify-center gap-2">
@@ -1094,7 +1803,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setAberta(deckItem)}
+                  onClick={() => abrirGrande(deckItem)}
                   className="touch-alvo rounded-[7px] border border-accent/50 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent"
                 >
                   Ver grande
@@ -1110,7 +1819,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setAberta(deckItem)}
+                    onClick={() => abrirEditor(deckItem)}
                     title="Define papel e dia na Unidade para virar post/story"
                     className="touch-alvo rounded-[7px] border border-ok/40 bg-ok/10 px-2.5 py-1 text-[11px] font-semibold text-ok hover:bg-ok/20"
                   >
@@ -1175,30 +1884,330 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 Folheia carta a carta ou salta pela lista da pilha.
               </p>
                 </div>
+                <aside className="w-full shrink-0 space-y-2 lg:w-72">
+                  <div className="rounded-[8px] border border-accent/30 bg-accent/5 p-2.5">
+                    <div className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                      {pilhaAtual?.tipo === 'story' ? 'Informações do story' : 'Informações do post'}
+                    </div>
+                    <div className="mt-1 text-[12px] font-semibold text-txt">
+                      {pilhaAtual?.rotulo || deckItem.titulo || deckItem.nome}
+                    </div>
+                    <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11.5px]">
+                      {(
+                        [
+                          ['Publicação #', pidDoDeck != null ? `#${pidDoDeck}` : ''],
+                          [
+                            'Estado do post',
+                            rotuloEstadoPost(
+                              pubDaPilha,
+                              deckItem.postado ||
+                                (pilhaAtual != null &&
+                                  pilhaAtual.itens.length > 0 &&
+                                  pilhaAtual.postados === pilhaAtual.itens.length),
+                            ) ||
+                              (pidDoDeck != null ? 'Planejado' : ''),
+                          ],
+                          [
+                            'Dia do post',
+                            [pubDaPilha?.dia, pubDaPilha?.hora].filter(Boolean).join(' ') ||
+                              deckItem.dia_palacio ||
+                              '',
+                          ],
+                          ['Formato', pubDaPilha?.formato || deckItem.formato || ''],
+                          ['Legenda', pubDaPilha?.texto || pilhaAtual?.rotulo || ''],
+                          ['Tipo da imagem', tipoDoDeck],
+                          ['Processo', `${rotuloEstadoArte(estadoArteDe(deckItem))} → Final`],
+                        ] as const
+                      )
+                        .filter(([, v]) => !!v)
+                        .map(([k, v]) => (
+                          <div key={k}>
+                            <dt className="text-[10px] uppercase tracking-wide text-muted">{k}</dt>
+                            <dd className="break-words text-txt">{v}</dd>
+                          </div>
+                        ))}
+                    </dl>
+                    <div className="mt-2 flex flex-col gap-1.5 border-t border-line pt-2">
+                      <button
+                        type="button"
+                        disabled={unidadeGuardando}
+                        onClick={() => void apagarItem(deckItem)}
+                        className="touch-alvo rounded-[7px] border border-err/40 bg-err/5 px-2.5 py-1 text-[11px] font-semibold text-err hover:bg-err/10 disabled:opacity-50"
+                        title="Apaga só o ficheiro desta carta da pasta; o story/post continua"
+                      >
+                        Excluir imagem
+                      </button>
+                      {pidDoDeck != null && (
+                        <button
+                          type="button"
+                          disabled={unidadeGuardando}
+                          onClick={() => void excluirPublicacao(pidDoDeck, pilhaAtual?.rotulo)}
+                          className="touch-alvo rounded-[7px] border border-err/60 bg-err/15 px-2.5 py-1 text-[11px] font-semibold text-err hover:bg-err/25 disabled:opacity-50"
+                          title="Remove o registo do story/post no Palácio; os ficheiros ficam nas pastas"
+                        >
+                          Excluir {pilhaAtual?.tipo === 'story' ? 'story' : 'post'} #{pidDoDeck}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="rounded-[8px] border border-line bg-panel2/50 p-2.5">
+                    <div className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                      Informações da carta
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[9.5px] font-bold uppercase ${
+                          estadoArteDe(deckItem) === 'final'
+                            ? 'bg-amber-300/20 text-amber-200'
+                            : estadoArteDe(deckItem) === 'formacao'
+                              ? 'bg-sky-300/20 text-sky-200'
+                              : 'bg-white/10 text-white/85'
+                        }`}
+                      >
+                        {rotuloEstadoArte(estadoArteDe(deckItem))}
+                      </span>
+                      {deckItem.postado && (
+                        <span className="rounded-full border border-ok/40 bg-ok/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-ok">
+                          Postado
+                        </span>
+                      )}
+                    </div>
+                    <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11.5px]">
+                      {(
+                        [
+                          [
+                            'Arte',
+                            (deckItem.arte_numero ?? deckItem.numero) != null
+                              ? `#${deckItem.arte_numero ?? deckItem.numero}`
+                              : '',
+                          ],
+                          ['Série', deckItem.serie || 'Acervo PNG'],
+                          ['Preço', deckItem.preco || ''],
+                          ['Valor', deckItem.valor != null ? `R$ ${deckItem.valor}` : ''],
+                          [
+                            'Transparência',
+                            deckItem.estado_arte === 'matriz' && deckItem.transparente_pct != null
+                              ? `${deckItem.transparente_pct}%`
+                              : '',
+                          ],
+                          ['Uso', deckItem.uso || ''],
+                          ['Finalidade', deckItem.finalidade || ''],
+                          [
+                            'Campanha',
+                            deckItem.campanha_id != null ? `#${deckItem.campanha_id}` : '',
+                          ],
+                          ['Agente', deckItem.agente || ''],
+                          [
+                            'Publicação',
+                            deckItem.palacio_id != null
+                              ? `#${deckItem.palacio_id}${deckItem.papel ? ` · ${deckItem.papel}` : ''}`
+                              : '',
+                          ],
+                          ['Pilha atual', pilhaAtual?.rotulo || ''],
+                          [
+                            'Estado do post',
+                            rotuloEstadoPost(deckItem.publicacoes?.[0], deckItem.postado),
+                          ],
+                          [
+                            'Dia do post',
+                            [deckItem.publicacoes?.[0]?.dia, deckItem.publicacoes?.[0]?.hora]
+                              .filter(Boolean)
+                              .join(' '),
+                          ],
+                          ['Formato do post', deckItem.publicacoes?.[0]?.formato || ''],
+                          ['Na campanha', deckItem.post_ref?.rotulo || ''],
+                          [
+                            'Carrossel',
+                            deckItem.publicacoes && deckItem.publicacoes.length > 1
+                              ? `×${deckItem.publicacoes.length} publicações`
+                              : '',
+                          ],
+                          ['Correção', deckItem.correcao || ''],
+                          ['Pasta', deckItem.pasta || ''],
+                          ['Ficheiro', deckItem.nome],
+                        ] as const
+                      )
+                        .filter(([, v]) => !!v)
+                        .map(([k, v]) => (
+                          <div key={k}>
+                            <dt className="text-[10px] uppercase tracking-wide text-muted">{k}</dt>
+                            <dd className="break-words text-txt">{v}</dd>
+                          </div>
+                        ))}
+                    </dl>
+                  </div>
+                  <div className="rounded-[8px] border border-line bg-panel2/50 p-2.5">
+                    <div className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                      Composição
+                    </div>
+                    <div className="mt-1.5 space-y-1 text-[11px]">
+                      {primitivasDe(deckItem).length > 0 ? (
+                        primitivasDe(deckItem).map((x) => (
+                          <button
+                            key={chaveItem(x)}
+                            type="button"
+                            onClick={() => abrirEditor(x)}
+                            className="flex w-full items-center justify-between gap-2 rounded-[6px] px-1.5 py-1 text-left text-muted hover:bg-accent/10 hover:text-txt"
+                            title={`Abrir a primitiva ${x.nome} (${x.grupo})`}
+                          >
+                            <span className="truncate">
+                              Primitiva · {x.titulo || x.nome}
+                            </span>
+                            <span className="shrink-0">{x.grupo}</span>
+                          </button>
+                        ))
+                      ) : (
+                        <p className="text-muted">Sem primitiva reconhecível por nome/número.</p>
+                      )}
+                      {(dados?.grupos?.fundos?.itens ?? []).map((f) => (
+                        <button
+                          key={chaveItem(f)}
+                          type="button"
+                          onClick={() => abrirEditor(f)}
+                          className="flex w-full items-center justify-between gap-2 rounded-[6px] px-1.5 py-1 text-left text-muted hover:bg-accent/10 hover:text-txt"
+                          title={`Abrir o fundo/textura ${f.nome}`}
+                        >
+                          <span className="truncate">Fundo/textura · {f.titulo || f.nome}</span>
+                          <span className="shrink-0">fundos</span>
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={unidadeGuardando}
+                      onClick={() =>
+                        void (async () => {
+                          try {
+                            const copia = await copiarItem(deckItem)
+                            abrirEditor(copia)
+                          } catch (e) {
+                            setDragMsg(
+                              `Falhou ao copiar: ${(e as Error).message || 'tenta de novo.'}`,
+                            )
+                          }
+                        })()
+                      }
+                      className="touch-alvo mt-2 w-full rounded-[7px] border border-accent/50 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent disabled:opacity-50"
+                      title="Copia a imagem fechada na mesma pasta para editar a cópia (renomear, categorizar, vincular) sem tocar no original"
+                    >
+                      Copiar imagem para editar
+                    </button>
+                  </div>
+                  <p className="text-[10.5px] text-muted">
+                    Ligar a publicação, montar moldura, fundo ou apagar: abre com “Usar esta…”.
+                    {(pilhaAtual?.palacio_ids?.[0] ?? deckItem.palacio_id) != null
+                      ? ` Para juntar mais artes a este post, liga a carta ao #${pilhaAtual?.palacio_ids?.[0] ?? deckItem.palacio_id}.`
+                      : ''}
+                  </p>
+                </aside>
               </div>
             </div>
           ) : !pilhaSelecionada && grupo === '' ? (
             <div className="mt-3 space-y-4">
               <div>
-                <h3 className="mb-2 text-[12px] font-semibold text-txt">Pilhas por categoria</h3>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                  {gruposPilha.pilhas.map((p) => (
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <h3 className="text-[12px] font-semibold text-txt">Pilhas por categoria</h3>
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                    Organizar:
+                  </span>
+                  {(
+                    [
+                      ['secoes', 'Por secções'],
+                      ['espalhadas', 'Espalhadas'],
+                    ] as const
+                  ).map(([valor, texto]) => (
                     <button
-                      key={p.chave}
+                      key={valor}
+                      type="button"
+                      onClick={() => setOrgPilhas(valor)}
+                      className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                        orgPilhas === valor
+                          ? 'border-accent/60 bg-accent/15 text-accent'
+                          : 'border-line bg-panel text-muted hover:text-txt'
+                      }`}
+                      title={
+                        valor === 'secoes'
+                          ? 'Campanhas, posts/stories/reels e coleções de origem em secções separadas'
+                          : 'Todas as pilhas juntas na grelha, sem secções'
+                      }
+                    >
+                      {texto}
+                    </button>
+                  ))}
+                </div>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                  {(orgPilhas === 'secoes'
+                    ? [...gruposPilha.pilhas].sort(
+                        (a, b) =>
+                          ordemSecaoPilha(tipoDaPilha(a)) - ordemSecaoPilha(tipoDaPilha(b)) ||
+                          a.rotulo.localeCompare(b.rotulo),
+                      )
+                    : gruposPilha.pilhas
+                  ).map((p, idx, arr) => {
+                      const secaoPilha = secaoDePilha(tipoDaPilha(p))
+                      const mudouSecaoPilha =
+                        orgPilhas === 'secoes' &&
+                        (idx === 0 || secaoDePilha(tipoDaPilha(arr[idx - 1])) !== secaoPilha)
+                      return (
+                        <Fragment key={p.chave}>
+                          {mudouSecaoPilha && (
+                            <div className="col-span-full mt-1 flex flex-wrap items-baseline gap-x-2 border-b border-line pb-1">
+                              <span className="text-[11.5px] font-bold text-txt">{secaoPilha}</span>
+                              <span className="text-[10.5px] text-muted">
+                                {secaoPilha === 'Campanhas'
+                                  ? 'pilhas-mãe — dentro estão as suas subpilhas de posts, stories e reels'
+                                  : secaoPilha === 'Coleções de origem'
+                                    ? 'pastas do Drive de onde saem as artes — não são posts'
+                                    : 'publicações e as tuas pilhas, ainda sem campanha ou fora dela'}
+                              </span>
+                            </div>
+                          )}
+                          <button
+                            key={p.chave}
                       type="button"
                       onClick={() => {
                         setOrigemPilha(null)
                         setPilhaSelecionada(p.chave)
                         setDeckIdx(0)
                       }}
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('text/plain', `pilha:${p.chave}`)
+                        e.dataTransfer.effectAllowed = 'move'
+                      }}
                       onDragOver={(e) => {
                         e.preventDefault()
                         setDragAlvo(p.chave)
                       }}
                       onDragLeave={() => setDragAlvo(null)}
-                      onDrop={(e) => largarSobre(e)}
+                      onDrop={(e) => {
+                        const dadosArrasto = e.dataTransfer.getData('text/plain')
+                        if (dadosArrasto.startsWith('pilha:')) {
+                          e.preventDefault()
+                          setDragAlvo(null)
+                          juntarPilhasArrasto(dadosArrasto.slice('pilha:'.length), p.chave)
+                          return
+                        }
+                        const fontePilha = [...listaAvulsas, ...itens].find(
+                          (x) => chaveItem(x) === dadosArrasto,
+                        )
+                        const pidPilha = p.palacio_ids?.[0]
+                        if (fontePilha && pidPilha != null) {
+                          e.preventDefault()
+                          setDragAlvo(null)
+                          void vincularItemAPublicacao(fontePilha, pidPilha)
+                        } else if (
+                          fontePilha &&
+                          (tipoDaPilha(p) === 'colecao' || tipoDaPilha(p) === 'minha')
+                        ) {
+                          e.preventDefault()
+                          setDragAlvo(null)
+                          setPilhasNomeadas((prev) => ({ ...prev, [dadosArrasto]: p.rotulo }))
+                          setDragMsg(`“${fontePilha.nome}” entrou em “${p.rotulo}”`)
+                        } else largarSobre(e)
+                      }}
                       className={`group relative overflow-hidden rounded-[9px] border p-2 text-left hover:border-accent/60 ${classeTipoPilha(tipoDaPilha(p))} ${dragAlvo === p.chave ? 'ring-2 ring-accent/70' : ''}`}
-                      title={`Folhear ${p.rotulo}`}
+                      title={`Folhear ${p.rotulo} — arrasta para outra pilha para juntar as duas`}
                     >
                       <div className="absolute inset-1 rotate-[-2deg] rounded-[8px] border border-white/20 bg-[#5f1010]" />
                       <div className="absolute inset-1 rotate-[1.5deg] rounded-[8px] border border-white/15 bg-[#6d1212]" />
@@ -1225,6 +2234,21 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                         <span className="absolute bottom-1 left-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
                           {rotuloTipoPilha(tipoDaPilha(p))}
                         </span>
+                        <span
+                          className={`absolute right-1 top-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase backdrop-blur ${
+                            p.itens.length > 0 && p.postados === p.itens.length
+                              ? 'bg-emerald-400/25 text-emerald-200 ring-1 ring-emerald-300/60 shadow-[0_0_10px_rgba(52,211,153,0.65)]'
+                              : (p.postados ?? 0) > 0
+                                ? 'bg-amber-300/20 text-amber-200'
+                                : 'bg-sky-300/20 text-sky-200'
+                          }`}
+                        >
+                          {p.itens.length > 0 && p.postados === p.itens.length
+                            ? 'Postado'
+                            : (p.postados ?? 0) > 0
+                              ? 'Parcial'
+                              : 'Planejado'}
+                        </span>
                         <span className="absolute bottom-1 right-1 rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-[#7a1414] tabular-nums">
                           {p.itens.length} cartas
                         </span>
@@ -1247,8 +2271,10 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                           clica para folhear
                         </div>
                       </div>
-                    </button>
-                  ))}
+                          </button>
+                        </Fragment>
+                      )
+                    })}
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -1279,13 +2305,19 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   </button>
                 ))}
               </div>
-              <div>
+              <div className={filtroPilha ? undefined : 'border-t border-dashed border-white/25 pt-4'}>
                 <h3 className="mb-2 text-[12px] font-semibold text-txt">
                   {filtroPilha
                     ? (gruposPilha.pilhas.find((p) => p.chave === filtroPilha)?.rotulo ??
                       filtroPilha)
-                    : 'Avulsas'}
+                    : 'Avulsas — abaixo das pilhas'}
                 </h3>
+                {!filtroPilha && (
+                  <p className="mb-2 text-[11px] text-muted">
+                    Fora de pilhas, separadas por linhas: matrizes transparentes, em formação e
+                    finais com moldura. Arrastar duas cartas cria uma pilha nova.
+                  </p>
+                )}
                 {listaAvulsas.length === 0 ? (
                   <p className="text-[12px] text-muted">
                     {filtroPilha
@@ -1294,11 +2326,29 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   </p>
                 ) : (
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                    {listaAvulsas.map((it) => (
-                      <button
-                        key={`${it.grupo}:${it.nome}`}
+                    {linhasAvulsas.map((it, idx) => {
+                      const estAvulsa = estadoArteDe(it)
+                      const mudouLinha =
+                        !filtroPilha &&
+                        (idx === 0 || estadoArteDe(linhasAvulsas[idx - 1]) !== estAvulsa)
+                      return (
+                        <Fragment key={`${it.grupo}:${it.nome}`}>
+                          {mudouLinha && (
+                            <div className="col-span-full mt-1 flex flex-wrap items-baseline gap-x-2 border-b border-line pb-1">
+                              <span className="text-[11.5px] font-bold text-txt">
+                                {CABECALHO_LINHA_AVULSA[estAvulsa]?.rotulo ?? estAvulsa}
+                                <span className="ml-1.5 font-medium text-muted">
+                                  {linhasAvulsas.filter((x) => estadoArteDe(x) === estAvulsa).length}
+                                </span>
+                              </span>
+                              <span className="text-[10.5px] text-muted">
+                                {CABECALHO_LINHA_AVULSA[estAvulsa]?.detalhe}
+                              </span>
+                            </div>
+                          )}
+                          <button
                         type="button"
-                        onClick={() => setAberta(it)}
+                        onClick={() => abrirEditor(it)}
                   draggable
                   onDragStart={(e) => iniciarArrasto(e, it)}
                   onDragEnd={() => setDragAlvo(null)}
@@ -1358,6 +2408,11 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                                 Postado
                               </span>
                             )}
+                            {!it.postado && it.palacio_id != null && (
+                              <span className="rounded-full border border-sky-300/40 bg-sky-300/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-sky-200">
+                                Planejado
+                              </span>
+                            )}
                             {it.palacio_id != null && (
                               <span className="rounded bg-accent/15 px-1 py-0.5 text-[9px] font-bold text-accent">
                                 #{it.palacio_id}
@@ -1391,8 +2446,10 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                             {it.valor != null ? `R$ ${it.valor}` : it.preco || grupos[it.grupo]?.rotulo || it.grupo}
                           </div>
                         </div>
-                      </button>
-                    ))}
+                          </button>
+                        </Fragment>
+                      )
+                    })}
                   </div>
                 )}
               </div>
@@ -1450,7 +2507,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 <button
                   key={`${it.grupo}:${it.nome}`}
                   type="button"
-                  onClick={() => setAberta(it)}
+                  onClick={() => abrirEditor(it)}
                   draggable
                   onDragStart={(e) => iniciarArrasto(e, it)}
                   onDragEnd={() => setDragAlvo(null)}
@@ -1508,7 +2565,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
       {aberta && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-          onClick={() => setAberta(null)}
+          onClick={() => fecharAberta()}
         >
           <div
             className="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-[12px] border border-line bg-panel p-3.5"
@@ -1531,7 +2588,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
               </div>
               <button
                 type="button"
-                onClick={() => setAberta(null)}
+                onClick={() => fecharAberta()}
                 className="rounded-[7px] border border-line bg-panel p-1.5 text-muted hover:text-txt"
                 aria-label="Fechar"
               >
@@ -1544,7 +2601,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                 <ThumbImg
                   rel={aberta.full}
                   alt={aberta.nome}
-                  className={`max-h-[58vh] w-full rounded-[8px] ${fundoArte(aberta)} object-contain`}
+                  className={`${abertaGrande ? 'max-h-[74vh]' : 'max-h-[58vh]'} w-full rounded-[8px] ${fundoArte(aberta)} object-contain`}
                 />
               ) : (
                 <div className="flex h-40 items-center justify-center rounded-[8px] bg-[#7a1414] text-[12px] text-white/85">
@@ -1622,10 +2679,85 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                     ? 'Matriz já ligada a uma publicação, ainda sem fundo — montar a moldura em baixo para finalizar.'
                     : 'Matriz transparente — ligar a uma publicação e montar a moldura em baixo.'}
               </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAbertaGrande(false)
+                    window.setTimeout(
+                      () => document.getElementById('unidade-nome-ficheiro')?.focus(),
+                      80,
+                    )
+                  }}
+                  className="touch-alvo rounded-[7px] border border-accent/50 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent"
+                  title="Renomeia o ficheiro físico na pasta de origem e guarda a categoria"
+                >
+                  Renomear…
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAbertaGrande(false)
+                    window.setTimeout(
+                      () => document.getElementById('unidade-palacio-id')?.focus(),
+                      80,
+                    )
+                  }}
+                  className="touch-alvo rounded-[7px] border border-line bg-panel px-2.5 py-1 text-[11px] font-semibold text-txt hover:border-accent"
+                  title="Escreve o #ID do post e Adicionar a esta publicação"
+                >
+                  Vincular a post…
+                </button>
+                {(aberta.publicacoes ?? []).map((v) => (
+                  <button
+                    key={v.palacio_id}
+                    type="button"
+                    disabled={unidadeGuardando}
+                    onClick={() => void acaoPublicacao('remover', v.palacio_id)}
+                    className="touch-alvo rounded-[7px] border border-err/40 bg-err/10 px-2.5 py-1 text-[11px] font-semibold text-err hover:bg-err/20 disabled:opacity-50"
+                    title={`Desvincular do post #${v.palacio_id} (o ficheiro fica na pasta de origem)`}
+                  >
+                    Desvincular #{v.palacio_id}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  disabled={unidadeGuardando}
+                  onClick={() => void apagarAberta()}
+                  className="touch-alvo rounded-[7px] border border-err/50 bg-err/10 px-2.5 py-1 text-[11px] font-semibold text-err hover:bg-err/20 disabled:opacity-50"
+                  title="Apaga o ficheiro da pasta de origem (bloqueado se ligada a uma publicação)"
+                >
+                  Apagar imagem
+                </button>
+                {aberta.palacio_id != null && (
+                  <button
+                    type="button"
+                    disabled={unidadeGuardando}
+                    onClick={() =>
+                      void excluirPublicacao(aberta.palacio_id as number, aberta.titulo || aberta.nome)
+                    }
+                    className="touch-alvo rounded-[7px] border border-err/60 bg-err/15 px-2.5 py-1 text-[11px] font-semibold text-err hover:bg-err/25 disabled:opacity-50"
+                    title="Remove o registo do story/post no Palácio; os ficheiros ficam nas pastas"
+                  >
+                    Excluir story/post #{aberta.palacio_id}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={unidadeGuardando}
+                  onClick={() => void copiarAberta()}
+                  className="touch-alvo rounded-[7px] border border-accent/50 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent disabled:opacity-50"
+                  title="Copia o ficheiro na mesma pasta; renomeia, categoriza e vincula a cópia sem tocar no original"
+                >
+                  Copiar imagem
+                </button>
+              </div>
             </div>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11.5px]">
               {(
                 [
+                  ['Pasta de origem', aberta.pasta],
+                  ['Ficheiro', aberta.nome],
                   ['Valor', aberta.valor != null ? `R$ ${aberta.valor}` : ''],
                   ['Finalidade', aberta.finalidade],
                   ['Campanha', aberta.campanha_id != null ? `#${aberta.campanha_id}` : ''],
@@ -1645,9 +2777,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   </div>
                 ))}
             </dl>
-            {((aberta.numero != null &&
-              ['acervo', 'previas', 'recortes'].includes(aberta.grupo)) ||
-              ['flash', 'curadoria', 'posts'].includes(aberta.grupo)) && (
+            {!abertaGrande && (
                 <div className="mt-3 rounded-[8px] border border-line bg-panel2/50 p-2.5">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">
@@ -1727,12 +2857,15 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       <option value="post">Post</option>
                       <option value="story">Story</option>
                       <option value="reel">Reel</option>
+                      <option value="lamina">Lâmina</option>
                     </select>
                     <input
+                      id="unidade-palacio-id"
                       type="text"
                       value={draftPalacio}
                       onChange={(e) => setDraftPalacio(e.target.value.replace(/^\D+/, ''))}
                       placeholder="#ID publicação"
+                      list="publicacoes-sugestoes"
                       className="input w-[110px]"
                       inputMode="numeric"
                     />
@@ -1744,13 +2877,33 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       title="Dia da publicação (usado ao criar nova)"
                     />
                   </div>
-                  {!['acervo', 'previas', 'recortes'].includes(aberta.grupo) && (
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <input
+                      id="unidade-nome-ficheiro"
+                      type="text"
+                      value={draftNomeFicheiro}
+                      onChange={(e) => setDraftNomeFicheiro(e.target.value)}
+                      placeholder="nome do ficheiro (ex.: 52_demonio_capela_cruzes.png)"
+                      className="input min-w-[220px] flex-1"
+                      title="Nome físico do ficheiro na pasta do grupo — a extensão fica a mesma"
+                    />
+                    <button
+                      type="button"
+                      disabled={unidadeGuardando || !draftNomeFicheiro.trim()}
+                      onClick={() => void renomearECategorizar()}
+                      className="touch-alvo rounded-[7px] border border-accent/50 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent disabled:opacity-50"
+                      title="Renomeia o ficheiro na pasta, guarda título/série/preço/finalidade e, com #ID preenchido, integra a carta ao post"
+                    >
+                      Renomear e salvar
+                    </button>
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <input
                         type="text"
                         value={draftSerie}
                         onChange={(e) => setDraftSerie(e.target.value)}
                         placeholder="Série…"
+                        list="series-sugestoes"
                         className="input w-[130px]"
                       />
                       <input
@@ -1758,6 +2911,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                         value={draftPreco}
                         onChange={(e) => setDraftPreco(e.target.value)}
                         placeholder="Preço…"
+                        list="precos-sugestoes"
                         className="input w-[110px]"
                       />
                       <input
@@ -1769,7 +2923,30 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                         inputMode="numeric"
                       />
                     </div>
-                  )}
+                    <datalist id="series-sugestoes">
+                      {(dados?.series ?? []).map((s) => (
+                        <option key={s} value={s} />
+                      ))}
+                    </datalist>
+                    <datalist id="precos-sugestoes">
+                      {['R$ 300', 'R$ 500', 'R$ 700', '2 por R$ 300', '2× R$ 350'].map((p) => (
+                        <option key={p} value={p} />
+                      ))}
+                    </datalist>
+                    <datalist id="publicacoes-sugestoes">
+                      {sugestoesPublicacoes.map(([pid, rotulo]) => (
+                        <option key={pid} value={pid} label={rotulo}>
+                          {rotulo}
+                        </option>
+                      ))}
+                    </datalist>
+                    <datalist id="campanhas-sugestoes">
+                      {(dados?.pilhas ?? [])
+                        .filter((p) => p.campanha_id != null)
+                        .map((p) => (
+                          <option key={p.chave} value={String(p.campanha_id ?? '')} label={p.rotulo} />
+                        ))}
+                    </datalist>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <input
                       type="text"
@@ -1790,12 +2967,16 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       <option value="desenho">Desenho</option>
                       <option value="post">Post</option>
                       <option value="composicao">Composição</option>
+                      <option value="textura">Textura (papel)</option>
+                      <option value="fundo">Fundo</option>
+                      <option value="frame">Frame final</option>
                     </select>
                     <input
                       type="text"
                       value={draftCampanha}
                       onChange={(e) => setDraftCampanha(e.target.value.replace(/^\D+/, ''))}
                       placeholder="Campanha #"
+                      list="campanhas-sugestoes"
                       className="input w-[100px]"
                       inputMode="numeric"
                     />
@@ -1895,6 +3076,187 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                     >
                       Montar moldura
                     </button>
+                    <label className="touch-alvo rounded-[7px] border border-dashed border-line bg-panel px-2.5 py-1 text-[11px] font-semibold text-muted hover:text-txt cursor-pointer">
+                      Enviar fundo
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="hidden"
+                        disabled={unidadeGuardando}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0] ?? null
+                          e.currentTarget.value = ''
+                          enviarFundo(f)
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      disabled={unidadeGuardando || !draftFundoNome}
+                      onClick={() => void combinarFundo()}
+                      className="touch-alvo rounded-[7px] border border-accent/50 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent disabled:opacity-50"
+                      title="Combina a matriz aberta sobre o fundo enviado, com a moldura oficial; com #ID preenchido, o final fica ligado à publicação"
+                    >
+                      Combinar com o fundo
+                    </button>
+                    {draftFundoNome && (
+                      <span className="text-[11px] text-muted">fundo: {draftFundoNome}</span>
+                    )}
+                    <div className="flex w-full flex-wrap items-center gap-1.5 border-t border-line pt-1.5">
+                      <span className="text-[11px] font-semibold text-muted">Camadas:</span>
+                      <input
+                        value={novaCamadaTexto}
+                        onChange={(e) => setNovaCamadaTexto(e.target.value)}
+                        placeholder="Texto da camada"
+                        className="rounded-[7px] border border-line bg-panel2 px-2 py-1 text-[11px] text-txt"
+                      />
+                      <button
+                        type="button"
+                        disabled={unidadeGuardando || !novaCamadaTexto.trim()}
+                        onClick={() => {
+                          setCamadas((prev) => [
+                            ...prev,
+                            { tipo: 'texto', texto: novaCamadaTexto.trim(), x: 0.5, y: 0.85, tamanho: 54, cor: 'tinta' },
+                          ])
+                          setNovaCamadaTexto('')
+                        }}
+                        className="touch-alvo rounded-[7px] border border-line bg-panel px-2.5 py-1 text-[11px] font-semibold text-muted hover:text-txt disabled:opacity-50"
+                      >
+                        Adicionar texto
+                      </button>
+                      <label className="touch-alvo rounded-[7px] border border-dashed border-line bg-panel px-2.5 py-1 text-[11px] font-semibold text-muted hover:text-txt cursor-pointer">
+                        Enviar sobreposição
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          className="hidden"
+                          disabled={unidadeGuardando}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0] ?? null
+                            e.currentTarget.value = ''
+                            enviarFundo(f, true)
+                          }}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        disabled={unidadeGuardando || !camadas.length}
+                        onClick={() => void ensaiarCamadas()}
+                        className="touch-alvo rounded-[7px] border border-line bg-panel px-2.5 py-1 text-[11px] font-semibold text-muted hover:text-txt disabled:opacity-50"
+                        title="Ensaia as camadas sem gravar nada"
+                      >
+                        Ensaio
+                      </button>
+                      <button
+                        type="button"
+                        disabled={unidadeGuardando || !camadas.length}
+                        onClick={() => void salvarCamadas()}
+                        className="touch-alvo rounded-[7px] border border-accent/50 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent disabled:opacity-50"
+                        title="Salva o final por camadas como ficheiro novo, com versão registada; a matriz nunca é alterada"
+                      >
+                        Salvar camadas
+                      </button>
+                      <button
+                        type="button"
+                        disabled={unidadeGuardando}
+                        onClick={() => void verVersoes()}
+                        className="touch-alvo rounded-[7px] border border-line bg-panel px-2.5 py-1 text-[11px] font-semibold text-muted hover:text-txt disabled:opacity-50"
+                        title="Lista as últimas composições por camadas guardadas (com #ID preenchido, só as dessa publicação)"
+                      >
+                        Versões
+                      </button>
+                      {camadas.map((c, i) => (
+                        <span key={i} className="flex flex-wrap items-center gap-1 rounded-[7px] border border-line bg-panel2 px-1.5 py-1">
+                          <span className="text-[11px] text-muted">
+                            {c.tipo === 'imagem' ? `🖼 ${c.nome || ''}` : `T “${(c.texto || '').slice(0, 18)}”`}
+                          </span>
+                          <label className="text-[10px] text-muted">
+                            x{' '}
+                            <input
+                              type="number" step="0.05" min="0" max="1" value={c.x}
+                              onChange={(e) => setCamadas((prev) => prev.map((cc, ci) => (ci === i ? { ...cc, x: Number(e.target.value) } : cc)))}
+                              className="w-14 rounded border border-line bg-panel px-1 py-0.5 text-[11px] text-txt"
+                            />
+                          </label>
+                          <label className="text-[10px] text-muted">
+                            y{' '}
+                            <input
+                              type="number" step="0.05" min="0" max="1" value={c.y}
+                              onChange={(e) => setCamadas((prev) => prev.map((cc, ci) => (ci === i ? { ...cc, y: Number(e.target.value) } : cc)))}
+                              className="w-14 rounded border border-line bg-panel px-1 py-0.5 text-[11px] text-txt"
+                            />
+                          </label>
+                          {c.tipo === 'imagem' ? (
+                            <>
+                              <label className="text-[10px] text-muted">
+                                larg{' '}
+                                <input
+                                  type="number" step="0.05" min="0.05" max="1" value={c.largura ?? 0.3}
+                                  onChange={(e) => setCamadas((prev) => prev.map((cc, ci) => (ci === i ? { ...cc, largura: Number(e.target.value) } : cc)))}
+                                  className="w-14 rounded border border-line bg-panel px-1 py-0.5 text-[11px] text-txt"
+                                />
+                              </label>
+                              <label className="text-[10px] text-muted">
+                                opac{' '}
+                                <input
+                                  type="number" step="0.1" min="0" max="1" value={c.opacidade ?? 1}
+                                  onChange={(e) => setCamadas((prev) => prev.map((cc, ci) => (ci === i ? { ...cc, opacidade: Number(e.target.value) } : cc)))}
+                                  className="w-14 rounded border border-line bg-panel px-1 py-0.5 text-[11px] text-txt"
+                                />
+                              </label>
+                            </>
+                          ) : (
+                            <>
+                              <label className="text-[10px] text-muted">
+                                tam{' '}
+                                <input
+                                  type="number" step="2" min="12" max="220" value={c.tamanho ?? 54}
+                                  onChange={(e) => setCamadas((prev) => prev.map((cc, ci) => (ci === i ? { ...cc, tamanho: Number(e.target.value) } : cc)))}
+                                  className="w-14 rounded border border-line bg-panel px-1 py-0.5 text-[11px] text-txt"
+                                />
+                              </label>
+                              <select
+                                value={c.cor || 'tinta'}
+                                onChange={(e) => setCamadas((prev) => prev.map((cc, ci) => (ci === i ? { ...cc, cor: e.target.value } : cc)))}
+                                className="rounded border border-line bg-panel px-1 py-0.5 text-[11px] text-txt"
+                                aria-label="Cor do texto da camada"
+                              >
+                                <option value="tinta">tinta</option>
+                                <option value="papel">papel</option>
+                                <option value="osso">osso</option>
+                              </select>
+                            </>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setCamadas((prev) => prev.filter((_, ci) => ci !== i))}
+                            className="rounded border border-line bg-panel px-1.5 py-0.5 text-[11px] text-muted hover:text-txt"
+                            title="Remover camada"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      ))}
+                      {previewCamadasSrc && (
+                        <img
+                          src={previewCamadasSrc}
+                          alt="Ensaio de camadas (nada gravado)"
+                          className="mt-1 max-h-72 w-full rounded-[7px] border border-line object-contain"
+                        />
+                      )}
+                      {versoesCamadas.length > 0 && (
+                        <ul className="w-full space-y-0.5 text-[11px] text-muted">
+                          {versoesCamadas.map((v) => (
+                            <li key={v.id} className="flex flex-wrap gap-x-2">
+                              <span className="text-txt">{v.arquivo}</span>
+                              {v.palacio_id != null && <span>#{v.palacio_id}</span>}
+                              <span>{v.autor}</span>
+                              <span>{v.criado_em}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
                     <select
                       value={draftProvedor}
                       onChange={(e) => setDraftProvedor(e.target.value)}
@@ -1913,6 +3275,15 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                     >
                       {draftProvedor === 'pollinations' ? 'Gerar grátis (Pollinations)' : 'Gerar com Gemini'}
                     </button>
+                    <button
+                      type="button"
+                      disabled={unidadeGuardando}
+                      onClick={() => void apagarAberta()}
+                      className="touch-alvo rounded-[7px] border border-dashed border-err/50 bg-panel px-2.5 py-1 text-[11px] font-semibold text-err hover:bg-err/10 disabled:opacity-50"
+                      title="Remove o ficheiro da pasta do grupo (bloqueado se estiver ligada a uma publicação)"
+                    >
+                      Apagar imagem
+                    </button>
                     {unidadeMsg && <span className="text-[11px] text-ok">{unidadeMsg}</span>}
                   </div>
                   <p className="mt-1 text-[10px] text-muted">
@@ -1921,6 +3292,15 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                   </p>
                 </div>
               )}
+            {abertaGrande && (
+              <button
+                type="button"
+                onClick={() => setAbertaGrande(false)}
+                className="touch-alvo rounded-[7px] border border-accent/50 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent"
+              >
+                Usar esta… — editar unidade
+              </button>
+            )}
             {aberta.observacao && (
               <p className="whitespace-pre-wrap text-[11.5px] text-muted">{aberta.observacao}</p>
             )}

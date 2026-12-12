@@ -77,6 +77,14 @@ Critério de pronto da chamada: preview por camadas funcional sobre uma matriz r
 
 Não encerro enquanto não disseres certo, por palavras tuas: o estado atual das pilhas; as quatro lacunas; por que skill+hub agora e MCP só leitura; a ordem do pipeline; quem aprova/executa/posta/vigia; o que muda no código e na tela; e como se lança a chamada. A cada erro teu, eu corrijo e voltamos ao ponto — é assim que se aprende na minha casa.
 
+## Estado de execução (2026-12-11, com o Goblin a aprender pelo caminho)
+
+- **Backend:** `_render_camadas` + `_compor_camadas` em `ponte_muse.py`; `POST /ponte-admin/arte/preview` (sem escrita) e modo camadas em `/arte/montar` (ficheiro novo `*-camadas*.png` + `arte_versoes`); `POST /ponte-admin/arte/versoes` lista as últimas 10. Provado por teste: preview 1408×1760 sem escrita, matriz md5 igual, tipo inválido e travessia recusados.
+- **Frontend:** painel **Camadas** no folhear (Debug das artes) — texto/sobreposição com x/y/largura/opacidade/tamanho/cor, **Ensaio** com imagem, **Salvar camadas**, **Versões** em lista de texto (miniaturas ficam para fase seguinte).
+- **Skill:** `.opencode/skills/palco-composicao/SKILL.md` criada (procedimento; execução é da Raven, Goblin continua `edit: deny`).
+- **Ensino testado em 4 passos:** preview/salvar/md5, fluxo na tela, skill/papéis/MCP, versões — 12/12 respostas certas do Goblin.
+- **Pendente:** miniaturas + “voltar a esta” no histórico; demonstração ao vivo ao Marcus com uma matriz real (aprovação do fundo/modelo).
+
 ## Apêndice A — 300 combinações de diálogo (10 temas × 10 intenções × 3 formatos)
 
 A jornada usa estas combinações como mapa: a conversa ao vivo percorre subconjunto representativo de todas as dimensões até a compreensão (§9); a matriz completa fica para exercícios futuros sem custo de 300 corridas.
