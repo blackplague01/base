@@ -936,9 +936,19 @@ export function PalacioHojeCard({
       texto: `Marcus → Auditor: ${limpo}`,
       prioridade: 'media',
     })
+    // Continuidade zero-codigo no hub: o widget anexa o fim da conversa
+    // (capado) a pergunta que ja ia ao provider, para ele continuar o fio
+    // (historia/jogo em varias mensagens). Respostas locais nao usam isto.
+    const historico = thread
+      .slice(-8)
+      .map((m) => `${m.quem === 'marcus' ? 'Marcus' : 'Goblin'}: ${m.texto.slice(0, 240)}`)
+      .join('\n')
+    const mensagemAoHub = historico
+      ? `Historico recente da conversa (so para continuidade; responde apenas a pergunta nova):\n${historico}\nMarcus: ${limpo}`
+      : limpo
     try {
       const criado = await post<{ ok: boolean; id: string }>('/auditor/perguntar', {
-        mensagem: limpo,
+        mensagem: mensagemAoHub,
       })
       try {
         localStorage.setItem('auditor-palacio-job-v1', criado.id)
