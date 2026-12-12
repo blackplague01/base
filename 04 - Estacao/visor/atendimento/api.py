@@ -1370,6 +1370,65 @@ def _auditor_chamados_retrato() -> str:
     return f"{n_raizes} aberto(s) de {total} mensagens no canal: " + " | ".join(partes)
 
 
+def _auditor_ligacoes_retrato() -> str:
+    """Ligacoes deterministicas chamado <-> publicacao (Camada 3).
+
+    Computadas pelo hub a partir de fontes citadas: chamado aberto com
+    palacio_id, ou cujo assunto/mensagem cita o #ID; o Goblin so le a
+    ligacao pronta — nunca a inventa (regra de conjugacao).
+    """
+    try:
+        dados = json.loads(CHAMADOS_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return "sem leitura do canal de chamados"
+    msgs = dados.get("mensagens") if isinstance(dados, dict) else []
+    if not isinstance(msgs, list):
+        return "sem leitura do canal de chamados"
+    por_id = {m.get("id"): m for m in msgs if isinstance(m, dict) and m.get("id") is not None}
+
+    def raiz(m: Any) -> Any:
+        vistos: set[Any] = set()
+        while isinstance(m, dict) and m.get("em_resposta_a") in por_id and m.get("em_resposta_a") not in vistos:
+            vistos.add(m.get("id"))
+            m = por_id[m.get("em_resposta_a")]
+        return m.get("id") if isinstance(m, dict) else None
+
+    raizes: dict[Any, list[dict[str, Any]]] = {}
+    for m in msgs:
+        if not isinstance(m, dict) or m.get("resolvido"):
+            continue
+        r = raiz(m)
+        if r is None:
+            continue
+        raizes.setdefault(r, []).append(m)
+
+    partes: list[str] = []
+    for rid, todas in raizes.items():
+        pids: set[int] = set()
+        for m in todas:
+            pid = m.get("palacio_id")
+            if pid is not None:
+                try:
+                    pids.add(int(pid))
+                except (TypeError, ValueError):
+                    pass
+            for campo in ("assunto", "mensagem"):
+                texto = str(m.get(campo) or "")
+                for achado in re.findall(r"#(\d+)", texto):
+                    pids.add(int(achado))
+        if not pids:
+            continue
+        ultimo = max(todas, key=lambda x: str(x.get("quando") or ""))
+        ligs = ", ".join(f"#{p}" for p in sorted(pids))
+        partes.append(
+            f"{rid} (ultimo a comentar @{ultimo.get('de') or '?'} "
+            f"em {ultimo.get('quando') or '?'}) -> {ligs}"
+        )
+    if not partes:
+        return "nenhuma ligacao registada"
+    return "; ".join(partes[:6])
+
+
 def _auditor_mesa_retrato() -> str:
     """Resumo curto da Mesa do Debate (ficheiro local, atualizado pelo Mercurio)."""
     caminho = Path(__file__).resolve().parent.parent / "mesa_debate.md"
@@ -1623,6 +1682,7 @@ def _auditor_retrato() -> str:
         f"fora da campanha: {aud['fora_campanha']}; "
         f"inconsistencias: {aud['inconsistencias'] or 'nenhuma'}; "
         f"CHAMADOS ABERTOS do Palacio: {_auditor_chamados_retrato()}; "
+        f"LIGACOES chamado->publicacao (computadas pelo hub, so afirmar estas): {_auditor_ligacoes_retrato()}; "
         f"ATIVIDADES DOS AGENTES HOJE (bloco atividades): {atv_txt}; "
         f"MESA DO DEBATE (ficheiro local mesa_debate.md): {_auditor_mesa_retrato()}; "
         f"FINANCEIRO (hub): {fin_txt}; "
