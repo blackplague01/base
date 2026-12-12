@@ -49,6 +49,7 @@
 | Sessões de hoje | “0 sessões hoje. Nenhuma registada — sem horas.” (segmento AGENDA HOJE do retrato, agora com clientes sem data e saldos) |
 | Série de 3 acertos (11/12) | Atrasadas mais antigas (#74 primeiro), vencidas vs hoje nas publicações (#31/#54/#128) e último a comentar (@Mercurio para a Raven) — 3/3 seguidas, sem reset |
 | Ciclo FAQ 30 (itens 11–15/categoria) | 30/30 concluídas (6 categorias com itens 11–15; Arcade/Fluxos esgotados); ~19–21 certos estritos, maior série de 6; lacunas de carteira (capacidade 8h, layout/sidebar, Gemini, mãos/MCP/token, modal de foto) infiltradas e reverificadas 6/6 |
+| Ciclo FAQ-C (itens 16–20/categoria) | 30/30 concluídas; 19/30 certos estritos, maior série de 11 (bloco Mercúrio completo); lacunas infiltradas no contexto (semana começa segunda, tray em todas as vistas, valor_pago/saldo, Personalizado guarda cores fundo/texto/acento, versão do hub em Sistema→Ajustes, rosto facial local em Máquina & Ficheiros, custo Gemini ~US$0,034/1K mín. US$5) e reverificadas 6/6 |
 
 ## Ensinado, verbalização pendente (latência do provider)
 

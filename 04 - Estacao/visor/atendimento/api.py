@@ -1444,6 +1444,38 @@ def _auditor_retrato() -> str:
             "AND texto NOT LIKE 'Marcus → Auditor:%' "
             "ORDER BY COALESCE(NULLIF(prazo,''), dia), id"
         ).fetchall()
+        # Contagens globais do Palacio (Fase 0): totais, lixo, contraditorios.
+        # Sem isto o widget nao alcanca os numeros da higiene (skill §7).
+        cont_total = conn.execute(
+            "SELECT COUNT(*) FROM palacio_itens"
+        ).fetchone()[0]
+        cont_lixo = conn.execute(
+            "SELECT COUNT(*) FROM palacio_itens WHERE texto LIKE ?",
+            ("Marcus → Auditor:%",),
+        ).fetchone()[0]
+        cont_abertos = conn.execute(
+            "SELECT COUNT(*) FROM palacio_itens "
+            "WHERE feito = 0 AND status != 'feito' "
+            "AND texto NOT LIKE ?",
+            ("Marcus → Auditor:%",),
+        ).fetchone()[0]
+        cont_contra = conn.execute(
+            "SELECT COUNT(*) FROM palacio_itens WHERE feito = 1 AND status != 'feito'"
+        ).fetchone()[0]
+        cont_dono_abertos = {
+            str(r[0]): int(r[1])
+            for r in conn.execute(
+                "SELECT dono_vez, COUNT(*) FROM palacio_itens "
+                "WHERE feito = 0 AND status != 'feito' AND dono_vez != '' "
+                "AND texto NOT LIKE ? GROUP BY dono_vez",
+                ("Marcus → Auditor:%",),
+            ).fetchall()
+        }
+        # Fases abertas (itens FASE N): janela, prazo e dono de cada uma.
+        fases_rows = conn.execute(
+            "SELECT id, texto, prazo, dono_vez FROM palacio_itens "
+            "WHERE texto LIKE 'FASE %' AND feito = 0 ORDER BY id"
+        ).fetchall()
         try:
             ag = agenda({"dia": dia_hoje})
             ses = ((ag.get("dia") or {}).get("sessoes") or []) if isinstance(ag, dict) else []
@@ -1658,21 +1690,25 @@ def _widget_contexto() -> str:
         "F5 a meio de uma pergunta nao perde a resposta: o job fica guardado "
         "e a espera retoma sozinha, a resposta entra uma vez. "
         "O token do painel fica no browser (localStorage "
-        "raven_atendimento_token, sem expiracao por codigo); a tua "
+        "raven_atendimento_token, sem expiracao por codigo); versao do "
+        "hub aparece em Sistema -> Ajustes (seccao Sistema); a tua "
         "conversa vive neste browser (localStorage da thread), nao no "
         "hub — o job em curso e que fica no hub ate concluir. "
         "A auditoria e re-verificada a cada 30 s (polling zero-token). "
         "Integracao Gemini (Sistema -> Ajustes): chave local "
         "gemini_key.txt na Estacao, nunca mostrada no browser (a UI so "
         "mostra configurada/sem chave); serve para gerar imagens no Debug "
-        "das artes/Palco, sem tier gratuito (precisa billing). "
+        "das artes/Palco, sem tier gratuito (precisa billing, ~US$0,034/imagem 1K, min. US$5 pre-pagos). "
         "Temas do Atendimento: modos sistema/claro/escuro + contraste "
         "padrao/forte; presets Default Dark, Cyber-Gotico Raven, Abismo "
         "OLED, Obsidian Slate, Catedral Ametista, Terminal Esmeralda "
-        "(+ Personalizado). Sinal pago (>0) muda a situacao para pago "
+        "(+ Personalizado, que guarda as cores escolhidas fundo/texto/acento). Sinal pago (>0) muda a situacao para pago "
         "(se valida) e abre tarefa de esboco com proxima acao em 2 dias. "
-        "AGENDA: semana por omissao; ano+mes = mes; dia = dia (parametros "
-        "no hub); capacidade padrao 8 h/dia de sessao. Cliente e a pessoa "
+        "valor_pago e o que o cliente ja pagou (texto numerico na ficha); "
+        "saldo = valor_total - valor_pago. "
+        "AGENDA: semana por omissao (comeca na segunda); ano+mes = mes; "
+        "dia = dia (parametros no hub); capacidade padrao 8 h/dia de "
+        "sessao; o tray a agendar vem em todas as vistas. Cliente e a pessoa "
         "da aba Clientes (ficha CRM com valor/situacao/agenda): combinado "
         "= preco combinado sem sinal; pago = sinal recebido; agendado = "
         "com data marcada; tatuei = sessao ja realizada; fechado = ficha "
@@ -1712,7 +1748,7 @@ def _widget_contexto() -> str:
         "CONSOLA Raven (app separada, :5173): o rosto VRM aparece atras do "
         "toggle Mostrar corpo — nasce ligado salvo toggle desligado antes (guardado no browser); ?corpo=1 ou ?vrm=1 forcam, e o valor de ?vrm= so muda o modelo se for um URL, modo visual 3d padrao/2d, "
         "cameras close (rosto), torso (peito), inteiro (corpo inteiro); 24 expressoes VRM; a fala vai por POST /api/fala + SSE "
-        "/eventos pelo hub. ADMIN da consola: Saude (sinais sistema/voz/evolucao/catalogo medidos por /health etc.; sinal em falha degrada o resumo sem derrubar a consola), Servidores (chips tipo+pid, (este) no hub atual, + Reiniciar Agente/Reboot Mordomo), Maos+MCPs (vivas contam nativa+Macbunto; Golem parado nao conta; shell desligado por omissao, interruptor por no; token da rede e segredo entre nos em rede.json, nunca git/browser; topo do Admin mostra 5 MCP), Maquina & Ficheiros (ficha local, rosto local). PALCO: pilhas/acervo folheavel com filtros (tudo/ideia/publicado/post/promocao/story_reels); ligar arte = associar a peca (palacio_id) a publicacao na ficha/pilhas — tu nao ligas por ninguem. Foto de chamado abre-se no modal do Palco/Mercurio (ampliada + assunto/mensagem do chamado). ARCADE: rele :7801 da Estacao (npm run arrancar em 04-Estacao/arcade) desligado por omissao serve os jogos; corpo aberto = rele com corpo fisico, fechado = sem rele/corpo; ROMs ficam na pasta do Arcade. AGENDA: semana/mes de sessoes nas abas Agenda (parametros ano/mes/dia no hub). DADOS: o hub 8770 guarda o SQLite "
+        "/eventos pelo hub. ADMIN da consola: Saude (sinais sistema/voz/evolucao/catalogo medidos por /health etc.; sinal em falha degrada o resumo sem derrubar a consola), Servidores (chips tipo+pid, (este) no hub atual, + Reiniciar Agente/Reboot Mordomo), Maos+MCPs (vivas contam nativa+Macbunto; Golem parado nao conta; shell desligado por omissao, interruptor por no; token da rede e segredo entre nos em rede.json, nunca git/browser; topo do Admin mostra 5 MCP), Maquina & Ficheiros (ficha local = hardware e disco reais do hub; rosto facial local no PC, nada sai da maquina — inscreve-se ali com nome+foto). PALCO: pilhas/acervo folheavel com filtros (tudo/ideia/publicado/post/promocao/story_reels); ligar arte = associar a peca (palacio_id) a publicacao na ficha/pilhas — tu nao ligas por ninguem. Foto de chamado abre-se no modal do Palco/Mercurio (ampliada + assunto/mensagem do chamado). ARCADE: rele :7801 da Estacao (npm run arrancar em 04-Estacao/arcade) desligado por omissao serve os jogos; corpo aberto = rele com corpo fisico, fechado = sem rele/corpo; ROMs ficam na pasta do Arcade. AGENDA: semana/mes de sessoes nas abas Agenda (parametros ano/mes/dia no hub). DADOS: o hub 8770 guarda o SQLite "
         "visor/atendimento/atendimento.db e as preferencias_painel.json "
         "sincronizadas (servidor -> PC/celular/iPad apos pareamento/token); "
         "nada disso sai para o provider — so o retrato vai no prompt. "
