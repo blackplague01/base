@@ -1,6 +1,6 @@
 # PAGINA-PULSO-PLANO — a página em pulso como instrumento da destilação
 
-> [!quote] ==Plano (registado, ainda não executado) para dar ao método de destilação uma página viva: o pulso do Goblin visível, com a zona de desenvolvimento proximal por tema, os esquemas e as suas acomodações, e os desequilíbrios em aberto.== Lido pelas lentes de **Piaget** (esquemas, assimilação/acomodação, equilibração) e **Vygotsky** (ZPD, andaime, internalização, mediação). O plano de fases com portão continua a mandar: `EVOLUCAO-GOBLIN-FASES.md`. Este documento não o substitui — é a camada de instrumento.
+> [!quote] ==Plano executado a 12/12/2026 por fases (persistência → contadores → lacunas no hub → ciclos → página), com verificação ao vivo.== Lido pelas lentes de **Piaget** (esquemas, assimilação/acomodação, equilibração) e **Vygotsky** (ZPD, andaime, internalização, mediação). O plano de fases com portão continua a mandar: `EVOLUCAO-GOBLIN-FASES.md`.
 
 ---
 

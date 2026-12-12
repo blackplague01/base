@@ -35,6 +35,8 @@ atendimento/preferencias_painel.json
 preferencias_painel.json
 atendimento/modelos_goblin.json
 atendimento/auditor_ultimo.json
+atendimento/pulso_goblin.json
+atendimento/lacunas_goblin.json
 muse_token.txt
 gemini_key.txt
 

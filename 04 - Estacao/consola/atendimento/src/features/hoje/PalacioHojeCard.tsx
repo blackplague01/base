@@ -41,6 +41,10 @@ type EstadoGoblin = 'online' | 'pensando' | 'erro' | 'silenciado'
 /** Intervalo entre lembretes sonoros enquanto houver urgentes por resolver. */
 const REPETE_ALERTA_MS = 60_000
 
+/** Fase 1 do pulso: a tela bate de ~30s em ~30s (zero-token) para o retrato
+ * quente estar sempre formado; o diff da batida aparece no rodape. */
+const PULSO_INTERVALO_MS = 30_000
+
 const ESTADO_COR: Record<EstadoGoblin, string> = {
   online: 'bg-emerald-400',
   pensando: 'bg-accent animate-pulse',
@@ -316,6 +320,19 @@ export function PalacioHojeCard({
     staleTime: 60_000,
     refetchInterval: 60_000,
   })
+  // Fase 1, passo 1+4: batida automatica do pulso (~30s, zero-token).
+  // Cada batida forma o retrato quente no hub; o diff fica visivel no rodape.
+  const pulsoQ = useQuery({
+    queryKey: ['auditor-pulso'],
+    queryFn: () =>
+      get<{ batidas?: number; diff?: string; quando?: string; duracao_s?: number; lacuna_tempo?: string }>(
+        '/auditor/pulso?forcar=1',
+      ),
+    staleTime: PULSO_INTERVALO_MS,
+    refetchInterval: PULSO_INTERVALO_MS,
+  })
+  const pulsoDiff = pulsoQ.data?.diff || ''
+  const pulsoLacuna = pulsoQ.data?.lacuna_tempo || ''
   const ultimoAuditor = modelosQ.data?.ultimo
   const ultimoErro =
     ultimoAuditor?.estado === 'erro'
@@ -365,6 +382,7 @@ export function PalacioHojeCard({
         ...lista.filter((l) => l.pergunta !== pergunta),
       ].slice(0, 20)
       localStorage.setItem(chave, JSON.stringify(nova))
+      void post('/auditor/lacunas', { tipo: 'lacuna', pergunta, motivo }).catch(() => {})
     } catch {
       /* sem persistencia local */
     }
@@ -382,6 +400,11 @@ export function PalacioHojeCard({
         ...lista.filter((l) => l.correcao !== correcao),
       ].slice(0, 20)
       localStorage.setItem(chave, JSON.stringify(nova))
+      void post('/auditor/lacunas', {
+        tipo: 'correcao',
+        correcao,
+        resposta_anterior: (respostaAnterior || '').slice(0, 300),
+      }).catch(() => {})
     } catch {
       /* sem persistencia local */
     }
@@ -1457,6 +1480,11 @@ export function PalacioHojeCard({
           </form>
           <div className="text-[10px] text-muted">
             {MSG.rodape}
+            {pulsoDiff ? (
+              <span className="mt-0.5 block text-cat-teal" title={pulsoLacuna || undefined}>
+                Pulso #{pulsoQ.data?.batidas ?? 0}: {pulsoDiff}
+              </span>
+            ) : null}
           </div>
         </div>
       </section>

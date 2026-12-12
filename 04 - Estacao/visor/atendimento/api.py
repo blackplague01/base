@@ -16,6 +16,7 @@ import shutil
 import socket
 import subprocess
 import threading
+import time
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -1233,7 +1234,48 @@ AUDITOR_TIMEOUT_S = 90
 # demorar/falhar, a resposta de EMERGENCIA e formada desse pulso — so factos
 # do snapshot, rotulada como emergencia, nunca silencio nem invencao.
 _PULSO_LOCK = threading.Lock()
-_PULSO: dict[str, Any] = {"retrato": "", "quando": "", "diff": "", "batidas": 0}
+_PULSO: dict[str, Any] = {
+    "retrato": "",
+    "quando": "",
+    "diff": "",
+    "batidas": 0,
+    "duracao_s": 0.0,
+    "estimado_s": 5.0,
+    "lacuna_tempo": "",
+    "travessia": "",
+    "segmentos": {},
+    "emergencias": {},
+    "historico": [],
+}
+_PULSO_PATH = Path(__file__).resolve().parent / "pulso_goblin.json"
+_PULSO_CAMPOS = (
+    "quando", "diff", "batidas", "duracao_s", "estimado_s", "lacuna_tempo",
+    "travessia", "segmentos", "emergencias", "historico",
+)
+
+
+def _guardar_pulso_persistido() -> None:
+    try:
+        with _PULSO_LOCK:
+            dados = {k: _PULSO.get(k) for k in _PULSO_CAMPOS}
+        _PULSO_PATH.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def _carregar_pulso_persistido() -> None:
+    try:
+        dados = json.loads(_PULSO_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if isinstance(dados, dict):
+        with _PULSO_LOCK:
+            for campo in _PULSO_CAMPOS:
+                if campo in dados:
+                    _PULSO[campo] = dados[campo]
+
+
+_carregar_pulso_persistido()
 _PULSO_SEGMENTOS = (
     "VENCIDAS por postar",
     "PARA HOJE por postar",
@@ -1264,11 +1306,24 @@ def _pulso_segmentos(retrato: str) -> dict[str, str]:
 
 
 def _pulso_bater() -> dict[str, Any]:
-    """Uma batida: forma o retrato, guarda quente e calcula o diff."""
+    """Uma batida: travessia estimada, retrato quente e diff.
+
+    Fase 1, passo 2: a travessia (conectores/pasta/vocabulário/conhecimento
+    que alimentam o retrato) declara o tempo gasto contra o estimado; se
+    exceder, fica lacuna de tempo registada — nunca erro de conhecimento.
+    """
+    _t0 = time.monotonic()
     retrato = _auditor_retrato()
+    dur = round(time.monotonic() - _t0, 2)
+    estimado = float(_PULSO.get("estimado_s") or 5.0)
+    lacuna = (
+        f"travessia demorou {dur}s (estimado {estimado:g}s) — lacuna de tempo, nao de conhecimento"
+        if dur > estimado
+        else ""
+    )
     seg = _pulso_segmentos(retrato)
     with _PULSO_LOCK:
-        anterior = _pulso_segmentos(_PULSO.get("retrato") or "")
+        anterior = _pulso_segmentos(_PULSO.get("retrato") or "") or dict(_PULSO.get("segmentos") or {})
         mudancas: list[str] = []
         for nome in _PULSO_SEGMENTOS:
             novo = seg.get(nome, "")
@@ -1279,7 +1334,20 @@ def _pulso_bater() -> dict[str, Any]:
         _PULSO["quando"] = db.iso()
         _PULSO["diff"] = " | ".join(mudancas) if mudancas else "sem mudancas face a batida anterior"
         _PULSO["batidas"] = int(_PULSO.get("batidas") or 0) + 1
-        return dict(_PULSO)
+        _PULSO["duracao_s"] = dur
+        _PULSO["estimado_s"] = estimado
+        _PULSO["lacuna_tempo"] = lacuna
+        _PULSO["travessia"] = (
+            f"conectores+estado+pasta ({len(retrato)} chars de retrato) em {dur}s "
+            f"(estimado {estimado:g}s)"
+        )
+        _PULSO["segmentos"] = seg
+        _hist = list(_PULSO.get("historico") or [])
+        _hist.append({"quando": _PULSO["quando"], "duracao_s": dur, "diff": _PULSO["diff"][:600]})
+        _PULSO["historico"] = _hist[-20:]
+        _snapshot = dict(_PULSO)
+    _guardar_pulso_persistido()
+    return _snapshot
 
 
 def _pulso_retrato() -> str:
@@ -1291,7 +1359,7 @@ def _pulso_retrato() -> str:
     return _pulso_bater()["retrato"]
 
 
-def _pulso_resposta_emergencia(mensagem: str) -> str:
+def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
     """Resposta de emergencia formada SO do pulso quente (zero-token).
 
     Sem provider: le o snapshot da ultima batida e responde a intencao
@@ -1303,6 +1371,12 @@ def _pulso_resposta_emergencia(mensagem: str) -> str:
         retrato = str(_PULSO.get("retrato") or "")
         quando = str(_PULSO.get("quando") or "")
         diff = str(_PULSO.get("diff") or "")
+        if via:
+            _cont = dict(_PULSO.get("emergencias") or {})
+            _cont[via] = int(_cont.get(via) or 0) + 1
+            _PULSO["emergencias"] = _cont
+    if via:
+        _guardar_pulso_persistido()
     if not retrato:
         retrato = _pulso_bater()["retrato"]
         with _PULSO_LOCK:
@@ -2162,10 +2236,12 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
     modelo = _auditor_modelo()
     exe = _auditor_opencode()
     if exe is None:
+        # Fase 1, passo 3: sem binario tambem ha emergencia do pulso.
         _auditor_atualizar(
             job_id,
-            estado="erro",
-            erro="opencode.exe nao encontrado",
+            estado="ok",
+            resposta=_pulso_resposta_emergencia(mensagem, via="sem_binario"),
+            erro="emergencia do pulso: opencode.exe nao encontrado",
             modelo=modelo,
         )
         return
@@ -2263,10 +2339,12 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
             ),
         )
     except Exception as exc:  # noqa: BLE001
+        # Fase 1, passo 3: falha ao lancar a corrida tambem e emergencia do pulso.
         _auditor_atualizar(
             job_id,
-            estado="erro",
-            erro=_classificar_erro(f"{type(exc).__name__}: {exc}"),
+            estado="ok",
+            resposta=_pulso_resposta_emergencia(mensagem, via="lancamento"),
+            erro=f"emergencia do pulso: nao lancei a corrida — {_classificar_erro(f'{type(exc).__name__}: {exc}')}",
             modelo=modelo,
         )
         return
@@ -2295,16 +2373,19 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
         _auditor_atualizar(
             job_id,
             estado="ok",
-            resposta=_pulso_resposta_emergencia(mensagem),
+            resposta=_pulso_resposta_emergencia(mensagem, via="timeout"),
             erro=f"emergencia do pulso: provider demorou mais de {AUDITOR_TIMEOUT_S}s",
             modelo=modelo,
         )
         return
     except Exception as exc:  # noqa: BLE001
+        # Fase 1, passo 3: erro de comunicacao com o provider tambem cai na
+        # emergencia rotulada do pulso (cota/modelo ficam no campo erro).
         _auditor_atualizar(
             job_id,
-            estado="erro",
-            erro=_classificar_erro(f"{type(exc).__name__}: {exc}"),
+            estado="ok",
+            resposta=_pulso_resposta_emergencia(mensagem, via="cota_modelo"),
+            erro=f"emergencia do pulso: {_classificar_erro(f'{type(exc).__name__}: {exc}')}",
             modelo=modelo,
         )
         return
@@ -2343,7 +2424,7 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
     _auditor_atualizar(
         job_id,
         estado="ok",
-        resposta=_pulso_resposta_emergencia(mensagem),
+        resposta=_pulso_resposta_emergencia(mensagem, via="sem_texto"),
         erro=f"emergencia do pulso: sem resposta do Goblin — {_classificar_erro(detalhe)}",
         modelo=modelo_real or modelo,
     )
@@ -2401,7 +2482,76 @@ def auditor_pulso(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         "batidas": int(estado.get("batidas") or 0),
         "diff": estado.get("diff") or "",
         "retrato_chars": len(estado.get("retrato") or ""),
+        "duracao_s": float(estado.get("duracao_s") or 0.0),
+        "estimado_s": float(estado.get("estimado_s") or 5.0),
+        "lacuna_tempo": estado.get("lacuna_tempo") or "",
+        "travessia": estado.get("travessia") or "",
+        "emergencias_pulso": estado.get("emergencias") or {},
+        "historico": (estado.get("historico") or [])[-10:],
     }
+
+
+_LACUNAS_PATH = Path(__file__).resolve().parent / "lacunas_goblin.json"
+
+
+def _ler_lacunas_store() -> dict[str, Any]:
+    try:
+        dados = json.loads(_LACUNAS_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"lacunas": [], "correcoes": []}
+    if not isinstance(dados, dict):
+        return {"lacunas": [], "correcoes": []}
+    for chave in ("lacunas", "correcoes"):
+        if not isinstance(dados.get(chave), list):
+            dados[chave] = []
+    return dados
+
+
+def auditor_lacunas(payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Lacunas e correcoes registadas pelo widget (pagina em pulso e ciclos)."""
+    return {"ok": True, **_ler_lacunas_store()}
+
+
+def auditor_lacuna_registar(payload: dict[str, Any]) -> dict[str, Any]:
+    """Regista uma lacuna ou correcao vinda do widget (cap 50, dedup)."""
+    tipo = str(payload.get("tipo") or "").strip().lower()
+    dados = _ler_lacunas_store()
+    if tipo == "correcao":
+        item = {
+            "correcao": str(payload.get("correcao") or "")[:300],
+            "resposta_anterior": str(payload.get("resposta_anterior") or "")[:300],
+            "quando": str(payload.get("quando") or db.iso()),
+        }
+        if not item["correcao"]:
+            raise ValueError("correcao obrigatoria")
+        lista = [x for x in dados["correcoes"] if x.get("correcao") != item["correcao"]]
+    else:
+        item = {
+            "pergunta": str(payload.get("pergunta") or "")[:300],
+            "motivo": str(payload.get("motivo") or "")[:120],
+            "quando": str(payload.get("quando") or db.iso()),
+        }
+        if not item["pergunta"]:
+            raise ValueError("pergunta obrigatoria")
+        lista = [x for x in dados["lacunas"] if x.get("pergunta") != item["pergunta"]]
+        tipo = "lacuna"
+    dados[tipo + "s" if tipo == "lacuna" else "correcoes"] = ([item] + lista)[:50]
+    try:
+        _LACUNAS_PATH.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+    except OSError as exc:
+        raise ValueError(f"nao consegui gravar lacunas: {exc}") from exc
+    return {"ok": True, "total_lacunas": len(dados["lacunas"]), "total_correcoes": len(dados["correcoes"])}
+
+
+def auditor_ciclos(payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Resumo persistido dos ciclos de destilacao (goblin/ciclos.json)."""
+    caminho = Path(__file__).resolve().parent / "goblin" / "ciclos.json"
+    try:
+        dados = json.loads(caminho.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"ok": True, "ciclos": []}
+    ciclos = dados.get("ciclos") if isinstance(dados, dict) else dados
+    return {"ok": True, "ciclos": ciclos if isinstance(ciclos, list) else []}
 
 
 def palacio_fechar(payload: dict[str, Any]) -> dict[str, Any]:
