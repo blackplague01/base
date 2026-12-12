@@ -1420,6 +1420,43 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
     return cab + "a intencao nao cabe nos segmentos do pulso; reformula ou pede as pendencias."
 
 
+def _pulso_consulta_previa(mensagem: str) -> str | None:
+    """Consulta as fichas pessoais do pulso ANTES do provider (zero-token).
+
+    So responde quando a intencao casa com um segmento nomeado que ja esta
+    no snapshot quente (persistido entre reinicios): novidades (diff),
+    emergencias, PRECISA DO MARCUS, ligacoes e fases abertas. Qualquer outra
+    pergunta segue o caminho normal para o provider.
+    """
+    retrato = _pulso_retrato()
+    if not retrato:
+        return None
+    with _PULSO_LOCK:
+        seg = dict(_PULSO.get("segmentos") or {})
+        quando = str(_PULSO.get("quando") or "")
+        diff = str(_PULSO.get("diff") or "")
+        batidas = int(_PULSO.get("batidas") or 0)
+    if not seg:
+        seg = _pulso_segmentos(retrato)
+    t = (mensagem or "").lower()
+
+    def _tem(*palavras: str) -> bool:
+        return any(p in t for p in palavras)
+
+    cab = f"Do meu pulso (batida #{batidas} das {quando or 'agora'}, sem provider): "
+    if _tem("mudou", "mudanca", "novidade", "diff", "desde a ultima"):
+        return cab + (diff or "sem mudancas face a batida anterior.")
+    if _tem("emergencia", "emergencias", "urgente", "urgentes"):
+        return cab + (seg.get("EMERGENCIAS") or "sem emergencias no pulso.")
+    if _tem("precisa do marcus", "exclusivos", "falta ao marcus", "so ele faz"):
+        return cab + (seg.get("PRECISA DO MARCUS") or "nada exclusivo do Marcus no pulso.")
+    if _tem("ligac", "ligado", "ligada"):
+        return cab + (seg.get("LIGACOES chamado->publicacao") or "sem ligacoes computadas no pulso.")
+    if _tem("fases", "fase aberta", "fases abertas"):
+        return cab + (seg.get("FASES ABERTAS") or "sem fases abertas no pulso.")
+    return None
+
+
 _RE_COTA = re.compile(
     r"(429|rate.?limit|quota|exhaust|too many requests|insufficient|credit|espera|overload)",
     re.I,
@@ -2237,6 +2274,16 @@ def _widget_contexto(mensagem: str = "") -> str:
 def _auditor_correr(job_id: str, mensagem: str) -> None:
     """Pergunta ao agente Goblin (opencode) e devolve so o texto final."""
     modelo = _auditor_modelo()
+    previa = _pulso_consulta_previa(mensagem)
+    if previa:
+        _auditor_atualizar(
+            job_id,
+            estado="ok",
+            resposta=previa,
+            erro="consulta previa do pulso (sem provider)",
+            modelo=modelo,
+        )
+        return
     exe = _auditor_opencode()
     if exe is None:
         # Fase 1, passo 3: sem binario tambem ha emergencia do pulso.
