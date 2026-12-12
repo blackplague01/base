@@ -129,10 +129,16 @@ const MSG = {
     `Publicações em dia: ${postadas}/${total} postadas.`,
   formatarTarefasAtrasadas: (
     itens: Array<{ id: number; dia: string; texto: string }>,
-  ) =>
-    `Tarefas atrasadas: ${itens
+    limite?: number,
+  ) => {
+    const mostradas = limite ? itens.slice(0, limite) : itens
+    const base = `Tarefas atrasadas: ${mostradas
       .map((t) => `#${t.id} (${t.dia} ${t.texto.length > 48 ? `${t.texto.slice(0, 48)}…` : t.texto})`)
-      .join(', ')}.`,
+      .join(', ')}.`
+    return limite && itens.length > limite
+      ? `${base} E mais ${itens.length - limite} (detalhe completo no /oi).`
+      : base
+  },
   formatarChamadosAbertos: (
     itens: Array<{ id: string; assunto: string; ultimo_de: string; ultimo_quando: string; para: string }>,
   ) =>
@@ -344,7 +350,7 @@ export function PalacioHojeCard({
         ? MSG.formatarAlerta(ids, auditoria.postadas, auditoria.total)
         : MSG.publicacoesEmDia(auditoria.postadas, auditoria.total),
     ]
-    if (tarefasAtrasadas.length) partes.push(MSG.formatarTarefasAtrasadas(tarefasAtrasadas))
+    if (tarefasAtrasadas.length) partes.push(MSG.formatarTarefasAtrasadas(tarefasAtrasadas, 8))
     if (chamadosAbertos?.length) partes.push(MSG.formatarChamadosAbertos(chamadosAbertos))
     return partes.join('\n')
   }
@@ -760,13 +766,13 @@ export function PalacioHojeCard({
       /* sem persistencia local */
     }
     const textoBase = ids.length
-      ? `${escolher(MSG.aberturasAlerta)} ${MSG.formatarAlerta(ids, auditoria.postadas, auditoria.total)}`
+      ? `${escolher(MSG.aberturasAlerta)} ${MSG.formatarAlerta(ids, auditoria.postadas, auditoria.total).replace(/^Atenção: /, '')}`
       : tarefasAtrasadas.length
         ? MSG.publicacoesEmDia(auditoria.postadas, auditoria.total)
         : MSG.formatarTudoEmDia(auditoria.postadas, auditoria.total)
     const partesTexto = [textoBase]
     if (tarefasAtrasadas.length)
-      partesTexto.push(MSG.formatarTarefasAtrasadas(tarefasAtrasadas))
+      partesTexto.push(MSG.formatarTarefasAtrasadas(tarefasAtrasadas, 5))
     if (chamadosAbertos?.length)
       partesTexto.push(MSG.formatarChamadosAbertos(chamadosAbertos))
     if (emergencias?.length) partesTexto.push(MSG.formatarEmergencias(emergencias))

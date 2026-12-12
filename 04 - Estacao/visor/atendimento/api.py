@@ -434,7 +434,7 @@ def _calcular_emergencias(conn, dia_hoje: str) -> list[dict[str, Any]]:
                 )
                 saida.append({
                     "kind": "sinal", "id": None,
-                    "texto": f"sinal pago sem sessao futura: {nome_cli[:40]}",
+                    "texto": f"sem sessao futura: {nome_cli[:40]}",
                 })
     caminho_mesa = Path(__file__).resolve().parent.parent / "mesa_debate.md"
     try:

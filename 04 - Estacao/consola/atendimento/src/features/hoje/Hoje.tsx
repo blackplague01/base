@@ -463,6 +463,7 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
             tabIndex={modoOrganizar && levantadoId ? 0 : undefined}
             onClick={() => aoClicarColuna('esquerda')}
             onKeyDown={(e) => {
+              if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()
                 aoClicarColuna('esquerda')
@@ -482,6 +483,7 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
             tabIndex={modoOrganizar && levantadoId ? 0 : undefined}
             onClick={() => aoClicarColuna('direita')}
             onKeyDown={(e) => {
+              if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()
                 aoClicarColuna('direita')
