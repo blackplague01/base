@@ -1448,6 +1448,8 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
         return cab + (seg.get("GOVERNANCA dono da vez") or "sem governanca no pulso.")
     if _tem("marcus", "precisa", "exclusivo", "so ele", "falta ao marcus"):
         return cab + (seg.get("PRECISA DO MARCUS") or "nada exclusivo do Marcus no pulso.")
+    if _tem("foto", "fotos"):
+        return _foto_resposta(cab, t)
     if _tem("ligac", "ligado", "ligada", "chamado"):
         return cab + (seg.get("LIGACOES chamado->publicacao") or "sem ligacoes computadas no pulso.")
     if _tem("pendencia", "pendencias", "o que falta", "como esta", "como estao", "resumo", "ola"):
@@ -1474,6 +1476,35 @@ def _ultima_pergunta_texto(mensagem: str) -> str:
         if _pos > melhor[0]:
             melhor = (_pos, marcador)
     return texto[melhor[0] + len(melhor[1]):] if melhor[0] >= 0 else texto
+
+
+def _foto_resposta(cab: str, t: str) -> str:
+    """Foto ligada ou em falta, lida da base (o campo foto e a ligacao oficial)."""
+    m_id_f = re.search(r"#(\d+)", t)
+    conn_f = _conn()
+    try:
+        if m_id_f:
+            alvo = int(m_id_f.group(1))
+            row = conn_f.execute(
+                "SELECT texto, foto FROM palacio_itens WHERE id=?", (alvo,)
+            ).fetchone()
+            if row is None:
+                return cab + f"#{alvo} nao consta no Palacio."
+            if str(row[1] or "").strip():
+                return cab + f"#{alvo} tem foto ligada: {row[1]} ({str(row[0] or '')[:60]})"
+            return cab + f"#{alvo} ainda nao tem foto ligada (campo foto vazio)."
+        linhas = conn_f.execute(
+            "SELECT id FROM palacio_itens WHERE tipo='publicacao'"
+            " AND LOWER(COALESCE(estado_post,'')) != 'publicado'"
+            " AND COALESCE(foto,'')='' AND dia>=? ORDER BY dia, id",
+            (palacio_mod.hoje(),),
+        ).fetchall()
+        ids = [int(r[0]) for r in linhas]
+        if not ids:
+            return cab + "nenhuma publicacao futura sem foto."
+        return cab + f"sem foto (futuras, {len(ids)}): {', '.join('#' + str(i) for i in ids)}"
+    finally:
+        conn_f.close()
 
 
 def _pulso_consulta_previa(mensagem: str) -> str | None:
@@ -1512,6 +1543,8 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + (" | ".join(p for p in partes if p) or "sem atrasadas no pulso.")
     if _tem("precisa do marcus", "exclusivos", "falta ao marcus", "so ele faz"):
         return cab + (seg.get("PRECISA DO MARCUS") or "nada exclusivo do Marcus no pulso.")
+    if _tem("foto", "fotos"):
+        return _foto_resposta(cab, t)
     if _tem("ligac", "ligado", "ligada"):
         return cab + (seg.get("LIGACOES chamado->publicacao") or "sem ligacoes computadas no pulso.")
     if _tem("fases", "fase aberta", "fases abertas", "em que fase"):
