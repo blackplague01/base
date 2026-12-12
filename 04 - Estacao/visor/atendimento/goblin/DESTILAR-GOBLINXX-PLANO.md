@@ -84,3 +84,11 @@ Colheita (Fase 1 do plano): script novo `scratch/colher_corpus_goblinxx.py` que 
 | 3 | SFT/LoRA do primeiro GoblinXX | artefacto do modelo + comando de treino registados |
 | 4 | Gates do §5 | tabela de resultados no `ENSINO.md` |
 | 5 | Troca no seletor + observação | pulso conta emergências; rollback se falhar |
+
+## Estado a 12/12 (tarde) — Fases 0–1 feitas, dataset pronto, hardware bloqueia a 2
+
+- **Fase 0 (compilado):** feita — `goblin/compilado.json` v0.1.0 determinístico.
+- **Fase 1 (corpus):** feita — `corpus-goblinxx.jsonl` (1.227 pares) + validação (161), só respostas `ok` sem fallbacks.
+- **Fase 1.5 (dataset de treino):** feita — `scratch/preparar_treino_goblinxx.py` gera `treino-goblinxx.jsonl`/`treino-goblinxx-validacao.jsonl` em formato enxuto (`blocos` por pergunta via `_widget_contexto` real; 484/1.227 com bloco selecionado) para expandir em treino sem repetir o system.
+- **Fase 2 (medição):** medida e **bloqueada em hardware** — Ollama 0.40.22 no ar; qwen2.5:3b 200,3s e qwen2.5:1.5b 100,6s em prompt estilo Goblin (2.050 tok), ambos >90s do hub e com alucinações; máquina sem GPU (`nvidia-smi` ausente). Torch+transformers estão instalados; `peft` não.
+- **Fase 3 (SFT/LoRA):** não começa em CPU nestas condições (inferência já estoura o timeout; treino seria ainda mais lento). Reabrir com GPU ou inferência acelerada disponível; o dataset fica pronto e versionado no repo.
