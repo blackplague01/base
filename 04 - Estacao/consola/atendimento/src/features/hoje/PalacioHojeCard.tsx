@@ -82,6 +82,12 @@ const MSG = {
   subtituloBanner:
     'Vigia publicações postadas/não postadas e chamados abertos — avisa com som e sinal visual.',
   tituloUrgencias: 'Urgências publicações',
+  aberturasAlerta: ['Atenção, Marcus —', 'Vigia atento:', 'Olho aberto, Marcus:', 'A registar:'],
+  aberturasSaudacao: ['Olá, Marcus.', 'Marcus — aqui estou.', 'Vigia presente.'],
+  lacunaAnotadaVariantes: [
+    'Esgotei o que sei sem gastar provider — anotei esta lacuna para me ensinarem.',
+    'Aqui o meu saber local acabou; registei a pergunta como lacuna para ensino.',
+  ],
   aEscreverVariantes: [
     'Goblin a escrever…',
     'Goblin a farejar as publicações…',
@@ -89,7 +95,7 @@ const MSG = {
     'Goblin de olho nas datas…',
   ],
   placeholder: 'Responder ao Goblin…',
-  rodape: 'As tuas respostas ficam guardadas no Palácio de hoje. /clear limpa · /oi lista atualizada.',
+  rodape: 'As tuas respostas ficam guardadas no Palácio de hoje. /clear limpa · /oi lista atualizada · perguntas simples respondem local, sem gastar o provider.',
   aindaAPensarVariantes: [
     'Ainda a pensar — pergunta de novo daqui a pouco.',
     'Demoro, mas não fujo: pergunta outra vez daqui a pouco.',
@@ -302,6 +308,69 @@ export function PalacioHojeCard({
     }
     return [...mapa.values()].sort((a, b) => a.dia.localeCompare(b.dia) || a.id - b.id)
   }, [atrasadas, recentes])
+  // Saber local zero-token: o vigia responde do que ja tem (auditoria,
+  // atrasadas, chamados, ultima corrida) ANTES de acordar o provider.
+  // So quando o banco local nao cobre e que a pergunta vai ao modelo;
+  // se a corrida falha, a pergunta fica registada como lacuna a ensinar.
+  const resumoVigia = (): string => {
+    if (!auditoria) return ''
+    const ids = auditoria.urgentes.map((u) => String(u.id))
+    const partes = [
+      ids.length
+        ? MSG.formatarAlerta(ids, auditoria.postadas, auditoria.total)
+        : MSG.publicacoesEmDia(auditoria.postadas, auditoria.total),
+    ]
+    if (tarefasAtrasadas.length) partes.push(MSG.formatarTarefasAtrasadas(tarefasAtrasadas))
+    if (chamadosAbertos?.length) partes.push(MSG.formatarChamadosAbertos(chamadosAbertos))
+    return partes.join('\n')
+  }
+  const registarLacuna = (pergunta: string, motivo: string) => {
+    try {
+      const chave = 'auditor-palacio-lacunas-v1'
+      const lista = JSON.parse(localStorage.getItem(chave) || '[]') as Array<{ pergunta: string }>
+      const nova = [
+        { pergunta, motivo, quando: new Date().toISOString() },
+        ...lista.filter((l) => l.pergunta !== pergunta),
+      ].slice(0, 20)
+      localStorage.setItem(chave, JSON.stringify(nova))
+    } catch {
+      /* sem persistencia local */
+    }
+  }
+  const respostaLocal = (pergunta: string): string | null => {
+    if (!auditoria) return null
+    const t = pergunta
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim()
+      .replace(/\?+$/, '')
+    if (/^(oi|ola|bom dia|boa tarde|boa noite)$/.test(t))
+      return `${escolher(MSG.aberturasSaudacao)} ${resumoVigia()}`
+    if (/(pendencia|pendencias|tudo|lista|estado|resumo|como estao|como esta)/.test(t))
+      return formatarListaDetalhada(auditoria, tarefasAtrasadas, chamadosAbertos ?? [])
+    if (/atrasada/.test(t))
+      return tarefasAtrasadas.length
+        ? MSG.formatarTarefasAtrasadas(tarefasAtrasadas)
+        : 'Nenhuma tarefa atrasada aberta.'
+    if (/chamado/.test(t))
+      return chamadosAbertos?.length
+        ? MSG.formatarChamadosAbertos(chamadosAbertos)
+        : 'Nenhum chamado aberto.'
+    if (/(vencida|urgente)/.test(t)) {
+      const ids = auditoria.urgentes.map((u) => String(u.id))
+      return ids.length
+        ? MSG.formatarAlerta(ids, auditoria.postadas, auditoria.total)
+        : MSG.formatarTudoEmDia(auditoria.postadas, auditoria.total)
+    }
+    if (/(modelo|provider|ativo|estas ai|voce esta)/.test(t)) {
+      const u = ultimoAuditor
+      return u
+        ? `Ultima corrida registada: ${u.estado || '?'} · ${u.modelo || '?'}${u.quando ? ` (${u.quando})` : ''}. Esta resposta foi local (zero-token) — quem confirma o provider vivo e a proxima corrida.`
+        : 'Ainda sem corrida registada; o modelo vem de Sistema → Ajustes.'
+    }
+    return null
+  }
   const rotuloEstado =
     erroLigacao && estadoAgente === 'online'
       ? 'sem ligação ao hub'
@@ -610,7 +679,7 @@ export function PalacioHojeCard({
       /* sem persistencia local */
     }
     const textoBase = ids.length
-      ? MSG.formatarAlerta(ids, auditoria.postadas, auditoria.total)
+      ? `${escolher(MSG.aberturasAlerta)} ${MSG.formatarAlerta(ids, auditoria.postadas, auditoria.total)}`
       : tarefasAtrasadas.length
         ? MSG.publicacoesEmDia(auditoria.postadas, auditoria.total)
         : MSG.formatarTudoEmDia(auditoria.postadas, auditoria.total)
@@ -672,7 +741,7 @@ export function PalacioHojeCard({
   const diaAtual = dia?.dia || hoje()
   // Sonda um job do auditor ate concluir (2 em 2 s, ate 130x). Usado ao
   // enviar E ao retomar apos F5: a resposta entra na conversa nos dois casos.
-  const acompanharJob = async (jobId: string) => {
+  const acompanharJob = async (jobId: string, pergunta?: string) => {
     let ultimo = ''
     let falhasSeguidas = 0
     try {
@@ -699,9 +768,15 @@ export function PalacioHojeCard({
           break
         }
         if (est.estado === 'erro') {
+          if (pergunta) registarLacuna(pergunta, est.erro || 'erro do provider')
           setThread((prev) => [
             ...prev,
-            { quem: 'auditor', texto: MSG.naoRespondeu(est.erro || 'erro desconhecido') },
+            {
+              quem: 'auditor',
+              texto:
+                MSG.naoRespondeu(est.erro || 'erro desconhecido') +
+                (pergunta ? `\n${escolher(MSG.lacunaAnotadaVariantes)}` : ''),
+            },
           ])
           setEstadoAgente('erro')
           break
@@ -709,15 +784,27 @@ export function PalacioHojeCard({
         await new Promise((r) => setTimeout(r, 2000))
       }
       if (ultimo === 'a_correr') {
+        if (pergunta) registarLacuna(pergunta, 'timeout de sondagem (110s+)')
         setThread((prev) => [
           ...prev,
-          { quem: 'auditor', texto: escolher(MSG.aindaAPensarVariantes) },
+          {
+            quem: 'auditor',
+            texto:
+              escolher(MSG.aindaAPensarVariantes) +
+              (pergunta ? `\n${escolher(MSG.lacunaAnotadaVariantes)}` : ''),
+          },
         ])
       }
     } catch {
+      if (pergunta) registarLacuna(pergunta, 'sondagem falhou (hub/rede)')
       setThread((prev) => [
         ...prev,
-        { quem: 'auditor', texto: escolher(MSG.naoContactouVariantes) },
+        {
+          quem: 'auditor',
+          texto:
+            escolher(MSG.naoContactouVariantes) +
+            (pergunta ? `\n${escolher(MSG.lacunaAnotadaVariantes)}` : ''),
+        },
       ])
       setEstadoAgente('erro')
     }
@@ -809,6 +896,21 @@ export function PalacioHojeCard({
       }
       return
     }
+    // Banco local zero-token: pergunta simples responde do retrato que o
+    // widget ja tem, sem acordar o provider (ate o saber local se esgotar).
+    const local = respostaLocal(limpo)
+    if (local !== null) {
+      if (esperando) return
+      setThread((prev) => [...prev, { quem: 'marcus', texto: limpo }])
+      setDraftMsg('')
+      setEsperando(true)
+      setEstadoAgente('pensando')
+      await new Promise((r) => setTimeout(r, 450))
+      setThread((prev) => [...prev, { quem: 'auditor', texto: local }])
+      setEsperando(false)
+      setEstadoAgente('online')
+      return
+    }
     if (esperando) return
     setThread((prev) => [...prev, { quem: 'marcus', texto: limpo }])
     setDraftMsg('')
@@ -829,11 +931,15 @@ export function PalacioHojeCard({
       } catch {
         /* sem persistencia local */
       }
-      await acompanharJob(criado.id)
+      await acompanharJob(criado.id, limpo)
     } catch {
+      registarLacuna(limpo, 'sem contacto com o hub')
       setThread((prev) => [
         ...prev,
-        { quem: 'auditor', texto: escolher(MSG.naoContactouVariantes) },
+        {
+          quem: 'auditor',
+          texto: `${escolher(MSG.naoContactouVariantes)}\n${escolher(MSG.lacunaAnotadaVariantes)}`,
+        },
       ])
       setEstadoAgente('erro')
     } finally {
