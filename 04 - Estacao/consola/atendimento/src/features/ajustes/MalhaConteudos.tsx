@@ -13,6 +13,7 @@ import {
   GraduationCap,
   Layers,
   LayoutGrid,
+  LayoutList,
   Link2,
   ListChecks,
   MessagesSquare,
@@ -34,6 +35,9 @@ type Malha = {
   fontes?: string
   segmentos?: string[]
   rotina?: string
+  passo?: string
+  aprovacao?: string
+  sugestao?: string
   nao_inventar?: string
   exemplo?: string
   slots_vivos?: MalhaSlot[]
@@ -44,6 +48,26 @@ type MalhasResp = {
   batidas?: number
   ficheiro?: string
   malhas?: Malha[]
+}
+
+type PecaBancada = {
+  id: string
+  titulo: string
+  icone?: string
+  estado?: string | { quando?: string; batida?: number; segmentos?: string[]; slots?: number }
+  diff?: string
+  lacunas?: Array<{ tipo?: string; texto?: string; quando?: string }>
+  passo?: string
+  aprovacao?: string
+  sugestao?: string
+  quando_usar?: string
+}
+type BancadaResp = {
+  nome?: string
+  quando?: string
+  batidas?: number
+  pecas?: PecaBancada[]
+  pecas_externas?: PecaBancada[]
 }
 
 const ICONES: Record<string, LucideIcon> = {
@@ -187,6 +211,30 @@ function FichaMalha({ malha, aoFechar }: { malha: Malha; aoFechar: () => void })
             </section>
           ) : null}
 
+          {malha.passo || malha.aprovacao ? (
+            <section className="mt-3 grid gap-2 sm:grid-cols-2">
+              {malha.passo ? (
+                <div className="rounded-[8px] border border-line bg-panel2 p-2">
+                  <Rotulo>Próximo passo</Rotulo>
+                  <p className="mt-1 text-[12px] leading-relaxed text-txt">{malha.passo}</p>
+                </div>
+              ) : null}
+              {malha.aprovacao ? (
+                <div className="rounded-[8px] border border-line bg-panel2 p-2">
+                  <Rotulo>Aprovação</Rotulo>
+                  <p className="mt-1 text-[12px] leading-relaxed text-txt">{malha.aprovacao}</p>
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+
+          {malha.sugestao ? (
+            <section className="mt-3 border-l-2 border-accent pl-3">
+              <Rotulo>Sugestão do Goblin</Rotulo>
+              <p className="mt-1 text-[12px] italic leading-relaxed text-muted">{malha.sugestao}</p>
+            </section>
+          ) : null}
+
           <section className="mt-3">
             <Rotulo>Slots vivos do pulso</Rotulo>
             {slots.length ? (
@@ -229,12 +277,104 @@ function FichaMalha({ malha, aoFechar }: { malha: Malha; aoFechar: () => void })
   )
 }
 
+function CartaoBancada({ peca }: { peca: PecaBancada }) {
+  const Icone = ICONES[peca.icone || ''] || Sparkles
+  const estadoTxt =
+    typeof peca.estado === 'string'
+      ? peca.estado
+      : peca.estado
+        ? `batida #${peca.estado.batida ?? 0} · ${peca.estado.quando || '—'} · ${peca.estado.slots ?? 0} slot(s) vivo(s)`
+        : 'não consta'
+  return (
+    <div className="rounded-[10px] border border-line bg-panel p-2.5">
+      <div className="flex items-center gap-2">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent ring-1 ring-accent/40">
+          <Icone size={16} />
+        </span>
+        <div className="min-w-0">
+          <div className="truncate text-[12px] font-semibold text-txt">{peca.titulo}</div>
+          <div className="truncate font-mono text-[9px] uppercase text-muted">peça:{peca.id}</div>
+        </div>
+      </div>
+      <dl className="mt-2 space-y-1.5 text-[11px] leading-snug">
+        <div>
+          <dt className="text-[9px] font-bold uppercase tracking-wide text-accent">Estado vivo</dt>
+          <dd className="text-muted">{estadoTxt}</dd>
+        </div>
+        <div>
+          <dt className="text-[9px] font-bold uppercase tracking-wide text-accent">Último diff</dt>
+          <dd className="whitespace-pre-wrap break-words text-muted">{peca.diff || 'sem diff registado'}</dd>
+        </div>
+        <div>
+          <dt className="text-[9px] font-bold uppercase tracking-wide text-accent">Lacuna aberta</dt>
+          <dd className="text-muted">
+            {peca.lacunas?.length
+              ? peca.lacunas.map((l, i) => (
+                  <span key={i} className="block">
+                    · {l.texto}
+                  </span>
+                ))
+              : 'sem lacuna ligada nesta foto'}
+          </dd>
+        </div>
+        {peca.passo ? (
+          <div>
+            <dt className="text-[9px] font-bold uppercase tracking-wide text-accent">Próximo passo</dt>
+            <dd className="text-txt">{peca.passo}</dd>
+          </div>
+        ) : null}
+        {peca.aprovacao ? (
+          <div>
+            <dt className="text-[9px] font-bold uppercase tracking-wide text-accent">Aprovação</dt>
+            <dd className="text-muted">{peca.aprovacao}</dd>
+          </div>
+        ) : null}
+        {peca.sugestao ? (
+          <div className="border-l-2 border-accent pl-2 italic text-muted">Sugestão do Goblin: {peca.sugestao}</div>
+        ) : null}
+      </dl>
+    </div>
+  )
+}
+
+function BancadaLista({ resp, carregando }: { resp?: BancadaResp; carregando: boolean }) {
+  if (carregando && !resp) return <p className="mt-3 text-[11px] text-muted">A montar a bancada…</p>
+  if (!resp?.pecas?.length)
+    return <p className="mt-3 text-[11px] text-warn">Bancada sem peças — verifica `GET /auditor/bancada`.</p>
+  return (
+    <div className="mt-3 space-y-3">
+      <div className="grid gap-2 lg:grid-cols-2">
+        {resp.pecas.map((p) => (
+          <CartaoBancada key={p.id} peca={p} />
+        ))}
+      </div>
+      {resp.pecas_externas?.length ? (
+        <>
+          <div className="border-b border-line pb-1 text-[11px] font-bold uppercase tracking-wide text-muted">
+            Peças externas (estado consultado)
+          </div>
+          <div className="grid gap-2 lg:grid-cols-2">
+            {resp.pecas_externas.map((p) => (
+              <CartaoBancada key={p.id} peca={p} />
+            ))}
+          </div>
+        </>
+      ) : null}
+    </div>
+  )
+}
+
 export function MalhaConteudos() {
-  const [modo, setModo] = useState<'icones' | 'pilhas'>('icones')
+  const [modo, setModo] = useState<'icones' | 'pilhas' | 'bancada'>('icones')
   const [abertaId, setAbertaId] = useState<string | null>(null)
   const malhasQ = useQuery({
     queryKey: ['auditor-malhas'],
     queryFn: () => get<MalhasResp>('/auditor/malhas'),
+    refetchInterval: 30_000,
+  })
+  const bancadaQ = useQuery({
+    queryKey: ['auditor-bancada'],
+    queryFn: () => get<BancadaResp>('/auditor/bancada'),
     refetchInterval: 30_000,
   })
   const malhas = useMemo(() => malhasQ.data?.malhas || [], [malhasQ.data])
@@ -263,6 +403,7 @@ export function MalhaConteudos() {
             [
               ['icones', 'Ícones', LayoutGrid],
               ['pilhas', 'Pilhas', Layers],
+              ['bancada', 'Bancada', LayoutList],
             ] as const
           ).map(([valor, texto, Icone]) => (
             <button
@@ -289,6 +430,8 @@ export function MalhaConteudos() {
         <p className="mt-3 text-[11px] text-warn">
           Teia sem nós — verifica `goblin/MALHA-DE-CONTEUDOS.md` e recarrega.
         </p>
+      ) : modo === 'bancada' ? (
+        <BancadaLista resp={bancadaQ.data} carregando={bancadaQ.isPending} />
       ) : modo === 'icones' ? (
         <div
           className="mt-3 rounded-[12px] border border-line bg-panel2/40 p-2"

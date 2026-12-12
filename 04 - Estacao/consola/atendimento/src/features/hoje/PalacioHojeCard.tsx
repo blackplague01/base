@@ -19,6 +19,7 @@ import { navegar } from '../../shell/useRota'
 import type { ChamadoAbertoResumo, PalacioAuditoria, PalacioChamados24h, PalacioDia, PalacioEmergencia, PalacioItem } from '../../types/api'
 import { get, post } from '../../lib/api'
 import { contarPlacar, itemN, listarIdsCompacto, sortearSemRepetir } from './respostaLocal'
+import { MarkdownSimples } from './MarkdownSimples'
 import {
   useAddPalacio,
   useFecharPalacio,
@@ -365,7 +366,27 @@ export function PalacioHojeCard({
   const pulsoDiff = pulsoQ.data?.diff || ''
   const pulsoLacuna = pulsoQ.data?.lacuna_tempo || ''
   const [perguntaPesada, setPerguntaPesada] = useState('')
-  const [pastaAberta, setPastaAberta] = useState<string | null>(null)
+  const [fichaAberta, setFichaAberta] = useState<string | null>(null)
+  const malhasChatQ = useQuery({
+    queryKey: ['auditor-malhas'],
+    queryFn: () =>
+      get<{
+        malhas?: Array<{
+          id: string
+          titulo: string
+          quando_usar?: string
+          rotina?: string
+          passo?: string
+          aprovacao?: string
+          sugestao?: string
+          nao_inventar?: string
+          segmentos?: string[]
+          slots_vivos?: Array<{ segmento: string; texto: string }>
+        }>
+      }>('/auditor/malhas'),
+    refetchInterval: 30_000,
+  })
+  const fichaMalha = malhasChatQ.data?.malhas?.find((m) => m.id === fichaAberta) || null
   const ultimoAuditor = modelosQ.data?.ultimo
   const ultimoErro =
     ultimoAuditor?.estado === 'erro'
@@ -749,6 +770,15 @@ export function PalacioHojeCard({
       : ultimoErro && estadoAgente === 'online'
         ? 'provider com erro'
         : undefined
+  const atividadeCabecalho = perguntaPesada
+    ? `A processar no pulso: “${perguntaPesada}…”`
+    : esperando
+      ? `A pensar… ${segundosEspera}s`
+      : pulsoQ.isFetching
+        ? 'A farejar o pulso…'
+        : pulsoDiff && pulsoDiff !== 'sem mudancas face a batida anterior'
+          ? `Farejei: ${pulsoDiff.slice(0, 110)}`
+          : `Pulso #${pulsoQ.data?.batidas ?? 0} quieto — farejei e nada mudou`
   const estadoVisivel: EstadoGoblin =
     estadoAgente === 'pensando'
       ? 'pensando'
@@ -1360,6 +1390,11 @@ export function PalacioHojeCard({
       setEstadoAgente((atual) => (atual === 'pensando' ? 'online' : atual))
     }
   }
+  const formAgenteRef = useRef<HTMLFormElement | null>(null)
+  const aprovarResposta = (sim: boolean) => {
+    setDraftMsg(sim ? 'Sim — aprovo o texto proposto.' : 'Não aprovo — ajusta o texto, por favor.')
+    window.setTimeout(() => formAgenteRef.current?.requestSubmit(), 60)
+  }
   const fechados = (dia?.itens ?? []).filter((i) => i.feito && i.tipo !== 'publicacao')
   const amanha = somarDias(diaAtual, 1)
   const todosHoje = [...obrigacoes, ...tarefas, ...fechados]
@@ -1500,6 +1535,12 @@ export function PalacioHojeCard({
             <div className="truncate text-[10px] text-muted">
               {MSG.subtituloChat}
             </div>
+            <div
+              className="truncate text-[10px] font-semibold text-cat-teal"
+              title={pulsoLacuna || atividadeCabecalho}
+            >
+              {atividadeCabecalho}
+            </div>
           </div>
           <span className="ml-auto rounded-full bg-accent/15 px-1.5 py-0.5 text-[9px] font-bold text-accent">
             AO VIVO
@@ -1525,25 +1566,71 @@ export function PalacioHojeCard({
               {comentarioAgente}
             </div>
           )}
-          {thread.map((m, i) => (
-            <div
-              key={i}
-              className={
-                m.quem === 'marcus'
-                  ? 'ml-auto max-w-[92%] rounded-[10px] rounded-tr-sm bg-accent/15 px-2.5 py-2 text-[12px] text-txt'
-                  : 'max-w-[92%] rounded-[10px] rounded-tl-sm bg-panel2 px-2.5 py-2 text-[12px] text-txt whitespace-pre-wrap'
-              }
-            >
-              {m.texto}
-            </div>
-          ))}
+          {thread.map((m, i) => {
+            const pedeAprovacao =
+              m.quem === 'auditor' &&
+              i === thread.length - 1 &&
+              !esperando &&
+              /aprova/i.test(m.texto) &&
+              /\?\s*$/.test(m.texto.trim())
+            const mostrarPlacar = m.quem === 'auditor' && /placar/i.test(m.texto) && governanca
+            const maxPlacar = mostrarPlacar
+              ? Math.max(governanca.Marcus || 0, governanca.Raven || 0, governanca.Mercurio || 0, 1)
+              : 1
+            return (
+              <div
+                key={i}
+                className={
+                  m.quem === 'marcus'
+                    ? 'ml-auto max-w-[92%] whitespace-pre-wrap rounded-[10px] rounded-tr-sm bg-accent/15 px-2.5 py-2 text-[12px] text-txt'
+                    : 'max-w-[92%] rounded-[10px] rounded-tl-sm bg-panel2 px-2.5 py-2 text-[12px] text-txt'
+                }
+              >
+                {m.quem === 'marcus' ? m.texto : <MarkdownSimples texto={m.texto} />}
+                {mostrarPlacar ? (
+                  <div className="mt-1.5 space-y-1">
+                    {(['Marcus', 'Raven', 'Mercurio'] as const).map((dono) => (
+                      <div key={dono} className="flex items-center gap-1.5 text-[10px] text-muted">
+                        <span className="w-14 shrink-0 font-semibold text-txt">{dono}</span>
+                        <span className="h-2 flex-1 overflow-hidden rounded-full bg-panel">
+                          <span
+                            className="block h-full rounded-full bg-accent"
+                            style={{ width: `${Math.round(((governanca[dono] || 0) / maxPlacar) * 100)}%` }}
+                          />
+                        </span>
+                        <span className="tabular-nums">{governanca[dono] || 0}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+                {pedeAprovacao ? (
+                  <div className="mt-1.5 flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => aprovarResposta(true)}
+                      className="touch-alvo rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold text-bg"
+                    >
+                      Sim, aprovo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => aprovarResposta(false)}
+                      className="touch-alvo rounded-full border border-line bg-panel px-2.5 py-1 text-[11px] font-semibold text-muted hover:text-txt"
+                    >
+                      Não aprovo
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            )
+          })}
           {esperando && (
             <div className="max-w-[92%] animate-pulse rounded-[10px] rounded-tl-sm bg-panel2 px-2.5 py-2 text-[12px] text-muted">
               {`${MSG.aEscreverVariantes[Math.floor(segundosEspera / 15) % MSG.aEscreverVariantes.length]}${segundosEspera > 0 ? ` ${segundosEspera}s` : ''}`}
             </div>
           )}
           </div>
-          <form onSubmit={enviarParaAgente} className="mt-2 flex items-center gap-1.5">
+          <form ref={formAgenteRef} onSubmit={enviarParaAgente} className="mt-2 flex items-center gap-1.5">
             <input
               value={draftMsg}
               onChange={(e) => setDraftMsg(e.target.value)}
@@ -1559,69 +1646,68 @@ export function PalacioHojeCard({
               <Send size={12} /> Responder
             </button>
           </form>
-          <div className="text-[10px] text-muted">
-            {perguntaPesada ? (
-              <span className="mb-0.5 block font-semibold text-warn">
-                A processar no pulso: “{perguntaPesada}…” — a resposta montada entra neste fio.
-              </span>
-            ) : null}
-            {MSG.rodape}
-            <span className="mt-0.5 block text-cat-teal" title={pulsoLacuna || undefined}>
-              {pulsoQ.isFetching
-                ? 'A farejar o pulso…'
-                : pulsoDiff && pulsoDiff !== 'sem mudancas face a batida anterior'
-                  ? `Farejei: ${pulsoDiff}`
-                  : `Pulso #${pulsoQ.data?.batidas ?? 0} quieto — farejei e nada mudou.`}
-            </span>
-            <span className="mt-1 flex flex-wrap gap-1">
-              {Object.entries(pulsoQ.data?.segmentos || {}).map(([nome, texto]) => {
-                const rotulos: Record<string, string> = {
-                  'VENCIDAS por postar': 'Vencidas',
-                  'PARA HOJE por postar': 'Para hoje',
-                  'CHAMADOS ABERTOS do Palacio': 'Chamados',
-                  'LIGACOES chamado->publicacao': 'Ligações',
-                  EMERGENCIAS: 'Emergências',
-                  'FASES ABERTAS': 'Fases',
-                  'PRECISA DO MARCUS': 'Precisa de ti',
-                  'ATRASADAS ABERTAS': 'Atrasadas',
-                  'GOVERNANCA dono da vez': 'Placar',
-                }
-                const ativa = pastaAberta === nome
+          <div className="text-[10px] text-muted">{MSG.rodape}</div>
+          <div className="mt-1.5">
+            <div className="mb-1 text-[9px] font-bold uppercase tracking-wide text-muted">
+              Teia Viva — fichas
+            </div>
+            <div className="flex flex-wrap gap-1">
+              {(malhasChatQ.data?.malhas || []).map((m) => {
+                const ativa = fichaAberta === m.id
                 return (
                   <button
-                    key={nome}
+                    key={m.id}
                     type="button"
-                    onClick={() => setPastaAberta(ativa ? null : nome)}
+                    onClick={() => setFichaAberta(ativa ? null : m.id)}
+                    aria-pressed={ativa}
                     className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                       ativa
                         ? 'border-accent/50 bg-accent/10 text-accent'
                         : 'border-line bg-panel text-muted hover:text-txt'
                     }`}
-                    title={texto.slice(0, 120)}
+                    title={m.quando_usar || m.titulo}
                   >
-                    {rotulos[nome] || nome}
+                    {m.titulo}
+                    {m.slots_vivos?.length ? <span className="text-emerald-300"> ●</span> : null}
                   </button>
                 )
               })}
-              <button
-                type="button"
-                onClick={() => setPastaAberta(pastaAberta === '__diff__' ? null : '__diff__')}
-                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
-                  pastaAberta === '__diff__'
-                    ? 'border-accent/50 bg-accent/10 text-accent'
-                    : 'border-line bg-panel text-muted hover:text-txt'
-                }`}
-              >
-                Novidades
-              </button>
-            </span>
-            {pastaAberta && (
-              <span className="mt-1 block max-h-44 overflow-y-auto whitespace-pre-wrap break-words rounded-[8px] border border-line bg-panel2 p-2 text-[11px] text-muted">
-                {pastaAberta === '__diff__'
-                  ? pulsoDiff || 'sem mudancas face a batida anterior'
-                  : pulsoQ.data?.segmentos?.[pastaAberta] || 'vazia nesta batida'}
-              </span>
-            )}
+              {!malhasChatQ.data?.malhas?.length ? (
+                <span className="text-[10px] text-muted">teia a tecer…</span>
+              ) : null}
+            </div>
+            {fichaMalha ? (
+              <div className="mt-1.5 max-h-52 overflow-y-auto rounded-[8px] border border-line bg-panel2 p-2 text-[11px] text-muted">
+                <div className="font-mono text-[9px] uppercase tracking-wide text-accent">malha:{fichaMalha.id}</div>
+                <div className="text-[12px] font-semibold text-txt">{fichaMalha.titulo}</div>
+                {fichaMalha.quando_usar ? <p className="mt-1 leading-relaxed">{fichaMalha.quando_usar}</p> : null}
+                {fichaMalha.rotina ? (
+                  <div className="mt-1">
+                    <MarkdownSimples texto={fichaMalha.rotina} />
+                  </div>
+                ) : null}
+                {fichaMalha.passo ? (
+                  <p className="mt-1">
+                    <span className="font-semibold text-txt">Passo:</span> {fichaMalha.passo}
+                  </p>
+                ) : null}
+                {fichaMalha.aprovacao ? (
+                  <p className="mt-0.5">
+                    <span className="font-semibold text-txt">Aprovação:</span> {fichaMalha.aprovacao}
+                  </p>
+                ) : null}
+                {fichaMalha.sugestao ? <p className="mt-1 italic">Sugestão: {fichaMalha.sugestao}</p> : null}
+                {fichaMalha.slots_vivos?.slice(0, 2).map((s, i) => (
+                  <div key={i} className="mt-1 rounded-[6px] border border-line bg-panel p-1.5">
+                    <div className="font-mono text-[9px] font-bold uppercase text-accent">{s.segmento}</div>
+                    <p className="whitespace-pre-wrap break-words">{s.texto.slice(0, 500)}</p>
+                  </div>
+                ))}
+                {fichaMalha.nao_inventar ? (
+                  <p className="mt-1 text-warn">Não inventar: {fichaMalha.nao_inventar}</p>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         </div>
       </section>

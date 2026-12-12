@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import calendar
 import json
+from collections import Counter
 import logging
 import os
 import re
@@ -2794,6 +2795,9 @@ def _ler_malha_conteudos() -> list[dict[str, Any]]:
         "quando usar": "quando_usar",
         "fontes": "fontes",
         "rotina": "rotina",
+        "passo": "passo",
+        "aprovacao": "aprovacao",
+        "sugestao": "sugestao",
         "nao inventar": "nao_inventar",
         "exemplo": "exemplo",
     }
@@ -2820,7 +2824,7 @@ def _ler_malha_conteudos() -> list[dict[str, Any]]:
     if atual is not None:
         malhas.append(atual)
     for malha in malhas:
-        for campo in ("titulo", "icone", "gatilhos", "quando_usar", "fontes", "rotina", "nao_inventar", "exemplo"):
+        for campo in ("titulo", "icone", "gatilhos", "quando_usar", "fontes", "rotina", "passo", "aprovacao", "sugestao", "nao_inventar", "exemplo"):
             malha.setdefault(campo, "")
         malha["titulo"] = malha["titulo"] or malha["id"]
     return malhas
@@ -2865,6 +2869,136 @@ def auditor_malhas(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         "batidas": batidas,
         "ficheiro": "goblin/MALHA-DE-CONTEUDOS.md",
         "malhas": malhas,
+    }
+
+
+def _lacunas_ligadas(malha: dict[str, Any], lacunas: dict[str, Any]) -> list[dict[str, str]]:
+    """Lacunas/correcoes ligadas a peca pelos gatilhos da ficha (sem taxonomia nova)."""
+    tokens: list[str] = []
+    for bruto in re.split(r"[,;]", str(malha.get("gatilhos") or "")):
+        tok = bruto.strip().lower()
+        if len(tok) >= 4:
+            tokens.append(tok)
+    for seg in malha.get("segmentos") or []:
+        tokens.append(str(seg).lower().split()[0])
+    ligadas: list[dict[str, str]] = []
+    for tipo, chave, campo in (("lacuna", "lacunas", "pergunta"), ("correcao", "correcoes", "correcao")):
+        for item in lacunas.get(chave) or []:
+            texto = str(item.get(campo) or "")
+            if texto and any(tok in texto.lower() for tok in tokens):
+                ligadas.append({
+                    "tipo": tipo,
+                    "texto": texto[:220],
+                    "quando": str(item.get("quando") or ""),
+                })
+            if len(ligadas) >= 3:
+                return ligadas
+    return ligadas
+
+
+def _git_resumo(ref: str) -> str:
+    raiz = Path(__file__).resolve().parents[3]
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(raiz), "log", "-1", "--format=%h %s", ref],
+            capture_output=True, text=True, timeout=8,
+        )
+        return (r.stdout or "").strip() or "nao consta"
+    except Exception:
+        return "nao consta"
+
+
+def auditor_bancada(payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Bancada de Diff (Fase 1): peca -> estado vivo, ultimo diff, lacuna ligada, passo.
+
+    Reutiliza a Teia (fichas Markdown) e o diff por segmento do pulso; pecas
+    externas declaram fonte/data ou dizem nao consta — nunca zero inventado.
+    """
+    malhas = _ler_malha_conteudos()
+    retrato = _pulso_retrato()
+    with _PULSO_LOCK:
+        quando = str(_PULSO.get("quando") or "")
+        batidas = int(_PULSO.get("batidas") or 0)
+        diff_global = str(_PULSO.get("diff") or "")
+        seg = dict(_PULSO.get("segmentos") or {})
+    if not seg:
+        seg = _pulso_segmentos(retrato)
+    lacunas = _ler_lacunas_store()
+    diff_partes = [p.strip() for p in diff_global.split(" | ") if p.strip()]
+    pecas: list[dict[str, Any]] = []
+    for malha in malhas:
+        segmentos = list(malha.get("segmentos") or [])
+        if "DIFF" in segmentos:
+            diff_malha = diff_global or "sem mudancas face a batida anterior"
+        else:
+            partes = [p for p in diff_partes if any(p.startswith(s + ":") for s in segmentos)]
+            diff_malha = " | ".join(partes) or "sem mudancas neste recorte face a batida anterior"
+        slots = [str(seg[s])[:400] for s in segmentos if seg.get(s)]
+        pecas.append({
+            "id": malha.get("id"),
+            "titulo": malha.get("titulo"),
+            "icone": malha.get("icone") or "",
+            "quando_usar": malha.get("quando_usar") or "",
+            "estado": {"quando": quando, "batida": batidas, "segmentos": segmentos, "slots": len(slots)},
+            "diff": diff_malha[:900],
+            "lacunas": _lacunas_ligadas(malha, lacunas),
+            "passo": malha.get("passo") or "",
+            "aprovacao": malha.get("aprovacao") or "",
+            "sugestao": malha.get("sugestao") or "",
+        })
+    externas: list[dict[str, Any]] = []
+    try:
+        canal = json.loads((Path(__file__).resolve().parent.parent / "canal_chamados_mercurio.json").read_text(encoding="utf-8"))
+        mensagens = canal.get("mensagens") or []
+        abertos = [m for m in mensagens if not m.get("resolvido")]
+        por_para = Counter(str(m.get("para") or "-") for m in abertos)
+        estado_ponte = f"{len(abertos)} abertos no total por {dict(por_para)} (canal conferido agora)"
+        diff_ponte = f"{len(mensagens)} mensagens no canal"
+    except (OSError, ValueError):
+        estado_ponte = "nao consta"
+        diff_ponte = ""
+    externas.append({
+        "id": "ponte-chamados", "titulo": "Ponte & chamados", "icone": "messages-square",
+        "estado": estado_ponte, "diff": diff_ponte, "lacunas": [],
+        "passo": "Raven destila e aplica local; Mercurio prepara e confronta da nuvem.",
+        "aprovacao": "externa exige Marcus", "sugestao": "",
+    })
+    pasta_drive = Path(r"I:\Meu Drive\mercurio\02 - Mercurio para Raven")
+    try:
+        recentes = sorted(
+            (p for p in pasta_drive.glob("*") if p.is_file()),
+            key=lambda p: p.stat().st_mtime, reverse=True,
+        )[:5]
+        estado_drive = "; ".join(p.name for p in recentes) or "pasta vazia"
+    except OSError:
+        estado_drive = "nao consta"
+    externas.append({
+        "id": "drive", "titulo": "Drive do Mercurio (02)", "icone": "layers",
+        "estado": estado_drive, "diff": "ficheiros mais recentes primeiro (so metadados)", "lacunas": [],
+        "passo": "Mercurio regista; Raven le e destila o que vira regra.",
+        "aprovacao": "nao precisa (leitura)", "sugestao": "",
+    })
+    externas.append({
+        "id": "git", "titulo": "Git blackplague01/base", "icone": "link-2",
+        "estado": f"local { _git_resumo('HEAD') } | origin/main { _git_resumo('origin/main') } | mirror { _git_resumo('origin/mirror-2026-12-12') }",
+        "diff": "linhagens sem ancestral comum: divergencia nomeada, nao somada",
+        "lacunas": [],
+        "passo": "Decisao do Marcus sobre publicar a linhagem local; ate la, cada linhagem com a sua verdade declarada.",
+        "aprovacao": "push/merge exige Marcus", "sugestao": "",
+    })
+    externas.append({
+        "id": "instagram", "titulo": "Instagram", "icone": "sparkles",
+        "estado": "nao consta (sem snapshot via Ponte nesta foto)", "diff": "", "lacunas": [],
+        "passo": "Mercurio posta/agenda so finais aprovadas, com link real apos publicar.",
+        "aprovacao": "Marcus item a item", "sugestao": "",
+    })
+    return {
+        "ok": True,
+        "nome": "Bancada de Diff — Teia Viva do Goblin",
+        "quando": quando,
+        "batidas": batidas,
+        "pecas": pecas,
+        "pecas_externas": externas,
     }
 
 
