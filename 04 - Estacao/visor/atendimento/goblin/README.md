@@ -24,6 +24,7 @@ O que é «quem ele é» vive no Palácio (`01 - Raven\memoria\agentes\`); o que
 | 5 | `LIMITES-E-GAMIFICACAO.md` | cota de 1 ação/hora (2, 3 por gamificação), o que nunca se faz |
 | 6 | `PLANO-VISUAL-V2.md` | evolução visual dos dois widgets: avatar, estados, chips, proposta de ação |
 | 7 | `ERROS-E-DIVERGENCIAS.md` | o que estava errado, o que já foi corrigido, o que continua pendente |
+| 8 | `DISTILACAO-CONHECIMENTO.md` | **método de ensino**: como o conhecimento entra no Goblin (retrato/contexto/skill), pipeline de 8 passos, instrumentos e checklist para continuar noutro contexto |
 
 ---
 
