@@ -113,6 +113,7 @@ Leitura de resultados de ciclo: fatia pequena de cada vez, veredito **estrito** 
 | Ronda leve A do ciclo nº4 (itens 31–33/cat., 30) | idem | 23/30 à primeira (12 diretas + 11 fronteiras confirmadas), maior série inicial 16; método novo: 2 workers + retomada + triagem por snapshot (zero timeouts) | 7/7 (`?captura`, dev :5174, MCP :8790, Sinapse/Digest/SEARCH_MEMORY) |
 | Ronda B do ciclo nº4 (itens 34–36/cat., 30) | idem | 26/30 à primeira, maior série inicial 15; diálogo guardado em `DIALOGO-30-CICLO4-B.md` | 4/4 (piscar 2D, botão de câmera, master da casa, timeout 5173 recuperado) |
 | Jogo de teatro em cadeia (10 rondas) | `scratch/jogo_teatro_goblin.py` | Viola Spolin «Sim, e...»: 10/10 aceita+acrescenta, passa a vez 9/9, zero factos inventados; forma algo repetitiva (ver `JOGO-TEATRO-10.md`) | — (treino de diálogo, não de factos) |
+| Conversa formal Palco/pilhas (12 rondas + errata) | `PESQUISA-PALCO-PILHAS.md` (+ apêndice de 300 combinações) | Compreensão demonstrada do plano de camadas (skill+hub, MCP leitura); 3 erros corrigidos em errata. Lição de método: facto em citação crua do utilizador é recusado; enquadrado como fonte da conversa, é aprendido | 3/3 na errata final |
 
 Padrão que se repete: a primeira passagem mede; a infiltração é pequena (frases, não rewrites); a recuperação é quase sempre total porque a causa é quase sempre **ausência no prompt**, não incapacidade do modelo.
 
