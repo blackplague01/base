@@ -1336,7 +1336,7 @@ def _auditor_chamados_retrato() -> str:
             f"{rid} ({assunto}; ultimo a comentar @{ultimo.get('de') or '?'} "
             f"em {ultimo.get('quando')}, para {ultimo.get('para') or '?'})"
         )
-    return f"{len(raizes)} aberto(s): " + " | ".join(partes)
+    return f"{len(raizes)} aberto(s) de {len(msgs)} mensagens no canal: " + " | ".join(partes)
 
 
 def _auditor_mesa_retrato() -> str:
@@ -1397,7 +1397,11 @@ def _auditor_retrato() -> str:
         for delta in (2, 1):
             dia_d = (base_dia - timedelta(days=delta)).isoformat()
             for t in palacio_mod.listar(conn, dia_d):
-                if t.get("tipo") in ("tarefa", "obrigacao") and not t.get("feito"):
+                if (
+                    t.get("tipo") in ("tarefa", "obrigacao")
+                    and not t.get("feito")
+                    and not str(t.get("texto") or "").startswith("Marcus → Auditor")
+                ):
                     recentes.append(t)
         cont_dono = {
             str(r[0]): int(r[1])
@@ -1419,7 +1423,9 @@ def _auditor_retrato() -> str:
         def _nome_curto(item: dict[str, Any]) -> str:
             nome = str(item.get("cliente_nome") or item.get("nome") or f"#{item.get('id')}").strip()
             partes = nome.split()
-            return partes[0] if partes else "?"
+            if not partes or partes[0].lower() == "sem":
+                return f"#{item.get('id')}"
+            return partes[0]
 
         ses_txt = " | ".join(
             f"{s.get('hora') or s.get('inicio') or '?'} {_nome_curto(s)}" for s in ses[:6]
@@ -1441,9 +1447,15 @@ def _auditor_retrato() -> str:
     finally:
         conn.close()
 
+    def _cortar(txt: str, limite: int) -> str:
+        if len(txt) <= limite:
+            return txt
+        corte = txt[:limite].rsplit(" ", 1)[0].rstrip(" ·—-,;:")
+        return (corte or txt[:limite]) + "…"
+
     def _fmt(u: dict[str, Any]) -> str:
         bruto = str(u.get("texto") or "sem texto")
-        titulo = bruto[:72] + ("…" if len(bruto) > 72 else "")
+        titulo = _cortar(bruto, 72)
         extra: list[str] = []
         if u.get("formato"):
             extra.append(str(u["formato"]))
@@ -1471,11 +1483,15 @@ def _auditor_retrato() -> str:
         marca = "feita" if t.get("feito") else "aberta"
         atraso = ", atrasada" if t.get("atrasado") else ""
         bruto_t = str(t.get("texto") or "sem texto")
-        texto_t = bruto_t[:72] + ("…" if len(bruto_t) > 72 else "")
+        texto_t = _cortar(bruto_t, 72)
         dono_t = f", dono:{t['dono_vez']}" if t.get("dono_vez") else ""
         return f"#{t['id']} ({t.get('dia')}, {texto_t}, {marca}{atraso}{dono_t})"
 
-    trab_hoje = (resumo.get("tarefas") or []) + (resumo.get("obrigacoes") or [])
+    trab_hoje = [
+        t
+        for t in (resumo.get("tarefas") or []) + (resumo.get("obrigacoes") or [])
+        if not str(t.get("texto") or "").startswith("Marcus → Auditor")
+    ]
     tarefas_txt = " | ".join(_fmt_tarefa(t) for t in trab_hoje[-8:]) or "nenhuma hoje"
     recentes_txt = " | ".join(_fmt_tarefa(t) for t in recentes[:8]) or "nenhuma"
     cont = resumo.get("contagens") or {}
@@ -1558,6 +1574,11 @@ def _widget_contexto() -> str:
         "/oi = lista detalhada atualizada na hora; /clear = limpa a conversa. "
         "F5 a meio de uma pergunta nao perde a resposta: o job fica guardado "
         "e a espera retoma sozinha, a resposta entra uma vez. "
+        "O token do painel fica no browser (localStorage "
+        "raven_atendimento_token, sem expiracao por codigo); a tua "
+        "conversa vive neste browser (localStorage da thread), nao no "
+        "hub — o job em curso e que fica no hub ate concluir. "
+        "A auditoria e re-verificada a cada 30 s (polling zero-token). "
         "Capacidades: vigiar publicacoes (postadas x nao postadas, vencidas e "
         "de hoje) e tarefas do dia, responder curto com #IDs primeiro, avisar "
         "sem ligacao e com erro. Limites: nao publicas, nao apagas, nao marcas "
@@ -1566,12 +1587,12 @@ def _widget_contexto() -> str:
         "frase, sem inventar dono. Perguntas sobre ti, o widget ou "
         "melhorias: responde a partir DESTE contexto; ideias de melhoria sao "
         "rotuladas como ideias tuas ('Ideia minha: ...'), nunca como factos, "
-        "e no maximo uma ou duas. Tom de vigia sempre: curto, factual, sem "
+        "e no maximo uma ou duas. Goblin (folclore) e criatura pequena e servical; aqui e o teu nome de servo vigia do Palacio. Tom de vigia sempre: curto, factual, sem "
         "picardia nem desculpas longas, mesmo sob provocacao. "
         "CASA (destilado da Raven): arranque unico acender_raven.bat -> "
-        "consola 5173 + mordomo gerir_visor (hub 8770, voz 8123, ponte 8776; saude por /health) "
-        "+ agente (plugin so no arranque); um hub so (dois na 8770 dividem "
-        "estado e o browser fala com um ao acaso). Servos: Raven mente "
+        "consola 5173 + mordomo gerir_visor (hub 8770, voz 8123, ponte 8776; saude por /health; Kokoro demora dezenas de segundos a carregar) "
+        "+ agente (plugin so no arranque); um hub so (SO_REUSEADDR deixa dois ligarem-se a mesma porta no Windows: dividem "
+        "estado e o browser fala com um ao acaso). Duplicado para-se com o mordomo a reiniciar (mata pelos command lines e sobe um limpo); a consola nunca se mata a si mesma — a limpeza mantem vivo o que a atende. O Palacio de memorias e a vault da Raven (mapa dela: mente_mapa, o MOC mais alto). Servos: Raven mente "
         "local; Mercurio/Muse arauto online via ponte; Golem mao Dell sob "
         "demanda (parado); Macbunto mao ativa: a Gaveta Fria (:8080) e a "
         "caixa de entrada do telemovel (notas/fotos com token, PWA offline); "
@@ -1583,10 +1604,10 @@ def _widget_contexto() -> str:
         "clientes sem data, palacio = tu, atrasados, mercurio, financeiro, "
         "retoques); atividades = atividade dos agentes (Mercurio); falar = "
         "fila de clientes para falar (nao e o teu chat); lembretes = "
-        "lembretes do dia vindos do hub; a Dia mostra tarefas/obrigacoes do dia + teu banner. "
+        "lembretes do dia vindos do hub; retoques = fila de retoques vindos do hub; cliente = pessoa atendida na aba Clientes (ficha CRM), post = publicacao vigiada do Palacio; a Dia mostra tarefas/obrigacoes do dia + teu banner. "
         "CONSOLA Raven (app separada, :5173): o rosto VRM aparece atras do "
-        "toggle Mostrar corpo (?corpo=1 ou ?vrm=1 forcam; o valor de ?vrm= so muda o modelo se for um URL), modo visual 3d padrao/2d, "
-        "cameras close/torso/inteiro; a fala vai por POST /api/fala + SSE "
+        "toggle Mostrar corpo — nasce ligado salvo toggle desligado antes (guardado no browser); ?corpo=1 ou ?vrm=1 forcam, e o valor de ?vrm= so muda o modelo se for um URL, modo visual 3d padrao/2d, "
+        "cameras close (rosto), torso (peito), inteiro (corpo inteiro); 24 expressoes VRM; a fala vai por POST /api/fala + SSE "
         "/eventos pelo hub. DADOS: o hub 8770 guarda o SQLite "
         "visor/atendimento/atendimento.db e as preferencias_painel.json "
         "sincronizadas (servidor -> PC/celular/iPad apos pareamento/token); "
@@ -1676,7 +1697,7 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
         "a Tribo do Sol', '#61'): procura essa referencia nas tarefas "
         "abertas recentes e atrasadas do retrato e responde com esse #ID e "
         "o que falta fazer; so dizes 'nao esta no retrato' depois de "
-        "procurares nessas listas. Obrigacao e item do Palacio do tipo obrigacao (com data prevista), distinto de tarefa livre. Nas tarefas, nunca so numeros: cada #ID "
+        "procurares nessas listas. Obrigacao e item do Palacio do tipo obrigacao (com data prevista), distinto de tarefa livre. inconsistencias incluem publicado sem link, feito sem publicado, publicado no futuro e agendado sem prova no IG. sem_prazo = sem data limite registada (so conta atrasado se for obrigacao de dia anterior ou tiver prazo vencido). Nas tarefas, nunca so numeros: cada #ID "
         "leva o que e em poucas palavras, mesmo em listas. Se pedir lista "
         "(ultimas tarefas, atrasadas...), lista curta com #IDs primeiro. "
         "No maximo 2 frases, ou lista curta quando for lista. Antes de "
