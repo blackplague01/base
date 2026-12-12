@@ -616,6 +616,10 @@ export function PalacioHojeCard({
       }
       return null
     }
+    if (/(ordem certa|ordem comercial|antes da agulha|preco e esboco|validar ideia)/.test(t))
+      return 'Ordem comercial: validar ideia, região, tamanho e foto primeiro; só depois preço, fechado e sem revelar cálculo por hora nem baixar o piso; sinal pago antes do esboço; esboço aprovado antes da agulha.'
+    if (/(agrupar|quantos grupos|grupos reais|por que agrupar|o que precisa acompanhar|como contar|contar chamados|confiavel)/.test(t))
+      return null
     if (/(pendencia|pendencias|lista completa|lista atualizada|resumo completo|quais sao as pendencias)/.test(t))
       return formatarListaDetalhada(auditoria, tarefasAtrasadas, chamadosAbertos ?? [])
     if (/atrasada/.test(t)) return MSG.formatarAtrasadasCurado(tarefasAtrasadas)
