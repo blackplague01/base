@@ -1225,6 +1225,7 @@ _AUDITOR_LOCK = threading.Lock()
 _RE_MODELO = re.compile(r"^[^\s/][^\r\n]*/[^\r\n]+$")
 _RE_LINHA_MODELO = re.compile(r"^[A-Za-z0-9_.\-]+/\S")
 AUDITOR_TIMEOUT_S = 90
+_FALLBACK_CLOUD = "opencode-go/muse-ember-1.1-free"
 
 # --- Pulso do Goblin (formacao instantanea) --------------------------------
 # A cada batida (polling zero-token da tela, ~30s) o hub forma o retrato
@@ -2331,9 +2332,10 @@ def _widget_contexto(mensagem: str = "") -> str:
     return _nucleo + (" ".join(s.strip() for s in _sel) + " " if _sel else "")
 
 
-def _auditor_correr(job_id: str, mensagem: str) -> None:
+def _auditor_correr(job_id: str, mensagem: str, _modelo_fallback: str = "") -> None:
     """Pergunta ao agente Goblin (opencode) e devolve so o texto final."""
-    modelo = _auditor_modelo()
+    modelo = _modelo_fallback or _auditor_modelo()
+    usar_fallback = modelo.startswith("raven-local/") and not _modelo_fallback
     previa = _pulso_consulta_previa(mensagem)
     if previa:
         _auditor_atualizar(
@@ -2477,6 +2479,10 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
             stdout, stderr = proc.communicate(timeout=10)
         except Exception:
             stdout, stderr = "", ""
+        # Local lento/mudo: uma tentativa na cloud (Muse Ember) antes da emergencia.
+        if usar_fallback:
+            _auditor_correr(job_id, mensagem, _modelo_fallback=_FALLBACK_CLOUD)
+            return
         # Emergencia formada do pulso: o provider demorou, mas o retrato
         # quente da ultima batida ja esta formado — responde-se dele,
         # rotulado, em vez de devolver silencio/erro ao Marcus.
@@ -2491,6 +2497,9 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
     except Exception as exc:  # noqa: BLE001
         # Fase 1, passo 3: erro de comunicacao com o provider tambem cai na
         # emergencia rotulada do pulso (cota/modelo ficam no campo erro).
+        if usar_fallback:
+            _auditor_correr(job_id, mensagem, _modelo_fallback=_FALLBACK_CLOUD)
+            return
         _auditor_atualizar(
             job_id,
             estado="ok",
@@ -2531,6 +2540,9 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
     detalhe = " | ".join(cauda[-3:])[:400] or f"saida {proc.returncode}"
     # Emergencia do pulso tambem aqui: corrida sem texto (provider caiu a
     # meio) nao devolve silencio — responde-se do retrato quente, rotulado.
+    if usar_fallback:
+        _auditor_correr(job_id, mensagem, _modelo_fallback=_FALLBACK_CLOUD)
+        return
     _auditor_atualizar(
         job_id,
         estado="ok",
