@@ -354,9 +354,9 @@ export function PalacioHojeCard({
     // inteiro (a lista completa e so quando pedida mesmo).
     const tituloEstado = `${auditoria.postadas}/${auditoria.total} postadas`
     const contagens =
-      `Vencidas: ${auditoria.vencidas.length} · Atrasadas abertas: ${tarefasAtrasadas.length} · ` +
+      `Vencidas: ${auditoria.vencidas.length} · Atrasadas/recentes abertas: ${tarefasAtrasadas.length} · ` +
       `Para hoje: ${auditoria.hoje_nao_postadas.length} · Chamados abertos: ${chamadosAbertos?.length ?? 0}`
-    if (/^(oi|ola|bom dia|boa tarde|boa noite)$/.test(t))
+    if (/^(oi|ola|bom dia|boa tarde|boa noite)(\s+goblin)?$/.test(t))
       return `${escolher(MSG.aberturasSaudacao)} Resumo do Palacio agora: ${tituloEstado}. ${contagens}. Pede as pendencias ou /oi para a lista completa.`
     if (/(tudo bem|como vai|como vc esta|como voce esta)/.test(t))
       return `${escolher(MSG.conversaBemVariantes)} Resumo rapido: ${tituloEstado}; ${contagens}.`
