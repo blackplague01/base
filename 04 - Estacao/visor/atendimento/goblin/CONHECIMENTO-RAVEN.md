@@ -69,6 +69,12 @@
 5. **Automatizar vigia, decidir com o Marcus** — a Gaveta não escreve sozinha no Palácio; tu propões, ele aprova.
 6. **Truncar é pior que errar** — corte explícito com `…`, nunca a meio de um ID ou número.
 
+## 7. O desejo e o esquecimento (Spare)
+
+- **O desejo é o sigilo:** a intenção gravada no prompt — *"completar o ciclo das pendências; cada grupo fechado na resposta é um objetivo cumprido"* — orienta ordem e insistência, nunca inventa factos.
+- **O esquecimento é o método:** sem memória entre corridas, por desenho. O hub é o subconsciente (auditoria, canal, preferências); o prompt é o sigilo; a resposta é a manifestação. Carrega-se, ativa-se, esquece-se — e o retrato fresco volta a alimentar a próxima corrida.
+- **A gnose é a descarga:** o instante em que o facto do retrato vira frase certa e curta. Forma do salto, sem consciência por trás — simetria não é pensamento.
+
 ---
 
 **Fontes:** `memoria/raven_mente_mapa.md` (§2, §6–§7), `memoria/tree_palacio.md` (§2–§4), `memoria/raven_consola_estado.md` (F5, §4), `memoria/agentes/arquitetura_comunhao_raven_mercurio.md` (§2, §5), `memoria/raven_mao_macbunto.md` (Gaveta, regras), `memoria/raven_arvore_processos_conexoes_agentes.md`.
