@@ -367,6 +367,23 @@ export function PalacioHojeCard({
       /* sem persistencia local */
     }
   }
+  const registarCorrecao = (correcao: string, respostaAnterior?: string) => {
+    try {
+      const chave = 'auditor-palacio-correcoes-v1'
+      const lista = JSON.parse(localStorage.getItem(chave) || '[]') as Array<{ correcao: string }>
+      const nova = [
+        {
+          correcao,
+          resposta_anterior: (respostaAnterior || '').slice(0, 300),
+          quando: new Date().toISOString(),
+        },
+        ...lista.filter((l) => l.correcao !== correcao),
+      ].slice(0, 20)
+      localStorage.setItem(chave, JSON.stringify(nova))
+    } catch {
+      /* sem persistencia local */
+    }
+  }
   const respostaLocal = (pergunta: string): string | null => {
     if (!auditoria) return null
     const t = pergunta
@@ -528,6 +545,12 @@ export function PalacioHojeCard({
       return u
         ? `Ultima corrida registada: ${u.estado || '?'} · ${u.modelo || '?'}${u.quando ? ` (${u.quando})` : ''}. Esta resposta foi local (zero-token) — quem confirma o provider vivo e a proxima corrida.`
         : 'Ainda sem corrida registada; o modelo vem de Sistema → Ajustes.'
+    }
+    // Feedback do Marcus: nao gostou de uma resposta — registar e corrigir por pecas.
+    if (/(nao gostei|nao gostou|errado|corrige|corrija|correcao|nao e assim)/.test(t)) {
+      const ultima = [...thread].reverse().find((m) => m.quem === 'auditor')?.texto || ''
+      registarCorrecao(pergunta, ultima)
+      return `Anotado, Marcus. A minha última resposta foi: "${ultima.slice(0, 140)}${ultima.length > 140 ? '…' : ''}" — diz-me a frase certa ou o que corrigir nela que eu a repito por peças do retrato (sujeito, verbo e objeto só com fonte). Fica registada para eu aprender.`
     }
     // Cena de teatro aberta: a oferta seguinte continua a cena em local.
     try {
