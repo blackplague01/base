@@ -1,4 +1,4 @@
-# Node / Vite / Consola
+﻿# Node / Vite / Consola
 **/node_modules/
 04 - Estacao/consola/dist/
 
@@ -8,7 +8,7 @@
 04 - Estacao/tts_bridge/.venv/
 04 - Estacao/tts_bridge/models/
 
-# Canais efÃ©meros e runtime do Visor
+# Canais efÃƒÂ©meros e runtime do Visor
 04 - Estacao/visor/*.claim
 04 - Estacao/visor/canal_*.json
 04 - Estacao/visor/pedido_*.json
@@ -28,11 +28,11 @@
 04 - Estacao/visor/*.sqlite3-*
 04 - Estacao/visor/*.db
 
-# Obsidian plugins e workspace volÃ¡til
+# Obsidian plugins e workspace volÃƒÂ¡til
 .obsidian/plugins/
 .obsidian/workspace.json
 
-# Ficheiros sensÃ­veis
+# Ficheiros sensÃƒÂ­veis
 **/Comprovante*.pdf
 **/*Comprovante*
 # --- Artefactos de sonda e saidas de runtime (2026-10-23) ---
@@ -49,7 +49,7 @@ rede_consola.txt
 
 # --- A voz do Caderno de Estudo (2026-10-26) ---
 # Os WAV sao materia-prima regeneravel (python narrar.py); o MP3 e' o que se ouve.
-# 2026-10-28: o padrao antigo (`audio/*.wav`) NAO apanhava as subpastas — 131 MB de
+# 2026-10-28: o padrao antigo (`audio/*.wav`) NAO apanhava as subpastas â€” 131 MB de
 # WAV entraram no index por engano. `**` atravessa `audio/aulas/`.
 03 - Estudo-ACT/audio/**/*.wav
 03 - Estudo-ACT/audio/*.wav
@@ -70,3 +70,7 @@ rede_consola.txt
 # com hash e tamanho. Perder o ficheiro passa a ser detectavel; o git nunca foi
 # o sitio certo para o carregar.
 *.vrm
+
+# --- Ponte Mercurio / Meta Muse (segredo local nunca versionado) ---
+04 - Estacao/visor/muse_token.txt
+04 - Estacao/visor/atendimento/muse_token.txt

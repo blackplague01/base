@@ -1,3 +1,6 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
@@ -27,6 +30,7 @@ const PROXY = {
   // e' local e abriria as fichas sem token.
   '/api': { target: HUB, changeOrigin: true, xfwd: true },
   '/atendimento': { target: HUB, changeOrigin: true, xfwd: true },
+  '/ponte-admin': { target: 'http://127.0.0.1:8776', changeOrigin: true, xfwd: true },
   '/admin': { target: HUB, changeOrigin: true, xfwd: true },
   '/eventos': { target: HUB, changeOrigin: true, xfwd: true },
   '/estado': { target: HUB, changeOrigin: true },
@@ -65,10 +69,72 @@ const studioRedirectPlugin: Plugin = {
   },
 }
 
+const MIME_TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+}
+
+function createStaticAppMiddleware(mountPrefix: string, rootDir: string) {
+  const resolvedRoot = path.resolve(rootDir)
+  return (req: { url?: string }, res: { statusCode: number; setHeader: (k: string, v: string) => void; end: (b?: Buffer | string) => void }, next: () => void) => {
+    const rawUrl = (req.url || '').split('?')[0]
+    if (rawUrl === mountPrefix) {
+      res.statusCode = 302
+      res.setHeader('Location', `${mountPrefix}/`)
+      res.end()
+      return
+    }
+    if (!rawUrl.startsWith(`${mountPrefix}/`)) {
+      next()
+      return
+    }
+
+    const rel = rawUrl.slice(mountPrefix.length + 1) || 'index.html'
+    const filePath = path.resolve(resolvedRoot, rel)
+    if (!filePath.startsWith(resolvedRoot)) {
+      res.statusCode = 403
+      res.end('Forbidden')
+      return
+    }
+
+    let target = filePath
+    if (fs.existsSync(target) && fs.statSync(target).isDirectory()) {
+      target = path.join(target, 'index.html')
+    }
+
+    if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
+      next()
+      return
+    }
+
+    const ext = path.extname(target).toLowerCase()
+    res.statusCode = 200
+    res.setHeader('Content-Type', MIME_TYPES[ext] || 'application/octet-stream')
+    res.end(fs.readFileSync(target))
+  }
+}
+
+const cinzaZeroPlugin: Plugin = {
+  name: 'cinza-zero-static',
+  configureServer(server) {
+    const appDir = fileURLToPath(new URL('../../apps/cinza-zero', import.meta.url))
+    server.middlewares.use(createStaticAppMiddleware('/apps/cinza-zero', appDir))
+  },
+  configurePreviewServer(server) {
+    const appDir = fileURLToPath(new URL('../../apps/cinza-zero', import.meta.url))
+    server.middlewares.use(createStaticAppMiddleware('/apps/cinza-zero', appDir))
+  },
+}
+
 // https://vite.dev/config/
 // Raven Companion Consola - VRM 1.0 Ready
 export default defineConfig({
-  plugins: [react(), studioRedirectPlugin],
+  plugins: [react(), studioRedirectPlugin, cinzaZeroPlugin],
   server: {
     // host:true = escuta em TODAS as interfaces (LAN). O telemovel abre
     // http://<IP-do-PC>:5173/ e conversa por chat. O hub continua privado.

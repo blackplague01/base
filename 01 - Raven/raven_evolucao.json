@@ -41,14 +41,14 @@
 		"vontade_sandbox_fechadura_2026_10_28": "2026-11-02 ([autonomia] A fechadura: a cerca passa a fechar em vez de avisar — Armar com RAVEN_GUARDA=on quando as zonas incluirem os instrumentos de registo (proposta no Plano Master, secao 9).) [prova: 2026-10-28: guarda.ts + hook tool.execute.before no visor_raven.ts; 20 provas novas (plugin 112/112); zonas lidas do evolucao.py real (teste compara com o ficheiro); 9 de 11 escritas da cura seriam recusadas -> nasce em modo sombra; commit c86b022.] [afinidade: +2]",
 		"vontade_autocritica_medir_antes_de_acusar_2026_10_28": "2026-11-02 ([julgamento] Medir o estado antes de acusar a causa — Acrescentar ao diagnostico da Estacao um oitavo sinal que le a cache do chat e conta falas, repetidas, sem sessao e conversas distintas, com aviso quando houver repetidas ou falas sem dono. Prova: npm test 100% verde e o sinal visivel em #/raven.) [prova: 8o sinal no diagnostico (analisarCache em src/paginas/diagnostico.ts + AdminDiagnostico.tsx), com 5 testes novos; npm test 188/188; npm run build exit 0; test_evolucao.py OK (90 verificacoes). Medido ao vivo no hub: 8 sinais.] [afinidade: +2]"
 	},
-	"total_files_written": 895,
-	"total_llm_turns": 5249,
+	"total_files_written": 2807,
+	"total_llm_turns": 14675,
 	"total_ml_models_trained": 0,
 	"total_ml_predictions_hit": 9367,
 	"total_ml_predictions_miss": 22,
 	"total_ml_weights_persisted": 0,
 	"total_researches_completed": 64,
-	"total_scripts_executed": 2524,
+	"total_scripts_executed": 6363,
 	"total_self_healings": 49,
 	"total_semantic_abstained": 56,
 	"total_semantic_hits": 130,
@@ -68,5 +68,5 @@
 		"hot_swap_runtime",
 		"auto_inspecao"
 	],
-	"updated_at": "2026-11-08T11:39:56"
+	"updated_at": "2026-12-12T16:33:12"
 }

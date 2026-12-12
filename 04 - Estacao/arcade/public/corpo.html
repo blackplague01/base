@@ -1,0 +1,138 @@
+<!doctype html>
+<!--
+  corpo.html — o CORPO da Sala das Máquinas.
+
+  É a única página que emula. Liga-se ao relé em /corpo, recebe ordens e devolve
+  quadros. Sem ordem, fica em silêncio; sem corpo, o relé declara a sala fechada.
+-->
+<html lang="pt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Sala das Máquinas — corpo</title>
+    <style>
+      :root { color-scheme: dark; }
+      html, body {
+        margin: 0; min-height: 100vh; display: grid; place-items: center;
+        background: radial-gradient(circle at 50% 0%, #17131c 0%, #0a090c 70%);
+        color: #d8cfc4; font: 13px/1.5 ui-monospace, Consolas, monospace;
+        touch-action: none !important;
+        user-select: none !important;
+        -webkit-user-select: none !important;
+        -webkit-touch-callout: none !important;
+        overscroll-behavior: none !important;
+        -webkit-overflow-scrolling: auto !important;
+      }
+      main { display: grid; gap: 14px; padding: 22px; }
+      .moldura {
+        padding: 10px; border: 1px solid #2c2533; border-radius: 12px;
+        background: #0d0b10; box-shadow: 0 0 0 1px #000 inset, 0 18px 50px -20px #000;
+      }
+      canvas {
+        display: block;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        background: #000;
+        width: 512px;
+        height: 480px;
+        outline: none;
+      }
+      .barra { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+      button {
+        padding: 9px 22px; background: #241d2b; color: #e6dcef; border: 1px solid #3d3149;
+        border-radius: 8px; cursor: pointer; font: inherit; letter-spacing: .04em;
+      }
+      button:hover { background: #2e2438; }
+      button:disabled { opacity: .45; cursor: default; }
+      .luz { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #6b2b2b; }
+      .luz.on { background: #7ddc9a; box-shadow: 0 0 8px #7ddc9a88; }
+      #linha { color: #8b8290; font-size: 12px; }
+
+      /* ── Modo «dentro» (?dentro=1) ───────────────────────────────────────
+         A página aberta DENTRO da consola (#/arcade).
+         Preenche a moldura da consola de forma proporcional (4:3) com
+         pixels perfeitos, sem transbordar e sem ficar minúscula. */
+      body.dentro {
+        margin: 0;
+        padding: 0;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #000;
+        overflow: hidden;
+      }
+      body.dentro main {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        margin: 0;
+      }
+      body.dentro .moldura {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+        padding: 0;
+      }
+      body.dentro canvas,
+      body.dentro #ejs-box,
+      body.dentro .ejs_parent {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: contain;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        outline: none;
+      }
+      body.dentro .ejs_parent canvas {
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        object-fit: contain !important;
+        aspect-ratio: 4 / 3 !important;
+      }
+      body.dentro .barra { display: none; }
+
+      /* Oculta completamente overlay de gamepad virtual e botões de fast forward / slow motion */
+      .ejs_virtualGamepad_parent,
+      #speed_fast,
+      #speed_slow,
+      #speed_rewind {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        opacity: 0 !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="moldura">
+        <canvas id="ecra" width="256" height="240" tabindex="0"></canvas>
+        <div id="ejs-box" style="display: none; width: 100%; height: 100%; position: relative;"></div>
+      </div>
+      <div class="barra">
+        <span id="linha"><span class="luz" id="luz"></span><span id="estado">a ligar ao relé…</span></span>
+        <button id="ligar" disabled>ligar</button>
+      </div>
+    </main>
+    <script src="/vendor/jsnes/jsnes.min.js"></script>
+    <script type="module" src="/public/corpo.js?v=20261029_universal"></script>
+  </body>
+</html>

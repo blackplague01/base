@@ -1,0 +1,114 @@
+﻿[2026-11-02 17:52:10] espelho OK  palacio_2026-11-02_1752.tar.gz  1.32MB  sha256=752faa3f62de85de...
+[2026-11-02 17:52:12] espelhos guardados: 2 (poda a 30 dias)
+[2026-11-02 18:15:46] alvo: 192.168.15.42
+[2026-11-02 18:15:49] espelho OK  palacio_2026-11-02_1815.tar.gz  1.32MB  sha256=771a8b67b37ca577...
+[2026-11-02 18:15:50] espelhos guardados: 3 (poda a 30 dias)
+[2026-11-03 03:00:07] alvo: 192.168.15.42
+[2026-11-03 03:00:13] espelho OK  palacio_2026-11-03_0300.tar.gz  8.57MB  sha256=f812626d3f3d5979...
+[2026-11-03 03:00:15] espelhos guardados: 4 (poda a 30 dias)
+[2026-11-04 03:00:09] alvo: 192.168.15.42
+[2026-11-04 03:00:20] espelho OK  palacio_2026-11-04_0300.tar.gz  9.22MB  sha256=9403b6b5b1e8206e...
+[2026-11-04 03:00:21] espelhos guardados: 5 (poda a 30 dias)
+[2026-11-05 03:00:04] alvo: 192.168.15.42
+[2026-11-05 03:00:09] espelho OK  palacio_2026-11-05_0300.tar.gz  9.22MB  sha256=da15316bb2aa3d29...
+[2026-11-05 03:00:10] espelhos guardados: 6 (poda a 30 dias)
+[2026-11-06 09:14:49] alvo: 192.168.15.42
+[2026-11-06 09:14:59] espelho OK  palacio_2026-11-06_0914.tar.gz  9.22MB  sha256=4c9786c60fbf6988...
+[2026-11-06 09:15:00] espelhos guardados: 7 (poda a 30 dias)
+[2026-11-07 03:00:13] alvo: 192.168.15.42
+[2026-11-07 03:00:42] espelho OK  palacio_2026-11-07_0300.tar.gz  12.57MB  sha256=a0bf7714a3013aec...
+[2026-11-08 03:00:09] alvo: 192.168.15.42
+[2026-11-08 03:00:19] espelho OK  palacio_2026-11-08_0300.tar.gz  12.57MB  sha256=0519928aecc6f1b4...
+[2026-11-08 03:00:20] espelhos guardados: 9 (poda a 30 dias)
+[2026-11-09 03:00:33] alvo: 192.168.15.42
+[2026-11-10 10:09:40] alvo: 192.168.15.42
+[2026-11-10 10:09:50] espelho OK  palacio_2026-11-10_1009.tar.gz  12.57MB  sha256=b927d6f96d381bd7...
+[2026-11-10 10:09:52] espelhos guardados: 10 (poda a 30 dias)
+[2026-11-11 03:00:09] alvo: 192.168.15.42
+[2026-11-11 03:00:24] espelho OK  palacio_2026-11-11_0300.tar.gz  12.57MB  sha256=db89982201bc63f6...
+[2026-11-11 03:00:26] espelhos guardados: 11 (poda a 30 dias)
+[2026-11-12 10:24:57] alvo: 192.168.15.42
+[2026-11-12 10:25:03] espelho OK  palacio_2026-11-12_1024.tar.gz  13.1MB  sha256=62af1ec57b3559da...
+[2026-11-12 10:25:04] espelhos guardados: 12 (poda a 30 dias)
+[2026-11-14 03:00:07] alvo: 192.168.15.42
+[2026-11-14 03:00:15] espelho OK  palacio_2026-11-14_0300.tar.gz  13.1MB  sha256=94b24e6ee733c9f3...
+[2026-11-14 03:00:16] espelhos guardados: 13 (poda a 30 dias)
+[2026-11-15 03:00:10] alvo: 192.168.15.42
+[2026-11-15 03:00:31] espelho OK  palacio_2026-11-15_0300.tar.gz  13.1MB  sha256=42fe084abd5c9c35...
+[2026-11-16 13:46:52] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-11-17 03:00:46] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-11-18 03:00:46] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-11-19 08:00:24] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-11-20 03:00:47] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-11-21 03:00:48] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-11-22 12:53:14] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-11-23 03:00:47] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-11-24 07:49:08] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-11-25 07:43:27] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-11-26 03:00:47] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-11-27 03:00:46] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-11-28 03:00:46] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-11-29 03:00:48] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-11-30 08:48:51] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-12-01 03:00:46] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-12-02 03:00:49] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-12-03 09:51:24] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-12-04 03:00:46] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-12-06 20:22:54] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-12-07 03:00:47] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-12-08 03:00:53] macbunto inacessivel (nem casa nem tailnet) - espelho adiado
+[2026-12-08 11:25:32] alvo: 192.168.15.42
+[2026-12-08 11:25:57] espelho OK  palacio_2026-12-08_1125.tar.gz  164.68MB  sha256=3ae80fd69b34cb20...
+[2026-12-08 11:25:58] espelhos guardados: 7 (poda a 30 dias)
+[2026-12-08 11:51:33] alvo: 192.168.15.42
+[2026-12-08 11:51:55] espelho OK  palacio_2026-12-08_1151.tar.gz  164.68MB  sha256=fb306aa9bf1ac56f...
+[2026-12-08 11:51:56] espelhos guardados: 8 (poda a 30 dias)
+[2026-12-08 11:51:58] docs publicados no macbunto: 138 ficheiros .md
+[2026-12-08 15:00:07] alvo: 192.168.15.42
+[2026-12-08 15:01:31] espelho OK  palacio_2026-12-08_1500.tar.gz  164.82MB  sha256=67378b157408ed03...
+[2026-12-08 15:01:32] espelhos guardados: 9 (poda a 30 dias)
+[2026-12-08 15:01:34] docs publicados no macbunto: 259 ficheiros .md
+[2026-12-09 07:50:06] alvo: 192.168.15.42
+[2026-12-09 07:50:46] espelho OK  palacio_2026-12-09_0750.tar.gz  164.82MB  sha256=25f456e7c64d82c1...
+[2026-12-09 07:50:47] espelhos guardados: 9 (poda a 30 dias)
+[2026-12-09 07:50:49] docs publicados no macbunto: 259 ficheiros .md
+[2026-12-09 09:00:03] alvo: 192.168.15.42
+[2026-12-09 09:00:33] espelho OK  palacio_2026-12-09_0900.tar.gz  164.82MB  sha256=f502505d9af91cea...
+[2026-12-09 09:00:34] espelhos guardados: 10 (poda a 30 dias)
+[2026-12-09 09:00:36] docs publicados no macbunto: 259 ficheiros .md
+[2026-12-09 15:02:05] alvo: 192.168.15.42
+[2026-12-09 15:17:28] espelho OK  palacio_2026-12-09_1502.tar.gz  164.82MB  sha256=c5ee9c14e782307c...
+[2026-12-09 15:17:30] espelhos guardados: 11 (poda a 30 dias)
+[2026-12-09 15:17:33] docs publicados no macbunto: 259 ficheiros .md
+[2026-12-10 03:00:06] alvo: 192.168.15.42
+[2026-12-10 03:00:53] espelho OK  palacio_2026-12-10_0300.tar.gz  165.1MB  sha256=d9a084d1b3c1e89a...
+[2026-12-10 03:00:54] espelhos guardados: 12 (poda a 30 dias)
+[2026-12-10 03:00:56] docs publicados no macbunto: 259 ficheiros .md
+[2026-12-10 15:00:12] alvo: 192.168.15.42
+[2026-12-10 15:00:49] espelho OK  palacio_2026-12-10_1500.tar.gz  165.1MB  sha256=9f01f48a8e50b222...
+[2026-12-10 15:00:50] espelhos guardados: 13 (poda a 30 dias)
+[2026-12-10 15:00:52] docs publicados no macbunto: 260 ficheiros .md
+[2026-12-11 03:00:10] alvo: 192.168.15.42
+[2026-12-11 03:00:52] espelho OK  palacio_2026-12-11_0300.tar.gz  168.08MB  sha256=3a556357ce39e189...
+[2026-12-11 03:00:53] espelhos guardados: 14 (poda a 30 dias)
+[2026-12-11 03:00:56] docs publicados no macbunto: 260 ficheiros .md
+[2026-12-11 09:00:05] alvo: 192.168.15.42
+[2026-12-11 09:00:42] espelho OK  palacio_2026-12-11_0900.tar.gz  168.08MB  sha256=c5c0334d7d242815...
+[2026-12-11 09:00:43] espelhos guardados: 15 (poda a 30 dias)
+[2026-12-11 09:00:46] docs publicados no macbunto: 260 ficheiros .md
+[2026-12-11 15:00:04] alvo: 192.168.15.42
+[2026-12-11 15:00:39] espelho OK  palacio_2026-12-11_1500.tar.gz  168.08MB  sha256=9c6a8b004c120058...
+[2026-12-11 15:00:40] espelhos guardados: 15 (poda a 30 dias)
+[2026-12-11 15:00:43] docs publicados no macbunto: 262 ficheiros .md
+[2026-12-12 03:00:07] alvo: 192.168.15.42
+[2026-12-12 03:01:03] espelho OK  palacio_2026-12-12_0300.tar.gz  168.09MB  sha256=8bc6a87130b85e3a...
+[2026-12-12 03:01:04] espelhos guardados: 15 (poda a 30 dias)
+[2026-12-12 03:01:06] docs publicados no macbunto: 263 ficheiros .md
+[2026-12-12 09:01:44] alvo: 192.168.15.42
+[2026-12-12 09:12:28] espelho OK  palacio_2026-12-12_0901.tar.gz  168.09MB  sha256=ef01ba8430cd9e61...
+[2026-12-12 09:12:29] espelhos guardados: 16 (poda a 30 dias)
+[2026-12-12 09:12:31] docs publicados no macbunto: 263 ficheiros .md
+[2026-12-12 15:00:25] alvo: 192.168.15.42
+[2026-12-12 15:01:22] espelho OK  palacio_2026-12-12_1500.tar.gz  168.09MB  sha256=4a30fb5e76d1d1f1...
+[2026-12-12 15:01:23] espelhos guardados: 17 (poda a 30 dias)
+[2026-12-12 15:01:25] docs publicados no macbunto: 263 ficheiros .md

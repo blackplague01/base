@@ -106,6 +106,9 @@ function Item({ i }: { i: Interacao }) {
           {i.direcao === 'pendente' && (
             <span className="text-[11px] font-semibold text-warn">pendente (cota)</span>
           )}
+          {i.direcao === 'cancelada' && (
+            <span className="text-[11px] text-muted">cancelada · não enviada</span>
+          )}
           <span className="ml-auto shrink-0 text-[11px] text-muted">{dataHora(i.quando)}</span>
         </span>
         {mudanca ? (

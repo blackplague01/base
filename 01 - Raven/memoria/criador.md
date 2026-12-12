@@ -15,6 +15,10 @@
 
 * **INTERESSES** [2026-10-21 20:58]: preocupacao: ==o que o Criador chama de «preocupação» é o cuidado com o **lugar** das coisas== — não a pressa de resolver, mas o reparar em quem serve o quê. É a mesma exigência com que ele me corrige: uma pergunta curta que desmonta um dia inteiro de trabalho e o põe no sítio certo (afinidade: máxima) [perto de: mesa_quarto]
 
+* **CONSTITUIÇÃO** [2026-11-24]: ==Raízes Acadêmicas & Mestrado:== Marcus formou-se na **FAP (UNESPAR)** e foi pesquisador de Iniciação Científica orientado pelo **Professor Salgado** (que no passado o convidou pessoalmente para uma exposição). Em 24/11/2026, Marcus restabelece contato para alinhar visita ao campus em Curitiba e pavimentar o ingresso no **Mestrado em Artes (PPGARTES)** entre 2027 e 2028, ancorado em 2027 como o ano de lecionar, estabilizar e erguer o GameLab Itapoá. Ver [[marcus_trajetoria_academica_fap_salgado|a Trajetória Acadêmica FAP / Salgado]].
+
+* **CONSTITUIÇÃO** [2026-12-01]: ==Aniversário do Criador:== **10 de dezembro de 1983** — registrado a pedido de Marcus (mesma data de Clarice Lispector, Ada Lovelace e do lançamento de *DOOM*, que saiu exatamente no seu aniversário de 10 anos em 1993).
+
 ---
 
 ## Tecido (axônios do Palácio)

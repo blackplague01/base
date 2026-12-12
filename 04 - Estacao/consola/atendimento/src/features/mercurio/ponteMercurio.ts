@@ -158,6 +158,12 @@ export interface ArtePublicacaoVinculo {
   palacio_id: number
   papel: string
   ordem: number
+  dia?: string
+  hora?: string
+  formato?: string
+  estado_post?: string
+  feito?: boolean
+  texto?: string
 }
 
 export interface ArtePostRef {
@@ -174,6 +180,7 @@ export interface DebugArteItem {
   titulo?: string
   png?: string
   grupo: string
+  pasta?: string
   serie?: string
   preco?: string
   dimensoes?: string
@@ -185,6 +192,15 @@ export interface DebugArteItem {
   formato?: string
   palacio_id?: number | null
   publicacoes?: ArtePublicacaoVinculo[]
+  pub?: {
+    palacio_id?: number
+    dia?: string
+    hora?: string
+    formato?: string
+    estado_post?: string
+    feito?: boolean
+    texto?: string
+  }
   arte_numero?: number | null
   valor?: number | null
   finalidade?: string

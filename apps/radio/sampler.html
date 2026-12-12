@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dungeon Synth Sampler · Grimório de Almas Sonoras</title>
+    <link rel="stylesheet" href="sampler.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-overlay"></div>
+    
+    <main class="container">
+        <header>
+            <div class="top-nav-row">
+                <a href="index.html" class="nav-back-link">⏴ Voltar ao Hub Central</a>
+                <a href="src/index.html" class="nav-back-link">Estúdio Principal ⏵</a>
+            </div>
+            <h1>Dungeon Synth Sampler</h1>
+            <p class="subtitle">Erang Dark Dungeon Synth · Grimório Completo (116 Timbres)</p>
+            <div class="mpc-banner">
+                <span>🎹 <strong>MODO MPC ATIVO:</strong> Pressione [1-4], [Q-R], [A-F], [Z-V] para disparar os primeiros 16 pads</span>
+            </div>
+        </header>
+
+        <section class="controls-panel card">
+            <div class="global-controls">
+                <button id="unlockAudio" class="btn-primary">Ativar Áudio do Vazio</button>
+            </div>
+
+            <div class="manipulation-controls">
+                <div class="control-group">
+                    <label for="speedControl">Velocidade / Tom (Pitch)</label>
+                    <input type="range" id="speedControl" min="0.5" max="2.0" step="0.01" value="1.0">
+                    <span id="speedValue">1.0x</span>
+                </div>
+                
+                <div class="control-group">
+                    <label for="volumeControl">Volume Mestre</label>
+                    <input type="range" id="volumeControl" min="0" max="1" step="0.01" value="0.7">
+                    <span id="volumeValue">70%</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="sample-explorer">
+            <div class="explorer-header">
+                <div class="search-bar">
+                    <input type="text" id="sampleSearch" placeholder="🔍 Buscar grimório por nome ou tipo (ex: Organ, Catacomb, Key, Tape)...">
+                </div>
+                <div id="categoryFilters" class="category-filters">
+                    <!-- Categorias populadas via JS -->
+                </div>
+            </div>
+            
+            <div id="sampleList" class="sample-grid">
+                <div class="loading">Invocando o grimório de 116 samples do Abismo...</div>
+            </div>
+        </section>
+    </main>
+
+    <script src="sampler.js"></script>
+</body>
+</html>

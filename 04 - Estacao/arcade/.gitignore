@@ -1,0 +1,14 @@
+# A cerca da Sala das Maquinas
+node_modules/
+out/
+
+# Nada de ROMs comerciais no git. O Criador entrega-as pela mao.
+# A excepcao declarada e o homebrew (licenca livre) — ver roms/LEIAME.md.
+roms/nes/*.nes
+roms/snes/*.sfc
+roms/snes/*.smc
+roms/snes/*.fig
+roms/snes/*.swc
+roms/**/*.zip
+!roms/homebrew/*.nes
+!roms/homebrew/*.sfc

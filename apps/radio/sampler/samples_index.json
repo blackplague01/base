@@ -1,0 +1,814 @@
+﻿[
+    {
+        "id":  1,
+        "name":  "DEMO (No FX - No Reverb - No Mastering) All sounds come from this pack.",
+        "type":  "MISC",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 01 DEMO (No FX - No Reverb - No Mastering) All sounds come from this pack..mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 01 DEMO (No FX - No Reverb - No Mastering) All sounds come from this pack..mp3"
+    },
+    {
+        "id":  2,
+        "name":  "Dark_Dungeon_CHORD_01",
+        "type":  "CHORD",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 02 Dark_Dungeon_CHORD_01.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 02 Dark_Dungeon_CHORD_01.mp3"
+    },
+    {
+        "id":  3,
+        "name":  "Dark_Dungeon_CHORD_02",
+        "type":  "CHORD",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 03 Dark_Dungeon_CHORD_02.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 03 Dark_Dungeon_CHORD_02.mp3"
+    },
+    {
+        "id":  4,
+        "name":  "Dark_Dungeon_KEY_01",
+        "type":  "KEY",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 04 Dark_Dungeon_KEY_01.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 04 Dark_Dungeon_KEY_01.mp3"
+    },
+    {
+        "id":  5,
+        "name":  "Dark_Dungeon_KEY_02",
+        "type":  "KEY",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 05 Dark_Dungeon_KEY_02.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 05 Dark_Dungeon_KEY_02.mp3"
+    },
+    {
+        "id":  6,
+        "name":  "Dark_Dungeon_KEY_03",
+        "type":  "KEY",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 06 Dark_Dungeon_KEY_03.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 06 Dark_Dungeon_KEY_03.mp3"
+    },
+    {
+        "id":  7,
+        "name":  "Dark_Dungeon_KEY_04",
+        "type":  "KEY",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 07 Dark_Dungeon_KEY_04.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 07 Dark_Dungeon_KEY_04.mp3"
+    },
+    {
+        "id":  8,
+        "name":  "Dark_Dungeon_KEY_05-conquista",
+        "type":  "KEY",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 08 Dark_Dungeon_KEY_05-conquista.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 08 Dark_Dungeon_KEY_05-conquista.mp3"
+    },
+    {
+        "id":  9,
+        "name":  "Dark_Dungeon_KEY_06-pianinho reverb",
+        "type":  "KEY",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 09 Dark_Dungeon_KEY_06-pianinho reverb.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 09 Dark_Dungeon_KEY_06-pianinho reverb.mp3"
+    },
+    {
+        "id":  10,
+        "name":  "Dark_Dungeon_KEY_07",
+        "type":  "KEY",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 10 Dark_Dungeon_KEY_07.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 10 Dark_Dungeon_KEY_07.mp3"
+    },
+    {
+        "id":  11,
+        "name":  "Dark_Dungeon_KEY_reverb",
+        "type":  "KEY",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 11 Dark_Dungeon_KEY_reverb.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 11 Dark_Dungeon_KEY_reverb.mp3"
+    },
+    {
+        "id":  12,
+        "name":  "Dark_Dungeon_KEY_09",
+        "type":  "KEY",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 12 Dark_Dungeon_KEY_09.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 12 Dark_Dungeon_KEY_09.mp3"
+    },
+    {
+        "id":  13,
+        "name":  "Dark_Dungeon_KEY_10",
+        "type":  "KEY",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 13 Dark_Dungeon_KEY_10.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 13 Dark_Dungeon_KEY_10.mp3"
+    },
+    {
+        "id":  14,
+        "name":  "Dark_Dungeon_TRUMPET_01",
+        "type":  "TRUMPET",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 14 Dark_Dungeon_TRUMPET_01.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 14 Dark_Dungeon_TRUMPET_01.mp3"
+    },
+    {
+        "id":  15,
+        "name":  "Dark_Dungeon_TRUMPET_02",
+        "type":  "TRUMPET",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 15 Dark_Dungeon_TRUMPET_02.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 15 Dark_Dungeon_TRUMPET_02.mp3"
+    },
+    {
+        "id":  16,
+        "name":  "Dark_Dungeon_TRUMPET_03",
+        "type":  "TRUMPET",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 16 Dark_Dungeon_TRUMPET_03.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 16 Dark_Dungeon_TRUMPET_03.mp3"
+    },
+    {
+        "id":  17,
+        "name":  "Dark_Dungeon_TRUMPET_04",
+        "type":  "TRUMPET",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 17 Dark_Dungeon_TRUMPET_04.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 17 Dark_Dungeon_TRUMPET_04.mp3"
+    },
+    {
+        "id":  18,
+        "name":  "Dark_Dungeon_ORGAN_01",
+        "type":  "ORGAN",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 18 Dark_Dungeon_ORGAN_01.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 18 Dark_Dungeon_ORGAN_01.mp3"
+    },
+    {
+        "id":  19,
+        "name":  "Dark_Dungeon_ORGAN_02",
+        "type":  "ORGAN",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 19 Dark_Dungeon_ORGAN_02.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 19 Dark_Dungeon_ORGAN_02.mp3"
+    },
+    {
+        "id":  20,
+        "name":  "Dark_Dungeon_ORGAN_03",
+        "type":  "ORGAN",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 20 Dark_Dungeon_ORGAN_03.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 20 Dark_Dungeon_ORGAN_03.mp3"
+    },
+    {
+        "id":  21,
+        "name":  "Dark_Dungeon_ORGAN_04",
+        "type":  "ORGAN",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 21 Dark_Dungeon_ORGAN_04.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 21 Dark_Dungeon_ORGAN_04.mp3"
+    },
+    {
+        "id":  22,
+        "name":  "Dark_Dungeon_ORGAN_05",
+        "type":  "ORGAN",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 22 Dark_Dungeon_ORGAN_05.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 22 Dark_Dungeon_ORGAN_05.mp3"
+    },
+    {
+        "id":  23,
+        "name":  "Dark_Dungeon_ORGAN_06",
+        "type":  "ORGAN",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 23 Dark_Dungeon_ORGAN_06.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 23 Dark_Dungeon_ORGAN_06.mp3"
+    },
+    {
+        "id":  24,
+        "name":  "Dark_Dungeon_ORGAN_07",
+        "type":  "ORGAN",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 24 Dark_Dungeon_ORGAN_07.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 24 Dark_Dungeon_ORGAN_07.mp3"
+    },
+    {
+        "id":  25,
+        "name":  "Dark_Dungeon_ORGAN_08",
+        "type":  "ORGAN",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 25 Dark_Dungeon_ORGAN_08.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 25 Dark_Dungeon_ORGAN_08.mp3"
+    },
+    {
+        "id":  26,
+        "name":  "Dark_Dungeon_ORGAN_09",
+        "type":  "ORGAN",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 26 Dark_Dungeon_ORGAN_09.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 26 Dark_Dungeon_ORGAN_09.mp3"
+    },
+    {
+        "id":  27,
+        "name":  "Dark_Dungeon_ORGAN_10",
+        "type":  "ORGAN",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 27 Dark_Dungeon_ORGAN_10.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 27 Dark_Dungeon_ORGAN_10.mp3"
+    },
+    {
+        "id":  28,
+        "name":  "Dark_Dungeon_PAD_01",
+        "type":  "PAD",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 28 Dark_Dungeon_PAD_01.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 28 Dark_Dungeon_PAD_01.mp3"
+    },
+    {
+        "id":  29,
+        "name":  "Dark_Dungeon_PAD_02",
+        "type":  "PAD",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 29 Dark_Dungeon_PAD_02.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 29 Dark_Dungeon_PAD_02.mp3"
+    },
+    {
+        "id":  30,
+        "name":  "Dark_Dungeon_PAD_03",
+        "type":  "PAD",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 30 Dark_Dungeon_PAD_03.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 30 Dark_Dungeon_PAD_03.mp3"
+    },
+    {
+        "id":  31,
+        "name":  "Dark_Dungeon_PAD_04",
+        "type":  "PAD",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 31 Dark_Dungeon_PAD_04.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 31 Dark_Dungeon_PAD_04.mp3"
+    },
+    {
+        "id":  32,
+        "name":  "Dark_Dungeon_PAD_05",
+        "type":  "PAD",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 32 Dark_Dungeon_PAD_05.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 32 Dark_Dungeon_PAD_05.mp3"
+    },
+    {
+        "id":  33,
+        "name":  "Dark_Dungeon_PAD_06",
+        "type":  "PAD",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 33 Dark_Dungeon_PAD_06.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 33 Dark_Dungeon_PAD_06.mp3"
+    },
+    {
+        "id":  34,
+        "name":  "Dark_Dungeon_PERCUSSION_01",
+        "type":  "PERC",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 34 Dark_Dungeon_PERCUSSION_01.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 34 Dark_Dungeon_PERCUSSION_01.mp3"
+    },
+    {
+        "id":  35,
+        "name":  "Dark_Dungeon_PERCUSSION_02",
+        "type":  "PERC",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 35 Dark_Dungeon_PERCUSSION_02.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 35 Dark_Dungeon_PERCUSSION_02.mp3"
+    },
+    {
+        "id":  36,
+        "name":  "Dark_Dungeon_PERCUSSION_03",
+        "type":  "PERC",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 36 Dark_Dungeon_PERCUSSION_03.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 36 Dark_Dungeon_PERCUSSION_03.mp3"
+    },
+    {
+        "id":  37,
+        "name":  "Dark_Dungeon_PERCUSSION_04",
+        "type":  "PERC",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 37 Dark_Dungeon_PERCUSSION_04.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 37 Dark_Dungeon_PERCUSSION_04.mp3"
+    },
+    {
+        "id":  38,
+        "name":  "Dark_Dungeon_PERCUSSION_05",
+        "type":  "PERC",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 38 Dark_Dungeon_PERCUSSION_05.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 38 Dark_Dungeon_PERCUSSION_05.mp3"
+    },
+    {
+        "id":  39,
+        "name":  "Dark_Dungeon_PERCUSSION_06",
+        "type":  "PERC",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 39 Dark_Dungeon_PERCUSSION_06.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 39 Dark_Dungeon_PERCUSSION_06.mp3"
+    },
+    {
+        "id":  40,
+        "name":  "Dark_Dungeon_PIANO_01",
+        "type":  "PIANO",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 40 Dark_Dungeon_PIANO_01.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 40 Dark_Dungeon_PIANO_01.mp3"
+    },
+    {
+        "id":  41,
+        "name":  "Dark_Dungeon_PIANO_02",
+        "type":  "PIANO",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 41 Dark_Dungeon_PIANO_02.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 41 Dark_Dungeon_PIANO_02.mp3"
+    },
+    {
+        "id":  42,
+        "name":  "Dark_Dungeon_PIANO_03",
+        "type":  "PIANO",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 42 Dark_Dungeon_PIANO_03.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 42 Dark_Dungeon_PIANO_03.mp3"
+    },
+    {
+        "id":  43,
+        "name":  "Dark_Dungeon_PIANO_04",
+        "type":  "PIANO",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 43 Dark_Dungeon_PIANO_04.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 43 Dark_Dungeon_PIANO_04.mp3"
+    },
+    {
+        "id":  44,
+        "name":  "Dark_Dungeon_PIANO_05",
+        "type":  "PIANO",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 44 Dark_Dungeon_PIANO_05.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 44 Dark_Dungeon_PIANO_05.mp3"
+    },
+    {
+        "id":  45,
+        "name":  "Dark_Dungeon_TAPE_HISS_01",
+        "type":  "ATMOS",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 45 Dark_Dungeon_TAPE_HISS_01.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 45 Dark_Dungeon_TAPE_HISS_01.mp3"
+    },
+    {
+        "id":  46,
+        "name":  "Dark_Dungeon_TAPE_HISS_02-ok",
+        "type":  "ATMOS",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 46 Dark_Dungeon_TAPE_HISS_02-ok.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 46 Dark_Dungeon_TAPE_HISS_02-ok.mp3"
+    },
+    {
+        "id":  47,
+        "name":  "Dark_Dungeon_TAPE_HISS_03-pesada-neplina",
+        "type":  "ATMOS",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 47 Dark_Dungeon_TAPE_HISS_03-pesada-neplina.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 47 Dark_Dungeon_TAPE_HISS_03-pesada-neplina.mp3"
+    },
+    {
+        "id":  48,
+        "name":  "Dark_Dungeon_TAPE_HISS_04",
+        "type":  "ATMOS",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 48 Dark_Dungeon_TAPE_HISS_04.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 48 Dark_Dungeon_TAPE_HISS_04.mp3"
+    },
+    {
+        "id":  49,
+        "name":  "Dark_Dungeon_TAPE_HISS_ruido-",
+        "type":  "ATMOS",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 49 Dark_Dungeon_TAPE_HISS_ruido-.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 49 Dark_Dungeon_TAPE_HISS_ruido-.mp3"
+    },
+    {
+        "id":  50,
+        "name":  "Dark_Dungeon_TAPE_HISS_06-chruido",
+        "type":  "ATMOS",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 50 Dark_Dungeon_TAPE_HISS_06-chruido.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 50 Dark_Dungeon_TAPE_HISS_06-chruido.mp3"
+    },
+    {
+        "id":  51,
+        "name":  "Dark_Dungeon_NOISE_01",
+        "type":  "ATMOS",
+        "filename":  "Erang - Dark Dungeon Synth Free Sample Pack - 51 Dark_Dungeon_NOISE_01.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dark Dungeon Synth Free Sample Pack - 51 Dark_Dungeon_NOISE_01.mp3"
+    },
+    {
+        "id":  52,
+        "name":  "strings_01_C",
+        "type":  "STRINGS",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 01 strings_01_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 01 strings_01_C.mp3"
+    },
+    {
+        "id":  53,
+        "name":  "Key_01_C",
+        "type":  "KEY",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 02 Key_01_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 02 Key_01_C.mp3"
+    },
+    {
+        "id":  54,
+        "name":  "percussion_01_C",
+        "type":  "PERC",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 03 percussion_01_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 03 percussion_01_C.mp3"
+    },
+    {
+        "id":  55,
+        "name":  "Pad_01_C",
+        "type":  "PAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 04 Pad_01_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 04 Pad_01_C.mp3"
+    },
+    {
+        "id":  56,
+        "name":  "Plucked_01_C",
+        "type":  "PLUCK",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 05 Plucked_01_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 05 Plucked_01_C.mp3"
+    },
+    {
+        "id":  57,
+        "name":  "Lead_01_C",
+        "type":  "LEAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 06 Lead_01_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 06 Lead_01_C.mp3"
+    },
+    {
+        "id":  58,
+        "name":  "sfx_wind",
+        "type":  "SFX",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 07 sfx_wind.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 07 sfx_wind.mp3"
+    },
+    {
+        "id":  59,
+        "name":  "strings_02_C",
+        "type":  "STRINGS",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 08 strings_02_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 08 strings_02_C.mp3"
+    },
+    {
+        "id":  60,
+        "name":  "Key_02_C",
+        "type":  "KEY",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 09 Key_02_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 09 Key_02_C.mp3"
+    },
+    {
+        "id":  61,
+        "name":  "percussion_02_C",
+        "type":  "PERC",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 10 percussion_02_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 10 percussion_02_C.mp3"
+    },
+    {
+        "id":  62,
+        "name":  "Pad_02_C",
+        "type":  "PAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 11 Pad_02_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 11 Pad_02_C.mp3"
+    },
+    {
+        "id":  63,
+        "name":  "Plucked_02_C",
+        "type":  "PLUCK",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 12 Plucked_02_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 12 Plucked_02_C.mp3"
+    },
+    {
+        "id":  64,
+        "name":  "Lead_02_C",
+        "type":  "LEAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 13 Lead_02_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 13 Lead_02_C.mp3"
+    },
+    {
+        "id":  65,
+        "name":  "sfx_catacomb",
+        "type":  "SFX",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 14 sfx_catacomb.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 14 sfx_catacomb.mp3"
+    },
+    {
+        "id":  66,
+        "name":  "strings_03_C",
+        "type":  "STRINGS",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 15 strings_03_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 15 strings_03_C.mp3"
+    },
+    {
+        "id":  67,
+        "name":  "strings_04_C",
+        "type":  "STRINGS",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 16 strings_04_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 16 strings_04_C.mp3"
+    },
+    {
+        "id":  68,
+        "name":  "strings_05_C",
+        "type":  "STRINGS",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 17 strings_05_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 17 strings_05_C.mp3"
+    },
+    {
+        "id":  69,
+        "name":  "strings_06_C",
+        "type":  "STRINGS",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 18 strings_06_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 18 strings_06_C.mp3"
+    },
+    {
+        "id":  70,
+        "name":  "strings_07_C",
+        "type":  "STRINGS",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 19 strings_07_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 19 strings_07_C.mp3"
+    },
+    {
+        "id":  71,
+        "name":  "strings_08_C",
+        "type":  "STRINGS",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 20 strings_08_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 20 strings_08_C.mp3"
+    },
+    {
+        "id":  72,
+        "name":  "strings_09_C",
+        "type":  "STRINGS",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 21 strings_09_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 21 strings_09_C.mp3"
+    },
+    {
+        "id":  73,
+        "name":  "strings_10_C",
+        "type":  "STRINGS",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 22 strings_10_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 22 strings_10_C.mp3"
+    },
+    {
+        "id":  74,
+        "name":  "Key_03_C",
+        "type":  "KEY",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 23 Key_03_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 23 Key_03_C.mp3"
+    },
+    {
+        "id":  75,
+        "name":  "Key_04_C",
+        "type":  "KEY",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 24 Key_04_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 24 Key_04_C.mp3"
+    },
+    {
+        "id":  76,
+        "name":  "Key_05_C",
+        "type":  "KEY",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 25 Key_05_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 25 Key_05_C.mp3"
+    },
+    {
+        "id":  77,
+        "name":  "Key_06_C",
+        "type":  "KEY",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 26 Key_06_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 26 Key_06_C.mp3"
+    },
+    {
+        "id":  78,
+        "name":  "Key_07_C",
+        "type":  "KEY",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 27 Key_07_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 27 Key_07_C.mp3"
+    },
+    {
+        "id":  79,
+        "name":  "Key_08_C",
+        "type":  "KEY",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 28 Key_08_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 28 Key_08_C.mp3"
+    },
+    {
+        "id":  80,
+        "name":  "Key_09_C",
+        "type":  "KEY",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 29 Key_09_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 29 Key_09_C.mp3"
+    },
+    {
+        "id":  81,
+        "name":  "Key_10_C",
+        "type":  "KEY",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 30 Key_10_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 30 Key_10_C.mp3"
+    },
+    {
+        "id":  82,
+        "name":  "percussion_03_C",
+        "type":  "PERC",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 31 percussion_03_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 31 percussion_03_C.mp3"
+    },
+    {
+        "id":  83,
+        "name":  "percussion_04_C",
+        "type":  "PERC",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 32 percussion_04_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 32 percussion_04_C.mp3"
+    },
+    {
+        "id":  84,
+        "name":  "percussion_05_C",
+        "type":  "PERC",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 33 percussion_05_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 33 percussion_05_C.mp3"
+    },
+    {
+        "id":  85,
+        "name":  "percussion_06_C",
+        "type":  "PERC",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 34 percussion_06_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 34 percussion_06_C.mp3"
+    },
+    {
+        "id":  86,
+        "name":  "percussion_07_C",
+        "type":  "PERC",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 35 percussion_07_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 35 percussion_07_C.mp3"
+    },
+    {
+        "id":  87,
+        "name":  "percussion_08_C",
+        "type":  "PERC",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 36 percussion_08_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 36 percussion_08_C.mp3"
+    },
+    {
+        "id":  88,
+        "name":  "percussion_09_C",
+        "type":  "PERC",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 37 percussion_09_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 37 percussion_09_C.mp3"
+    },
+    {
+        "id":  89,
+        "name":  "percussion_10_C",
+        "type":  "PERC",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 38 percussion_10_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 38 percussion_10_C.mp3"
+    },
+    {
+        "id":  90,
+        "name":  "Lead_03_C",
+        "type":  "LEAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 39 Lead_03_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 39 Lead_03_C.mp3"
+    },
+    {
+        "id":  91,
+        "name":  "Lead_04_C",
+        "type":  "LEAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 40 Lead_04_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 40 Lead_04_C.mp3"
+    },
+    {
+        "id":  92,
+        "name":  "Lead_05_C",
+        "type":  "LEAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 41 Lead_05_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 41 Lead_05_C.mp3"
+    },
+    {
+        "id":  93,
+        "name":  "Lead_06_C",
+        "type":  "LEAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 42 Lead_06_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 42 Lead_06_C.mp3"
+    },
+    {
+        "id":  94,
+        "name":  "Lead_07_C",
+        "type":  "LEAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 43 Lead_07_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 43 Lead_07_C.mp3"
+    },
+    {
+        "id":  95,
+        "name":  "Lead_08_C",
+        "type":  "LEAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 44 Lead_08_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 44 Lead_08_C.mp3"
+    },
+    {
+        "id":  96,
+        "name":  "Lead_09_C",
+        "type":  "LEAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 45 Lead_09_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 45 Lead_09_C.mp3"
+    },
+    {
+        "id":  97,
+        "name":  "Lead_10_C",
+        "type":  "LEAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 46 Lead_10_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 46 Lead_10_C.mp3"
+    },
+    {
+        "id":  98,
+        "name":  "Pad_03_C",
+        "type":  "PAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 47 Pad_03_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 47 Pad_03_C.mp3"
+    },
+    {
+        "id":  99,
+        "name":  "Pad_04_C",
+        "type":  "PAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 48 Pad_04_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 48 Pad_04_C.mp3"
+    },
+    {
+        "id":  100,
+        "name":  "Pad_05_C",
+        "type":  "PAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 49 Pad_05_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 49 Pad_05_C.mp3"
+    },
+    {
+        "id":  101,
+        "name":  "Pad_06_C",
+        "type":  "PAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 50 Pad_06_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 50 Pad_06_C.mp3"
+    },
+    {
+        "id":  102,
+        "name":  "Pad_07_C",
+        "type":  "PAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 51 Pad_07_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 51 Pad_07_C.mp3"
+    },
+    {
+        "id":  103,
+        "name":  "Pad_08_C",
+        "type":  "PAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 52 Pad_08_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 52 Pad_08_C.mp3"
+    },
+    {
+        "id":  104,
+        "name":  "Pad_09_C",
+        "type":  "PAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 53 Pad_09_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 53 Pad_09_C.mp3"
+    },
+    {
+        "id":  105,
+        "name":  "Pad_10_C",
+        "type":  "PAD",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 54 Pad_10_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 54 Pad_10_C.mp3"
+    },
+    {
+        "id":  106,
+        "name":  "Plucked_03_C",
+        "type":  "PLUCK",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 55 Plucked_03_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 55 Plucked_03_C.mp3"
+    },
+    {
+        "id":  107,
+        "name":  "Plucked_04_C",
+        "type":  "PLUCK",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 56 Plucked_04_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 56 Plucked_04_C.mp3"
+    },
+    {
+        "id":  108,
+        "name":  "Plucked_05_C",
+        "type":  "PLUCK",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 57 Plucked_05_C.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 57 Plucked_05_C.mp3"
+    },
+    {
+        "id":  109,
+        "name":  "sfx_drone",
+        "type":  "SFX",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 58 sfx_drone.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 58 sfx_drone.mp3"
+    },
+    {
+        "id":  110,
+        "name":  "sfx_emptiness",
+        "type":  "SFX",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 59 sfx_emptiness.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 59 sfx_emptiness.mp3"
+    },
+    {
+        "id":  111,
+        "name":  "sfx_thunder_impact",
+        "type":  "SFX",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 60 sfx_thunder_impact.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 60 sfx_thunder_impact.mp3"
+    },
+    {
+        "id":  112,
+        "name":  "Noise_loopable_01",
+        "type":  "ATMOS",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 61 Noise_loopable_01.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 61 Noise_loopable_01.mp3"
+    },
+    {
+        "id":  113,
+        "name":  "Noise_loopable_02",
+        "type":  "ATMOS",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 62 Noise_loopable_02.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 62 Noise_loopable_02.mp3"
+    },
+    {
+        "id":  114,
+        "name":  "Noise_loopable_03",
+        "type":  "ATMOS",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 63 Noise_loopable_03.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 63 Noise_loopable_03.mp3"
+    },
+    {
+        "id":  115,
+        "name":  "Noise_loopable_04",
+        "type":  "ATMOS",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 64 Noise_loopable_04.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 64 Noise_loopable_04.mp3"
+    },
+    {
+        "id":  116,
+        "name":  "Noise_loopable_05",
+        "type":  "ATMOS",
+        "filename":  "Erang - Dungeon Synth Free Samples Pack - 65 Noise_loopable_05.mp3",
+        "path":  "sampler/Erang - Dark Dungeon Synth Free Sample Pack/Erang - Dungeon Synth Free Samples Pack - 65 Noise_loopable_05.mp3"
+    }
+]

@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Caixa de Fósforos de Zos — Protótipo Three.js</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --void: #0c0d13;
+      --bone: #e9e2d3;
+      --muted: #8a847c;
+      --gold: #c9a227;
+      --ember: #d96b38;
+      --blood: #7a1c24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--void);
+      color: var(--bone);
+      font-family: 'Cinzel', Georgia, serif;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Overlay do Limiar (Etapa 0) */
+    #limiar-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(22, 18, 26, 0.92) 0%, rgba(12, 13, 19, 0.99) 75%);
+      transition: opacity 0.9s ease;
+      padding: 24px;
+    }
+
+    #limiar-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .limiar-card {
+      width: 100%;
+      max-width: 560px;
+      border: 1px solid rgba(201, 162, 39, 0.35);
+      background: rgba(12, 13, 19, 0.88);
+      padding: 36px 32px;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .subtitle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+      color: var(--bone);
+    }
+
+    .desc {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .matches-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .matchstick {
+      width: 6px;
+      height: 28px;
+      background: #4e4237;
+      position: relative;
+      border-radius: 2px;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .matchstick::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: -2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ember);
+      box-shadow: 0 0 8px rgba(217, 107, 56, 0.65);
+    }
+
+    .matchstick.spent {
+      opacity: 0.18;
+      transform: scaleY(0.75);
+    }
+
+    .matchstick.spent::before {
+      background: #333;
+      box-shadow: none;
+    }
+
+    #desire-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(201, 162, 39, 0.4);
+      color: var(--bone);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      padding: 14px 16px;
+      outline: none;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    #desire-input:focus {
+      border-color: var(--ember);
+      box-shadow: 0 0 18px rgba(217, 107, 56, 0.25);
+    }
+
+    .btn-primary {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--bone);
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 13px 28px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      background: rgba(201, 162, 39, 0.16);
+      border-color: var(--ember);
+      color: #fff;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .dissolved-log {
+      margin-top: 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ember);
+      min-height: 18px;
+    }
+
+    /* HUD minimalista em jogo */
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    #hud.active {
+      opacity: 1;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 20px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: rgba(233, 226, 211, 0.72);
+    }
+
+    .hud-file {
+      border-left: 2px solid var(--gold);
+      padding-left: 10px;
+    }
+
+    .hud-tags {
+      text-align: right;
+      color: var(--muted);
+    }
+
+    .hud-tags strong {
+      color: var(--gold);
+      font-weight: 400;
+    }
+
+    #insight-echo {
+      position: absolute;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 680px;
+      text-align: center;
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      line-height: 1.55;
+      color: rgba(233, 226, 211, 0.78);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+      padding: 0 20px;
+      transition: opacity 1.2s ease;
+    }
+
+    #crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(201, 162, 39, 0.6);
+      border-radius: 50%;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    #crosshair.attuning {
+      transform: translate(-50%, -50%) scale(1.9);
+      border-color: var(--ember);
+      box-shadow: 0 0 12px var(--ember);
+    }
+
+    .hud-bottom {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(460px, 86vw);
+      text-align: center;
+    }
+
+    .gnose-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .gnose-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(233, 226, 211, 0.14);
+      overflow: hidden;
+    }
+
+    #gnose-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--ember));
+      transition: width 0.15s linear;
+    }
+
+    .controls-hint {
+      margin-top: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: rgba(138, 132, 124, 0.8);
+      letter-spacing: 0.08em;
+    }
+
+    /* Painel de inspeção do JSON .zos */
+    #zos-inspector {
+      position: fixed;
+      top: 76px;
+      right: 24px;
+      width: 340px;
+      max-height: 62vh;
+      overflow-y: auto;
+      z-index: 15;
+      background: rgba(12, 13, 19, 0.92);
+      border: 1px solid rgba(201, 162, 39, 0.4);
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #d6ceb8;
+      display: none;
+      pointer-events: auto;
+    }
+
+    #zos-inspector.visible {
+      display: block;
+    }
+
+    #zos-inspector pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Cristalização da Gnose (Sigilo + Botão Esquecer) */
+    #gnose-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 16;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    #gnose-banner.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #sigil-canvas {
+      width: 220px;
+      height: 220px;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 0 18px rgba(217, 107, 56, 0.7));
+    }
+
+    .gnose-title {
+      font-size: 18px;
+      letter-spacing: 0.25em;
+      color: var(--gold);
+      margin-bottom: 10px;
+      text-shadow: 0 2px 14px #000;
+    }
+
+    .gnose-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--bone);
+      margin-bottom: 20px;
+      background: rgba(12, 13, 19, 0.7);
+      padding: 6px 12px;
+      border: 1px solid rgba(201, 162, 39, 0.3);
+    }
+
+    #pointer-hint {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 14;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--gold);
+      background: rgba(12, 13, 19, 0.78);
+      border: 1px solid rgba(201, 162, 39, 0.35);
+      padding: 6px 14px;
+      display: none;
+      pointer-events: none;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- ETAPA 0: LIMIAR -->
+  <div id="limiar-overlay">
+    <div class="limiar-card">
+      <div class="subtitle">Simetria do Insight · Protótipo Three.js</div>
+      <h1>A Caixa de Fósforos de Zos</h1>
+      <p class="desc">
+        Escreve uma intenção curta. A literalidade será destruída no silício e condensada em um arquivo temporário <strong>.zos</strong> que molda o espaço em primeira pessoa. Ao atingir a Gnose, o ambiente e o arquivo serão dissolvidos sem retorno.
+      </p>
+      <div class="matches-row" id="matches-row"></div>
+      <input
+        id="desire-input"
+        type="text"
+        maxlength="120"
+        placeholder="Insere teu desejo ou impulso..."
+        autocomplete="off"
+      />
+      <br />
+      <button class="btn-primary" id="strike-btn">Riscar o Fósforo</button>
+      <div class="dissolved-log" id="dissolved-log"></div>
+    </div>
+  </div>
+
+  <!-- HUD EM PRIMEIRA PESSOA -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hud-file">
+        <div id="hud-filename">zos_000000.zos [TEMP]</div>
+        <div id="hud-status" style="color: var(--muted); margin-top: 3px;">ESTADO: HABITAÇÃO</div>
+      </div>
+      <div class="hud-tags" id="hud-tags"></div>
+    </div>
+
+    <div id="insight-echo"></div>
+    <div id="crosshair"></div>
+
+    <div class="hud-bottom">
+      <div class="gnose-label">
+        <span>CONVERGÊNCIA / GNOSE</span>
+        <span id="gnose-pct">0%</span>
+      </div>
+      <div class="gnose-track">
+        <div id="gnose-fill"></div>
+      </div>
+      <div class="controls-hint" id="controls-hint">
+        Clique na tela para olhar · WASD mover · Aproxime-se dos núcleos sem agitação · [TAB] ver .zos
+      </div>
+    </div>
+  </div>
+
+  <div id="pointer-hint">Clique na cena para travar a câmera (ESC solta)</div>
+
+  <!-- INSPETOR VOLÁTIL DO .ZOS -->
+  <div id="zos-inspector">
+    <div style="color: var(--gold); margin-bottom: 6px; letter-spacing: 0.14em;">ARQUIVO TEMPORÁRIO EM MEMÓRIA</div>
+    <pre id="zos-json-view"></pre>
+  </div>
+
+  <!-- CRISTALIZAÇÃO DA GNOSE -->
+  <div id="gnose-banner">
+    <canvas id="sigil-canvas" width="220" height="220"></canvas>
+    <div class="gnose-title">GNOSE ATINGIDA</div>
+    <div class="gnose-sub" id="gnose-file-notice"></div>
+    <button class="btn-primary" id="forget-btn">[E] Esquecer e Dissolver</button>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // =========================================================
+    // ESTADO GLOBAL DO RITUAL
+    // =========================================================
+    const MAX_MATCHES = 5;
+    let remainingMatches = MAX_MATCHES;
+    let phase = 'LIMIAR'; // LIMIAR | HABITACAO | GNOSE | DISSOLVENDO
+    let currentZos = null; // JSON volátil do mapa .zos (apagado no Esquecimento)
+    let gnose = 0;
+    let dissolveProgress = 0;
+    let clock = new THREE.Clock();
+
+    // DOM refs
+    const limiarOverlay = document.getElementById('limiar-overlay');
+    const matchesRow = document.getElementById('matches-row');
+    const desireInput = document.getElementById('desire-input');
+    const strikeBtn = document.getElementById('strike-btn');
+    const dissolvedLog = document.getElementById('dissolved-log');
+    const hud = document.getElementById('hud');
+    const hudFilename = document.getElementById('hud-filename');
+    const hudStatus = document.getElementById('hud-status');
+    const hudTags = document.getElementById('hud-tags');
+    const insightEcho = document.getElementById('insight-echo');
+    const crosshair = document.getElementById('crosshair');
+    const gnosePct = document.getElementById('gnose-pct');
+    const gnoseFill = document.getElementById('gnose-fill');
+    const controlsHint = document.getElementById('controls-hint');
+    const pointerHint = document.getElementById('pointer-hint');
+    const zosInspector = document.getElementById('zos-inspector');
+    const zosJsonView = document.getElementById('zos-json-view');
+    const gnoseBanner = document.getElementById('gnose-banner');
+    const gnoseFileNotice = document.getElementById('gnose-file-notice');
+    const forgetBtn = document.getElementById('forget-btn');
+    const sigilCanvas = document.getElementById('sigil-canvas');
+
+    // =========================================================
+    // ÁUDIO PROCEDURAL (WEB AUDIO API) — DRONE DE GNOSE
+    // =========================================================
+    let audioCtx = null;
+    let droneOsc1 = null;
+    let droneOsc2 = null;
+    let droneGain = null;
+
+    function initAudio(baseFreq) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        stopAudio();
+
+        droneGain = audioCtx.createGain();
+        droneGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        droneGain.gain.exponentialRampToValueAtTime(0.07, audioCtx.currentTime + 1.5);
+
+        droneOsc1 = audioCtx.createOscillator();
+        droneOsc2 = audioCtx.createOscillator();
+        droneOsc1.type = 'sine';
+        droneOsc2.type = 'triangle';
+        droneOsc1.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
+        droneOsc2.frequency.setValueAtTime(baseFreq * 1.015, audioCtx.currentTime);
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(340, audioCtx.currentTime);
+
+        droneOsc1.connect(filter);
+        droneOsc2.connect(filter);
+        filter.connect(droneGain);
+        droneGain.connect(audioCtx.destination);
+
+        droneOsc1.start();
+        droneOsc2.start();
+      } catch (_) {
+        // Áudio opcional
+      }
+    }
+
+    function updateAudio(gnoseRatio, attuning) {
+      if (!audioCtx || !droneOsc2 || !droneGain || !currentZos) return;
+      const base = currentZos.audio_hz;
+      // Conforme a gnose sobe, a desafinação (batimento) converge para quinta justa harmônica
+      const targetMult = 1.015 + gnoseRatio * 0.485;
+      droneOsc2.frequency.setTargetAtTime(base * targetMult, audioCtx.currentTime, 0.15);
+      const targetVol = attuning ? 0.11 : 0.055;
+      droneGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.2);
+    }
+
+    function stopAudio() {
+      if (droneGain && audioCtx) {
+        try {
+          droneGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25);
+        } catch (_) {}
+      }
+      setTimeout(() => {
+        try { if (droneOsc1) droneOsc1.stop(); } catch (_) {}
+        try { if (droneOsc2) droneOsc2.stop(); } catch (_) {}
+        droneOsc1 = null;
+        droneOsc2 = null;
+      }, 350);
+    }
+
+    // =========================================================
+    // CONDENSAÇÃO DE SPARE + SIMETRIA DO INSIGHT -> JSON .ZOS
+    // =========================================================
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(seed) {
+      return function () {
+        let t = (seed += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function spareCondense(text) {
+      const clean = text
+        .toUpperCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^A-Z]/g, '');
+      const vowels = new Set(['A', 'E', 'I', 'O', 'U']);
+      const seen = new Set();
+      let consonants = '';
+      for (const ch of clean) {
+        if (!vowels.has(ch) && !seen.has(ch)) {
+          seen.add(ch);
+          consonants += ch;
+        }
+      }
+      return consonants || 'ZOS';
+    }
+
+    function buildInsightFragment(rng, geometria, clima, locomocao, nodesCount) {
+      const lugares = geometria === 'fechado'
+        ? ['sob abóbadas de sal escuro', 'dentro de uma câmara sem portas', 'entre colunas que respiram devagar']
+        : ['num pátio sem horizonte', 'sobre um chão de cinza rasa', 'no vão aberto onde o vento não toca'];
+      const objetos = [
+        `${nodesCount} fios de cobre tensos`,
+        `${nodesCount} sinos de ferro mudo`,
+        `${nodesCount} lâminas suspensas sem peso`,
+        `${nodesCount} relógios atrasados por um motivo que ninguém lembra`
+      ];
+      const modos = locomocao === 'voar'
+        ? ['o chão recusa teus passos e te solta no ar', 'a gravidade esqueceu o teu peso']
+        : ['cada passo deixa um eco que se apaga atrás de ti', 'o peso do corpo mede a distância até o centro'];
+      const finais = clima === 'macabro'
+        ? 'até que a ferrugem pare de vibrar.'
+        : clima === 'brasa'
+          ? 'até que o calor fechado encontre o mesmo pulso.'
+          : 'até que a névoa perca o próprio nome.';
+
+      const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+      return `«${pick(lugares).replace(/^./, c => c.toUpperCase())}, ${pick(objetos)} aguardam enquanto ${pick(modos)}, ${finais}»`;
+    }
+
+    function generateZosManifest(rawDesire) {
+      // Mistura hash da intenção + sal efêmero do instante (nunca se repete exatamente)
+      const nowSalt = Date.now() ^ Math.floor(Math.random() * 0xffffff);
+      const condensed = spareCondense(rawDesire);
+      const baseHash = hashString(rawDesire + '::' + condensed);
+      const ephemeralSeed = (baseHash ^ nowSalt) >>> 0;
+      const rng = mulberry32(ephemeralSeed);
+
+      const geometria = rng() < 0.5 ? 'fechado' : 'amplo';
+      const vibracao = +(0.25 + rng() * 0.75).toFixed(2); // 0.25..1.00
+      const locomocao = vibracao > 0.62 ? 'voar' : 'caminhar';
+      const calor = +(rng()).toFixed(2);
+      const clima = calor < 0.34 ? 'macabro' : calor < 0.68 ? 'suave' : 'brasa';
+      const nodesCount = 3 + Math.floor(rng() * 3); // 3 a 5 nodos
+
+      const sigilAngles = [];
+      for (let i = 0; i < condensed.length; i++) {
+        sigilAngles.push(+((condensed.charCodeAt(i) - 65) / 26 * Math.PI * 2).toFixed(3));
+      }
+
+      const fileId = ephemeralSeed.toString(16).padStart(8, '0').slice(0, 6);
+      const fragmento = buildInsightFragment(rng, geometria, clima, locomocao, nodesCount);
+
+      return {
+        arquivo: `zos_${fileId}.zos`,
+        estado: 'TEMP_ATIVO',
+        criado_em: new Date().toISOString(),
+        literalidade_descartada: true,
+        condensacao_spare: condensed,
+        hash_intencao: '0x' + baseHash.toString(16).padStart(8, '0'),
+        seed_efemera: ephemeralSeed,
+        geometria,
+        locomocao,
+        clima,
+        calor,
+        vibracao,
+        audio_hz: clima === 'macabro' ? 55 : clima === 'brasa' ? 73.4 : 82.4,
+        nodos_count: nodesCount,
+        angulos_glifo: sigilAngles,
+        simetria_do_insight: fragmento,
+        rastro_habitacao: {
+          distancia_percorrida: 0,
+          gnose_atingida: 0
+        }
+      };
+    }
+
+    // =========================================================
+    // THREE.JS — CENA, CÂMERA EM PRIMEIRA PESSOA E CONTROLES
+    // =========================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 180);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x0c0d13, 1);
+    container.appendChild(renderer.domElement);
+
+    // Grupo dinâmico do ciclo (descartado totalmente no Esquecimento Procedural)
+    let worldGroup = null;
+    let terrainMesh = null;
+    let terrainBaseY = null;
+    let sigilNodes = [];
+    let ashParticles = null;
+    let ashBasePos = null;
+    let dissolveVelocities = [];
+
+    // Estado da câmera FP
+    let yaw = 0;
+    let pitch = 0;
+    const keys = {};
+    let isPointerLocked = false;
+    let isDragging = false;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+    let lastCamPos = new THREE.Vector3();
+
+    const paletteByClima = {
+      macabro: {
+        bg: 0x09070a,
+        fog: 0x12080c,
+        fogDensity: 0.042,
+        wire: 0x5c2028,
+        accent: 0xc93b3b,
+        light: 0x8f242c
+      },
+      brasa: {
+        bg: 0x0d0a08,
+        fog: 0x17100b,
+        fogDensity: 0.032,
+        wire: 0x6e4a23,
+        accent: 0xd96b38,
+        light: 0xc98b32
+      },
+      suave: {
+        bg: 0x0c0d13,
+        fog: 0x141722,
+        fogDensity: 0.028,
+        wire: 0x4b5166,
+        accent: 0xc9a227,
+        light: 0xaab4c8
+      }
+    };
+
+    function disposeWorld() {
+      if (!worldGroup) return;
+      worldGroup.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+          else obj.material.dispose();
+        }
+      });
+      scene.remove(worldGroup);
+      worldGroup = null;
+      terrainMesh = null;
+      terrainBaseY = null;
+      sigilNodes = [];
+      ashParticles = null;
+      ashBasePos = null;
+      dissolveVelocities = [];
+    }
+
+    function buildWorldFromZos(zos) {
+      disposeWorld();
+      worldGroup = new THREE.Group();
+      scene.add(worldGroup);
+
+      const pal = paletteByClima[zos.clima];
+      renderer.setClearColor(pal.bg, 1);
+      scene.fog = new THREE.FogExp2(pal.fog, zos.geometria === 'fechado' ? pal.fogDensity * 1.25 : pal.fogDensity);
+
+      const ambient = new THREE.AmbientLight(pal.light, 0.75);
+      worldGroup.add(ambient);
+
+      const playerLight = new THREE.PointLight(pal.accent, 2.2, 26);
+      playerLight.position.set(0, 3, 0);
+      worldGroup.add(playerLight);
+      worldGroup.userData.playerLight = playerLight;
+
+      const rng = mulberry32(zos.seed_efemera);
+
+      // Chão procedural em wireframe (estética de gravura/hachura)
+      const planeSize = zos.geometria === 'fechado' ? 46 : 120;
+      const segs = zos.geometria === 'fechado' ? 28 : 44;
+      const terrainGeo = new THREE.PlaneGeometry(planeSize, planeSize, segs, segs);
+      terrainGeo.rotateX(-Math.PI / 2);
+
+      const posAttr = terrainGeo.attributes.position;
+      terrainBaseY = new Float32Array(posAttr.count);
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i);
+        const z = posAttr.getZ(i);
+        const h = (Math.sin(x * 0.18 + zos.calor * 5) * Math.cos(z * 0.18)) * (0.4 + zos.vibracao * 0.9);
+        posAttr.setY(i, h);
+        terrainBaseY[i] = h;
+      }
+      terrainGeo.computeVertexNormals();
+
+      const terrainMat = new THREE.MeshBasicMaterial({
+        color: pal.wire,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.45
+      });
+      terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+      worldGroup.add(terrainMesh);
+
+      // GEOMETRIA: FECHADO (câmara com teto e pilares) vs AMPLO (monólitos no abismo)
+      if (zos.geometria === 'fechado') {
+        const radius = 20;
+        const pillarCount = 14;
+        const pillarGeo = new THREE.BoxGeometry(1.1, 14, 1.1);
+        const pillarMat = new THREE.MeshStandardMaterial({
+          color: 0x15141a,
+          roughness: 0.9,
+          metalness: 0.2
+        });
+        const edgeMat = new THREE.LineBasicMaterial({ color: pal.wire, transparent: true, opacity: 0.55 });
+
+        for (let i = 0; i < pillarCount; i++) {
+          const ang = (i / pillarCount) * Math.PI * 2;
+          const p = new THREE.Mesh(pillarGeo, pillarMat);
+          p.position.set(Math.cos(ang) * radius, 6.5, Math.sin(ang) * radius);
+          p.rotation.y = -ang;
+          const wire = new THREE.LineSegments(new THREE.EdgesGeometry(pillarGeo), edgeMat);
+          p.add(wire);
+          worldGroup.add(p);
+        }
+
+        // Teto opressor em abóbada wireframe
+        const roofGeo = new THREE.CylinderGeometry(radius + 1, radius + 1, 1, 16, 1, true);
+        const roofMat = new THREE.MeshBasicMaterial({
+          color: pal.wire,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.28,
+          side: THREE.DoubleSide
+        });
+        const roof = new THREE.Mesh(roofGeo, roofMat);
+        roof.position.y = 13.5;
+        worldGroup.add(roof);
+
+        const capGeo = new THREE.CircleGeometry(radius + 1, 16);
+        capGeo.rotateX(Math.PI / 2);
+        const cap = new THREE.Mesh(capGeo, new THREE.MeshBasicMaterial({ color: pal.bg, side: THREE.DoubleSide }));
+        cap.position.y = 14;
+        worldGroup.add(cap);
+      } else {
+        // Espaço amplo: monólitos verticais distantes e anel celeste
+        const monoMat = new THREE.MeshStandardMaterial({ color: 0x121319, roughness: 0.95 });
+        const edgeMat = new THREE.LineBasicMaterial({ color: pal.wire, transparent: true, opacity: 0.45 });
+        for (let i = 0; i < 18; i++) {
+          const dist = 16 + rng() * 34;
+          const ang = rng() * Math.PI * 2;
+          const h = 8 + rng() * 22;
+          const w = 0.8 + rng() * 1.8;
+          const geo = new THREE.BoxGeometry(w, h, w);
+          const m = new THREE.Mesh(geo, monoMat);
+          m.position.set(Math.cos(ang) * dist, h / 2 - 1, Math.sin(ang) * dist);
+          m.rotation.y = rng() * Math.PI;
+          m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat));
+          worldGroup.add(m);
+        }
+
+        // Anel orbital no céu
+        const ringGeo = new THREE.TorusGeometry(28, 0.08, 8, 64);
+        const ringMat = new THREE.MeshBasicMaterial({ color: pal.accent, transparent: true, opacity: 0.35 });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.position.y = 22;
+        ring.rotation.x = Math.PI / 2 + (rng() - 0.5) * 0.4;
+        worldGroup.add(ring);
+      }
+
+      // NODOS ASSÊMICOS (alvos de habitação e Gnose)
+      const spread = zos.geometria === 'fechado' ? 12 : 22;
+      for (let i = 0; i < zos.nodos_count; i++) {
+        const ang = (i / zos.nodos_count) * Math.PI * 2 + rng() * 0.6;
+        const dist = 6 + rng() * spread * 0.65;
+        const yPos = zos.locomocao === 'voar' ? 2.5 + rng() * 6.5 : 2.2 + rng() * 1.1;
+
+        const nodeGroup = new THREE.Group();
+        nodeGroup.position.set(Math.cos(ang) * dist, yPos, Math.sin(ang) * dist);
+
+        // Núcleo octaédrico + anéis assêmicos
+        const coreGeo = new THREE.OctahedronGeometry(0.65, 0);
+        const coreMat = new THREE.MeshBasicMaterial({
+          color: pal.accent,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.85
+        });
+        const core = new THREE.Mesh(coreGeo, coreMat);
+        nodeGroup.add(core);
+
+        // Glifo assêmico 3D derivado dos ângulos de Spare
+        const points = [];
+        let gx = 0, gy = 0, gz = 0;
+        const angles = zos.angulos_glifo.length ? zos.angulos_glifo : [0, 1.2, 2.4];
+        for (let k = 0; k < Math.min(angles.length, 8); k++) {
+          const a = angles[k] + i * 0.5;
+          gx += Math.cos(a) * 0.55;
+          gy += Math.sin(a * 1.3) * 0.55;
+          gz += Math.sin(a) * 0.55;
+          points.push(new THREE.Vector3(gx, gy, gz));
+        }
+        const glyphGeo = new THREE.BufferGeometry().setFromPoints(points);
+        const glyphMat = new THREE.LineBasicMaterial({ color: 0xe9e2d3, transparent: true, opacity: 0.9 });
+        const glyphLine = new THREE.Line(glyphGeo, glyphMat);
+        nodeGroup.add(glyphLine);
+
+        const nodeLight = new THREE.PointLight(pal.accent, 1.4, 12);
+        nodeGroup.add(nodeLight);
+
+        nodeGroup.userData = {
+          baseY: yPos,
+          phase: rng() * Math.PI * 2,
+          harmonized: 0,
+          coreMat
+        };
+
+        worldGroup.add(nodeGroup);
+        sigilNodes.push(nodeGroup);
+      }
+
+      // PARTÍCULAS DE CINZA / BRASA
+      const pCount = 520;
+      const pPos = new Float32Array(pCount * 3);
+      ashBasePos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        const px = (rng() - 0.5) * planeSize * 0.9;
+        const py = rng() * (zos.geometria === 'fechado' ? 13 : 22);
+        const pz = (rng() - 0.5) * planeSize * 0.9;
+        pPos[i * 3] = px;
+        pPos[i * 3 + 1] = py;
+        pPos[i * 3 + 2] = pz;
+        ashBasePos[i * 3] = px;
+        ashBasePos[i * 3 + 1] = py;
+        ashBasePos[i * 3 + 2] = pz;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({
+        color: pal.accent,
+        size: 0.14,
+        transparent: true,
+        opacity: 0.65
+      });
+      ashParticles = new THREE.Points(pGeo, pMat);
+      worldGroup.add(ashParticles);
+
+      // Posição inicial da câmera
+      camera.position.set(0, zos.locomocao === 'voar' ? 3.5 : 2.0, 0);
+      yaw = 0;
+      pitch = 0;
+      lastCamPos.copy(camera.position);
+    }
+
+    // =========================================================
+    // DESENHO DO SIGILO CRISTALIZADO NA GNOSE (2D CANVAS)
+    // =========================================================
+    function drawCrystallizedSigil(zos) {
+      const ctx = sigilCanvas.getContext('2d');
+      const w = sigilCanvas.width;
+      const h = sigilCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#c9a227';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 88, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#e9e2d3';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      const angles = zos.angulos_glifo.length ? zos.angulos_glifo : [0.4, 2.1, 4.2, 5.5];
+      angles.forEach((a, idx) => {
+        const r = 28 + ((idx * 23) % 52);
+        const x = w / 2 + Math.cos(a) * r;
+        const y = h / 2 + Math.sin(a) * r;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Pontos de brasa nas extremidades
+      ctx.fillStyle = '#d96b38';
+      angles.forEach((a, idx) => {
+        const r = 28 + ((idx * 23) % 52);
+        const x = w / 2 + Math.cos(a) * r;
+        const y = h / 2 + Math.sin(a) * r;
+        ctx.beginPath();
+        ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // =========================================================
+    // FLUXO DO RITUAL
+    // =========================================================
+    function renderMatches() {
+      matchesRow.innerHTML = '';
+      for (let i = 0; i < MAX_MATCHES; i++) {
+        const el = document.createElement('div');
+        el.className = 'matchstick' + (i >= remainingMatches ? ' spent' : '');
+        matchesRow.appendChild(el);
+      }
+      if (remainingMatches <= 0) {
+        strikeBtn.textContent = 'Caixa Vazia — Reabrir Caixa (5 Fósforos)';
+      } else {
+        strikeBtn.textContent = `Riscar o Fósforo (${remainingMatches}/${MAX_MATCHES})`;
+      }
+    }
+
+    function startCycle() {
+      if (remainingMatches <= 0) {
+        remainingMatches = MAX_MATCHES;
+        dissolvedLog.textContent = '';
+        renderMatches();
+        return;
+      }
+
+      const text = desireInput.value.trim();
+      if (!text) {
+        desireInput.focus();
+        return;
+      }
+
+      remainingMatches -= 1;
+      renderMatches();
+
+      // Gera o arquivo temporário .zos e descarta o texto da tela
+      currentZos = generateZosManifest(text);
+      desireInput.value = '';
+      try {
+        sessionStorage.setItem(currentZos.arquivo, JSON.stringify(currentZos));
+      } catch (_) {}
+
+      gnose = 0;
+      phase = 'HABITACAO';
+
+      buildWorldFromZos(currentZos);
+      initAudio(currentZos.audio_hz);
+
+      // Atualiza HUD
+      hudFilename.textContent = `${currentZos.arquivo} [TEMP]`;
+      hudStatus.textContent = 'ESTADO: HABITAÇÃO';
+      hudTags.innerHTML =
+        `GEOMETRIA: <strong>${currentZos.geometria.toUpperCase()}</strong> · ` +
+        `CLIMA: <strong>${currentZos.clima.toUpperCase()}</strong><br>` +
+        `LOCOMOÇÃO: <strong>${currentZos.locomocao.toUpperCase()}</strong> · ` +
+        `VIBRAÇÃO: <strong>${currentZos.vibracao}</strong>`;
+      insightEcho.textContent = currentZos.simetria_do_insight;
+      insightEcho.style.opacity = '0.9';
+      controlsHint.textContent = currentZos.locomocao === 'voar'
+        ? 'Clique para olhar · WASD + ESPAÇO/SHIFT voar · Sustente presença perto dos núcleos · [TAB] ver .zos'
+        : 'Clique para olhar · WASD caminhar · Sustente presença perto dos núcleos · [TAB] ver .zos';
+
+      updateZosInspector();
+      limiarOverlay.classList.add('hidden');
+      hud.classList.add('active');
+      pointerHint.style.display = 'block';
+      gnoseBanner.classList.remove('visible');
+    }
+
+    function updateZosInspector() {
+      if (!currentZos) {
+        zosJsonView.textContent = '// Nenhum arquivo .zos ativo (esquecido)';
+        return;
+      }
+      zosJsonView.textContent = JSON.stringify(currentZos, null, 2);
+    }
+
+    function triggerGnosis() {
+      phase = 'GNOSE';
+      hudStatus.textContent = 'ESTADO: GNOSE ATINGIDA';
+      if (document.pointerLockElement) document.exitPointerLock();
+      pointerHint.style.display = 'none';
+
+      currentZos.estado = 'GNOSE_CRISTALIZADA';
+      currentZos.rastro_habitacao.gnose_atingida = 100;
+      updateZosInspector();
+      drawCrystallizedSigil(currentZos);
+
+      gnoseFileNotice.textContent = `${currentZos.arquivo} pronto para dissolução definitiva`;
+      gnoseBanner.classList.add('visible');
+    }
+
+    function triggerForgetting() {
+      if (phase !== 'GNOSE') return;
+      phase = 'DISSOLVENDO';
+      dissolveProgress = 0;
+      gnoseBanner.classList.remove('visible');
+      zosInspector.classList.remove('visible');
+      hudStatus.textContent = 'ESTADO: ESQUECIMENTO PROCEDURAL...';
+      insightEcho.style.opacity = '0';
+
+      // Prepara vetores de dispersão para todos os objetos do mundo
+      dissolveVelocities = [];
+      if (worldGroup) {
+        worldGroup.children.forEach((child) => {
+          dissolveVelocities.push({
+            obj: child,
+            vx: (Math.random() - 0.5) * 3.5,
+            vy: 1.5 + Math.random() * 4.5,
+            vz: (Math.random() - 0.5) * 3.5
+          });
+        });
+      }
+
+      stopAudio();
+    }
+
+    function completeForgetting() {
+      const deadName = currentZos ? currentZos.arquivo : 'zos.zos';
+      try {
+        if (currentZos) sessionStorage.removeItem(currentZos.arquivo);
+      } catch (_) {}
+
+      // Apaga definitivamente o estado em memória e os recursos 3D
+      currentZos = null;
+      disposeWorld();
+      updateZosInspector();
+
+      phase = 'LIMIAR';
+      hud.classList.remove('active');
+      pointerHint.style.display = 'none';
+      limiarOverlay.classList.remove('hidden');
+      dissolvedLog.textContent = `${deadName} — dissolvido e apagado da memória.`;
+      desireInput.focus();
+    }
+
+    // =========================================================
+    // EVENT LISTENERS (CONTROLES E UI)
+    // =========================================================
+    strikeBtn.addEventListener('click', startCycle);
+    desireInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') startCycle();
+    });
+    forgetBtn.addEventListener('click', triggerForgetting);
+
+    renderer.domElement.addEventListener('click', () => {
+      if (phase === 'HABITACAO' && !isPointerLocked) {
+        renderer.domElement.requestPointerLock?.();
+      }
+    });
+
+    document.addEventListener('pointerlockchange', () => {
+      isPointerLocked = document.pointerLockElement === renderer.domElement;
+      if (phase === 'HABITACAO') {
+        pointerHint.style.display = isPointerLocked ? 'none' : 'block';
+      }
+    });
+
+    window.addEventListener('mousedown', (e) => {
+      if (phase === 'HABITACAO' && !isPointerLocked) {
+        isDragging = true;
+        lastMouseX = e.clientX;
+        lastMouseY = e.clientY;
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (phase !== 'HABITACAO') return;
+      if (isPointerLocked) {
+        yaw -= e.movementX * 0.0022;
+        pitch -= e.movementY * 0.0022;
+        pitch = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, pitch));
+      } else if (isDragging) {
+        const dx = e.clientX - lastMouseX;
+        const dy = e.clientY - lastMouseY;
+        lastMouseX = e.clientX;
+        lastMouseY = e.clientY;
+        yaw -= dx * 0.004;
+        pitch -= dy * 0.004;
+        pitch = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, pitch));
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (e.code === 'Tab' && (phase === 'HABITACAO' || phase === 'GNOSE')) {
+        e.preventDefault();
+        zosInspector.classList.toggle('visible');
+      }
+      if (e.code === 'KeyE' && phase === 'GNOSE') {
+        triggerForgetting();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================
+    // LOOP PRINCIPAL DE ANIMAÇÃO
+    // =========================================================
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      if (phase === 'HABITACAO' && currentZos && worldGroup) {
+        // Orientação da câmera
+        camera.rotation.order = 'YXZ';
+        camera.rotation.y = yaw;
+        camera.rotation.x = pitch;
+
+        // Movimento em primeira pessoa
+        const speed = currentZos.locomocao === 'voar' ? 7.2 : 5.4;
+        const forward = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(currentZos.locomocao === 'voar' ? pitch : 0, yaw, 0, 'YXZ'));
+        const right = new THREE.Vector3(1, 0, 0).applyEuler(new THREE.Euler(0, yaw, 0, 'YXZ'));
+        const move = new THREE.Vector3();
+
+        if (keys['KeyW'] || keys['ArrowUp']) move.add(forward);
+        if (keys['KeyS'] || keys['ArrowDown']) move.sub(forward);
+        if (keys['KeyD'] || keys['ArrowRight']) move.add(right);
+        if (keys['KeyA'] || keys['ArrowLeft']) move.sub(right);
+        if (currentZos.locomocao === 'voar') {
+          if (keys['Space']) move.y += 1;
+          if (keys['ShiftLeft'] || keys['ShiftRight']) move.y -= 1;
+        }
+
+        if (move.lengthSq() > 0) {
+          move.normalize().multiplyScalar(speed * dt);
+          camera.position.add(move);
+        }
+
+        // Limites espaciais conforme geometria
+        const maxR = currentZos.geometria === 'fechado' ? 17.5 : 48;
+        const radial = Math.hypot(camera.position.x, camera.position.z);
+        if (radial > maxR) {
+          camera.position.x = (camera.position.x / radial) * maxR;
+          camera.position.z = (camera.position.z / radial) * maxR;
+        }
+
+        if (currentZos.locomocao === 'caminhar') {
+          const bob = move.lengthSq() > 0 ? Math.sin(elapsed * 8) * 0.06 : 0;
+          camera.position.y = 2.0 + bob;
+        } else {
+          camera.position.y = Math.max(1.2, Math.min(currentZos.geometria === 'fechado' ? 11.5 : 20, camera.position.y));
+        }
+
+        const frameDist = camera.position.distanceTo(lastCamPos);
+        lastCamPos.copy(camera.position);
+        currentZos.rastro_habitacao.distancia_percorrida = +(currentZos.rastro_habitacao.distancia_percorrida + frameDist).toFixed(2);
+
+        if (worldGroup.userData.playerLight) {
+          worldGroup.userData.playerLight.position.copy(camera.position);
+        }
+
+        // Vibração do terreno (displacement vivo)
+        if (terrainMesh && terrainBaseY) {
+          const pos = terrainMesh.geometry.attributes.position;
+          const amp = currentZos.vibracao * 0.28 * (1 - (gnose / 100) * 0.65);
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i);
+            const z = pos.getZ(i);
+            pos.setY(i, terrainBaseY[i] + Math.sin(elapsed * 2.1 + x * 0.25 + z * 0.25) * amp);
+          }
+          pos.needsUpdate = true;
+        }
+
+        // Atualização dos nodos assêmicos & curva de Gnose
+        let attuningNow = false;
+        const playerSpeed = frameDist / Math.max(dt, 0.001);
+
+        for (const node of sigilNodes) {
+          node.rotation.y += dt * (0.4 + currentZos.vibracao * 0.9);
+          node.rotation.x += dt * 0.25;
+          node.position.y = node.userData.baseY + Math.sin(elapsed * 1.6 + node.userData.phase) * 0.35;
+
+          const dist = camera.position.distanceTo(node.position);
+          if (dist < 6.0) {
+            attuningNow = true;
+            // Presença calma acelera a gnose; agitação brusca desacelera
+            const calmFactor = playerSpeed < 2.2 ? 1.0 : 0.3;
+            const gain = (1 - dist / 6.0) * 14 * calmFactor * dt;
+            gnose = Math.min(100, gnose + gain);
+            node.userData.harmonized = Math.min(1, node.userData.harmonized + dt * 0.5);
+            node.scale.setScalar(1 + node.userData.harmonized * 0.35);
+          }
+        }
+
+        crosshair.classList.toggle('attuning', attuningNow);
+        gnosePct.textContent = `${Math.floor(gnose)}%`;
+        gnoseFill.style.width = `${gnose}%`;
+        currentZos.rastro_habitacao.gnose_atingida = Math.floor(gnose);
+        updateAudio(gnose / 100, attuningNow);
+
+        // Partículas flutuando
+        if (ashParticles && ashBasePos) {
+          const pos = ashParticles.geometry.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            const y = pos.getY(i) + dt * (0.25 + currentZos.vibracao * 0.6);
+            pos.setY(i, y > 18 ? 0.5 : y);
+          }
+          pos.needsUpdate = true;
+        }
+
+        if (zosInspector.classList.contains('visible')) {
+          updateZosInspector();
+        }
+
+        if (gnose >= 100) {
+          triggerGnosis();
+        }
+      } else if (phase === 'DISSOLVENDO') {
+        dissolveProgress += dt * 0.32;
+        for (const item of dissolveVelocities) {
+          item.obj.position.x += item.vx * dt;
+          item.obj.position.y += item.vy * dt;
+          item.obj.position.z += item.vz * dt;
+          item.obj.rotation.y += dt * 0.7;
+        }
+        if (scene.fog) {
+          scene.fog.density += dt * 0.09;
+        }
+        if (dissolveProgress >= 1) {
+          completeForgetting();
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // Boot
+    renderMatches();
+    desireInput.focus();
+    animate();
+  </script>
+</body>
+</html>

@@ -195,13 +195,24 @@ export function carregarAparencia(): ConfiguracaoAparencia {
   }
 }
 
-/** Salva a configuração no localStorage. */
+/** Salva a configuração no localStorage e espelha no servidor local (best-effort). */
 export function guardarAparencia(config: ConfiguracaoAparencia): void {
-  if (typeof localStorage === "undefined") return
-  try {
-    localStorage.setItem(CHAVE_STORAGE_TEMA, JSON.stringify(config))
-  } catch {
-    // modo anónimo ou quota cheia: continua sem persistência persistente
+  if (typeof localStorage !== "undefined") {
+    try {
+      localStorage.setItem(CHAVE_STORAGE_TEMA, JSON.stringify(config))
+    } catch {
+      // modo anónimo ou quota cheia: continua sem persistência persistente
+    }
+  }
+  if (typeof fetch === "function" && typeof window !== "undefined") {
+    const host = window.location.hostname
+    if (["127.0.0.1", "localhost", "::1"].includes(host)) {
+      void fetch("/api/atendimento/preferencias", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ aparencia: config }),
+      }).catch(() => {})
+    }
   }
 }
 

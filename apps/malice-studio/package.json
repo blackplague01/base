@@ -1,0 +1,16 @@
+{
+  "name": "malice-studio",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Malice Studio — Sidecar 3D, Calibrador .tres, Editor Narrativo e Campaign Director para Malice (Godot 4.7)",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5177",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 5177",
+    "test": "node tests/qa_verify.mjs"
+  },
+  "devDependencies": {
+    "vite": "^5.4.21"
+  }
+}

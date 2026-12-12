@@ -1,0 +1,25 @@
+{
+  "name": "raven-arcade",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A Sala das Maquinas — NES + SNES dentro da Estacao, com olhos e maos por MCP",
+  "scripts": {
+    "prova": "node prova/prova.mjs",
+    "prova:rele": "node prova/rele.mjs",
+    "prova:mcp": "node prova/mcp_prova.mjs",
+    "arrancar": "node arrancar.mjs",
+    "servidor": "node servidor.mjs",
+    "mcp": "node mcp.mjs"
+  },
+  "dependencies": {
+    "@emulatorjs/core-mupen64plus_next": "^4.2.3",
+    "@emulatorjs/core-pcsx_rearmed": "^4.2.3",
+    "@emulatorjs/emulatorjs": "^4.2.3",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@wasm-gaming/mgba-wasm": "^0.1.1",
+    "@wasm-gaming/snes9x-wasm": "^0.1.1",
+    "jsnes": "2.1.0",
+    "pngjs": "^7.0.0"
+  }
+}

@@ -1,32 +1,26 @@
-# Estudo — ACT 2027 · Professor de ARTE
+# Estudo — as duas frentes de Arte
 
-> **O que é isto:** o ateliê de treino do concurso (Edital ACT nº 039/2026 — prova **22/11/2026**). Aqui vivem os **produtos do estudo** (simulados feitos, caderno de erros) — não matéria-prima de curadoria.
+> **O que é isto:** o ateliê de treino dos concursos de Professor de Arte. Aqui vivem os **produtos do estudo** — não matéria-prima de curadoria.
 > **Não confundir com:** `material a ser curado/` (porta de entrada de material bruto) nem com o **Memorial** (a doutrina curada).
 
-## O que tem aqui
+## Os dois certames & Habilitação
 
-| Caminho | O que é |
-|---|---|
-| `simulados/` | As provas de treino. `completos/` = feitas · `novos/` = aguardando · `INDEX.md` = estado e próximo passo |
-| `erros_act_2027_arte.md` | O **Caderno de Erros** — cada erro cometido, com âncora e frase literal da ficha |
-| `jogo/` | **O Caderno Vivo** — o jogo de treino (HTML/JS, abre com duplo clique): parear campo→elementos, colunas (sentir × julgar) e a palavra literal. Munição em `jogo/itens.js`, progresso no `localStorage`. Documento vivo, com as regras e o diário de sessões: `jogo/README.md` |
-| `aulas/` | **As cinco aulas faladas** — prosa escrita para o ouvido (sem páginas, sem listas), narrada em `audio/aulas/`: **01 Fundamentos** 7,8 min · **02 LDB** 7,6 · **03 ECA** 8,7 · **04 Arte** 11,3 · **05 História da Arte** 4,7 (40 min no total). Fonte em `aulas/*.md`, voz por `python narrar_aula.py`. **É aqui que se aprende**; o caderno é para consultar |
-| `caderno_estudo_act_2027_arte.md` | **A ficha de consulta** — as cinco fichas em versão de impressão (8 190 palavras, 132 citações, 59 ponteiros de página). ==Não é aula==: as secções 2 e 3 são a letra da lei e a 4 abre com índice de páginas. A divisão das três peças está no topo do próprio ficheiro |
-| `livro/` | **O livro para imprimir** — `caderno-act-2027-arte.pdf`, **39 páginas A4** com sumário paginado e rodapé numerado. Monta-se das cinco aulas + a fonte do caderno + o capítulo dos erros: `python livro/construir.py` (gera o HTML), imprime-se, e `python livro/numerar.py passagem1.pdf` escreve os números do sumário na segunda passagem. Fontes editáveis: `livro/00-abertura.md`, `06-erros.md`, `99-apendice.md` |
+| Pasta | Certame / Finalidade | Cargo | Prova / Status |
+| :--- | :--- | :--- | :--- |
+| **`itapoa/`** | ACT nº 039/2026 — Itapoá/SC | Professor de ARTE | **22/11/2026** (Nota: 8,57) |
+| **`garuva/`** | Processo Seletivo 010/2026 — Garuva/SC | Professor de Anos Iniciais e Anos Finais Artes | **29/11/2026** |
+| **`documentos_habilitacao/`** | Dossiê Oficial de Habilitação do Marcus | Licenciatura em Artes Visuais | ✅ Diploma + Histórico Digital Autenticado |
 
-## O método (no Memorial)
+==Oito dias de intervalo, e a mesma matéria de fundo.== O estudo de Artes serve aos dois; o que é exclusivo de Garuva é o currículo catarinense (CBTC e Proposta Curricular de SC), a didática geral e a legislação municipal. O que é exclusivo de Itapoá é a Proposta Curricular do município.
 
-- **[[protocolo_simulados_act_2027|Protocolo de Simulados]]** — como montar, conferir e arbitrar uma prova.
-- **[[moc_estudo_arte_act_2027|MOC de Estudo ACT 2027]]** — o mapa que roteia qualquer pergunta de estudo.
-- **[[plano_estudos_act_2027_arte|Plano de Estudos]]** — oito semanas, o cronograma e as fontes.
-- As **fichas** ([[ficha_arte_proposta_itapoa|Arte]] · [[ficha_ldb_arts_3_12_14|LDB]] · [[ficha_eca_8069|ECA]] · [[ficha_fundamentos_proposta|Fundamentos]] · [[ficha_historia_arte_linha_tempo|História da Arte]]) — as cinco fontes de toda questão.
+## Onde ir
 
-## O ciclo
+- **`documentos_habilitacao/00 - DOSSIE_HABILITACAO_MARCUS.md`** — o cofre dos documentos acadêmicos oficiais com validação eletrônica para a posse.
+- **`itapoa/00 - INDEX.md`** — o mapa da primeira frente: aulas faladas, jogo, livro, caderno de erros, simulados.
+- **`garuva/00 - INDEX.md`** — o mapa da segunda: as notas, o Anexo I, o cronograma e o plano de duas semanas.
 
-```
-simulado em novos/ → resolver 2h → conferir com a Raven
-   → erro entra no Caderno → arquivo migra novos/ → completos/
-   → INDEX atualizado → reverter erros de memória antes da prova
-```
+## A ordem de sacrifício
 
-**TIPO** [2026-10-13] Pasta `estudo_act_2027/` criada para dar lar próprio aos produtos do treino, que antes moravam indevidamente em `material a ser curado/` (pasta de matéria-prima). ==Curadoria é recuperação, não criação — e treino não é matéria-prima.==
+Daqui até **22/11** o esforço é de Itapoá — o material já está montado, é revisão e simulados. Depois do dia 22, tudo o que resta vai para o que Garuva tem de diferente.
+
+**TIPO** [2026-11-14] Pasta reorganizada por ordem do Criador: cada certame na sua gaveta. O conteúdo do ACT mudou-se para `itapoa/`; `garuva/` nasceu nova, com dez pastas por matéria. Este ficheiro deixou de descrever o conteúdo de Itapoá — isso agora é do `itapoa/00 - INDEX.md`.

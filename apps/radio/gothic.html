@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aethelgard Gothic Synth · Órgão & Códex Sacro</title>
+    <link rel="stylesheet" href="gothic.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Engine WebAudioFont e Instrumentos Góticos Soberanos (Offline) -->
+    <script src="vendor/webaudiofont/WebAudioFontPlayer.js"></script>
+    <script src="vendor/webaudiofont/instruments/0190_GeneralUserGS_sf2_file.js"></script>
+    <script src="vendor/webaudiofont/instruments/0060_GeneralUserGS_sf2_file.js"></script>
+    <script src="vendor/webaudiofont/instruments/0420_GeneralUserGS_sf2_file.js"></script>
+    <script src="vendor/webaudiofont/instruments/0440_GeneralUserGS_sf2_file.js"></script>
+    <script src="vendor/webaudiofont/instruments/0520_GeneralUserGS_sf2_file.js"></script>
+    <script src="vendor/webaudiofont/instruments/0140_GeneralUserGS_sf2_file.js"></script>
+    <script src="vendor/webaudiofont/instruments/0470_GeneralUserGS_sf2_file.js"></script>
+</head>
+<body>
+    <div class="gothic-container">
+        <!-- CABEÇALHO -->
+        <header class="gothic-header">
+            <div>
+                <p class="gothic-eyebrow">AETHELGARD ORCHESTRAL ENGINE · SOUNDFONT WAVETABLE</p>
+                <h1>CÓDEX GÓTICO DO ABISMO</h1>
+                <p class="gothic-subtitle">Órgão de tubos, cravo fúnebre, coro sacro e cordas com convolução de catedral</p>
+            </div>
+            <div class="gothic-header-actions">
+                <button type="button" id="btn-demo-toccata" class="btn-gothic-action">
+                    ⛪ Toccata do Vazio (Demo Órgão)
+                </button>
+                <button type="button" id="btn-demo-harpsichord" class="btn-gothic-action">
+                    🗝️ Cravo & Cello (Safe Room)
+                </button>
+            </div>
+        </header>
+
+        <!-- SELEÇÃO DE INSTRUMENTO & CONTROLES -->
+        <section class="gothic-controls-row">
+            <div class="instrument-selector-group">
+                <label>INSTRUMENTO CONSAGRADO:</label>
+                <div class="instrument-buttons" id="instrument-buttons">
+                    <!-- Gerado via JS -->
+                </div>
+            </div>
+
+            <div class="volume-slider-group">
+                <label>REVERB DA CATEDRAL & GANHO:</label>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <input type="range" id="synth-volume" min="0" max="1" step="0.01" value="0.85">
+                    <span id="synth-volume-val" class="volume-label">85%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TECLADO VISUAL GÓTICO -->
+        <section class="gothic-keyboard-panel">
+            <div class="keyboard-legend">
+                <span>⌨️ <strong>TECLADO DO PC HABILITADO:</strong> [A, S, D, F, G, H, J, K, L] = Teclas Brancas | [W, E, T, Y, U, O, P] = Sustenidos</span>
+                <span id="active-note-display" class="active-note-badge">PRONTO</span>
+            </div>
+            <div class="keyboard-wrapper" id="piano-keyboard">
+                <!-- Teclas de piano brancas e pretas geradas via JS -->
+            </div>
+        </section>
+
+        <!-- TELEMETRIA DE VOZES -->
+        <footer class="gothic-footer">
+            <div class="status-indicator">
+                <span class="ponto on"></span>
+                <span>MOTOR WEBAUDIOFONT ATIVO · LATÊNCIA HARDWARE NULA · 7 INSTRUMENTOS OFFLINE</span>
+            </div>
+            <div class="polyphony-counter" id="polyphony-counter">
+                Vozes: 0 / 12
+            </div>
+        </footer>
+    </div>
+
+    <!-- Módulo do Sintetizador e Interface -->
+    <script type="module" src="gothic.js"></script>
+</body>
+</html>

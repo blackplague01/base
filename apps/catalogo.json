@@ -1,6 +1,49 @@
 {
-  "atualizado_em": "2026-11-08T19:20:00Z",
+  "atualizado_em": "2026-12-02T17:12:00Z",
   "apps": [
+    {
+      "id": "cinza-zero",
+      "nome": "Cinza Zero · Protocolo de Ruptura",
+      "descricao": "PWA offline-first de corte seco contra o tabagismo. Contador vivo, linha do tempo de marcos biológicos, protocolo de crise com respiração guiada (4-2-6 e 4-4-4-4) e diário de gatilhos com análise de horários críticos.",
+      "icone": "🕯️",
+      "versao": "1.0.0",
+      "autor": "Marcus e Raven",
+      "status": "consagrado",
+      "tags": [
+        "saude",
+        "corte-seco",
+        "pwa",
+        "offline",
+        "respiracao",
+        "gatilhos",
+        "void-os"
+      ],
+      "rota": "/apps/cinza-zero/",
+      "url": "/apps/cinza-zero/"
+    },
+    {
+      "id": "malice-studio",
+      "nome": "Malice Studio · Sidecar 3D, Narrativa & Campaign Director",
+      "descricao": "Ferramenta externa de desenvolvimento para o Malice (Godot 4.7) apontando diretamente para C:\\Users\\marcu\\Documents\\malice sem duplicar assets. Palco 3D Three.js orbital, calibrador cirúrgico de .tres preservando UIDs, editor visual de grafos narrativos .json e Campaign Director com simulador de Campo Paramétrico.",
+      "icone": "🩸",
+      "versao": "2.0.0-sidecar",
+      "autor": "Marcus e Raven",
+      "status": "consagrado",
+      "tags": [
+        "malice",
+        "sidecar",
+        "godot-4",
+        "three-js",
+        "tres-calibrator",
+        "narrative-graph",
+        "campaign-director",
+        "campo-parametrico",
+        "void-os",
+        "vite"
+      ],
+      "rota": "/apps/malice-studio/",
+      "url": "/apps/malice-studio/"
+    },
     {
       "id": "dark",
       "nome": "Cólera / Malice · Survival Horror Isométrico",

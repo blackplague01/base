@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Caderno Vivo ACT · Estudo & Matriz Hexaflex</title>
+<style>
+  :root {
+    --fundo: #0c0d14;
+    --card: #151622;
+    --borda: #232538;
+    --texto: #e7e7ea;
+    --apagado: #8a8a9a;
+    --ouro: #c9a227;
+    --esmeralda: #52d17c;
+    --violeta: #a388e6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--fundo);
+    color: var(--texto);
+    font: 14px/1.5 system-ui, -apple-system, sans-serif;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--borda);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .voltar {
+    color: var(--ouro);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .badge {
+    background: rgba(82, 209, 124, 0.15);
+    border: 1px solid rgba(82, 209, 124, 0.4);
+    color: var(--esmeralda);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 12px;
+    text-transform: uppercase;
+  }
+  h1 { font-size: 17px; margin: 0; color: var(--ouro); }
+  .grid-hexaflex {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media(min-width: 500px) {
+    .grid-hexaflex { grid-template-columns: repeat(3, 1fr); }
+  }
+  .pilar-card {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+  }
+  .pilar-card:hover, .pilar-card.ativo {
+    border-color: var(--ouro);
+    background: #1c1d2e;
+    transform: translateY(-2px);
+  }
+  .pilar-icone { font-size: 22px; margin-bottom: 4px; }
+  .pilar-nome { font-weight: 700; font-size: 12px; color: var(--texto); }
+  .painel-estudo {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 16px;
+    animation: fadeIn 0.2s ease-out;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .pergunta-clinica {
+    background: #0a0a10;
+    border-left: 3px solid var(--ouro);
+    padding: 10px 12px;
+    border-radius: 0 6px 6px 0;
+    margin: 12px 0;
+    font-style: italic;
+    color: #d1d1dc;
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="voltar" href="/gaveta">← Voltar ao Bastião</a>
+  <span class="badge">🛡️ App Homologado</span>
+</header>
+
+<h1>Caderno Vivo ACT · Matriz Hexaflex</h1>
+<p style="font-size: 12px; color: var(--apagado); margin: 4px 0 16px;">
+  Toque em qualquer vértice da flexibilidade psicológica para estudar a intervenção clínica.
+</p>
+
+<div class="grid-hexaflex">
+  <div class="pilar-card ativo" onclick="selecionar('aceitacao', this)">
+    <div class="pilar-icone">🌊</div>
+    <div class="pilar-nome">Aceitação</div>
+  </div>
+  <div class="pilar-card" onclick="selecionar('desfusao', this)">
+    <div class="pilar-icone">✂️</div>
+    <div class="pilar-nome">Desfusão</div>
+  </div>
+  <div class="pilar-card" onclick="selecionar('momento_presente', this)">
+    <div class="pilar-icone">⏳</div>
+    <div class="pilar-nome">Aqui e Agora</div>
+  </div>
+  <div class="pilar-card" onclick="selecionar('eu_contexto', this)">
+    <div class="pilar-icone">👁️</div>
+    <div class="pilar-nome">Eu-Contexto</div>
+  </div>
+  <div class="pilar-card" onclick="selecionar('valores', this)">
+    <div class="pilar-icone">🧭</div>
+    <div class="pilar-nome">Valores</div>
+  </div>
+  <div class="pilar-card" onclick="selecionar('acao_comprometida', this)">
+    <div class="pilar-icone">⚔️</div>
+    <div class="pilar-nome">Ação Comprometida</div>
+  </div>
+</div>
+
+<div class="painel-estudo" id="painel-estudo">
+  <!-- Conteúdo dinâmico -->
+</div>
+
+<script>
+const DADOS = {
+  aceitacao: {
+    titulo: 'Aceitação (Abertura)',
+    icone: '🌊',
+    conceito: 'Disposição para abrir espaço e sentir sentimentos e sensações dolorosas sem tentar fugir ou controlar o incontrolável.',
+    pergunta: '«Se estiver disposto a carregar esse desconforto por cinco minutos, o que se torna possível na sua vida agora?»',
+    exercicio: 'Metáfora dos Passageiros no Ônibus: você é o motorista; os pensamentos difíceis são passageiros gritando, mas quem decide a rota é você.'
+  },
+  desfusao: {
+    titulo: 'Desfusão Cognitiva',
+    icone: '✂️',
+    conceito: 'Olhar PARA os pensamentos em vez de olhar A PARTIR deles. Reconhecer que pensamentos são apenas linguagem e sons da mente, não ordens absolutas.',
+    pergunta: '«Estou tendo o pensamento de que não sou bom o suficiente. Esse pensamento me ajuda a construir o que me importa hoje?»',
+    exercicio: 'Repetir a palavra-gatilho rapidamente por 45 segundos (Leite, Leite, Leite) até que reste apenas o som mecânico da boca.'
+  },
+  momento_presente: {
+    titulo: 'Contato com o Momento Presente',
+    icone: '⏳',
+    conceito: 'Consciência flexível, voluntária e aberta do aqui e agora, sem se perder em ruminações sobre o passado ou ansiedades pelo futuro.',
+    pergunta: '«Onde estão os seus pés agora? O que os seus olhos conseguem ver neste exato segundo?»',
+    exercicio: 'Exercício 5-4-3-2-1: 5 coisas visíveis, 4 palpáveis, 3 audíveis, 2 aromas, 1 respiração profunda consciente.'
+  },
+  eu_contexto: {
+    titulo: 'Eu-como-Contexto (O Observador)',
+    icone: '👁️',
+    conceito: 'O senso contínuo de si mesmo que observa pensamentos, emoções e papéis sociais sem se confundir com nenhum deles. O céu que abriga as tempestades.',
+    pergunta: '«Se você é capaz de notar a sua ansiedade agora, quem é esse "você" que está prestando atenção nela?»',
+    exercicio: 'Metáfora do Tabuleiro de Xadrez: as peças pretas e brancas lutam sem parar, mas você não é uma peça — você é o tabuleiro que sustenta o jogo.'
+  },
+  valores: {
+    titulo: 'Valores Clarificados',
+    icone: '🧭',
+    conceito: 'Direções de vida escolhidas livremente, qualidades de ação desejadas (como ser leal, corajoso, compassivo), não objetivos com prazo.',
+    pergunta: '«No fundo do seu coração, que tipo de pessoa e profissional você deseja ser nesta situação?»',
+    exercicio: 'O Epitáfio ou Teste do Aniversário de 80 Anos: o que você gostaria que as pessoas que você mais ama dissessem sobre como você viveu?'
+  },
+  acao_comprometida: {
+    titulo: 'Ação com Compromisso',
+    icone: '⚔️',
+    conceito: 'Comportamentos concretos e repetidos alinhados aos valores, mesmo na presença de medo, hesitação ou dor.',
+    pergunta: '«Qual é o menor passo prático que você pode dar nas próximas 24 horas que honre esse valor?»',
+    exercicio: 'Definição de Micro-Metas F.O.C.O. com plano de contingência para os obstáculos previsíveis da mente.'
+  }
+};
+
+function selecionar(chave, card) {
+  document.querySelectorAll('.pilar-card').forEach(c => c.classList.remove('ativo'));
+  if (card) card.classList.add('ativo');
+
+  const d = DADOS[chave];
+  const p = document.getElementById('painel-estudo');
+  p.innerHTML = `
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+      <span style="font-size:24px;">\${d.icone}</span>
+      <h2 style="font-size:16px; margin:0; color:var(--ouro);">\${d.titulo}</h2>
+    </div>
+    <p style="color:#cfcfe0; line-height:1.4;">\${d.conceito}</p>
+    <div class="pergunta-clinica">\${d.pergunta}</div>
+    <div style="font-size:12px; color:var(--apagado);">
+      <b style="color:var(--esmeralda);">Exercício Prático:</b> \${d.exercicio}
+    </div>
+  `;
+}
+
+selecionar('aceitacao');
+</script>
+</body>
+</html>

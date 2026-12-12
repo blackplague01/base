@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forjador Alquímico de Salmos · Aethelgard Obelisk Engine</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Engine WebAudioFont e Instrumentos Góticos Soberanos (Offline) -->
+    <script src="../vendor/webaudiofont/WebAudioFontPlayer.js"></script>
+    <script src="../vendor/webaudiofont/instruments/0190_GeneralUserGS_sf2_file.js"></script>
+    <script src="../vendor/webaudiofont/instruments/0060_GeneralUserGS_sf2_file.js"></script>
+    <script src="../vendor/webaudiofont/instruments/0420_GeneralUserGS_sf2_file.js"></script>
+    <script src="../vendor/webaudiofont/instruments/0440_GeneralUserGS_sf2_file.js"></script>
+    <script src="../vendor/webaudiofont/instruments/0520_GeneralUserGS_sf2_file.js"></script>
+    <script src="../vendor/webaudiofont/instruments/0140_GeneralUserGS_sf2_file.js"></script>
+    <script src="../vendor/webaudiofont/instruments/0470_GeneralUserGS_sf2_file.js"></script>
+</head>
+<body>
+    <div class="composer-container">
+        <!-- CABEÇALHO SOBERANO -->
+        <header class="composer-header">
+            <div>
+                <p class="composer-eyebrow">AETHELGARD ORCHESTRAL ALCHEMY · PROCEDURAL MUSIC FORGE</p>
+                <h1>O FORJADOR DE SALMOS DO ABISMO</h1>
+                <p class="composer-subtitle">Harmonia expandida, bumbo ritual e baixo de serra sincronizados. Forje peças orquestrais com início, contraponto, solo e desfecho cadencial.</p>
+            </div>
+            <div class="header-status-pill">
+                <span class="ponto on"></span>
+                <span id="composer-state-badge">ESTADO: MATRIZ PRONTA</span>
+            </div>
+        </header>
+
+        <!-- SEÇÃO 1: O GRIMÓRIO DE FILTROS ALQUÍMICOS (8 MATRIZES) -->
+        <section class="alchemy-forge-card">
+            <div class="forge-card-title-row">
+                <span class="forge-step-icon">🎛️</span>
+                <h2>MATRIZES DE FILTROS DE ESCOLHA (A FÓRMULA DO SALMO)</h2>
+            </div>
+
+            <div class="matrix-filters-grid">
+                <!-- MATRIZ 1: O ALTAR (ACÚSTICA E BIOMA) -->
+                <div class="matrix-filter-box">
+                    <label for="filter-altar">
+                        <span class="filter-num">1</span>
+                        <span class="filter-title">O ALTAR (BIOMA & ACÚSTICA)</span>
+                    </label>
+                    <select id="filter-altar" class="gothic-select">
+                        <option value="catedral">⛪ Catedral Devastada (Reverb Colossal 5.2s + Vento)</option>
+                        <option value="cripta">💀 Cripta Ancestral (Paredes de Pedra + Poeira de Fita)</option>
+                        <option value="floresta">🌲 Floresta dos Sussurros (Ar Aberto Gélido + Cello)</option>
+                        <option value="astral">🌌 Abismo Astral (Ressonância Sub-grave Pura)</option>
+                    </select>
+                    <span class="filter-hint">Determina o decaimento do convolver e a filtragem do ar.</span>
+                </div>
+
+                <!-- MATRIZ 2: A SANGUINIDADE (MODO HARMÔNICO & TENSÃO) -->
+                <div class="matrix-filter-box">
+                    <label for="filter-mood">
+                        <span class="filter-num">2</span>
+                        <span class="filter-title">A SANGUINIDADE (MODO & TENSÃO)</span>
+                    </label>
+                    <select id="filter-mood" class="gothic-select">
+                        <option value="harmonic_minor">🕯️ Sacrilégio Litúrgico (Menor Harmônica · Barroco Bachiano)</option>
+                        <option value="phrygian">🩸 Terror & Ameaça (Frígio do Vazio · Tensão Opressiva)</option>
+                        <option value="dorian">🥀 Melancolia & Luto (Dórico · Nobreza Caída)</option>
+                        <option value="funeral_doom">⚰️ Desespero Abissal (Funeral Doom · Trítono Maldito)</option>
+                    </select>
+                    <span class="filter-hint">Governa a escala, os acordes e as notas-guia de tensão.</span>
+                </div>
+
+                <!-- MATRIZ 3: A TONALIDADE SAGRADA (ACORDE RAIZ) -->
+                <div class="matrix-filter-box">
+                    <label for="filter-root">
+                        <span class="filter-num">3</span>
+                        <span class="filter-title">A TONALIDADE SAGRADA (ACORDE RAIZ)</span>
+                    </label>
+                    <select id="filter-root" class="gothic-select">
+                        <option value="D" selected>Ré (Dm) · O Clássico Abissal</option>
+                        <option value="A">Lá (Am) · Melancolia Profunda</option>
+                        <option value="E">Mi (Em) · Tensão Frígia Visceral</option>
+                        <option value="C">Dó (Cm) · Peso Orquestral Solene</option>
+                        <option value="G">Sol (Gm) · Mistério & Sombra</option>
+                        <option value="B">Si (Bm) · Lamento Fúnebre Antigo</option>
+                    </select>
+                    <span class="filter-hint">Define o acorde de repouso inicial e final da obra.</span>
+                </div>
+
+                <!-- MATRIZ 4: O PULSO DA CARNE (ANDAMENTO & MÉTRICA) -->
+                <div class="matrix-filter-box">
+                    <label for="filter-pulse">
+                        <span class="filter-num">4</span>
+                        <span class="filter-title">O PULSO DA CARNE (BPM & MÉTRICA)</span>
+                    </label>
+                    <select id="filter-pulse" class="gothic-select">
+                        <option value="cortejo">🕯️ Cortejo de Cadáveres (38 BPM · 4/4 Solene)</option>
+                        <option value="missa" selected>⛪ Missa Litúrgica (52 BPM · 4/4 Padrão)</option>
+                        <option value="valsa_macabra">🥀 Valsa Macabra dos Condenados (48 BPM · 3/4)</option>
+                        <option value="lamento_68">🌙 Lamento em Tercinas da Masmorra (54 BPM · 6/8)</option>
+                        <option value="marcha">⚔️ Marcha Necrótica (74 BPM · 4/4 Firme)</option>
+                    </select>
+                    <span class="filter-hint">Define o andamento e o compasso rítmico da peça.</span>
+                </div>
+
+                <!-- MATRIZ 5: O CORPO SACRO (ELENCO INSTRUMENTAL) -->
+                <div class="matrix-filter-box">
+                    <label for="filter-ensemble">
+                        <span class="filter-num">5</span>
+                        <span class="filter-title">O CORPO SACRO (ELENCO INSTRUMENTAL)</span>
+                    </label>
+                    <select id="filter-ensemble" class="gothic-select">
+                        <option value="liturgia" selected>⛪ Liturgia das Almas (Órgão + Coro + Sinos)</option>
+                        <option value="camara">🗝️ Câmara de Sangue (Cravo + Violoncelo Solo)</option>
+                        <option value="herege">🎻 Solilóquio do Herege (Cello Lamento + Sub-Grave)</option>
+                        <option value="juizo_final">👑 Orquestra do Juízo Final (Tutti: 7 Vozes & Tímpanos)</option>
+                    </select>
+                    <span class="filter-hint">Seleciona as vozes participantes no diálogo contrapontístico.</span>
+                </div>
+
+                <!-- MATRIZ 6: O SOLISTA PROTAGONISTA -->
+                <div class="matrix-filter-box">
+                    <label for="filter-soloist">
+                        <span class="filter-num">6</span>
+                        <span class="filter-title">A VOZ PROTAGONISTA (SOLISTA LÍDER)</span>
+                    </label>
+                    <select id="filter-soloist" class="gothic-select">
+                        <option value="auto" selected>⚖️ Equilíbrio Polifônico dos Movimentos</option>
+                        <option value="cello">🎻 Violoncelo Solo (Lamento Melódico em Destaque)</option>
+                        <option value="organ">⛪ Órgão de Tubos (Majestade Eclesiástica Contínua)</option>
+                        <option value="harpsichord">🗝️ Cravo Barroco (Virtuosismo e Arpejos Rápidos)</option>
+                        <option value="choir">👻 Coro Sacro (Vozes Etéreas em Primeiro Plano)</option>
+                    </select>
+                    <span class="filter-hint">Define o instrumento que recebe o foco expressivo no solo.</span>
+                </div>
+
+                <!-- MATRIZ 7: A CONDENAÇÃO (ROTEIRO & COMPASSOS) -->
+                <div class="matrix-filter-box">
+                    <label for="filter-structure">
+                        <span class="filter-num">7</span>
+                        <span class="filter-title">A CONDENAÇÃO (ROTEIRO & COMPASSOS)</span>
+                    </label>
+                    <select id="filter-structure" class="gothic-select">
+                        <option value="preludio">📜 Prelúdio Curto (16 Compassos · ~01:14)</option>
+                        <option value="salmo" selected>📜 Salmo Litúrgico (24 Compassos · ~01:50)</option>
+                        <option value="requiem">📜 Requiem Fúnebre Completo (32 Compassos · ~02:28)</option>
+                        <option value="sinfonia">📜 Sinfonia Abissal (48 Compassos · ~03:40)</option>
+                        <option value="odisseia">📜 Odisseia do Vazio (64 Compassos · ~04:55)</option>
+                    </select>
+                    <span class="filter-hint">Estrutura formal em movimentos: da introdução ao grande clímax e coda.</span>
+                </div>
+
+                <!-- MATRIZ 8: O ABISMO DE FUNDO (DRONE, SERRA & BUMBO) -->
+                <div class="matrix-filter-box">
+                    <label for="filter-subbass">
+                        <span class="filter-num">8</span>
+                        <span class="filter-title">O ABISMO DE FUNDO (SERRA, BUMBO & DRONE)</span>
+                    </label>
+                    <select id="filter-subbass" class="gothic-select">
+                        <option value="completo" selected>💥 Bumbo Ritual + Baixo de Serra Harmônico + Fita</option>
+                        <option value="somente_bumbo">🥁 Bumbo Ritual & Sub-Drop (Pulso do Coração de Pedra)</option>
+                        <option value="drone_serra">🌫️ Baixo de Serra Harmônico & Fita (Textura Analógica Sem Bumbo)</option>
+                        <option value="acustico">🏛️ Somente Orquestra Acústica (Sem sintetizador/bumbo)</option>
+                    </select>
+                    <span class="filter-hint">Encaixa o pulso rítmico do bumbo e o baixo analógico em cada acorde.</span>
+                </div>
+            </div>
+
+            <!-- BOTÕES DE DISPARO DA FORJA -->
+            <div class="forge-actions-bar">
+                <button type="button" id="btn-forge-composition" class="btn-forge-prime">
+                    <span>⚔️</span> FORJAR COMPOSIÇÃO PROCEDURAL
+                </button>
+                <button type="button" id="btn-randomize-alchemy" class="btn-forge-random">
+                    <span>🎲</span> RANDOMIZAR ALQUIMIA
+                </button>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: A OBRA FORJADA (FICHA, TIMELINE E PLAYER) -->
+        <section id="forged-piece-card" class="forged-piece-card hidden">
+            <div class="piece-header">
+                <div class="piece-badge-live">OBRA RECENTEMENTE FORJADA NA MEMÓRIA</div>
+                <h2 id="piece-title" class="piece-title">Título do Salmo</h2>
+                <p id="piece-subtitle" class="piece-subtitle">Subtítulo e descrição da obra gerada</p>
+                
+                <div class="piece-meta-row">
+                    <span id="piece-meta-scale" class="piece-meta-pill">ESCALA: —</span>
+                    <span id="piece-meta-bpm" class="piece-meta-pill">PULSO: —</span>
+                    <span id="piece-meta-bars" class="piece-meta-pill">COMPASSOS: —</span>
+                    <span id="piece-meta-duration" class="piece-meta-pill gold">DURAÇÃO: —</span>
+                </div>
+            </div>
+
+            <!-- TIMELINE DOS MOVIMENTOS (A LEAD SHEET VISUAL) -->
+            <div class="piece-timeline-section">
+                <div class="timeline-label-row">
+                    <span>ROTEIRO DOS MOVIMENTOS FORJADOS:</span>
+                    <span id="timeline-current-movement" class="movement-name-active">I. A Chamada (Head)</span>
+                </div>
+                <div id="timeline-segments" class="timeline-segments">
+                    <!-- Segmentos gerados dinamicamente via JS -->
+                </div>
+                <div class="timeline-progress-track">
+                    <div id="timeline-progress-bar" class="timeline-progress-bar" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- PAINEL DE CONTROLES DO PLAYER -->
+            <div class="piece-player-controls">
+                <div class="playback-buttons">
+                    <button type="button" id="btn-play-pause" class="btn-player main-play">
+                        <span id="play-pause-icon">▶</span> <span id="play-pause-text">TOCAR OBRA FORJADA</span>
+                    </button>
+                    <button type="button" id="btn-stop-piece" class="btn-player">
+                        ⏹ PARAR
+                    </button>
+                    <button type="button" id="btn-restart-piece" class="btn-player">
+                        🔁 REINICIAR
+                    </button>
+                </div>
+
+                <div class="playback-timer-box">
+                    <span id="playback-time-current">00:00</span>
+                    <span class="timer-slash">/</span>
+                    <span id="playback-time-total">00:00</span>
+                </div>
+            </div>
+
+            <!-- TELA DO VISUALIZADOR DE PARTITURA CRT -->
+            <div class="visualizer-card-forged">
+                <div class="crt-overlay"></div>
+                <div class="scanlines"></div>
+                <canvas id="score-canvas" width="1000" height="220"></canvas>
+                <div class="score-telemetry">
+                    <span id="telemetry-chord">ACORDE: —</span>
+                    <span id="telemetry-bar">COMPASSO: 00 / 00</span>
+                    <span id="telemetry-notes">VOZES ATIVAS: 0</span>
+                </div>
+            </div>
+
+            <!-- AÇÕES DE EXPORTAÇÃO E CONSAGRAÇÃO DA OBRA -->
+            <div class="piece-export-actions">
+                <button type="button" id="btn-consecrate-codex" class="btn-export btn-consecrate">
+                    <span>💾</span> CONSAGRAR NO CÓDEX DE PRESETS
+                </button>
+                <button type="button" id="btn-export-studio" class="btn-export">
+                    <span>🎛️</span> CARREGAR NO CRT ESTÚDIO PRINCIPAL
+                </button>
+                <button type="button" id="btn-download-score" class="btn-export">
+                    <span>📜</span> BAIXAR CÓDIGO DA PARTITURA JS
+                </button>
+            </div>
+            
+            <div id="consecrate-feedback" class="consecrate-feedback hidden"></div>
+        </section>
+
+        <!-- FOOTER & LOG DE HARMONIA -->
+        <footer class="composer-footer">
+            <div id="statusLog" class="composer-log">
+                > ALQUIMIA_DO_ABISMO: Standby. Escolha os filtros e clique em FORJAR COMPOSIÇÃO PROCEDURAL.
+            </div>
+        </footer>
+    </div>
+
+    <!-- Módulo do Compositor Procedural Alquímico -->
+    <script type="module" src="composer.js"></script>
+</body>
+</html>

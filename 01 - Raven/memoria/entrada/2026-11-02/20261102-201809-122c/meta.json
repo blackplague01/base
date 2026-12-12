@@ -1,0 +1,13 @@
+{
+    "id":  "20261102-201809-122c",
+    "ts":  "2026-11-02T23:18:09.055Z",
+    "tipo":  "link",
+    "texto":  "F2: link pendente",
+    "url":  "https://exemplo.local/ideia",
+    "anexo":  null,
+    "estado":  "novo",
+    "origem":  "telemovel",
+    "descartado":  "2026-11-02",
+    "motivo":  "prova tecnica do painel F2",
+    "puxado_em":  "2026-11-02"
+}

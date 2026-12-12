@@ -1,0 +1,456 @@
+{
+  "source_vrm": "C:\\Users\\marcu\\Raven\\04 - Estacao\\consola\\public\\assets\\raven_oficial.vrm",
+  "total_textures": 24,
+  "textures": [
+    {
+      "index": 0,
+      "file": "00_FaceMouth_FACE_baseColor_shade.png",
+      "original_name": "_01",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "size_bytes": 70827,
+      "size_kb": 69.17,
+      "materials": [
+        "N00_000_00_FaceMouth_00_FACE (Instance)"
+      ],
+      "roles": [
+        "baseColor",
+        "shade"
+      ],
+      "body_part_pt": "boca/dentes"
+    },
+    {
+      "index": 1,
+      "file": "01_FaceMouth_FACE_etc_emissive_matcap.png",
+      "original_name": "Shader_NoneBlack",
+      "width": 8,
+      "height": 8,
+      "mode": "RGB",
+      "size_bytes": 69,
+      "size_kb": 0.07,
+      "materials": [
+        "N00_000_00_FaceMouth_00_FACE (Instance)",
+        "N00_000_00_EyeIris_00_EYE (Instance)",
+        "N00_000_00_EyeHighlight_00_EYE (Instance)",
+        "N00_000_00_Face_00_SKIN (Instance)",
+        "N00_000_00_EyeWhite_00_EYE (Instance)",
+        "N00_000_00_FaceBrow_00_FACE (Instance)",
+        "N00_000_00_FaceEyelash_00_FACE (Instance)",
+        "N00_000_00_FaceEyeline_00_FACE (Instance)",
+        "N00_000_00_Body_00_SKIN (Instance)",
+        "N00_010_01_Onepiece_00_CLOTH_01 (Instance)",
+        "N00_000_00_HairBack_00_HAIR (Instance)",
+        "N00_008_01_Shoes_01_CLOTH (Instance)",
+        "N00_010_01_Onepiece_00_CLOTH_02 (Instance)"
+      ],
+      "roles": [
+        "emissive",
+        "matcap"
+      ],
+      "body_part_pt": "placeholder interno do shader (não pintar)"
+    },
+    {
+      "index": 2,
+      "file": "02_FaceMouth_FACE_etc_normal.png",
+      "original_name": "Shader_NoneNormal",
+      "width": 8,
+      "height": 8,
+      "mode": "RGB",
+      "size_bytes": 79,
+      "size_kb": 0.08,
+      "materials": [
+        "N00_000_00_FaceMouth_00_FACE (Instance)",
+        "N00_000_00_EyeIris_00_EYE (Instance)",
+        "N00_000_00_EyeHighlight_00_EYE (Instance)",
+        "N00_000_00_EyeWhite_00_EYE (Instance)",
+        "N00_000_00_FaceBrow_00_FACE (Instance)",
+        "N00_000_00_FaceEyelash_00_FACE (Instance)",
+        "N00_000_00_FaceEyeline_00_FACE (Instance)",
+        "N00_010_01_Onepiece_00_CLOTH_01 (Instance)",
+        "N00_008_01_Shoes_01_CLOTH (Instance)",
+        "N00_010_01_Onepiece_00_CLOTH_02 (Instance)"
+      ],
+      "roles": [
+        "normal"
+      ],
+      "body_part_pt": "placeholder interno do shader (não pintar)"
+    },
+    {
+      "index": 3,
+      "file": "03_EyeIris_EYE_baseColor_shade.png",
+      "original_name": "_02",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGBA",
+      "size_bytes": 123197,
+      "size_kb": 120.31,
+      "materials": [
+        "N00_000_00_EyeIris_00_EYE (Instance)"
+      ],
+      "roles": [
+        "baseColor",
+        "shade"
+      ],
+      "body_part_pt": "íris"
+    },
+    {
+      "index": 4,
+      "file": "04_EyeHighlight_EYE_baseColor_shade.png",
+      "original_name": "_03",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGBA",
+      "size_bytes": 76613,
+      "size_kb": 74.82,
+      "materials": [
+        "N00_000_00_EyeHighlight_00_EYE (Instance)"
+      ],
+      "roles": [
+        "baseColor",
+        "shade"
+      ],
+      "body_part_pt": "brilho dos olhos"
+    },
+    {
+      "index": 5,
+      "file": "05_Face_SKIN_baseColor_shade.png",
+      "original_name": "_04",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "size_bytes": 168261,
+      "size_kb": 164.32,
+      "materials": [
+        "N00_000_00_Face_00_SKIN (Instance)"
+      ],
+      "roles": [
+        "baseColor",
+        "shade"
+      ],
+      "body_part_pt": "pele do rosto"
+    },
+    {
+      "index": 6,
+      "file": "06_Face_SKIN_normal.png",
+      "original_name": "_05",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 15779,
+      "size_kb": 15.41,
+      "materials": [
+        "N00_000_00_Face_00_SKIN (Instance)"
+      ],
+      "roles": [
+        "normal"
+      ],
+      "body_part_pt": "pele do rosto"
+    },
+    {
+      "index": 7,
+      "file": "07_EyeWhite_EYE_baseColor_shade.png",
+      "original_name": "_06",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGBA",
+      "size_bytes": 264027,
+      "size_kb": 257.84,
+      "materials": [
+        "N00_000_00_EyeWhite_00_EYE (Instance)"
+      ],
+      "roles": [
+        "baseColor",
+        "shade"
+      ],
+      "body_part_pt": "esclera"
+    },
+    {
+      "index": 8,
+      "file": "08_FaceBrow_FACE_baseColor_shade.png",
+      "original_name": "_07",
+      "width": 1024,
+      "height": 256,
+      "mode": "RGBA",
+      "size_bytes": 53766,
+      "size_kb": 52.51,
+      "materials": [
+        "N00_000_00_FaceBrow_00_FACE (Instance)"
+      ],
+      "roles": [
+        "baseColor",
+        "shade"
+      ],
+      "body_part_pt": "sobrancelha"
+    },
+    {
+      "index": 9,
+      "file": "09_FaceEyelash_FACE_baseColor_shade.png",
+      "original_name": "_08",
+      "width": 1024,
+      "height": 256,
+      "mode": "RGBA",
+      "size_bytes": 25688,
+      "size_kb": 25.09,
+      "materials": [
+        "N00_000_00_FaceEyelash_00_FACE (Instance)"
+      ],
+      "roles": [
+        "baseColor",
+        "shade"
+      ],
+      "body_part_pt": "cílios"
+    },
+    {
+      "index": 10,
+      "file": "10_FaceEyeline_FACE_baseColor_shade.png",
+      "original_name": "_09",
+      "width": 1024,
+      "height": 256,
+      "mode": "RGBA",
+      "size_bytes": 70978,
+      "size_kb": 69.31,
+      "materials": [
+        "N00_000_00_FaceEyeline_00_FACE (Instance)"
+      ],
+      "roles": [
+        "baseColor",
+        "shade"
+      ],
+      "body_part_pt": "delineado"
+    },
+    {
+      "index": 11,
+      "file": "11_Body_SKIN_baseColor_shade.png",
+      "original_name": "_10",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGBA",
+      "size_bytes": 1458534,
+      "size_kb": 1424.35,
+      "materials": [
+        "N00_000_00_Body_00_SKIN (Instance)"
+      ],
+      "roles": [
+        "baseColor",
+        "shade"
+      ],
+      "body_part_pt": "pele do corpo"
+    },
+    {
+      "index": 12,
+      "file": "12_Body_SKIN_normal.png",
+      "original_name": "_11",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "size_bytes": 2959176,
+      "size_kb": 2889.82,
+      "materials": [
+        "N00_000_00_Body_00_SKIN (Instance)"
+      ],
+      "roles": [
+        "normal"
+      ],
+      "body_part_pt": "pele do corpo"
+    },
+    {
+      "index": 13,
+      "file": "13_Onepiece_CLOTH_01_baseColor_shade.png",
+      "original_name": "_12",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGBA",
+      "size_bytes": 454192,
+      "size_kb": 443.55,
+      "materials": [
+        "N00_010_01_Onepiece_00_CLOTH_01 (Instance)"
+      ],
+      "roles": [
+        "baseColor",
+        "shade"
+      ],
+      "body_part_pt": "vestido"
+    },
+    {
+      "index": 14,
+      "file": "14_HairBack_HAIR_baseColor_shade.png",
+      "original_name": "_13",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "size_bytes": 169395,
+      "size_kb": 165.42,
+      "materials": [
+        "N00_000_00_HairBack_00_HAIR (Instance)"
+      ],
+      "roles": [
+        "baseColor",
+        "shade"
+      ],
+      "body_part_pt": "cabelo de trás"
+    },
+    {
+      "index": 15,
+      "file": "15_HairBack_HAIR_normal.png",
+      "original_name": "N00_000_00_HairBack_00_nml",
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "size_bytes": 86157,
+      "size_kb": 84.14,
+      "materials": [
+        "N00_000_00_HairBack_00_HAIR (Instance)"
+      ],
+      "roles": [
+        "normal"
+      ],
+      "body_part_pt": "cabelo de trás"
+    },
+    {
+      "index": 16,
+      "file": "16_Shoes_CLOTH_baseColor_shade.png",
+      "original_name": "_14",
+      "width": 512,
+      "height": 1024,
+      "mode": "RGBA",
+      "size_bytes": 154604,
+      "size_kb": 150.98,
+      "materials": [
+        "N00_008_01_Shoes_01_CLOTH (Instance)"
+      ],
+      "roles": [
+        "baseColor",
+        "shade"
+      ],
+      "body_part_pt": "sapato"
+    },
+    {
+      "index": 17,
+      "file": "17_Onepiece_CLOTH_02_baseColor_shade.png",
+      "original_name": "_15",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGBA",
+      "size_bytes": 4012094,
+      "size_kb": 3918.06,
+      "materials": [
+        "N00_010_01_Onepiece_00_CLOTH_02 (Instance)"
+      ],
+      "roles": [
+        "baseColor",
+        "shade"
+      ],
+      "body_part_pt": "vestido"
+    },
+    {
+      "index": 18,
+      "file": "18_Hair_HAIR_baseColor_shade.png",
+      "original_name": "_16",
+      "width": 512,
+      "height": 1024,
+      "mode": "RGBA",
+      "size_bytes": 154786,
+      "size_kb": 151.16,
+      "materials": [
+        "N00_000_Hair_00_HAIR (Instance)"
+      ],
+      "roles": [
+        "baseColor",
+        "shade"
+      ],
+      "body_part_pt": "cabelo frente"
+    },
+    {
+      "index": 19,
+      "file": "19_Hair_HAIR_emissive.png",
+      "original_name": "_17",
+      "width": 512,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 54645,
+      "size_kb": 53.36,
+      "materials": [
+        "N00_000_Hair_00_HAIR (Instance)"
+      ],
+      "roles": [
+        "emissive"
+      ],
+      "body_part_pt": "cabelo frente"
+    },
+    {
+      "index": 20,
+      "file": "20_Hair_HAIR_normal.png",
+      "original_name": "N00_000_Hair_00_nml",
+      "width": 512,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 97368,
+      "size_kb": 95.09,
+      "materials": [
+        "N00_000_Hair_00_HAIR (Instance)"
+      ],
+      "roles": [
+        "normal"
+      ],
+      "body_part_pt": "cabelo frente"
+    },
+    {
+      "index": 21,
+      "file": "img21_Thumbnail.png",
+      "original_name": "Thumbnail",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGBA",
+      "size_bytes": 1671252,
+      "size_kb": 1632.08,
+      "materials": [],
+      "roles": [
+        "thumbnail"
+      ],
+      "body_part_pt": "capa do arquivo"
+    },
+    {
+      "index": 22,
+      "file": "22_Face_SKIN_etc_matcap.png",
+      "original_name": "MatcapWarp",
+      "width": 8,
+      "height": 8,
+      "mode": "RGB",
+      "size_bytes": 69,
+      "size_kb": 0.07,
+      "materials": [
+        "N00_000_00_Face_00_SKIN (Instance)",
+        "N00_000_00_FaceBrow_00_FACE (Instance)",
+        "N00_000_00_FaceEyelash_00_FACE (Instance)",
+        "N00_000_00_FaceEyeline_00_FACE (Instance)",
+        "N00_000_00_Body_00_SKIN (Instance)",
+        "N00_010_01_Onepiece_00_CLOTH_01 (Instance)",
+        "N00_008_01_Shoes_01_CLOTH (Instance)",
+        "N00_010_01_Onepiece_00_CLOTH_02 (Instance)",
+        "N00_000_Hair_00_HAIR (Instance)"
+      ],
+      "roles": [
+        "matcap"
+      ],
+      "body_part_pt": "matcap de iluminação interna (não pintar)"
+    },
+    {
+      "index": 23,
+      "file": "23_Face_SKIN_outline.png",
+      "original_name": "N00_000_00_Face_00_out",
+      "width": 256,
+      "height": 256,
+      "mode": "RGB",
+      "size_bytes": 14079,
+      "size_kb": 13.75,
+      "materials": [
+        "N00_000_00_Face_00_SKIN (Instance)"
+      ],
+      "roles": [
+        "outline"
+      ],
+      "body_part_pt": "pele do rosto"
+    }
+  ]
+}

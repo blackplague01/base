@@ -1,0 +1,33 @@
+{
+  "id": "radio",
+  "name": "Aethelgard Obelisk Radio · Abyssal Synth Hub",
+  "short_name": "Aethelgard Radio",
+  "nome": "Aethelgard Obelisk Radio · Abyssal Synth Hub",
+  "descricao": "Estúdio de síntese procedural WebAudio, sampler de dungeon synth e gerador de drones do Abismo.",
+  "description": "Estúdio de síntese procedural WebAudio, sampler de dungeon synth e gerador de drones do Abismo.",
+  "icone": "📻",
+  "versao": "1.0.0",
+  "autor": "Marcus e Raven",
+  "status": "consagrado",
+  "tags": [
+    "audio",
+    "webaudio",
+    "synth",
+    "dark_ambient",
+    "dungeon_synth",
+    "sampler",
+    "procedural",
+    "void-os"
+  ],
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#050508",
+  "theme_color": "#050508",
+  "icons": [
+    {
+      "src": "albums/Sanctuary of Tiles.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

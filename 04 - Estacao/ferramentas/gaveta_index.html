@@ -1,0 +1,2409 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Raven · Bastião Soberano</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0c0d13">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bastião">
+<link rel="apple-touch-icon" href="/icone-192.png">
+<meta name="robots" content="noindex,nofollow">
+<style>
+  :root {
+    --fundo: #0c0d13;
+    --superficie: #14141d;
+    --superficie-borda: #232432;
+    --texto: #e7e7ea;
+    --texto-apagado: #8a8a9a;
+    --ouro: #c9a227;
+    --carmesim: #b3122e;
+    --esmeralda: #52d17c;
+    --violeta: #a388e6;
+    --azul: #4da6ff;
+    --sombra: 0 4px 20px rgba(0, 0, 0, 0.6);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--fundo);
+    color: var(--texto);
+    font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 76px;
+  }
+
+  header {
+    background: rgba(20, 20, 29, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--superficie-borda);
+    padding: 12px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .marca-sigilo {
+    width: 28px;
+    height: 28px;
+    background: radial-gradient(circle, #b3122e 0%, #1a080d 100%);
+    border: 1px solid var(--ouro);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--ouro);
+    box-shadow: 0 0 10px rgba(201, 162, 39, 0.2);
+  }
+  .marca-texto h1 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin: 0;
+    text-transform: uppercase;
+    color: var(--texto);
+  }
+  .marca-texto span {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--ouro);
+    text-transform: uppercase;
+    display: block;
+  }
+  .pulso-vivo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--esmeralda);
+    background: rgba(82, 209, 124, 0.08);
+    border: 1px solid rgba(82, 209, 124, 0.2);
+    padding: 4px 8px;
+    border-radius: 12px;
+  }
+  .pulso-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--esmeralda);
+    box-shadow: 0 0 6px var(--esmeralda);
+    animation: pulsoAnim 2s infinite ease-in-out;
+  }
+  @keyframes pulsoAnim {
+    0%, 100% { opacity: 0.4; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+
+  main {
+    flex: 1;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  nav.barra-abas {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 62px;
+    background: rgba(18, 18, 26, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--superficie-borda);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .aba-btn {
+    flex: 1;
+    background: transparent;
+    border: 0;
+    color: var(--texto-apagado);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    padding: 8px 0;
+    transition: color 0.15s ease;
+  }
+  .aba-btn .aba-icone {
+    font-size: 18px;
+    line-height: 1;
+  }
+  .aba-btn.ativo {
+    color: var(--ouro);
+  }
+  .aba-btn.ativo .aba-icone {
+    filter: drop-shadow(0 0 6px rgba(201, 162, 39, 0.4));
+  }
+  .aba-badge {
+    background: var(--carmesim);
+    color: #fff;
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 10px;
+    margin-left: 2px;
+  }
+
+  .secao-conteudo {
+    display: none;
+    animation: fadeIn 0.2s ease-out;
+  }
+  .secao-conteudo.ativa {
+    display: block;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .secao-topo {
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .secao-titulo {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--texto);
+    margin: 0;
+  }
+  .secao-sub {
+    font-size: 12px;
+    color: var(--texto-apagado);
+    margin: 2px 0 0;
+  }
+
+  /* --- ABA 1: FORJA DE APPS (AI STUDIO STYLE) --- */
+  .grid-apps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .card-app {
+    background: var(--superficie);
+    border: 1px solid var(--superficie-borda);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--sombra);
+  }
+  .app-cabecalho {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .app-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .app-icone {
+    width: 38px;
+    height: 38px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--superficie-borda);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+  .app-titulo {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--texto);
+    margin: 0;
+  }
+  .app-versao {
+    font-size: 11px;
+    color: var(--texto-apagado);
+  }
+  .badge-status {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+  .badge-sandbox {
+    background: rgba(201, 162, 39, 0.15);
+    border: 1px solid rgba(201, 162, 39, 0.4);
+    color: var(--ouro);
+  }
+  .badge-testado {
+    background: rgba(82, 209, 124, 0.15);
+    border: 1px solid rgba(82, 209, 124, 0.4);
+    color: var(--esmeralda);
+  }
+  .badge-consagrado {
+    background: rgba(163, 136, 230, 0.15);
+    border: 1px solid rgba(163, 136, 230, 0.4);
+    color: var(--violeta);
+  }
+  .app-descricao {
+    font-size: 13px;
+    color: #b9b9c6;
+    margin: 0;
+    line-height: 1.4;
+  }
+  .app-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .app-tag {
+    font-size: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--texto-apagado);
+  }
+  .app-rodape {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 10px;
+  }
+  .app-autor {
+    font-size: 11px;
+    color: var(--texto-apagado);
+  }
+  .btn-abrir-app {
+    background: #1e1e2c;
+    color: var(--ouro);
+    border: 1px solid rgba(201, 162, 39, 0.3);
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-app-secundario {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--texto);
+    border: 1px solid var(--superficie-borda);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-app-secundario.perigo {
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.35);
+    background: rgba(239, 68, 68, 0.08);
+  }
+  .btn-app-secundario.aviso {
+    color: var(--ouro);
+    border-color: rgba(201, 162, 39, 0.35);
+    background: rgba(201, 162, 39, 0.08);
+  }
+  .app-save-box {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(82, 209, 124, 0.07);
+    border: 1px solid rgba(82, 209, 124, 0.25);
+    font-size: 11px;
+    color: #d1fae5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .app-acoes-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  /* --- ABA 2: GALERIA E DOWNLOADS --- */
+  .filtros-galeria {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filtro-pill {
+    background: var(--superficie);
+    border: 1px solid var(--superficie-borda);
+    color: var(--texto-apagado);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .filtro-pill.ativo {
+    background: var(--ouro);
+    color: #0c0d13;
+    border-color: var(--ouro);
+  }
+  .grid-galeria {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (min-width: 650px) {
+    .grid-galeria { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 850px) {
+    .grid-galeria { grid-template-columns: repeat(4, 1fr); }
+  }
+  .card-galeria {
+    background: var(--superficie);
+    border: 1px solid var(--superficie-borda);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--sombra);
+  }
+  .galeria-thumb-wrap {
+    width: 100%;
+    aspect-ratio: 1;
+    background: #08080c;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .galeria-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .galeria-sem-foto {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--texto-apagado);
+    font-size: 24px;
+    background: #111118;
+  }
+  .galeria-badge-tipo {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: rgba(12, 13, 19, 0.85);
+    backdrop-filter: blur(4px);
+    color: var(--ouro);
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(201, 162, 39, 0.3);
+  }
+  .galeria-badge-novo {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: var(--carmesim);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .galeria-dados {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    justify-content: space-between;
+  }
+  .galeria-texto {
+    font-size: 12px;
+    color: #d1d1db;
+    margin: 0;
+    line-height: 1.35;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .galeria-meta {
+    font-size: 10px;
+    color: var(--texto-apagado);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 6px;
+  }
+  .galeria-acoes {
+    display: flex;
+    gap: 6px;
+  }
+  .btn-galeria-acao {
+    background: #1b1b24;
+    border: 1px solid var(--superficie-borda);
+    color: var(--texto);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-download-direto {
+    color: var(--ouro);
+    border-color: rgba(201, 162, 39, 0.3);
+  }
+  .btn-eliminar {
+    color: var(--carmesim);
+    border-color: rgba(179, 18, 46, 0.3);
+  }
+  .btn-eliminar:active {
+    background: rgba(179, 18, 46, 0.25);
+  }
+  .btn-lightbox-eliminar {
+    color: var(--carmesim);
+    border-color: rgba(179, 18, 46, 0.4);
+  }
+  .btn-lightbox-eliminar:hover {
+    background: rgba(179, 18, 46, 0.2);
+  }
+
+  /* --- ABA 3: UPLOAD E ENTRADA --- */
+  .painel-upload {
+    background: var(--superficie);
+    border: 1px solid var(--superficie-borda);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: var(--sombra);
+  }
+  .zona-drop {
+    display: block;
+    border: 2px dashed rgba(201, 162, 39, 0.35);
+    background: rgba(201, 162, 39, 0.02);
+    border-radius: 10px;
+    padding: 24px 16px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .botoes-captura {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 14px;
+  }
+  .btn-captura {
+    background: #1a1a26;
+    color: var(--texto);
+    border: 1px solid var(--superficie-borda);
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    user-select: none;
+  }
+  .btn-captura:active {
+    border-color: var(--ouro);
+    background: #2a2a3e;
+  }
+
+  .input-escondido {
+    position: absolute;
+    width: 0.1px;
+    height: 0.1px;
+    opacity: 0;
+    overflow: hidden;
+    z-index: -1;
+  }
+
+  .preview-anexo {
+    display: none;
+    background: #0d0d14;
+    border: 1px solid var(--superficie-borda);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 14px;
+    align-items: center;
+    gap: 12px;
+  }
+  .preview-anexo.visivel {
+    display: flex;
+  }
+  .preview-thumb {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: #181822;
+  }
+  .preview-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .preview-nome {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texto);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .preview-tam {
+    font-size: 11px;
+    color: var(--texto-apagado);
+  }
+  .btn-remover-anexo {
+    background: transparent;
+    border: 0;
+    color: var(--carmesim);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 6px 10px;
+  }
+  .campo-texto, .campo-url {
+    width: 100%;
+    background: #0d0d14;
+    color: var(--texto);
+    border: 1px solid var(--superficie-borda);
+    border-radius: 8px;
+    padding: 12px;
+    font: inherit;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .campo-texto:focus, .campo-url:focus {
+    outline: none;
+    border-color: var(--ouro);
+  }
+  .campo-texto {
+    min-height: 110px;
+    resize: vertical;
+  }
+  .btn-despachar {
+    width: 100%;
+    background: linear-gradient(135deg, #b3122e 0%, #870b20 100%);
+    color: #fff;
+    border: 1px solid rgba(201, 162, 39, 0.4);
+    border-radius: 8px;
+    padding: 16px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(179, 18, 46, 0.4);
+  }
+  .btn-despachar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .estado-envio {
+    min-height: 24px;
+    margin-top: 10px;
+    font-size: 13px;
+    text-align: center;
+    color: var(--esmeralda);
+  }
+  .estado-envio.erro { color: #f07070; font-weight: 700; }
+  .estado-envio.fila { color: var(--ouro); }
+
+  /* --- ABA 5: DISSECADOR DE FICHEIROS (WEB FTP) --- */
+  .ftp-app-selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .ftp-app-pill {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--superficie-borda);
+    color: var(--texto);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ftp-app-pill.ativo {
+    border-color: var(--ouro);
+    color: var(--ouro);
+    background: rgba(201,162,39,0.1);
+  }
+  .ftp-info-bar {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    font-size: 11px;
+    color: var(--texto-apagado);
+  }
+  .ftp-info-bar strong { color: var(--texto); }
+  .ftp-tree {
+    background: var(--superficie);
+    border: 1px solid var(--superficie-borda);
+    border-radius: 10px;
+    padding: 12px;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .ftp-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--superficie-borda);
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .ftp-crumb {
+    color: var(--ouro);
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ftp-crumb:hover { color: #fff; }
+  .ftp-crumb.atual {
+    color: var(--texto);
+    text-decoration: none;
+    cursor: default;
+    font-weight: 700;
+  }
+  .ftp-crumb-sep { color: var(--texto-apagado); font-size: 11px; }
+  .ftp-busca-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ftp-busca-input {
+    flex: 1;
+    background: rgba(0,0,0,0.45);
+    border: 1px solid var(--superficie-borda);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--texto);
+    font-size: 12px;
+    outline: none;
+    font-family: inherit;
+  }
+  .ftp-busca-input:focus { border-color: var(--ouro); }
+  .ftp-toggle-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--superficie-borda);
+    color: var(--texto-apagado);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .ftp-toggle-btn.ativo {
+    color: var(--ouro);
+    border-color: var(--ouro);
+    background: rgba(201,162,39,0.12);
+  }
+  .ftp-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    font-size: 13px;
+    color: var(--texto);
+    border-radius: 4px;
+  }
+  .ftp-item:last-child { border-bottom: none; }
+  .ftp-item.pasta-clicavel {
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .ftp-item.pasta-clicavel:hover {
+    background: rgba(201,162,39,0.08);
+  }
+  .ftp-item-icon { font-size: 15px; flex-shrink: 0; }
+  .ftp-item-nome {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ftp-item-nome.pasta { color: var(--ouro); font-weight: 600; }
+  .ftp-item-subinfo {
+    font-size: 10px;
+    color: var(--texto-apagado);
+    margin-left: 6px;
+  }
+  .ftp-item-tam { font-size: 11px; color: var(--texto-apagado); flex-shrink: 0; }
+  .ftp-item-acao {
+    background: transparent;
+    border: 1px solid var(--superficie-borda);
+    color: var(--texto-apagado);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .ftp-item-acao:hover { color: var(--ouro); border-color: var(--ouro); }
+
+  /* --- MODAL EXECUTOR DE APPS --- */
+  .modal-executor-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5,5,8,0.95);
+    z-index: 2000;
+    display: none;
+    flex-direction: column;
+  }
+  .modal-executor-overlay.aberto { display: flex; }
+  .modal-executor-topo {
+    padding: 10px 16px;
+    background: rgba(14,14,22,0.95);
+    border-bottom: 1px solid var(--superficie-borda);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .modal-executor-titulo {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ouro);
+    margin: 0;
+  }
+  .modal-executor-acoes {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .modal-executor-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--superficie-borda);
+    color: var(--texto);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .modal-executor-btn.fechar { color: var(--carmesim); border-color: rgba(179,18,46,0.4); }
+  .modal-executor-palco {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+  }
+  .modal-executor-palco iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 8px;
+    background: #000;
+  }
+
+  /* --- SERVICOS STATUS CARDS --- */
+  .grid-servicos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-servico {
+    background: var(--superficie);
+    border: 1px solid var(--superficie-borda);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .servico-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .servico-dot.on { background: var(--esmeralda); box-shadow: 0 0 6px var(--esmeralda); }
+  .servico-dot.off { background: #555; }
+  .servico-nome { font-size: 12px; font-weight: 600; color: var(--texto); }
+  .servico-estado { font-size: 10px; color: var(--texto-apagado); margin-left: auto; }
+
+  .grid-pastas-uso {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-pasta-uso {
+    background: var(--superficie);
+    border: 1px solid var(--superficie-borda);
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .card-pasta-uso .pasta-icone { font-size: 20px; }
+  .card-pasta-uso .pasta-nome { font-size: 11px; color: var(--texto-apagado); margin-top: 2px; }
+  .card-pasta-uso .pasta-valor { font-size: 16px; font-weight: 700; color: var(--texto); }
+
+  .logs-painel {
+    background: #0a0a0f;
+    border: 1px solid var(--superficie-borda);
+    border-radius: 8px;
+    padding: 12px;
+    max-height: 200px;
+    overflow-y: auto;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 10px;
+    line-height: 1.6;
+    color: var(--texto-apagado);
+    margin-top: 14px;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* --- ABA 4: TELEMETRIA E SISTEMA --- */
+  .grid-telemetria {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .card-telemetria {
+    background: var(--superficie);
+    border: 1px solid var(--superficie-borda);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .card-telemetria .rotulo {
+    font-size: 11px;
+    color: var(--texto-apagado);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .card-telemetria .valor {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--texto);
+  }
+  .barra-medidor {
+    width: 100%;
+    height: 6px;
+    background: #0a0a0f;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .barra-progresso {
+    height: 100%;
+    background: var(--ouro);
+    border-radius: 3px;
+  }
+
+  /* --- LIGHTBOX PROFISSIONAL --- */
+  .lightbox-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 11, 16, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    z-index: 1000;
+    display: none;
+    flex-direction: column;
+    animation: fadeIn 0.15s ease-out;
+  }
+  .lightbox-overlay.aberto {
+    display: flex;
+  }
+  .lightbox-cabecalho {
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .lightbox-titulo {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texto);
+    margin: 0;
+  }
+  .lightbox-controles {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .btn-lightbox {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--superficie-borda);
+    color: var(--texto);
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-fechar-lightbox {
+    font-size: 18px;
+    padding: 5px 10px;
+  }
+  .lightbox-corpo {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow: hidden;
+  }
+  .lightbox-imagem {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8);
+  }
+  .lightbox-legenda {
+    padding: 14px 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 13px;
+    color: #cfcfe0;
+    text-align: center;
+    background: rgba(14, 15, 22, 0.6);
+  }
+</style>
+</head>
+<body>
+
+<!-- Cabeçalho Fixo -->
+<header>
+  <div class="marca">
+    <div class="marca-sigilo">✦</div>
+    <div class="marca-texto">
+      <h1>Bastião</h1>
+      <span>Macbunto · Hub Soberano</span>
+    </div>
+  </div>
+  <div class="pulso-vivo" id="indicador-rede">
+    <div class="pulso-dot"></div>
+    <span id="rede-rotulo">24/7 Ativo</span>
+  </div>
+</header>
+
+<main>
+  <!-- 1. ABA: FORJA DE APPS (AI STUDIO STYLE) -->
+  <section id="aba-apps" class="secao-conteudo ativa">
+    <div class="secao-topo" style="flex-wrap:wrap; gap:8px;">
+      <div>
+        <h2 class="secao-titulo">A Forja · Apps & Builds</h2>
+        <p class="secao-sub">Aplicações e experimentos gerados no Sandbox da Raven</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-captura" style="border-color:rgba(201,162,39,0.45); color:var(--ouro); padding:9px 14px; font-size:12px;" onclick="limparCacheTotalGaveta()">🧹 Limpar Cache PWA</button>
+        <button class="btn-captura" style="padding:9px 14px; font-size:12px;" onclick="carregarApps()">↻ Atualizar</button>
+      </div>
+    </div>
+    <div id="feedback-apps" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:8px; background:rgba(201,162,39,0.12); border:1px solid rgba(201,162,39,0.4); color:var(--ouro); font-size:12px; font-weight:600;"></div>
+    <div class="grid-apps" id="lista-apps"></div>
+  </section>
+
+  <!-- 2. ABA: GALERIA E ARQUIVOS -->
+  <section id="aba-galeria" class="secao-conteudo">
+    <div class="secao-topo">
+      <div>
+        <h2 class="secao-titulo">Galeria & Cofre</h2>
+        <p class="secao-sub">Fotografias originais, tatuagens e referências</p>
+      </div>
+      <button class="btn-captura" onclick="carregarGaleria()">↻ Recarregar</button>
+    </div>
+
+    <div class="filtros-galeria">
+      <button class="filtro-pill ativo" onclick="filtrarGaleria('todos', this)">Todos</button>
+      <button class="filtro-pill" onclick="filtrarGaleria('foto', this)">📷 Fotos</button>
+      <button class="filtro-pill" onclick="filtrarGaleria('nota', this)">📝 Notas</button>
+      <button class="filtro-pill" onclick="filtrarGaleria('link', this)">🔗 Links</button>
+      <button class="filtro-pill" onclick="filtrarGaleria('novo', this)">🟡 Pendentes</button>
+    </div>
+
+    <div class="grid-galeria" id="lista-galeria"></div>
+  </section>
+
+  <!-- 3. ABA: UPLOAD / GAVETA -->
+  <section id="aba-upload" class="secao-conteudo">
+    <div class="secao-topo">
+      <div>
+        <h2 class="secao-titulo">Upload & Gaveta</h2>
+        <p class="secao-sub">Ingestão instantânea de fotos, notas e links</p>
+      </div>
+    </div>
+
+    <div class="painel-upload">
+      <div class="zona-drop" id="zona-drop">
+        <div style="font-size: 32px; margin-bottom: 6px;">📥</div>
+        <div style="font-weight: 700; color: var(--texto); font-size: 15px;">Escolha a origem da imagem:</div>
+        <div style="font-size: 12px; color: var(--texto-apagado); margin-top: 4px;">
+          Suporte completo para iPhone e Câmera (JPEG, PNG, HEIC)
+        </div>
+
+        <div class="botoes-captura">
+          <label class="btn-captura" for="input-camera">
+            📷 Abrir Câmera
+          </label>
+          <label class="btn-captura" for="input-foto">
+            📁 Rolo de Fotos
+          </label>
+        </div>
+      </div>
+
+      <input type="file" id="input-camera" accept="image/*" capture="environment" class="input-escondido">
+      <input type="file" id="input-foto" accept="image/*" class="input-escondido">
+
+      <div class="preview-anexo" id="preview-anexo">
+        <img class="preview-thumb" id="preview-img" alt="Pré-visualização">
+        <div class="preview-info">
+          <div class="preview-nome" id="preview-nome">foto.jpg</div>
+          <div class="preview-tam" id="preview-tam">0 KB</div>
+        </div>
+        <button class="btn-remover-anexo" onclick="removerAnexo()">✕</button>
+      </div>
+
+      <textarea class="campo-texto" id="campo-texto" placeholder="Descreva a ideia, notas da sessão, projeto de tatuagem ou estudo..."></textarea>
+      <input type="url" class="campo-url" id="campo-url" placeholder="URL ou link de referência (opcional)" inputmode="url">
+
+      <button class="btn-despachar" id="btn-enviar" onclick="enviar()">
+        Gravar na Gaveta Soberana
+      </button>
+
+      <div class="estado-envio" id="estado-envio"></div>
+      <div style="font-size: 11px; color: var(--ouro); text-align: center; margin-top: 6px;" id="fila-status"></div>
+    </div>
+  </section>
+
+  <!-- 4. ABA: TELEMETRIA & SISTEMA (VRC EXPANDIDO) -->
+  <section id="aba-sistema" class="secao-conteudo">
+    <div class="secao-topo" style="flex-wrap:wrap; gap:8px;">
+      <div>
+        <h2 class="secao-titulo">VRC · Sinais Vitais</h2>
+        <p class="secao-sub">Estado do hardware, serviços e armazenamento no Macbunto</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-captura" style="border-color:rgba(201,162,39,0.45); color:var(--ouro); padding:9px 14px; font-size:12px;" onclick="limparCacheTotalGaveta()">🧹 Expurgar Cache PWA</button>
+        <button class="btn-captura" style="padding:9px 14px; font-size:12px;" onclick="carregarTelemetria()">↻ Ler Sinais</button>
+      </div>
+    </div>
+
+    <div id="painel-servicos"></div>
+    <div class="grid-telemetria" id="painel-telemetria"></div>
+    <div id="painel-pastas-uso"></div>
+    <div id="painel-logs"></div>
+  </section>
+
+  <!-- 5. ABA: DISSECADOR DE FICHEIROS (WEB FTP) -->
+  <section id="aba-ficheiros" class="secao-conteudo">
+    <div class="secao-topo" style="flex-wrap:wrap; gap:8px;">
+      <div>
+        <h2 class="secao-titulo">Dissecador de Ficheiros</h2>
+        <p class="secao-sub">Navegação em pastas, packs de assets e downloads no SSD</p>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <button class="ftp-toggle-btn ativo" id="btn-modo-pastas" onclick="alternarModoFtp('pastas')">📁 Pastas</button>
+        <button class="ftp-toggle-btn" id="btn-modo-todos" onclick="alternarModoFtp('todos')">📜 Todos</button>
+        <button class="btn-captura" style="padding:7px 12px; font-size:11px;" onclick="carregarFicheirosDaAppAtiva()">↻ Atualizar</button>
+      </div>
+    </div>
+    <div class="ftp-app-selector" id="ftp-selector"></div>
+    <div class="ftp-info-bar" id="ftp-info"></div>
+
+    <div class="ftp-busca-bar">
+      <input type="search" id="ftp-busca" class="ftp-busca-input" placeholder="🔍 Filtrar assets (ex: .glb, pack, fbx, textura, cabana)..." oninput="filtrarFtp(this.value)">
+    </div>
+    <div class="ftp-breadcrumb" id="ftp-breadcrumb" style="display:none;"></div>
+
+    <div class="ftp-tree" id="ftp-tree" style="display:none;"></div>
+  </section>
+</main>
+
+<!-- Modal Executor de Apps (Inline Sandbox) -->
+<div class="modal-executor-overlay" id="modal-executor">
+  <div class="modal-executor-topo">
+    <h3 class="modal-executor-titulo" id="executor-titulo">App</h3>
+    <div class="modal-executor-acoes">
+      <button class="modal-executor-btn" onclick="recarregarExecutor()">↻ Reiniciar</button>
+      <button class="modal-executor-btn" onclick="limparCacheExecutor()">🧹 Cache</button>
+      <a class="modal-executor-btn" id="executor-link-externo" href="#" target="_blank" rel="noreferrer">↗ Nova Aba</a>
+      <button class="modal-executor-btn fechar" onclick="fecharExecutor()">✕ Fechar</button>
+    </div>
+  </div>
+  <div class="modal-executor-palco">
+    <iframe id="executor-iframe" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>
+  </div>
+</div>
+
+<!-- Lightbox Modal -->
+<div class="lightbox-overlay" id="lightbox">
+  <div class="lightbox-cabecalho">
+    <h3 class="lightbox-titulo" id="lightbox-titulo">Visualização em Alta Fidelidade</h3>
+    <div class="lightbox-controles">
+      <a class="btn-lightbox" id="lightbox-download" href="#" download>
+        ⬇️ Baixar Original
+      </a>
+      <button class="btn-lightbox btn-lightbox-eliminar" id="lightbox-eliminar" onclick="eliminarDoLightbox()">
+        🗑️ Eliminar
+      </button>
+      <button class="btn-lightbox btn-fechar-lightbox" onclick="fecharLightbox()">✕</button>
+    </div>
+  </div>
+  <div class="lightbox-corpo" onclick="fecharLightbox()">
+    <img class="lightbox-imagem" id="lightbox-img" src="" alt="Ampliada" onclick="event.stopPropagation()">
+  </div>
+  <div class="lightbox-legenda" id="lightbox-legenda"></div>
+</div>
+
+<!-- Barra de Abas Inferior (Mobile Thumbs) -->
+<nav class="barra-abas">
+  <button class="aba-btn ativo" onclick="mudarAba('apps', this)">
+    <span class="aba-icone">🚀</span>
+    <span>Apps</span>
+  </button>
+  <button class="aba-btn" onclick="mudarAba('galeria', this)">
+    <span class="aba-icone">🖼️</span>
+    <span>Galeria</span>
+  </button>
+  <button class="aba-btn" onclick="mudarAba('upload', this)">
+    <span class="aba-icone">📥</span>
+    <span>Upload <span class="aba-badge" id="badge-pendentes" style="display:none">0</span></span>
+  </button>
+  <button class="aba-btn" onclick="mudarAba('sistema', this)">
+    <span class="aba-icone">⚡</span>
+    <span>VRC</span>
+  </button>
+  <button class="aba-btn" onclick="mudarAba('ficheiros', this)">
+    <span class="aba-icone">📂</span>
+    <span>Ficheiros</span>
+  </button>
+</nav>
+
+<script>
+const TOKEN = "__TOKEN__";
+const $ = (id) => document.getElementById(id);
+const CHAVE_FILA = 'raven_fila_hub_v2';
+let ficheiroAnexo = null;
+let filtroAtualGaleria = 'todos';
+let dadosGaleria = [];
+
+// --- NAVEGAÇÃO DE ABAS ---
+function mudarAba(nomeAba, elementoBtn) {
+  document.querySelectorAll('.secao-conteudo').forEach(el => el.classList.remove('ativa'));
+  document.querySelectorAll('.aba-btn').forEach(el => el.classList.remove('ativo'));
+  
+  const secao = $('aba-' + nomeAba);
+  if (secao) secao.classList.add('ativa');
+  if (elementoBtn) elementoBtn.classList.add('ativo');
+
+  if (nomeAba === 'apps') carregarApps();
+  if (nomeAba === 'galeria') carregarGaleria();
+  if (nomeAba === 'sistema') carregarTelemetria();
+  if (nomeAba === 'ficheiros') carregarSeletorFicheiros();
+}
+
+// --- FILA OFFLINE ---
+function lerFila() {
+  try { return JSON.parse(localStorage.getItem(CHAVE_FILA) || '[]'); } catch (e) { return []; }
+}
+function guardarFila(f) {
+  localStorage.setItem(CHAVE_FILA, JSON.stringify(f));
+  atualizarIndicadorFila();
+}
+function enfileirar(corpo) {
+  const f = lerFila();
+  f.push(corpo);
+  guardarFila(f);
+}
+function atualizarIndicadorFila() {
+  const n = lerFila().length;
+  $('fila-status').textContent = n ? (n + ' item(ns) na fila offline aguardando rede') : '';
+}
+
+async function enviarCorpo(corpo) {
+  const r = await fetch('/entrada', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Raven-Token': TOKEN },
+    body: JSON.stringify(corpo),
+  });
+  if (!r.ok) {
+    let motivo = 'recusado (' + r.status + ')';
+    try {
+      const j = await r.json();
+      motivo = j.erro || motivo;
+    } catch (e) {}
+    const err = new Error(motivo);
+    err.definitivo = r.status >= 400 && r.status < 500 && r.status !== 429;
+    throw err;
+  }
+  return r.json();
+}
+
+async function despacharFilaOffline() {
+  const fila = lerFila();
+  if (!fila.length) return;
+  const restantes = [];
+  let enviados = 0;
+  for (const corpo of fila) {
+    try {
+      await enviarCorpo(corpo);
+      enviados++;
+    } catch (e) {
+      if (!e.definitivo) restantes.push(corpo);
+    }
+  }
+  guardarFila(restantes);
+  if (enviados) {
+    $('estado-envio').className = 'estado-envio';
+    $('estado-envio').textContent = '✓ ' + enviados + ' item(ns) da fila offline entregues com sucesso!';
+    carregarGaleria();
+  }
+}
+
+// --- GESTÃO DE ARQUIVOS E UPLOAD RESILIENTE ---
+function definirAnexo(f) {
+  if (!f) return;
+  ficheiroAnexo = f;
+  $('preview-nome').textContent = f.name || 'foto.jpg';
+  $('preview-tam').textContent = Math.round(f.size / 1024) + ' KB';
+  $('estado-envio').textContent = '';
+
+  try {
+    // Uso de ObjectURL: instantâneo no celular, sem estourar memória com strings base64 gigantes
+    const urlBlob = URL.createObjectURL(f);
+    $('preview-img').src = urlBlob;
+    $('preview-anexo').classList.add('visivel');
+  } catch (e) {
+    $('preview-anexo').classList.add('visivel');
+  }
+}
+
+function removerAnexo() {
+  ficheiroAnexo = null;
+  $('input-foto').value = '';
+  $('input-camera').value = '';
+  $('preview-anexo').classList.remove('visivel');
+  $('preview-img').src = '';
+}
+
+// Limpa o valor no clique para que selecionar a mesma foto funcione sempre
+$('input-foto').addEventListener('click', (e) => { e.target.value = ''; });
+$('input-camera').addEventListener('click', (e) => { e.target.value = ''; });
+
+$('input-foto').addEventListener('change', (e) => {
+  if (e.target.files && e.target.files[0]) definirAnexo(e.target.files[0]);
+});
+$('input-camera').addEventListener('change', (e) => {
+  if (e.target.files && e.target.files[0]) definirAnexo(e.target.files[0]);
+});
+
+// Drag and Drop
+const zonaDrop = $('zona-drop');
+zonaDrop.addEventListener('dragover', (e) => { e.preventDefault(); zonaDrop.classList.add('arrastando'); });
+zonaDrop.addEventListener('dragleave', () => zonaDrop.classList.remove('arrastando'));
+zonaDrop.addEventListener('drop', (e) => {
+  e.preventDefault();
+  zonaDrop.classList.remove('arrastando');
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    definirAnexo(e.dataTransfer.files[0]);
+  }
+});
+
+// Processamento de imagem inteligente (Redimensiona fotos brutas da galeria de 20-40 MB para 2.5K ultra-nítido)
+function processarImagemParaEnvio(file) {
+  return new Promise((resolve, reject) => {
+    // Se a foto já for razoável (< 3.5 MB) e JPEG/PNG comum, envia direto
+    if (file.size < 3.5 * 1024 * 1024 && file.type === 'image/jpeg') {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        resolve({
+          dados: String(e.target.result).split(',')[1] || '',
+          mime: 'image/jpeg',
+          nome: file.name || 'foto.jpg'
+        });
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+      return;
+    }
+
+    // Para fotos pesadas da galeria (48MP, ProRAW, HEIC):
+    // Desenha em Canvas off-screen a 2560px max mantendo detalhes cirúrgicos
+    const img = new Image();
+    const urlObj = URL.createObjectURL(file);
+
+    img.onload = () => {
+      URL.revokeObjectURL(urlObj);
+      const MAX_DIM = 2560; // 2.5K
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+
+      if (w > MAX_DIM || h > MAX_DIM) {
+        if (w > h) {
+          h = Math.round((h * MAX_DIM) / w);
+          w = MAX_DIM;
+        } else {
+          w = Math.round((w * MAX_DIM) / h);
+          h = MAX_DIM;
+        }
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const b64 = dataUrl.split(',')[1] || '';
+      const nomeFinal = (file.name ? file.name.replace(/\.[^/.]+$/, '') : 'foto') + '.jpg';
+      resolve({ dados: b64, mime: 'image/jpeg', nome: nomeFinal });
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(urlObj);
+      // Fallback sem canvas
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        resolve({
+          dados: String(e.target.result).split(',')[1] || '',
+          mime: file.type || 'image/jpeg',
+          nome: file.name || 'foto.jpg'
+        });
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    };
+
+    img.src = urlObj;
+  });
+}
+
+async function enviar() {
+  const texto = $('campo-texto').value.trim();
+  const url = $('campo-url').value.trim();
+  if (!texto && !url && !ficheiroAnexo) {
+    alert('Adicione uma foto, texto ou link antes de despachar.');
+    return;
+  }
+
+  const btn = $('btn-enviar');
+  btn.disabled = true;
+  $('estado-envio').className = 'estado-envio';
+  $('estado-envio').textContent = 'A processar imagem de alta resolução...';
+
+  let anexoProcessado = null;
+
+  if (ficheiroAnexo) {
+    try {
+      anexoProcessado = await processarImagemParaEnvio(ficheiroAnexo);
+    } catch (e) {
+      btn.disabled = false;
+      $('estado-envio').className = 'estado-envio erro';
+      $('estado-envio').textContent = 'Erro ao processar imagem no dispositivo: ' + e.message;
+      return;
+    }
+  }
+
+  $('estado-envio').textContent = 'A enviar bytes para o Macbunto...';
+
+  const corpo = {
+    texto,
+    url,
+    tipo: anexoProcessado ? 'foto' : (url && !texto ? 'link' : 'nota')
+  };
+
+  if (anexoProcessado) {
+    corpo.anexo = {
+      nome: anexoProcessado.nome,
+      mime: anexoProcessado.mime,
+      dados: anexoProcessado.dados
+    };
+  }
+
+  const limparForm = () => {
+    $('campo-texto').value = '';
+    $('campo-url').value = '';
+    removerAnexo();
+  };
+
+  if (!navigator.onLine) {
+    enfileirar(corpo);
+    limparForm();
+    $('estado-envio').className = 'estado-envio fila';
+    $('estado-envio').textContent = 'Sem conexão: guardado com segurança na fila do dispositivo.';
+    btn.disabled = false;
+    return;
+  }
+
+  try {
+    const res = await enviarCorpo(corpo);
+    $('estado-envio').textContent = '✓ Guardado com soberania no SSD · ID: ' + res.id;
+    limparForm();
+    await carregarGaleria();
+    setTimeout(() => {
+      const btnGaleria = document.querySelectorAll('.aba-btn')[1];
+      mudarAba('galeria', btnGaleria);
+    }, 700);
+  } catch (err) {
+    if (err.definitivo) {
+      $('estado-envio').className = 'estado-envio erro';
+      $('estado-envio').textContent = 'Erro: ' + (err.message || 'Recusado pelo servidor');
+    } else {
+      enfileirar(corpo);
+      limparForm();
+      $('estado-envio').className = 'estado-envio fila';
+      $('estado-envio').textContent = 'Falha de conexão: salvo na fila offline para envio posterior.';
+    }
+  }
+  btn.disabled = false;
+}
+
+// --- GESTÃO DE CACHE E SAVES DE APPS NA GAVETA (:8080) ---
+function mostrarFeedbackApps(msg) {
+  const fb = $('feedback-apps');
+  if (!fb) return;
+  fb.textContent = msg;
+  fb.style.display = 'block';
+  setTimeout(() => { fb.style.display = 'none'; }, 4000);
+}
+
+async function limparCacheTotalGaveta(urlRedirecionar) {
+  let cachesRemovidos = 0;
+  try {
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+    if ('caches' in window) {
+      const keys = await window.caches.keys();
+      cachesRemovidos = keys.length;
+      await Promise.all(keys.map(k => window.caches.delete(k)));
+    }
+  } catch (e) {}
+
+  mostrarFeedbackApps('🧹 Cache PWA e ServiceWorkers expurgados (' + cachesRemovidos + ' caches limpos)!');
+  await carregarApps();
+  if (urlRedirecionar) {
+    window.open(urlRedirecionar, '_blank');
+  }
+}
+
+function lerResumoSaveTownBuilder() {
+  try {
+    const rawGrid = localStorage.getItem('void_os_grid_save_v3');
+    const rawState = localStorage.getItem('void_os_gamestate_v3');
+    const rawMeta = localStorage.getItem('void_os_meta_conquistas_v1');
+    const meta = rawMeta ? JSON.parse(rawMeta) : { maxTomo: 1, bitsHistoricos: [] };
+
+    if (!rawGrid && !rawState) {
+      return {
+        temSave: false,
+        texto: 'Novo Domínio pronto · Máx Histórico: Tomo ' + (meta.maxTomo || 1) + ' (' + ((meta.bitsHistoricos || []).length) + '/6 Bits)'
+      };
+    }
+
+    const st = rawState ? JSON.parse(rawState) : {};
+    const tomo = st.tomoAtual || 1;
+    const pop = Array.isArray(st.criaturas) ? st.criaturas.length : 0;
+    const est = st.estoque || { madeira: 25, carneOssos: 15, essencia: 0 };
+    const bits = new Set([...(st.bitsAtivos || []), ...(meta.bitsHistoricos || [])]).size;
+    return {
+      temSave: true,
+      texto: 'Save Ativo · Tomo ' + tomo + ' · Pop ' + pop + '/16 · 🪵' + (est.madeira || 0) + ' 🦴' + (est.carneOssos || 0) + ' ✨' + (est.essencia || 0) + ' · ' + bits + '/6 Bits'
+    };
+  } catch (e) {
+    return { temSave: false, texto: 'Domínio pronto para iniciar' };
+  }
+}
+
+function resetarSaveTownBuilder() {
+  const ok = confirm('Apagar o Save atual do Isometric Town Builder (mapa e recursos da partida) e abrir no Altar de Seleção de Bioma?\n\n(Suas conquistas históricas de Biomas permanecerão desbloqueadas).');
+  if (!ok) return;
+  try {
+    localStorage.removeItem('void_os_grid_save_v3');
+    localStorage.removeItem('void_os_gamestate_v3');
+  } catch (e) {}
+  mostrarFeedbackApps('🗑️ Save do Town Builder reiniciado! Abrindo Altar de Biomas...');
+  carregarApps();
+  window.open('/apps/town-builder/?resetSave=1&purgeCache=1&cb=' + Date.now(), '_blank');
+}
+
+// --- CARREGAR APPS DA FORJA (AI STUDIO STYLE) ---
+async function carregarApps() {
+  const lista = $('lista-apps');
+  try {
+    const r = await fetch('/apps/api?cb=' + Date.now());
+    const j = await r.json();
+    const apps = j.apps || [];
+    if (!apps.length) {
+      lista.innerHTML = '<div style="color:var(--texto-apagado); padding:20px; text-align:center;">Nenhuma aplicação compilada no momento.</div>';
+      return;
+    }
+    const cb = Date.now();
+    lista.innerHTML = apps.map(app => {
+      let statusClass = 'badge-sandbox';
+      let statusRotulo = '🧪 Sandbox';
+      if (app.status === 'testado') {
+        statusClass = 'badge-testado';
+        statusRotulo = '🛡️ Testado';
+      } else if (app.status === 'consagrado') {
+        statusClass = 'badge-consagrado';
+        statusRotulo = '🏛️ Consagrado';
+      }
+
+      const tagsHtml = (app.tags || []).map(t => '<span class="app-tag">#' + t + '</span>').join('');
+      const baseUrl = app.url || ('/apps/' + app.id + '/');
+      const ehTownBuilder = app.id === 'town-builder';
+
+      let saveBoxHtml = '';
+      let botoesHtml = '';
+
+      if (ehTownBuilder) {
+        const resumo = lerResumoSaveTownBuilder();
+        saveBoxHtml =
+          '<div class="app-save-box">' +
+            '<span>🏰 ' + resumo.texto + '</span>' +
+          '</div>';
+        botoesHtml =
+          '<div class="app-acoes-grid">' +
+            '<button class="btn-app-secundario" onclick="abrirExecutor(\'' + app.nome + '\', \'' + baseUrl + '\')" title="Executar inline no hub">▶ Executar Aqui</button>' +
+            '<a class="btn-app-secundario aviso" href="' + baseUrl + '?altar=1&cb=' + cb + '" target="_blank" title="Escolher Bioma Inicial Desbloqueado">🏰 Biomas</a>' +
+            '<button class="btn-app-secundario" onclick="limparCacheTotalGaveta(\'' + baseUrl + '?purgeCache=1&cb=\' + Date.now())" title="Limpar Cache e Abrir">🧹 Cache</button>' +
+            '<button class="btn-app-secundario perigo" onclick="resetarSaveTownBuilder()" title="Apagar Save e Reiniciar">🗑️ Reset Save</button>' +
+            '<a class="btn-abrir-app" href="' + baseUrl + '?cb=' + cb + '" target="_blank">' +
+              (resumo.temSave ? '▶ Continuar ↗' : '▶ Iniciar ↗') +
+            '</a>' +
+          '</div>';
+      } else {
+        botoesHtml =
+          '<div class="app-acoes-grid">' +
+            '<button class="btn-app-secundario" onclick="abrirExecutor(\'' + app.nome + '\', \'' + baseUrl + '\')" title="Executar inline no hub">▶ Executar Aqui</button>' +
+            '<button class="btn-app-secundario" onclick="limparCacheTotalGaveta(\'' + baseUrl + '?purgeCache=1&cb=\' + Date.now())" title="Limpar Cache e Abrir">🧹 Cache</button>' +
+            '<a class="btn-abrir-app" href="' + baseUrl + '?cb=' + cb + '" target="_blank">' +
+              'Abrir App ↗' +
+            '</a>' +
+          '</div>';
+      }
+
+      return '<div class="card-app">' +
+        '<div>' +
+          '<div class="app-cabecalho">' +
+            '<div class="app-info">' +
+              '<div class="app-icone">' + (app.icone || '📦') + '</div>' +
+              '<div>' +
+                '<h3 class="app-titulo">' + app.nome + '</h3>' +
+                '<span class="app-versao">v' + (app.versao || '1.0') + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<span class="badge-status ' + statusClass + '">' + statusRotulo + '</span>' +
+          '</div>' +
+          '<p class="app-descricao" style="margin-top:10px;">' + app.descricao + '</p>' +
+          saveBoxHtml +
+          '<div class="app-tags" style="margin-top:10px;">' + tagsHtml + '</div>' +
+        '</div>' +
+        '<div class="app-rodape" style="flex-wrap:wrap; gap:8px;">' +
+          '<span class="app-autor">' + (app.autor || 'Raven') + '</span>' +
+          botoesHtml +
+        '</div>' +
+      '</div>';
+    }).join('');
+  } catch (e) {
+    lista.innerHTML = '<div style="color:var(--carmesim); padding:20px;">Falha ao carregar catálogo de apps.</div>';
+  }
+}
+
+// --- CARREGAR GALERIA & DOWNLOADS ---
+async function carregarGaleria() {
+  const grid = $('lista-galeria');
+  try {
+    const r = await fetch('/entrada', { headers: { 'X-Raven-Token': TOKEN } });
+    const j = await r.json();
+    dadosGaleria = j.itens || [];
+
+    const pendentes = dadosGaleria.filter(i => i.estado === 'novo').length;
+    const badge = $('badge-pendentes');
+    if (pendentes > 0) {
+      badge.textContent = pendentes;
+      badge.style.display = 'inline';
+    } else {
+      badge.style.display = 'none';
+    }
+
+    renderizarGaleria();
+  } catch (e) {
+    grid.innerHTML = '<div style="color:var(--carmesim); padding:20px;">Erro ao carregar itens da gaveta.</div>';
+  }
+}
+
+function filtrarGaleria(filtro, elementoBtn) {
+  filtroAtualGaleria = filtro;
+  document.querySelectorAll('.filtro-pill').forEach(b => b.classList.remove('ativo'));
+  if (elementoBtn) elementoBtn.classList.add('ativo');
+  renderizarGaleria();
+}
+
+function renderizarGaleria() {
+  const grid = $('lista-galeria');
+  let itens = dadosGaleria;
+
+  if (filtroAtualGaleria === 'foto') {
+    itens = itens.filter(i => i.anexo || i.tipo === 'foto');
+  } else if (filtroAtualGaleria === 'nota') {
+    itens = itens.filter(i => i.tipo === 'nota' || (!i.anexo && !i.url));
+  } else if (filtroAtualGaleria === 'link') {
+    itens = itens.filter(i => i.tipo === 'link' || Boolean(i.url));
+  } else if (filtroAtualGaleria === 'novo') {
+    itens = itens.filter(i => i.estado === 'novo');
+  } else if (filtroAtualGaleria === 'lido') {
+    itens = itens.filter(i => i.estado === 'lido');
+  }
+
+  if (!itens.length) {
+    grid.innerHTML = '<div style="color:var(--texto-apagado); padding:30px; text-align:center; grid-column:1/-1;">Nenhum item encontrado nesta categoria.</div>';
+    return;
+  }
+
+  grid.innerHTML = itens.map(item => {
+    const dataFormatada = new Date(item.ts).toLocaleString('pt-PT', {
+      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+    });
+    const urlAnexo = '/entrada/' + item.id + '/anexo';
+    const urlDownload = urlAnexo + '?download=1';
+    const textoResumo = item.texto || item.url || (item.anexo ? 'Fotografia anexada' : '');
+
+    const ehFoto = Boolean(item.anexo || item.tipo === 'foto');
+    const ehLink = Boolean(item.tipo === 'link' || item.url);
+    const tipoRotulo = ehFoto ? '📷 FOTO' : (ehLink ? '🔗 LINK' : '📝 NOTA');
+
+    const thumbHtml = ehFoto ?
+      '<img class="galeria-thumb" src="' + urlAnexo + '" loading="lazy" alt="Anexo">' :
+      '<div class="galeria-sem-foto"><span>' + (ehLink ? '🔗' : '📝') + '</span></div>';
+
+    const novoBadge = item.estado === 'novo' ? '<span class="galeria-badge-novo">Novo</span>' : '';
+
+    const botaoDownload = ehFoto ?
+      '<a class="btn-galeria-acao btn-download-direto" href="' + urlDownload + '" title="Baixar Original" download onclick="event.stopPropagation()">⬇️</a>' : '';
+
+    const botaoLink = ehLink ?
+      '<a class="btn-galeria-acao" href="' + item.url + '" target="_blank" rel="noreferrer" title="Abrir Link" onclick="event.stopPropagation()">↗️</a>' : '';
+
+    const botaoEliminar = '<button class="btn-galeria-acao btn-eliminar" onclick="confirmarEliminar(\'' + item.id + '\', event)" title="Eliminar foto">🗑️</button>';
+
+    return '<div class="card-galeria">' +
+      '<div class="galeria-thumb-wrap" onclick="abrirLightbox(\'' + item.id + '\')">' +
+        thumbHtml +
+        '<span class="galeria-badge-tipo">' + tipoRotulo + '</span>' +
+        novoBadge +
+      '</div>' +
+      '<div class="galeria-dados">' +
+        '<p class="galeria-texto">' + textoResumo.replace(/[<>&]/g, '') + '</p>' +
+        '<div class="galeria-meta">' +
+          '<span>' + dataFormatada + '</span>' +
+          '<div class="galeria-acoes">' +
+            botaoDownload +
+            botaoLink +
+            '<button class="btn-galeria-acao" onclick="abrirLightbox(\'' + item.id + '\')" title="Visualizar">🔍</button>' +
+            botaoEliminar +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// --- LIGHTBOX INTERATIVO ---
+let itemAbertoLightbox = null;
+
+function abrirLightbox(id) {
+  itemAbertoLightbox = id;
+  const item = dadosGaleria.find(i => i.id === id);
+  if (!item) return;
+
+  const urlAnexo = '/entrada/' + item.id + '/anexo';
+  const urlDownload = urlAnexo + '?download=1';
+
+  $('lightbox-titulo').textContent = item.anexo || 'Detalhes do Registro';
+  $('lightbox-img').src = item.anexo ? urlAnexo : '';
+  $('lightbox-img').style.display = item.anexo ? 'block' : 'none';
+  $('lightbox-download').href = urlDownload;
+  $('lightbox-download').style.display = item.anexo ? 'inline-flex' : 'none';
+
+  const texto = item.texto || item.url || '';
+  const data = new Date(item.ts).toLocaleString('pt-PT');
+  $('lightbox-legenda').innerHTML = '<b>' + data + '</b> · ' + (texto ? texto.replace(/[<>&]/g, '') : 'Sem nota adicional.');
+
+  $('lightbox').classList.add('aberto');
+}
+
+function fecharLightbox() {
+  itemAbertoLightbox = null;
+  $('lightbox').classList.remove('aberto');
+  $('lightbox-img').src = '';
+}
+
+async function confirmarEliminar(id, event) {
+  if (event) event.stopPropagation();
+  const conf = confirm('Tem certeza de que deseja eliminar esta foto/registro permanentemente do SSD?');
+  if (!conf) return;
+
+  try {
+    const r = await fetch('/entrada/eliminar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Raven-Token': TOKEN },
+      body: JSON.stringify({ id }),
+    });
+    const j = await r.json();
+    if (j.ok) {
+      dadosGaleria = dadosGaleria.filter(i => i.id !== id);
+      renderizarGaleria();
+      if (itemAbertoLightbox === id) fecharLightbox();
+    } else {
+      alert('Falha ao eliminar: ' + (j.erro || 'Recusado'));
+    }
+  } catch (e) {
+    alert('Erro de conexão ao tentar eliminar.');
+  }
+}
+
+function eliminarDoLightbox() {
+  if (itemAbertoLightbox) confirmarEliminar(itemAbertoLightbox);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const modalEx = $('modal-executor');
+    if (modalEx && modalEx.classList.contains('aberto')) {
+      fecharExecutor();
+    } else {
+      fecharLightbox();
+    }
+  }
+});
+
+// --- DISSECADOR DE FICHEIROS & UTILITÁRIOS FTP ---
+function formatarTamanho(bytes) {
+  if (bytes === 0 || bytes === null || bytes === undefined) return '0 B';
+  const k = 1024;
+  const tamanhos = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return (bytes / Math.pow(k, i)).toFixed(i > 1 ? 2 : 0) + ' ' + tamanhos[i];
+}
+
+function obterIconeFicheiro(ext, ehPasta) {
+  if (ehPasta) return '📁';
+  switch (ext) {
+    case '.html': case '.htm': return '🌐';
+    case '.js': case '.mjs': case '.ts': return '📜';
+    case '.css': return '🎨';
+    case '.json': return '⚙️';
+    case '.png': case '.jpg': case '.jpeg': case '.webp': case '.gif': case '.svg': return '🖼️';
+    case '.glb': case '.gltf': case '.fbx': case '.obj': return '🗿';
+    case '.mp3': case '.wav': case '.ogg': return '🎵';
+    case '.md': case '.txt': return '📝';
+    case '.zip': case '.tar': case '.gz': return '📦';
+    default: return '📄';
+  }
+}
+
+let appAtivaFicheiros = null;
+let dadosFtpAtuais = [];
+let caminhoAtualFtp = '';
+let modoExibicaoFtp = 'pastas';
+let termoBuscaFtp = '';
+
+function alternarModoFtp(modo) {
+  modoExibicaoFtp = modo;
+  const btnPastas = $('btn-modo-pastas');
+  const btnTodos = $('btn-modo-todos');
+  if (btnPastas) btnPastas.classList.toggle('ativo', modo === 'pastas');
+  if (btnTodos) btnTodos.classList.toggle('ativo', modo === 'todos');
+  renderizarFtp();
+}
+
+function filtrarFtp(termo) {
+  termoBuscaFtp = (termo || '').trim();
+  renderizarFtp();
+}
+
+function entrarNaPasta(caminho) {
+  caminhoAtualFtp = caminho || '';
+  termoBuscaFtp = '';
+  const inputBusca = $('ftp-busca');
+  if (inputBusca) inputBusca.value = '';
+  renderizarFtp();
+}
+
+function subirNivelFtp() {
+  if (!caminhoAtualFtp) return;
+  const partes = caminhoAtualFtp.split('/');
+  partes.pop();
+  caminhoAtualFtp = partes.join('/');
+  renderizarFtp();
+}
+
+function renderizarBreadcrumb() {
+  const container = $('ftp-breadcrumb');
+  if (!container) return;
+
+  if (modoExibicaoFtp !== 'pastas' || termoBuscaFtp) {
+    container.style.display = 'none';
+    return;
+  }
+
+  container.style.display = 'flex';
+  const ehRaiz = caminhoAtualFtp === '';
+  let html = '<span class="ftp-crumb ' + (ehRaiz ? 'atual' : '') + '" onclick="entrarNaPasta(\'\')">🏠 ' + (appAtivaFicheiros || 'App') + '</span>';
+
+  if (!ehRaiz) {
+    const partes = caminhoAtualFtp.split('/');
+    let acum = '';
+    for (let i = 0; i < partes.length; i++) {
+      acum = acum ? (acum + '/' + partes[i]) : partes[i];
+      const ehUltimo = i === partes.length - 1;
+      html += '<span class="ftp-crumb-sep">/</span>';
+      if (ehUltimo) {
+        html += '<span class="ftp-crumb atual">📁 ' + partes[i] + '</span>';
+      } else {
+        html += '<span class="ftp-crumb" onclick="entrarNaPasta(\'' + acum + '\')">📁 ' + partes[i] + '</span>';
+      }
+    }
+  }
+
+  container.innerHTML = html;
+}
+
+function abrirNoBoneStudio(appId, caminhoRelativo, nomeArquivo) {
+  const urlBoneStudio = '/apps/fbx-forge/?model=' + encodeURIComponent(caminhoRelativo) + '&app=' + encodeURIComponent(appId) + '&cb=' + Date.now();
+  abrirExecutor('Bone Studio · ' + nomeArquivo, urlBoneStudio);
+}
+
+function gerarBotoesAcaoFtp(ext, appId, caminho, nome, urlDownload, urlItem) {
+  const extLower = (ext || '').toLowerCase();
+  const eh3D = extLower === '.glb' || extLower === '.gltf' || extLower === '.fbx';
+  const downloadHtml = '<a class="ftp-item-acao" href="' + urlDownload + '" download title="Baixar ficheiro">⬇ Baixar</a>';
+
+  if (eh3D) {
+    const nomeEsc = (nome || '').replace(/'/g, "\\'");
+    const camEsc = (caminho || '').replace(/'/g, "\\'");
+    return '<button class="ftp-item-acao" onclick="abrirNoBoneStudio(\'' + appId + '\', \'' + camEsc + '\', \'' + nomeEsc + '\')" style="color:var(--ouro); border-color:rgba(201,162,39,0.5); font-weight:700;" title="Abrir no Bone Studio 3D comparando com o manifesto canônico">👁️ Bone View</button>' +
+           downloadHtml;
+  }
+
+  return downloadHtml +
+         '<a class="ftp-item-acao" href="' + urlItem + '" target="_blank" rel="noreferrer" title="Abrir em nova aba">↗ Abrir</a>';
+}
+
+function renderizarFtp() {
+  const tree = $('ftp-tree');
+  if (!tree) return;
+
+  renderizarBreadcrumb();
+
+  if (!dadosFtpAtuais.length) {
+    tree.innerHTML = '<div style="color:var(--texto-apagado); padding:16px; text-align:center;">Nenhum arquivo nesta aplicação.</div>';
+    return;
+  }
+
+  // 1. MODO DE BUSCA FILTRADA
+  if (termoBuscaFtp) {
+    const termoLower = termoBuscaFtp.toLowerCase();
+    const resultados = dadosFtpAtuais.filter(it => it.caminho.toLowerCase().includes(termoLower));
+
+    if (!resultados.length) {
+      tree.innerHTML = '<div style="color:var(--texto-apagado); padding:16px; text-align:center;">Nenhum resultado para "' + termoBuscaFtp + '".</div>';
+      return;
+    }
+
+    tree.innerHTML =
+      '<div style="font-size:11px; color:var(--ouro); margin-bottom:8px; font-weight:600;">' +
+        'Resultados da busca: ' + resultados.length + ' item(ns)' +
+      '</div>' +
+      resultados.map(item => {
+        const icone = obterIconeFicheiro(item.ext, item.pasta);
+        const ehPasta = item.pasta;
+        const urlItem = '/apps/' + appAtivaFicheiros + '/' + item.caminho;
+        const urlDownload = urlItem + '?download=1';
+        const tamanhoTexto = ehPasta ? '—' : formatarTamanho(item.tamanho);
+
+        if (ehPasta) {
+          return '<div class="ftp-item pasta-clicavel" onclick="entrarNaPasta(\'' + item.caminho + '\')">' +
+            '<span class="ftp-item-icon">📁</span>' +
+            '<span class="ftp-item-nome pasta" title="Clique para abrir pasta">' + item.caminho + '/</span>' +
+            '<span class="ftp-item-acao">Abrir Pasta ▶</span>' +
+          '</div>';
+        }
+
+        return '<div class="ftp-item">' +
+          '<span class="ftp-item-icon">' + icone + '</span>' +
+          '<span class="ftp-item-nome" title="' + item.caminho + '">' + item.caminho + '</span>' +
+          '<span class="ftp-item-tam">' + tamanhoTexto + '</span>' +
+          gerarBotoesAcaoFtp(item.ext, appAtivaFicheiros, item.caminho, item.nome, urlDownload, urlItem) +
+        '</div>';
+      }).join('');
+    return;
+  }
+
+  // 2. MODO "TODOS OS ARQUIVOS" (LISTA PLANA)
+  if (modoExibicaoFtp === 'todos') {
+    tree.innerHTML = dadosFtpAtuais.map(item => {
+      const icone = obterIconeFicheiro(item.ext, item.pasta);
+      const ehPasta = item.pasta;
+      const urlItem = '/apps/' + appAtivaFicheiros + '/' + item.caminho;
+      const urlDownload = urlItem + '?download=1';
+      const tamanhoTexto = ehPasta ? '—' : formatarTamanho(item.tamanho);
+
+      if (ehPasta) {
+        return '<div class="ftp-item pasta-clicavel" onclick="entrarNaPasta(\'' + item.caminho + '\')">' +
+          '<span class="ftp-item-icon">📁</span>' +
+          '<span class="ftp-item-nome pasta" title="Clique para navegar">' + item.caminho + '/</span>' +
+          '<span class="ftp-item-acao">Entrar ▶</span>' +
+        '</div>';
+      }
+
+      return '<div class="ftp-item">' +
+        '<span class="ftp-item-icon">' + icone + '</span>' +
+        '<span class="ftp-item-nome" title="' + item.caminho + '">' + item.caminho + '</span>' +
+        '<span class="ftp-item-tam">' + tamanhoTexto + '</span>' +
+        gerarBotoesAcaoFtp(item.ext, appAtivaFicheiros, item.caminho, item.nome, urlDownload, urlItem) +
+      '</div>';
+    }).join('');
+    return;
+  }
+
+  // 3. MODO "PASTAS" (EXPLORADOR HIERÁRQUICO / DIRETÓRIOS REAIS)
+  const prefixo = caminhoAtualFtp ? (caminhoAtualFtp + '/') : '';
+  const subpastas = new Map();
+  const arquivosNivel = [];
+
+  for (const it of dadosFtpAtuais) {
+    if (it.caminho === caminhoAtualFtp) continue;
+    if (!it.caminho.startsWith(prefixo)) continue;
+
+    const resto = it.caminho.slice(prefixo.length);
+    const partes = resto.split('/');
+
+    if (partes.length > 1) {
+      const subNome = partes[0];
+      const subCaminho = prefixo + subNome;
+      if (!subpastas.has(subNome)) {
+        subpastas.set(subNome, { nome: subNome, caminho: subCaminho, contagem: 0, bytes: 0 });
+      }
+      const sp = subpastas.get(subNome);
+      if (!it.pasta) {
+        sp.contagem++;
+        sp.bytes += (it.tamanho || 0);
+      }
+    } else {
+      if (it.pasta) {
+        if (!subpastas.has(partes[0])) {
+          subpastas.set(partes[0], { nome: partes[0], caminho: it.caminho, contagem: 0, bytes: 0 });
+        }
+      } else {
+        arquivosNivel.push(it);
+      }
+    }
+  }
+
+  const linhasHtml = [];
+
+  // Botão de subir nível se não estiver na raiz
+  if (caminhoAtualFtp !== '') {
+    linhasHtml.push(
+      '<div class="ftp-item pasta-clicavel" onclick="subirNivelFtp()">' +
+        '<span class="ftp-item-icon">⬆️</span>' +
+        '<span class="ftp-item-nome pasta">.. (Subir nível)</span>' +
+        '<span class="ftp-item-acao">Voltar ⮤</span>' +
+      '</div>'
+    );
+  }
+
+  // Listar subpastas
+  const listaPastasOrdenadas = Array.from(subpastas.values()).sort((a, b) => a.nome.localeCompare(b.nome));
+  for (const sp of listaPastasOrdenadas) {
+    linhasHtml.push(
+      '<div class="ftp-item pasta-clicavel" onclick="entrarNaPasta(\'' + sp.caminho + '\')">' +
+        '<span class="ftp-item-icon">📁</span>' +
+        '<span class="ftp-item-nome pasta">' + sp.nome + '/</span>' +
+        '<span class="ftp-item-subinfo">' + sp.contagem + ' arquivos · ' + formatarTamanho(sp.bytes) + '</span>' +
+        '<span class="ftp-item-acao" style="margin-left:auto;">Entrar ▶</span>' +
+      '</div>'
+    );
+  }
+
+  // Listar arquivos deste diretório
+  arquivosNivel.sort((a, b) => a.nome.localeCompare(b.nome));
+  for (const arq of arquivosNivel) {
+    const icone = obterIconeFicheiro(arq.ext, false);
+    const urlItem = '/apps/' + appAtivaFicheiros + '/' + arq.caminho;
+    const urlDownload = urlItem + '?download=1';
+    linhasHtml.push(
+      '<div class="ftp-item">' +
+        '<span class="ftp-item-icon">' + icone + '</span>' +
+        '<span class="ftp-item-nome" title="' + arq.caminho + '">' + arq.nome + '</span>' +
+        '<span class="ftp-item-tam">' + formatarTamanho(arq.tamanho) + '</span>' +
+        gerarBotoesAcaoFtp(arq.ext, appAtivaFicheiros, arq.caminho, arq.nome, urlDownload, urlItem) +
+      '</div>'
+    );
+  }
+
+  if (!linhasHtml.length) {
+    tree.innerHTML = '<div style="color:var(--texto-apagado); padding:16px; text-align:center;">Esta pasta está vazia.</div>';
+  } else {
+    tree.innerHTML = linhasHtml.join('');
+  }
+}
+
+async function carregarSeletorFicheiros() {
+  const seletor = $('ftp-selector');
+  if (!seletor) return;
+  try {
+    const r = await fetch('/apps/api?cb=' + Date.now());
+    const j = await r.json();
+    const apps = j.apps || [];
+    if (!apps.length) {
+      seletor.innerHTML = '<span style="color:var(--texto-apagado); font-size:12px;">Nenhuma aplicação encontrada.</span>';
+      return;
+    }
+
+    if (!appAtivaFicheiros || !apps.some(a => a.id === appAtivaFicheiros)) {
+      appAtivaFicheiros = apps[0].id;
+    }
+
+    seletor.innerHTML = apps.map(app => {
+      const ativo = app.id === appAtivaFicheiros ? 'ativo' : '';
+      return '<button class="ftp-app-pill ' + ativo + '" onclick="selecionarAppFicheiros(\'' + app.id + '\')">' +
+        (app.icone || '📦') + ' ' + app.nome +
+      '</button>';
+    }).join('');
+
+    await carregarFicheirosDaApp(appAtivaFicheiros);
+  } catch (e) {
+    seletor.innerHTML = '<span style="color:var(--carmesim); font-size:12px;">Falha ao obter lista de aplicações.</span>';
+  }
+}
+
+function selecionarAppFicheiros(appId) {
+  appAtivaFicheiros = appId;
+  document.querySelectorAll('.ftp-app-pill').forEach(btn => {
+    btn.classList.toggle('ativo', btn.getAttribute('onclick').includes("'" + appId + "'"));
+  });
+  carregarFicheirosDaApp(appId);
+}
+
+function carregarFicheirosDaAppAtiva() {
+  if (appAtivaFicheiros) {
+    carregarFicheirosDaApp(appAtivaFicheiros);
+  } else {
+    carregarSeletorFicheiros();
+  }
+}
+
+async function carregarFicheirosDaApp(appId) {
+  const info = $('ftp-info');
+  const tree = $('ftp-tree');
+  if (!info || !tree) return;
+
+  appAtivaFicheiros = appId;
+  caminhoAtualFtp = '';
+  termoBuscaFtp = '';
+  const inputBusca = $('ftp-busca');
+  if (inputBusca) inputBusca.value = '';
+
+  info.innerHTML = 'Consultando arquivos de <strong>' + appId + '</strong> no disco...';
+  tree.style.display = 'block';
+  tree.innerHTML = '<div style="color:var(--texto-apagado); padding:16px; text-align:center;">Lendo diretório...</div>';
+
+  try {
+    const r = await fetch('/apps/' + encodeURIComponent(appId) + '/_arquivos?cb=' + Date.now());
+    if (!r.ok) {
+      tree.innerHTML = '<div style="color:var(--carmesim); padding:16px;">Erro ao ler arquivos (' + r.status + ').</div>';
+      return;
+    }
+    const dados = await r.json();
+    dadosFtpAtuais = dados.itens || [];
+
+    info.innerHTML = '<strong>' + appId + '</strong> · ' + dados.total_arquivos + ' ficheiros em ' + dados.pastas + ' pastas · Total: <strong>' + formatarTamanho(dados.total_bytes) + '</strong>';
+
+    renderizarFtp();
+  } catch (e) {
+    tree.innerHTML = '<div style="color:var(--carmesim); padding:16px;">Falha de conexão ao ler ficheiros da aplicação.</div>';
+  }
+}
+
+// --- MODAL EXECUTOR DE APPS (INLINE SANDBOX) ---
+let appAtualExecucao = null;
+
+function abrirExecutor(nome, url) {
+  appAtualExecucao = { nome, url };
+  const modal = $('modal-executor');
+  const titulo = $('executor-titulo');
+  const linkExt = $('executor-link-externo');
+  const iframe = $('executor-iframe');
+
+  if (titulo) titulo.textContent = '▶ ' + nome;
+  if (linkExt) linkExt.href = url;
+  if (iframe) {
+    const sep = url.includes('?') ? '&' : '?';
+    iframe.src = url + sep + 'cb=' + Date.now();
+  }
+  if (modal) modal.classList.add('aberto');
+  document.body.style.overflow = 'hidden';
+}
+
+function fecharExecutor() {
+  const modal = $('modal-executor');
+  if (modal) modal.classList.remove('aberto');
+  const iframe = $('executor-iframe');
+  if (iframe) iframe.src = 'about:blank';
+  document.body.style.overflow = '';
+  appAtualExecucao = null;
+}
+
+function recarregarExecutor() {
+  if (!appAtualExecucao) return;
+  const iframe = $('executor-iframe');
+  if (iframe) {
+    const sep = appAtualExecucao.url.includes('?') ? '&' : '?';
+    iframe.src = appAtualExecucao.url + sep + 'cb=' + Date.now();
+  }
+}
+
+async function limparCacheExecutor() {
+  if (!appAtualExecucao) return;
+  try {
+    if ('caches' in window) {
+      const chs = await window.caches.keys();
+      await Promise.all(chs.map(c => window.caches.delete(c)));
+    }
+  } catch (e) {}
+  const iframe = $('executor-iframe');
+  if (iframe) {
+    const sep = appAtualExecucao.url.includes('?') ? '&' : '?';
+    iframe.src = appAtualExecucao.url + sep + 'purgeCache=1&cb=' + Date.now();
+  }
+}
+
+// --- CARREGAR TELEMETRIA DO SISTEMA (VRC EXPANDIDO) ---
+async function carregarTelemetria() {
+  const painel = $('painel-telemetria');
+  const painelServicos = $('painel-servicos');
+  const painelPastas = $('painel-pastas-uso');
+  const painelLogs = $('painel-logs');
+
+  try {
+    const r = await fetch('/status', { headers: { 'X-Raven-Token': TOKEN } });
+    const d = await r.json();
+
+    // 1. Serviços Vitais (SSH, VNC, noVNC, Samba)
+    if (painelServicos) {
+      const servicos = d.servicos || {};
+      const listaServicos = [
+        { id: 'ssh', nome: 'SSH Terminal', estado: servicos.ssh || d.ssh || 'inativo', porta: ':22' },
+        { id: 'vnc', nome: 'VNC Server (x11vnc)', estado: servicos.vnc || 'inativo', porta: ':5900' },
+        { id: 'novnc', nome: 'noVNC Web', estado: servicos.novnc || 'inativo', porta: ':6080', link: 'http://' + window.location.hostname + ':6080/vnc.html' },
+        { id: 'samba', nome: 'Samba Partilha', estado: servicos.samba || 'inativo', porta: '\\\\192.168.15.42\\raven' }
+      ];
+
+      painelServicos.innerHTML =
+        '<div class="grid-servicos">' +
+          listaServicos.map(s => {
+            const ativo = s.estado === 'active';
+            let acaoHtml = '';
+            if (s.link && ativo) {
+              acaoHtml = '<a href="' + s.link + '" target="_blank" rel="noreferrer" style="color:var(--ouro); text-decoration:none; font-size:10px; border:1px solid rgba(201,162,39,0.3); padding:2px 6px; border-radius:4px; margin-left:6px;">Abrir Tela ↗</a>';
+            }
+            return '<div class="card-servico">' +
+              '<div class="servico-dot ' + (ativo ? 'on' : 'off') + '"></div>' +
+              '<div style="display:flex; flex-direction:column; min-width:0;">' +
+                '<span class="servico-nome">' + s.nome + '</span>' +
+                '<span style="font-size:9px; color:var(--texto-apagado);">' + s.porta + '</span>' +
+              '</div>' +
+              '<div style="margin-left:auto; display:flex; align-items:center;">' +
+                '<span class="servico-estado" style="color:' + (ativo ? 'var(--esmeralda)' : 'var(--texto-apagado)') + '">' +
+                  (ativo ? '● Ativo' : '○ Inativo') +
+                '</span>' +
+                acaoHtml +
+              '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>';
+    }
+
+    // 2. Telemetria Geral (Hardware e Rede)
+    const ramUsadaGb = (d.ram.total_gb - d.ram.livre_gb).toFixed(2);
+    const ramPct = Math.round((ramUsadaGb / d.ram.total_gb) * 100);
+
+    const horas = Math.floor(d.uptime_s / 3600);
+    const dias = Math.floor(horas / 24);
+
+    painel.innerHTML =
+      '<div class="card-telemetria">' +
+        '<span class="rotulo">Uptime Macbunto</span>' +
+        '<span class="valor">' + dias + 'd ' + (horas % 24) + 'h</span>' +
+        '<span style="font-size:11px; color:var(--texto-apagado);">Ininterrupto e Soberano</span>' +
+      '</div>' +
+      '<div class="card-telemetria">' +
+        '<span class="rotulo">Memória RAM (8 GB)</span>' +
+        '<span class="valor">' + d.ram.livre_gb + ' GB Livres</span>' +
+        '<div class="barra-medidor">' +
+          '<div class="barra-progresso" style="width:' + ramPct + '%;"></div>' +
+        '</div>' +
+        '<span style="font-size:11px; color:var(--texto-apagado);">Uso: ' + ramPct + '% (' + ramUsadaGb + ' GB)</span>' +
+      '</div>' +
+      '<div class="card-telemetria">' +
+        '<span class="rotulo">Disco SSD Local</span>' +
+        '<span class="valor">' + (d.disco ? d.disco.livre_gb + ' GB Livres' : '—') + '</span>' +
+        '<div class="barra-medidor">' +
+          '<div class="barra-progresso" style="width:' + (d.disco ? d.disco.usado_pct : 0) + '%; background:var(--esmeralda);"></div>' +
+        '</div>' +
+        '<span style="font-size:11px; color:var(--texto-apagado);">Capacidade total: ' + (d.disco ? d.disco.total_gb : '—') + ' GB</span>' +
+      '</div>' +
+      '<div class="card-telemetria">' +
+        '<span class="rotulo">Rede & Tailscale</span>' +
+        '<span class="valor">' + (d.tailscale_ip || 'Ativo') + '</span>' +
+        '<span style="font-size:11px; color:var(--esmeralda);">SSH: ' + (d.servicos && d.servicos.ssh ? d.servicos.ssh : d.ssh) + ' · Hub: :8080</span>' +
+      '</div>' +
+      '<div class="card-telemetria">' +
+        '<span class="rotulo">Gaveta & Entrada</span>' +
+        '<span class="valor">' + d.gaveta.pendentes + ' Pendentes</span>' +
+        '<span style="font-size:11px; color:var(--texto-apagado);">Último: ' + (d.gaveta.idade_horas !== null ? d.gaveta.idade_horas + 'h atrás' : 'Nenhum') + '</span>' +
+      '</div>' +
+      '<div class="card-telemetria">' +
+        '<span class="rotulo">A Forja (Apps)</span>' +
+        '<span class="valor">' + (d.apps_ativas || 0) + ' Apps Ativas</span>' +
+        '<span style="font-size:11px; color:var(--violeta);">Prontas para execução</span>' +
+      '</div>';
+
+    // 3. Uso de Pastas do SSD
+    if (painelPastas) {
+      const pastas = d.pastas || {};
+      painelPastas.innerHTML =
+        '<div class="grid-pastas-uso">' +
+          '<div class="card-pasta-uso">' +
+            '<div class="pasta-icone">⚔️</div>' +
+            '<div class="pasta-nome">Aplicações (/apps)</div>' +
+            '<div class="pasta-valor">' + (pastas.apps_mb !== undefined ? pastas.apps_mb + ' MB' : '—') + '</div>' +
+          '</div>' +
+          '<div class="card-pasta-uso">' +
+            '<div class="pasta-icone">📥</div>' +
+            '<div class="pasta-nome">A Gaveta (/gaveta)</div>' +
+            '<div class="pasta-valor">' + (pastas.gaveta_mb !== undefined ? pastas.gaveta_mb + ' MB' : '—') + '</div>' +
+          '</div>' +
+          '<div class="card-pasta-uso">' +
+            '<div class="pasta-icone">🪞</div>' +
+            '<div class="pasta-nome">Espelhos (/espelhos)</div>' +
+            '<div class="pasta-valor">' + (pastas.espelhos_mb !== undefined ? pastas.espelhos_mb + ' MB' : '—') + '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // 4. Logs Recentes do Hub (gaveta.log)
+    if (painelLogs) {
+      const logs = d.logs_recentes || [];
+      if (logs.length) {
+        painelLogs.innerHTML =
+          '<div style="font-size:11px; font-weight:700; color:var(--ouro); margin-bottom:6px; letter-spacing:0.5px;">ÚLTIMOS REGISTROS DO NÓ (gaveta.log)</div>' +
+          '<div class="logs-painel">' + logs.map(l => l.replace(/[<>&]/g, '')).join('\n') + '</div>';
+      } else {
+        painelLogs.innerHTML = '';
+      }
+    }
+
+  } catch (e) {
+    if (painel) painel.innerHTML = '<div style="color:var(--carmesim); padding:20px;">Falha ao carregar telemetria do nó.</div>';
+  }
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+window.addEventListener('online', despacharFilaOffline);
+
+atualizarIndicadorFila();
+despacharFilaOffline();
+carregarApps();
+</script>
+</body>
+</html>

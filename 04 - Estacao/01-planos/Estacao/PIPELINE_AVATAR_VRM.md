@@ -14,6 +14,8 @@
 | **Mother / Raven (v5)** | `.vrm` | `legado/raven_v5_imperfeita.vrm` | **ABANDONADO / REJEITADO** | **Falha Crítica de Rigging Facial.** Piscar de olhos invertia as pálpebras e cílios para o interior da órbita craniana; articulação da mandíbula deformava a boca em formato de "W" angular. |
 | **Serena (v3 / v4)** | `.glb` | `legado/raven_v3.glb`, `raven_v4.glb` | **LEGADO / ARQUIVADO** | Manequins estáticos em A-pose sem suporte a blendshapes nem expressões procedurais. |
 
+> **Nota de verificação (2026-11-28):** inspeção direta dos binários VRM em `public/assets/` mostrou que `raven.vrm` possui apenas as 14 expressões preset (`happy`, `angry`, `sad`, `relaxed`, `surprised`, `aa`, `ih`, `ou`, `ee`, `oh`, `blink`, `blinkLeft`, `blinkRight`, `neutral`), enquanto as 24 expressões customizadas `Raven_*` (`Raven_Foco`, `Raven_Sussurro`, `Raven_Corvo`, etc.) existem apenas em `raven_oficial.vrm`.
+
 ---
 
 ## 👑 2. ESPECIFICAÇÃO DO MODELO OFICIAL (`raven.vrm`)
@@ -68,6 +70,8 @@ Na Consola Raven ([`VRMBusto.tsx`](file:///C:/Users/marcu/Raven/04%20-%20Estacao
     ├── raven_v3.glb                   <-- Serena GLB original
     └── raven_v4.glb                   <-- Serena GLB com ajuste de pose
 ```
+
+- **Texturas extraídas para repintura autoral (2026-11-28):** `04 - Estacao/avatar-texturas/raven_oficial/` (24 PNGs + `mapa_texturas.md` + `folha_referencia.jpg`, extraídas sem alterar `public/` ou `dist/`).
 
 ---
 

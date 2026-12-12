@@ -1,0 +1,305 @@
+:root {
+    color-scheme: dark;
+    --bg-gothic: #06070b;
+    --panel-gothic: #0c0f17;
+    --panel-card: #121622;
+    --gold: #c9a227;
+    --gold-glow: rgba(201, 162, 39, 0.4);
+    --crimson: #8b0000;
+    --crimson-glow: rgba(139, 0, 0, 0.5);
+    --border: #1e2638;
+    --border-gold: rgba(201, 162, 39, 0.3);
+    --text-primary: #e6e9f0;
+    --text-muted: #8490a6;
+    --font-title: 'Cinzel', serif;
+    --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: radial-gradient(circle at 50% 20%, #101626 0%, var(--bg-gothic) 85%);
+    color: var(--text-primary);
+    font-family: var(--font-mono), sans-serif;
+    min-height: 100vh;
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+}
+
+.gothic-container {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* HEADER */
+.gothic-header {
+    background: var(--panel-gothic);
+    border: 1px solid var(--border-gold);
+    border-radius: 8px;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+}
+
+.gothic-eyebrow {
+    font-size: 0.72rem;
+    color: var(--gold);
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+h1 {
+    font-family: var(--font-title);
+    font-size: 1.8rem;
+    color: #fff;
+    letter-spacing: 2px;
+    margin: 4px 0;
+    text-shadow: 0 0 16px var(--gold-glow);
+}
+
+.gothic-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.gothic-header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-gothic-action {
+    background: linear-gradient(135deg, #1b2434 0%, #101622 100%);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+}
+
+.btn-gothic-action:hover {
+    background: var(--gold);
+    color: #06070b;
+    box-shadow: 0 0 14px var(--gold-glow);
+    transform: translateY(-1px);
+}
+
+/* CONTROLES & SELETOR DE INSTRUMENTO */
+.gothic-controls-row {
+    background: var(--panel-gothic);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.instrument-selector-group label,
+.volume-slider-group label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--gold);
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.instrument-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-inst {
+    background: var(--panel-card);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+}
+
+.btn-inst:hover {
+    border-color: var(--gold);
+    color: #fff;
+}
+
+.btn-inst.active {
+    background: rgba(201, 162, 39, 0.15);
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 12px var(--gold-glow);
+}
+
+.volume-label {
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 0.85rem;
+    min-width: 45px;
+}
+
+/* TECLADO DE PIANO VISUAL GÓTICO */
+.gothic-keyboard-panel {
+    background: #090c13;
+    border: 1px solid var(--border-gold);
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: inset 0 4px 30px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.keyboard-legend {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.active-note-badge {
+    background: rgba(201, 162, 39, 0.15);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 0.75rem;
+}
+
+.keyboard-wrapper {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    height: 220px;
+    user-select: none;
+    overflow-x: auto;
+    padding: 10px 0;
+}
+
+.white-key {
+    position: relative;
+    width: 52px;
+    height: 200px;
+    background: linear-gradient(180deg, #f0f0f4 0%, #d8d8de 90%, #b8b8c2 100%);
+    border: 1px solid #202430;
+    border-radius: 0 0 6px 6px;
+    cursor: pointer;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+    transition: background 0.08s, transform 0.05s;
+}
+
+.white-key:active,
+.white-key.active {
+    background: linear-gradient(180deg, #fef08a 0%, #eab308 100%);
+    transform: translateY(2px);
+    box-shadow: 0 0 16px var(--gold-glow);
+}
+
+.black-key {
+    position: absolute;
+    width: 32px;
+    height: 125px;
+    background: linear-gradient(180deg, #18181f 0%, #0e0e14 100%);
+    border: 1px solid #000;
+    border-radius: 0 0 4px 4px;
+    cursor: pointer;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.8);
+    transition: background 0.08s, transform 0.05s;
+}
+
+.black-key:active,
+.black-key.active {
+    background: linear-gradient(180deg, #8b0000 0%, #500000 100%);
+    transform: translateY(2px);
+    box-shadow: 0 0 16px var(--crimson-glow);
+}
+
+.key-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #333;
+}
+
+.black-key .key-label {
+    color: var(--gold);
+    font-size: 0.65rem;
+}
+
+.key-hint {
+    font-size: 0.62rem;
+    color: #666;
+    margin-top: 2px;
+}
+
+.black-key .key-hint {
+    color: #888;
+}
+
+/* FOOTER */
+.gothic-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    padding: 4px 8px;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ponto.on {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2ecc71;
+    box-shadow: 0 0 8px #2ecc71;
+}
+
+.polyphony-counter {
+    color: var(--gold);
+    font-weight: 700;
+}

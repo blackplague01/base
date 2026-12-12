@@ -545,7 +545,7 @@ def publicacoes_e_atividades_hoje(caixa: dict[str, Any], dia: str | None = None)
             itens_dia = palacio_mod.listar(con, dia_ref)
             rows_pub = con.execute(
                 "SELECT * FROM palacio_itens "
-                "WHERE tipo IN ('publicacao', 'criacao') "
+                "WHERE tipo = 'publicacao' "
                 "AND COALESCE(status, 'aberto') != 'cancelado' "
                 "AND COALESCE(estado_post, '') != 'arquivado' "
                 "AND (dia >= ? OR feito = 1) "

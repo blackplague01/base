@@ -911,6 +911,497 @@ def correr_testes() -> None:
                 f"{base}/muse/clientes/blocos?bloco=nao_existe", token=token
             )
             ok(cod == 400, "bloco invalido devia dar 400")
+
+            # 19. Fundo do post (#109): upload de fundo + montar com fundo
+            # ligado ao #ID, em unidade sobre temp (sem tocar no acervo real).
+            import base64 as _b64mod
+            from io import BytesIO as _BytesIO19
+
+            from PIL import Image as _Image19
+
+            fundo_buf = _BytesIO19()
+            _Image19.new("RGB", (800, 800), (122, 20, 20)).save(fundo_buf, format="PNG")
+            matriz_dir = pasta / "matriz_teste"
+            matriz_dir.mkdir(parents=True, exist_ok=True)
+            matriz_img = _Image19.new("RGBA", (200, 200), (0, 0, 0, 0))
+            for _x in range(50, 150):
+                for _y in range(50, 150):
+                    matriz_img.putpixel((_x, _y), (10, 10, 10, 255))
+            matriz_img.save(matriz_dir / "matriz-teste.png")
+            _fotos_orig = ponte_muse.CHAMADOS_FOTOS_PADRAO
+            _pastas_orig = ponte_muse._pastas_artes_debug
+            ponte_muse.CHAMADOS_FOTOS_PADRAO = pasta / "fotos_teste"
+            ponte_muse._pastas_artes_debug = lambda *_a, **_k: {"teste": ("Teste", matriz_dir)}
+            try:
+                up_fundo = ponte_muse._guardar_fundo_upload(
+                    {
+                        "nome": "fundo-teste.png",
+                        "base64": _b64mod.b64encode(fundo_buf.getvalue()).decode("ascii"),
+                    }
+                )
+                ok(
+                    up_fundo.get("ok") is True and up_fundo.get("nome") == "fundo-teste.png",
+                    "upload de fundo devia guardar",
+                )
+                ok(
+                    ponte_muse.MAX_ARTE_UPLOAD_BYTES == 12_000_000
+                    and ponte_muse.MAX_ADMIN_BODY_BYTES >= 16_000_000,
+                    "limite de upload devia ser 12 MB com corpo para base64",
+                )
+                ok(
+                    (ponte_muse.CHAMADOS_FOTOS_PADRAO / "fundos" / "fundo-teste.png").is_file(),
+                    "fundo devia ficar em chamados_fotos/fundos",
+                )
+                montado = ponte_muse._montar_composicao(
+                    {
+                        "grupo": "teste",
+                        "nome": "matriz-teste.png",
+                        "formato": "post",
+                        "titulo": "Teste Fundo",
+                        "fundo": "fundo-teste.png",
+                    }
+                )
+                ok(
+                    montado.get("arquivo", "").endswith("-post-fundo.png"),
+                    "montar com fundo devia gerar -post-fundo.png",
+                )
+                arq_montado = ponte_muse.CHAMADOS_FOTOS_PADRAO / montado["arquivo"]
+                ok(arq_montado.is_file(), "ficheiro montado com fundo devia existir")
+                with _Image19.open(arq_montado) as img_m:
+                    ok(img_m.size == (1408, 1760), "montado post devia ser 4:5 1408x1760")
+                    ok(
+                        img_m.convert("RGB").getpixel((8, 8)) == (122, 20, 20),
+                        "canto devia ser a cor do fundo enviado",
+                    )
+                montado_papel = ponte_muse._montar_composicao(
+                    {
+                        "grupo": "teste",
+                        "nome": "matriz-teste.png",
+                        "formato": "post",
+                        "titulo": "Teste Papel",
+                    }
+                )
+                ok(
+                    montado_papel.get("arquivo", "").endswith("-post-montado.png"),
+                    "montar sem fundo devia manter -post-montado.png",
+                )
+                try:
+                    ponte_muse._montar_composicao(
+                        {
+                            "grupo": "teste",
+                            "nome": "matriz-teste.png",
+                            "formato": "post",
+                            "fundo": "nao-existe.png",
+                        }
+                    )
+                    ok(False, "fundo inexistente devia dar ValueError")
+                except ValueError:
+                    ok(True, "fundo inexistente devia dar ValueError")
+                conn_fundo = db.connect(db.DB_PATH)
+                try:
+                    pub_fundo = palacio.adicionar(
+                        conn_fundo,
+                        {
+                            "dia": "2026-12-12",
+                            "tipo": "publicacao",
+                            "texto": "Post fundo teste",
+                        },
+                    )
+                    pid_fundo = pub_fundo["id"]
+                finally:
+                    conn_fundo.close()
+                montado_id = ponte_muse._montar_composicao(
+                    {
+                        "grupo": "teste",
+                        "nome": "matriz-teste.png",
+                        "formato": "story",
+                        "titulo": "Teste Fundo",
+                        "fundo": "fundo-teste.png",
+                        "palacio_id": pid_fundo,
+                        "papel": "capa",
+                    }
+                )
+                ok(
+                    montado_id.get("palacio_id") == pid_fundo,
+                    "montar com palacio_id devia devolver o #ID",
+                )
+                conn_fundo2 = db.connect(db.DB_PATH)
+                try:
+                    lig_fundo = conn_fundo2.execute(
+                        "SELECT nome, grupo, papel FROM publicacao_imagens WHERE palacio_id=? ORDER BY ordem LIMIT 1",
+                        (pid_fundo,),
+                    ).fetchone()
+                finally:
+                    conn_fundo2.close()
+                ok(
+                    lig_fundo is not None
+                    and lig_fundo[0] == montado_id["arquivo"]
+                    and lig_fundo[1] == "posts",
+                    "final devia ficar ligado ao #ID como capa em posts",
+                )
+            finally:
+                ponte_muse.CHAMADOS_FOTOS_PADRAO = _fotos_orig
+                ponte_muse._pastas_artes_debug = _pastas_orig
+
+            # 20. Apagar imagem (#90d): apaga da pasta; bloqueia ligada a #ID.
+            pasta_apagar = pasta / "apagar_teste"
+            pasta_apagar.mkdir(parents=True, exist_ok=True)
+            (pasta_apagar / "fake.png").write_bytes(b"fake")
+            _pastas_orig2 = ponte_muse._pastas_artes_debug
+            ponte_muse._pastas_artes_debug = lambda *_a, **_k: {"teste": ("Teste", pasta_apagar)}
+            try:
+                res_ap = ponte_muse._apagar_arte({"grupo": "teste", "nome": "fake.png"})
+                ok(
+                    res_ap.get("ok") is True and not (pasta_apagar / "fake.png").exists(),
+                    "apagar devia remover o ficheiro da pasta",
+                )
+                (pasta_apagar / "fake.png").write_bytes(b"fake")
+                conn_ap = db.connect(db.DB_PATH)
+                try:
+                    pub_ap = palacio.adicionar(
+                        conn_ap,
+                        {"dia": "2026-12-12", "tipo": "publicacao", "texto": "Post apagar teste"},
+                    )
+                    conn_ap.execute(
+                        "CREATE TABLE IF NOT EXISTS publicacao_imagens ("
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT, palacio_id INTEGER NOT NULL,"
+                        " ordem INTEGER NOT NULL DEFAULT 1, arte_numero INTEGER,"
+                        " nome TEXT NOT NULL DEFAULT '', grupo TEXT NOT NULL DEFAULT 'posts',"
+                        " papel TEXT NOT NULL DEFAULT 'capa', criado_em TEXT NOT NULL DEFAULT '')"
+                    )
+                    conn_ap.execute(
+                        "INSERT INTO publicacao_imagens (palacio_id, ordem, nome, grupo, papel)"
+                        " VALUES (?,1,'fake.png','teste','capa')",
+                        (pub_ap["id"],),
+                    )
+                    conn_ap.commit()
+                finally:
+                    conn_ap.close()
+                try:
+                    ponte_muse._apagar_arte({"grupo": "teste", "nome": "fake.png"})
+                    ok(False, "apagar imagem ligada devia ser bloqueado")
+                except ValueError:
+                    ok(True, "apagar imagem ligada devia ser bloqueado")
+                ok(
+                    (pasta_apagar / "fake.png").exists(),
+                    "imagem ligada nao devia ser apagada",
+                )
+                try:
+                    ponte_muse._apagar_arte({"grupo": "teste", "nome": "../fora.png"})
+                    ok(False, "nome com caminho devia falhar (basename)")
+                except ValueError:
+                    ok(True, "nome com caminho devia falhar (basename)")
+            finally:
+                ponte_muse._pastas_artes_debug = _pastas_orig2
+
+            # 21. Renomear ficheiro fisico + categoria (#90e2): pasta manda,
+            # referencias no banco acompanham, colisao e recusada.
+            pasta_renomear = pasta / "renomear_teste"
+            pasta_renomear.mkdir(parents=True, exist_ok=True)
+            (pasta_renomear / "img_2026_001.png").write_bytes(b"fake")
+            (pasta_renomear / "outro.png").write_bytes(b"outro")
+            _pastas_orig3 = ponte_muse._pastas_artes_debug
+            ponte_muse._pastas_artes_debug = lambda *_a, **_k: {"teste": ("Teste", pasta_renomear)}
+            try:
+                conn_rn = db.connect(db.DB_PATH)
+                try:
+                    pub_rn = palacio.adicionar(
+                        conn_rn,
+                        {"dia": "2026-12-12", "tipo": "publicacao", "texto": "Post renomear teste"},
+                    )
+                    conn_rn.execute(
+                        "CREATE TABLE IF NOT EXISTS publicacao_imagens ("
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT, palacio_id INTEGER NOT NULL,"
+                        " ordem INTEGER NOT NULL DEFAULT 1, arte_numero INTEGER,"
+                        " nome TEXT NOT NULL DEFAULT '', grupo TEXT NOT NULL DEFAULT 'posts',"
+                        " papel TEXT NOT NULL DEFAULT 'capa', criado_em TEXT NOT NULL DEFAULT '')"
+                    )
+                    conn_rn.execute(
+                        "INSERT INTO publicacao_imagens (palacio_id, ordem, nome, grupo, papel)"
+                        " VALUES (?,1,'img_2026_001.png','teste','capa')",
+                        (pub_rn["id"],),
+                    )
+                    conn_rn.execute(
+                        "CREATE TABLE IF NOT EXISTS arte_unidades_nome ("
+                        "nome TEXT PRIMARY KEY, titulo TEXT NOT NULL DEFAULT '',"
+                        " serie TEXT NOT NULL DEFAULT '', preco TEXT NOT NULL DEFAULT '',"
+                        " arte_numero INTEGER, palacio_id INTEGER,"
+                        " papel TEXT NOT NULL DEFAULT '', atualizado_em TEXT NOT NULL DEFAULT '')"
+                    )
+                    conn_rn.execute(
+                        "INSERT INTO arte_unidades_nome (nome, titulo) VALUES ('img_2026_001.png','velho')"
+                    )
+                    conn_rn.commit()
+                finally:
+                    conn_rn.close()
+                res_rn = ponte_muse._renomear_arte(
+                    {
+                        "grupo": "teste",
+                        "nome_atual": "img_2026_001.png",
+                        "nome_novo": "52_demonio_capela_cruzes.png",
+                        "titulo": "Demonio da capela",
+                        "serie": "Serie Principal",
+                        "preco": "R$ 500",
+                        "arte_numero": 52,
+                    }
+                )
+                ok(
+                    res_rn.get("ok") is True
+                    and res_rn.get("renomeado") is True
+                    and res_rn.get("nome") == "52_demonio_capela_cruzes.png",
+                    "renomear devia devolver o nome novo",
+                )
+                ok(
+                    (pasta_renomear / "52_demonio_capela_cruzes.png").is_file()
+                    and not (pasta_renomear / "img_2026_001.png").exists(),
+                    "ficheiro fisico devia ter o nome novo",
+                )
+                conn_rn2 = db.connect(db.DB_PATH)
+                try:
+                    lig_rn = conn_rn2.execute(
+                        "SELECT nome FROM publicacao_imagens WHERE palacio_id=? ORDER BY ordem LIMIT 1",
+                        (pub_rn["id"],),
+                    ).fetchone()
+                    uni_rn = conn_rn2.execute(
+                        "SELECT titulo, serie, preco FROM arte_unidades_nome"
+                        " WHERE nome='52_demonio_capela_cruzes.png'"
+                    ).fetchone()
+                    nome_rn = conn_rn2.execute(
+                        "SELECT nome FROM arte_unidades_nome"
+                        " WHERE nome='52_demonio_capela_cruzes.png'"
+                    ).fetchone()
+                finally:
+                    conn_rn2.close()
+                ok(
+                    lig_rn is not None and lig_rn[0] == "52_demonio_capela_cruzes.png",
+                    "ligacao devia apontar para o nome novo",
+                )
+                ok(
+                    uni_rn is not None
+                    and uni_rn[0] == "Demonio da capela"
+                    and uni_rn[1] == "Serie Principal"
+                    and uni_rn[2] == "R$ 500",
+                    "categoria devia ficar guardada pela unidade por nome",
+                )
+                ok(
+                    nome_rn is not None and nome_rn[0] == "52_demonio_capela_cruzes.png",
+                    "unidade por nome devia acompanhar o renomear",
+                )
+                res_rn2 = ponte_muse._renomear_arte(
+                    {
+                        "grupo": "teste",
+                        "nome_atual": "52_demonio_capela_cruzes.png",
+                        "nome_novo": "52_demonio_capela_cruzes.png",
+                        "titulo": "Demonio da capela (categoria)",
+                    }
+                )
+                ok(
+                    res_rn2.get("renomeado") is False,
+                    "mesmo nome devia ser so categoria, sem renomear",
+                )
+                try:
+                    ponte_muse._renomear_arte(
+                        {
+                            "grupo": "teste",
+                            "nome_atual": "outro.png",
+                            "nome_novo": "52_demonio_capela_cruzes.png",
+                        }
+                    )
+                    ok(False, "colisao de nome devia ser recusada")
+                except ValueError:
+                    ok(True, "colisao de nome devia ser recusada")
+                ok(
+                    (pasta_renomear / "outro.png").exists(),
+                    "ficheiro da colisao nao devia ser tocado",
+                )
+                res_int = ponte_muse._renomear_arte(
+                    {
+                        "grupo": "teste",
+                        "nome_atual": "outro.png",
+                        "nome_novo": "outro.png",
+                        "palacio_id": pub_rn["id"],
+                        "papel": "lamina",
+                    }
+                )
+                ok(
+                    res_int.get("palacio_id") == pub_rn["id"],
+                    "renomear com #ID devia integrar ao post",
+                )
+                conn_rn4 = db.connect(db.DB_PATH)
+                try:
+                    lig_int = conn_rn4.execute(
+                        "SELECT papel FROM publicacao_imagens WHERE palacio_id=? AND nome='outro.png'",
+                        (pub_rn["id"],),
+                    ).fetchone()
+                finally:
+                    conn_rn4.close()
+                ok(
+                    lig_int is not None and lig_int[0] == "lamina",
+                    "integracao devia ligar como lamina",
+                )
+                ponte_muse._renomear_arte(
+                    {
+                        "grupo": "teste",
+                        "nome_atual": "outro.png",
+                        "nome_novo": "outro.png",
+                        "finalidade": "textura",
+                    }
+                )
+                conn_rn3 = db.connect(db.DB_PATH)
+                try:
+                    tipo_rn = conn_rn3.execute(
+                        "SELECT finalidade FROM arte_unidades_nome WHERE nome='outro.png'"
+                    ).fetchone()
+                finally:
+                    conn_rn3.close()
+                ok(
+                    tipo_rn is not None and tipo_rn[0] == "textura",
+                    "categoria textura devia ficar guardada",
+                )
+                (pasta_renomear / "stale.png").write_bytes(b"x")
+                conn_rn6 = db.connect(db.DB_PATH)
+                try:
+                    conn_rn6.execute(
+                        "INSERT OR REPLACE INTO arte_unidades_nome(nome,titulo,palacio_id)"
+                        " VALUES ('stale.png','x',?)",
+                        (pub_rn["id"],),
+                    )
+                    conn_rn6.commit()
+                finally:
+                    conn_rn6.close()
+                res_ap3 = ponte_muse._apagar_arte({"grupo": "teste", "nome": "stale.png"})
+                ok(
+                    res_ap3.get("ok") is True and not (pasta_renomear / "stale.png").exists(),
+                    "residuo de unidade nao devia bloquear apagar sem ligacao",
+                )
+            finally:
+                ponte_muse._pastas_artes_debug = _pastas_orig3
+
+            # 22. Distribuicao das pilhas: pasta de origem nao e post.
+            dados22 = ponte_muse.debug_artes_dados()
+            for _p22 in dados22.get("pilhas") or []:
+                if _p22.get("chave") in ("previas", "flash", "curadoria", "recortes"):
+                    ok(
+                        _p22.get("tipo") == "colecao",
+                        "pilha de pasta de origem devia ser colecao, nao post",
+                    )
+            ok(
+                all((_sp.get("rotulo") or "").strip() for _sp in dados22.get("subpilhas") or []),
+                "toda a subpila devia ter rotulo",
+            )
+            for _cp22 in dados22.get("pilhas") or []:
+                if _cp22.get("tipo") == "campanha":
+                    ok(
+                        _cp22.get("campanha_id") == 96,
+                        "pilha de campanha guardada devia trazer o #96",
+                    )
+            _vinc22 = ponte_muse._vinculos_publicacao()
+            ok(
+                all(
+                    "estado_post" in v and "dia" in v
+                    for _lst22 in _vinc22.values()
+                    for v in _lst22
+                ),
+                "vinculos deviam trazer dia/estado do post",
+            )
+            _pubs22 = [
+                it22.get("pub")
+                for _g22 in (dados22.get("grupos") or {}).values()
+                for it22 in (_g22.get("itens") or [])
+                if it22.get("pub")
+            ]
+            ok(
+                _pubs22 and all("estado_post" in _pb22 and "dia" in _pb22 for _pb22 in _pubs22),
+                "itens ligados deviam trazer pub com dia/estado",
+            )
+            for _sp22 in dados22.get("subpilhas") or []:
+                _pids22 = set(_sp22.get("palacio_ids") or [])
+                if not _pids22:
+                    continue
+                for _p22b in dados22.get("pilhas") or []:
+                    if _p22b.get("tipo") not in ("campanha", "minha"):
+                        continue
+                    _pids_p22 = {
+                        it.get("palacio_id")
+                        for it in _p22b.get("itens") or []
+                        if it.get("palacio_id") is not None
+                    }
+                    if _pids22 & _pids_p22:
+                        ok(
+                            _p22b.get("chave") in (_sp22.get("pais") or []),
+                            "subpila ligada por #ID devia ter a pilha nos pais",
+                        )
+
+            # 23. Copiar imagem + grupo fundos na listagem (#90o2).
+            dados23 = ponte_muse.debug_artes_dados()
+            ok(
+                "fundos" in (dados23.get("grupos") or {}),
+                "listagem devia trazer o grupo fundos",
+            )
+            pasta_copiar = pasta / "copiar_teste"
+            pasta_copiar.mkdir(parents=True, exist_ok=True)
+            (pasta_copiar / "orig.png").write_bytes(b"fake")
+            _pastas_orig4 = ponte_muse._pastas_artes_debug
+            ponte_muse._pastas_artes_debug = lambda *_a, **_k: {"teste": ("Teste", pasta_copiar)}
+            try:
+                res_cp = ponte_muse._copiar_arte({"grupo": "teste", "nome": "orig.png"})
+                ok(
+                    res_cp.get("ok") is True
+                    and res_cp.get("nome") == "orig_copia.png"
+                    and (pasta_copiar / "orig_copia.png").is_file()
+                    and (pasta_copiar / "orig.png").is_file(),
+                    "copiar devia duplicar sem tocar no original",
+                )
+            finally:
+                ponte_muse._pastas_artes_debug = _pastas_orig4
+
+            # 24. Hierarquia Palco: acervo so aceita .png e vincular_campanha aninha posts.
+            pasta_acervo24 = pasta / "acervo24"
+            pasta_acervo24.mkdir(parents=True, exist_ok=True)
+            (pasta_acervo24 / "01_matriz.png").write_bytes(b"png")
+            (pasta_acervo24 / "fundo_intruso.jpg").write_bytes(b"jpg")
+            _pastas_orig5 = ponte_muse._pastas_artes_debug
+            ponte_muse._pastas_artes_debug = lambda *_a, **_k: {"acervo": ("Acervo PNG", pasta_acervo24)}
+            try:
+                dados24 = ponte_muse.debug_artes_dados()
+                nomes24 = [it["nome"] for it in (dados24.get("grupos", {}).get("acervo", {}).get("itens") or [])]
+                ok(
+                    "01_matriz.png" in nomes24 and "fundo_intruso.jpg" not in nomes24,
+                    "acervo devia filtrar apenas matrizes .png",
+                )
+            finally:
+                ponte_muse._pastas_artes_debug = _pastas_orig5
+
+            conn_c24 = db.connect(db.DB_PATH)
+            try:
+                camp24 = palacio.adicionar(
+                    conn_c24,
+                    {"dia": "2026-12-12", "tipo": "campanha", "texto": "Campanha Teste 24"},
+                )
+                post24 = palacio.adicionar(
+                    conn_c24,
+                    {"dia": "2026-12-12", "tipo": "publicacao", "texto": "Post Teste 24"},
+                )
+            finally:
+                conn_c24.close()
+            res_vc24 = ponte_muse._guardar_unidade_arte(
+                {"acao": "vincular_campanha", "campanha_id": camp24["id"], "palacio_ids": [post24["id"]]}
+            )
+            ok(
+                res_vc24.get("ok") is True and post24["id"] in (res_vc24.get("palacio_ids") or []),
+                "vincular_campanha devia aninhar a publicacao na campanha",
+            )
+            conn_c24b = db.connect(db.DB_PATH)
+            try:
+                row_vc24 = conn_c24b.execute(
+                    "SELECT subtarefa_de FROM palacio_itens WHERE id = ?", (post24["id"],)
+                ).fetchone()
+                ok(
+                    row_vc24 is not None and row_vc24[0] == camp24["id"],
+                    "subtarefa_de da publicacao devia apontar para a campanha",
+                )
+            finally:
+                conn_c24b.close()
         finally:
             srv.shutdown()
             srv.server_close()

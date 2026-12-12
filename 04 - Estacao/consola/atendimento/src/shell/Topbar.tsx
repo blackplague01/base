@@ -41,10 +41,10 @@ export function Topbar({
   const [modalCelular, setModalCelular] = useState(false)
 
   return (
-    <header className="flex h-11 shrink-0 items-center gap-3 border-b border-line bg-panel px-4">
+    <header className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-panel px-4 py-1">
       <span className="shrink-0 text-[12px] font-semibold">Atendimento</span>
 
-      <div className="flex min-w-0 items-center gap-3 overflow-x-auto">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
         <Indicador
           icone={<Users size={13} />}
           valor={status?.abertos ?? 0}

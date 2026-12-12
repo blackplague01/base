@@ -70,6 +70,102 @@ espelho continua a correr mesmo que a Estação saia da rede doméstica.
 nada se a Estação morrer — uma cópia na mesma máquina não é cópia. O espelho
 custa 1,3 MB e 40 segundos e devolve a Raven inteira se a Estação cair.
 
+**FERIDA** [2026-12-08] ==O espelho passou **23 dias cego** sem ninguém dar por isso.==
+O log repete «macbunto inacessivel (nem casa nem tailnet)» desde 16/11 — mas o macbunto
+não estava inacessível: estava **desligado às 03:00**, a única hora em que a cópia tentava
+correr. A prova de que nada estava partido: às 11:25 o SSH respondeu, `desktop@192.168.15.42`,
+e o espelho correu à mão — **`palacio_2026-12-08_1125.tar.gz`, 164,68 MB, sha256 `3ae80fd6…`**,
+7 cópias guardadas. ==O erro não foi de rede: foi de horário.== `StartWhenAvailable` só
+salva a máquina de origem; não acorda o alvo.
+
+**DECISÃO** [2026-12-08] A tarefa passou a ter **três janelas — 03:00 · 09:00 · 15:00**.
+A regra que fica escrita: ==o horário de uma cópia segue o **alvo**, não a origem.==
+E o tamanho deu o alarme que faltava: 13,1 MB a 15/11 contra 164,68 MB hoje — quando um
+espelho cresce 12×, é porque o Palácio cresceu e ninguém estava a vê-lo.
+
+**FACTO** [2026-12-08] O mesmo dia expôs outra assimetria: o macbunto tem o **Funnel
+público** ligado (`https://macbunto.tail05a46b.ts.net` → `127.0.0.1:8080`), e os `403
+"funil sem token"` no log são scanners da internet — não avaria. A Gaveta está fechada
+por token, e é assim que deve ficar.
+
+**FERIDA** [2026-12-08] ==A API de ficheiros das micro-aplicações não pedia token nenhum.==
+`PUT/POST /apps/<app>/*` gravava qualquer ficheiro dentro da pasta da app e
+`GET /apps/<app>/_arquivos` devolvia a árvore **e o caminho absoluto do disco** — sem
+`autorizado(req)` em lado nenhum daquele bloco. Prova minha: `PUT /apps/dungeon/_prova-raven.txt`
+→ **200**, 26 bytes no disco. ==E foi pelo Funnel: o pedido trouxe `X-Forwarded-For`, e depois
+do fecho o mesmo sítio passou a 404 no `/status` (a porta de telemetria também se fecha a quem
+vem de fora).== A Gaveta exigia token; a Forja, ao lado, estava aberta à internet.
+
+**DECISÃO** [2026-12-08] Fechada com a mesma fechadura da Gaveta:
+`if (!autorizado(req)) → 403` na escrita e na listagem; pedido acima de 50 MB → **413**
+(antes era `req.destroy()`, que morria sem dizer porquê); ficheiro acima de 35 MB → 413.
+A **leitura estática** das apps continua aberta — o Dungeon tem de carregar para quem o abre.
+Prova depois do fecho: sem token **403**, com token **200**, e `APP_SAVE` no log só com a chave certa.
+==A lição: segurança não é uma parede na porta da frente; é uma fechadura por rota.==
+Serviço reiniciado sem sudo (`pkill` + `Restart=always`), backup em `status_server.js.bak-20261208`.
+
+---
+
+## O FTP da Raven (duas raízes, duas chaves) — 2026-12-08
+
+**DECISÃO** [2026-12-08] O Marcus perguntou «funcionaria como um FTP, ligado por uma chave no
+app da Gaveta?». ==Funciona, e foi construído no mesmo dia== — mas com uma regra que não cede:
+**uma chave por raiz, e a raiz de leitura não é a raiz de escrita.**
+
+| Raiz | Caminho | Chave | O que pode |
+|---|---|---|---|
+| `docs` | `~/raven/docs` | `~/raven/docs.token` (0600, 43 B) | **só ler** |
+| `estudio` | `~/raven/estudio` | `~/raven/estudio.token` (0600, 43 B) | ler e **escrever**, quota 500 MB |
+
+**Rotas** (`x-raven-token` ou `?chave=`):
+`GET /fs/list?raiz=…&path=…` · `GET /fs/file?raiz=…&path=…[&download=1]` ·
+`PUT /fs/file?raiz=estudio&path=…` · `POST /fs/mkdir?raiz=estudio&path=…` ·
+`DELETE /fs/file?raiz=estudio&path=…` (só ficheiros, nunca pastas nem a raiz).
+
+**O que `docs` é:** a **cópia publicada** do Palácio, extraída do último espelho pelo
+`espelho_palacio.ps1` em `docs.novo` → privados removidos → troca por `mv`. Ficaram
+**138 `.md` / 1,4 MB**. Nunca é o vault vivo, e ==o privado do Marcus sai na publicação==:
+`backups/`, `memoria/entrada/`, `criador.md`, `raven_diario.md`, `raven_primeira_pagina.md`,
+`raven_sabedoria_intimidade.md`, `raven_fio_sexo_fps_estudio.md`, `raven_diario_de_elias.md`,
+`sigilos_de_spare.md`, `marcus_trajetoria_academica_fap_salgado.md`. Provado: os três
+primeiros pedidos por chave de docs devolvem **404** — não há o que vazar.
+
+**Porquê o macbunto e não o Drive:** o macbunto **não tem Drive montado**. Uma cópia ali não
+sincroniza para o Google — o Palácio fica numa máquina da casa, atrás de chave, e o Drive
+continua a ser só para entregas. ==Foi o Criador que apontou isto; a intuição estava certa.==
+
+**Provado a 2026-12-08 (12 verificações, pelo Funnel):** sem chave → **403**; docs com chave
+→ **200** (8 itens na raiz, 1 048 849 B); ficheiro lido com `sha256` igual ao do vault;
+`PUT` em docs **com** a chave de docs → 403 (leitura é leitura); `PUT` em estudio → 200 com
+`sha256` devolvido; chave de estudio em docs → 403; `../../etc/passwd` → 403;
+`DELETE` em estudio → 200; `DELETE` em docs → 403; `/gaveta` sem chave → 403; Dungeon → 200.
+
+**O QUE NÃO SEI:** como a chave chega ao Mercúrio. Isso não é técnico, é do Marcus — ==não
+mando chave por chamado nem por `.md` no Drive==.
+
+**FACTO** [2026-12-08] E ficou **no app da Gaveta**, porque o Criador queria-o no telemóvel:
+6.ª aba **«Docs»** (`#aba-docs`, ícone 📚) com dois chips — **Docs** (só leitura) e **Estúdio**
+(leitura e escrita) —, breadcrumb, filtro por nome, `Baixar`/`Ver`, e no Estúdio `Enviar` e
+`Apagar`. O app autentica com a chave da Gaveta: o **dono** lê as duas raízes e escreve só no
+Estúdio; a chave de `docs` que eu der ao Mercúrio não abre escrita nenhuma. Provado com o
+browser a sério (430×900): `Docs` mostrou «8 itens · 1,0 MB · só leitura»; `Estúdio` recebeu
+`nota_estudio.txt` (55 B) e mostrou «2 itens · 55 B · leitura e escrita». ==A aba é aditiva: as
+cinco antigas ficaram intactas.==
+
+**DECISÃO** [2026-12-08] O Criador pediu «o mesmo login da Gaveta, ou uma senha na hora de
+incluir a chave». Ficaram **as duas coisas**: o login é o mesmo — **cookie de 30 dias** — mas a
+credencial que se entrega é uma **senha por raiz**, não a chave de 43 caracteres.
+`POST /entrar {raiz, senha}` → 200 com `{ok, raiz, chave}` e `Set-Cookie raven_docs`/`raven_estudio`
+(HttpOnly, 30 dias); `POST /sair` apaga. As senhas vivem só como **hash scrypt + sal** em
+`docs.senha.json` / `estudio.senha.json` (0600) — ==o ficheiro não permite ler a senha de volta==.
+
+Provado: senha errada **403** · senha certa **200** e a chave devolvida abre `/fs/list` **200** ·
+lista só com cookie **200** · `PUT` em docs com o cookie **403** (leitura continua leitura) ·
+raiz inventada **400**. Rotação: apagar o `.senha.json` e correr
+`node ~/raven/criar_senha.mjs ~/raven/<raiz>.senha.json` (a senha sai uma vez, no stdout).
+
+==A senha não vai em chamado nem no Drive: quem a entrega é o Criador.==
+
 ---
 
 ## O dedo que recolhe (A Gaveta Fria)
@@ -78,7 +174,7 @@ custa 1,3 MB e 40 segundos e devolve a Raven inteira se a Estação cair.
 assíncrona para notas, links e fotos enviados do telemóvel pela Tailscale (`http://100.81.143.32:8080/gaveta`
 ou LAN):
 - Autenticação por token (`~/raven/gaveta.token` modo 0600), com cookie de 30 dias na interface web.
-- Limite estrito: teto de 12 MB por foto, 200 pendentes no máximo, `403` antes de processar pedidos sem token.
+- Limite estrito: teto de **35 MB por anexo** e **50 MB por pedido**, **300 pendentes** no máximo, `403` antes de processar pedidos sem token. *(Corrigido a 2026-12-08: a memória e os planos diziam 12 MB/200 — números de documento, não de código. ==Medir o código, não copiar o plano.==)*
 - Tarefa agendada na Estação: **`Raven - Gaveta`** (a cada 15 min via `04 - Estacao/ferramentas/gaveta_puxar.ps1`).
 - Ordem append-only: descarrega anexo e `meta.json` em `01 - Raven/memoria/entrada/AAAA-MM-DD/<id>/`,
   atualiza `INDICE.md` e só então invoca `POST /entrada/consumir` no macbunto.

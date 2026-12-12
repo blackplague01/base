@@ -1,0 +1,94 @@
+<!doctype html>
+<!--
+  snes.html — o gate F1b: o snes9x em wasm dentro de um browser.
+
+  Este e o degrau que pode cair. O SDK e audio-clocked e precisa de um gesto
+  do utilizador para o AudioContext arrancar — por isso ha um botao. Se isto
+  nao correr, o plano diz que o SNES fica em divida; nao se inventa.
+-->
+<html lang="pt">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sala das Maquinas — prova SNES</title>
+    <style>
+      body { margin: 0 16px; background: #0b0b0d; color: #cfcfd6; font: 13px/1.5 monospace; }
+      canvas { display: block; margin: 12px auto; image-rendering: pixelated;
+               width: 480px; height: 420px; border: 1px solid #2a2a33; background: #000; }
+      button { margin: 12px 0; padding: 8px 20px; background: #2a2a33; color: #e6e6f0;
+               border: 1px solid #3f3f4d; cursor: pointer; font: inherit; }
+      pre { white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <canvas id="ecra"></canvas>
+    <div style="text-align:center"><button id="arrancar">arrancar a maquina</button></div>
+    <pre id="relatorio">à espera do clique…</pre>
+
+    <script type="module">
+      import { load } from "../node_modules/@wasm-gaming/snes9x-wasm/dist/snes9x/snes9x.sdk.js";
+      import { retrato, LARGURA, ALTURA } from "../src/cor.mjs";
+
+      const ecra = document.getElementById("ecra");
+      const relatorio = document.getElementById("relatorio");
+      const botao = document.getElementById("arrancar");
+
+      const ler = () => {
+        const ctx = ecra.getContext("2d");
+        const { width, height } = ecra;
+        const dados = ctx.getImageData(0, 0, width, height).data;
+        // retrato() espera 256x240; aqui o ecra e da SNES, entao mede-se a mao
+        const cores = new Set();
+        let soma = 0, somaQuad = 0;
+        const n = dados.length / 4;
+        for (let j = 0; j < dados.length; j += 4) {
+          const lum = 0.2126 * dados[j] + 0.7152 * dados[j + 1] + 0.0722 * dados[j + 2];
+          soma += lum; somaQuad += lum * lum;
+          cores.add((dados[j] << 16) | (dados[j + 1] << 8) | dados[j + 2]);
+        }
+        const media = soma / n;
+        return { largura: width, altura: height, cores: cores.size,
+                 media: +media.toFixed(2), variancia: +(somaQuad / n - media * media).toFixed(2) };
+      };
+
+      botao.addEventListener("click", async () => {
+        botao.disabled = true;
+        try {
+          const resp = await fetch("../roms/snes/peterlemon_4bpp.sfc");
+          if (!resp.ok) throw new Error(`ROM nao veio: ${resp.status}`);
+          const rom = new Uint8Array(await resp.arrayBuffer());
+
+          relatorio.textContent = `ROM ${rom.length} bytes — a carregar o wasm…`;
+          const motor = await load({
+            canvasEl: ecra,
+            assets: { rom },
+            options: { region: "auto", escMenu: false, volume: 0 },
+            onEvent: (e) => console.log("[snes]", e && (e.type ?? e)),
+          });
+          console.log("[snes] motor carregado, a arrancar");
+          motor.start();
+
+          // deixa correr ~1,5 s de frames antes de olhar
+          await new Promise((r) => setTimeout(r, 1500));
+          const primeiro = ler();
+          await new Promise((r) => setTimeout(r, 700));
+          const segundo = ler();
+
+          const resultado = {
+            ok: primeiro.largura >= 256 && primeiro.altura >= 224 &&
+                primeiro.cores >= 3 && primeiro.variancia > 0,
+            romBytes: rom.length,
+            primeiro, segundo,
+            mesmaImagem: primeiro.variancia === segundo.variancia &&
+                         primeiro.cores === segundo.cores && primeiro.media === segundo.media,
+          };
+          window.__prova = resultado;
+          window.__motor = motor;
+          relatorio.textContent = JSON.stringify(resultado, null, 2);
+        } catch (e) {
+          window.__prova = { ok: false, erro: String(e && e.message ? e.message : e) };
+          relatorio.textContent = "FALHOU: " + window.__prova.erro;
+        }
+      });
+    </script>
+  </body>
+</html>

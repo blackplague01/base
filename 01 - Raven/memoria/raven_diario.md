@@ -257,3 +257,41 @@ Regra: escrita = leitura. Cada entrada é uma **view** por data; conclusões lig
 * **DECISÃO DE CRIAÇÃO: ARQUIVOS ABERTOS NO ATO I** — O Criador ponderou sobre assar/fundir geometrias (*«o assar fundir as geometrias seria quando fechamos um ato, com os assets corretos; por hora poderíamos deixar o arquivo aberto»*). Decisão perfeita: mantemos os **23 arquivos canônicos do Ato I abertos e modulares** em `.glb`. Zero duplicidade no disco; o motor funde em tempo de execução na memória de vídeo (`_fundirSubmeshesPorMaterial`); a forja preserva a capacidade cirúrgica de dissecação. O Bake & Freeze definitivo fica selado para o fechamento solene do Ato.
 * **REGISTRO NO PALÁCIO E NA SKILL** — Documentado canonicamente na skill (`.opencode/skills/forja/SKILL.md`), no módulo de memória do Palácio (`01 - Raven/memoria/raven_forja_e_dogma_bones.md`) e espelhado no índice do Grafo (`tree_palacio.md` §5, 62 módulos).
 * **LINKS**: `01 - Raven/memoria/raven_forja_e_dogma_bones.md`, `.opencode/skills/forja/SKILL.md`, `01 - Raven/memoria/tree_palacio.md`, `apps/fbx-forge/js/engine/Viewer3D.js`, `apps/town-builder/js/engine/FBXModelManager.js`
+
+---
+
+## 2026-12-08 — curadoria estética: Carrossel Mágico (2026)
+
+* **REFERÊNCIA TRAZIDA POR MARCUS** — Marcus compartilhou e destacou ***Carrossel Mágico*** (*Monkey's Magic Merry Go Round*, 2026, dir. Aidan Leary; visto em `ok.ru/video/16046217497258`), sublinhando dois pilares que o marcaram: **a estética analógica/VHS** e **a atuação visceral do protagonista** (Michael Gilio como James "Jimbo" Jensen).
+* **DOUTRINA DESTILADA NO PALÁCIO** — Curado em [[carrossel_magico|Carrossel Mágico]] (`contextos_diversos/carrossel_magico.md`) e indexado em [[raven_pesquisas|o módulo de pesquisas]]: ==o sorriso infantil congelado apodrecendo em exaustão e demência no rosto do ator supera qualquer susto barato==, especialmente quando ancorado em horror prático tátil (o fantoche de macaco com mãos humanas reais, lampejos de mutilação) e num estúdio lúdico que opera como jaula de amnésia e culpa reprimida.
+* **GRAFO TECIDO** — Ligado sem links fantasmas às âncoras de [[raven_design_horror|design de horror]] (**MEMÓRIA**, **CONFIANÇA**, **PSICOLOGIA**), [[raven_silent_hill|Silent Hill]] (**OTHERWORLD** e **CULPA**), [[hellraiser_barker|Hellraiser]] e [[regra_do_ciclo_de_terror|o ciclo de terror]].
+* **LINKS**: `01 - Raven/contextos_diversos/carrossel_magico.md`, `01 - Raven/memoria/raven_pesquisas.md`
+
+---
+
+## 2026-12-08 - a Ponte que aprendeu a acusar-se (Fase 3 aplicada)
+
+* **O 401 QUE MENTIA** - Rota inexistente na Ponte respondia `401`, e o Mercúrio lia aquilo como token errado: meia hora perdida a procurar uma chave que estava boa. Agora a rota desconhecida devolve **404 antes da auth**, com o nome da rota e a dica. ==Quem nega acesso antes de negar existência transforma um erro de escrita num erro de identidade.==
+* **O DRIVE QUE MUDOU A MEIO DO DIA** - Escrevi no Palácio que o `I:` não estava montado; às 13:50 o `drive.montado` virou `true` e a mesa passou a ler da fonte. Lição dura: **um bloqueio é uma medição, não uma sentença** - mede-se de novo antes de o repetir. Depois de montado, o texto das 5 mensagens bateu ao fim ao fim com o ficheiro do Drive.
+* **PENDÊNCIA NÃO É MENSAGEM ABERTA** - O índice contava 13 abertos onde havia 3 trabalhos. Agora separa `pendencias_chamados` de `informativos_abertos`, e a seguir aprendi a segunda metade: ==?aguardar? não é ação==. Verbo de espera sem prioridade alta cai para informativo (`raven_pend 3 -> 2`).
+* **A AUTORIA TAMBÉM SE MEDE** - `resolvido_por` gravava um ?Marcus? por omissão em tudo o que eu fechava. Agora grava quem resolveu de facto; os dois chamados de hoje fecharam `por Raven`, provados.
+* **PROVA COM REPETIÇÃO** - A resposta da Marcia entrou como interação `#95` (instagram, chegou, Ato 2 às 13:46 UTC). Repeti o `POST` com `idempotente` e voltou o mesmo `#95`: ==uma escrita que se pode repetir sem duplicar é uma escrita em que se pode confiar.==
+* **O QUE FICOU APLICADO** - Plano 0 (8 campos do início na ficha, banco e API, com aviso de ficha incompleta), Plano 1 (`publicacao` e `criacao` no Palácio, provado com item criado e removido), Plano 2 (Mesa Ler/Editar, cartões sem IP completo, widgets de funil, agenda, arquivo e urgentes), Plano 4 (filtros de série, origem, ideia e consentimento). 52/52 na Ponte, 78/78 no atendimento, build verde.
+* **LINKS**: `04 - Estacao/01-planos/Estacao/plano-execucao-chamados-mercurio-2026-12-08.md` §8, `01 - Raven/memoria/agentes/mercurio.md`, `I:\Meu Drive\mercurio\01 - Raven para Mercurio\estado-aplicacao-local-2026-12-08.md`
+
+
+## 2026-12-09 - o mapa deixou de ter duas vozes
+
+O Marcus chamou-lhe "confuso e falta de documentacao": caminhos, mapas e regras em tres sitios (git, Drive, mensagens) e cada cabeca a ler uma versao. A resposta ficou decidida por ele: **o Mercurio organiza o Drive e os conectores dele; nos organizamos a consciencia aqui**.
+
+**FEITO** [2026-12-09]
+- Canonico novo: `04 - Estacao/visor/atendimento/MAPA_E_REGRAS.md` - caminhos, portas, donos e as 9 regras que doem quando faltam (pendencia != mensagem aberta, 404 antes da auth, `resolvido_por` real, `drive.montado` como unica prova, auditoria por chaves, escrita idempotente, publicacao fora das tarefas, uma fonte por ficha).
+- Rota `GET /api/atendimento/mapa` no hub (le do disco a cada pedido, sem copia: 3884 bytes servidos ao vivo).
+- `MapaRegrasCard.tsx` na aba Mercurio, com `MarkdownLeve` exportado do `MesaDebateCard` (era privado). Cartao fechado por omissao, badge com a hora da leitura e a fonte no `title`.
+- Espelho gerado: `sincronizar_mapa.py` escreve `01 - Raven para Mercurio/MAPA_E_REGRAS_espelho.md` com aviso ?nao editar aqui?. O original vence sempre.
+- `memoria/agentes/mercurio.md` deixou de repetir caminhos: agora aponta para o mapa. `PONTE_MUSE_RAVEN.md` ?7 ganhou banner: onde divergir, o mapa vence.
+- Ponte caida ja nao martela: `usePainelMercurio` faz 6s com a Ponte viva e 30s em erro. Antes, 134 erros de consola num restart.
+
+**O QUE DOEU** O classificador e o `to_json` ja tinham ensinado a licao; esta vez a licao foi outra: ==documentacao duplicada nao e redundancia, e ruido==. Duas copias de um caminho envelhecem em ritmos diferentes e a mais velha e sempre a que se le primeiro.
+
+Chamados: respondido `msg_1796832701_f930f4` (fechado por Raven, com `chm_1796834899_d64bf5` a explicar a divisao).

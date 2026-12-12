@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aethelgard Obelisk Radio · Abyssal Synth Hub</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="shell">
+        <!-- CABEÇALHO UNIFICADO SOBERANO -->
+        <header class="hero">
+            <div class="hero-brand">
+                <span class="obelisk-icon">📻</span>
+                <div>
+                    <p class="eyebrow">AETHELGARD v12.0 · OBELISK ENGINE</p>
+                    <h1>ABYSSAL SYNTH HUB</h1>
+                </div>
+            </div>
+            <div class="hero-status-pill">
+                <span class="ponto on"></span>
+                <span>WEBAUDIO SOBERANO :8080</span>
+            </div>
+        </header>
+
+        <!-- BARRA DE NAVEGAÇÃO DE ABAS PERSISTENTE (ÁUDIO SEM QUEBRA) -->
+        <nav class="radio-nav-tabs">
+            <button type="button" class="tab-btn active" data-tab="gothic">
+                <span>🎹</span> ÓRGÃO & CÓDEX GÓTICO
+            </button>
+            <button type="button" class="tab-btn" data-tab="studio">
+                <span>🎛️</span> ESTÚDIO PRINCIPAL
+            </button>
+            <button type="button" class="tab-btn" data-tab="sampler">
+                <span>💀</span> DUNGEON SAMPLER (116 SAMPLES)
+            </button>
+            <button type="button" class="tab-btn" data-tab="drone">
+                <span>🌌</span> O FORJADOR ALQUÍMICO
+            </button>
+            <button type="button" class="tab-btn" data-tab="presets">
+                <span>📜</span> CÓDEX & PRESETS SAGRADOS
+            </button>
+        </nav>
+
+        <!-- PALCO DINÂMICO DE VIEWPORTS -->
+        <main class="radio-stage">
+            <!-- ABA 1: CÓDEX GÓTICO (WEBAUDIOFONT INSTRUMENTS) -->
+            <section id="pane-gothic" class="stage-pane active">
+                <iframe id="iframe-gothic" src="gothic.html" title="Órgão e Códex Gótico" allow="autoplay"></iframe>
+            </section>
+
+            <!-- ABA 2: ESTÚDIO PRINCIPAL (IFRAME PERSISTENTE) -->
+            <section id="pane-studio" class="stage-pane">
+                <iframe id="iframe-studio" src="src/index.html" title="Estúdio Aethelgard" allow="autoplay"></iframe>
+            </section>
+
+            <!-- ABA 3: DUNGEON SAMPLER (IFRAME PERSISTENTE) -->
+            <section id="pane-sampler" class="stage-pane">
+                <iframe id="iframe-sampler" src="sampler.html" title="Dungeon Synth Sampler" allow="autoplay"></iframe>
+            </section>
+
+            <!-- ABA 4: FORJADOR ALQUÍMICO (IFRAME PERSISTENTE) -->
+            <section id="pane-drone" class="stage-pane">
+                <iframe id="iframe-drone" src="drone_js/index.html" title="Forjador Alquímico" allow="autoplay"></iframe>
+            </section>
+
+            <!-- ABA 5: GERENCIADOR E CÓDEX DE TODAS AS OBRAS E PRESETS -->
+            <section id="pane-presets" class="stage-pane">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <p class="eyebrow">CÓDEX DE OBRAS, PRESETS & OBRAS CONSAGRADAS</p>
+                            <h2>Catálogo Integral de Músicas, Álbuns e Alquimias do Abismo</h2>
+                        </div>
+                        <p class="panel-copy">
+                            Explore as composições por categoria, estilo e duração. Execute partituras no CRT Estúdio, ouça álbuns gravados ou injete presets e obras consagradas diretamente no Forjador Alquímico.
+                        </p>
+                    </div>
+
+                    <!-- BARRA DE SELEÇÃO DE MOTOR: TONE SF2 ORQUESTRA VS SÍNTESE CRUA -->
+                    <div class="orchestra-mode-bar">
+                        <div class="orchestra-mode-left">
+                            <span class="orchestra-icon">🎻</span>
+                            <div>
+                                <span class="orchestra-title">MOTOR DE EXECUÇÃO DAS PARTITURAS DO CÓDEX</span>
+                                <p class="orchestra-desc">Transmute qualquer partitura procedural (Velvet Champion, Mourning Abyss...) entre os instrumentos acústicos reais do Grimório e os osciladores vintage.</p>
+                            </div>
+                        </div>
+                        <div class="orchestra-mode-actions">
+                            <div class="engine-toggle-group">
+                                <button type="button" id="btn-engine-tone" class="btn-engine active" data-engine="tone">
+                                    🎻 ORQUESTRA TONE SF2 (Acústico)
+                                </button>
+                                <button type="button" id="btn-engine-synth" class="btn-engine" data-engine="synth">
+                                    ⚡ SÍNTESE CRUA (Vintage)
+                                </button>
+                            </div>
+                            <div class="soloist-select-wrap">
+                                <label for="select-tone-soloist">VOZ LÍDER:</label>
+                                <select id="select-tone-soloist" class="gothic-select-mini">
+                                    <option value="auto">⚖️ Equilíbrio Canônico (Cravo / Cello / Órgão)</option>
+                                    <option value="cello">🎻 Violoncelo Solo em Destaque</option>
+                                    <option value="harpsichord">🗝️ Cravo Barroco em Destaque</option>
+                                    <option value="organ">⛪ Órgão de Catedral em Destaque</option>
+                                    <option value="choir">👻 Coro Sacro de Vozes</option>
+                                    <option value="bells">🔔 Sinos Tubulares de Bronze</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BARRA DE FILTROS E BUSCA -->
+                    <div class="codex-controls-bar">
+                        <div class="filter-buttons-group">
+                            <button type="button" class="filter-btn active" data-filter="all">Todas as Obras</button>
+                            <button type="button" class="filter-btn" data-filter="procedural_js">Partituras JS (15)</button>
+                            <button type="button" class="filter-btn" data-filter="album_mp3">Álbuns MP3 (7)</button>
+                            <button type="button" class="filter-btn" data-filter="alquimia">Presets Alquímicos (4)</button>
+                            <button type="button" class="filter-btn" data-filter="consecrated">Obras Consagradas 💾</button>
+                            <button type="button" class="filter-btn" data-filter="soundfont">Motores SoundFont</button>
+                        </div>
+                        <div class="search-box-wrap">
+                            <input type="text" id="codex-search" class="codex-search-input" placeholder="🔍 Filtrar por título, estilo ou tonalidade...">
+                        </div>
+                    </div>
+
+                    <!-- GRID DE CARDS DAS OBRAS -->
+                    <div id="music-list" class="music-list"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Engine WebAudioFont e Instrumentos Góticos Soberanos (Offline) -->
+    <script src="vendor/webaudiofont/WebAudioFontPlayer.js"></script>
+    <script src="vendor/webaudiofont/instruments/0190_GeneralUserGS_sf2_file.js"></script>
+    <script src="vendor/webaudiofont/instruments/0060_GeneralUserGS_sf2_file.js"></script>
+    <script src="vendor/webaudiofont/instruments/0420_GeneralUserGS_sf2_file.js"></script>
+    <script src="vendor/webaudiofont/instruments/0440_GeneralUserGS_sf2_file.js"></script>
+    <script src="vendor/webaudiofont/instruments/0520_GeneralUserGS_sf2_file.js"></script>
+    <script src="vendor/webaudiofont/instruments/0140_GeneralUserGS_sf2_file.js"></script>
+    <script src="vendor/webaudiofont/instruments/0470_GeneralUserGS_sf2_file.js"></script>
+    <script src="tone-bridge.js"></script>
+    <script src="preset-manager.js"></script>
+    <script src="index.js"></script>
+</body>
+</html>

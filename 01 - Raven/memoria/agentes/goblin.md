@@ -15,7 +15,7 @@ Ao lado da [[raven_arvore_processos_conexoes_agentes|árvore de processos]], o G
 ## O que faz
 
 * **Auditar as publicações** — usa a auditoria determinística do servidor (`palacio.auditoria_publicacoes` via `agenda?fonte=palacio`) e classifica urgências: vencidas não postadas (vermelho), de hoje não postadas (âmbar).
-* **Avisar nos widgets** — chat do Palácio de Hoje (aba Hoje) e banner (aba Dia), com som (880Hz) e sinal `(!)` no título enquanto a página está aberta.
+* **Avisar nos widgets** — chat do Palácio de Hoje (aba Hoje) e banner (aba Dia), com som cavernoso de alerta (de minuto em minuto com atrasados; som em cada mensagem dele, desligável em Sistema → Ajustes) e sinal `(!)` no título enquanto a página está aberta.
 * **Responder curto e factual** — primeiro os `#ID`, depois totais; nunca inventa links, estados ou contagens.
 * **Cruzar chamados da ponte** — `GET http://127.0.0.1:8776/ponte-admin/painel`, filtrar não resolvidos do Palácio; fallback só leitura `visor/canal_chamados_mercurio.json`.
 

@@ -1,0 +1,2031 @@
+{
+  "Sketchfab_model": {
+    "idx": 0,
+    "children": [
+      1
+    ]
+  },
+  "root": {
+    "idx": 1,
+    "children": [
+      2
+    ]
+  },
+  "GLTF_SceneRootNode": {
+    "idx": 2,
+    "children": [
+      3
+    ]
+  },
+  "SmallTown_221": {
+    "idx": 3,
+    "children": [
+      4,
+      6,
+      8,
+      11,
+      13,
+      15,
+      20,
+      23,
+      162,
+      342
+    ]
+  },
+  "Ground_211": {
+    "idx": 4,
+    "children": [
+      5
+    ]
+  },
+  "Object_5": {
+    "idx": 5,
+    "mesh": 0
+  },
+  "Roads_212": {
+    "idx": 6,
+    "children": [
+      7
+    ]
+  },
+  "Object_7": {
+    "idx": 7,
+    "mesh": 1
+  },
+  "Sidewalks_213": {
+    "idx": 8,
+    "children": [
+      9,
+      10
+    ]
+  },
+  "Object_9": {
+    "idx": 9,
+    "mesh": 2
+  },
+  "Object_10": {
+    "idx": 10,
+    "mesh": 3
+  },
+  "RoadMarkings_214": {
+    "idx": 11,
+    "children": [
+      12
+    ]
+  },
+  "Object_12": {
+    "idx": 12,
+    "mesh": 4
+  },
+  "YardGravel_215": {
+    "idx": 13,
+    "children": [
+      14
+    ]
+  },
+  "Object_14": {
+    "idx": 14,
+    "mesh": 5
+  },
+  "Trees_216": {
+    "idx": 15,
+    "children": [
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "Object_16": {
+    "idx": 16,
+    "mesh": 6
+  },
+  "Object_17": {
+    "idx": 17,
+    "mesh": 7
+  },
+  "Object_18": {
+    "idx": 18,
+    "mesh": 8
+  },
+  "Object_19": {
+    "idx": 19,
+    "mesh": 9
+  },
+  "StreetLamps_217": {
+    "idx": 20,
+    "children": [
+      21,
+      22
+    ]
+  },
+  "Object_21": {
+    "idx": 21,
+    "mesh": 10
+  },
+  "Object_22": {
+    "idx": 22,
+    "mesh": 11
+  },
+  "Buildings_218": {
+    "idx": 23,
+    "children": [
+      24,
+      31,
+      38,
+      41,
+      48,
+      53,
+      56,
+      59,
+      62,
+      69,
+      72,
+      79,
+      86,
+      91,
+      98,
+      105,
+      108,
+      111,
+      114,
+      117,
+      122,
+      125,
+      132,
+      135,
+      142,
+      149,
+      152,
+      155
+    ]
+  },
+  "house01_1_3": {
+    "idx": 24,
+    "children": [
+      25,
+      27,
+      29
+    ]
+  },
+  "house01_0": {
+    "idx": 25,
+    "children": [
+      26
+    ]
+  },
+  "Object_26": {
+    "idx": 26,
+    "mesh": 12
+  },
+  "house01_roof_1": {
+    "idx": 27,
+    "children": [
+      28
+    ]
+  },
+  "Object_28": {
+    "idx": 28,
+    "mesh": 13
+  },
+  "house01_add_2": {
+    "idx": 29,
+    "children": [
+      30
+    ]
+  },
+  "Object_30": {
+    "idx": 30,
+    "mesh": 14
+  },
+  "house03_1_7": {
+    "idx": 31,
+    "children": [
+      32,
+      34,
+      36
+    ]
+  },
+  "house03_4": {
+    "idx": 32,
+    "children": [
+      33
+    ]
+  },
+  "Object_33": {
+    "idx": 33,
+    "mesh": 15
+  },
+  "house03_add_5": {
+    "idx": 34,
+    "children": [
+      35
+    ]
+  },
+  "Object_35": {
+    "idx": 35,
+    "mesh": 16
+  },
+  "house03_roof_6": {
+    "idx": 36,
+    "children": [
+      37
+    ]
+  },
+  "Object_37": {
+    "idx": 37,
+    "mesh": 17
+  },
+  "barn03_1_9": {
+    "idx": 38,
+    "children": [
+      39
+    ]
+  },
+  "barn03_8": {
+    "idx": 39,
+    "children": [
+      40
+    ]
+  },
+  "Object_40": {
+    "idx": 40,
+    "mesh": 18
+  },
+  "house01_2_13": {
+    "idx": 41,
+    "children": [
+      42,
+      44,
+      46
+    ]
+  },
+  "house01_10": {
+    "idx": 42,
+    "children": [
+      43
+    ]
+  },
+  "Object_43": {
+    "idx": 43,
+    "mesh": 19
+  },
+  "house01_roof_11": {
+    "idx": 44,
+    "children": [
+      45
+    ]
+  },
+  "Object_45": {
+    "idx": 45,
+    "mesh": 20
+  },
+  "house01_add_12": {
+    "idx": 46,
+    "children": [
+      47
+    ]
+  },
+  "Object_47": {
+    "idx": 47,
+    "mesh": 21
+  },
+  "barn01_1_16": {
+    "idx": 48,
+    "children": [
+      49,
+      51
+    ]
+  },
+  "barn01_14": {
+    "idx": 49,
+    "children": [
+      50
+    ]
+  },
+  "Object_50": {
+    "idx": 50,
+    "mesh": 22
+  },
+  "barn01_add_15": {
+    "idx": 51,
+    "children": [
+      52
+    ]
+  },
+  "Object_52": {
+    "idx": 52,
+    "mesh": 23
+  },
+  "house02_1_18": {
+    "idx": 53,
+    "children": [
+      54
+    ]
+  },
+  "house02_17": {
+    "idx": 54,
+    "children": [
+      55
+    ]
+  },
+  "Object_55": {
+    "idx": 55,
+    "mesh": 24
+  },
+  "barrack04_1_20": {
+    "idx": 56,
+    "children": [
+      57
+    ]
+  },
+  "barrack04_19": {
+    "idx": 57,
+    "children": [
+      58
+    ]
+  },
+  "Object_58": {
+    "idx": 58,
+    "mesh": 25
+  },
+  "house02_2_22": {
+    "idx": 59,
+    "children": [
+      60
+    ]
+  },
+  "house02_21": {
+    "idx": 60,
+    "children": [
+      61
+    ]
+  },
+  "Object_61": {
+    "idx": 61,
+    "mesh": 26
+  },
+  "house01_3_26": {
+    "idx": 62,
+    "children": [
+      63,
+      65,
+      67
+    ]
+  },
+  "house01_23": {
+    "idx": 63,
+    "children": [
+      64
+    ]
+  },
+  "Object_64": {
+    "idx": 64,
+    "mesh": 27
+  },
+  "house01_roof_24": {
+    "idx": 65,
+    "children": [
+      66
+    ]
+  },
+  "Object_66": {
+    "idx": 66,
+    "mesh": 28
+  },
+  "house01_add_25": {
+    "idx": 67,
+    "children": [
+      68
+    ]
+  },
+  "Object_68": {
+    "idx": 68,
+    "mesh": 29
+  },
+  "barn03_2_28": {
+    "idx": 69,
+    "children": [
+      70
+    ]
+  },
+  "barn03_27": {
+    "idx": 70,
+    "children": [
+      71
+    ]
+  },
+  "Object_71": {
+    "idx": 71,
+    "mesh": 30
+  },
+  "house03_2_32": {
+    "idx": 72,
+    "children": [
+      73,
+      75,
+      77
+    ]
+  },
+  "house03_29": {
+    "idx": 73,
+    "children": [
+      74
+    ]
+  },
+  "Object_74": {
+    "idx": 74,
+    "mesh": 31
+  },
+  "house03_add_30": {
+    "idx": 75,
+    "children": [
+      76
+    ]
+  },
+  "Object_76": {
+    "idx": 76,
+    "mesh": 32
+  },
+  "house03_roof_31": {
+    "idx": 77,
+    "children": [
+      78
+    ]
+  },
+  "Object_78": {
+    "idx": 78,
+    "mesh": 33
+  },
+  "house01_4_36": {
+    "idx": 79,
+    "children": [
+      80,
+      82,
+      84
+    ]
+  },
+  "house01_33": {
+    "idx": 80,
+    "children": [
+      81
+    ]
+  },
+  "Object_81": {
+    "idx": 81,
+    "mesh": 34
+  },
+  "house01_roof_34": {
+    "idx": 82,
+    "children": [
+      83
+    ]
+  },
+  "Object_83": {
+    "idx": 83,
+    "mesh": 35
+  },
+  "house01_add_35": {
+    "idx": 84,
+    "children": [
+      85
+    ]
+  },
+  "Object_85": {
+    "idx": 85,
+    "mesh": 36
+  },
+  "barn01_2_39": {
+    "idx": 86,
+    "children": [
+      87,
+      89
+    ]
+  },
+  "barn01_37": {
+    "idx": 87,
+    "children": [
+      88
+    ]
+  },
+  "Object_88": {
+    "idx": 88,
+    "mesh": 37
+  },
+  "barn01_add_38": {
+    "idx": 89,
+    "children": [
+      90
+    ]
+  },
+  "Object_90": {
+    "idx": 90,
+    "mesh": 38
+  },
+  "house03_3_43": {
+    "idx": 91,
+    "children": [
+      92,
+      94,
+      96
+    ]
+  },
+  "house03_40": {
+    "idx": 92,
+    "children": [
+      93
+    ]
+  },
+  "Object_93": {
+    "idx": 93,
+    "mesh": 39
+  },
+  "house03_add_41": {
+    "idx": 94,
+    "children": [
+      95
+    ]
+  },
+  "Object_95": {
+    "idx": 95,
+    "mesh": 40
+  },
+  "house03_roof_42": {
+    "idx": 96,
+    "children": [
+      97
+    ]
+  },
+  "Object_97": {
+    "idx": 97,
+    "mesh": 41
+  },
+  "barrack01_1_47": {
+    "idx": 98,
+    "children": [
+      99,
+      101,
+      103
+    ]
+  },
+  "barrack01_44": {
+    "idx": 99,
+    "children": [
+      100
+    ]
+  },
+  "Object_100": {
+    "idx": 100,
+    "mesh": 42
+  },
+  "ac01_45": {
+    "idx": 101,
+    "children": [
+      102
+    ]
+  },
+  "Object_102": {
+    "idx": 102,
+    "mesh": 43
+  },
+  "ac02_46": {
+    "idx": 103,
+    "children": [
+      104
+    ]
+  },
+  "Object_104": {
+    "idx": 104,
+    "mesh": 44
+  },
+  "barrack02_1_49": {
+    "idx": 105,
+    "children": [
+      106
+    ]
+  },
+  "barrack02_48": {
+    "idx": 106,
+    "children": [
+      107
+    ]
+  },
+  "Object_107": {
+    "idx": 107,
+    "mesh": 45
+  },
+  "barrack03_1_51": {
+    "idx": 108,
+    "children": [
+      109
+    ]
+  },
+  "barrack03_50": {
+    "idx": 109,
+    "children": [
+      110
+    ]
+  },
+  "Object_110": {
+    "idx": 110,
+    "mesh": 46
+  },
+  "barrack04_2_53": {
+    "idx": 111,
+    "children": [
+      112
+    ]
+  },
+  "barrack04_52": {
+    "idx": 112,
+    "children": [
+      113
+    ]
+  },
+  "Object_113": {
+    "idx": 113,
+    "mesh": 47
+  },
+  "barn03_3_55": {
+    "idx": 114,
+    "children": [
+      115
+    ]
+  },
+  "barn03_54": {
+    "idx": 115,
+    "children": [
+      116
+    ]
+  },
+  "Object_116": {
+    "idx": 116,
+    "mesh": 48
+  },
+  "barn01_3_58": {
+    "idx": 117,
+    "children": [
+      118,
+      120
+    ]
+  },
+  "barn01_56": {
+    "idx": 118,
+    "children": [
+      119
+    ]
+  },
+  "Object_119": {
+    "idx": 119,
+    "mesh": 49
+  },
+  "barn01_add_57": {
+    "idx": 120,
+    "children": [
+      121
+    ]
+  },
+  "Object_121": {
+    "idx": 121,
+    "mesh": 50
+  },
+  "house02_3_60": {
+    "idx": 122,
+    "children": [
+      123
+    ]
+  },
+  "house02_59": {
+    "idx": 123,
+    "children": [
+      124
+    ]
+  },
+  "Object_124": {
+    "idx": 124,
+    "mesh": 51
+  },
+  "house01_5_64": {
+    "idx": 125,
+    "children": [
+      126,
+      128,
+      130
+    ]
+  },
+  "house01_61": {
+    "idx": 126,
+    "children": [
+      127
+    ]
+  },
+  "Object_127": {
+    "idx": 127,
+    "mesh": 52
+  },
+  "house01_roof_62": {
+    "idx": 128,
+    "children": [
+      129
+    ]
+  },
+  "Object_129": {
+    "idx": 129,
+    "mesh": 53
+  },
+  "house01_add_63": {
+    "idx": 130,
+    "children": [
+      131
+    ]
+  },
+  "Object_131": {
+    "idx": 131,
+    "mesh": 54
+  },
+  "house02_4_66": {
+    "idx": 132,
+    "children": [
+      133
+    ]
+  },
+  "house02_65": {
+    "idx": 133,
+    "children": [
+      134
+    ]
+  },
+  "Object_134": {
+    "idx": 134,
+    "mesh": 55
+  },
+  "house03_4_70": {
+    "idx": 135,
+    "children": [
+      136,
+      138,
+      140
+    ]
+  },
+  "house03_67": {
+    "idx": 136,
+    "children": [
+      137
+    ]
+  },
+  "Object_137": {
+    "idx": 137,
+    "mesh": 56
+  },
+  "house03_add_68": {
+    "idx": 138,
+    "children": [
+      139
+    ]
+  },
+  "Object_139": {
+    "idx": 139,
+    "mesh": 57
+  },
+  "house03_roof_69": {
+    "idx": 140,
+    "children": [
+      141
+    ]
+  },
+  "Object_141": {
+    "idx": 141,
+    "mesh": 58
+  },
+  "house01_6_74": {
+    "idx": 142,
+    "children": [
+      143,
+      145,
+      147
+    ]
+  },
+  "house01_71": {
+    "idx": 143,
+    "children": [
+      144
+    ]
+  },
+  "Object_144": {
+    "idx": 144,
+    "mesh": 59
+  },
+  "house01_roof_72": {
+    "idx": 145,
+    "children": [
+      146
+    ]
+  },
+  "Object_146": {
+    "idx": 146,
+    "mesh": 60
+  },
+  "house01_add_73": {
+    "idx": 147,
+    "children": [
+      148
+    ]
+  },
+  "Object_148": {
+    "idx": 148,
+    "mesh": 61
+  },
+  "house02_5_76": {
+    "idx": 149,
+    "children": [
+      150
+    ]
+  },
+  "house02_75": {
+    "idx": 150,
+    "children": [
+      151
+    ]
+  },
+  "Object_151": {
+    "idx": 151,
+    "mesh": 62
+  },
+  "barn03_4_78": {
+    "idx": 152,
+    "children": [
+      153
+    ]
+  },
+  "barn03_77": {
+    "idx": 153,
+    "children": [
+      154
+    ]
+  },
+  "Object_154": {
+    "idx": 154,
+    "mesh": 63
+  },
+  "house01_7_82": {
+    "idx": 155,
+    "children": [
+      156,
+      158,
+      160
+    ]
+  },
+  "house01_79": {
+    "idx": 156,
+    "children": [
+      157
+    ]
+  },
+  "Object_157": {
+    "idx": 157,
+    "mesh": 64
+  },
+  "house01_roof_80": {
+    "idx": 158,
+    "children": [
+      159
+    ]
+  },
+  "Object_159": {
+    "idx": 159,
+    "mesh": 65
+  },
+  "house01_add_81": {
+    "idx": 160,
+    "children": [
+      161
+    ]
+  },
+  "Object_161": {
+    "idx": 161,
+    "mesh": 66
+  },
+  "Props_219": {
+    "idx": 162,
+    "children": [
+      163,
+      166,
+      169,
+      172,
+      175,
+      178,
+      181,
+      184,
+      187,
+      190,
+      193,
+      198,
+      201,
+      204,
+      207,
+      210,
+      213,
+      216,
+      219,
+      224,
+      227,
+      230,
+      233,
+      236,
+      239,
+      242,
+      245,
+      248,
+      251,
+      254,
+      257,
+      260,
+      263,
+      266,
+      271,
+      276,
+      281,
+      286,
+      291,
+      296,
+      301,
+      306,
+      309,
+      312,
+      315,
+      318,
+      321,
+      324,
+      327,
+      330,
+      333,
+      336,
+      339
+    ]
+  },
+  "watertank01_1_84": {
+    "idx": 163,
+    "children": [
+      164
+    ]
+  },
+  "watertank01_83": {
+    "idx": 164,
+    "children": [
+      165
+    ]
+  },
+  "Object_165": {
+    "idx": 165,
+    "mesh": 67
+  },
+  "container01_1_86": {
+    "idx": 166,
+    "children": [
+      167
+    ]
+  },
+  "container01_85": {
+    "idx": 167,
+    "children": [
+      168
+    ]
+  },
+  "Object_168": {
+    "idx": 168,
+    "mesh": 68
+  },
+  "truck01_1_88": {
+    "idx": 169,
+    "children": [
+      170
+    ]
+  },
+  "truck01_87": {
+    "idx": 170,
+    "children": [
+      171
+    ]
+  },
+  "Object_171": {
+    "idx": 171,
+    "mesh": 69
+  },
+  "generator01_1_90": {
+    "idx": 172,
+    "children": [
+      173
+    ]
+  },
+  "generator01_89": {
+    "idx": 173,
+    "children": [
+      174
+    ]
+  },
+  "Object_174": {
+    "idx": 174,
+    "mesh": 70
+  },
+  "utilitybox01_1_92": {
+    "idx": 175,
+    "children": [
+      176
+    ]
+  },
+  "utilitybox01_91": {
+    "idx": 176,
+    "children": [
+      177
+    ]
+  },
+  "Object_177": {
+    "idx": 177,
+    "mesh": 71
+  },
+  "container03_1_94": {
+    "idx": 178,
+    "children": [
+      179
+    ]
+  },
+  "container03_93": {
+    "idx": 179,
+    "children": [
+      180
+    ]
+  },
+  "Object_180": {
+    "idx": 180,
+    "mesh": 72
+  },
+  "trailer01_1_96": {
+    "idx": 181,
+    "children": [
+      182
+    ]
+  },
+  "trailer01_95": {
+    "idx": 182,
+    "children": [
+      183
+    ]
+  },
+  "Object_183": {
+    "idx": 183,
+    "mesh": 73
+  },
+  "cable_reel01_1_98": {
+    "idx": 184,
+    "children": [
+      185
+    ]
+  },
+  "cable_reel01_97": {
+    "idx": 185,
+    "children": [
+      186
+    ]
+  },
+  "Object_186": {
+    "idx": 186,
+    "mesh": 74
+  },
+  "watertank01_2_100": {
+    "idx": 187,
+    "children": [
+      188
+    ]
+  },
+  "watertank01_99": {
+    "idx": 188,
+    "children": [
+      189
+    ]
+  },
+  "Object_189": {
+    "idx": 189,
+    "mesh": 75
+  },
+  "utilitybox02_1_102": {
+    "idx": 190,
+    "children": [
+      191
+    ]
+  },
+  "utilitybox02_101": {
+    "idx": 191,
+    "children": [
+      192
+    ]
+  },
+  "Object_192": {
+    "idx": 192,
+    "mesh": 76
+  },
+  "container02_1_105": {
+    "idx": 193,
+    "children": [
+      194,
+      196
+    ]
+  },
+  "container02_103": {
+    "idx": 194,
+    "children": [
+      195
+    ]
+  },
+  "Object_195": {
+    "idx": 195,
+    "mesh": 77
+  },
+  "board01_104": {
+    "idx": 196,
+    "children": [
+      197
+    ]
+  },
+  "Object_197": {
+    "idx": 197,
+    "mesh": 78
+  },
+  "container01_2_107": {
+    "idx": 198,
+    "children": [
+      199
+    ]
+  },
+  "container01_106": {
+    "idx": 199,
+    "children": [
+      200
+    ]
+  },
+  "Object_200": {
+    "idx": 200,
+    "mesh": 79
+  },
+  "container03_2_109": {
+    "idx": 201,
+    "children": [
+      202
+    ]
+  },
+  "container03_108": {
+    "idx": 202,
+    "children": [
+      203
+    ]
+  },
+  "Object_203": {
+    "idx": 203,
+    "mesh": 80
+  },
+  "trailer02_1_111": {
+    "idx": 204,
+    "children": [
+      205
+    ]
+  },
+  "trailer02_110": {
+    "idx": 205,
+    "children": [
+      206
+    ]
+  },
+  "Object_206": {
+    "idx": 206,
+    "mesh": 81
+  },
+  "utilitybox03_1_113": {
+    "idx": 207,
+    "children": [
+      208
+    ]
+  },
+  "utilitybox03_112": {
+    "idx": 208,
+    "children": [
+      209
+    ]
+  },
+  "Object_209": {
+    "idx": 209,
+    "mesh": 82
+  },
+  "generator01_2_115": {
+    "idx": 210,
+    "children": [
+      211
+    ]
+  },
+  "generator01_114": {
+    "idx": 211,
+    "children": [
+      212
+    ]
+  },
+  "Object_212": {
+    "idx": 212,
+    "mesh": 83
+  },
+  "trailer02_2_117": {
+    "idx": 213,
+    "children": [
+      214
+    ]
+  },
+  "trailer02_116": {
+    "idx": 214,
+    "children": [
+      215
+    ]
+  },
+  "Object_215": {
+    "idx": 215,
+    "mesh": 84
+  },
+  "truck01_2_119": {
+    "idx": 216,
+    "children": [
+      217
+    ]
+  },
+  "truck01_118": {
+    "idx": 217,
+    "children": [
+      218
+    ]
+  },
+  "Object_218": {
+    "idx": 218,
+    "mesh": 85
+  },
+  "container02_2_122": {
+    "idx": 219,
+    "children": [
+      220,
+      222
+    ]
+  },
+  "container02_120": {
+    "idx": 220,
+    "children": [
+      221
+    ]
+  },
+  "Object_221": {
+    "idx": 221,
+    "mesh": 86
+  },
+  "board01_121": {
+    "idx": 222,
+    "children": [
+      223
+    ]
+  },
+  "Object_223": {
+    "idx": 223,
+    "mesh": 87
+  },
+  "cable_reel01_2_124": {
+    "idx": 224,
+    "children": [
+      225
+    ]
+  },
+  "cable_reel01_123": {
+    "idx": 225,
+    "children": [
+      226
+    ]
+  },
+  "Object_226": {
+    "idx": 226,
+    "mesh": 88
+  },
+  "metalplate01_1_126": {
+    "idx": 227,
+    "children": [
+      228
+    ]
+  },
+  "metalplate01_125": {
+    "idx": 228,
+    "children": [
+      229
+    ]
+  },
+  "Object_229": {
+    "idx": 229,
+    "mesh": 89
+  },
+  "wooden_plate02_1_128": {
+    "idx": 230,
+    "children": [
+      231
+    ]
+  },
+  "wooden_plate02_127": {
+    "idx": 231,
+    "children": [
+      232
+    ]
+  },
+  "Object_232": {
+    "idx": 232,
+    "mesh": 90
+  },
+  "metalplate03_1_130": {
+    "idx": 233,
+    "children": [
+      234
+    ]
+  },
+  "metalplate03_129": {
+    "idx": 234,
+    "children": [
+      235
+    ]
+  },
+  "Object_235": {
+    "idx": 235,
+    "mesh": 91
+  },
+  "wooden_plate01_1_132": {
+    "idx": 236,
+    "children": [
+      237
+    ]
+  },
+  "wooden_plate01_131": {
+    "idx": 237,
+    "children": [
+      238
+    ]
+  },
+  "Object_238": {
+    "idx": 238,
+    "mesh": 92
+  },
+  "fence01_1_134": {
+    "idx": 239,
+    "children": [
+      240
+    ]
+  },
+  "fence01_133": {
+    "idx": 240,
+    "children": [
+      241
+    ]
+  },
+  "Object_241": {
+    "idx": 241,
+    "mesh": 93
+  },
+  "fence02_1_136": {
+    "idx": 242,
+    "children": [
+      243
+    ]
+  },
+  "fence02_135": {
+    "idx": 243,
+    "children": [
+      244
+    ]
+  },
+  "Object_244": {
+    "idx": 244,
+    "mesh": 94
+  },
+  "fence01_2_138": {
+    "idx": 245,
+    "children": [
+      246
+    ]
+  },
+  "fence01_137": {
+    "idx": 246,
+    "children": [
+      247
+    ]
+  },
+  "Object_247": {
+    "idx": 247,
+    "mesh": 95
+  },
+  "fence02_2_140": {
+    "idx": 248,
+    "children": [
+      249
+    ]
+  },
+  "fence02_139": {
+    "idx": 249,
+    "children": [
+      250
+    ]
+  },
+  "Object_250": {
+    "idx": 250,
+    "mesh": 96
+  },
+  "fence01_3_142": {
+    "idx": 251,
+    "children": [
+      252
+    ]
+  },
+  "fence01_141": {
+    "idx": 252,
+    "children": [
+      253
+    ]
+  },
+  "Object_253": {
+    "idx": 253,
+    "mesh": 97
+  },
+  "fence02_3_144": {
+    "idx": 254,
+    "children": [
+      255
+    ]
+  },
+  "fence02_143": {
+    "idx": 255,
+    "children": [
+      256
+    ]
+  },
+  "Object_256": {
+    "idx": 256,
+    "mesh": 98
+  },
+  "fence01_4_146": {
+    "idx": 257,
+    "children": [
+      258
+    ]
+  },
+  "fence01_145": {
+    "idx": 258,
+    "children": [
+      259
+    ]
+  },
+  "Object_259": {
+    "idx": 259,
+    "mesh": 99
+  },
+  "fence02_4_148": {
+    "idx": 260,
+    "children": [
+      261
+    ]
+  },
+  "fence02_147": {
+    "idx": 261,
+    "children": [
+      262
+    ]
+  },
+  "Object_262": {
+    "idx": 262,
+    "mesh": 100
+  },
+  "fence01_5_150": {
+    "idx": 263,
+    "children": [
+      264
+    ]
+  },
+  "fence01_149": {
+    "idx": 264,
+    "children": [
+      265
+    ]
+  },
+  "Object_265": {
+    "idx": 265,
+    "mesh": 101
+  },
+  "pole_1_153": {
+    "idx": 266,
+    "children": [
+      267,
+      269
+    ]
+  },
+  "pylon01_151": {
+    "idx": 267,
+    "children": [
+      268
+    ]
+  },
+  "Object_268": {
+    "idx": 268,
+    "mesh": 102
+  },
+  "pylon_line01_152": {
+    "idx": 269,
+    "children": [
+      270
+    ]
+  },
+  "Object_270": {
+    "idx": 270,
+    "mesh": 103
+  },
+  "pole_2_156": {
+    "idx": 271,
+    "children": [
+      272,
+      274
+    ]
+  },
+  "pylon01_154": {
+    "idx": 272,
+    "children": [
+      273
+    ]
+  },
+  "Object_273": {
+    "idx": 273,
+    "mesh": 104
+  },
+  "pylon_line01_155": {
+    "idx": 274,
+    "children": [
+      275
+    ]
+  },
+  "Object_275": {
+    "idx": 275,
+    "mesh": 105
+  },
+  "pole_3_159": {
+    "idx": 276,
+    "children": [
+      277,
+      279
+    ]
+  },
+  "pylon01_157": {
+    "idx": 277,
+    "children": [
+      278
+    ]
+  },
+  "Object_278": {
+    "idx": 278,
+    "mesh": 106
+  },
+  "pylon_line01_158": {
+    "idx": 279,
+    "children": [
+      280
+    ]
+  },
+  "Object_280": {
+    "idx": 280,
+    "mesh": 107
+  },
+  "pole_4_162": {
+    "idx": 281,
+    "children": [
+      282,
+      284
+    ]
+  },
+  "pylon01_160": {
+    "idx": 282,
+    "children": [
+      283
+    ]
+  },
+  "Object_283": {
+    "idx": 283,
+    "mesh": 108
+  },
+  "pylon_line01_161": {
+    "idx": 284,
+    "children": [
+      285
+    ]
+  },
+  "Object_285": {
+    "idx": 285,
+    "mesh": 109
+  },
+  "pole_5_165": {
+    "idx": 286,
+    "children": [
+      287,
+      289
+    ]
+  },
+  "pylon01_163": {
+    "idx": 287,
+    "children": [
+      288
+    ]
+  },
+  "Object_288": {
+    "idx": 288,
+    "mesh": 110
+  },
+  "pylon_line01_164": {
+    "idx": 289,
+    "children": [
+      290
+    ]
+  },
+  "Object_290": {
+    "idx": 290,
+    "mesh": 111
+  },
+  "pole_6_168": {
+    "idx": 291,
+    "children": [
+      292,
+      294
+    ]
+  },
+  "pylon01_166": {
+    "idx": 292,
+    "children": [
+      293
+    ]
+  },
+  "Object_293": {
+    "idx": 293,
+    "mesh": 112
+  },
+  "pylon_line01_167": {
+    "idx": 294,
+    "children": [
+      295
+    ]
+  },
+  "Object_295": {
+    "idx": 295,
+    "mesh": 113
+  },
+  "pole_7_171": {
+    "idx": 296,
+    "children": [
+      297,
+      299
+    ]
+  },
+  "pylon01_169": {
+    "idx": 297,
+    "children": [
+      298
+    ]
+  },
+  "Object_298": {
+    "idx": 298,
+    "mesh": 114
+  },
+  "pylon_line01_170": {
+    "idx": 299,
+    "children": [
+      300
+    ]
+  },
+  "Object_300": {
+    "idx": 300,
+    "mesh": 115
+  },
+  "pole_8_174": {
+    "idx": 301,
+    "children": [
+      302,
+      304
+    ]
+  },
+  "pylon01_172": {
+    "idx": 302,
+    "children": [
+      303
+    ]
+  },
+  "Object_303": {
+    "idx": 303,
+    "mesh": 116
+  },
+  "pylon_line01_173": {
+    "idx": 304,
+    "children": [
+      305
+    ]
+  },
+  "Object_305": {
+    "idx": 305,
+    "mesh": 117
+  },
+  "bench01_1_176": {
+    "idx": 306,
+    "children": [
+      307
+    ]
+  },
+  "bench01_175": {
+    "idx": 307,
+    "children": [
+      308
+    ]
+  },
+  "Object_308": {
+    "idx": 308,
+    "mesh": 118
+  },
+  "bench01_2_178": {
+    "idx": 309,
+    "children": [
+      310
+    ]
+  },
+  "bench01_177": {
+    "idx": 310,
+    "children": [
+      311
+    ]
+  },
+  "Object_311": {
+    "idx": 311,
+    "mesh": 119
+  },
+  "bench01_3_180": {
+    "idx": 312,
+    "children": [
+      313
+    ]
+  },
+  "bench01_179": {
+    "idx": 313,
+    "children": [
+      314
+    ]
+  },
+  "Object_314": {
+    "idx": 314,
+    "mesh": 120
+  },
+  "bench01_4_182": {
+    "idx": 315,
+    "children": [
+      316
+    ]
+  },
+  "bench01_181": {
+    "idx": 316,
+    "children": [
+      317
+    ]
+  },
+  "Object_317": {
+    "idx": 317,
+    "mesh": 121
+  },
+  "bench01_5_184": {
+    "idx": 318,
+    "children": [
+      319
+    ]
+  },
+  "bench01_183": {
+    "idx": 319,
+    "children": [
+      320
+    ]
+  },
+  "Object_320": {
+    "idx": 320,
+    "mesh": 122
+  },
+  "bench01_6_186": {
+    "idx": 321,
+    "children": [
+      322
+    ]
+  },
+  "bench01_185": {
+    "idx": 322,
+    "children": [
+      323
+    ]
+  },
+  "Object_323": {
+    "idx": 323,
+    "mesh": 123
+  },
+  "sign01_1_188": {
+    "idx": 324,
+    "children": [
+      325
+    ]
+  },
+  "sign01_187": {
+    "idx": 325,
+    "children": [
+      326
+    ]
+  },
+  "Object_326": {
+    "idx": 326,
+    "mesh": 124
+  },
+  "sign03_1_190": {
+    "idx": 327,
+    "children": [
+      328
+    ]
+  },
+  "sign03_189": {
+    "idx": 328,
+    "children": [
+      329
+    ]
+  },
+  "Object_329": {
+    "idx": 329,
+    "mesh": 125
+  },
+  "sign02_1_192": {
+    "idx": 330,
+    "children": [
+      331
+    ]
+  },
+  "sign02_191": {
+    "idx": 331,
+    "children": [
+      332
+    ]
+  },
+  "Object_332": {
+    "idx": 332,
+    "mesh": 126
+  },
+  "sign04_1_194": {
+    "idx": 333,
+    "children": [
+      334
+    ]
+  },
+  "sign04_193": {
+    "idx": 334,
+    "children": [
+      335
+    ]
+  },
+  "Object_335": {
+    "idx": 335,
+    "mesh": 127
+  },
+  "sign03_2_196": {
+    "idx": 336,
+    "children": [
+      337
+    ]
+  },
+  "sign03_195": {
+    "idx": 337,
+    "children": [
+      338
+    ]
+  },
+  "Object_338": {
+    "idx": 338,
+    "mesh": 128
+  },
+  "sign01_2_198": {
+    "idx": 339,
+    "children": [
+      340
+    ]
+  },
+  "sign01_197": {
+    "idx": 340,
+    "children": [
+      341
+    ]
+  },
+  "Object_341": {
+    "idx": 341,
+    "mesh": 129
+  },
+  "Vehicles_220": {
+    "idx": 342,
+    "children": [
+      343,
+      346,
+      349,
+      352,
+      355,
+      358
+    ]
+  },
+  "van_1_200": {
+    "idx": 343,
+    "children": [
+      344
+    ]
+  },
+  "van_body_199": {
+    "idx": 344,
+    "children": [
+      345
+    ]
+  },
+  "Object_345": {
+    "idx": 345,
+    "mesh": 130
+  },
+  "van_2_202": {
+    "idx": 346,
+    "children": [
+      347
+    ]
+  },
+  "van_body_201": {
+    "idx": 347,
+    "children": [
+      348
+    ]
+  },
+  "Object_348": {
+    "idx": 348,
+    "mesh": 131
+  },
+  "van_3_204": {
+    "idx": 349,
+    "children": [
+      350
+    ]
+  },
+  "van_body_203": {
+    "idx": 350,
+    "children": [
+      351
+    ]
+  },
+  "Object_351": {
+    "idx": 351,
+    "mesh": 132
+  },
+  "van_4_206": {
+    "idx": 352,
+    "children": [
+      353
+    ]
+  },
+  "van_body_205": {
+    "idx": 353,
+    "children": [
+      354
+    ]
+  },
+  "Object_354": {
+    "idx": 354,
+    "mesh": 133
+  },
+  "van_5_208": {
+    "idx": 355,
+    "children": [
+      356
+    ]
+  },
+  "van_body_207": {
+    "idx": 356,
+    "children": [
+      357
+    ]
+  },
+  "Object_357": {
+    "idx": 357,
+    "mesh": 134
+  },
+  "van_6_210": {
+    "idx": 358,
+    "children": [
+      359
+    ]
+  },
+  "van_body_209": {
+    "idx": 359,
+    "children": [
+      360
+    ]
+  },
+  "Object_360": {
+    "idx": 360,
+    "mesh": 135
+  }
+}

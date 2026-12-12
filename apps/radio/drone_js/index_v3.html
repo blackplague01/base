@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funeral Doom Drone - V3 Ritual</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --doom-red: #300000;
+            --doom-black: #020202;
+        }
+
+        body {
+            background: var(--doom-black);
+        }
+
+        .version-tag-v3 {
+            font-size: 0.8rem;
+            color: #ff0000;
+            border: 1px solid #ff0000;
+            padding: 2px 10px;
+            border-radius: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 0 10px #ff0000;
+        }
+
+        .ritual-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            border: 1px solid rgba(255, 0, 0, 0.05);
+            border-radius: 50%;
+            z-index: -1;
+            transition: all 2s ease;
+        }
+
+        .ritual-pulse {
+            animation: pulse-ring 10s infinite ease-in-out;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0.1;
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 0.3;
+                border-color: #ff0000;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0.1;
+            }
+        }
+
+        .param-group select {
+            width: 100%;
+            background: #000;
+            color: #888;
+            border: 1px solid #222;
+            padding: 8px;
+            font-family: inherit;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-texture"></div>
+    <div class="fog-container"></div>
+    <div id="ritual-circle" class="ritual-circle ritual-pulse"></div>
+
+    <main class="content">
+        <header>
+            <h1>Ritual Drone <span class="version-tag-v3">V3</span></h1>
+            <p class="subtitle">Funeral Doom & Dungeon Synth Engine</p>
+        </header>
+
+        <div class="visualizer-container">
+            <div id="visualizer" class="visualizer"></div>
+            <div id="melody-visualizer" class="melody-visualizer"></div>
+        </div>
+
+        <div class="controls card">
+            <button id="startBtn" class="btn-large">Iniciar Ritual</button>
+            <button id="stopBtn" class="btn-large hidden">Dissipar Opressão</button>
+
+            <div class="params">
+                <div class="param-group">
+                    <label>Peso (Doom Intensity)</label>
+                    <input type="range" id="intensity" min="1" max="10" value="4">
+                </div>
+                <div class="param-group">
+                    <label>Profundidade (Ultra Pitch)</label>
+                    <input type="range" id="darkness" min="0.1" max="1.2" step="0.05" value="0.5">
+                </div>
+                <div class="param-group">
+                    <label>Andamento Ritualístico</label>
+                    <select id="scaleSelect">
+                        <option value="funeral">Procissão Funeral (Lento/Menor)</option>
+                        <option value="abyss">O Abismo (Dissonante)</option>
+                        <option value="crypt">Cripta Esquecida (Frígio)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="status-log" id="statusLog">
+            Invoque o som das profundezas.
+        </div>
+    </main>
+
+    <script src="app_v3.js"></script>
+</body>
+
+</html>

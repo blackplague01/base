@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Simulador de Combate Isométrico · Whisper of Ink</title>
+<style>
+  :root {
+    --fundo: #090a0f;
+    --card: #12131c;
+    --borda: #222332;
+    --texto: #e7e7ea;
+    --apagado: #8a8a9a;
+    --ouro: #c9a227;
+    --carmesim: #b3122e;
+    --esmeralda: #52d17c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--fundo);
+    color: var(--texto);
+    font: 14px/1.5 system-ui, -apple-system, sans-serif;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--borda);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .voltar {
+    color: var(--ouro);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .badge {
+    background: rgba(201, 162, 39, 0.15);
+    border: 1px solid rgba(201, 162, 39, 0.4);
+    color: var(--ouro);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 12px;
+    text-transform: uppercase;
+  }
+  h1 { font-size: 17px; margin: 0; letter-spacing: 1px; color: var(--ouro); }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .painel {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--apagado);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  input[type=number], select {
+    width: 100%;
+    background: #06070a;
+    border: 1px solid var(--borda);
+    color: var(--texto);
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  button {
+    width: 100%;
+    background: linear-gradient(135deg, var(--carmesim), #750a1d);
+    color: #fff;
+    border: 1px solid rgba(201, 162, 39, 0.3);
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(179, 18, 46, 0.3);
+  }
+  button:active { transform: scale(0.99); }
+  .resultado-box {
+    margin-top: 16px;
+    background: #0e0f17;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .valor-dano {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--carmesim);
+    margin: 8px 0;
+  }
+  .log-combate {
+    margin-top: 12px;
+    background: #06070a;
+    border: 1px solid #1a1a24;
+    border-radius: 6px;
+    padding: 10px;
+    max-height: 140px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 11px;
+    text-align: left;
+    color: #9e9ea8;
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="voltar" href="/gaveta">← Voltar ao Bastião</a>
+  <span class="badge">🧪 Sandbox Build #01</span>
+</header>
+
+<h1>Simulador de Dano & Combate · Whisper of Ink</h1>
+<p style="font-size: 12px; color: var(--apagado); margin: 4px 0 16px;">
+  Módulo de teste para calibrar fórmulas isomórficas de corte visceral, armadura e sede de almas.
+</p>
+
+<div class="grid">
+  <div class="painel">
+    <label>Poder do Atacante</label>
+    <input type="number" id="poder" value="45" min="1" max="500">
+  </div>
+  <div class="painel">
+    <label>Armadura do Alvo</label>
+    <input type="number" id="armadura" value="20" min="0" max="500">
+  </div>
+  <div class="painel">
+    <label>Arma / Estilo</label>
+    <select id="arma">
+      <option value="lamina_osso">Lâmina de Osso (+15% Crítico)</option>
+      <option value="foice_vazio">Foice do Vazio (Penetra 50% Armadura)</option>
+      <option value="estilete_tinta">Estilete de Tinta (Golpe Duplo)</option>
+    </select>
+  </div>
+  <div class="painel">
+    <label>Sede de Almas (Thirst)</label>
+    <select id="sede">
+      <option value="1">Normal (1.0x)</option>
+      <option value="1.25">Saciado (+25% Dano)</option>
+      <option value="1.5">Frenesi Visceral (+50% Dano / -20% Defesa)</option>
+    </select>
+  </div>
+</div>
+
+<button onclick="calcularAtaque()">Executar Golpe de Teste</button>
+
+<div class="resultado-box" id="caixa-resultado">
+  <div style="font-size: 12px; text-transform: uppercase; color: var(--apagado);">Resultado da Resolução</div>
+  <div class="valor-dano" id="dano-total">0 HP</div>
+  <div id="resultado-detalhe" style="font-size: 13px; color: var(--ouro);">Aguardando resolução...</div>
+  <div class="log-combate" id="log-combate"></div>
+</div>
+
+<script>
+function calcularAtaque() {
+  const poder = parseFloat(document.getElementById('poder').value) || 0;
+  let armadura = parseFloat(document.getElementById('armadura').value) || 0;
+  const arma = document.getElementById('arma').value;
+  const sede = parseFloat(document.getElementById('sede').value) || 1.0;
+
+  let penetracao = 0;
+  let chanceCrit = 0.10;
+  let multiplicadorArma = 1.0;
+
+  if (arma === 'foice_vazio') {
+    penetracao = armadura * 0.50;
+  } else if (arma === 'lamina_osso') {
+    chanceCrit += 0.15;
+  } else if (arma === 'estilete_tinta') {
+    multiplicadorArma = 1.15;
+  }
+
+  const armaduraEfetiva = Math.max(0, armadura - penetracao);
+  const reducaoDano = armaduraEfetiva / (armaduraEfetiva + 50);
+
+  // Rolagem de d20 para variabilidade visceral
+  const d20 = Math.floor(Math.random() * 20) + 1;
+  const ehCritico = Math.random() < chanceCrit || d20 === 20;
+
+  let danoBase = poder * (1 - reducaoDano) * multiplicadorArma * sede;
+  if (ehCritico) danoBase *= 1.75;
+
+  // Variabilidade +/- 8%
+  const variacao = 0.92 + Math.random() * 0.16;
+  const danoFinal = Math.max(1, Math.round(danoBase * variacao));
+
+  document.getElementById('dano-total').textContent = danoFinal + ' DANO';
+  const detalhe = ehCritico ? '⚡ GOLPE CRÍTICO VISCERAL!' : '✓ Golpe Conectado';
+  document.getElementById('resultado-detalhe').innerHTML = `<b style="color:${ehCritico ? '#ff4d6d' : 'var(--esmeralda)'}">${detalhe}</b> (Redução por armadura: ${Math.round(reducaoDano * 100)}%)`;
+
+  const agora = new Date().toLocaleTimeString('pt-PT');
+  const linhaLog = `[${agora}] D20=${d20} | Dano: ${danoFinal} (${ehCritico ? 'CRIT' : 'NORM'}) | Alvo restou impactado.`;
+  const logBox = document.getElementById('log-combate');
+  logBox.innerHTML = linhaLog + '<br>' + logBox.innerHTML;
+}
+</script>
+</body>
+</html>

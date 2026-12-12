@@ -13,9 +13,9 @@
 
 | Gaveta | O quê | Estado |
 |---|---|---|
-| `criacoes/` | desenhos, flash, referências, estudos de traço | **ativa** — `flash-instagram/` (3 posts, 25 slides, [2026-11-02]) |
-| `processo/` | higiene, materiais, cicatrização, orçamento, consentimento | a criar |
-| `portfolio/` | trabalhos feitos — só com consentimento de quem os tem na pele | a criar |
+| `criacoes/` | desenhos, flash, referências, estudos de traço | **ativa** — `flash-instagram/` (3 posts, 25 slides, [2026-11-02]) · `cobertura-gustavo/` · `lora-dataset/` (31 peças core + 4 papel + 1 biomecânico + 8 fora do núcleo, [2026-11-27]) |
+| `processo/` | higiene, materiais, cicatrização, orçamento, consentimento | **ativa** — `cobertura.md`, `orcamento.md` |
+| `portfolio/` | trabalhos feitos — só com consentimento de quem os tem na pele | **ativa** — `instagram.md`, `CV_Marcus_Vinicius_Zerma.pdf` |
 | `historico/` | a agenda antiga, *se* se decidir que é ofício | a criar |
 
 ## A fronteira dos dados (não se toca)

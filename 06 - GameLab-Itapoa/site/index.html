@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GameLab Itapoá — Formação gratuita em jogos digitais e aplicações web (HTML5) com Godot Engine, Engenharia de Contexto e Agentes de IA para jovens da rede pública de Itapoá/SC.">
+  <title>GameLab Itapoá — Jogos Digitais, HTML5 &amp; Agentes de IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#topo" class="brand">
+        <span class="brand-mark" aria-hidden="true">◆</span>
+        <span>GameLab <strong>Itapoá</strong></span>
+      </a>
+      <nav class="nav" aria-label="Navegação principal">
+        <a href="#vitrine">Jogar agora</a>
+        <a href="#percurso">A Formação</a>
+        <a href="#lastro">Quem Constrói</a>
+        <a href="#contato" class="nav-cta">Parcerias</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="topo">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <span class="eyebrow">Itapoá / SC · Cultura Digital · Software Livre</span>
+        <h1>Jogos e aplicações feitos em Itapoá, sobre Itapoá — com Godot, HTML5 e Agentes de IA.</h1>
+        <p class="hero-lead">
+          Formação prática gratuita para 30 jovens da rede pública. Em 60 horas, cada estudante aprende
+          a estruturar contexto, comandar agentes de IA e publicar seu próprio jogo direto no navegador.
+        </p>
+        <div class="hero-actions">
+          <a href="#vitrine" class="btn btn-gold">Jogar o Protótipo 01 agora</a>
+          <a href="#percurso" class="btn btn-ghost">Conhecer os 4 módulos</a>
+        </div>
+
+        <div class="metrics-bar" aria-label="Números do projeto">
+          <div class="metric"><strong>30 vagas</strong><span>rede pública (13–18 anos)</span></div>
+          <div class="metric"><strong>60 horas</strong><span>15 encontros práticos</span></div>
+          <div class="metric"><strong>3 modelos</strong><span>HTML5 abertos para desmontar</span></div>
+          <div class="metric"><strong>≥10 obras</strong><span>publicadas grátis na Web</span></div>
+          <div class="metric"><strong>R$ 0</strong><span>de licença proprietária</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vitrine Jogável -->
+    <section id="vitrine" class="section section-vitrine">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Vitrine Jogável no Navegador</span>
+          <h2>Não é só teoria: jogue o primeiro modelo agora</h2>
+          <p>
+            Antes do início das aulas, os modelos-base do curso rodam abertos no navegador — provando
+            na prática o que os alunos vão desmontar, modificar e publicar em sala.
+          </p>
+        </div>
+
+        <!-- Palco do Jogo 01 -->
+        <article class="stage-card">
+          <div class="stage-bar">
+            <div class="stage-meta">
+              <span class="pill-live">No ar · Modelo 01</span>
+              <h3>Travessia da Babitonga (HTML5 / Canvas)</h3>
+            </div>
+            <div class="stage-controls">
+              <button id="btn-reload-game" class="btn-small" type="button">Reiniciar</button>
+              <button id="btn-fullscreen-game" class="btn-small" type="button">Tela cheia</button>
+              <a href="jogos/jogo-01/index.html" target="_blank" rel="noopener noreferrer" class="btn-small btn-small-gold">Abrir direto ↗</a>
+            </div>
+          </div>
+
+          <div id="game-frame-wrap" class="game-frame-wrap">
+            <iframe
+              id="game-iframe"
+              src="jogos/jogo-01/index.html"
+              title="Travessia da Babitonga — Jogo 01 do GameLab Itapoá"
+              loading="lazy"
+              allow="fullscreen"
+            ></iframe>
+          </div>
+
+          <div class="stage-footer">
+            <p>
+              <strong>O que este modelo ensina na oficina:</strong> física 2D leve, geração equilibrada de obstáculos,
+              controle duplo (teclado + toque no celular), áudio procedural em Web Audio API e pesquisa territorial real
+              sobre toninhas, guarás e memória caiçara da Baía da Babitonga.
+            </p>
+          </div>
+        </article>
+
+        <!-- Próximos Modelos da Trilha -->
+        <div class="grid-2 upcoming-grid">
+          <article class="model-card">
+            <span class="pill-soon">Em construção · Modelo 02</span>
+            <h3>Causos da Maré — Narrativa &amp; Investigação Caiçara</h3>
+            <p>
+              Diálogos ramificados, caderno de pistas e causos de pescador estruturados com Engenharia de Contexto.
+              Ideal para quem quer contar histórias interativas sobre Itapoá.
+            </p>
+          </article>
+          <article class="model-card">
+            <span class="pill-soon">Em construção · Modelo 03</span>
+            <h3>Grimório Vivo da Babitonga — Aplicação Interativa</h3>
+            <p>
+              Mapa cultural e educativo gamificado da fauna e história local, mostrando como a lógica de jogos
+              e agentes de IA cria aplicações úteis para a cidade e para as escolas.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Percurso de 60 Horas -->
+    <section id="percurso" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Metodologia · 70% mão na massa</span>
+          <h2>O percurso de 60 horas (4 módulos)</h2>
+          <p>
+            A regra central que os jovens levam para a vida é escrita no primeiro encontro:
+            <strong>o agente propõe e executa tarefas; o aluno arquiteta e decide.</strong>
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <article class="module-card">
+            <span class="module-num">Módulo 01 · 10h</span>
+            <h3>Narrativa Caiçara &amp; Engenharia de Contexto</h3>
+            <p>
+              A ideia vira um documento vivo de projeto: tema local, regras, personagens e instruções
+              claras para comandar agentes de IA sem perder autoria.
+            </p>
+          </article>
+
+          <article class="module-card">
+            <span class="module-num">Módulo 02 · 15h</span>
+            <h3>Direção de Arte 2D &amp; Fluxos com IA</h3>
+            <p>
+              Pixel art, interfaces e cenários em ferramentas gratuitas (Krita, LibreSprite e Piskel),
+              com prototipagem assistida e protocolo ético de autoria.
+            </p>
+          </article>
+
+          <article class="module-card">
+            <span class="module-num">Módulo 03 · 25h</span>
+            <h3>Lógica, Godot 4, HTML5 &amp; Agentes de Código</h3>
+            <p>
+              Os alunos desmontam os modelos-base do curso, aprendem programação modular e auditam
+              linha a linha o código sugerido por agentes copilotos.
+            </p>
+          </article>
+
+          <article class="module-card">
+            <span class="module-num">Módulo 04 · 10h</span>
+            <h3>Áudio, Polimento &amp; Publicação na Web</h3>
+            <p>
+              Efeitos sonoros abertos, acabamento e publicação em HTML5 no Itch.io — encerrando com
+              uma Mostra Pública onde a comunidade joga ao vivo.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prova Técnica do Proponente -->
+    <section id="lastro" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Prova Técnica Real em Itapoá</span>
+          <h2>O curso nasce de uma estação viva, não de uma apostila</h2>
+          <p>
+            O método ensinado no GameLab Itapoá deriva diretamente de sistemas reais construídos e operados em Itapoá.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="proof-card">
+            <span class="proof-idx">01</span>
+            <h3>Estação &amp; Consola da Raven</h3>
+            <p>
+              Arquitetura própria de agentes autônomos com Palácio de Memória associativa, interface web 3D,
+              hub de orquestração e síntese de voz neural local.
+            </p>
+            <div class="tags">
+              <span>58 módulos de memória</span>
+              <span>4.825 linhas no hub</span>
+              <span>126/126 testes verdes</span>
+            </div>
+          </article>
+
+          <article class="proof-card">
+            <span class="proof-idx">02</span>
+            <h3>Whisper of Ink (Godot 4) + Copiloto</h3>
+            <p>
+              Jogo narrativo autoral em Godot Engine com ciclos de dia e noite, NPCs com rotina e um
+              copiloto de agentes acoplado diretamente ao motor.
+            </p>
+            <div class="tags">
+              <span>272 sondas de teste</span>
+              <span>+140 scripts GDScript</span>
+              <span>51 subsistemas</span>
+            </div>
+          </article>
+
+          <article class="proof-card">
+            <span class="proof-idx">03</span>
+            <h3>Motores Abertos &amp; Legado Escolar</h3>
+            <p>
+              Zero dependência de licença paga, guia didático aberto (CC BY-SA), aderência prática à
+              BNCC Computação e formação de professor multiplicador na rede pública.
+            </p>
+            <div class="tags">
+              <span>Godot 4</span>
+              <span>HTML5 / Canvas</span>
+              <span>CC BY-SA</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chamada de Parceria / Contato -->
+    <section id="contato" class="section section-cta">
+      <div class="container cta-box">
+        <span class="eyebrow">Escolas · Instituições · Patrocinadores</span>
+        <h2>Leve o GameLab Itapoá para a sua escola ou edital</h2>
+        <p>
+          Contraturno escolar · 2 turmas de 15 jovens · 100% gratuito · guia didático aberto para toda Santa Catarina.
+        </p>
+        <div class="hero-actions">
+          <a href="#vitrine" class="btn btn-gold">Testar o Protótipo 01</a>
+          <a href="mailto:contato@gamelabitapoa.org?subject=Parceria%20GameLab%20Itapoa" class="btn btn-ghost">Falar com a coordenação</a>
+        </div>
+        <p class="cta-note">
+          Itapoá, Santa Catarina · Protótipo inicial em validação comunitária e institucional (2026–2027).
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>GameLab Itapoá</strong> · Jogos Digitais, Godot, HTML5 &amp; Agentes de IA</span>
+      <span>Itapoá / SC · Software Livre &amp; Cultura Digital</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

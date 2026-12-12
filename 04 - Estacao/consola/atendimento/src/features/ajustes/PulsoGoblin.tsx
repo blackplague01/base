@@ -15,6 +15,8 @@ type PulsoResp = {
   lacuna_tempo?: string
   travessia?: string
   emergencias_pulso?: Record<string, number>
+  a_correr?: number
+  ultima_pergunta?: string
 }
 
 type Lacuna = { pergunta: string; motivo?: string; quando?: string }
@@ -105,6 +107,11 @@ export function PulsoGoblin() {
             {pulso?.travessia ? <p className="mt-1">{pulso.travessia}</p> : null}
             {pulso?.lacuna_tempo ? (
               <p className="mt-1 font-semibold text-warn">{pulso.lacuna_tempo}</p>
+            ) : null}
+            {(pulso?.a_correr ?? 0) > 0 ? (
+              <p className="mt-1 font-semibold text-warn">
+                A processar agora: “{pulso?.ultima_pergunta || '…'}”
+              </p>
             ) : null}
             <p className="mt-2 whitespace-pre-wrap rounded-[8px] border border-line bg-panel2 p-2">
               Diff: {pulso?.diff || 'sem mudanças face à batida anterior'}

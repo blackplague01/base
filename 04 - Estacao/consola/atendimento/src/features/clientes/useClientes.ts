@@ -115,6 +115,31 @@ export function usePublicacoesCliente(clienteId: number | null) {
   })
 }
 
+export function useLigarPublicacao() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (dados: { cliente_id: number; palacio_id: number; papel?: string }) =>
+      post<{ ligacao: import('../../types/api').PublicacaoLigada }>(
+        '/cliente/publicacao/ligar',
+        dados,
+      ),
+    onSuccess: (_r, v) => {
+      qc.invalidateQueries({ queryKey: ['publicacoes', v.cliente_id] })
+    },
+  })
+}
+
+export function useDesligarPublicacao() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (dados: { cliente_id: number; palacio_id: number; papel?: string }) =>
+      post<{ removidas: number }>('/cliente/publicacao/desligar', dados),
+    onSuccess: (_r, v) => {
+      qc.invalidateQueries({ queryKey: ['publicacoes', v.cliente_id] })
+    },
+  })
+}
+
 export function useRegistrarInteracao() {
   const qc = useQueryClient()
   return useMutation({

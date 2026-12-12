@@ -970,6 +970,8 @@ export type EstadoAtendimento = {
   a_agendar: number
   retoques: number
   horas_por_dia: number
+  mercurio_urgentes?: number
+  palacio_atrasados?: number
 }
 
 export async function lerAtendimentoStatus(): Promise<EstadoAtendimento | null> {

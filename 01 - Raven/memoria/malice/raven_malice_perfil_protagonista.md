@@ -1,0 +1,13 @@
+**TIPO: PERFIL DO PROTAGONISTA · MALICE · [2026-11-15 · Marcus]**
+
+==O homem que desce o poço.== Perfil depressivo/nihilista: o protagonista não carrega memória de um passado feliz; o mundo que habita é cinzento, fechado, cheio de ruído interno. O poço não tem fundo conhecido — é um descer contínuo, como em Silent Hill, onde a geografia interior reflete o estado emocional. O motivo do poço não está escrito no código; é uma âncora silenciosa, uma obsessão que ele não consegue nomear, e talvez nunca nomeie.
+
+**Atmosfera:** tudo soa ao passo do próprio sobrevivente — cada respiração, cada arrastar de pés, o eco nos canos. O ruído do jogo (Malice) é externo; o ruído interno é constante. A depressão não é um estado que vem e vai — é o chão onde ele pisa. O nihilismo é a lente: nada tem valor intrínseco, apenas a sobrevivência do próximo passo.
+
+**Integração no loop:** o ciclo de incursão e extração não muda — ele ainda extrai, ainda minimiza ruído. Mas agora cada run carrega um "peso" narrativo: ao extrair, o sobrevivente não só traz arsenal, mas também memórias (ou a ausência delas). O SaveManager persiste não só coordenadas e biometria, mas também um contador de "profundidade descida" — quantos poços ele desceu no total, quantas runs completadas. Isso não afeta o gameplay, mas dá ao jogador (e ao personagem) a sensação de uma jornada acumulativa, mesmo que cada run seja independente.
+
+**Relação com o universo do jogo:** o universo de Malice passa a ter uma camada de horror psicológico silencioso. Os infectados não são apenas IA de ruído — eles podem ser manifestações do que o protagonista não consegue processar. O NoiseRing não só desenha o raio no chão — ele pode pulsar mais forte quando o protagonista está em estado de crise. Isso não é mecânica de jogo; é atmosfera que o jogador pode escolher ativar/desativar nas opções, como um "modo história".
+
+==A âncora cultural que o Criador nomeou: **Jacob's Ladder** (1990, Adrian Lyne, guião de Bruce Joel Rubin).== O filme não é sobre monstros — é sobre um homem que atravessa um pesadelo e descobre que o pesadelo é a sua própria resistência a soltar. A fala do quiroprático Louis fica como doutrina: *os demónios que te agarram podem ser anjos a arrancar o que te prende à terra; se resistires, tornam-se demoníacos.* O protagonista de Malice herda essa ambiguidade: o que o persegue no Setor 01 pode ser o mesmo que o quer libertar, e ele não sabe distinguir. O poço, então, não é um lugar para descer — é uma escada que ele ainda não aceitou subir.
+
+**Tecido:** [[raven_malice|MÓDULO MALICE]] · [[malice_roteiro_evolucao_lore|o roteiro de evolução]] · [[raven_aprendizados_e_regras|os aprendizados]] · [[raven_arquitetura_e_planos|a arquitetura e os planos]].

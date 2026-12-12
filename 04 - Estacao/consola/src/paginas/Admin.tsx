@@ -2005,7 +2005,11 @@ export default function Admin() {
                   const ehForja = m.nome === "Central da Forja & Builds"
                   const nota =
                     ehAtendimento && atendimento
-                      ? `${atendimento.abertos} em aberto - ${atendimento.vencidos} vencidos - ${atendimento.sessoes_hoje} hoje`
+                      ? `${atendimento.abertos} em aberto - ${atendimento.vencidos} vencidos - ${atendimento.sessoes_hoje} hoje${
+                          atendimento.mercurio_urgentes
+                            ? ` · ${atendimento.mercurio_urgentes} urgente${atendimento.mercurio_urgentes > 1 ? "s" : ""} Mercúrio`
+                            : ""
+                        }`
                       : ehSala && sala
                         ? salaAberta
                           ? `${sala.maquina ? sala.maquina.toUpperCase() : "sem máquina"} · ${sala.rom ?? "sem cartucho"}`

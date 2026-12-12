@@ -1,0 +1,601 @@
+:root {
+    color-scheme: dark;
+    --bg-composer: #050609;
+    --panel-composer: #0b0e16;
+    --panel-card: #101522;
+    --gold: #c9a227;
+    --gold-glow: rgba(201, 162, 39, 0.35);
+    --crimson: #dc2626;
+    --crimson-dark: #8b0000;
+    --crimson-glow: rgba(220, 38, 38, 0.5);
+    --cyan: #38bdf8;
+    --purple: #a855f7;
+    --border: #1a2234;
+    --border-gold: rgba(201, 162, 39, 0.28);
+    --text-primary: #e6e9f2;
+    --text-muted: #838fa6;
+    --font-title: 'Cinzel', serif;
+    --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: radial-gradient(circle at 50% 25%, #0e1424 0%, var(--bg-composer) 85%);
+    color: var(--text-primary);
+    font-family: var(--font-mono), sans-serif;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.composer-container {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* HEADER */
+.composer-header {
+    background: var(--panel-composer);
+    border: 1px solid var(--border-gold);
+    border-radius: 8px;
+    padding: 16px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+}
+
+.composer-eyebrow {
+    font-size: 0.72rem;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+.composer-header h1 {
+    font-family: var(--font-title);
+    font-size: 1.55rem;
+    letter-spacing: 2px;
+    color: #fff;
+    margin-top: 2px;
+    text-shadow: 0 0 12px var(--gold-glow);
+}
+
+.composer-subtitle {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    margin-top: 4px;
+}
+
+.header-status-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(6, 8, 14, 0.85);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 1px;
+}
+
+.ponto.on {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2ecc71;
+    box-shadow: 0 0 8px #2ecc71;
+}
+
+/* SEÇÃO 1: GRIMÓRIO DE FILTROS ALQUÍMICOS */
+.alchemy-forge-card {
+    background: var(--panel-composer);
+    border: 1px solid var(--border-gold);
+    border-radius: 8px;
+    padding: 20px 24px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.forge-card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+}
+
+.forge-step-icon {
+    font-size: 1.3rem;
+}
+
+.forge-card-title-row h2 {
+    font-family: var(--font-title);
+    font-size: 1.1rem;
+    letter-spacing: 1.5px;
+    color: var(--gold);
+}
+
+.matrix-filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px;
+}
+
+.matrix-filter-box {
+    background: var(--panel-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: all 0.2s;
+}
+
+.matrix-filter-box:hover {
+    border-color: var(--gold);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.matrix-filter-box label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-num {
+    background: rgba(201, 162, 39, 0.2);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 0.7rem;
+    font-weight: 700;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.filter-title {
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.gothic-select {
+    width: 100%;
+    background: #080b12;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.gothic-select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 8px var(--gold-glow);
+}
+
+.filter-hint {
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    line-height: 1.3;
+}
+
+/* AÇÕES DE FORJA */
+.forge-actions-bar {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-forge-prime {
+    flex: 2;
+    min-width: 280px;
+    background: linear-gradient(135deg, #8b0000 0%, #4a0000 100%);
+    border: 1px solid #dc2626;
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: var(--font-title);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    box-shadow: 0 4px 18px var(--crimson-glow);
+    transition: all 0.25s;
+}
+
+.btn-forge-prime:hover {
+    background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+    box-shadow: 0 0 25px rgba(220, 38, 38, 0.8);
+    transform: translateY(-2px);
+}
+
+.btn-forge-random {
+    flex: 1;
+    min-width: 200px;
+    background: var(--panel-card);
+    border: 1px solid var(--border-gold);
+    color: var(--gold);
+    padding: 14px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+}
+
+.btn-forge-random:hover {
+    background: var(--gold);
+    color: #050508;
+    box-shadow: 0 0 12px var(--gold-glow);
+}
+
+/* SEÇÃO 2: A OBRA FORJADA */
+.forged-piece-card {
+    background: var(--panel-composer);
+    border: 1px solid var(--border-gold);
+    border-radius: 8px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+    animation: fadeIn 0.4s ease-out;
+}
+
+.forged-piece-card.hidden {
+    display: none;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.piece-header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px;
+}
+
+.piece-badge-live {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--crimson);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.piece-title {
+    font-family: var(--font-title);
+    color: #fff;
+    font-size: 1.6rem;
+    letter-spacing: 1.5px;
+    text-shadow: 0 0 14px var(--gold-glow);
+}
+
+.piece-subtitle {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.piece-meta-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+
+.piece-meta-pill {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+}
+
+.piece-meta-pill.gold {
+    border-color: var(--gold);
+    color: var(--gold);
+    font-weight: 700;
+}
+
+/* TIMELINE DOS MOVIMENTOS */
+.piece-timeline-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--panel-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+}
+
+.timeline-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+}
+
+.movement-name-active {
+    color: var(--gold);
+    font-weight: 700;
+}
+
+.timeline-segments {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+}
+
+.timeline-segment {
+    flex: 1;
+    background: rgba(26, 34, 52, 0.6);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    transition: all 0.25s;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.timeline-segment.active {
+    background: rgba(201, 162, 39, 0.2);
+    border-color: var(--gold);
+    color: var(--gold);
+    font-weight: 700;
+    box-shadow: 0 0 10px var(--gold-glow);
+}
+
+.timeline-progress-track {
+    width: 100%;
+    height: 6px;
+    background: #080b12;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 4px;
+}
+
+.timeline-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--crimson) 100%);
+    width: 0%;
+    transition: width 0.1s linear;
+}
+
+/* CONTROLES DE REPRODUÇÃO DO PLAYER */
+.piece-player-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: #090c14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 18px;
+}
+
+.playback-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.btn-player {
+    background: var(--panel-card);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: all 0.2s;
+}
+
+.btn-player:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
+.btn-player.main-play {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #050508;
+    font-size: 0.85rem;
+    padding: 8px 20px;
+    box-shadow: 0 0 12px var(--gold-glow);
+}
+
+.btn-player.main-play:hover {
+    background: #e6b82e;
+    box-shadow: 0 0 18px var(--gold-glow);
+}
+
+.playback-timer-box {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.timer-slash {
+    color: var(--text-muted);
+}
+
+/* VISUALIZADOR CRT FORJADO */
+.visualizer-card-forged {
+    position: relative;
+    background: #020305;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.9);
+}
+
+.crt-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.75) 100%);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.scanlines {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.28) 51%);
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 3;
+}
+
+#score-canvas {
+    width: 100%;
+    height: 220px;
+    display: block;
+}
+
+.score-telemetry {
+    position: absolute;
+    bottom: 10px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--gold);
+    letter-spacing: 1px;
+    font-weight: 700;
+    z-index: 4;
+    text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+}
+
+/* AÇÕES DE EXPORTAÇÃO E CONSAGRAÇÃO */
+.piece-export-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+}
+
+.btn-export {
+    flex: 1;
+    min-width: 220px;
+    background: var(--panel-card);
+    border: 1px solid var(--border-gold);
+    color: var(--gold);
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+}
+
+.btn-export:hover {
+    background: var(--gold);
+    color: #050508;
+    box-shadow: 0 0 12px var(--gold-glow);
+}
+
+.btn-consecrate {
+    background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+    border-color: #10b981;
+    color: #34d399;
+}
+
+.btn-consecrate:hover {
+    background: #10b981;
+    color: #022c22;
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+}
+
+.consecrate-feedback {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid #10b981;
+    color: #34d399;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    text-align: center;
+    animation: fadeIn 0.3s ease;
+}
+
+.consecrate-feedback.hidden {
+    display: none;
+}
+
+/* FOOTER */
+.composer-footer {
+    background: #030406;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+}
+
+.composer-log {
+    font-size: 0.75rem;
+    color: #10b981;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

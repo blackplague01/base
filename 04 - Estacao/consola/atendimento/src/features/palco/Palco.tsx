@@ -12,7 +12,10 @@ export function Palco() {
   const [vistaPalco, setVistaPalco] = useState<'posts' | 'debug'>('posts')
   const mercurio = usePainelMercurio()
   const publicacoes = useMemo(() => {
-    const lista = mercurio.data?.publicacoes_mercurio ?? mercurio.data?.publicacoes_hoje ?? []
+    const lista = [
+      ...(mercurio.data?.publicacoes_hoje ?? []),
+      ...(mercurio.data?.publicacoes_mercurio ?? []),
+    ]
     const porId = new Map<string, (typeof lista)[number]>()
     for (const item of lista) {
       const chave = item.palacio_id ? `pal_${item.palacio_id}` : item.id
@@ -87,7 +90,13 @@ export function Palco() {
       </div>
 
       {vistaPalco === 'posts' ? (
-        <MesaIdeiasPublicacoesCard mercurio={mercurio.data} />
+        mercurio.isLoading && !mercurio.data ? (
+          <div className="rounded-[12px] border border-line bg-panel px-4 py-6 text-[12px] text-muted">
+            Carregando publicações do Palco…
+          </div>
+        ) : (
+          <MesaIdeiasPublicacoesCard mercurio={mercurio.data} />
+        )
       ) : (
         <DebugArtes dados={mercurio.data?.debug_artes} />
       )}

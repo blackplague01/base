@@ -1,0 +1,73 @@
+<!doctype html>
+<!--
+  nes.html — o gate F1 na sua forma verdadeira: o motor dentro de um browser.
+
+  Nao e React, nao e a consola, nao e o rele. E a pagina mais pequena possivel
+  que prova que o jsnes corre num corpo (canvas + ImageData) e que o ecra muda.
+  O resultado fica em window.__prova para o Playwright ler.
+-->
+<html lang="pt">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sala das Maquinas — prova NES</title>
+    <style>
+      body { margin: 0; background: #0b0b0d; color: #cfcfd6; font: 13px/1.5 monospace; }
+      canvas { display: block; margin: 16px auto; image-rendering: pixelated; width: 512px; height: 480px;
+               border: 1px solid #2a2a33; }
+      pre { margin: 0 16px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <canvas id="ecra" width="256" height="240"></canvas>
+    <pre id="relatorio">a carregar…</pre>
+
+    <script src="../node_modules/jsnes/dist/jsnes.js"></script>
+    <script type="module">
+      import { bgrParaRGBA, retrato } from "../src/cor.mjs";
+
+      const ecra = document.getElementById("ecra");
+      const ctx = ecra.getContext("2d");
+      const relatorio = document.getElementById("relatorio");
+
+      let buf = null;
+      const nes = new jsnes.NES({ onFrame: (b) => { buf = b; }, emulateSound: false });
+
+      try {
+        const resp = await fetch("../roms/homebrew/raven_teste.nes");
+        if (!resp.ok) throw new Error(`ROM nao veio: ${resp.status}`);
+        const rom = new Uint8Array(await resp.arrayBuffer());
+
+        nes.loadROM(rom);
+
+        // frame 0
+        nes.frame();
+        const rgba0 = bgrParaRGBA(buf);
+        const r0 = retrato(rgba0);
+
+        // 120 frames depois
+        for (let i = 0; i < 120; i++) nes.frame();
+        const rgba120 = bgrParaRGBA(buf);
+        const r120 = retrato(rgba120);
+
+        const imagem = new ImageData(new Uint8ClampedArray(rgba120), 256, 240);
+        ctx.putImageData(imagem, 0, 0);
+
+        const muda = r0.sha !== r120.sha;
+        const resultado = {
+          ok: r120.largura === 256 && r120.altura === 240 &&
+              r120.cores >= 2 && r0.cores >= 2 &&
+              r0.variancia > 0 && r120.variancia > 0 && muda,
+          romBytes: rom.length,
+          frame0: r0,
+          frame120: r120,
+          muda,
+        };
+        window.__prova = resultado;
+        relatorio.textContent = JSON.stringify(resultado, null, 2);
+      } catch (e) {
+        window.__prova = { ok: false, erro: String(e && e.message ? e.message : e) };
+        relatorio.textContent = "FALHOU: " + window.__prova.erro;
+      }
+    </script>
+  </body>
+</html>

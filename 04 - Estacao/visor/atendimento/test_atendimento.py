@@ -662,6 +662,55 @@ def testar_dms_pendentes_e_contador() -> None:
         "dms_pendentes final deveria somar as duas pendentes",
     )
 
+    # Descartar uma pendente: sai da fila, nunca e' enviada, texto preservado.
+    pendente_id = pendente["interacao"]["id"]
+    conn = db.connect(db.DB_PATH)
+    try:
+        descartada = interacoes.descartar_dm(
+            conn, pendente_id, motivo="cliente sem interesse"
+        )
+        ok(
+            descartada is not None and descartada.direcao == "cancelada",
+            "descartar pendente deveria virar cancelada",
+        )
+        ok(
+            descartada.texto.startswith("Resposta aprovada")
+            and "nao reenviar" in descartada.texto,
+            "texto original deveria ficar, com o motivo anexado",
+        )
+        ok(
+            interacoes.descartar_dm(conn, 999999) is None,
+            "descartar inexistente devia dar None",
+        )
+        espera_erro(
+            lambda: interacoes.descartar_dm(conn, pendente_id),
+            "descartar o que ja' nao e' pendente devia falhar",
+        )
+    finally:
+        conn.close()
+    apos_descarte = api.status()
+    ok(
+        apos_descarte["dms_pendentes"] == base["dms_pendentes"] + 1,
+        "descartada nao deveria contar como pendente",
+    )
+    ok(
+        apos_descarte["dms_hoje"] == fechamento["dms_hoje"],
+        "descartada nao deveria contar como enviada",
+    )
+    # 'cancelada' nao se cria pela porta normal: so via descartar_dm.
+    espera_erro(
+        lambda: api.cliente_interacao(
+            {
+                "cliente_id": cliente_id,
+                "tipo": "mensagem",
+                "canal": "instagram",
+                "direcao": "cancelada",
+                "texto": "cancelada direta nao vale",
+            }
+        ),
+        "criar direto como cancelada deveria falhar",
+    )
+
     # Direcao invalida continua sendo rejeitada.
     espera_erro(
         lambda: api.cliente_interacao(

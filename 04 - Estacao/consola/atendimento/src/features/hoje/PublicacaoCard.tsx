@@ -39,6 +39,7 @@ export const ESTADO_COR: Record<string, string> = {
   aguardando: 'bg-panel2 text-muted border-line',
   ideia: 'bg-panel2 text-muted border-line',
   rascunho: 'bg-panel2 text-muted border-line',
+  arquivado: 'bg-panel2 text-muted/70 border-line',
 }
 
 function montarMateria(cat: string, pilar: PilarInstagram): string {
@@ -88,7 +89,7 @@ export function PublicacaoCard({
   const [editDia, setEditDia] = useState(p.dia || '')
   const [editHora, setEditHora] = useState(p.hora || '')
   const [editEstado, setEditEstado] = useState(
-    ['ideia', 'planejado', 'finalizado', 'agendado', 'publicado'].includes(p.estado)
+    ['ideia', 'planejado', 'finalizado', 'agendado', 'publicado', 'arquivado'].includes(p.estado)
       ? p.estado
       : p.feito
         ? 'publicado'
@@ -206,7 +207,7 @@ export function PublicacaoCard({
     setEditDia(p.dia || '')
     setEditHora(p.hora || '')
     setEditEstado(
-      ['ideia', 'planejado', 'finalizado', 'agendado', 'publicado'].includes(p.estado)
+      ['ideia', 'planejado', 'finalizado', 'agendado', 'publicado', 'arquivado'].includes(p.estado)
         ? p.estado
         : p.feito
           ? 'publicado'
@@ -329,6 +330,7 @@ export function PublicacaoCard({
                 <option value="finalizado">Estado: Finalizado (Curado)</option>
                 <option value="agendado">Estado: Agendado</option>
                 <option value="publicado">Estado: Publicado</option>
+                <option value="arquivado">Estado: Arquivado</option>
               </select>
               {p.palacio_id && (
                 <>
@@ -480,7 +482,7 @@ export function PublicacaoCard({
                 aria-label={`Estado de ${p.titulo}`}
                 disabled={salvarEdicao.isPending}
                 value={
-                  ['ideia', 'planejado', 'finalizado', 'agendado', 'publicado'].includes(p.estado)
+                  ['ideia', 'planejado', 'finalizado', 'agendado', 'publicado', 'arquivado'].includes(p.estado)
                     ? p.estado
                     : p.feito
                       ? 'publicado'
@@ -505,6 +507,7 @@ export function PublicacaoCard({
                 <option value="finalizado">Estado: Finalizado (Curado)</option>
                 <option value="agendado">Estado: Agendado</option>
                 <option value="publicado">Estado: Publicado</option>
+                <option value="arquivado">Estado: Arquivado</option>
               </select>
 
               <button

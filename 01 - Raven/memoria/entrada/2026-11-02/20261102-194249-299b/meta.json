@@ -1,0 +1,13 @@
+{
+    "id":  "20261102-194249-299b",
+    "ts":  "2026-11-02T22:42:49.797Z",
+    "tipo":  "foto",
+    "texto":  "teste jpeg verdadeiro 155 bytes",
+    "url":  "",
+    "anexo":  "anexo.jpg",
+    "estado":  "novo",
+    "origem":  "telemovel",
+    "descartado":  "2026-11-02",
+    "motivo":  "prova tecnica de upload",
+    "puxado_em":  "2026-11-02"
+}

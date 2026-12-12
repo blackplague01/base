@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Travessia da Babitonga — GameLab Itapoá (Modelo 01)</title>
+  <link rel="stylesheet" href="css/jogo.css">
+</head>
+<body>
+  <div id="game-shell" class="game-shell">
+    <canvas id="game-canvas" aria-label="Jogo Travessia da Babitonga"></canvas>
+
+    <!-- HUD superior (DOM separado do Canvas) -->
+    <header id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-group">
+        <div class="hud-pill" title="Integridade da canoa">
+          <span class="hud-label">Canoa</span>
+          <span id="hud-hearts" class="hud-hearts">♥♥♥</span>
+        </div>
+        <div class="hud-pill" title="Pontuação total">
+          <span class="hud-label">Pontos</span>
+          <strong id="hud-score">0</strong>
+        </div>
+      </div>
+
+      <div class="hud-progress-wrap" title="Distância até o Trapiche de Itapoá">
+        <div class="hud-progress-labels">
+          <span>Baía</span>
+          <span id="hud-dist">0%</span>
+          <span>Trapiche</span>
+        </div>
+        <div class="hud-progress-track">
+          <div id="hud-progress-bar" class="hud-progress-bar"></div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-actions">
+        <button id="btn-mute" class="icon-btn" type="button" aria-label="Alternar som" title="Som">🔊</button>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="Pausar jogo" title="Pausar">⏸</button>
+      </div>
+    </header>
+
+    <!-- Toast de curiosidade caiçara ao coletar garrafa/avistamento -->
+    <div id="lore-toast" class="lore-toast hidden" role="status" aria-live="polite">
+      <span id="lore-tag" class="lore-tag">Memória da Baía</span>
+      <p id="lore-text"></p>
+    </div>
+
+    <!-- Controles touch discretos para celular -->
+    <div id="touch-controls" class="touch-controls hidden" aria-label="Controles de toque">
+      <button id="btn-boost" class="boost-btn" type="button">Remar Forte</button>
+      <span class="touch-hint">Arraste o dedo na água para guiar a canoa</span>
+    </div>
+
+    <!-- Tela Inicial -->
+    <section id="screen-menu" class="overlay-screen">
+      <div class="card">
+        <span class="badge">GameLab Itapoá · Protótipo 01</span>
+        <h1>Travessia da Babitonga</h1>
+        <p class="subtitle">
+          Conduza sua canoa caiçara pelo entardecer da Baía da Babitonga até o Trapiche de Itapoá.
+          Aviste <strong>toninhas</strong> e <strong>guarás</strong>, resgate memórias locais e desvie dos troncos e redes.
+        </p>
+
+        <div class="legend-grid">
+          <div class="legend-item">
+            <span class="dot dot-toninha"></span>
+            <span><strong>Toninha</strong> +150 pts</span>
+          </div>
+          <div class="legend-item">
+            <span class="dot dot-guara"></span>
+            <span><strong>Guará</strong> +120 pts</span>
+          </div>
+          <div class="legend-item">
+            <span class="dot dot-memoria"></span>
+            <span><strong>Memória</strong> +200 pts</span>
+          </div>
+          <div class="legend-item">
+            <span class="dot dot-perigo"></span>
+            <span><strong>Tronco / Rede</strong> Desvie!</span>
+          </div>
+        </div>
+
+        <div class="controls-box">
+          <span><strong>PC:</strong> Setas / WASD + Espaço (remada forte)</span>
+          <span><strong>Celular:</strong> Arraste na tela + botão Remar Forte</span>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-start" class="btn-primary" type="button">Iniciar Travessia</button>
+          <button id="btn-code" class="btn-secondary" type="button">Por dentro do código</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela de Pausa -->
+    <section id="screen-pause" class="overlay-screen hidden">
+      <div class="card card-compact">
+        <span class="badge">Maré em pausa</span>
+        <h2>Travessia Pausada</h2>
+        <div class="btn-row">
+          <button id="btn-resume" class="btn-primary" type="button">Continuar</button>
+          <button id="btn-restart-pause" class="btn-secondary" type="button">Recomeçar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela Final (Vitória ou Naufrágio) -->
+    <section id="screen-end" class="overlay-screen hidden">
+      <div class="card">
+        <span id="end-badge" class="badge">Chegada ao Trapiche</span>
+        <h2 id="end-title">Travessia Concluída!</h2>
+        <p id="end-desc" class="subtitle"></p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Pontuação</span>
+            <strong id="stat-score">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Toninhas</span>
+            <strong id="stat-toninhas">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Guarás</span>
+            <strong id="stat-guaras">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Memórias</span>
+            <strong id="stat-memorias">0</strong>
+          </div>
+        </div>
+
+        <div id="end-discoveries" class="discoveries hidden">
+          <h3>Registros coletados na Baía</h3>
+          <ul id="discoveries-list"></ul>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-play-again" class="btn-primary" type="button">Remar Novamente</button>
+          <button id="btn-end-code" class="btn-secondary" type="button">Ver arquitetura</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal Didático: Por dentro do código -->
+    <section id="screen-code" class="overlay-screen hidden" aria-modal="true" role="dialog">
+      <div class="card card-code">
+        <span class="badge">Método GameLab Itapoá</span>
+        <h2>Como este jogo foi construído</h2>
+        <p class="subtitle">
+          Este protótipo é o primeiro modelo aberto que os alunos desmontam e modificam na oficina:
+        </p>
+        <ul class="arch-list">
+          <li><strong>1. Contexto &amp; Território (<code>config.js</code>):</strong> fauna real da Babitonga (toninha e guará), velocidade da maré e memórias caiçaras em dados editáveis.</li>
+          <li><strong>2. Física &amp; Mundo (<code>world.js</code>):</strong> movimento suave da canoa, geração equilibrada de obstáculos, colisões circulares e progressão até o trapiche.</li>
+          <li><strong>3. Arte Procedural (<code>renderer.js</code>):</strong> 100% Canvas HTML5 sem arquivos pesados — água animada, pôr do sol dinâmico, canoa, toninhas e guarás desenhados por código.</li>
+          <li><strong>4. Áudio Web Seguro (<code>audio.js</code>):</strong> sintetizador nativo em Web Audio API desbloqueado no primeiro toque (roda sem travar em celulares).</li>
+        </ul>
+        <p class="arch-note">
+          Licença aberta para estudo e modificação. Zero dependências proprietárias.
+        </p>
+        <div class="btn-row">
+          <button id="btn-close-code" class="btn-primary" type="button">Voltar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

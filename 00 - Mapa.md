@@ -2,7 +2,7 @@
 
 > **Para que serve:** responder em cinco minutos a «onde está o quê» e «onde o agente procura».
 > **Regra:** se este mapa contradiz o código, ==o código vence== — e o mapa corrige-se no mesmo dia.
-> **Última verificação:** 2026-10-23, medida no filesystem (não de memória).
+> **Última verificação:** 2026-11-27, medida no filesystem (não de memória).
 
 ---
 
@@ -19,7 +19,7 @@
 
 | Árvore | O que é | Notas `.md` | No Obsidian? |
 |---|---|---:|---|
-| **`C:\Users\marcu\Raven\`** | **o vault soberano (`RAVEN_HOME`)** — a Estação, o Palácio e o Ofício | 638 *(258 sem `node_modules`)* | **sim** |
+| **`C:\Users\marcu\Raven\`** | **o vault soberano (`RAVEN_HOME`)** — a Estação, o Palácio, o Ofício, o Estudo e o GameLab | 442 *(sem `node_modules`/`.venv`)* | **sim** |
 | `C:\Users\marcu\Documents\abismo\Docs_woi\` | **só a saída de relatórios do addon** (`05 - Auditorias/`) — já sem documentação | 0 | não |
 | `C:\Users\marcu\Documents\abismo\Docs_abismo\` | **Produto 1: Whisper of Ink · Abismo** — o jogo (planos, estado, auditorias, catálogos) | 73 *(27 planos)* | não |
 
@@ -62,21 +62,22 @@ notas reais.
 
 | Caminho | O quê | Notas |
 |---|---|---:|
-| **`01 - Raven/`** | **o PALÁCIO** — a memória canónica | 124 |
-| ↳ `memoria/` | conhecimento vivo — **escrita do agente** | 59 *(81 recursivo)* |
-| ↳ `contextos_diversos/` | contextos curados — **escrita do Criador** | 44 (+17) |
+| **`01 - Raven/`** | **o PALÁCIO** — a memória canónica | 148 |
+| ↳ `memoria/` | conhecimento vivo — **escrita do agente** | 66 *(100 recursivo)* |
+| ↳ `contextos_diversos/` | contextos curados — **escrita do Criador** | 41 *(44 recursivo)* |
 | ↳ `backups/` | **excepção declarada (23/10):** cópia de dados de clientes — ver `02 - ArtOfBlackPlague/00 - ESTADO.md` | — |
-| **`02 - ArtOfBlackPlague/`** | **o OFÍCIO** — o artista: criações, processo, portfólio | 1 |
-| `04 - Estacao/01-planos/` | **os planos da estação** | 19 (13 em `Estacao/` + 6 transversais) |
-| ↳ `Estacao/` | consola, hub, TUI, canais, rede, sessões, visão, pontes, o mestre do host | 13 |
-| `04 - Estacao/02-arquitetura/` | **a arquitetura da estação** (mapa funcional, constituição, voz) | 8 |
-| **`05 - Raven-Addon/`** | **o PRODUTO ADDON** — planos (36) + arquitetura (8) · **em pousio** | 45 |
+| **`02 - ArtOfBlackPlague/`** | **o OFÍCIO** — o artista: criações (`flash-instagram/`, `cobertura-gustavo/`, `lora-dataset/`), processo, portfólio | 7 |
+| `04 - Estacao/01-planos/` | **os planos da estação** | 36 *(30 em `Estacao/` + 6 transversais)* |
+| ↳ `Estacao/` | consola, hub, TUI, canais, rede, sessões, visão, pontes, o mestre do host | 30 |
+| `04 - Estacao/02-arquitetura/` | **a arquitetura da estação** (mapa funcional, constituição, voz) | 10 |
+| **`05 - Raven-Addon/`** | **o PRODUTO ADDON** — planos + arquitetura · **em pousio** | 46 |
+| **`06 - GameLab-Itapoa/`** | **o PROJETO CULTURAL** — formação em jogos digitais/IA (Itapoá/SC), caderno de mestrado, site vitrine e Jogo 01 (`site/`) | 11 |
 | `04 - Estacao/05-arquivo-morto/` | histórico — **nunca evocado** | 16 |
-| `04 - Estacao/consola/` | **a consola** (React + Vite + R3F) — 60 ficheiros em `src/` | 334 *(node_modules)* |
-| `04 - Estacao/visor/` | **o hub** (`servidor.py`, 4 720 linhas) + o Atendimento | 3 |
+| `04 - Estacao/consola/` | **a consola** (React + Vite + R3F) | 2 *(sem `node_modules`)* |
+| `04 - Estacao/visor/` | **o hub** (`servidor.py`, 5 887 linhas) + o Atendimento | 3 |
 | `04 - Estacao/tts_bridge/` | **a voz** — Kokoro na ponte `8123` (emancipada do `abismo/tools/`) | — |
 | `.opencode/plugin/visor_raven.ts` | **o nervo** — fala com o opencode e publica em `04 - Estacao/visor/` | — |
-| `auditorias/` · `03 - Estudo-ACT/` · `material a ser curado/` | arquivo, estudo, material por curar | 7 · 24 · 3 |
+| `auditorias/` · `03 - Estudo-ACT/` · `material a ser curado/` | arquivo, estudo, material por curar | 7 · 128 · 5 |
 
 > **Emancipação Soberana (2026-10-23):** A Raven deixou de morar em `abismo\docs\` e mudou-se para a sua própria casa soberana em **`C:\Users\marcu\Raven\`** (com o seu próprio repositório Git e a voz `tts_bridge/` integrada em `04 - Estacao/`). ==A Raven é o sistema soberano; o Jogo (`abismo`) e o Addon (`raven_copilot`) são produtos externos nos quais ela trabalha.==
 
@@ -135,7 +136,13 @@ iPad ──▶ Vite :5173 ──proxy──▶ hub :8770 ──▶ canais ──
 
 ---
 
-## 6. O estado a 2026-10-23
+## 6. O estado a 2026-11-27
+
+* **Recontagem medida no filesystem (27/11):** o vault soberano chegou a **442 notas `.md`** (sem `node_modules`/`.venv`). `01 - Raven/` está em **148 notas** (`100` em `memoria/`, `44` em `contextos_diversos/`), `03 - Estudo-ACT/` subiu para **128**, `04 - Estacao/` soma **72** (`servidor.py` com **5 887 linhas**), e `05 - Raven-Addon/` tem **46**.
+* **Novo domínio irmão integrado (`06 - GameLab-Itapoa/`, 11 notas):** projeto cultural de formação em jogos digitais e IA em Itapoá/SC, com site vitrine e Protótipo Zero (*Travessia da Babitonga*) rodando em `site/`.
+* **`02 - ArtOfBlackPlague/` (7 notas):** ganhou `processo/` (`cobertura.md`, `orcamento.md`), `portfolio/` (`instagram.md`, CV), `criacoes/cobertura-gustavo/` e o dataset visual curado em `criacoes/lora-dataset/` (**31 peças core** + **4 de papel revisadas** + **1 biomecânico** + **8 separadas**, com legendas `.txt` prontas para 16 GB VRAM).
+
+### Histórico anterior (2026-10-23)
 
 * **O mapa foi medido outra vez (23/10).** As notas do Palácio são **124** (não 112), os módulos
   de `memoria/` **59** (81 com subpastas), o `servidor.py` tem **4 720** linhas, e o vault tem

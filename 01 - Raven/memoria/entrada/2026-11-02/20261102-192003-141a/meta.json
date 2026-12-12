@@ -1,0 +1,13 @@
+{
+    "id":  "20261102-192003-141a",
+    "ts":  "2026-11-02T22:20:03.581Z",
+    "tipo":  "nota",
+    "texto":  "teste de auto-lido",
+    "url":  "",
+    "anexo":  null,
+    "estado":  "novo",
+    "origem":  "telemovel",
+    "descartado":  "2026-11-02",
+    "motivo":  "prova tecnica (estado lido/novo)",
+    "puxado_em":  "2026-11-02"
+}

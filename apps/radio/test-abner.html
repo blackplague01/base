@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Teste Abner Theme (Reimagined)</title>
+    <style>
+        body { background: #111; color: #0f0; font-family: monospace; padding: 20px; }
+        button { background: #0f0; color: #000; border: none; padding: 15px 30px; font-size: 18px; cursor: pointer; margin: 10px; }
+        button:hover { background: #0a0; }
+        #log { margin-top: 20px; white-space: pre-wrap; font-size: 12px; max-height: 400px; overflow-y: auto; }
+        h3 { color: #888; }
+    </style>
+</head>
+<body>
+    <h1>Abner Theme — Dark Reimagined</h1>
+    <p>5 layers processadas do MP3 original: pitch shift, reverb, delay, filtros</p>
+    <button id="btn-start">INICIAR</button>
+    <button id="btn-stop">PARAR</button>
+    <div id="log"></div>
+
+    <script src="raw/abner-theme.js"></script>
+
+    <script>
+        const logEl = document.getElementById('log');
+        function log(msg) {
+            const line = document.createElement('div');
+            line.textContent = '> ' + msg;
+            logEl.appendChild(line);
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        log('Script carregado. AudioSystem: ' + (window.AudioSystem ? 'OK' : 'FALHOU'));
+
+        document.getElementById('btn-start').addEventListener('click', async () => {
+            try {
+                log('Init...');
+                window.AudioSystem.init();
+
+                if (window.AudioSystem.ctx.state === 'suspended') {
+                    await window.AudioSystem.ctx.resume();
+                }
+
+                log('Carregando MP3...');
+                await window.AudioSystem.loadBuffer();
+                log('MP3 OK (' + window.AudioSystem.buffer.duration.toFixed(1) + 's)');
+
+                log('Iniciando 5 layers...');
+                window.AudioSystem.startLoop();
+                log('=== TOCANDO ===');
+
+            } catch (err) {
+                log('ERRO: ' + err.message);
+            }
+        });
+
+        document.getElementById('btn-stop').addEventListener('click', () => {
+            window.AudioSystem.stop();
+            log('Parado.');
+        });
+    </script>
+</body>
+</html>

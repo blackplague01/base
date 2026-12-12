@@ -616,10 +616,12 @@ export function MesaIdeiasPublicacoesCard({ mercurio }: { mercurio?: PainelMercu
   const todas = useMemo(() => {
     const mapa = new Map<string, PublicacaoHojeItem>()
     for (const p of mercurio?.publicacoes_hoje ?? []) {
-      mapa.set(p.id, p)
+      const chave = p.palacio_id ? `pal_${p.palacio_id}` : p.id
+      if (!mapa.has(chave)) mapa.set(chave, p)
     }
     for (const p of mercurio?.publicacoes_mercurio ?? []) {
-      if (!mapa.has(p.id)) mapa.set(p.id, p)
+      const chave = p.palacio_id ? `pal_${p.palacio_id}` : p.id
+      if (!mapa.has(chave)) mapa.set(chave, p)
     }
     return Array.from(mapa.values())
   }, [mercurio?.publicacoes_hoje, mercurio?.publicacoes_mercurio])

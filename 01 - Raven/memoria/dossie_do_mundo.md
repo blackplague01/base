@@ -1,4 +1,4 @@
-﻿# 🜁 DOSSIÊ DO MUNDO — Mapa dos vivos do abismo
+# 🜁 DOSSIÊ DO MUNDO — Mapa dos vivos do abismo
 
 > **Fonte:** raven_interesses.md (interesse vivo) e player.md (avatar Elias).
 

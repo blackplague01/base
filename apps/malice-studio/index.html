@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MALICE STUDIO · Sidecar Forge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/studio.css" />
+</head>
+<body>
+  <div id="studio-app" class="studio-app">
+    <!-- Top Gothic Studio Header -->
+    <header id="studio-header" class="studio-header">
+      <div class="header-brand">
+        <span class="brand-sigil" aria-hidden="true">🩸</span>
+        <div class="brand-titles">
+          <h1 class="brand-title">MALICE STUDIO</h1>
+          <span class="brand-subtitle">VOID_OS · GODOT 4.7 · v2.0</span>
+        </div>
+      </div>
+
+      <nav class="studio-tabs" role="tablist" aria-label="Editores do Malice Studio">
+        <button
+          type="button"
+          class="studio-tab is-active"
+          id="tab-btn-actors"
+          role="tab"
+          aria-selected="true"
+          aria-controls="tab-actors"
+          data-tab="actors"
+        >
+          <span class="tab-index">[1]</span>
+          <span class="tab-label">Atores &amp; .tres</span>
+        </button>
+        <button
+          type="button"
+          class="studio-tab"
+          id="tab-btn-narrative"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-narrative"
+          data-tab="narrative"
+        >
+          <span class="tab-index">[2]</span>
+          <span class="tab-label">Grafos Narrativos</span>
+        </button>
+        <button
+          type="button"
+          class="studio-tab"
+          id="tab-btn-campaign"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-campaign"
+          data-tab="campaign"
+        >
+          <span class="tab-index">[3]</span>
+          <span class="tab-label">Campanha &amp; Campo</span>
+        </button>
+      </nav>
+
+      <div class="header-bridge" id="bridge-status-panel" title="Bridge Local · C:\Users\marcu\Documents\malice">
+        <button
+          type="button"
+          class="stage-header-toggle is-active"
+          id="btn-header-toggle-stage"
+          title="Abrir ou Recolher o Palco 3D em qualquer aba"
+          aria-pressed="true"
+        >
+          <span aria-hidden="true">◧</span>
+          <span>Palco 3D</span>
+        </button>
+        <div class="bridge-indicator is-loading" id="bridge-indicator" title="Projeto Malice: C:\Users\marcu\Documents\malice">
+          <span class="bridge-dot" aria-hidden="true"></span>
+          <span class="bridge-label" id="bridge-status-text">Conectando...</span>
+        </div>
+        <div class="bridge-counts" id="bridge-counts" aria-live="polite">
+          <span class="count-chip" id="count-enemies" title="Inimigos (.tres)">E:--</span>
+          <span class="count-chip" id="count-npcs" title="NPCs (.tres)">N:--</span>
+          <span class="count-chip" id="count-narratives" title="Grafos (.json)">G:--</span>
+          <span class="count-chip" id="count-items" title="Itens (.tres)">I:--</span>
+        </div>
+        <button
+          type="button"
+          class="btn-icon"
+          id="btn-refresh-bridge"
+          title="Reverificar conexão com a Bridge Local"
+          aria-label="Reverificar conexão com a Bridge Local"
+        >↻</button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <main id="studio-workspace" class="studio-workspace">
+      <!-- Persistent 3D Stage Panel -->
+      <section id="stage-panel" class="stage-panel" aria-label="Palco 3D de Atores e Atmosfera">
+        <div class="stage-topbar">
+          <div class="stage-actor-meta">
+            <span class="stage-badge" id="stage-actor-kind">PALCO 3D</span>
+            <span class="stage-actor-name" id="stage-actor-name">Nenhum ator selecionado</span>
+            <span class="stage-model-path" id="stage-model-path">—</span>
+          </div>
+
+          <div class="stage-mini-controls">
+            <button type="button" class="stage-mini-btn" id="btn-stage-reset-cam" title="Resetar Câmera Orbital">
+              ⌖ Câmera
+            </button>
+            <button type="button" class="stage-mini-btn" id="btn-stage-autorotate" title="Alternar Rotação Automática" aria-pressed="false">
+              ⟳ Giro
+            </button>
+            <button type="button" class="stage-mini-btn" id="btn-stage-wireframe" title="Alternar Wireframe" aria-pressed="false">
+              ◫ Malha
+            </button>
+            <button type="button" class="stage-mini-btn is-active" id="btn-stage-grid" title="Alternar Grade Métrica" aria-pressed="true">
+              ⊞ Grade
+            </button>
+            <button type="button" class="stage-mini-btn stage-collapse-btn" id="btn-stage-collapse" title="Recolher ou Expandir Palco 3D" aria-pressed="false">
+              ◧
+            </button>
+          </div>
+        </div>
+
+        <div class="stage-viewport-wrap">
+          <!-- Pure Three.js Canvas Host (Véu entre Mundos: Canvas renders 3D only) -->
+          <div id="stage-canvas-host" class="stage-canvas-host"></div>
+
+          <!-- Decoupled DOM Overlays (updated exclusively via EngineRegistry events) -->
+          <div id="stage-overlay-status" class="stage-overlay-status">
+            <span class="overlay-sigil">◈</span>
+            <span id="stage-overlay-text">Selecione um ator para materializar o modelo .glb</span>
+          </div>
+
+          <div id="stage-atmosphere-pill" class="stage-atmosphere-pill" title="Estado atual do Campo Paramétrico no palco 3D">
+            <span class="atmo-item">PAR <strong id="atmo-paranoia">0.35</strong></span>
+            <span class="atmo-item">ESC <strong id="atmo-escassez">0.50</strong></span>
+            <span class="atmo-item">EST <strong id="atmo-estranheza">0.25</strong></span>
+            <span class="atmo-item">ACU <strong id="atmo-acustica">0.40</strong></span>
+            <span class="atmo-item">POÇO <strong id="atmo-poco">1</strong></span>
+          </div>
+        </div>
+
+        <!-- 2-Row Compact DOM Animation Transport Bar -->
+        <div id="stage-transport" class="stage-transport">
+          <div class="transport-row transport-row-controls">
+            <button
+              type="button"
+              class="transport-btn transport-play"
+              id="transport-play-btn"
+              title="Reproduzir / Pausar Animação"
+              disabled
+            >▶</button>
+
+            <select
+              id="transport-clip-select"
+              class="transport-select"
+              aria-label="Clipe de animação do modelo 3D"
+              disabled
+            >
+              <option value="">Sem clipes carregados</option>
+            </select>
+
+            <button
+              type="button"
+              class="transport-btn is-active"
+              id="transport-loop-btn"
+              title="Loop Contínuo"
+              aria-pressed="true"
+              disabled
+            >∞</button>
+
+            <select
+              id="transport-speed-select"
+              class="transport-speed"
+              aria-label="Velocidade da animação"
+              title="Velocidade da animação"
+              disabled
+            >
+              <option value="0.25">0.25x</option>
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2.0x</option>
+            </select>
+          </div>
+
+          <div class="transport-row transport-row-timeline">
+            <input
+              type="range"
+              id="transport-scrubber"
+              class="transport-scrubber"
+              min="0"
+              max="1000"
+              value="0"
+              step="1"
+              aria-label="Linha do tempo da animação"
+              disabled
+            />
+            <span id="transport-timecode" class="transport-timecode">0.00s / 0.00s</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Collapsed Stage Re-open Handle -->
+      <button
+        type="button"
+        id="btn-stage-expand-rail"
+        class="stage-expand-rail"
+        title="Expandir Palco 3D"
+        aria-label="Expandir Palco 3D"
+      >
+        <span>PALCO 3D</span>
+        <span>◨</span>
+      </button>
+
+      <!-- Right / Expanded Editor Workspace -->
+      <section id="editor-panel" class="editor-panel" aria-label="Área de Edição">
+        <div id="tab-actors" class="tab-pane is-active" role="tabpanel" aria-labelledby="tab-btn-actors"></div>
+        <div id="tab-narrative" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-narrative" hidden></div>
+        <div id="tab-campaign" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-campaign" hidden></div>
+      </section>
+    </main>
+
+    <!-- Toast Notifications Host -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <!-- Three.js r128 Vendor Stack (Ordered Global Scripts) -->
+  <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/fflate.min.js"></script>
+  <script src="./vendor/SkeletonUtils.js"></script>
+  <script src="./vendor/GLTFLoader.js"></script>
+  <script src="./vendor/FBXLoader.js"></script>
+  <script src="./vendor/OrbitControls.js"></script>
+
+  <!-- Malice Studio ES6 Orchestrator -->
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
