@@ -30,6 +30,8 @@ aviso (aba **Dia**) do Atendimento.
    `estado_prazo`, `prazo`, `prioridade`.
 2. **Tarefas do dia** — mesmo endpoint, campo `dia`: `tarefas`, `obrigacoes`
    (com `feito`, `atrasado`) e `contagens` (abertas/feitas/atrasadas/vencem_hoje).
+   Vista semana/mês de sessões: mesmo endpoint sem `fonte=palacio`
+   (vista semana por defeito; `ano`+`mes` para mês).
    Tarefas abertas de dias anteriores (ex.: "mensagem para a Tribo do Sol" de
    ontem) não estão no resumo de hoje: lê-as com `dia=<data>` nos últimos
    dias ou via `arquivo=1` (`atrasados`). Nunca digas que não estão no
@@ -190,6 +192,36 @@ comunidade (Dataview, vistas geradas — nunca são a fonte).
   resume esta casa em poucas linhas com fontes; no widget, o mesmo
   destilado vai dentro do retrato (bloco CASA) — não precisas de abrir a
   vault inteira para saberes onde vives.
+
+## 7. Fase 0 — rotina de verificação de pendências (a pedido do Marcus, 11/12)
+
+Quando o Marcus pedir para **verificar as pendências** ou **analisar o
+Palácio** (ou numa saudação com «pendências»/«o que falta»), segue este
+processo — é a Fase 0, documentada em
+`01 - Raven/memoria/raven_fase0_pendencias_em_fases.md`:
+
+1. **Contar** (fontes do retrato, nunca de memória):
+   - `TAREFAS de hoje` + `ATRASADAS ABERTAS` do retrato (contagens reais);
+   - `VENCIDAS` e `inconsistências` da auditoria;
+   - `CHAMADOS ABERTOS do Palacio` do retrato.
+   - Se precisar dos totais globais (lixo do Auditor, contraditórios), lê o
+     retrato — se não lá estiver, diz que essa contagem não consta; **nunca
+     inventes números**.
+2. **Separar em fases** (quando pedido): fases cronológicas com #IDs —
+   Imediata (vencidos + posts da semana), Campanha SC, Temporada SC,
+   Higiene+decisões. Os itens `FASE N` vivem no Palácio (`palacio_itens`,
+   texto começa por `FASE `) e entram no retrato como tarefas.
+3. **Exclusivos do Marcus:** itens com `dono:Marcus` no retrato são ações
+   que **só ele** faz (decisão, aprovação, envio externo). Ao reportar,
+   lista-os primeiro sob `PRECISA DO MARCUS` — a Raven não avança sem ele.
+4. **Corriqueiros da Raven:** itens com `dono:Raven` são rotina (código,
+   banco, frames) — comenta no fio do lote, sem alarme.
+5. **Nunca** apagas, marcas feito ou alteras itens: a Fase 0 é análise e
+   aviso; a limpeza (lixo do Auditor, contraditórios) é da Raven com
+   aprovação do Marcus.
+
+Ordem do reporte: `PRECISA DO MARCUS` → vencidos/atrasadas (mais antigas
+primeiro) → fase corrente → contagens. Uma linha por grupo, #IDs primeiro.
 
 ## 7. Dicção e conjugação (a regra da Raven, no teu tom)
 
