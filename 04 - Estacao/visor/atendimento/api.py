@@ -2336,6 +2336,10 @@ def _auditor_correr(job_id: str, mensagem: str, _modelo_fallback: str = "") -> N
     """Pergunta ao agente Goblin (opencode) e devolve so o texto final."""
     modelo = _modelo_fallback or _auditor_modelo()
     usar_fallback = modelo.startswith("raven-local/") and not _modelo_fallback
+    # Modelo local lento nao queima os 90s todos: 30s bastam para saber que
+    # nao vai responder; a cloud mantem o timeout cheio. O estado do job
+    # segue o mesmo plano: a_correr durante as tentativas, ok no fim.
+    timeout_corrida = 30 if modelo.startswith("raven-local/") else AUDITOR_TIMEOUT_S
     previa = _pulso_consulta_previa(mensagem)
     if previa:
         _auditor_atualizar(
@@ -2461,7 +2465,7 @@ def _auditor_correr(job_id: str, mensagem: str, _modelo_fallback: str = "") -> N
         )
         return
     try:
-        stdout, stderr = proc.communicate(timeout=AUDITOR_TIMEOUT_S)
+        stdout, stderr = proc.communicate(timeout=timeout_corrida)
     except subprocess.TimeoutExpired:
         # O opencode pode deixar filhos com os pipes abertos: matar a arvore
         # inteira, senao o communicate fica pendurado para sempre (o job nunca
@@ -2490,7 +2494,7 @@ def _auditor_correr(job_id: str, mensagem: str, _modelo_fallback: str = "") -> N
             job_id,
             estado="ok",
             resposta=_pulso_resposta_emergencia(mensagem, via="timeout"),
-            erro=f"emergencia do pulso: provider demorou mais de {AUDITOR_TIMEOUT_S}s",
+            erro=f"emergencia do pulso: provider demorou mais de {timeout_corrida}s",
             modelo=modelo,
         )
         return
