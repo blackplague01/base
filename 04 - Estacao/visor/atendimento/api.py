@@ -1714,7 +1714,7 @@ def _widget_contexto() -> str:
         "OLED, Obsidian Slate, Catedral Ametista, Terminal Esmeralda "
         "(+ Personalizado, que guarda as cores escolhidas fundo/texto/acento). Sinal pago (>0) muda a situacao para pago "
         "(se valida) e abre tarefa de esboco com proxima acao em 2 dias. "
-        "valor_pago e o que o cliente ja pagou (texto numerico na ficha); "
+        "Fluxo do cliente (tatuagem): sem data -> sinal pago (esboco, proxima acao em 2 dias) -> agendado (data marcada, sessao na Agenda) -> tatuei (sessao realizada) -> retoque/pos quando houver; fechado/perdido saem do fluxo. Pergunta de fluxo responde por etapas; cliente concreto so com nome/#ID do retrato. Modo local sem provider: respondes por slots do retrato com fragmentos variados sem repetir a ultima frase da intencao; o que nao couber nos slots vai ao provider e, se falhar, fica lacuna registada. valor_pago e o que o cliente ja pagou (texto numerico na ficha); "
         "saldo = valor_total - valor_pago. "
         "AGENDA: semana por omissao (comeca na segunda); ano+mes = mes; "
         "dia = dia (parametros no hub); capacidade padrao 8 h/dia de "

@@ -413,6 +413,11 @@ export function PalacioHojeCard({
         ? MSG.formatarAlerta(ids, auditoria.postadas, auditoria.total)
         : MSG.formatarTudoEmDia(auditoria.postadas, auditoria.total)
     }
+    if (/(fluxo|etapas? (do|da) (cliente|tatuagem|atendimento)|como funciona.*(cliente|tatuagem)|tatuei)/.test(t)) {
+      const etapas =
+        'sem data -> sinal pago (abre esboco, proxima acao em 2 dias) -> agendado (data marcada, sessao na Agenda) -> tatuei (sessao realizada) -> retoque/pos quando houver; fechado/perdido saem do fluxo'
+      return `Fluxo do cliente na casa: ${etapas}. Agora: ${contagensFrase}.${destaque} Cliente concreto: da-me nome ou #ID que eu procuro no retrato.`
+    }
     if (/(placar|dono da vez|gamificacao|quem esta ganhando|quem.*ganhando)/.test(t)) {
       const placar = contarPlacar(governanca)
       if (placar) {
