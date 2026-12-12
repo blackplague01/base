@@ -27,16 +27,16 @@
 | Retrato (auditoria, governança, Mesa, financeiro, emergências, chamados 24h) | ✓ | payload ao vivo confere; modelo cita certo |
 | Widget Hoje — banco local (saudação, conversa, identidade, onde, função, gosto, correção, fluxo, emergências×4, placar, sugestão, perguntas, post novo, campanha/story/post/carrossel) | ✓ | ciclo de 100 rodadas ao vivo, todas locais |
 | /oi detalhado e /clear | ✓ | usados na sessão ao vivo |
-| Banner Dia (mesmo card compacto) | △ mesmo código do chat; não fotografado nesta auditoria | — |
+| Banner Dia (mesmo card compacto) | ✓ verificado ao vivo: Goblin AO VIVO + lista de urgências + título `(!)`; a linha de texto das emergências fica no chat da Hoje (no banner contam para som/título) |
 | Som de alerta (60s) e título `(!)` | △ assinatura e título verificados no DOM; áudio não auditado (sem saída neste ambiente) | — |
 | F5 a meio de pergunta (retoma job) | ✓ provado antes; código intacto | — |
 | Continuidade (histórico capado ao provider) | ✓ em uso nas sessões formais | — |
 | Teatro zero-token (cena com callbacks e fecho) | ✓ 10 batidas ao vivo | `EMERGENCIA-CONVERSA-E-TEATRO.md` |
 | Teatro provider (jogo formal 10 rondas) | ✓ | `JOGO-TEATRO-10.md` |
 | Palco camadas: preview/salvar/versões (backend) | ✓ teste unitário (md5, sem escrita no preview) | `PESQUISA-PALCO-PILHAS.md` §execução |
-| Palco camadas: painel no folhear | △ build verde; não clicado ao vivo (demo ao Marcus pendente) | — |
+| Palco camadas: painel no folhear | ✓ demo ao vivo: carta aberta → texto TESTE → Ensaio (preview no ecrã, nada gravado) → Salvar camadas gravou `01_sucubo_lampiao-post-camadas.png` versão 1 com matriz intacta (artefacto da demo limpo depois) |
 | Skill `palco-composicao` | ✓ criada; invocação ao vivo pendente | — |
-| MCP local (leitura) | △ ferramentas listadas; não exercitadas via cliente MCP nesta auditoria | — |
+| MCP local (leitura) | ✓ exercitado via cliente: initialize com sessão, tools/list (7), `atendimento_status` e `palacio_listar` reais; servidor ficou a escutar na 8790 |
 | Ponte/chamados (canal, Mesa, higiene) | ✓ contagens e segmentos conferidos | esta auditoria |
 | Modelo/seletor no Sistema, timeout 90s classificado | ✓ timeouts observados classificados como erro | registo abaixo |
 
@@ -50,4 +50,4 @@
 
 ## Conclusão da auditoria
 
-Funcionalidades nucleares provadas ao vivo nos dois modos (local zero-token e provider com contexto). Pendências honestas: demo do painel Camadas com o Marcus, verificação audível do som, foto do banner Dia, e exercitar o MCP via cliente. Oportunidades imediatas nos chamados: resumir o fio de 32, cobrar o mais parado (#fdd27b) e distinguir “à espera de mim/dele” nos resumos.
+Funcionalidades nucleares provadas ao vivo nos dois modos (local zero-token e provider com contexto). Pendências honestas que restam: demo completa com o Marcus (aprovação de fundo/modelo numa matriz real), verificação audível do som, e invocar a skill `palco-composicao` numa sessão real de composição. Oportunidades imediatas nos chamados: resumir o fio de 32, cobrar o mais parado (#fdd27b) e distinguir “à espera de mim/dele” nos resumos.
