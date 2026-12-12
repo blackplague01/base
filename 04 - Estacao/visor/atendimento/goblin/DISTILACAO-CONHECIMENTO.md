@@ -125,6 +125,15 @@ Padrão que se repete: a primeira passagem mede; a infiltração é pequena (fra
 3. Sanidade: correr `debug_goblin.py` com 2–3 perguntas já ensinadas (ex.: pendências completas, tarefa atrasada mais antiga, modelo ativo). Se divergirem do `ENSINO.md`, a fonte viva vence e regista-se a divergência.
 4. Só então ensinar: ciclo seguinte do banco (FAQ-D = itens 21–25/categoria) ou o P2 de cobrança com aprovação — sempre pelo pipeline do §4, nunca “conversando até ele aprender”.
 
+## 12. Pulso e página em pulso (Piaget e Vygotsky)
+
+O método acima lido pelas duas teorias que o explicam:
+
+- **Piaget** — os esquemas são as intenções locais e os blocos do contexto; **assimilar** é a pergunta nova cair num esquema existente; **acomodar** é infiltrar a frase/ajustar a regex quando ela falha; **equilibrar** é o ciclo completo “não consta → lacuna registada → infiltração → reteste”. Estágios: do local concreto (slots) ao provider abstrato e daí ao pulso internalizado.
+- **Vygotsky** — a **ZPD** tem três zonas mensuráveis: *sozinho* (local zero-token verificado), *com andaime* (provider acerta com excerto/transcrição) e *ainda não* (lacuna). O **andaime** é o excerto como fonte, a transcrição embutida e a errata formal; o objetivo é **retirá-lo** tema a tema. A **internalização** é o pulso: saber que já vive no retrato quente e responde sem provider.
+
+A **página em pulso** é o instrumento mediador que torna isto visível e accionável: batimento e diff (o que mudou), mapa de ZPD por tema (próximo alvo), esquemas e acomodações (o que mudou e porquê), desequilíbrios em aberto (o que falta reequilibrar) e internalização (quanto ele já responde sozinho). Plano completo, mapa inicial de ZPD e persistência necessária: `PAGINA-PULSO-PLANO.md`. O portão de fases continua a mandar: `EVOLUCAO-GOBLIN-FASES.md`.
+
 ---
 
 **Resumo de bolso:** pergunta → avalia ao vivo → classifica a gaveta → destila uma frase para o sítio certo → reinicia → retesta a mesma pergunta → regista no `ENSINO.md` → commita o lote. Sem prompt novo, não há Goblin novo.
