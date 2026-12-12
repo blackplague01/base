@@ -47,7 +47,7 @@ Colheita (Fase 1 do plano): script novo `scratch/colher_corpus_goblinxx.py` que 
 
 ## 4. Modelo-base e treino (Fase 2)
 
-- **Candidato atual falhado:** `raven-local/qwen2.5:1.5b` — falha em corrida direta (`sem resposta do Goblin — saída 1`, timeouts de 90s) mesmo em perguntas de controlo. Não é base viável sem afinar inferência; registado como erro de configuração, não de conhecimento.
+- **Candidato atual falhado:** `raven-local/qwen2.5:1.5b` — falha em corrida direta (`sem resposta do Goblin — saída 1`, timeouts de 90s) mesmo em perguntas de controlo. Não é base viável sem afinar inferência; registado como erro de configuração, não de conhecimento. **Confirmado a 12/12:** não há servidor Ollama nesta máquina (binário não encontrado no PATH nem nos sítios habituais; `127.0.0.1:11434` mudo, embora o provider `raven-local` esteja definido no `opencode.json` com `qwen2.5:3b` e `1.5b`). Medir candidatos exige instalar o Ollama e puxar o modelo — decisão do Marcus, não se instala às escondidas.
 - **Candidatos a avaliar** (janela de contexto ≥32k para caber retrato ~7k + contexto ~19k + resposta): qwen2.5:3b e qwen2.5:7b quantizados locais (Ollama), medindo latência real nesta máquina antes de qualquer treino.
 - **Receita:** SFT/LoRA sobre o corpus do §3 (só padrões aprovados) + o system do compilado; 1 época de varredura por defeito, parada nos gates do §5 (sem insistir: sobre-treino memoriza contagens).
 - **O que o GoblinXX tem de saber responder ao fim** (critérios do Marcus): vocabulário completo da casa, os seus caminhos de armazenamento (mapa no compilado) e as FAQ (índice da biblioteca + pares FAQ-HOJE/AVANCADO no corpus).
@@ -79,7 +79,7 @@ Colheita (Fase 1 do plano): script novo `scratch/colher_corpus_goblinxx.py` que 
 | Fase | Passo | Prova exigida |
 |---|---|---|
 | 0 | Compilado-fonte v0.1.0 (esta entrega) | gerar 2× = ficheiro idêntico |
-| 1 | Colheita do corpus (treino/validação) | contagens por fonte+tema publicadas no doc do ciclo |
+| 1 | Colheita do corpus (treino/validação) | **Feita 12/12:** `scratch/colher_corpus_goblinxx.py` → `corpus-goblinxx.jsonl` (1.227 pares) + `corpus-goblinxx-validacao.jsonl` (161), só `ok` sem fallbacks; fontes: professora1000 945, ciclo100_c 95, boas-práticas 100, pulso-100 100, probabilidade 50, vocabulário 30, sabor 20, conversa-palco 12, teatro 10, jornada 8, evolução500 parcial 18 |
 | 2 | Medir candidatos locais (latência/janela) | números na máquina, sem treino ainda |
 | 3 | SFT/LoRA do primeiro GoblinXX | artefacto do modelo + comando de treino registados |
 | 4 | Gates do §5 | tabela de resultados no `ENSINO.md` |
