@@ -1449,6 +1449,12 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
             "a correcao nao cabe nos segmentos do pulso; fica como lacuna "
             "para a Raven destilar — repete a peca errada com a frase certa e a fonte."
         )
+    if _tem("anota lacuna", "anotar lacuna", "erro vira nota", "errou") and _tem("lacuna", "nota", "anota"):
+        return cab + (
+            "erro vira nota: anoto a peca errada com a frase certa e a fonte na "
+            "fila de lacunas; o que faltar digo nao consta so sobre essa peca. "
+            "Sim — fica anotado para a Raven destilar."
+        )
     if _tem("mudou", "mudanca", "novidade", "atualizac", "diff"):
         return cab + (diff or "sem mudancas face a batida anterior.")
     if _tem("emergencia", "emergencias", "urgente", "urgentes"):
@@ -1471,7 +1477,14 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
         return cab + (seg.get("GOVERNANCA dono da vez") or "sem governanca no pulso.")
     if _tem("marcus", "precisa", "exclusivo", "so ele", "falta ao marcus"):
         return cab + (seg.get("PRECISA DO MARCUS") or "nada exclusivo do Marcus no pulso.")
-    if _tem("publicada", "publicadas", "postada", "postadas", "publicou"):
+    _foto_explicita_em = _tem(
+        "tem foto", "foto tem", "foto ligada", "sem foto", "qual foto",
+        "mostra foto", "mostra a foto", "foto do", "foto da", "foto de",
+    )
+    if (
+        _tem("publicada", "publicadas", "postada", "postadas", "publicou")
+        or (_tem("link") and _tem("estado", "foto"))
+    ) and not _foto_explicita_em:
         _partes_pub = [seg.get("VENCIDAS por postar", ""), seg.get("PARA HOJE por postar", "")]
         return cab + (" | ".join(p for p in _partes_pub if p)[:1400] or "sem estado de publicacao nos segmentos do pulso.")
     if _tem("foto", "fotos"):
@@ -1580,6 +1593,12 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             "so depois preco, fechado e sem revelar calculo por hora nem baixar o piso; "
             "sinal pago antes do esboco; esboco aprovado antes da agulha."
         )
+    if _tem("anota lacuna", "anotar lacuna", "erro vira nota", "errou") and _tem("lacuna", "nota", "anota"):
+        return cab + (
+            "erro vira nota: anoto a peca errada com a frase certa e a fonte na "
+            "fila de lacunas; o que faltar digo nao consta so sobre essa peca. "
+            "Sim — fica anotado para a Raven destilar."
+        )
     if _tem("mudou", "mudanca", "novidade", "diff", "desde a ultima"):
         return cab + (diff or "sem mudancas face a batida anterior.")
     if _tem("emergencia", "emergencias", "urgente", "urgentes"):
@@ -1590,7 +1609,14 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + (" | ".join(p for p in partes if p) or "sem atrasadas no pulso.")
     if _tem("precisa do marcus", "exclusivos", "falta ao marcus", "so ele faz"):
         return cab + (seg.get("PRECISA DO MARCUS") or "nada exclusivo do Marcus no pulso.")
-    if _tem("publicada", "publicadas", "postada", "postadas", "publicou") and not _tem("tem foto", "foto ligada"):
+    _foto_explicita = _tem(
+        "tem foto", "foto tem", "foto ligada", "sem foto", "qual foto",
+        "mostra foto", "mostra a foto", "foto do", "foto da", "foto de",
+    )
+    if (
+        _tem("publicada", "publicadas", "postada", "postadas", "publicou")
+        or (_tem("link") and _tem("estado", "foto"))
+    ) and not _foto_explicita:
         return None
     if _tem("foto", "fotos"):
         return _foto_resposta(cab, t)

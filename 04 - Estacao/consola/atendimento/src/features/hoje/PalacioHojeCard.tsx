@@ -387,6 +387,20 @@ export function PalacioHojeCard({
     refetchInterval: 30_000,
   })
   const fichaMalha = malhasChatQ.data?.malhas?.find((m) => m.id === fichaAberta) || null
+  const bancadaChatQ = useQuery({
+    queryKey: ['auditor-bancada'],
+    queryFn: () =>
+      get<{
+        pecas?: Array<{
+          id: string
+          titulo: string
+          diff?: string
+          passo?: string
+          lacunas?: Array<unknown>
+        }>
+      }>('/auditor/bancada'),
+    refetchInterval: 30_000,
+  })
   const ultimoAuditor = modelosQ.data?.ultimo
   const ultimoErro =
     ultimoAuditor?.estado === 'erro'
@@ -636,6 +650,10 @@ export function PalacioHojeCard({
         return `${regraLeitura}${recorte}${ehCorrecao ? ' Correção registada para a Raven infiltrar.' : ''}`
       }
       return null
+    }
+    if (/(anota lacuna|anotar lacuna|erro vira nota|errou.*anota|anota.*erro)/.test(t)) {
+      registarLacuna(pergunta, 'tiro de ensino do Mercurio: erro vira nota')
+      return 'Sim — erro vira nota, Marcus: anoto a peça errada com a frase certa e a fonte; o que faltar digo não consta só sobre essa peça. Fica anotado para a Raven destilar.'
     }
     if (/(ordem certa|ordem comercial|antes da agulha|preco e esboco|validar ideia)/.test(t))
       return 'Ordem comercial: validar ideia, região, tamanho e foto primeiro; só depois preço, fechado e sem revelar cálculo por hora nem baixar o piso; sinal pago antes do esboço; esboço aprovado antes da agulha.'
@@ -1708,6 +1726,37 @@ export function PalacioHojeCard({
                 ) : null}
               </div>
             ) : null}
+            <div className="mt-2">
+              <div className="mb-1 text-[9px] font-bold uppercase tracking-wide text-muted">
+                Bancada — resumo (peças do Goblin primeiro)
+              </div>
+              <div className="space-y-1">
+                {(bancadaChatQ.data?.pecas || []).slice(0, 4).map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setFichaAberta(fichaAberta === p.id ? null : p.id)}
+                    className="block w-full rounded-[8px] border border-line bg-panel px-2 py-1.5 text-left hover:border-accent/50"
+                    title={p.passo || p.titulo}
+                  >
+                    <span className="block truncate text-[11px] font-semibold text-txt">
+                      {p.titulo}
+                      {p.lacunas?.length ? (
+                        <span className="ml-1.5 rounded-full bg-warn/20 px-1.5 py-0.5 text-[9px] font-bold text-warn">
+                          lacuna {p.lacunas.length}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="mt-0.5 block truncate text-[10px] text-muted">
+                      {(p.diff || 'sem diff nesta foto').replace(/\b(chm|msg)_[0-9a-z_]+\b/gi, 'um chamado')}
+                    </span>
+                  </button>
+                ))}
+                {!bancadaChatQ.data?.pecas?.length ? (
+                  <span className="text-[10px] text-muted">bancada a montar…</span>
+                ) : null}
+              </div>
+            </div>
           </div>
         </div>
       </section>

@@ -76,9 +76,9 @@
    "sha256": "900c5e43fe6823ad"
   },
   {
-   "bytes": 40512,
+   "bytes": 41382,
    "ficheiro": "ENSINO.md",
-   "sha256": "b0b5536bb1ba01ee"
+   "sha256": "f89c004b220cfac2"
   },
   {
    "bytes": 9100,
@@ -311,6 +311,7 @@
   "comida",
   "medo|temes",
   "orgulho",
+  "(anota lacuna|anotar lacuna|erro vira nota|errou.*anota|anota.*erro)",
   "(ordem certa|ordem comercial|antes da agulha|preco e esboco|validar ideia)",
   "(agrupar|quantos grupos|grupos reais|por que agrupar|o que precisa acompanhar|como contar|contar chamados|confiavel)",
   "(pendencia|pendencias|lista completa|lista atualizada|resumo completo|quais sao as pendencias)",
@@ -342,14 +343,14 @@
    "visor/atendimento/goblin/MALHA-DE-CONTEUDOS.md",
    "visor/atendimento/goblin/*.md"
   ],
-  "gerado_em": "2026-12-12T22:43:52.004144+00:00",
+  "gerado_em": "2026-12-12T23:03:08.824023+00:00",
   "hashes": {
    "armazenamento": "1e71f913b455d44e",
-   "biblioteca": "96dc10fafd8af827",
+   "biblioteca": "23794b5296f33b04",
    "blocos": "92347ddac4eeb33e",
    "ciclos": "fe84e8359a649bd9",
    "instrucoes_corrida": "beeeb9ae32e02f35",
-   "intencoes_locais": "2f972896c6c03a8d",
+   "intencoes_locais": "ca2c8980d4cc2e56",
    "nucleo": "db87fc5bfb2dde56",
    "segmentos_pulso": "334df5a091bf9800",
    "teia_viva": "0282ea1449e44826",
