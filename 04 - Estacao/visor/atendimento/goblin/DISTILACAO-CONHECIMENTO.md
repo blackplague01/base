@@ -106,6 +106,7 @@ Leitura de resultados de ciclo: fatia pequena de cada vez, veredito **estrito** 
 | FAQ avançado — amostra e ciclo 40 | `FAQ-AVANCADO-200.md` | amostra validada; ciclo 40 ≈ 21 certos, séries até 10 | lacunas infiltradas |
 | FAQ-B (itens 11–15/cat., 30) | idem | ~19–21 certos, maior série 6 | 6/6 |
 | FAQ-C (itens 16–20/cat., 30) | idem | 19/30 certos, maior série 11 (bloco Mercúrio completo) | 6/6 (`c50a91a`) |
+| Ciclo de 100 nº3 (itens 21–30/cat.) | `PERGUNTAS-1000.md` | 88/100 certos estritos, maior série 54 (#8–61); 4 timeouts de sondagem recuperados 1 a 1 (4/4) | 6/6 (ponto provider-erro, Tailscale :8443, consola-primeiro/plugin, catálogo dinâmico, Dataview, recusar-lixo) |
 
 Padrão que se repete: a primeira passagem mede; a infiltração é pequena (frases, não rewrites); a recuperação é quase sempre total porque a causa é quase sempre **ausência no prompt**, não incapacidade do modelo.
 

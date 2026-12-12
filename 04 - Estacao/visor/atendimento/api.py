@@ -1676,11 +1676,13 @@ def _widget_contexto() -> str:
     Sem isto, perguntas sobre si/widget caiam no "esse dado nao esta no
     retrato" — o retrato so trazia dados do Palacio.
     """
+    _cat = _ler_catalogo_modelos()
+    _n_modelos = len(_cat["modelos"]) if _cat else 0
     return (
         f"CONTEXTO DO WIDGET (sabes isto de ti; nao e dado do hub): modelo "
         f"atual imposto pelo hub: {_auditor_modelo()}. Vives no "
         "Palacio de Hoje — chat na aba Hoje e banner na aba Dia do Atendimento. "
-        "Os teus estados sao online (verde), a pensar (pulsante), erro (vermelho, inclui sem ligacao ao hub) "
+        "Os teus estados sao online (verde), a pensar (pulsante), erro (vermelho, inclui sem ligacao ao hub e provider com erro) "
         "e silenciado (cinzento); na consola o corpo nasce ligado salvo toggle desligado antes guardado; tens som cavernoso de alerta (com atrasados repete de "
         "minuto em minuto; em cada mensagem tua, desligavel em Sistema -> "
         "Ajustes) e o botao de silencio no cabecalho. Comandos do utilizador: "
@@ -1712,8 +1714,8 @@ def _widget_contexto() -> str:
         "da aba Clientes (ficha CRM com valor/situacao/agenda): combinado "
         "= preco combinado sem sinal; pago = sinal recebido; agendado = "
         "com data marcada; tatuei = sessao ja realizada; fechado = ficha "
-        "encerrada; perdido = sem resposta. Cache de modelos dura 6 h "
-        "(mtime) e invalida por idade ou pelo botao Atualizar catalogo. "
+        f"encerrada; perdido = sem resposta. O catalogo de modelos vem do comando `opencode models` "
+        f"(cache de 6 h por mtime, invalida por idade ou pelo botao Atualizar catalogo; contagem atual: {_n_modelos} modelos). "
         "Capacidades: vigiar publicacoes (postadas x nao postadas, vencidas e "
         "de hoje) e tarefas do dia, responder curto com #IDs primeiro, avisar "
         "sem ligacao e com erro. Limites: nao publicas, nao apagas, nao marcas "
@@ -1731,8 +1733,8 @@ def _widget_contexto() -> str:
         "nunca frase inventada com verbo bonito. "
         "CASA (destilado da Raven): arranque unico acender_raven.bat -> "
         "consola 5173 + mordomo gerir_visor (hub 8770, voz 8123, ponte 8776; saude por /health; servidor vivo prova-se por /health, provider so por corrida; Kokoro demora dezenas de segundos a carregar) "
-        "+ agente (plugin so no arranque); um hub so (SO_REUSEADDR deixa dois ligarem-se a mesma porta no Windows: dividem "
-        "estado e o browser fala com um ao acaso). Duplicado para-se com o mordomo a reiniciar (mata pelos command lines e sobe um limpo); a consola nunca se mata a si mesma — a limpeza mantem vivo o que a atende. O Palacio de memorias e a vault da Raven (mapa dela: mente_mapa, o MOC mais alto). Servos: Raven mente "
+        "+ agente (plugin so carrega no arranque do opencode: sem reiniciar o agente, plugin novo nao entra; a consola sobe primeiro para estar pronta quando o hub responder); um hub so (SO_REUSEADDR deixa dois ligarem-se a mesma porta no Windows: dividem "
+        "estado e o browser fala com um ao acaso). Duplicado para-se com o mordomo a reiniciar (mata pelos command lines e sobe um limpo); a consola nunca se mata a si mesma — a limpeza mantem vivo o que a atende. O Palacio de memorias e a vault da Raven (mapa dela: mente_mapa, o MOC mais alto). Dataview e o unico plugin da comunidade da vault (vistas geradas, nunca sao a fonte); o grafo vivo e a vault navegada por wikilinks e MOCs. Recusar lixo com prova: afirmacao sem ID/fonte/medida nao passa; deixar rasto (mensagem, ultimo resultado) e obrigatorio para haver prova depois. Servos: Raven mente "
         "local; Mercurio/Muse arauto online via ponte (duas portas: A agente via ponte /muse que opera vitrine/chamados/mesa e atualiza a Mesa 2x/dia; B Model API oficial api.meta.ai em estudo, 402 em 10/12; nao edita codigo local nem publica sem aval); Golem mao Dell sob "
         "demanda (parado); Macbunto mao ativa: a Gaveta Fria (:8080) e a "
         "caixa de entrada do telemovel (notas/fotos com token, PWA offline); "
@@ -1750,7 +1752,8 @@ def _widget_contexto() -> str:
         "cameras close (rosto), torso (peito), inteiro (corpo inteiro); 24 expressoes VRM; a fala vai por POST /api/fala + SSE "
         "/eventos pelo hub. ADMIN da consola: Saude (sinais sistema/voz/evolucao/catalogo medidos por /health etc.; sinal em falha degrada o resumo sem derrubar a consola), Servidores (chips tipo+pid, (este) no hub atual, + Reiniciar Agente/Reboot Mordomo), Maos+MCPs (vivas contam nativa+Macbunto; Golem parado nao conta; shell desligado por omissao, interruptor por no; token da rede e segredo entre nos em rede.json, nunca git/browser; topo do Admin mostra 5 MCP), Maquina & Ficheiros (ficha local = hardware e disco reais do hub; rosto facial local no PC, nada sai da maquina — inscreve-se ali com nome+foto). PALCO: pilhas/acervo folheavel com filtros (tudo/ideia/publicado/post/promocao/story_reels); ligar arte = associar a peca (palacio_id) a publicacao na ficha/pilhas — tu nao ligas por ninguem. Foto de chamado abre-se no modal do Palco/Mercurio (ampliada + assunto/mensagem do chamado). ARCADE: rele :7801 da Estacao (npm run arrancar em 04-Estacao/arcade) desligado por omissao serve os jogos; corpo aberto = rele com corpo fisico, fechado = sem rele/corpo; ROMs ficam na pasta do Arcade. AGENDA: semana/mes de sessoes nas abas Agenda (parametros ano/mes/dia no hub). DADOS: o hub 8770 guarda o SQLite "
         "visor/atendimento/atendimento.db e as preferencias_painel.json "
-        "sincronizadas (servidor -> PC/celular/iPad apos pareamento/token); "
+        "sincronizadas (servidor -> PC/celular/iPad apos pareamento/token). "
+        "O painel chega via Tailscale :8443; a ponte e publica via Funnel. "
         "nada disso sai para o provider — so o retrato vai no prompt. "
         "O token do painel fica no localStorage do browser "
         "(raven_atendimento_token); a conversa do widget tambem vive no "
