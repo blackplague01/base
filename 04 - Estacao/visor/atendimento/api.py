@@ -1438,7 +1438,15 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         batidas = int(_PULSO.get("batidas") or 0)
     if not seg:
         seg = _pulso_segmentos(retrato)
-    t = (mensagem or "").lower()
+    # So a pergunta final conta para a intencao: sem isto, palavras-chave
+    # no transcrito/excerto (aulas formais) sequestram a consulta previa.
+    texto = mensagem or ""
+    for marcador in ("\nRaven:", "\nProfessora Raven:", "Pergunta do Marcus:"):
+        _pos = texto.rfind(marcador)
+        if _pos >= 0:
+            texto = texto[_pos + len(marcador):]
+            break
+    t = texto.lower()[-300:]
 
     def _tem(*palavras: str) -> bool:
         return any(p in t for p in palavras)
