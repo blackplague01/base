@@ -419,7 +419,6 @@ export function PalacioHojeCard({
       return `${sortearSemRepetir('conversa-bem', MSG.conversaBemVariantes)} Resumo rápido: ${tituloEstado}; ${contagensFrase}.${destaque}`
     if (/(pendencia|pendencias|lista completa|lista atualizada|resumo completo|quais sao as pendencias)/.test(t))
       return formatarListaDetalhada(auditoria, tarefasAtrasadas, chamadosAbertos ?? [])
-    if (/(como estao|como esta|novidades)/.test(t)) return resumoVigia()
     if (/atrasada/.test(t))
       return tarefasAtrasadas.length
         ? MSG.formatarTarefasAtrasadas(tarefasAtrasadas)
@@ -439,7 +438,19 @@ export function PalacioHojeCard({
         'sem data -> sinal pago (abre esboco, proxima acao em 2 dias) -> agendado (data marcada, sessao na Agenda) -> tatuei (sessao realizada) -> retoque/pos quando houver; fechado/perdido saem do fluxo'
       return `Fluxo do cliente na casa: ${etapas}. Agora: ${contagensFrase}.${destaque} Cliente concreto: da-me nome ou #ID que eu procuro no retrato.`
     }
-    if (/(emergencia|emergencias|gritando|sinal parado)/.test(t))
+    if (/(mesa vencida|mesa.*(prazo|venceu)|prazo.*mesa)/.test(t)) {
+      const daMesa = (emergencias ?? []).filter((e) => e.kind === 'mesa')
+      return daMesa.length
+        ? MSG.formatarEmergencias(daMesa)
+        : 'Nenhuma Mesa vencida agora.'
+    }
+    if (/(sinal parado|sem sessao|esboco)/.test(t)) {
+      const doSinal = (emergencias ?? []).filter((e) => e.kind === 'sinal')
+      return doSinal.length
+        ? MSG.formatarEmergencias(doSinal)
+        : 'Nenhum sinal parado agora.'
+    }
+    if (/(emergencia|emergencias|gritando|grita|alarme|acordou|apitando)/.test(t))
       return emergencias?.length
         ? MSG.formatarEmergencias(emergencias)
         : 'Nenhuma emergência agora: sem foto a ≤48h, sinal parado nem Mesa vencida.'
@@ -451,6 +462,7 @@ export function PalacioHojeCard({
       }
       // Sem governanca no payload, cai para o provider (segmento GOVERNANCA).
     }
+    if (/(como estao|como esta|novidades)/.test(t)) return resumoVigia()
     if (/(modelo|provider|ativo|estas ai|voce esta)/.test(t)) {
       const u = ultimoAuditor
       return u
