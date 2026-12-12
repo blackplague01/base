@@ -413,6 +413,13 @@ def agenda_palacio(params: dict[str, Any] | None = None) -> dict[str, Any]:
                 if t.get("tipo") in ("tarefa", "obrigacao") and not t.get("feito"):
                     recentes.append(t)
         _, chamados_abertos, _ = _auditor_chamados_lista()
+        governanca = {"Marcus": 0, "Raven": 0, "Mercurio": 0}
+        for dono_gov, qtd_gov in conn.execute(
+            "SELECT dono_vez, COUNT(*) FROM palacio_itens "
+            "WHERE feito = 0 AND dono_vez IN ('Marcus','Raven','Mercurio') GROUP BY dono_vez"
+        ).fetchall():
+            if str(dono_gov) in governanca:
+                governanca[str(dono_gov)] = int(qtd_gov)
         return {
             "ok": True,
             "fonte": "palacio",
@@ -421,6 +428,7 @@ def agenda_palacio(params: dict[str, Any] | None = None) -> dict[str, Any]:
             "atrasados": palacio_mod.atrasados(conn),
             "recentes": recentes,
             "chamados_abertos": chamados_abertos or [],
+            "governanca": governanca,
             "vencem_hoje": palacio_mod.vencem_hoje(conn),
             "auditoria": palacio_mod.auditoria_publicacoes(conn, dia),
         }

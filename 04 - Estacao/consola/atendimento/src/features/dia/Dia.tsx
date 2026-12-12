@@ -136,6 +136,7 @@ export function Dia() {
             atrasadas={palacio.data?.atrasados}
             recentes={palacio.data?.recentes}
             chamadosAbertos={palacio.data?.chamados_abertos}
+            governanca={palacio.data?.governanca}
             erroLigacao={palacio.isError}
           />
           <PalacioAtrasadosCard atrasados={atrasados} recolherApos={20} />

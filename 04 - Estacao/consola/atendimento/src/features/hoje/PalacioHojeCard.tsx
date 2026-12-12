@@ -18,6 +18,7 @@ import { hoje } from '../../lib/format'
 import { navegar } from '../../shell/useRota'
 import type { ChamadoAbertoResumo, PalacioAuditoria, PalacioDia, PalacioItem } from '../../types/api'
 import { get, post } from '../../lib/api'
+import { contarPlacar, itemN, listarIdsCompacto, sortearSemRepetir } from './respostaLocal'
 import {
   useAddPalacio,
   useFecharPalacio,
@@ -174,10 +175,10 @@ function formatarListaDetalhada(
   if (!aud.urgentes.length) linhas.push('Tudo em dia: sem urgências.')
   if (aud.futuras_sem_foto.length)
     linhas.push(
-      `Futuras sem foto (${aud.futuras_sem_foto.length}): ${aud.futuras_sem_foto.map((id) => `#${id}`).join(', ')}`,
+      `Futuras sem foto (${aud.futuras_sem_foto.length}): ${listarIdsCompacto(aud.futuras_sem_foto)}`,
     )
   if (aud.fora_campanha.length)
-    linhas.push(`Fora da campanha: ${aud.fora_campanha.map((id) => `#${id}`).join(', ')}`)
+    linhas.push(`Fora da campanha: ${listarIdsCompacto(aud.fora_campanha)}`)
   if (chamadosAbertos.length) linhas.push(MSG.formatarChamadosAbertos(chamadosAbertos))
   if (aud.inconsistencias.length) linhas.push(`Inconsistências: ${aud.inconsistencias.join('; ')}`)
   return linhas.join('\n')
@@ -241,6 +242,7 @@ export function PalacioHojeCard({
   atrasadas,
   recentes,
   chamadosAbertos,
+  governanca,
   erroLigacao,
   agente,
   compacto,
@@ -252,6 +254,7 @@ export function PalacioHojeCard({
   atrasadas?: PalacioItem[]
   recentes?: PalacioItem[]
   chamadosAbertos?: ChamadoAbertoResumo[]
+  governanca?: { Marcus: number; Raven: number; Mercurio: number }
   /** Query do Palácio em erro (hub desligado): o vigia avisa em vez de carregar para sempre. */
   erroLigacao?: boolean
   agente?: boolean
@@ -320,22 +323,7 @@ export function PalacioHojeCard({
   // Combinatoria local (sem LLM): sorteio de fragmentos sem repetir a
   // ultima escolha da mesma intencao + acordos singular/plural. Assim o
   // mesmo estado nao volta com a mesma frase mecanica a cada visita.
-  const escolherSemRepetir = (chave: string, opcoes: readonly string[]): string => {
-    if (!opcoes.length) return ''
-    try {
-      const mapa = JSON.parse(
-        localStorage.getItem('auditor-palacio-frases-v1') || '{}',
-      ) as Record<string, number>
-      let idx = Math.floor(Math.random() * opcoes.length)
-      if (opcoes.length > 1 && mapa[chave] === idx) idx = (idx + 1) % opcoes.length
-      mapa[chave] = idx
-      localStorage.setItem('auditor-palacio-frases-v1', JSON.stringify(mapa))
-      return opcoes[idx]
-    } catch {
-      return escolher(opcoes)
-    }
-  }
-  const itemN = (n: number, sing: string, plur: string): string => `${n} ${n === 1 ? sing : plur}`
+  // (sorteio sem repetir + acordo vivem em respostaLocal.ts, testavel)
   const resumoVigia = (): string => {
     if (!auditoria) return ''
     const ids = auditoria.urgentes.map((u) => String(u.id))
@@ -403,11 +391,11 @@ export function PalacioHojeCard({
           ? 'Boa tarde, Marcus.'
           : t.startsWith('boa noite')
             ? 'Boa noite, Marcus.'
-            : escolherSemRepetir('saudacao', [`${saudacaoHora}, Marcus.`, ...MSG.aberturasSaudacao])
+            : sortearSemRepetir('saudacao', [`${saudacaoHora}, Marcus.`, ...MSG.aberturasSaudacao])
       return `${abertura} Resumo do Palacio agora: ${tituloEstado}. ${contagens}.${destaque} Pede as pendencias ou /oi para a lista completa.`
     }
     if (/(tudo bem|como vai|como vc esta|como voce esta)/.test(t))
-      return `${escolherSemRepetir('conversa-bem', MSG.conversaBemVariantes)} Resumo rapido: ${tituloEstado}; ${contagensFrase}.${destaque}`
+      return `${sortearSemRepetir('conversa-bem', MSG.conversaBemVariantes)} Resumo rapido: ${tituloEstado}; ${contagensFrase}.${destaque}`
     if (/(pendencia|pendencias|lista completa|lista atualizada|resumo completo|quais sao as pendencias)/.test(t))
       return formatarListaDetalhada(auditoria, tarefasAtrasadas, chamadosAbertos ?? [])
     if (/(como estao|como esta|novidades)/.test(t)) return resumoVigia()
@@ -424,6 +412,14 @@ export function PalacioHojeCard({
       return ids.length
         ? MSG.formatarAlerta(ids, auditoria.postadas, auditoria.total)
         : MSG.formatarTudoEmDia(auditoria.postadas, auditoria.total)
+    }
+    if (/(placar|dono da vez|gamificacao|quem esta ganhando|quem.*ganhando)/.test(t)) {
+      const placar = contarPlacar(governanca)
+      if (placar) {
+        const tempero = sortearSemRepetir('placar', ['Osso contado, placar cantado.', ''])
+        return `Placar de abertas com dono: ${placar.texto}${placar.lider ? ` — dono da vez: ${placar.lider}.` : ' — empate no topo.'}${tempero ? ` ${tempero}` : ''}`
+      }
+      // Sem governanca no payload, cai para o provider (segmento GOVERNANCA).
     }
     if (/(modelo|provider|ativo|estas ai|voce esta)/.test(t)) {
       const u = ultimoAuditor

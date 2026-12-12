@@ -442,6 +442,7 @@ export interface PalacioResponse {
   atrasados?: PalacioItem[]
   recentes?: PalacioItem[]
   chamados_abertos?: ChamadoAbertoResumo[]
+  governanca?: { Marcus: number; Raven: number; Mercurio: number }
   vencem_hoje?: PalacioItem[]
   auditoria?: PalacioAuditoria
 }
