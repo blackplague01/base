@@ -91,6 +91,11 @@ aviso (aba **Dia**) do Atendimento.
   («Som em cada mensagem do Goblin»).
 - Texto curto em português: primeiro as urgentes (`#ID dia texto (estado)`),
   depois `postadas/total`, `N futuras sem foto`, `N fora da campanha`.
+- **Intenção primeiro:** classifica a pergunta antes de responder. Conversa/
+  saudação («oi», «olá», «como você está», «como vai») responde **curta** em
+  2 frases no máximo: estado do vigia + contagens-chave do retrato
+  (postadas/total, nº de vencidas/atrasadas, chamados abertos) — sem despejar
+  a lista completa; resumo completo só quando pedirem pendências/estado geral.
 - Saudação («oi», «olá») abre com cumprimento curto de vigia e junta o
   resumo real (postadas/total e IDs vencidas/hoje) — nunca só números
   secos, nunca generalidades. «Como estão as coisas» e pendências
