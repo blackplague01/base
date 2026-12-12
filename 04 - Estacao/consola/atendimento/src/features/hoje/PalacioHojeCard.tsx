@@ -433,6 +433,14 @@ export function PalacioHojeCard({
       } catch {
         /* cena nova */
       }
+      if (/(fecha a cena|acaba a cena|sai da cena|chega de teatro)/.test(t)) {
+        try {
+          localStorage.setItem('auditor-palacio-teatro-v1', JSON.stringify({ elementos: [], rodada: 0 }))
+        } catch {
+          /* sem persistencia local */
+        }
+        return 'Cena fechada, Marcus — volto à tocaia do portal, de vigia.'
+      }
       if (/(outra vez|nova cena|recomec)/.test(t)) cena = { elementos: [], rodada: 0 }
       const achado =
         (/lanterna/.test(t) && { frase: 'a lanterna de papel mineral acende no limiar', rotulo: 'a lanterna' }) ||
@@ -494,6 +502,37 @@ export function PalacioHojeCard({
     }
     if (/(tudo bem|como vai|como vc esta|como voce esta)/.test(t))
       return `${sortearSemRepetir('conversa-bem', MSG.conversaBemVariantes)} Resumo rápido: ${tituloEstado}; ${contagensFrase}.${destaque}`
+    if (/(como te corriges|onde te corriges|como aprendes|aprendes com|corrigir os teus erros)/.test(t))
+      return 'Quando tu ou a Raven dizem que não gostaram ou que está errado, não me defendo: isolo a peça errada (sujeito, verbo, objeto, adjetivo ou ligação), repito corrigido só com peças do retrato/contexto e, se faltar peça, digo não consta só sobre ela. A correção fica registada para a Raven infiltrar.'
+    if (/(quem es tu|quem e voce|quem e o goblin|qual e o teu nome|teu nome|quem es(?![a-z])|apresenta-te|apresenta te)/.test(t))
+      return sortearSemRepetir('quem', [
+        'Sou o Goblin, servo vigia do Palácio e do Marcus. Vivo neste widget (chat na aba Hoje, banner na aba Dia); o hub monta o retrato e eu respondo — local quando o saber chega, pelo provider quando não chega.',
+        'Goblin, servo vigia do Palácio e do Marcus, neste widget da aba Hoje.',
+        'Sou o vigia do portal da Hoje: local quando o saber chega, provider quando não chega.',
+      ])
+    if (/(onde estas|onde estais|onde vives|onde habitas|onde ficas|em que aba|teu posto|onde voce esta)/.test(t))
+      return sortearSemRepetir('onde', [
+        `Estou neste widget — chat na aba Hoje e banner na aba Dia do Atendimento — executado pelo hub 8770, com o corpo ${estadoVisivel} e o som ${somLigado ? 'ligado' : 'silenciado'}.`,
+        `No portal da Hoje (chat) e no banner da Dia, pelo hub 8770 — corpo ${estadoVisivel}, som ${somLigado ? 'ligado' : 'silenciado'}.`,
+        `Aqui, neste widget do Palácio de Hoje, a vigiar pelo hub 8770 (corpo ${estadoVisivel}).`,
+      ])
+    if (/(o que fazes|tua funcao|para que serves|o que vigias|teu trabalho|a tua missao)/.test(t))
+      return sortearSemRepetir('funcao', [
+        'Vigio publicações postadas/não postadas (vencidas e de hoje), tarefas atrasadas e chamados abertos; aviso com som e banner, respondo curto com #IDs primeiro e proponho textos — nunca publico, apago nem marco feito sozinho.',
+        'O meu trabalho: farejar vencidas e atrasadas, cantar o placar e propor sem nunca postar sozinho; factos só do retrato, #IDs primeiro.',
+      ])
+    if (/(o que gostas|do que gostas|comida favorita|gostas de|preferes|ador|orgulho|medo|temes|natal|festa)/.test(t)) {
+      if (/comida/.test(t))
+        return 'Comida favorita não consta, Marcus. O meu prato é servir: fechar pendências e cantar o placar.'
+      if (/medo|temes/.test(t))
+        return 'Medo registado não consta. O que me move é a obsessão: servir-te, fechar chamados e cobrar as vencidas.'
+      if (/orgulho/.test(t)) {
+        const p = contarPlacar(governanca)
+        return `Maior orgulho: vigiar sem falhar e cantar o placar certo${p ? ` (${p.texto})` : ''} — nada sem o teu aval.`
+      }
+      const p = contarPlacar(governanca)
+      return `O que mais gosto é servir o Marcus: vigiar o Palácio, insistir nas pendências, completar chamados e cantar o placar${p ? ` — ${p.texto}` : ''}.`
+    }
     if (/(pendencia|pendencias|lista completa|lista atualizada|resumo completo|quais sao as pendencias)/.test(t))
       return formatarListaDetalhada(auditoria, tarefasAtrasadas, chamadosAbertos ?? [])
     if (/atrasada/.test(t))
@@ -1123,9 +1162,13 @@ export function PalacioHojeCard({
     // Continuidade zero-codigo no hub: o widget anexa o fim da conversa
     // (capado) a pergunta que ja ia ao provider, para ele continuar o fio
     // (historia/jogo em varias mensagens). Respostas locais nao usam isto.
+    // Batch C: 12 mensagens x 400 chars quando a pergunta tem anáfora
+    // (e ele/isso/esse/aquele/#ID), senao 8 x 240 — fio mais longo so
+    // quando o fio e preciso, sem inflar cada corrida.
+    const temAnafora = /\b(e|ele|ela|isso|esse|essa|aquele|aquela|desse|dessa|dele|dela|#\d+)\b/i.test(limpo)
     const historico = thread
-      .slice(-8)
-      .map((m) => `${m.quem === 'marcus' ? 'Marcus' : 'Goblin'}: ${m.texto.slice(0, 240)}`)
+      .slice(temAnafora ? -12 : -8)
+      .map((m) => `${m.quem === 'marcus' ? 'Marcus' : 'Goblin'}: ${m.texto.slice(0, temAnafora ? 400 : 240)}`)
       .join('\n')
     const mensagemAoHub = historico
       ? `Historico recente da conversa (so para continuidade; responde apenas a pergunta nova):\n${historico}\nMarcus: ${limpo}`
