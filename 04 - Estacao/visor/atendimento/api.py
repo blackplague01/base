@@ -1452,16 +1452,39 @@ def _auditor_retrato() -> str:
             ses, sem_data = [], []
 
         def _nome_curto(item: dict[str, Any]) -> str:
-            nome = str(item.get("cliente_nome") or item.get("nome") or f"#{item.get('id')}").strip()
+            nome = str(item.get("cliente_nome") or item.get("nome") or "").strip()
             partes = nome.split()
             if not partes or partes[0].lower() == "sem":
-                return f"#{item.get('id')}"
+                return f"#{item.get('id') or item.get('cliente_id') or '?'}"
             return partes[0]
 
-        ses_txt = " | ".join(
-            f"{s.get('hora') or s.get('inicio') or '?'} {_nome_curto(s)}" for s in ses[:6]
-        ) or "nenhuma"
-        sem_data_txt = ", ".join(_nome_curto(c) for c in sem_data[:5]) or "nenhum"
+        nomes_cli: dict[int, str] = {}
+        try:
+            for r in conn.execute("SELECT id, nome FROM clientes"):
+                nomes_cli[int(r[0])] = str(r[1] or "")
+        except Exception:
+            pass
+
+        def _fmt_sessao(s: dict[str, Any]) -> str:
+            cid = s.get("cliente_id")
+            nome = nomes_cli.get(cid) if isinstance(cid, int) else None
+            base = _nome_curto({**s, "cliente_nome": nome or ""})
+            dur = s.get("duracao_min")
+            dur_txt = f" {dur}min" if isinstance(dur, (int, float)) and dur else ""
+            st = str(s.get("status") or "")
+            st_txt = f", {st}" if st and st != "planejada" else ""
+            return f"{s.get('hora') or '?'} {base}{dur_txt}{st_txt}"
+
+        def _fmt_sem_data(c: dict[str, Any]) -> str:
+            try:
+                saldo = float(c.get("valor_total") or 0) - float(c.get("valor_pago") or 0)
+            except (TypeError, ValueError):
+                saldo = 0.0
+            sit = str(c.get("situacao") or "")
+            return f"{_nome_curto(c)} ({sit}, saldo {saldo:g})" if sit else _nome_curto(c)
+
+        ses_txt = " | ".join(_fmt_sessao(s) for s in ses[:6]) or "nenhuma"
+        sem_data_txt = ", ".join(_fmt_sem_data(c) for c in sem_data[:5]) or "nenhum"
         agenda_txt = f"sessoes {len(ses)} ({ses_txt}); clientes sem data {len(sem_data)} ({sem_data_txt})"
         try:
             caixa_ch = json.loads(CHAMADOS_PATH.read_text(encoding="utf-8"))
