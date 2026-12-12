@@ -270,6 +270,7 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
             chamadosAbertos={palacio.data?.chamados_abertos}
             governanca={palacio.data?.governanca}
             emergencias={palacio.data?.emergencias}
+            chamados24h={palacio.data?.chamados_24h}
             erroLigacao={palacio.isError}
             agente
             compacto={compacto}

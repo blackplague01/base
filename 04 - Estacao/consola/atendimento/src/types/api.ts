@@ -434,6 +434,15 @@ export interface ChamadoAbertoResumo {
   para: string
 }
 
+export interface PalacioChamados24h {
+  abertos: number
+  fechados_24h: number
+  por_ultimo_autor: Record<string, number>
+  parados_mais_2h: number
+  mais_parado: { id: string; assunto: string; horas: number } | null
+  thread_mais_longa: { id: string; msgs: number } | null
+}
+
 export interface PalacioEmergencia {
   kind: 'foto48' | 'sinal' | 'mesa' | string
   id: number | null
@@ -450,6 +459,7 @@ export interface PalacioResponse {
   chamados_abertos?: ChamadoAbertoResumo[]
   governanca?: { Marcus: number; Raven: number; Mercurio: number }
   emergencias?: PalacioEmergencia[]
+  chamados_24h?: PalacioChamados24h
   vencem_hoje?: PalacioItem[]
   auditoria?: PalacioAuditoria
 }

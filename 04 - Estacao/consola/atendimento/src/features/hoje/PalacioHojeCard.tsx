@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { hoje } from '../../lib/format'
 import { navegar } from '../../shell/useRota'
-import type { ChamadoAbertoResumo, PalacioAuditoria, PalacioDia, PalacioEmergencia, PalacioItem } from '../../types/api'
+import type { ChamadoAbertoResumo, PalacioAuditoria, PalacioChamados24h, PalacioDia, PalacioEmergencia, PalacioItem } from '../../types/api'
 import { get, post } from '../../lib/api'
 import { contarPlacar, itemN, listarIdsCompacto, sortearSemRepetir } from './respostaLocal'
 import {
@@ -260,6 +260,7 @@ export function PalacioHojeCard({
   chamadosAbertos,
   governanca,
   emergencias,
+  chamados24h,
   erroLigacao,
   agente,
   compacto,
@@ -273,6 +274,7 @@ export function PalacioHojeCard({
   chamadosAbertos?: ChamadoAbertoResumo[]
   governanca?: { Marcus: number; Raven: number; Mercurio: number }
   emergencias?: PalacioEmergencia[]
+  chamados24h?: PalacioChamados24h
   /** Query do Palácio em erro (hub desligado): o vigia avisa em vez de carregar para sempre. */
   erroLigacao?: boolean
   agente?: boolean
@@ -578,6 +580,17 @@ export function PalacioHojeCard({
       }
       // Sem governanca no payload, cai para o provider (segmento GOVERNANCA).
     }
+    if (/(campanha|story|stories|carrossel|formato do (post|story)|o que e um post|o que e um story)/.test(t)) {
+      if (/campanha/.test(t))
+        return `Campanha: item-pai (prazo dia+30 ao criar pelo Debug) que liga as publicações filhas; cada filha recebe Post|Story|Reel|Carrossel N/total por ordem cronológica. A ativa no topo é a Condição Especial de Fim de Ano. Fora da campanha: ${listarIdsCompacto(auditoria.fora_campanha) || 'nenhum'}.`
+      if (/carrossel/.test(t))
+        return 'Carrossel: 2+ imagens ligadas em ordem (capa e lâminas); foto e formato do item derivam da 1ª imagem — capa story vira story, capa reel vira reels.'
+      if (/story|stories/.test(t))
+        return 'Story: publicação vertical 9:16 (1080×1920), montada como story/reel; capa story marca o item como story.'
+      return 'Post: publicação de feed 4:5 (1408×1760) com dia/hora/formato e #ID; com 2+ imagens ligadas vira carrossel.'
+    }
+    if (/(post novo|novo post|criar um post|fazer um post|post do zero)/.test(t))
+      return 'Post novo, passo a passo: 1 escolhe a matriz no Debug das artes; 2 cria/liga a publicação com dia/hora/formato (ganha #ID); 3 fundo opcional (Enviar fundo); 4 moldura da série ou Camadas, sempre com Ensaio antes; 5 Salvar final ligado ao #ID (matriz intacta); 6 a tua aprovação; 7 o Mercúrio posta/agenda e o link só entra após publicação real.'
     if (/(suger|sugest|prioriz|por onde comec|o que faco primeiro|proxima acao)/.test(t)) {
       const em = emergencias ?? []
       const sinal0 = em.find((e) => e.kind === 'sinal')
@@ -614,6 +627,16 @@ export function PalacioHojeCard({
       return u
         ? `Ultima corrida registada: ${u.estado || '?'} · ${u.modelo || '?'}${u.quando ? ` (${u.quando})` : ''}. Esta resposta foi local (zero-token) — quem confirma o provider vivo e a proxima corrida.`
         : 'Ainda sem corrida registada; o modelo vem de Sistema → Ajustes.'
+    }
+    // Auditoria de chamados (24h): resumo operacional do hub, zero-token.
+    if (/(auditoria dos chamados|audita|revisa.*chamados|chamados fechados|oportunidades)/.test(t)) {
+      const c = chamados24h
+      if (!c) return null
+      const por =
+        Object.entries(c.por_ultimo_autor || {})
+          .map(([k, v]) => `${k} ${v}`)
+          .join(', ') || 'nenhum'
+      return `Auditoria de chamados (24h): ${c.fechados_24h} fechados (ultimo autor: ${por}) · ${c.abertos} abertos · ${c.parados_mais_2h} parados ha >2h.${c.mais_parado ? ` Mais parado: ${c.mais_parado.id} (${c.mais_parado.horas}h) ${c.mais_parado.assunto}` : ''}${c.thread_mais_longa ? ` Fio aberto mais longo: ${c.thread_mais_longa.id} (${c.thread_mais_longa.msgs} msgs) — oportunidade: resumir por subitem e fechar.` : ''}`
     }
     // Feedback do Marcus: nao gostou de uma resposta — registar e corrigir por pecas.
     if (/(nao gostei|nao gostou|errado|corrige|corrija|correcao|nao e assim)/.test(t)) {
