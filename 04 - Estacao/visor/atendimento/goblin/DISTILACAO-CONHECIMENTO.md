@@ -67,6 +67,8 @@ Se a prosa contradiz o código, corriges a prosa e registas em `ERROS-E-DIVERGEN
 | `ciclo_faq.py --workers 4 --por-categoria N --pular K --saida <jsonl>` | Fatia do `FAQ-AVANCADO-200.md` com concorrência limitada; avaliação é **manual a posteriori** sobre o JSONL (o script não julga) |
 | `gerar_perguntas_1000.py` / `gerar_faq_avancado_200.py` | Geram os bancos (`PERGUNTAS-1000.md`, `FAQ-AVANCADO-200.md`) a partir de troncos por categoria |
 | `bateria50.py` | Bateria curta do `FAQ-HOJE.md` (tutorial + 50 perguntas do dia a dia) |
+| `ciclo_leve.py` | Ronda pequena **retomável** (append-only, salta os `n` feitos): interrupção nunca perde trabalho. Preferir fatias de 30 com `--workers 2` — 4 workers saturaram o provider (4 timeouts juntos na roda de 100) |
+| `triar_ciclo.py <jsonl>` | Triagem sem ler tudo: tira **1 snapshot vivo** do hub e cruza factos (postadas N/total, urgentes, futuras sem foto, mais antiga, chamado, modelo). Imprime contagens, série provisória e **só os sinalizados** + 3 OKs de amostra; o professor confirma por exceção |
 
 Leitura de resultados de ciclo: fatia pequena de cada vez, veredito **estrito** (certo só com o facto pedido, sem evasão nem meio-conhecimento), e conta de **série** (acertos consecutivos). Falhas de conhecimento voltam ao passo 3 do pipeline; falhas de recuperação (facto presente mas enterrado) pedem frase mais curta/rótulo mais claro no contexto — foi assim com a capacidade de 8 h/dia.
 
@@ -108,6 +110,7 @@ Leitura de resultados de ciclo: fatia pequena de cada vez, veredito **estrito** 
 | FAQ-B (itens 11–15/cat., 30) | idem | ~19–21 certos, maior série 6 | 6/6 |
 | FAQ-C (itens 16–20/cat., 30) | idem | 19/30 certos, maior série 11 (bloco Mercúrio completo) | 6/6 (`c50a91a`) |
 | Ciclo de 100 nº3 (itens 21–30/cat.) | `PERGUNTAS-1000.md` | 88/100 certos estritos, maior série 54 (#8–61); 4 timeouts de sondagem recuperados 1 a 1 (4/4) | 6/6 (ponto provider-erro, Tailscale :8443, consola-primeiro/plugin, catálogo dinâmico, Dataview, recusar-lixo) |
+| Ronda leve A do ciclo nº4 (itens 31–33/cat., 30) | idem | 23/30 à primeira (12 diretas + 11 fronteiras confirmadas), maior série inicial 16; método novo: 2 workers + retomada + triagem por snapshot (zero timeouts) | 7/7 (`?captura`, dev :5174, MCP :8790, Sinapse/Digest/SEARCH_MEMORY) |
 
 Padrão que se repete: a primeira passagem mede; a infiltração é pequena (frases, não rewrites); a recuperação é quase sempre total porque a causa é quase sempre **ausência no prompt**, não incapacidade do modelo.
 
