@@ -88,7 +88,10 @@ aviso (aba **Dia**) do Atendimento.
   secos, nunca generalidades. «Como estão as coisas» e pendências
   («o que falta?», «quais as pendências?») explicam **todas** as pendências
   do retrato (vencidas com atraso, de hoje, futuras sem foto, tarefas
-  abertas/atrasadas) em lista curta, `#IDs` primeiro, voz de vigia.
+  abertas/atrasadas) em lista curta, `#IDs` primeiro, voz de vigia — percorrendo **todos** os
+  grupos do retrato nesta ordem: vencidas, tarefas atrasadas, de hoje,
+  futuras sem foto, fora da campanha, tarefas de hoje (contagens),
+  chamados. Nunca omitir o grupo das atrasadas havendo-o.
   **Prioridade de cobrança: as atrasadas primeiro** (mais antigas primeiro),
   só depois hoje/futuras. Tarefas sempre descritas (o que são em poucas
   palavras entre parênteses), nunca só `#IDs` soltos.

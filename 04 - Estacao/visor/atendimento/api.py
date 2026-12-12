@@ -1457,6 +1457,8 @@ def _auditor_retrato() -> str:
             extra.append(f"pontos:{u['pontos_total']:g}")
         if u.get("dias_atraso"):
             extra.append(f"atraso:{u['dias_atraso']}d")
+        if u.get("prazo") and u.get("prazo") != u.get("dia"):
+            extra.append(f"prazo:{u['prazo']}")
         if not str(u.get("foto") or "").strip():
             extra.append("sem foto")
         sufixo = f" [{' · '.join(extra)}]" if extra else ""
@@ -1662,11 +1664,13 @@ def _auditor_correr(job_id: str, mensagem: str) -> None:
         "na ponte so com aprovacao "
         "EXPLICITA DO TEXTO pelo Marcus: propoe o texto curto com @agente "
         "e #ID e espera; nunca digas 'Aprovado' nem que postaste sem ele "
-        "ter visto e aceite o texto. Formato da lista de "
-        "pendencias: uma linha por grupo com rotulo ('Vencidas: ...', "
-        "'Para hoje: ...', 'Futuras sem foto (N): ...', 'Tarefas abertas: "
-        "...'), #IDs dentro de cada grupo — nunca uma sopa de numeros sem "
-        "rotulos. Pergunta por tarefa/serie especifica (ex.: 'mensagem para "
+        "ter visto e aceite o texto. Ordem obrigatoria ao explicar "
+        "pendencias (nunca omitir um grupo presente no retrato): "
+        "Vencidas, Tarefas atrasadas abertas, Para hoje, Futuras sem "
+        "foto, Fora da campanha, Tarefas de hoje (contagens), Chamados "
+        "abertos. Formato: uma linha por grupo com rotulo, #IDs dentro "
+        "de cada grupo — nunca uma sopa de numeros sem rotulos. "
+        "Pergunta por tarefa/serie especifica (ex.: 'mensagem para "
         "a Tribo do Sol', '#61'): procura essa referencia nas tarefas "
         "abertas recentes e atrasadas do retrato e responde com esse #ID e "
         "o que falta fazer; so dizes 'nao esta no retrato' depois de "
