@@ -578,6 +578,36 @@ export function PalacioHojeCard({
       }
       // Sem governanca no payload, cai para o provider (segmento GOVERNANCA).
     }
+    if (/(suger|sugest|prioriz|por onde comec|o que faco primeiro|proxima acao)/.test(t)) {
+      const em = emergencias ?? []
+      const sinal0 = em.find((e) => e.kind === 'sinal')
+      const vencida0 = auditoria.vencidas[0]
+      const antig0 = tarefasAtrasadas[0]
+      const nucleo = sinal0
+        ? `desbloquear o sinal parado${sinal0.id != null ? ` #${sinal0.id}` : ''} (${sinal0.texto.slice(0, 60)}) — sessao marcada anda com o resto`
+        : vencida0
+          ? `publicar a vencida #${vencida0.id} quando aprovares — eu fico de tocaia as outras`
+          : antig0
+            ? `mover a mais antiga #${antig0.id} (${antig0.dia}) um passo hoje`
+            : chamadosAbertos?.length
+              ? `ler o chamado ${chamadosAbertos[0].id} (ultimo @${chamadosAbertos[0].ultimo_de})`
+              : 'nada a gritar: manter a vigia e rever o placar'
+      return `${sortearSemRepetir('sugestao-abertura', ['Sugiro, Marcus:', 'Proposta de vigia:', 'Por prioridade da casa:'])} ${nucleo}.`
+    }
+    if (/(que perguntas|perguntas tens|perguntas para mim|precisas de saber|tens perguntas)/.test(t)) {
+      const em = emergencias ?? []
+      const mesa0 = em.find((e) => e.kind === 'mesa' && e.id != null) || em.find((e) => e.kind === 'mesa')
+      const foto0 = em.find((e) => e.kind === 'foto48')
+      const vencida0 = auditoria.vencidas[0]
+      const perguntas: string[] = []
+      if (foto0) perguntas.push(`arranjas foto para #${foto0.id} antes do prazo?`)
+      if (mesa0) perguntas.push(`decidimos a Mesa${mesa0.id != null ? ` #${mesa0.id}` : ''}?`)
+      if (vencida0) perguntas.push(`publicamos a #${vencida0.id} hoje, com o teu aval?`)
+      if (chamadosAbertos?.length)
+        perguntas.push(`avanco a cobranca no ${chamadosAbertos[0].id} com texto teu aprovado?`)
+      if (!perguntas.length) perguntas.push('nada em bloqueio — queres o placar ou o /oi?')
+      return `Perguntas minhas, senhor do portal: ${perguntas.slice(0, 3).join(' ')}`
+    }
     if (/(como estao|como esta|novidades)/.test(t)) return resumoVigia()
     if (/(modelo|provider|ativo|estas ai|voce esta)/.test(t)) {
       const u = ultimoAuditor
