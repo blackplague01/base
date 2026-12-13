@@ -4277,6 +4277,7 @@ class Handler(BaseHTTPRequestHandler):
                 "/api/atendimento/auditor/lacunas": atendimento_api.auditor_lacuna_registar,
                 "/api/atendimento/auditor/mencao": atendimento_api.auditor_mencao_registar,
                 "/api/atendimento/auditor/invocacoes/marcar": atendimento_api.auditor_invocacao_marcar,
+                "/api/atendimento/auditor/aprovacao": atendimento_api.auditor_aprovacao_registar,
                 "/api/atendimento/auditor/modelo": atendimento_api.auditor_modelo_salvar,
             }
             funcao = acoes.get(rota)

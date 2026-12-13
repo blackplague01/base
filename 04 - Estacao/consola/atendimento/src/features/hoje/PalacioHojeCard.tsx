@@ -1412,6 +1412,8 @@ export function PalacioHojeCard({
   }
   const formAgenteRef = useRef<HTMLFormElement | null>(null)
   const aprovarResposta = (sim: boolean) => {
+    const proposta = [...thread].reverse().find((m) => m.quem === 'auditor')?.texto || ''
+    void post('/auditor/aprovacao', { decisao: sim ? 'sim' : 'nao', trecho: proposta.slice(0, 220) }).catch(() => undefined)
     setDraftMsg(sim ? 'Sim — aprovo o texto proposto.' : 'Não aprovo — ajusta o texto, por favor.')
     window.setTimeout(() => formAgenteRef.current?.requestSubmit(), 60)
   }

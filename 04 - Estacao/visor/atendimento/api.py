@@ -2341,6 +2341,8 @@ def _auditor_retrato() -> str:
     _pendentes = [i for i in _sino_store.get("invocacoes") or [] if i.get("estado") == "pendente"]
     _sino_counts = Counter(str(i.get("citado") or "") for i in _pendentes)
     _retorno = _sino_store.get("ultimo_retorno") or {}
+    _aprovs = _sino_store.get("aprovacoes") or []
+    _ult_aprov = _aprovs[-1] if _aprovs else {}
     sino_txt = (
         f"@Raven {_sino_counts.get('Raven', 0)} · @Mercurio {_sino_counts.get('Mercurio', 0)} "
         f"· @Marcus {_sino_counts.get('Marcus', 0)} pendentes"
@@ -2348,6 +2350,11 @@ def _auditor_retrato() -> str:
             f"; ultimo retorno da Raven: {_retorno.get('quando')} ({_retorno.get('nota')})"
             if _retorno
             else "; Raven ainda nao retornou a nenhum sino"
+        )
+        + (
+            f"; ultima aprovacao do Marcus: {_ult_aprov.get('decisao')} {_ult_aprov.get('quando')}"
+            if _ult_aprov
+            else ""
         )
     )
     return (
@@ -3214,6 +3221,29 @@ def auditor_invocacao_marcar(payload: dict[str, Any]) -> dict[str, Any]:
     }
     _guardar_invocacoes_store(store)
     return {"ok": True, "invocacao": achou, "ultimo_retorno": store["ultimo_retorno"]}
+
+
+def auditor_aprovacao_registar(payload: dict[str, Any]) -> dict[str, Any]:
+    """Regista o clique Sim/Nao do Marcus: a rotina do Goblin aprende com isto.
+
+    Fica no store do sino (aprovacoes) e entra no segmento SINO do retrato,
+    para a proxima corrida do Goblin saber a decisao e o trecho aprovado.
+    Nao executa nada: aprovar texto continua a exigir a Raven/Mercurio agirem
+    nos seus dominios, com o aval ja registado aqui.
+    """
+    decisao = str(payload.get("decisao") or "").strip().lower()
+    if decisao not in ("sim", "nao", "não"):
+        raise ValueError("decisao sim/nao obrigatoria")
+    decisao = "nao" if decisao in ("nao", "não") else "sim"
+    store = _ler_invocacoes_store()
+    item = {
+        "quando": db.iso(),
+        "decisao": decisao,
+        "trecho": " ".join(str(payload.get("trecho") or "").split())[:220],
+    }
+    store["aprovacoes"] = ([*(store.get("aprovacoes") or []), item])[-50:]
+    _guardar_invocacoes_store(store)
+    return {"ok": True, "aprovacao": item}
 
 
 def palacio_fechar(payload: dict[str, Any]) -> dict[str, Any]:

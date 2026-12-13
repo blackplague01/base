@@ -76,9 +76,9 @@
    "sha256": "900c5e43fe6823ad"
   },
   {
-   "bytes": 42886,
+   "bytes": 43384,
    "ficheiro": "ENSINO.md",
-   "sha256": "9abf0fa2b7357e8e"
+   "sha256": "91118355302995f4"
   },
   {
    "bytes": 9100,
@@ -343,10 +343,10 @@
    "visor/atendimento/goblin/MALHA-DE-CONTEUDOS.md",
    "visor/atendimento/goblin/*.md"
   ],
-  "gerado_em": "2026-12-13T00:11:00.584915+00:00",
+  "gerado_em": "2026-12-13T00:27:19.464922+00:00",
   "hashes": {
    "armazenamento": "1e71f913b455d44e",
-   "biblioteca": "232eb2397d6ff482",
+   "biblioteca": "88b822f8ff7afce2",
    "blocos": "92347ddac4eeb33e",
    "ciclos": "fe84e8359a649bd9",
    "instrucoes_corrida": "beeeb9ae32e02f35",
