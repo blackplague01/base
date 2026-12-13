@@ -190,6 +190,7 @@ export function MesaDebateCard({
   const [editorCompletoAberto, setEditorCompletoAberto] = useState(true)
   const [modoMesa, setModoMesa] = useState<'ler' | 'editar'>('ler')
   const [historicoAberto, setHistoricoAberto] = useState(false)
+  const [filtroDono, setFiltroDono] = useState<'Todos' | 'Raven' | 'Mercurio' | 'Marcus'>('Todos')
 
   const trocarTipo = (novo: TipoEntradaMesa) => {
     const meta = METAS_TIPO[novo]
@@ -244,6 +245,45 @@ export function MesaDebateCard({
         : `PROJETO APROVADO: ${tituloItem} (${detalhe}). Autorizado para próxima etapa.`
     aoMudarRascunhoPrompt(pre)
   }
+
+  // Filtro por dono (13/12): blocos por titulo de secao; o autor vem do titulo
+  // (## Atualizado ... pelo Mercurio / ### [data] Autor · Tipo). Sem dono so em Todos.
+  const blocosMesa = (() => {
+    const linhas = textoMesa.replace(/\r\n/g, '\n').split('\n')
+    const blocos: Array<{ autor: string | null; texto: string }> = []
+    let atual: string[] = []
+    let autorAtual: string | null = null
+    const donoDe = (linha: string): string | null => {
+      const m = linha.match(/(Raven|Mercurio|Mercúrio|Marcus)/i)
+      if (!m) return null
+      const nome = m[1]
+      return nome.toLowerCase().replace('ú', 'u').startsWith('mercur')
+        ? 'Mercurio'
+        : nome.charAt(0).toUpperCase() + nome.slice(1).toLowerCase()
+    }
+    const fecha = () => {
+      if (atual.length) blocos.push({ autor: autorAtual, texto: atual.join('\n') })
+    }
+    for (const l of linhas) {
+      if (/^#{2,3}\s+/.test(l.trim())) {
+        fecha()
+        atual = [l]
+        autorAtual = donoDe(l)
+      } else {
+        atual.push(l)
+      }
+    }
+    fecha()
+    return blocos
+  })()
+  const contagemDonos = (dono: string) => blocosMesa.filter((b) => b.autor === dono).length
+  const textoFiltrado =
+    filtroDono === 'Todos'
+      ? textoMesa
+      : blocosMesa
+          .filter((b) => b.autor === filtroDono)
+          .map((b) => b.texto)
+          .join('\n')
 
   return (
     <section
@@ -502,6 +542,27 @@ export function MesaDebateCard({
 
         {editorCompletoAberto && (
           <div className="mt-2">
+            <div className="mb-2 flex flex-wrap items-center gap-1">
+              <span className="mr-1 text-[11px] text-muted">De quem:</span>
+              {(['Todos', 'Raven', 'Mercurio', 'Marcus'] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => setFiltroDono(d)}
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] transition ${
+                    filtroDono === d
+                      ? 'border-accent bg-accent/15 font-semibold text-accent'
+                      : 'border-line text-muted hover:text-txt'
+                  }`}
+                >
+                  {d === 'Mercurio' ? 'Mercúrio' : d}
+                  {d !== 'Todos' ? ` (${contagemDonos(d)})` : ` (${blocosMesa.length})`}
+                </button>
+              ))}
+              {filtroDono !== 'Todos' && (
+                <span className="ml-1 text-[10px] text-muted">sem dono só em Todos</span>
+              )}
+            </div>
             {(mesa?.historico?.length ?? 0) > 0 && (
               <div className="mb-2 rounded-[8px] border border-line/70 bg-panel2/60 px-3 py-2 text-[11px]">
                 <button
@@ -528,10 +589,14 @@ export function MesaDebateCard({
             )}
             {modoMesa === 'ler' ? (
               <div className="max-h-[420px] overflow-y-auto rounded-[8px] border border-line bg-panel2 px-4 py-3">
-                {textoMesa.trim() ? (
-                  <MarkdownLeve texto={textoMesa} />
+                {textoFiltrado.trim() ? (
+                  <MarkdownLeve texto={textoFiltrado} />
                 ) : (
-                  <p className="text-[12px] text-muted">Mesa vazia. Mude para «Editar» para escrever.</p>
+                  <p className="text-[12px] text-muted">
+                    {filtroDono === 'Todos'
+                      ? 'Mesa vazia. Mude para «Editar» para escrever.'
+                      : `Nada de ${filtroDono} na mesa agora.`}
+                  </p>
                 )}
               </div>
             ) : (
