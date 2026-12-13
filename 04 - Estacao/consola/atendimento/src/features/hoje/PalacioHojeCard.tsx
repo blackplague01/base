@@ -286,6 +286,9 @@ function AvatarGoblin({
             : animacao === 'aprendido'
               ? ' · aprendido'
               : ''
+  // Cara focalizada no circulo; no frenesi desce um pouco o enquadramento
+  // para o gesto do corpo nao ficar cortado fora do circulo.
+  const focoAnimacao = animacao === 'frenesi' ? '50% 35%' : '50% 18%'
   const reduzMovimento =
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
@@ -296,7 +299,11 @@ function AvatarGoblin({
       role="img"
       aria-label={`Goblin — ${rotulo ?? ESTADO_ROTULO[estado]}${rotuloAnimacao}`}
     >
-      <div className="relative h-full w-full overflow-hidden rounded-full border border-accent/60 bg-[#ded8cc]">
+      <div
+        className={`relative h-full w-full overflow-hidden rounded-full border border-accent/60 bg-[#ded8cc] ${
+          animacao === 'frenesi' ? 'ring-2 ring-err animate-pulse' : ''
+        }`}
+      >
         {semArte ? (
           <span className="flex h-full w-full items-center justify-center text-[#1c212b]">
             <ShieldCheck size={tamanho === 'grande' ? 28 : 16} />
@@ -305,7 +312,7 @@ function AvatarGoblin({
           <img
             src={`${base}avatars/goblin.png`}
             alt=""
-            style={{ objectPosition: '50% 18%' }}
+            style={{ objectPosition: focoAnimacao }}
             className="h-full w-full object-cover"
             loading="lazy"
             decoding="async"
@@ -315,7 +322,7 @@ function AvatarGoblin({
         {!semArte && animacao && !reduzMovimento ? (
           <video
             key={animacao}
-            style={{ objectPosition: '50% 18%' }}
+            style={{ objectPosition: focoAnimacao }}
             className={`absolute inset-0 h-full w-full object-cover ${videoOk ? '' : 'opacity-0'}`}
             src={`${base}avatars/goblin-${animacao === 'frenesi' ? 'frenesi-gore' : animacao}.mp4`}
             poster={`${base}avatars/goblin.png`}
