@@ -1526,6 +1526,95 @@ def _pulso_retrato() -> str:
     return _pulso_bater()["retrato"]
 
 
+def _pendencias_dono(texto: str) -> str | None:
+    """Dono da pergunta de pendencias/decisoes, ou None se nao for esse intento.
+
+    Rotina de leitura da Cao (13/12): a intencao e detectada sobre o texto
+    normalizado (sem acento), para «pendências» nao escapar as guardas.
+    Default Marcus (o widget e dele); dono nomeado na pergunta vence.
+    """
+    try:
+        norm = goblin_v2_mod.normalizar(texto or "")
+    except Exception:
+        norm = (texto or "").lower()
+    if (
+        "pendencias" not in norm
+        and "para decidir" not in norm
+        and "devo decidir" not in norm
+    ):
+        return None
+    if "raven" in norm:
+        return "Raven"
+    if "mercurio" in norm:
+        return "Mercurio"
+    return "Marcus"
+
+
+def _migalha_pendencias(seg: dict[str, str], dono: str) -> str:
+    """Migalha mastigada das pendencias de um dono, lida dos segmentos vivos.
+
+    Desenho da Cao (13/12): a rotina de leitura entrega a boca o facto pronto —
+    contagens do sino/governanca, principais primeiro, resto no livrinho.
+    So formata o que os segmentos ja trazem; nao cria chamado nem invocacao,
+    nao le canal nem banco, e o segmento EMERGENCIAS (clientes) fica fora.
+    """
+    seg = seg or {}
+    sino_txt = str(seg.get("SINO @AGENTES") or "")
+    gov_txt = str(seg.get("GOVERNANCA dono da vez") or "")
+    partes: list[str] = []
+    m_sino = re.search(rf"@{dono} (\d+)", sino_txt)
+    if m_sino:
+        partes.append(f"{m_sino.group(1)} no sino")
+    m_gov = re.search(rf"\b{dono} (\d+)", gov_txt)
+    if m_gov:
+        partes.append(f"{m_gov.group(1)} abertos com dono marcado")
+    m_old = re.search(
+        r"pendencia mais antiga: @(\w+) de (\d{4}-\d{2}-\d{2})", sino_txt
+    )
+    if m_old:
+        if m_old.group(1) == dono:
+            if dono == "Marcus":
+                partes.append(f"a tua mais antiga no sino é de {m_old.group(2)}")
+            else:
+                partes.append(f"a mais antiga dele no sino é de {m_old.group(2)}")
+        else:
+            partes.append(
+                f"a mais antiga da fila é do @{m_old.group(1)} ({m_old.group(2)})"
+            )
+
+    def _itens(texto: object) -> list[str]:
+        achados: list[str] = []
+        for pedaco in str(texto or "").split(" | "):
+            pos = pedaco.find("#")
+            if pos < 0:
+                continue
+            item = pedaco[pos:].strip()
+            if re.match(r"#\d+", item):
+                achados.append(item)
+        return achados
+
+    if dono == "Marcus":
+        itens = _itens(seg.get("PRECISA DO MARCUS") or "")
+    else:
+        itens = [
+            i
+            for i in _itens(seg.get("ATRASADAS ABERTAS") or "")
+            if f"dono:{dono}" in i
+        ]
+    if itens:
+        partes.append(f"primeiro: {itens[0]}")
+        if len(itens) > 1:
+            partes.append(f"depois {itens[1]}")
+    if not partes:
+        return ""
+    texto = f"@{dono}: " + "; ".join(partes) + "; resto no livrinho."
+    texto = goblin_v2_mod.esconder_id_cru(texto)
+    if len(texto) > 420:
+        corte = texto[:420].rsplit("; ", 1)[0]
+        texto = (corte or texto[:420]) + "…"
+    return texto
+
+
 def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
     """Resposta de emergencia formada SO do pulso quente (zero-token).
 
@@ -1624,6 +1713,13 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
         return cab + (seg.get("FASES ABERTAS") or "sem fases abertas no pulso.")
     if _tem("placar", "dono da vez", "governanca", "governança"):
         return cab + (seg.get("GOVERNANCA dono da vez") or "sem governanca no pulso.")
+    # Cao (13/12): pendencias mastigadas antes da guarda crua de «marcus» —
+    # a boca crua recebe a migalha pronta, nao o segmento inteiro.
+    _dono_pend_em = _pendencias_dono(texto_final)
+    if _dono_pend_em:
+        _migalha_em = _migalha_pendencias(seg, _dono_pend_em)
+        if _migalha_em:
+            return cab + _migalha_em
     if _tem("marcus", "precisa", "exclusivo", "so ele", "falta ao marcus"):
         return cab + (seg.get("PRECISA DO MARCUS") or "nada exclusivo do Marcus no pulso.")
     _foto_explicita_em = _tem(
@@ -1803,6 +1899,14 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     for _regra in _regras_pulso:
         if any(str(g).lower() in t for g in (_regra.get("gatilhos") or [])):
             return cab + str(_regra.get("resposta") or "")
+    # Cao (13/12): pendencias vivas do retrato, antes do fuzzy — a migalha
+    # mastigada vence o overlap generico («minhas pendências» nao pode cair
+    # na regra errada nem no segmento cru).
+    _dono_pend = _pendencias_dono(t)
+    if _dono_pend:
+        _migalha = _migalha_pendencias(seg, _dono_pend)
+        if _migalha:
+            return cab + _migalha
     # Goblin V2 (Mercurio, 12/12): patches por sinonimo/typo e rota
     # jogo/conto com a regra destilada. So acrescenta sobre as guardas
     # existentes abaixo — nao muda o contrato vivo.

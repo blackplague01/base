@@ -886,6 +886,40 @@ def testar_mesclagem_e_idempotencia() -> None:
     api.cliente_delete({"id": p1})
 
 
+def testar_migalha_pendencias() -> None:
+    """Migalha de pendencias por dono (Cao, 13/12): leitura pura dos segmentos."""
+    seg = {
+        "SINO @AGENTES": (
+            "@Raven 39 · @Mercurio 38 · @Marcus 14 pendentes; pendencia mais antiga: "
+            "@Marcus de 2026-12-13T16:18:14+00:00 (fio msg_1_a); obsessao do vigia"
+        ),
+        "GOVERNANCA dono da vez": "Marcus 9 · Raven 8 · Mercurio 6",
+        "PRECISA DO MARCUS": (
+            "PRECISA DO MARCUS (exclusivos, a Raven nao avanca): "
+            "#75 (2026-12-09, Jogo do passe…) | #31 (2026-12-09, Story Frame 4…)"
+        ),
+        "ATRASADAS ABERTAS": (
+            "ATRASADAS ABERTAS (total 15): "
+            "#98 (2026-12-11, LOTE 11/12, aberta, dono:Raven, pontos:0) | "
+            "#99 (2026-12-11, Outra, aberta, dono:Marcus, pontos:1)"
+        ),
+        "EMERGENCIAS": "sinal #1 cliente secreto",
+    }
+    m = api._migalha_pendencias(seg, "Marcus")
+    ok(m.startswith("@Marcus"), "migalha do Marcus abre com o dono")
+    ok("14 no sino" in m, "migalha traz a contagem do sino do Marcus")
+    ok("#75" in m and "#31" in m, "migalha traz os exclusivos principais do Marcus")
+    ok("msg_1_a" not in m and "cliente secreto" not in m, "migalha sem ID cru e sem o segmento de emergencias")
+    ok(len(m) <= 430, "migalha cabe no teto de leitura")
+    mr = api._migalha_pendencias(seg, "Raven")
+    ok("#98" in mr and "#99" not in mr, "migalha da Raven so traz itens com dono Raven")
+    ok(api._pendencias_dono("quais são as minhas pendências?") == "Marcus", "minhas pendencias pergunta ao Marcus")
+    ok(api._pendencias_dono("e as pendências da Raven?") == "Raven", "dono nomeado vence na pergunta")
+    ok(api._pendencias_dono("o que eu tenho para decidir?") == "Marcus", "decidir sem dono nomeado cai no Marcus")
+    ok(api._pendencias_dono("o que são chamados Marcus?") is None, "pergunta de dono nao vira pendencias")
+    ok(api._migalha_pendencias({}, "Marcus") == "", "sem segmentos nao ha migalha inventada")
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="atendimento-") as temporaria:
         pasta = Path(temporaria)
@@ -906,6 +940,7 @@ def main() -> int:
         testar_gatilhos_financeiro_e_lembretes()
         testar_preferencias_painel(pasta)
         testar_mesclagem_e_idempotencia()
+        testar_migalha_pendencias()
 
     print(f"OK ({VERIFICACOES} verificacoes)")
     return 0
