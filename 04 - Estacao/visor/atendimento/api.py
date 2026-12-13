@@ -2791,10 +2791,52 @@ def _auditor_correr(job_id: str, mensagem: str, _modelo_fallback: str = "") -> N
     )
 
 
+def _acrescentar_lacuna(pergunta: str, motivo: str) -> bool:
+    """Acrescenta lacuna a fila do hub (dedupe, cap 50). True se entrou nova."""
+    pergunta = " ".join(str(pergunta or "").split())[:300]
+    motivo = " ".join(str(motivo or "").split())[:220]
+    if not pergunta:
+        return False
+    dados = _ler_lacunas_store()
+    lista = dados.get("lacunas") or []
+    if any(x.get("pergunta") == pergunta and x.get("motivo") == motivo for x in lista):
+        return False
+    item = {"pergunta": pergunta, "motivo": motivo, "quando": db.iso()}
+    dados["lacunas"] = ([item] + list(lista))[:50]
+    try:
+        _LACUNAS_PATH.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        return False
+    return True
+
+
+def _registar_correcao_estruturada(texto: str) -> bool:
+    """Captura automatica de correcao §8 (peca errada/frase certa/fonte) para a fila."""
+    m_peca = re.search(r"pe[çc]a errada\s*:\s*(.*?)(?=\bfrase certa\s*:|$)", texto or "", re.IGNORECASE | re.DOTALL)
+    m_frase = re.search(r"frase certa\s*:\s*(.*?)(?=\bFonte\s*:|$)", texto or "", re.IGNORECASE | re.DOTALL)
+    m_fonte = re.search(r"\bFonte\s*:\s*(.+)$", texto or "", re.IGNORECASE | re.DOTALL)
+    peca = " ".join((m_peca.group(1) if m_peca else "").split()).strip()
+    frase = " ".join((m_frase.group(1) if m_frase else "").split()).strip()
+    fonte = " ".join((m_fonte.group(1) if m_fonte else "").split()).strip()
+    if not peca and not frase:
+        return False
+    motivo = "correcao §8 automatica"
+    if frase:
+        motivo += f": frase certa: {frase[:140]}"
+    if fonte:
+        motivo += f" | fonte: {fonte[:100]}"
+    return _acrescentar_lacuna(peca or (texto or "")[:160], motivo)
+
+
 def auditor_perguntar(payload: dict[str, Any]) -> dict[str, Any]:
     mensagem = str(payload.get("mensagem") or "").strip()
     if not mensagem:
         raise ValueError("mensagem obrigatoria")
+    lacuna_criada = False
+    try:
+        lacuna_criada = _registar_correcao_estruturada(mensagem)
+    except Exception:
+        lacuna_criada = False
     job_id = uuid.uuid4().hex[:12]
     with _AUDITOR_LOCK:
         _AUDITOR_JOBS[job_id] = {
@@ -2807,7 +2849,7 @@ def auditor_perguntar(payload: dict[str, Any]) -> dict[str, Any]:
         while len(_AUDITOR_JOBS) > 50:
             _AUDITOR_JOBS.pop(next(iter(_AUDITOR_JOBS)))
     threading.Thread(target=_auditor_correr, args=(job_id, mensagem), daemon=True).start()
-    return {"ok": True, "id": job_id, "estado": "a_correr"}
+    return {"ok": True, "id": job_id, "estado": "a_correr", "lacuna_criada": lacuna_criada}
 
 
 def auditor_estado(payload: dict[str, Any]) -> dict[str, Any]:
@@ -3243,7 +3285,13 @@ def auditor_aprovacao_registar(payload: dict[str, Any]) -> dict[str, Any]:
     }
     store["aprovacoes"] = ([*(store.get("aprovacoes") or []), item])[-50:]
     _guardar_invocacoes_store(store)
-    return {"ok": True, "aprovacao": item}
+    lacuna_criada = False
+    if decisao == "nao":
+        lacuna_criada = _acrescentar_lacuna(
+            item["trecho"] or "texto proposto nao aprovado",
+            "Marcus clicou Nao: ajustar o texto antes de propor outra vez",
+        )
+    return {"ok": True, "aprovacao": item, "lacuna_criada": lacuna_criada}
 
 
 def palacio_fechar(payload: dict[str, Any]) -> dict[str, Any]:
