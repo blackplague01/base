@@ -1773,6 +1773,15 @@ export function PalacioHojeCard({
         void queryClient.invalidateQueries({ queryKey: ['auditor-pulso'] })
       })
   }
+  const pegarInvocacao = (id: string) => {
+    void post('/auditor/invocacoes/pegar', { id, autor: 'Marcus' })
+      .catch(() => undefined)
+      .finally(() => {
+        void queryClient.invalidateQueries({ queryKey: ['auditor-invocacoes'] })
+        void queryClient.invalidateQueries({ queryKey: ['auditor-bancada'] })
+        void queryClient.invalidateQueries({ queryKey: ['auditor-pulso'] })
+      })
+  }
   const responderPatch = (id: string, aplicar: boolean) => {
     void post(aplicar ? '/auditor/patch/aplicar' : '/auditor/patch/rejeitar', { id })
       .catch(() => undefined)
@@ -2243,6 +2252,13 @@ export function PalacioHojeCard({
                             {limparCru(inv.trecho || '') || 'chamado no sino'}
                             {inv.quando ? <span className="text-muted"> · {dataHoraLocal(inv.quando)}</span> : null}
                           </span>
+                          <button
+                            type="button"
+                            onClick={() => pegarInvocacao(inv.id)}
+                            className="shrink-0 rounded border border-accent/50 bg-accent/15 px-1.5 py-0.5 text-[9px] font-semibold text-accent hover:bg-accent/25"
+                          >
+                            {(inv as { estado?: string }).estado === 'em_curso' ? 'renovar' : 'pegar'}
+                          </button>
                           <button
                             type="button"
                             onClick={() => marcarInvocacaoLida(inv.id)}

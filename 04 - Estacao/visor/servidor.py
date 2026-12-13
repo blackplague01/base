@@ -4306,6 +4306,8 @@ class Handler(BaseHTTPRequestHandler):
                 "/api/atendimento/auditor/lacunas": atendimento_api.auditor_lacuna_registar,
                 "/api/atendimento/auditor/mencao": atendimento_api.auditor_mencao_registar,
                 "/api/atendimento/auditor/invocacoes/marcar": atendimento_api.auditor_invocacao_marcar,
+                "/api/atendimento/auditor/invocacoes/pegar": atendimento_api.auditor_invocacao_pegar,
+                "/api/atendimento/auditor/invocacoes/progresso": atendimento_api.auditor_invocacao_progresso,
                 "/api/atendimento/auditor/aprovacao": atendimento_api.auditor_aprovacao_registar,
                 "/api/atendimento/auditor/patch/propor": atendimento_api.auditor_patch_propor,
                 "/api/atendimento/auditor/patch/aplicar": atendimento_api.auditor_patch_aplicar,

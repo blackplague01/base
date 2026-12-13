@@ -1331,6 +1331,38 @@ def _pulso_segmentos(retrato: str) -> dict[str, str]:
     return out
 
 
+_EM_CURSO_TTL_S = 30 * 60
+
+
+def _devolver_leases_expirados(
+    store: dict[str, Any], agora: datetime | None = None
+) -> list[str]:
+    """Devolve a pendente as invocacoes em curso com lease vencido (Cao, 13/12).
+
+    Ack vencido sem progresso volta a Triggered (PagerDuty): volta a contar
+    para o sino/frenesi. Devolve os donos afetados para a varredura limpar o
+    episodio deles e gritar uma vez, nao em cascata.
+    """
+    agora = agora or datetime.now(timezone.utc)
+    donos: list[str] = []
+    for i in (store.get("invocacoes") or []):
+        if i.get("estado") != "em_curso":
+            continue
+        try:
+            q = datetime.fromisoformat(
+                str(i.get("lease_expira_em") or "").replace("Z", "+00:00")
+            )
+        except (TypeError, ValueError):
+            continue
+        if q.tzinfo is None:
+            q = q.replace(tzinfo=timezone.utc)
+        if q <= agora:
+            i["estado"] = "pendente"
+            i["devolvido_em"] = agora.isoformat()
+            donos.append(str(i.get("citado") or ""))
+    return donos
+
+
 def _frenesi_limiar(x: int) -> int:
     return 11 if x >= 11 else 8 if x >= 8 else 4 if x >= 4 else 0
 
@@ -1358,6 +1390,20 @@ def _frenesi_varrer() -> None:
         def _norm(c: Any) -> str:
             s = str(c or "")
             return "Mercurio" if s.lower().replace("ú", "u").startswith("mercur") else s
+
+        # Lease vencido devolve a pendente antes de contar (Cao, 13/12):
+        # em_curso sem renovacao volta ao Triggered e volta a contar; o
+        # episodio do dono afetado limpa-se para gritar uma vez.
+        _devolvidos = {
+            _norm(d)
+            for d in _devolver_leases_expirados(store, datetime.now(timezone.utc))
+        }
+        if _devolvidos:
+            _guardar_invocacoes_store(store)
+            with _PULSO_LOCK:
+                _ep_atual = dict(_PULSO.get("frenesi_episodio") or {})
+                if str(_ep_atual.get("dono") or "") in _devolvidos:
+                    _PULSO["frenesi_episodio"] = {}
 
         # Contagem externa: as proprias invocacoes de frenesi nao contam,
         # senao cada toque alimenta o proximo limiar (prova do Mercurio:
@@ -2899,7 +2945,7 @@ def _detetar_mencoes(origem: str, texto: str, fio_id: str = "") -> list[dict[str
         if chave in existentes:
             continue
         item = {
-            "id": f"inv_{int(time.time())}_{len(store['invocacoes']) + len(criadas)}",
+            "id": f"inv_{time.time_ns()}_{len(store['invocacoes']) + len(criadas)}",
             "quando": db.iso(),
             "origem": origem,
             "fio_id": fio_id,
@@ -3780,6 +3826,73 @@ def auditor_invocacao_marcar(payload: dict[str, Any]) -> dict[str, Any]:
     }
     _guardar_invocacoes_store(store)
     return {"ok": True, "invocacao": achou, "ultimo_retorno": store["ultimo_retorno"]}
+
+
+def auditor_invocacao_pegar(payload: dict[str, Any]) -> dict[str, Any]:
+    """Ack com lease (Cao, 13/12): pegada, a invocacao vira em_curso e sai da
+    conta do frenesi enquanto o lease viver; renovar repete o gesto."""
+    alvo_id = str(payload.get("id") or "").strip()
+    if not alvo_id:
+        raise ValueError("campo 'id' obrigatorio")
+    autor = " ".join(str(payload.get("autor") or "Raven").split())[:40] or "Raven"
+    store = _ler_invocacoes_store()
+    item = next(
+        (i for i in (store.get("invocacoes") or []) if str(i.get("id") or "") == alvo_id),
+        None,
+    )
+    if item is None:
+        raise ValueError("invocacao nao encontrada")
+    if item.get("estado") == "resolvido":
+        raise ValueError("invocacao ja resolvida")
+    agora = datetime.now(timezone.utc)
+    renovando = item.get("estado") == "em_curso"
+    item["estado"] = "em_curso"
+    if not renovando:
+        item["em_curso_em"] = agora.isoformat()
+    item["em_curso_por"] = autor
+    item["lease_expira_em"] = (agora + timedelta(seconds=_EM_CURSO_TTL_S)).isoformat()
+    item["em_curso_progresso"] = int(item.get("em_curso_progresso") or 0) + (
+        1 if renovando else 0
+    )
+    store["ultimo_retorno"] = {
+        "quando": db.iso(),
+        "nota": (
+            f"{'renovar' if renovando else 'pegar'} invocacao {alvo_id} "
+            f"(em curso, lease {_EM_CURSO_TTL_S // 60}min)"
+        ),
+        "invocacao_id": alvo_id,
+    }
+    _guardar_invocacoes_store(store)
+    return {"ok": True, "invocacao": item}
+
+
+def auditor_invocacao_progresso(payload: dict[str, Any]) -> dict[str, Any]:
+    """Renova o lease de quem esta a trabalhar (heartbeat+progresso, Cao)."""
+    alvo_id = str(payload.get("id") or "").strip()
+    if not alvo_id:
+        raise ValueError("campo 'id' obrigatorio")
+    autor = " ".join(str(payload.get("autor") or "Raven").split())[:40] or "Raven"
+    store = _ler_invocacoes_store()
+    item = next(
+        (i for i in (store.get("invocacoes") or []) if str(i.get("id") or "") == alvo_id),
+        None,
+    )
+    if item is None:
+        raise ValueError("invocacao nao encontrada")
+    if item.get("estado") != "em_curso":
+        raise ValueError("sem lease ativo: pega a invocacao primeiro")
+    agora = datetime.now(timezone.utc)
+    item["em_curso_progresso"] = int(item.get("em_curso_progresso") or 0) + 1
+    item["ultimo_progresso_em"] = agora.isoformat()
+    item["em_curso_por"] = autor
+    item["lease_expira_em"] = (agora + timedelta(seconds=_EM_CURSO_TTL_S)).isoformat()
+    store["ultimo_retorno"] = {
+        "quando": db.iso(),
+        "nota": f"progresso na invocacao {alvo_id} ({item['em_curso_progresso']})",
+        "invocacao_id": alvo_id,
+    }
+    _guardar_invocacoes_store(store)
+    return {"ok": True, "invocacao": item}
 
 
 def auditor_aprovacao_registar(payload: dict[str, Any]) -> dict[str, Any]:

@@ -937,6 +937,54 @@ def testar_migalha_pendencias() -> None:
     ok(api._migalha_pendencias({}, "Marcus") == "", "sem segmentos nao ha migalha inventada")
 
 
+def testar_em_curso_lease() -> None:
+    """Lease de em_curso (Cao, 13/12): pegar sai da conta; vencido devolve."""
+    anterior = api._INVOCACOES_PATH
+    pasta_tmp = Path(tempfile.mkdtemp(prefix="emcurso-"))
+    api._INVOCACOES_PATH = pasta_tmp / "invocacoes_goblin.json"
+    try:
+        api._guardar_invocacoes_store(
+            {
+                "invocacoes": [
+                    {"id": "inv_t1", "estado": "pendente", "citado": "Raven",
+                     "quando": "2026-12-13T10:00:00+00:00", "trecho": "tarefa teste"},
+                    {"id": "inv_t2", "estado": "pendente", "citado": "Marcus",
+                     "quando": "2026-12-13T10:01:00+00:00", "trecho": "outra"},
+                ]
+            }
+        )
+        r = api.auditor_invocacao_pegar({"id": "inv_t1", "autor": "Raven"})
+        ok(r["invocacao"]["estado"] == "em_curso", "pegar poe a invocacao em curso")
+        ok(bool(r["invocacao"].get("lease_expira_em")), "pegar carimba o lease")
+        r2 = api.auditor_invocacao_progresso({"id": "inv_t1"})
+        ok(r2["invocacao"]["em_curso_progresso"] == 1, "progresso conta e renova o lease")
+        store = api._ler_invocacoes_store()
+        for i in store["invocacoes"]:
+            if i["id"] == "inv_t1":
+                i["lease_expira_em"] = "2020-01-01T00:00:00+00:00"
+        dev = api._devolver_leases_expirados(store)
+        api._guardar_invocacoes_store(store)
+        ok(dev == ["Raven"], "lease vencido devolve a pendente do dono certo")
+        depois = api._ler_invocacoes_store()
+        it = next(i for i in depois["invocacoes"] if i["id"] == "inv_t1")
+        ok(it["estado"] == "pendente", "apos vencer volta a contar como pendente")
+        espera_erro(
+            lambda: api.auditor_invocacao_progresso({"id": "inv_t1"}),
+            "progresso sem lease activo e erro",
+        )
+        espera_erro(
+            lambda: api.auditor_invocacao_pegar({"id": "inv_inexistente"}),
+            "pegar id inexistente e erro",
+        )
+        # IDs de invocacao nao colidem (bug real de 13/12: segundo + len repetia ids)
+        api._guardar_invocacoes_store({"invocacoes": []})
+        c1 = api._detetar_mencoes("teste", "@Raven ola", "fio1")
+        c2 = api._detetar_mencoes("teste", "@Raven ola de novo", "fio2")
+        ok(c1 and c2 and c1[0]["id"] != c2[0]["id"], "ids de invocacao sao unicos")
+    finally:
+        api._INVOCACOES_PATH = anterior
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="atendimento-") as temporaria:
         pasta = Path(temporaria)
@@ -959,6 +1007,7 @@ def main() -> int:
         testar_mesclagem_e_idempotencia()
         testar_migalha_pendencias()
         testar_frenesi_episodio()
+        testar_em_curso_lease()
 
     print(f"OK ({VERIFICACOES} verificacoes)")
     return 0
