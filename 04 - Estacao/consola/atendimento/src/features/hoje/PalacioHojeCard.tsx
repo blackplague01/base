@@ -898,6 +898,26 @@ export function PalacioHojeCard({
         : marcusPendentes > 0
           ? 'sino'
           : 'observando'
+  // Selo de estado (substitui o AO VIVO fixo): diz a verdade do vigia —
+  // online = AO VIVO, a pensar, sem ligacao (erro) ou silenciado (som off).
+  const seloEstado = {
+    texto:
+      estadoVisivel === 'erro'
+        ? 'SEM LIGAÇÃO'
+        : estadoVisivel === 'pensando'
+          ? 'A PENSAR'
+          : estadoVisivel === 'silenciado'
+            ? 'SILENCIADO'
+            : 'AO VIVO',
+    classe:
+      estadoVisivel === 'erro'
+        ? 'bg-err/15 text-err'
+        : estadoVisivel === 'pensando'
+          ? 'bg-warn/15 text-warn'
+          : estadoVisivel === 'silenciado'
+            ? 'bg-panel text-muted'
+            : 'bg-accent/15 text-accent',
+  } as const
   const urgentesAntesRef = useRef<string | null>(null)
   const audioCtxRef = useRef<AudioContext | null>(null)
   const ultimoSomRef = useRef(0)
@@ -1667,8 +1687,11 @@ export function PalacioHojeCard({
               {atividadeCabecalho}
             </div>
           </div>
-          <span className="ml-auto rounded-full bg-accent/15 px-1.5 py-0.5 text-[9px] font-bold text-accent">
-            AO VIVO
+          <span
+            className={`ml-auto rounded-full px-1.5 py-0.5 text-[9px] font-bold ${seloEstado.classe}`}
+            title={ESTADO_ROTULO[estadoVisivel]}
+          >
+            {seloEstado.texto}
           </span>
           <button
             type="button"
@@ -1975,8 +1998,11 @@ export function PalacioHojeCard({
             <div className="flex items-center gap-1.5">
               <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} />
               <span className="text-[11px] font-semibold text-txt">Goblin</span>
-              <span className="rounded-full bg-accent/15 px-1.5 py-0.5 text-[9px] font-bold text-accent">
-                AO VIVO
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${seloEstado.classe}`}
+                title={ESTADO_ROTULO[estadoVisivel]}
+              >
+                {seloEstado.texto}
               </span>
               <button
                 type="button"
