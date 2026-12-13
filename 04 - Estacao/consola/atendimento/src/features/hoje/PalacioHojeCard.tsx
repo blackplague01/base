@@ -12,7 +12,6 @@ import {
   Clock,
   Crown,
   Feather,
-  Image as ImageIcon,
   Layers,
   Link2,
   Lock,
@@ -972,6 +971,13 @@ export function PalacioHojeCard({
       .split(/; |\n/)
       .map((p) => limparCru(p))
       .filter((p) => p.length > 2)
+  const lacunasLigadas = (bancadaChatQ.data?.pecas || []).flatMap((p) =>
+    ((p.lacunas || []) as Array<{ texto?: string }>).map((l) => l.texto || ''),
+  )
+  const patchesPropostos = (
+    (patchesChatQ.data?.patches || []) as Array<{ id: string; estado?: string; frase?: string }>
+  ).filter((p) => p.estado === 'proposto')
+  const pendGoblinCount = lacunasLigadas.length + patchesPropostos.length
   const marcusChamados = (chamadosAbertos || []).filter((c) => c.para === 'Marcus')
   const dataHoraLocal = (iso: string) => {
     const d = new Date(iso)
@@ -1012,15 +1018,24 @@ export function PalacioHojeCard({
     {
       titulo: 'Bancada',
       itens: [
-        { chave: 'pendencias', rotulo: 'Pendências', icone: <Clock size={13} />, malhaId: 'pendencias' },
-        { chave: 'chamados-foto', rotulo: 'Chamados & foto', icone: <ImageIcon size={13} />, malhaId: 'chamados-foto' },
-        { chave: 'placar', rotulo: 'Placar', icone: <BarChart3 size={13} />, malhaId: 'placar' },
+        {
+          chave: 'pendencias-goblin',
+          rotulo: 'Pendências do Goblin',
+          icone: <Clock size={13} />,
+          count: pendGoblinCount || undefined,
+        },
+        { chave: 'placar', rotulo: 'Placar', icone: <BarChart3 size={13} /> },
       ],
     },
     {
       titulo: 'Teia Viva',
       itens: [
-        { chave: 'palco-post', rotulo: 'Palco & post novo', icone: <Layers size={13} />, malhaId: 'palco-post' },
+        {
+          chave: 'palco-post',
+          rotulo: 'Palco & post novo',
+          icone: <Layers size={13} />,
+          count: auditoria ? auditoria.vencidas.length + auditoria.hoje_nao_postadas.length || undefined : undefined,
+        },
         { chave: 'ligacoes', rotulo: 'Ligações', icone: <Link2 size={13} />, malhaId: 'ligacoes' },
         { chave: 'novidades', rotulo: 'Novidades', icone: <Activity size={13} />, malhaId: 'novidades' },
         { chave: 'ensinar-goblin', rotulo: 'Ensinar o Goblin', icone: <BookOpen size={13} />, malhaId: 'ensinar-goblin' },
@@ -2104,6 +2119,130 @@ export function PalacioHojeCard({
                 ) : null}
                 <p className="mt-0.5 text-[10px]">
                   A ronda lê e responde no fio; sem ronda, fica pendente visível na Bancada.
+                </p>
+              </div>
+            ) : null}
+            {painelAberto === 'placar' ? (
+              <div className="rounded-[8px] border border-accent/40 bg-accent/10 p-2 text-[11px]">
+                <div className="font-semibold text-txt">
+                  Placar da Mesa
+                  {(() => {
+                    const ord = (['Marcus', 'Raven', 'Mercurio'] as const)
+                      .map((d) => ({ d, n: governanca?.[d] ?? 0 }))
+                      .sort((a, b) => b.n - a.n)
+                    const lider = ord[0]
+                    return (
+                      <>
+                        {lider && lider.n > 0 ? (
+                          <span className="text-accent">
+                            {' '}
+                            — na frente: {lider.d === 'Mercurio' ? 'Mercúrio' : lider.d} ({lider.n})
+                          </span>
+                        ) : (
+                          <span className="text-muted"> — empatado a zero</span>
+                        )}
+                      </>
+                    )
+                  })()}
+                </div>
+                <div className="mt-1.5 space-y-1">
+                  {(['Marcus', 'Raven', 'Mercurio'] as const)
+                    .map((d) => ({ d, n: governanca?.[d] ?? 0 }))
+                    .sort((a, b) => b.n - a.n)
+                    .map((x) => {
+                      const mx = Math.max(1, ...(['Marcus', 'Raven', 'Mercurio'] as const).map((d) => governanca?.[d] ?? 0))
+                      return (
+                        <div key={x.d} className="flex items-center gap-1.5">
+                          <span className="w-[68px] shrink-0 text-txt">
+                            {x.d === 'Mercurio' ? 'Mercúrio' : x.d}
+                          </span>
+                          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-panel">
+                            <span
+                              className="block h-full rounded-full bg-accent"
+                              style={{ width: `${Math.round((x.n / mx) * 100)}%` }}
+                            />
+                          </span>
+                          <span className="tabular-nums text-muted">{x.n}</span>
+                        </div>
+                      )
+                    })}
+                </div>
+                <p className="mt-1 text-[10px] text-muted">
+                  A casa do jogo dele: o pulso atualiza a cada batida, sem despejar o texto cru da Mesa.
+                </p>
+              </div>
+            ) : null}
+            {painelAberto === 'palco-post' ? (
+              <div className="rounded-[8px] border border-line bg-panel p-2 text-[11px]">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-txt">Palco — últimos posts e pendências</span>
+                  <button
+                    type="button"
+                    onClick={() => navegar('palco')}
+                    className="ml-auto rounded-[6px] border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium text-accent hover:bg-accent/20"
+                  >
+                    abrir Palco
+                  </button>
+                </div>
+                {auditoria ? (
+                  <>
+                    <p className="mt-0.5 text-muted">
+                      {auditoria.postadas}/{auditoria.total} postadas · {auditoria.futuras_sem_foto.length} futuras
+                      sem foto
+                    </p>
+                    {[...auditoria.vencidas.slice(0, 3), ...auditoria.hoje_nao_postadas.slice(0, 3)].map((p) => (
+                      <p key={p.id} className="mt-0.5 leading-snug text-muted">
+                        <span className="font-semibold text-txt">#{p.id}</span> {(p.texto || '').slice(0, 60)} ·{' '}
+                        <span
+                          className={
+                            p.estado_post === 'nao_publicado' ? 'font-semibold text-err' : 'text-warn'
+                          }
+                        >
+                          {p.dia}
+                          {p.hora ? ` ${p.hora}` : ''} ·{' '}
+                          {p.estado_post === 'nao_publicado'
+                            ? 'não postado'
+                            : p.estado_post === 'planejado'
+                              ? 'planejado'
+                              : p.estado_post === 'ideia'
+                                ? 'ideia'
+                                : p.estado_post || 'pendente'}
+                        </span>
+                      </p>
+                    ))}
+                    {!auditoria.vencidas.length && !auditoria.hoje_nao_postadas.length ? (
+                      <p className="mt-0.5 text-muted">Nenhuma publicação pendente no palco agora.</p>
+                    ) : null}
+                  </>
+                ) : (
+                  <p className="mt-0.5 text-muted">Palco a carregar…</p>
+                )}
+              </div>
+            ) : null}
+            {painelAberto === 'pendencias-goblin' ? (
+              <div className="rounded-[8px] border border-warn/40 bg-warn/10 p-2 text-[11px]">
+                <div className="font-semibold text-txt">
+                  Pendências do Goblin — {pendGoblinCount}
+                </div>
+                <p className="mt-0.5 text-muted">
+                  Lacunas ligadas: {lacunasLigadas.length} · patches propostos: {patchesPropostos.length} · sino
+                  pendentes: {contagensSino.reduce((a, b) => a + b, 0)}
+                </p>
+                {lacunasLigadas.slice(0, 3).map((l, i) =>
+                  l ? (
+                    <p key={i} className="mt-0.5 truncate text-muted" title={l}>
+                      · {l.slice(0, 110)}
+                    </p>
+                  ) : null,
+                )}
+                {patchesPropostos.slice(0, 2).map((p) => (
+                  <p key={p.id} className="mt-0.5 truncate text-muted" title={p.frase || ''}>
+                    · Patch: {(p.frase || '').slice(0, 90)}
+                  </p>
+                ))}
+                <p className="mt-1 text-[10px] text-muted">
+                  A fila de aprendizado dele: ele cita e anota; eu destilo/aplico na rotina, com o teu Sim/Não nos
+                  patches acima.
                 </p>
               </div>
             ) : null}
