@@ -422,6 +422,7 @@ export function PalacioHojeCard({
   const [perguntaPesada, setPerguntaPesada] = useState('')
   const [fichaAberta, setFichaAberta] = useState<string | null>(null)
   const [painelAberto, setPainelAberto] = useState<string | null>(null)
+  const [cruAberto, setCruAberto] = useState<Record<string, boolean>>({})
   const malhasChatQ = useQuery({
     queryKey: ['auditor-malhas'],
     queryFn: () =>
@@ -958,6 +959,19 @@ export function PalacioHojeCard({
   } as const
   // Menu de painéis do Goblin (desenho aprovado pelo Marcus, 12/12): grupos
   // com ícone+nome, um painel aberto por vez, contadores da fonte viva.
+  // Migalhas do pulso (pedido do Marcus, 12/12): o texto cru nao se despeja
+  // no painel — resume-se a primeira parte, lista curta do resto guardado,
+  // e a crueza so aparece quando se abre a mao. IDs de fio viram "chamado".
+  const limparCru = (t: string): string =>
+    t
+      .replace(/\b(chm|msg)_[0-9a-z_]+\b/gi, 'chamado')
+      .replace(/\s+/g, ' ')
+      .trim()
+  const migalhasDe = (texto: string): string[] =>
+    texto
+      .split(/; |\n/)
+      .map((p) => limparCru(p))
+      .filter((p) => p.length > 2)
   const marcusChamados = (chamadosAbertos || []).filter((c) => c.para === 'Marcus')
   const dataHoraLocal = (iso: string) => {
     const d = new Date(iso)
@@ -1997,12 +2011,49 @@ export function PalacioHojeCard({
                   </p>
                 ) : null}
                 {fichaMalha.sugestao ? <p className="mt-1 italic">Sugestão: {fichaMalha.sugestao}</p> : null}
-                {fichaMalha.slots_vivos?.slice(0, 2).map((s, i) => (
-                  <div key={i} className="mt-1 rounded-[6px] border border-line bg-panel p-1.5">
-                    <div className="font-mono text-[9px] font-bold uppercase text-accent">{s.segmento}</div>
-                    <p className="whitespace-pre-wrap break-words">{s.texto.slice(0, 500)}</p>
-                  </div>
-                ))}
+                {fichaMalha.slots_vivos?.slice(0, 2).map((s, i) => {
+                  const chaveCru = `${fichaMalha.id}:${s.segmento}`
+                  const migalhas = migalhasDe(s.texto)
+                  const resumo = (migalhas[0] || limparCru(s.texto)).slice(0, 160)
+                  return (
+                    <div key={i} className="mt-1 rounded-[6px] border border-line bg-panel p-1.5">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-[9px] font-bold uppercase text-accent">{s.segmento}</span>
+                        <button
+                          type="button"
+                          onClick={() => setCruAberto((e) => ({ ...e, [chaveCru]: !e[chaveCru] }))}
+                          className="ml-auto text-[9px] font-medium text-muted hover:text-accent"
+                          aria-expanded={!!cruAberto[chaveCru]}
+                        >
+                          {cruAberto[chaveCru] ? 'fechar cru' : 'texto cru'}
+                        </button>
+                      </div>
+                      {cruAberto[chaveCru] ? (
+                        <p className="mt-0.5 max-h-40 overflow-y-auto whitespace-pre-wrap break-words">
+                          {s.texto.slice(0, 1200)}
+                        </p>
+                      ) : (
+                        <>
+                          <p className="mt-0.5 leading-snug">{resumo}</p>
+                          {migalhas.length > 1 ? (
+                            <ul className="mt-1 space-y-0.5">
+                              {migalhas.slice(1, 6).map((miga, j) => (
+                                <li key={j} className="truncate text-[10px] text-muted" title={miga}>
+                                  · {miga.slice(0, 130)}
+                                </li>
+                              ))}
+                              {migalhas.length > 6 ? (
+                                <li className="text-[10px] italic text-muted">
+                                  +{migalhas.length - 6} guardados no pulso
+                                </li>
+                              ) : null}
+                            </ul>
+                          ) : null}
+                        </>
+                      )}
+                    </div>
+                  )
+                })}
                 {fichaMalha.nao_inventar ? (
                   <p className="mt-1 text-warn">Não inventar: {fichaMalha.nao_inventar}</p>
                 ) : null}
@@ -2034,7 +2085,23 @@ export function PalacioHojeCard({
                   Sino @{painelAberto === 'sino-raven' ? 'Raven' : 'Mercurio'} —{' '}
                   {(painelAberto === 'sino-raven' ? sinoMapa.Raven : sinoMapa.Mercurio) || 0} pendentes
                 </span>
-                <p className="mt-0.5 whitespace-pre-wrap">{sinoPeca?.estado || 'sem retorno do sino nesta batida.'}</p>
+                <p className="mt-0.5">
+                  Raven {sinoMapa.Raven || 0} · Mercurio {sinoMapa.Mercurio || 0} · Marcus{' '}
+                  {sinoMapa.Marcus || 0} pendentes — a ronda lê na ordem do sino.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setCruAberto((e) => ({ ...e, sino: !e.sino }))}
+                  className="mt-0.5 text-[9px] font-medium text-muted hover:text-accent"
+                  aria-expanded={!!cruAberto.sino}
+                >
+                  {cruAberto.sino ? 'fechar cru' : 'texto cru do sino'}
+                </button>
+                {cruAberto.sino ? (
+                  <p className="mt-0.5 max-h-32 overflow-y-auto whitespace-pre-wrap break-words">
+                    {sinoPeca?.estado || 'sem retorno do sino nesta batida.'}
+                  </p>
+                ) : null}
                 <p className="mt-0.5 text-[10px]">
                   A ronda lê e responde no fio; sem ronda, fica pendente visível na Bancada.
                 </p>
