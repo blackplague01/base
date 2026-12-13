@@ -1331,10 +1331,40 @@ def emitir_chamado_raven(
     caminho: Path | None = None,
     em_resposta_a: str = "",
     palacio_id: Any = None,
+    consolidar_chave: str = "",
 ) -> dict[str, Any]:
-    """Regista um chamado direto da Raven para o Mercúrio com prioridade e ação requerida."""
+    """Regista um chamado direto da Raven para o Mercúrio com prioridade e ação requerida.
+
+    Com `consolidar_chave` (pacote sino 13/12, pedido do Mercurio): se ja
+    houver um chamado aberto da Raven com a mesma chave, atualiza esse
+    mesmo fio (contagem/prioridade/acao novas, volta a nao-lido) em vez de
+    empilhar outro — um unico chamado aberto por chave ate ser resolvido.
+    """
     alvo = caminho or CHAMADOS_PATH_PADRAO
     caixa = _ler_caixa_chamados(alvo)
+    chave = str(consolidar_chave or "").strip()
+    if chave:
+        for _m in reversed(caixa.get("mensagens") or []):
+            if (
+                str(_m.get("consolidar_chave") or "") == chave
+                and str(_m.get("de") or "") == "Raven"
+                and not _m.get("resolvido")
+            ):
+                _m["assunto"] = assunto.strip()[:160]
+                _m["mensagem"] = mensagem.strip()[:4000]
+                _m["prioridade"] = chamados_store.normalizar_prioridade(
+                    prioridade, assunto, mensagem, categoria=categoria
+                )
+                _m["categoria"] = chamados_store.normalizar_categoria(categoria)
+                _m["acao_requerida"] = str(acao_requerida or "").strip()[:240]
+                _m["quando"] = db.iso()
+                _m["consolidado_em"] = db.iso()
+                _m["consolidado_atualizacoes"] = int(_m.get("consolidado_atualizacoes") or 0) + 1
+                _m["lido_por_mercurio"] = False
+                caixa["ultimo_chamado_raven"] = _m.get("id") or ""
+                _gravar_caixa_chamados(caixa, alvo)
+                _registrar_passe_do_chamado(_m)
+                return _m
     item = chamados_store.emitir_item_raven(
         assunto,
         mensagem,
@@ -1354,9 +1384,33 @@ def emitir_chamado_raven(
         em_resposta_a=em_resposta_a,
         palacio_id=palacio_id,
     )
+    if chave:
+        item["consolidar_chave"] = chave
     _gravar_caixa_chamados(caixa, alvo)
     _registrar_passe_do_chamado(item)
     return item
+
+
+def resolver_chamado_consolidado(
+    chave: str, *, motivo: str = "", caminho: Path | None = None
+) -> dict[str, Any] | None:
+    """Resolve o chamado consolidado aberto da chave (ex.: o frenesi baixou
+    do limiar e o Goblin acalmou). Sem chamado aberto, devolve None sem gravar."""
+    chave = str(chave or "").strip()
+    if not chave:
+        return None
+    alvo = caminho or CHAMADOS_PATH_PADRAO
+    caixa = _ler_caixa_chamados(alvo)
+    for _m in reversed(caixa.get("mensagens") or []):
+        if str(_m.get("consolidar_chave") or "") == chave and not _m.get("resolvido"):
+            _m["resolvido"] = True
+            _m["resolvido_em"] = db.iso()
+            _m["resolvido_por"] = "Raven"
+            if motivo:
+                _m["resolvido_motivo"] = str(motivo)[:160]
+            _gravar_caixa_chamados(caixa, alvo)
+            return _m
+    return None
 
 
 def listar_chamados(caminho: Path | None = None) -> dict[str, Any]:

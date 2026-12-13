@@ -1408,7 +1408,10 @@ def _frenesi_varrer() -> None:
                                 "quando": _criadas[0].get("quando") or db.iso(),
                             }
                     # Disparo automatico via Ponte (decisao Marcus 12/12):
-                    # so para o Mercurio, 1 chamado por cooldown, sem PII.
+                    # so para o Mercurio, um unico chamado aberto por dono
+                    # (consolidar_chave) atualizado a cada cooldown — a
+                    # rajada de um chamado por minuto vira fila (pedido
+                    # urgente do Mercurio, pacote sino 13/12). Sem PII.
                     if dono == "Mercurio" and _criadas:
                         try:
                             try:
@@ -1420,7 +1423,7 @@ def _frenesi_varrer() -> None:
                                 f"Goblin frenesi: sino @Mercurio com {n} chamadas",
                                 (
                                     f"{est['fala']} (disparo automatico do pulso do Goblin via Ponte; "
-                                    "cooldown 60s, sem rajada)."
+                                    "um unico chamado aberto por dono, atualizado a cada cooldown, sem rajada)."
                                 ),
                                 prioridade="urgente" if n >= 11 else "alta",
                                 categoria="sistema",
@@ -1428,9 +1431,25 @@ def _frenesi_varrer() -> None:
                                     "Mercurio: reduzir a fila do sino (marcar lidas/responder no fio) "
                                     "ate baixar do limiar; o Goblin acalma na proxima batida."
                                 ),
+                                consolidar_chave="frenesi:Mercurio",
                             )
                         except Exception:
                             pass
+        # A fila do Mercurio baixou do limiar: resolve o chamado consolidado
+        # de frenesi (o Goblin acalmou) em vez de o deixar aberto a contar.
+        if int(cont.get("Mercurio", 0)) < 8:
+            try:
+                try:
+                    from . import ponte_muse as _ponte_mod3
+                except Exception:
+                    from atendimento import ponte_muse as _ponte_mod3
+
+                _ponte_mod3.resolver_chamado_consolidado(
+                    "frenesi:Mercurio",
+                    motivo="frenesi baixou do limiar (sino @Mercurio < 8); o Goblin acalmou",
+                )
+            except Exception:
+                pass
         with _PULSO_LOCK:
             _PULSO["frenesi_prev"] = prev
     except Exception:

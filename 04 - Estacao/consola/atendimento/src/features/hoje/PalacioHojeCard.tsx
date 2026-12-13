@@ -1118,6 +1118,7 @@ export function PalacioHojeCard({
       itens: [
         { chave: 'sino-raven', rotulo: '@Raven', icone: <Feather size={13} />, count: sinoMapa.Raven || 0 },
         { chave: 'sino-mercurio', rotulo: '@Mercurio', icone: <Moon size={13} />, count: sinoMapa.Mercurio || 0 },
+        { chave: 'sino-marcus', rotulo: '@Marcus (urgência)', icone: <Crown size={13} />, count: sinoMapa.Marcus || 0 },
       ],
     },
   ]
@@ -2208,18 +2209,26 @@ export function PalacioHojeCard({
                 </p>
               </div>
             ) : null}
-            {painelAberto === 'sino-raven' || painelAberto === 'sino-mercurio' ? (
+            {painelAberto === 'sino-raven' || painelAberto === 'sino-mercurio' || painelAberto === 'sino-marcus' ? (
               <div className="rounded-[8px] border border-accent/40 bg-accent/10 p-2 text-[11px] text-muted">
                 <span className="font-semibold text-txt">
-                  Sino @{painelAberto === 'sino-raven' ? 'Raven' : 'Mercurio'} —{' '}
-                  {(painelAberto === 'sino-raven' ? sinoMapa.Raven : sinoMapa.Mercurio) || 0} pendentes
+                  Sino @{
+                    painelAberto === 'sino-raven' ? 'Raven' : painelAberto === 'sino-mercurio' ? 'Mercurio' : 'Marcus'
+                  } —{' '}
+                  {(painelAberto === 'sino-raven'
+                    ? sinoMapa.Raven
+                    : painelAberto === 'sino-mercurio'
+                      ? sinoMapa.Mercurio
+                      : sinoMapa.Marcus) || 0}{' '}
+                  pendentes
                 </span>
                 <p className="mt-0.5">
                   Raven {sinoMapa.Raven || 0} · Mercurio {sinoMapa.Mercurio || 0} · Marcus{' '}
                   {sinoMapa.Marcus || 0} pendentes — a ronda lê na ordem do sino.
                 </p>
                 {(() => {
-                  const agentePanel = painelAberto === 'sino-raven' ? 'Raven' : 'Mercurio'
+                  const agentePanel =
+                    painelAberto === 'sino-raven' ? 'Raven' : painelAberto === 'sino-mercurio' ? 'Mercurio' : 'Marcus'
                   const norm = (c?: string) => (c || '').toLowerCase().replace('ú', 'u')
                   const lista = (invocacoesQ.data?.invocacoes || []).filter(
                     (inv) =>
