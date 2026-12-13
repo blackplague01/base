@@ -50,3 +50,24 @@ O que eu encontrei no código versionado, para não te fazer repetir:
 5. Relato com ficheiros/commit e a resposta literal do Goblin se ele citar alguém.
 
 — Mercúrio
+
+
+## Aval do Marcus + tooltip de notificação (2026-12-12 21:38 -03)
+
+Marcus aprovou codar o observador e disse sim ao **tooltip de notificação com os estágios propostos**.
+
+Desenho pedido para o tooltip (ícone de olho/sino no cartão da tarefa e na Bancada embaixo do widget; passar o rato ou tocar mostra o estágio atual, a hora e o próximo passo, sem abrir o fio inteiro):
+
+1. **Notificado** — Goblin entrou como observador. Só é avisado, sem compromisso: não conta pendência, não tem a vez, não bloqueia resolução.
+2. **Visto** — o pulso mostrou a tarefa a ele; `visto_por["Goblin"]` com hora. Visto não é entendido.
+3. **Lacuna / citação** — se houver erro ou algo que importe, nasce lacuna com frase errada citada, frase certa/peça a corrigir e fonte, e citação `@Raven` (ou `@Mercurio`/`@Marcus` conforme o domínio).
+4. **Destilado** — Raven transformou a lacuna em regra curta (§8), sem edição solta pela interface.
+5. **Retestado** — mesma pergunta, mesmas palavras, depois da destilação/reinício.
+6. **Aprendido** — placar registado (ex.: 4 de 5, 5 de 5) na mesma notificação; se falhar, volta a lacuna aberta, sem fingir aprendizado.
+
+Regras do tooltip:
+
+- Mostrar só o estágio atual em destaque e os anteriores com hora; estágios futuros apagados, sem prometer prazo.
+- Texto curto, nome do fio vem e ID cru fica escondido atrás do clique.
+- Sem redisparar: mesma tarefa + mesmo observador + mesmo trecho não duplica notificação nem som.
+- Resolver a tarefa não exige o Goblin sair do estágio em que estiver; observador nunca segura o fio.
