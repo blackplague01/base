@@ -1836,8 +1836,20 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
         return ip in ("127.0.0.1", "::1", "localhost") or ip.startswith("127.")
 
     def _exigir_auth_painel(self, rota: str) -> bool:
-        """Autentica o painel visual do Marcus (bloqueado se vier do Funnel público)."""
+        """Autentica o painel visual do Marcus.
+
+        Funnel público: só leituras (GET) com token válido do painel passam
+        (a sessão remota do Palco vive lá); escritas continuam exclusivas
+        da Tailnet privada. Sem token válido, o funil recebe 403.
+        """
+        recebido = extrair_token_headers(self.headers)
+        tok_painel = ler_atendimento_token()
+        token_painel_valido = bool(
+            tok_painel and recebido and secrets.compare_digest(recebido, tok_painel)
+        )
         if self.headers.get("Tailscale-Funnel-Request"):
+            if token_painel_valido and self.command == "GET":
+                return True
             self._responder_json(
                 {"ok": False, "error": "rota exclusiva da Tailnet privada"},
                 403,
@@ -1852,9 +1864,7 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
         )
         if loopback_puro:
             return True
-        tok_painel = ler_atendimento_token()
-        recebido = extrair_token_headers(self.headers)
-        if (tok_painel and recebido and secrets.compare_digest(recebido, tok_painel)) or (
+        if token_painel_valido or (
             recebido and secrets.compare_digest(recebido, self.server.muse_token)
         ):
             return True

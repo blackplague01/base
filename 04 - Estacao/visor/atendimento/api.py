@@ -1383,7 +1383,15 @@ def _frenesi_varrer() -> None:
                 pendentes_anteriores=int(antes) if antes is not None else None,
             )
             if est.get("deve_invocar") and est.get("fala"):
-                _detetar_mencoes("frenesi", str(est["fala"]), f"pulso-frenesi:{agente}")
+                _criadas = _detetar_mencoes("frenesi", str(est["fala"]), f"pulso-frenesi:{agente}")
+                if _criadas:
+                    with _PULSO_LOCK:
+                        _PULSO["frenesi_alerta"] = {
+                            "id": _criadas[0].get("id") or "",
+                            "citado": agente,
+                            "frase": str(est["fala"]),
+                            "quando": _criadas[0].get("quando") or db.iso(),
+                        }
         with _PULSO_LOCK:
             _PULSO["frenesi_prev"] = prev
     except Exception:
@@ -3132,6 +3140,7 @@ def auditor_pulso(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         "lacuna_tempo": estado.get("lacuna_tempo") or "",
         "travessia": estado.get("travessia") or "",
         "emergencias_pulso": estado.get("emergencias") or {},
+        "frenesi_alerta": estado.get("frenesi_alerta") or {},
         "segmentos": estado.get("segmentos") or {},
         "historico": (estado.get("historico") or [])[-10:],
         "a_correr": sum(1 for j in _AUDITOR_JOBS.values() if j.get("estado") == "a_correr"),

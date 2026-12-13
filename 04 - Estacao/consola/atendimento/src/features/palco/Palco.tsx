@@ -43,7 +43,7 @@ export function Palco() {
 
         <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
           <span className="rounded-full border border-line bg-bg px-2.5 py-1 text-txt tabular-nums">
-            {publicacoes.length} no palco
+            {mercurio.isLoading && !mercurio.data ? '—' : publicacoes.length} no palco
           </span>
           <span
             className={`rounded-full border px-2.5 py-1 tabular-nums ${
@@ -52,7 +52,7 @@ export function Palco() {
                 : 'border-ok/40 bg-ok/10 text-ok'
             }`}
           >
-            {semFoto} sem foto
+            {mercurio.isLoading && !mercurio.data ? '—' : semFoto} sem foto
           </span>
           <span
             className={`rounded-full border px-2.5 py-1 tabular-nums ${
@@ -61,7 +61,7 @@ export function Palco() {
                 : 'border-ok/40 bg-ok/10 text-ok'
             }`}
           >
-            {semLink} sem link publicado
+            {mercurio.isLoading && !mercurio.data ? '—' : semLink} sem link publicado
           </span>
         </div>
       </header>

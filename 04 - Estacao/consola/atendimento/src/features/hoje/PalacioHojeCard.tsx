@@ -255,6 +255,7 @@ function AvatarGoblin({
   estado,
   rotulo,
   animacao,
+  chamadas,
 }: {
   tamanho: 'grande' | 'pequeno'
   estado: EstadoGoblin
@@ -264,12 +265,18 @@ function AvatarGoblin({
    * MP4 por cima do poster estatico; sem ficheiro ou com reduzir-movimento
    * fica a imagem. 'lacuna'/'aprendido' sao slots prontos para o pack 2. */
   animacao?: 'observando' | 'inquieto' | 'bravo' | 'frenesi' | 'patch' | 'sino' | 'lacuna' | 'aprendido'
+  /** Total de chamadas pendentes no sino (numero junto ao avatar). */
+  chamadas?: number
 }) {
   const [semArte, setSemArte] = useState(false)
   const [videoOk, setVideoOk] = useState(false)
   const base = import.meta.env.BASE_URL || '/atendimento/'
   const dimensao = tamanho === 'grande' ? 'h-16 w-16' : 'h-8 w-8'
   const ponto = tamanho === 'grande' ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'
+  const reduzMovimento =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const rotuloAnimacao =
     animacao === 'frenesi'
       ? ' · frenesi'
@@ -289,15 +296,41 @@ function AvatarGoblin({
   // Cara focalizada no circulo; no frenesi desce um pouco o enquadramento
   // para o gesto do corpo nao ficar cortado fora do circulo.
   const focoAnimacao = animacao === 'frenesi' ? '50% 35%' : '50% 18%'
-  const reduzMovimento =
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Idle entre estados (URGENTE do Mercurio, 12/12): o estado toca 1x, cai
+  // no arcado-osso em loop de pausa e a quarta parede espreita de vez em
+  // quando; so repete se a fila continuar (o estado volta a mandar).
+  const [idleAtivo, setIdleAtivo] = useState(false)
+  const [quartaAtiva, setQuartaAtiva] = useState(false)
+  useEffect(() => {
+    setIdleAtivo(false)
+    setQuartaAtiva(false)
+    setVideoOk(false)
+  }, [animacao])
+  useEffect(() => {
+    if (!idleAtivo || reduzMovimento) return
+    const ciclo = window.setInterval(() => {
+      setQuartaAtiva(true)
+      window.setTimeout(() => setQuartaAtiva(false), 4000)
+    }, 45000)
+    return () => window.clearInterval(ciclo)
+  }, [idleAtivo, reduzMovimento])
+  const ehEstadoAnim =
+    animacao === 'observando' || animacao === 'inquieto' || animacao === 'bravo' || animacao === 'frenesi'
+  const nomeFicheiroAnim = quartaAtiva && idleAtivo
+    ? 'goblin-quarta-parede'
+    : idleAtivo && ehEstadoAnim
+      ? 'goblin-idle-arcado-osso'
+      : animacao === 'frenesi'
+        ? 'goblin-frenesi-gore'
+        : animacao
+          ? `goblin-${animacao}`
+          : ''
   return (
     <div
       className={`relative ${dimensao} shrink-0`}
       role="img"
       aria-label={`Goblin — ${rotulo ?? ESTADO_ROTULO[estado]}${rotuloAnimacao}`}
+      title={`${rotulo ?? ESTADO_ROTULO[estado]}${rotuloAnimacao} · ${chamadas ?? 0} chamadas pendentes no sino (fonte: segmento SINO do pulso)`}
     >
       <div
         className={`relative h-full w-full overflow-hidden rounded-full border border-accent/60 bg-[#ded8cc] ${
@@ -321,22 +354,31 @@ function AvatarGoblin({
         )}
         {!semArte && animacao && !reduzMovimento ? (
           <video
-            key={animacao}
+            key={`${animacao}-${idleAtivo ? 'idle' : quartaAtiva ? 'quarta' : 'estado'}`}
             style={{ objectPosition: focoAnimacao }}
             className={`absolute inset-0 h-full w-full object-cover ${videoOk ? '' : 'opacity-0'}`}
-            src={`${base}avatars/goblin-${animacao === 'frenesi' ? 'frenesi-gore' : animacao}.mp4`}
+            src={`${base}avatars/${nomeFicheiroAnim}.mp4`}
             poster={`${base}avatars/goblin.png`}
             autoPlay
             muted
-            loop
+            loop={idleAtivo}
             playsInline
             preload="metadata"
             aria-hidden="true"
             onCanPlay={() => setVideoOk(true)}
+            onEnded={ehEstadoAnim && !idleAtivo ? () => setIdleAtivo(true) : undefined}
             onError={() => setVideoOk(false)}
           />
         ) : null}
       </div>
+      {chamadas != null && chamadas > 0 ? (
+        <span
+          className="absolute -bottom-1 -right-1 z-20 rounded-full bg-err px-1 text-[9px] font-bold leading-tight text-white tabular-nums"
+          title={`${chamadas} chamadas pendentes no sino`}
+        >
+          {chamadas}
+        </span>
+      ) : null}
       <span
         aria-hidden="true"
         className={`absolute -right-0.5 -top-0.5 rounded-full border-2 border-panel ${ponto} ${ESTADO_COR[estado]}`}
@@ -417,7 +459,15 @@ export function PalacioHojeCard({
   const pulsoQ = useQuery({
     queryKey: ['auditor-pulso'],
     queryFn: () =>
-      get<{ batidas?: number; diff?: string; quando?: string; duracao_s?: number; lacuna_tempo?: string; segmentos?: Record<string, string> }>(
+      get<{
+        batidas?: number
+        diff?: string
+        quando?: string
+        duracao_s?: number
+        lacuna_tempo?: string
+        segmentos?: Record<string, string>
+        frenesi_alerta?: { id?: string; citado?: string; frase?: string; quando?: string }
+      }>(
         '/auditor/pulso?forcar=1',
       ),
     staleTime: PULSO_INTERVALO_MS,
@@ -1197,6 +1247,31 @@ export function PalacioHojeCard({
     }
   }
 
+  // Frenesi falado no chat (pedido do Marcus): quando o pulso invoca um
+  // agente em frenesi, o Goblin tambem diz no chat com o vocabulario dele —
+  // a bolha entra uma vez por invocacao (id guardado) e so se for fresca.
+  useEffect(() => {
+    const al = pulsoQ.data?.frenesi_alerta
+    if (!al?.id || !al.frase) return
+    let visto = ''
+    try {
+      visto = localStorage.getItem('auditor-frenesi-visto') || ''
+    } catch {
+      /* sem persistencia local */
+    }
+    if (visto === al.id) return
+    try {
+      localStorage.setItem('auditor-frenesi-visto', al.id)
+    } catch {
+      /* sem persistencia local */
+    }
+    const fresca = al.quando ? Date.now() - new Date(al.quando).getTime() < 120_000 : false
+    if (!fresca) return
+    setThread((prev) => [...prev, { quem: 'auditor', texto: al.frase || '' }])
+    if (somLigado) tocarSinal()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pulsoQ.data?.frenesi_alerta?.id])
+
   // Desbloqueia o audio no primeiro gesto (politica do browser): sem isto o
   // sinal nasce suspenso e o vigia fica mudo mesmo com som ligado. Ao
   // desbloquear, se houver urgentes por alertar, toca uma vez.
@@ -1812,7 +1887,7 @@ export function PalacioHojeCard({
     return (
       <section className="rounded-[12px] border border-line bg-panel">
         <header className="flex items-center gap-2.5 border-b border-line px-3.5 py-2.5">
-          <AvatarGoblin tamanho="grande" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} />
+          <AvatarGoblin tamanho="grande" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} chamadas={contagensSino.reduce((a, b) => a + b, 0)} />
           <div className="min-w-0">
             <div className="truncate text-[13px] font-semibold text-txt">Goblin</div>
             <div className="truncate text-[10px] text-muted">
@@ -2099,6 +2174,10 @@ export function PalacioHojeCard({
                 <p className="mt-1 text-[10px] text-muted">
                   As decisões com botões Sim/Não aparecem nos patches acima quando o Goblin as propõe.
                 </p>
+                <p className="mt-0.5 text-[10px] text-muted">
+                  No sino, @Marcus tem {sinoMapa.Marcus || 0} pendentes — métrica distinta: decisões aqui, chamadas
+                  lá.
+                </p>
               </div>
             ) : null}
             {painelAberto === 'sino-raven' || painelAberto === 'sino-mercurio' ? (
@@ -2296,7 +2375,7 @@ export function PalacioHojeCard({
       {erroLigacao && (
         <div className="mx-3.5 mt-2.5 rounded-[8px] border border-err/40 bg-err/10 p-2.5">
           <div className="flex items-center gap-1.5">
-            <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} />
+            <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} chamadas={contagensSino.reduce((a, b) => a + b, 0)} />
             <span className="text-[11px] font-semibold text-err">{MSG.semLigacaoTitulo}</span>
           </div>
           <div className="mt-0.5 text-[10px] text-err/80">
@@ -2308,7 +2387,7 @@ export function PalacioHojeCard({
       {ultimoErro && !erroLigacao && (
         <div className="mx-3.5 mt-2.5 rounded-[8px] border border-err/40 bg-err/10 p-2.5">
           <div className="flex items-center gap-1.5">
-            <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} />
+            <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} chamadas={contagensSino.reduce((a, b) => a + b, 0)} />
             <span className="text-[11px] font-semibold text-err">{MSG.provedorTitulo}</span>
           </div>
           <div className="mt-0.5 text-[10px] text-err/80">
@@ -2325,7 +2404,7 @@ export function PalacioHojeCard({
           auditoria.futuras_sem_foto.length > 0) && (
           <div className="mx-3.5 mt-2.5 rounded-[8px] border border-warn/40 bg-warn/10 p-2.5">
             <div className="flex items-center gap-1.5">
-              <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} />
+              <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} chamadas={contagensSino.reduce((a, b) => a + b, 0)} />
               <span className="text-[11px] font-semibold text-txt">Goblin</span>
               <span
                 className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${seloEstado.classe}`}
