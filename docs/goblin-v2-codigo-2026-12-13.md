@@ -26,3 +26,6 @@ Pedido: Marcus mandou o Mercúrio atualizar o código do Goblin.
 
 ## Prova local do Mercúrio
 Testes unitários do módulo executados antes do commit.
+
+## Frenesi do Goblin
+A pedido de Marcus, `estado_frenesi` entra no núcleo: 0-3 observando, 4-7 inquieto, 8-10 nervoso, 11 ou mais frenesi com avatar bravo. Em nervoso/frenesi ele invoca o dono da vez, por exemplo @Mercurio, até a fila reduzir. Cooldown de 60 segundos evita spam do sino; quando baixa, ele respira; quando acalma, volta à tocaia. Nunca executa.

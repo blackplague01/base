@@ -82,3 +82,31 @@ class GoblinV2EvolucaoTest(unittest.TestCase):
         )
         self.assertEqual(resultado["acertos"], 6)
         self.assertEqual(resultado["taxa"], 1.0)
+
+
+class GoblinFrenesiTest(unittest.TestCase):
+    def test_onze_chamadas_vira_frenesi_e_invoca_mercurio(self):
+        from goblin_v2 import estado_frenesi
+
+        estado = estado_frenesi(11, agente="Mercurio")
+        self.assertEqual(estado["estado"], "frenesi")
+        self.assertEqual(estado["avatar"], "frenesi_gore")
+        self.assertEqual(estado["gore"], 3)
+        self.assertTrue(estado["deve_invocar"])
+        self.assertIn("@Mercurio", estado["fala"])
+        self.assertFalse(estado["executa"])
+
+    def test_cooldown_evita_spam_do_sino(self):
+        from goblin_v2 import estado_frenesi
+
+        estado = estado_frenesi(15, segundos_desde_ultima_invocacao=10)
+        self.assertEqual(estado["estado"], "frenesi")
+        self.assertFalse(estado["deve_invocar"])
+
+    def test_fila_baixa_acalma(self):
+        from goblin_v2 import estado_frenesi
+
+        estado = estado_frenesi(2, pendentes_anteriores=11)
+        self.assertEqual(estado["estado"], "observando")
+        self.assertTrue(estado["reduziu"])
+        self.assertFalse(estado["deve_invocar"])
