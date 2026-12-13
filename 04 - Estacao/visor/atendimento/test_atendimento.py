@@ -1191,6 +1191,58 @@ def testar_forma_chamado() -> None:
         api._INVOCACOES_PATH = anterior
 
 
+def testar_painel_e_dono() -> None:
+    """Painel sem item + auto-retorno + dono/numeros (retestes do Mercurio, 13/12)."""
+    anterior = api._INVOCACOES_PATH
+    pasta_tmp = Path(tempfile.mkdtemp(prefix="painel-"))
+    api._INVOCACOES_PATH = pasta_tmp / "invocacoes_goblin.json"
+    try:
+        api._guardar_invocacoes_store(
+            {
+                "invocacoes": [
+                    {"id": "inv_antiga_merc", "estado": "pendente", "citado": "Mercurio",
+                     "quando": "2026-12-13T10:00:00+00:00", "trecho": "item antigo do Mercurio"},
+                ]
+                + [
+                    {"id": f"inv_lido_{k}", "estado": "lido", "citado": "Raven",
+                     "quando": "2026-12-13T11:00:00+00:00", "trecho": "velho lido"}
+                    for k in range(60)
+                ]
+            }
+        )
+        r = api.auditor_invocacoes({})
+        ok(r["invocacoes"] and r["invocacoes"][0]["id"] == "inv_antiga_merc",
+           "pendente antiga vem primeiro na janela do painel")
+        c = api._detetar_mencoes(
+            "chamado", "@Mercurio meu proprio retorno", "fio-self",
+            excluir_citado="Mercurio",
+        )
+        ok(c == [], "auto-retorno nao nasce pendencia do proprio dono")
+        c2 = api._detetar_mencoes(
+            "chamado", "@Mercurio chamado para ti", "fio-outro",
+            excluir_citado="Raven",
+        )
+        ok(c2 and c2[0]["citado"] == "Mercurio", "citacao de outro dono continua a criar")
+        seg = {
+            "SINO @AGENTES": (
+                "@Raven 51 · @Mercurio 7 · @Marcus 22 pendentes; pendencia mais antiga: "
+                "@Mercurio de 2026-12-13T10:00:00+00:00 (fio msg_x)"
+            ),
+            "GOVERNANCA dono da vez": "Marcus 9 · Raven 8 · Mercurio 6",
+            "PRECISA DO MARCUS": "PRECISA DO MARCUS (exclusivos): #75 (2026-12-09, Jogo do passe…)",
+        }
+        resp = api._resposta_chamados_dono(seg, "o que sao chamados Marcus?")
+        ok(resp is not None and "@Marcus: 22 no sino" in resp,
+           "resposta nomeia o dono com o numero dele")
+        resp2 = api._resposta_chamados_dono(seg, "Teatro. Sino total?")
+        ok(resp2 is not None and "80 pendentes" in resp2 and "51" in resp2,
+           "sino total soma as parcelas")
+        ok(api._resposta_chamados_dono(seg, "ola tudo bem") is None,
+           "sem intencao nao ha resposta de dono")
+    finally:
+        api._INVOCACOES_PATH = anterior
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="atendimento-") as temporaria:
         pasta = Path(temporaria)
@@ -1217,6 +1269,7 @@ def main() -> int:
         testar_em_curso_fase2()
         testar_apertos_cao()
         testar_forma_chamado()
+        testar_painel_e_dono()
 
     print(f"OK ({VERIFICACOES} verificacoes)")
     return 0

@@ -540,8 +540,10 @@ export function PalacioHojeCard({
           trecho?: string
           quando?: string
           estado?: string
+          lease_expira_em?: string
+          lease_epoch?: number
         }>
-      }>('/auditor/invocacoes?estado=pendente'),
+      }>('/auditor/invocacoes'),
     refetchInterval: 30_000,
   })
   const ultimoAuditor = modelosQ.data?.ultimo
@@ -2242,8 +2244,9 @@ export function PalacioHojeCard({
                   const norm = (c?: string) => (c || '').toLowerCase().replace('ú', 'u')
                   const lista = (invocacoesQ.data?.invocacoes || []).filter(
                     (inv) =>
-                      norm(inv.citado).startsWith(agentePanel.toLowerCase()) ||
-                      (agentePanel === 'Mercurio' && norm(inv.citado).startsWith('mercur')),
+                      (inv.estado === 'pendente' || inv.estado === 'em_curso') &&
+                      (norm(inv.citado).startsWith(agentePanel.toLowerCase()) ||
+                        (agentePanel === 'Mercurio' && norm(inv.citado).startsWith('mercur'))),
                   )
                   return (
                     <>
@@ -2252,6 +2255,15 @@ export function PalacioHojeCard({
                           <span className="min-w-0 flex-1 truncate" title={inv.trecho || ''}>
                             {limparCru(inv.trecho || '') || 'chamado no sino'}
                             {inv.quando ? <span className="text-muted"> · {dataHoraLocal(inv.quando)}</span> : null}
+                            {inv.estado === 'em_curso' ? (
+                              <span className="text-accent">
+                                {' '}· em curso
+                                {inv.lease_expira_em
+                                  ? ` · lease ${Math.max(0, Math.round((new Date(inv.lease_expira_em).getTime() - Date.now()) / 60000))}min`
+                                  : ''}
+                                {inv.lease_epoch ? ` · epoch ${inv.lease_epoch}` : ''}
+                              </span>
+                            ) : null}
                           </span>
                           <button
                             type="button"
@@ -2269,6 +2281,9 @@ export function PalacioHojeCard({
                           </button>
                         </p>
                       ))}
+                      {lista.length > 3 ? (
+                        <p className="mt-0.5 text-muted">+{lista.length - 3} guardados no livrinho.</p>
+                      ) : null}
                       {!lista.length ? (
                         <p className="mt-0.5 text-muted">Nada pendente para @{agentePanel} agora.</p>
                       ) : null}

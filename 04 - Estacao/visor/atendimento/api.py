@@ -1855,6 +1855,48 @@ def _pendencias_dono(texto: str) -> str | None:
     return "Marcus"
 
 
+def _resposta_chamados_dono(seg: dict[str, str], texto: str) -> str | None:
+    """Chamados por dono com numeros vivos (patch 17 do Mercurio, 13/12).
+
+    Intenção 'chamados/sino total' com dono nomeado responde com a migalha
+    daquele dono (contagens reais) + papel dele; total soma as parcelas.
+    Sem intenção devolve None e a escada normal continua.
+    """
+    try:
+        norm = goblin_v2_mod.normalizar(texto or "")
+    except Exception:
+        norm = (texto or "").lower()
+    if "chamados" not in norm and "sino total" not in norm:
+        return None
+    dono = None
+    for cand in ("Raven", "Mercurio", "Marcus"):
+        if cand.lower() in norm:
+            dono = cand
+            break
+    sino_txt = str((seg or {}).get("SINO @AGENTES") or "")
+
+    def _n(ag: str) -> int:
+        m = re.search(rf"@{ag} (\d+)", sino_txt)
+        return int(m.group(1)) if m else 0
+
+    papeis = {
+        "Marcus": "so decisao, aval e urgencia/atraso",
+        "Mercurio": "alcance: Instagram, DMs e campanhas",
+        "Raven": "bancada: codigo, painel e base",
+    }
+    if dono:
+        mig = _migalha_pendencias(seg, dono) or f"@{dono}: {_n(dono)} no sino"
+        return f"{mig} Papel dele: {papeis[dono]}." if dono != "Marcus" else f"{mig} Papel teu: {papeis[dono]}."
+    if "sino total" in norm or "por dono" in norm:
+        total = _n("Raven") + _n("Mercurio") + _n("Marcus")
+        return (
+            f"Sino total: {total} pendentes = @Raven {_n('Raven')} + "
+            f"@Mercurio {_n('Mercurio')} + @Marcus {_n('Marcus')}. "
+            "Cada dono com a sua migalha; resto no livrinho."
+        )
+    return None
+
+
 def _migalha_pendencias(seg: dict[str, str], dono: str) -> str:
     """Migalha mastigada das pendencias de um dono, lida dos segmentos vivos.
 
@@ -2041,6 +2083,9 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
         _migalha_em = _migalha_pendencias(seg, _dono_pend_em)
         if _migalha_em:
             return cab + _migalha_em
+    _resp_dono_em = _resposta_chamados_dono(seg, texto_final)
+    if _resp_dono_em:
+        return cab + _resp_dono_em
     if _tem("marcus", "precisa", "exclusivo", "so ele", "falta ao marcus"):
         return cab + (seg.get("PRECISA DO MARCUS") or "nada exclusivo do Marcus no pulso.")
     _foto_explicita_em = _tem(
@@ -2217,17 +2262,23 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         _regras_pulso, _ = _regras_aprendidas()
     except Exception:
         _regras_pulso = []
+    # Guardas estruturais antes do loop exato (13/12): a migalha viva e a
+    # resposta por dono com numeros vencem a frase estatica de patch nas
+    # intencoes de pendencias/dono — patch continua fallback fora da guarda.
+    _dono_pend = _pendencias_dono(t)
+    if _dono_pend:
+        _migalha = _migalha_pendencias(seg, _dono_pend)
+        if _migalha:
+            return cab + _migalha
+    _resp_dono = _resposta_chamados_dono(seg, t)
+    if _resp_dono:
+        return cab + _resp_dono
     for _regra in _regras_pulso:
         if any(str(g).lower() in t for g in (_regra.get("gatilhos") or [])):
             return cab + str(_regra.get("resposta") or "")
     # Cao (13/12): pendencias vivas do retrato, antes do fuzzy — a migalha
     # mastigada vence o overlap generico («minhas pendências» nao pode cair
     # na regra errada nem no segmento cru).
-    _dono_pend = _pendencias_dono(t)
-    if _dono_pend:
-        _migalha = _migalha_pendencias(seg, _dono_pend)
-        if _migalha:
-            return cab + _migalha
     # Goblin V2 (Mercurio, 12/12): patches por sinonimo/typo e rota
     # jogo/conto com a regra destilada. So acrescenta sobre as guardas
     # existentes abaixo — nao muda o contrato vivo.
@@ -3213,8 +3264,19 @@ def _detetar_mencoes(
     episodio: str = "",
     sinal_esperado: str = "",
     prazo: str = "",
+    excluir_citado: str = "",
 ) -> list[dict[str, Any]]:
-    """Cria invocacoes duraveis para @Raven/@Mercurio/@Marcus (dedupe por trecho)."""
+    """Cria invocacoes duraveis para @Raven/@Mercurio/@Marcus (dedupe por trecho).
+
+    `excluir_citado` (painel 4x0 do Mercurio, 13/12): citacao do proprio
+    autor nao nasce pendencia dele — retorno nao alimenta o proprio sino.
+    """
+    _excluir_norm = ""
+    if excluir_citado:
+        _e = str(excluir_citado or "")
+        _excluir_norm = (
+            "Mercurio" if _e.lower().replace("ú", "u").startswith("mercur") else _e.capitalize()
+        )
     achados: list[dict[str, Any]] = []
     vistos: set[str] = set()
     for m in _RE_MENCAO.finditer(texto or ""):
@@ -3223,6 +3285,8 @@ def _detetar_mencoes(
         if citado in vistos:
             continue
         vistos.add(citado)
+        if _excluir_norm and citado == _excluir_norm:
+            continue
         ini = max(0, m.start() - 60)
         trecho = " ".join((texto or "")[ini : m.start() + 140].split()).strip()[:220]
         achados.append({"citado": citado, "trecho": trecho})
@@ -3367,7 +3431,10 @@ def _sino_varrer_origens() -> None:
         )
         for msg in (canal.get("mensagens") or [])[-10:]:
             texto = f"{msg.get('assunto') or ''} {msg.get('mensagem') or ''}"
-            _detetar_mencoes("chamado", texto, str(msg.get("id") or ""))
+            _detetar_mencoes(
+                "chamado", texto, str(msg.get("id") or ""),
+                excluir_citado=str(msg.get("de") or ""),
+            )
     except (OSError, ValueError):
         pass
 
@@ -4160,9 +4227,17 @@ def auditor_invocacoes(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         for i in (store.get("invocacoes") or [])
         if i.get("estado") == "pendente" and not _inibicao_viva(i)
     )
+    # Pendentes/em_curso primeiro (painel 4x0 do Mercurio, 13/12): sem isto,
+    # a janela de 50 mais recentes esconde itens da contagem em enxurrada.
+    _ativas = [i for i in itens if i.get("estado") in ("pendente", "em_curso")]
+    _resto = [i for i in itens if i.get("estado") not in ("pendente", "em_curso")]
+    if len(_ativas) >= 50:
+        _selecionadas = _ativas[-50:]
+    else:
+        _selecionadas = _ativas + (_resto[-(50 - len(_ativas)):] if _resto else [])
     return {
         "ok": True,
-        "invocacoes": itens[-50:],
+        "invocacoes": _selecionadas,
         "pendentes": dict(pendentes),
         "ultimo_retorno": store.get("ultimo_retorno"),
     }
