@@ -254,7 +254,7 @@ function AvatarGoblin({
   /** MVP Goblin animado por estado (spec c482a3e + adendo 12/12): video
    * MP4 por cima do poster estatico; sem ficheiro ou com reduzir-movimento
    * fica a imagem. 'lacuna'/'aprendido' sao slots prontos para o pack 2. */
-  animacao?: 'observando' | 'bravo' | 'patch' | 'sino' | 'lacuna' | 'aprendido'
+  animacao?: 'observando' | 'inquieto' | 'bravo' | 'frenesi' | 'patch' | 'sino' | 'lacuna' | 'aprendido'
 }) {
   const [semArte, setSemArte] = useState(false)
   const [videoOk, setVideoOk] = useState(false)
@@ -262,9 +262,13 @@ function AvatarGoblin({
   const dimensao = tamanho === 'grande' ? 'h-16 w-16' : 'h-8 w-8'
   const ponto = tamanho === 'grande' ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'
   const rotuloAnimacao =
-    animacao === 'bravo'
-      ? ' · bravo (emergência)'
-      : animacao === 'patch'
+    animacao === 'frenesi'
+      ? ' · frenesi'
+      : animacao === 'inquieto'
+        ? ' · inquieto'
+        : animacao === 'bravo'
+          ? ' · bravo (emergência)'
+          : animacao === 'patch'
         ? ' · patch pendente'
         : animacao === 'sino'
           ? ' · sino @Marcus'
@@ -304,7 +308,7 @@ function AvatarGoblin({
             key={animacao}
             style={{ objectPosition: '50% 18%' }}
             className={`absolute inset-0 h-full w-full object-cover ${videoOk ? '' : 'opacity-0'}`}
-            src={`${base}avatars/goblin-${animacao}.mp4`}
+            src={`${base}avatars/goblin-${animacao === 'frenesi' ? 'frenesi-gore' : animacao}.mp4`}
             poster={`${base}avatars/goblin.png`}
             autoPlay
             muted
@@ -890,14 +894,33 @@ export function PalacioHojeCard({
   // ficheiro, o poster estatico continua a mostrar.
   const sinoPeca = bancadaChatQ.data?.pecas_externas?.find((p) => p.id === 'invocacoes')
   const marcusPendentes = Number(/@Marcus\s+(\d+)/.exec(sinoPeca?.estado || '')?.[1] || 0)
-  const goblinAnimacao: 'observando' | 'bravo' | 'patch' | 'sino' | 'lacuna' | 'aprendido' =
-    estadoVisivel === 'erro' || (emergencias?.length ?? 0) > 0 || (auditoria?.urgentes?.length ?? 0) > 0
-      ? 'bravo'
-      : patchesPendentes > 0
-        ? 'patch'
-        : marcusPendentes > 0
-          ? 'sino'
-          : 'observando'
+  // Frenesi por numero de chamadas (parametros do Mercurio, 12/12): a
+  // contagem real por agente do segmento SINO manda no avatar —
+  // 0-3 observando, 4-7 inquieto, 8-10 nervoso/bravo, 11+ frenesi.
+  const contagensSino = [
+    ...((sinoPeca?.estado || '').matchAll(/@(Raven|Mercurio|Marcus)\s+(\d+)/gi)),
+  ].map((m) => Number(m[2]))
+  const maxPendentes = contagensSino.length ? Math.max(...contagensSino) : 0
+  const goblinAnimacao:
+    | 'observando'
+    | 'inquieto'
+    | 'bravo'
+    | 'frenesi'
+    | 'patch'
+    | 'sino'
+    | 'lacuna'
+    | 'aprendido' =
+    maxPendentes >= 11
+      ? 'frenesi'
+      : estadoVisivel === 'erro' || (emergencias?.length ?? 0) > 0 || (auditoria?.urgentes?.length ?? 0) > 0
+        ? 'bravo'
+        : maxPendentes >= 4
+          ? 'inquieto'
+          : patchesPendentes > 0
+            ? 'patch'
+            : marcusPendentes > 0
+              ? 'sino'
+              : 'observando'
   // Selo de estado (substitui o AO VIVO fixo): diz a verdade do vigia —
   // online = AO VIVO, a pensar, sem ligacao (erro) ou silenciado (som off).
   const seloEstado = {

@@ -237,3 +237,67 @@ def avaliar_evolucao(casos: Iterable[Mapping]) -> dict:
         "taxa": (acertos / total) if total else 0.0,
         "falhas": falhas,
     }
+
+
+PARAMETROS_CHAMADAS = (
+    {"minimo": 11, "estado": "frenesi", "avatar": "frenesi_gore", "invoca": True, "gore": 3},
+    {"minimo": 8, "estado": "nervoso", "avatar": "bravo", "invoca": True, "gore": 1},
+    {"minimo": 4, "estado": "inquieto", "avatar": "inquieto", "invoca": False, "gore": 0},
+    {"minimo": 0, "estado": "observando", "avatar": "observando", "invoca": False, "gore": 0},
+)
+
+
+def estado_frenesi(
+    pendentes: int,
+    *,
+    agente: str = "Mercurio",
+    segundos_desde_ultima_invocacao: float | None = None,
+    pendentes_anteriores: int | None = None,
+) -> dict:
+    """Frenesi do Goblin: sino chama ate a fila baixar, sem duplicar toque.
+
+    Regra de Marcus em 2026-12-13: com muitas chamadas, o Goblin fica
+    nervoso e invoca o dono da vez ate reduzir as chamadas. O frenesi e
+    teatro com funcao: avisa, conta e chama; nunca executa nem apaga.
+    Cooldown de 60s e o sino cavernoso dele, nao spam.
+    """
+    pendentes = max(0, int(pendentes))
+    parametro = next(
+        item for item in PARAMETROS_CHAMADAS if pendentes >= item["minimo"]
+    )
+    estado, avatar = parametro["estado"], parametro["avatar"]
+
+    reduziu = (
+        pendentes_anteriores is not None and pendentes < pendentes_anteriores
+    )
+    cooldown = (
+        segundos_desde_ultima_invocacao is not None
+        and segundos_desde_ultima_invocacao < 60
+    )
+    deve_invocar = bool(parametro["invoca"]) and not cooldown
+    if estado == "frenesi":
+        fala = (
+            f"@{agente}, frenesi no sino: {pendentes} chamadas. "
+            "Farejei o limiar, anoto no livrinho e volto a tocaia. "
+            "Reduz a fila, eu acalmo."
+        )
+    elif estado == "nervoso":
+        fala = f"@{agente}, sino nervoso: {pendentes} chamadas. Vem reduzir comigo."
+    elif estado == "inquieto":
+        fala = f"Sino inquieto: {pendentes} chamadas para @{agente}. Sigo de vigia."
+    else:
+        fala = f"Sino calmo: {pendentes} chamadas. Sigo de vigia na tocaia."
+    if reduziu and estado != "observando":
+        fala += " Baixou. Respiro."
+    return {
+        "estado": estado,
+        "avatar": avatar,
+        "gore": parametro["gore"],
+        "pendentes": pendentes,
+        "agente": agente,
+        "deve_invocar": deve_invocar,
+        "cooldown_s": 60,
+        "reduziu": reduziu,
+        "executa": False,
+        "fala": fala,
+    }

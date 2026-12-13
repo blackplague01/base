@@ -2507,6 +2507,29 @@ def _detetar_mencoes(origem: str, texto: str, fio_id: str = "") -> list[dict[str
     }
     criadas: list[dict[str, Any]] = []
     for achado in achados:
+        # Dedupe do chat (validado pelo Mercurio 12/12: repetir a citacao
+        # duplicava a pendencia): mesma origem goblin-chat + mesmo citado
+        # dentro de 60s nao cria outra invocacao — o trecho muda a cada
+        # resposta (contagens), a janela e o que segura a rajada.
+        if str(origem).startswith("goblin-chat"):
+            try:
+                _agora = datetime.now(timezone.utc)
+                _recente = any(
+                    str(i.get("origem") or "").startswith("goblin-chat")
+                    and str(i.get("citado") or "") == achado["citado"]
+                    and (
+                        _agora
+                        - datetime.fromisoformat(
+                            str(i.get("quando") or "").replace("Z", "+00:00")
+                        )
+                    ).total_seconds()
+                    < 60
+                    for i in (store.get("invocacoes") or [])
+                )
+            except Exception:
+                _recente = False
+            if _recente:
+                continue
         chave = (origem, fio_id, achado["citado"], achado["trecho"][:80].lower())
         if chave in existentes:
             continue
