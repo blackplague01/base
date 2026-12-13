@@ -529,6 +529,21 @@ export function PalacioHojeCard({
       }>('/auditor/patches?estado=proposto'),
     refetchInterval: 30_000,
   })
+  const invocacoesQ = useQuery({
+    queryKey: ['auditor-invocacoes'],
+    queryFn: () =>
+      get<{
+        invocacoes?: Array<{
+          id: string
+          citado?: string
+          origem?: string
+          trecho?: string
+          quando?: string
+          estado?: string
+        }>
+      }>('/auditor/invocacoes?estado=pendente'),
+    refetchInterval: 30_000,
+  })
   const ultimoAuditor = modelosQ.data?.ultimo
   const ultimoErro =
     ultimoAuditor?.estado === 'erro'
@@ -1744,6 +1759,19 @@ export function PalacioHojeCard({
     setDraftMsg(sim ? 'Sim — aprovo o texto proposto.' : 'Não aprovo — ajusta o texto, por favor.')
     window.setTimeout(() => formAgenteRef.current?.requestSubmit(), 60)
   }
+  const marcarInvocacaoLida = (id: string) => {
+    void post('/auditor/invocacoes/marcar', {
+      id,
+      estado: 'lido',
+      nota: 'vista no painel do sino do widget',
+    })
+      .catch(() => undefined)
+      .finally(() => {
+        void queryClient.invalidateQueries({ queryKey: ['auditor-invocacoes'] })
+        void queryClient.invalidateQueries({ queryKey: ['auditor-bancada'] })
+        void queryClient.invalidateQueries({ queryKey: ['auditor-pulso'] })
+      })
+  }
   const responderPatch = (id: string, aplicar: boolean) => {
     void post(aplicar ? '/auditor/patch/aplicar' : '/auditor/patch/rejeitar', { id })
       .catch(() => undefined)
@@ -2190,6 +2218,37 @@ export function PalacioHojeCard({
                   Raven {sinoMapa.Raven || 0} · Mercurio {sinoMapa.Mercurio || 0} · Marcus{' '}
                   {sinoMapa.Marcus || 0} pendentes — a ronda lê na ordem do sino.
                 </p>
+                {(() => {
+                  const agentePanel = painelAberto === 'sino-raven' ? 'Raven' : 'Mercurio'
+                  const norm = (c?: string) => (c || '').toLowerCase().replace('ú', 'u')
+                  const lista = (invocacoesQ.data?.invocacoes || []).filter(
+                    (inv) =>
+                      norm(inv.citado).startsWith(agentePanel.toLowerCase()) ||
+                      (agentePanel === 'Mercurio' && norm(inv.citado).startsWith('mercur')),
+                  )
+                  return (
+                    <>
+                      {lista.slice(0, 3).map((inv) => (
+                        <p key={inv.id} className="mt-1 flex items-start gap-1.5 leading-snug">
+                          <span className="min-w-0 flex-1 truncate" title={inv.trecho || ''}>
+                            {limparCru(inv.trecho || '') || 'chamado no sino'}
+                            {inv.quando ? <span className="text-muted"> · {dataHoraLocal(inv.quando)}</span> : null}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => marcarInvocacaoLida(inv.id)}
+                            className="shrink-0 rounded border border-accent/50 bg-accent/15 px-1.5 py-0.5 text-[9px] font-semibold text-accent hover:bg-accent/25"
+                          >
+                            lida
+                          </button>
+                        </p>
+                      ))}
+                      {!lista.length ? (
+                        <p className="mt-0.5 text-muted">Nada pendente para @{agentePanel} agora.</p>
+                      ) : null}
+                    </>
+                  )
+                })()}
                 <button
                   type="button"
                   onClick={() => setCruAberto((e) => ({ ...e, sino: !e.sino }))}

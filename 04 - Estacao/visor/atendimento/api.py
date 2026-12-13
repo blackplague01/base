@@ -1343,8 +1343,13 @@ def _frenesi_varrer() -> None:
             s = str(c or "")
             return "Mercurio" if s.lower().replace("ú", "u").startswith("mercur") else s
 
+        # Contagem externa: as proprias invocacoes de frenesi nao contam,
+        # senao cada toque alimenta o proximo limiar (prova do Mercurio:
+        # contador a inflar +4/ciclo citando os tres agentes).
         cont = Counter(
-            _norm(i.get("citado")) for i in invs if i.get("estado") == "pendente"
+            _norm(i.get("citado"))
+            for i in invs
+            if i.get("estado") == "pendente" and str(i.get("origem") or "") != "frenesi"
         )
         with _PULSO_LOCK:
             prev = dict(_PULSO.get("frenesi_prev") or {})
@@ -1353,15 +1358,18 @@ def _frenesi_varrer() -> None:
         def _limiar(x: int) -> int:
             return 11 if x >= 11 else 8 if x >= 8 else 4 if x >= 4 else 0
 
+        # So o dono da vez e invocado por varredura: maior fila externa
+        # (empate -> Marcus, decisao primeiro). Os outros ficam contados
+        # no sino sem nova bolha — um toque por ciclo, cooldown 60s.
+        dono = max(("Marcus", "Raven", "Mercurio"), key=lambda a: int(cont.get(a, 0)))
+        antes_dono = prev.get(dono)
         for agente in ("Raven", "Mercurio", "Marcus"):
-            n = int(cont.get(agente, 0))
-            antes = prev.get(agente)
-            prev[agente] = n
-            if _limiar(n) < 8:
-                continue
+            prev[agente] = int(cont.get(agente, 0))
+        n = int(cont.get(dono, 0))
+        if _limiar(n) >= 8:
             ultima = None
             for i in invs:
-                if str(i.get("origem") or "") == "frenesi" and _norm(i.get("citado")) == agente:
+                if str(i.get("origem") or "") == "frenesi" and _norm(i.get("citado")) == dono:
                     try:
                         q = datetime.fromisoformat(
                             str(i.get("quando") or "").replace("Z", "+00:00")
@@ -1372,26 +1380,25 @@ def _frenesi_varrer() -> None:
                     except Exception:
                         pass
             seg_desde = (agora - ultima).total_seconds() if ultima else None
-            cruzou = antes is None or _limiar(n) > _limiar(int(antes))
+            cruzou = antes_dono is None or _limiar(n) > _limiar(int(antes_dono))
             reinvoca = seg_desde is not None and seg_desde >= 60
-            if not (cruzou or reinvoca):
-                continue
-            est = goblin_v2_mod.estado_frenesi(
-                n,
-                agente=agente,
-                segundos_desde_ultima_invocacao=seg_desde,
-                pendentes_anteriores=int(antes) if antes is not None else None,
-            )
-            if est.get("deve_invocar") and est.get("fala"):
-                _criadas = _detetar_mencoes("frenesi", str(est["fala"]), f"pulso-frenesi:{agente}")
-                if _criadas:
-                    with _PULSO_LOCK:
-                        _PULSO["frenesi_alerta"] = {
-                            "id": _criadas[0].get("id") or "",
-                            "citado": agente,
-                            "frase": str(est["fala"]),
-                            "quando": _criadas[0].get("quando") or db.iso(),
-                        }
+            if cruzou or reinvoca:
+                est = goblin_v2_mod.estado_frenesi(
+                    n,
+                    agente=dono,
+                    segundos_desde_ultima_invocacao=seg_desde,
+                    pendentes_anteriores=int(antes_dono) if antes_dono is not None else None,
+                )
+                if est.get("deve_invocar") and est.get("fala"):
+                    _criadas = _detetar_mencoes("frenesi", str(est["fala"]), f"pulso-frenesi:{dono}")
+                    if _criadas:
+                        with _PULSO_LOCK:
+                            _PULSO["frenesi_alerta"] = {
+                                "id": _criadas[0].get("id") or "",
+                                "citado": dono,
+                                "frase": str(est["fala"]),
+                                "quando": _criadas[0].get("quando") or db.iso(),
+                            }
         with _PULSO_LOCK:
             _PULSO["frenesi_prev"] = prev
     except Exception:
@@ -2504,7 +2511,11 @@ def _auditor_retrato() -> str:
         )
     )
     _sino_store = _ler_invocacoes_store()
-    _pendentes = [i for i in _sino_store.get("invocacoes") or [] if i.get("estado") == "pendente"]
+    _pendentes = [
+        i
+        for i in _sino_store.get("invocacoes") or []
+        if i.get("estado") == "pendente" and str(i.get("origem") or "") != "frenesi"
+    ]
     _sino_counts = Counter(
         "Mercurio"
         if str(i.get("citado") or "").lower().replace("ú", "u").startswith("mercur")
