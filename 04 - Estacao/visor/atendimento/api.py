@@ -223,6 +223,22 @@ def mapa() -> dict[str, Any]:
     }
 
 
+def hub_health(porta: int = 8770) -> dict[str, Any]:
+    """Identidade do hub para o watchdog (Cao R7, passo 1): pid/porta/
+    versao/uptime/contador crescendo a cada chamada."""
+    global _HEALTH_CONTADOR
+    _HEALTH_CONTADOR += 1
+    return {
+        "ok": True,
+        "servico": "hub-atendimento",
+        "pid": os.getpid(),
+        "porta": int(porta),
+        "versao": __version__,
+        "uptime_s": int(time.monotonic() - _API_INICIO),
+        "contador": _HEALTH_CONTADOR,
+    }
+
+
 def status() -> dict[str, Any]:
     """Resumo curto para o cartao do Admin e topbar. Nao faz chamada externa."""
     conn = _conn()
@@ -1250,6 +1266,9 @@ _PULSO: dict[str, Any] = {
     "emergencias": {},
     "historico": [],
 }
+_API_INICIO = time.monotonic()
+_HEALTH_CONTADOR = 0
+
 _PULSO_PATH = Path(__file__).resolve().parent / "pulso_goblin.json"
 _PULSO_CAMPOS = (
     "quando", "diff", "batidas", "duracao_s", "estimado_s", "lacuna_tempo",

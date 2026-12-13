@@ -3641,7 +3641,11 @@ class Handler(BaseHTTPRequestHandler):
             if not self._atendimento_ok():
                 return
             try:
-                if rota == "/api/atendimento/status":
+                if rota == "/api/atendimento/health":
+                    _enviar_json(
+                        self, atendimento_api.hub_health(self.server.server_address[1])
+                    )
+                elif rota == "/api/atendimento/status":
                     _enviar_json(self, atendimento_api.status())
                 elif rota == "/api/atendimento/clientes":
                     _enviar_json(self, atendimento_api.clientes())

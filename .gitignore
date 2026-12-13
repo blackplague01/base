@@ -14,6 +14,9 @@
 04 - Estacao/visor/pedido_*.json
 04 - Estacao/visor/resposta_*.json
 04 - Estacao/visor/viva.json
+04 - Estacao/visor/watchdog_estado.json
+04 - Estacao/visor/logs/
+04 - Estacao/visor/logs_watchdog/
 04 - Estacao/visor/rede.json
 04 - Estacao/visor/rede_auditoria.json
 04 - Estacao/visor/comando.json

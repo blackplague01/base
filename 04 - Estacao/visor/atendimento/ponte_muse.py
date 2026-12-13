@@ -47,6 +47,8 @@ else:
     from . import __version__, api, chamados_higiene, chamados_store, clientes as clientes_mod, db, interacoes as interacoes_mod, passes, ponte_artes, ponte_artes_composicao, ponte_crm, ponte_openapi
 
 PASTA_ATENDIMENTO = Path(__file__).resolve().parent
+_PONTE_INICIO = time.monotonic()
+_PONTE_HEALTH_CONTADOR = 0
 PASTA_VISOR = PASTA_ATENDIMENTO.parent
 TOKEN_PATH_PADRAO = PASTA_ATENDIMENTO / "muse_token.txt"
 GEMINI_KEY_PATH = PASTA_ATENDIMENTO / "gemini_key.txt"
@@ -2088,12 +2090,18 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
             )
             urgentes_h = sum(1 for m in msgs_h if _eh_urgente_real(m))
             prioritarios_h = sum(1 for m in msgs_h if _eh_prioritario_aberto(m))
+            global _PONTE_HEALTH_CONTADOR
+            _PONTE_HEALTH_CONTADOR += 1
             self._responder_json(
                 {
                     "ok": True,
                     "servico": "ponte-muse-raven",
                     "agente_remoto": "Mercurio",
                     "versao": __version__,
+                    "pid": os.getpid(),
+                    "porta": int(self.server.server_address[1]),
+                    "uptime_s": int(time.monotonic() - _PONTE_INICIO),
+                    "contador": _PONTE_HEALTH_CONTADOR,
                     "chamados_pendentes_raven": pendentes_raven,
                     "nao_lidos_para_mercurio": nao_lidos_mercurio,
                     "urgentes_abertos": urgentes_h,
