@@ -125,3 +125,22 @@ Os 2 lugares confirmados por ele:
 2. **Livro de fundo, atrás da cena** — lacunas, ensino, compilado e excerto certo. Não aparece cru para o Marcus; é onde organizas e destilas o que depois sobe para a lista como regra aprendida, com placar.
 
 Fluxo: o 2 alimenta o 1, o 1 mostra a cena, e quando o canal principal entope a emergência emerge do 1 para o 2 chamando a Raven, em vez de bater na parede.
+
+
+## Goblin animado por estado — MVP com 2 animações (Marcus, 2026-12-12 22:17–22:22 -03)
+
+Marcus mandou duas folhas do Goblin em T-pose/A-pose (frente, costas, lado; orelhas, wraps, bainha rasgada, pés com garras) e pediu para ver ele animado. Foram geradas duas animações a partir da folha, aprovadas por ele para envio à Raven:
+
+- `goblin-observando.mp4` — estado padrão, parado no posto, olho atento, orelha farejando o pulso.
+- `goblin-bravo.mp4` — emergência/erro, rosnado contido, orelhas para trás, garras abertas, pé batendo.
+
+Pacote entregue no Drive em `02 - Mercurio para Raven`: `GOBLIN_ANIMADO_MVP_2026-12-12.md`, os dois MP4 e as duas folhas (`goblin-folha-tpose-a-pose.jpg` como matriz do personagem, `goblin-folha-construcao-variante.jpg` como construção; bolsinha/alças servem, adagas não — Goblin é auditor somente leitura, na mão dele cabem livrinho das lacunas, sino e peça do patch).
+
+Máquina de estados pedida, no header do avatar onde já moram os patches, espelhada na Bancada embaixo do widget:
+
+- `observando`: pulso normal, nenhuma emergência aberta, nenhum patch pendente.
+- `bravo`: emergência do pulso, erro que virou lacuna, ou invocação `@Marcus` esperando decisão; volta sozinho ao `observando` quando a emergência fecha ou a lacuna é destilada.
+
+Regras: a animação nunca mente, só mostra o estágio real do tooltip; troca de estado sem som repetido, com dedupe igual ao sino; respeitar reduzir movimento caindo para imagem parada; loop curto e leve com poster estático de fallback, gerando derivados leves dos MP4 se forem pesados para o header, sem alterar a matriz; clicar no Goblin abre o tooltip de estágios e não executa nada.
+
+Prova de aceite: forçar emergência e ver o `bravo` no header e na Bancada; fechar e ver voltar ao `observando`; repetir o mesmo evento sem duplicar som nem notificação; relato com arquivos, commit e captura dos dois estados. Depois do MVP, próximos estados um por vez na mesma folha: lacuna anotando, patch pendente, aprendido com placar, invocando o sino.
