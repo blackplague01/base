@@ -1,5 +1,6 @@
-import { Sparkles } from 'lucide-react'
+import { KeyRound, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { guardarToken } from '../../lib/api'
 import { MesaIdeiasPublicacoesCard } from '../hoje/PublicacoesAtividadesHoje'
 import { DebugArtes } from './DebugArtes'
 import { usePainelMercurio } from '../mercurio/ponteMercurio'
@@ -88,6 +89,34 @@ export function Palco() {
           </button>
         ))}
       </div>
+
+      {mercurio.isError ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-err/50 bg-err/5 px-4 py-3">
+          <KeyRound size={15} className="text-err" />
+          <p className="min-w-0 flex-1 text-[12px] text-txt">
+            Palco sem dados: a Ponte recusou o acesso ({String(mercurio.error)}). Se o token do painel
+            não está guardado (ou está inválido) nesta sessão, introduza-o agora — o acervo e as
+            publicações só carregam autenticado.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              guardarToken('')
+              window.location.reload()
+            }}
+            className="rounded-[7px] border border-err/50 bg-err/15 px-2.5 py-1 text-[11px] font-semibold text-err hover:bg-err/25"
+          >
+            Introduzir token do painel
+          </button>
+          <button
+            type="button"
+            onClick={() => mercurio.refetch()}
+            className="rounded-[7px] border border-line bg-panel px-2.5 py-1 text-[11px] font-medium text-muted hover:text-txt"
+          >
+            Tentar de novo
+          </button>
+        </div>
+      ) : null}
 
       {vistaPalco === 'posts' ? (
         mercurio.isLoading && !mercurio.data ? (

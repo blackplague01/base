@@ -58,7 +58,8 @@ export default function App() {
   const local = ['127.0.0.1', 'localhost', '::1'].includes(hostname)
   const erroAuth =
     (status.error instanceof ApiError && status.error.status === 401) ||
-    (clientes.error instanceof ApiError && clientes.error.status === 401)
+    (clientes.error instanceof ApiError && clientes.error.status === 401) ||
+    (mercurio.error instanceof ApiError && mercurio.error.status === 401)
   const precisaToken = erroAuth || (!local && !tokenDoPainel())
 
   if (precisaToken) {

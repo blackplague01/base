@@ -28,6 +28,7 @@ from . import __version__, agenda as agenda_mod, clientes as clientes_mod, db
 from . import interacoes as interacoes_mod, palacio as palacio_mod
 from . import blocos as blocos_mod, publicacoes as publicacoes_mod
 from . import chamados_store as chamados_store_mod
+from . import goblin_v2 as goblin_v2_mod
 
 LOG = logging.getLogger("atendimento")
 
@@ -1598,6 +1599,31 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     for _regra in _regras_pulso:
         if any(str(g).lower() in t for g in (_regra.get("gatilhos") or [])):
             return cab + str(_regra.get("resposta") or "")
+    # Goblin V2 (Mercurio, 12/12): patches por sinonimo/typo e rota
+    # jogo/conto com a regra destilada. So acrescenta sobre as guardas
+    # existentes abaixo — nao muda o contrato vivo.
+    try:
+        _patches_v2 = [
+            goblin_v2_mod.Patch(
+                id=str(_r.get("patch_id") or _r.get("id") or ""),
+                frase=str(_r.get("resposta") or _r.get("frase") or ""),
+                gatilhos=tuple(_r.get("gatilhos") or ()),
+                estado="aplicado",
+                teste_ok=True,
+            )
+            for _r in (_regras_pulso or [])
+        ]
+        _achados_v2 = goblin_v2_mod.buscar_patches(t, _patches_v2)
+    except Exception:
+        _achados_v2 = []
+    if _achados_v2 and _achados_v2[0][0] >= 3.0 and _achados_v2[0][1].frase:
+        return cab + str(_achados_v2[0][1].frase)
+    try:
+        _rota_v2 = goblin_v2_mod.decidir_rota(t)
+    except Exception:
+        _rota_v2 = {}
+    if _rota_v2.get("intencao") in ("jogo", "conto") and _rota_v2.get("regra"):
+        return cab + str(_rota_v2["regra"])
     _eh_correcao = _tem(
         "correcao", "correção", "repita corrigido", "peca errada", "peça errada", "seccao 8",
     )

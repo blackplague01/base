@@ -803,6 +803,21 @@ def testar_gatilhos_financeiro_e_lembretes() -> None:
         }
     )
     sid = ses["sessao"]["id"]
+    # Semana corrente e seg-dom: se amanha cair na semana seguinte (ex.:
+    # teste corrido no domingo), o resumo semanal nao a conta — sessao de
+    # hoje garante o agregado sem depender do dia da semana da corrida.
+    api.sessao_add(
+        {
+            "cliente_id": cid,
+            "dia": date.today().isoformat(),
+            "hora": "10:00",
+            "duracao_min": 180,
+            "valor_total": "1000",
+            "valor_sinal": "500",
+            "status": "sinal_pago",
+            "descricao": "Corvo gravura (semana)",
+        }
+    )
     ag = api.agenda({"dia": [amanha]})
     lems = [l for l in ag.get("lembretes", []) if l["sessao_id"] == sid]
     ok(len(lems) == 1 and lems[0]["janela"] == "24h", "sessao de amanha deveria gerar lembrete 24h")

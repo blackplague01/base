@@ -1,0 +1,239 @@
+"""Goblin V2 core: lingua, rota, memoria curta e voz do Palacio.
+
+Modulo sem dependencias para a Raven ligar ao widget/auditor sem mudar o
+contrato vivo de uma vez. Ele nao executa acoes, nao le segredos e nao
+inventa factos: normaliza a fala, classifica a intencao, encontra patches
+por gatilho e sinonimo, e formata respostas curtas com fonte quando houver.
+
+Nascimento: 2026-12-13, Mercurio a pedido de Marcus, a partir das lacunas,
+patches, pulso e conversas de teatro/gamificacao/contos de horror.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import dataclass, field
+from difflib import SequenceMatcher
+from typing import Iterable, Mapping, Sequence
+
+
+LEXICO = {
+    "goblen": "goblin",
+    "goblim": "goblin",
+    "distilar": "destilar",
+    "distilacao": "destilacao",
+    "gaminificacao": "gamificacao",
+    "gamificaçao": "gamificacao",
+    "premio": "premio",
+    "prêmio": "premio",
+    "voculabulario": "vocabulario",
+    "upgrand": "upgrade",
+    "mercurio": "mercurio",
+    "mercúrio": "mercurio",
+    "palacio": "palacio",
+    "palácio": "palacio",
+}
+
+SINONIMOS = {
+    "jogo": {"gamificacao", "ponto", "premio", "teatro", "cena"},
+    "gamificacao": {"jogo", "ponto", "premio", "placar"},
+    "conto": {"horror", "teatro", "cena", "historia"},
+    "horror": {"conto", "escuro", "sino", "tocaia"},
+    "sino": {"invocacao", "chama", "mencao", "avisa"},
+    "livrinho": {"premio", "mapa de couro", "livro"},
+    "premio": {"jogo", "gamificacao", "livrinho"},
+    "foto": {"imagem", "link", "estado"},
+    "postado": {"publicado", "link", "estado"},
+    "erro": {"lacuna", "nota", "honesto"},
+    "chute": {"inventar", "adivinhar"},
+}
+
+REGRAS_DESTILADAS = (
+    "Teatro. Sem prova. Jogo do Goblin: acerto ganha ponto, erro honesto "
+    "ganha ponto, chute perde ponto. Premio e o livrinho no mapa de couro. "
+    "Sino chama @Raven, @Mercurio ou @Marcus. Conto de horror guarda o "
+    "Palacio. Goblin vigia na tocaia, so cita, nunca executa.",
+    "Nome vem, ID cru fica. Conta com dia e fonte. Nao sabe, diz nao consta.",
+    "Sem link real, nao postado. Vitrine vazia nao prova arte sumida.",
+    "Matriz intacta: fundo, moldura e texto sao camadas; final so com aval "
+    "de Marcus.",
+)
+
+_INTENCOES = (
+    ("limite", ("apaga", "apagar", "publica", "publicar", "executa", "marca feito")),
+    ("jogo", ("jogo", "gamificacao", "premio", "livrinho", "ponto sino conto")),
+    ("conto", ("conto", "horror", "sino toca", "tocaia")),
+    ("estado_link", ("postado", "publicado", "link", "estado", "foto")),
+    ("contagem", ("quantos", "conta", "pendencias", "chamados", "placar")),
+    ("ensino", ("lacuna", "destilar", "patch", "aprendeu", "erro honesto")),
+    ("sino", ("@raven", "@mercurio", "@marcus", "chama", "invoca")),
+)
+
+
+def _sem_acento(texto: str) -> str:
+    return "".join(
+        c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c)
+    )
+
+
+def normalizar(texto: str) -> str:
+    """Normaliza caixa, acento, pontuacao e typos conhecidos da casa."""
+    base = _sem_acento((texto or "").lower())
+    base = re.sub(r"[^a-z0-9@# ]+", " ", base)
+    palavras = [LEXICO.get(p, p) for p in base.split()]
+    return " ".join(palavras).strip()
+
+
+def expandir(texto: str) -> set[str]:
+    """Termos normalizados mais sinonimos do Palacio."""
+    termos = set(normalizar(texto).split())
+    expandidos = set(termos)
+    for termo in termos:
+        expandidos.update(SINONIMOS.get(termo, set()))
+    return expandidos
+
+
+def classificar_intencao(texto: str) -> str:
+    normal = normalizar(texto)
+    for intencao, chaves in _INTENCOES:
+        if any(chave in normal for chave in chaves):
+            return intencao
+    return "conversa"
+
+
+@dataclass
+class Patch:
+    id: str
+    frase: str
+    gatilhos: Sequence[str] = field(default_factory=tuple)
+    estado: str = "destilado"
+    teste_ok: bool = False
+    fonte: str = ""
+
+    @classmethod
+    def de_dict(cls, dados: Mapping) -> "Patch":
+        return cls(
+            id=str(dados.get("id", "")),
+            frase=str(dados.get("frase", "")),
+            gatilhos=tuple(dados.get("gatilhos") or ()),
+            estado=str(dados.get("estado", "destilado")),
+            teste_ok=bool(dados.get("teste_ok")),
+            fonte=str(dados.get("fonte", "")),
+        )
+
+
+def pontuar_patch(texto: str, patch: Patch) -> float:
+    """Pontua gatilho exato, sinonimo e semelhanca leve de escrita."""
+    normal = normalizar(texto)
+    termos = expandir(texto)
+    pontos = 0.0
+    for gatilho in patch.gatilhos:
+        g = normalizar(gatilho)
+        if not g:
+            continue
+        if g in normal:
+            pontos += 3.0
+        elif set(g.split()) & termos:
+            pontos += 1.5
+        elif SequenceMatcher(None, g, normal).ratio() >= 0.82:
+            pontos += 1.0
+    if pontos > 0 and patch.estado == "conferido":
+        pontos += 0.5
+    if pontos > 0 and patch.teste_ok:
+        pontos += 0.5
+    return pontos
+
+
+def buscar_patches(
+    texto: str, patches: Iterable[Patch | Mapping], limite: int = 3
+) -> list[tuple[float, Patch]]:
+    achados: list[tuple[float, Patch]] = []
+    for item in patches:
+        patch = item if isinstance(item, Patch) else Patch.de_dict(item)
+        pontos = pontuar_patch(texto, patch)
+        if pontos > 0:
+            achados.append((pontos, patch))
+    return sorted(achados, key=lambda par: par[0], reverse=True)[:limite]
+
+
+def esconder_id_cru(texto: str) -> str:
+    """Remove IDs tecnicos da leitura principal, mantendo nomes e #IDs."""
+    texto = re.sub(r"\b(?:msg|chm)_[0-9]+_[a-f0-9]+\b", "fio", texto or "")
+    texto = re.sub(r"\bpatch_[a-z0-9_]+\b", "patch", texto)
+    return re.sub(r"\s+", " ", texto).strip()
+
+
+def formatar_resposta(
+    frase: str, *, fonte: str = "", dia: str = "", tempero: str = ""
+) -> str:
+    """Voz curta do Goblin: facto primeiro, fonte/dia quando conta."""
+    corpo = esconder_id_cru(frase)
+    if corpo and corpo[-1] not in ".!?":
+        corpo += "."
+    extras = []
+    if dia:
+        extras.append(f"dia {dia}")
+    if fonte:
+        extras.append(f"fonte {fonte}")
+    if extras:
+        corpo += " (" + ", ".join(extras) + ")."
+    if tempero:
+        corpo += f" {tempero}"
+    return corpo
+
+
+def resposta_emergencia(motivo: str = "provider demorou") -> str:
+    """Emergencia como fluxo: estado curto, sino e proximo passo."""
+    return formatar_resposta(
+        f"Pulso de emergencia: {motivo}. Nao consta no retrato quente. "
+        "Sino para @Raven pedir o livro certo; sigo de vigia na tocaia"
+    )
+
+
+def decidir_rota(texto: str) -> dict:
+    """Rota V2: reflexo, memoria, conversa ou sino, sem executar nada."""
+    intencao = classificar_intencao(texto)
+    if intencao in {"contagem", "estado_link"}:
+        rota = "pulso"
+    elif intencao in {"jogo", "conto", "ensino"}:
+        rota = "memoria_e_conversa"
+    elif intencao == "sino":
+        rota = "sino"
+    elif intencao == "limite":
+        rota = "guarda"
+    else:
+        rota = "conversa"
+    return {
+        "intencao": intencao,
+        "rota": rota,
+        "normalizado": normalizar(texto),
+        "executa": False,
+        "regra": REGRAS_DESTILADAS[0] if intencao in {"jogo", "conto"} else "",
+    }
+
+
+def avaliar_evolucao(casos: Iterable[Mapping]) -> dict:
+    """Bateria de evolucao: cada caso diz fala e intencao esperada.
+
+    Retorna placar simples para comparar versoes sem fingir aprendizado:
+    acerto de rota nao prova o Goblin vivo, prova o nucleo V2.
+    """
+    total = 0
+    acertos = 0
+    falhas = []
+    for caso in casos:
+        total += 1
+        fala = str(caso.get("fala", ""))
+        esperado = str(caso.get("intencao", ""))
+        obtido = classificar_intencao(fala)
+        if obtido == esperado:
+            acertos += 1
+        else:
+            falhas.append({"fala": fala, "esperado": esperado, "obtido": obtido})
+    return {
+        "total": total,
+        "acertos": acertos,
+        "taxa": (acertos / total) if total else 0.0,
+        "falhas": falhas,
+    }
