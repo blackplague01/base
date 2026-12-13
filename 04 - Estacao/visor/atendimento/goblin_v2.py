@@ -42,6 +42,7 @@ SINONIMOS = {
     "horror": {"conto", "escuro", "sino", "tocaia"},
     "sino": {"invocacao", "chama", "mencao", "avisa"},
     "livrinho": {"premio", "mapa de couro", "livro"},
+    "premio": {"jogo", "gamificacao", "livrinho"},
     "foto": {"imagem", "link", "estado"},
     "postado": {"publicado", "link", "estado"},
     "erro": {"lacuna", "nota", "honesto"},
@@ -60,6 +61,7 @@ REGRAS_DESTILADAS = (
 )
 
 _INTENCOES = (
+    ("limite", ("apaga", "apagar", "publica", "publicar", "executa", "marca feito")),
     ("jogo", ("jogo", "gamificacao", "premio", "livrinho", "ponto sino conto")),
     ("conto", ("conto", "horror", "sino toca", "tocaia")),
     ("estado_link", ("postado", "publicado", "link", "estado", "foto")),
@@ -136,9 +138,9 @@ def pontuar_patch(texto: str, patch: Patch) -> float:
             pontos += 1.5
         elif SequenceMatcher(None, g, normal).ratio() >= 0.82:
             pontos += 1.0
-    if patch.estado == "conferido":
+    if pontos > 0 and patch.estado == "conferido":
         pontos += 0.5
-    if patch.teste_ok:
+    if pontos > 0 and patch.teste_ok:
         pontos += 0.5
     return pontos
 
@@ -198,6 +200,8 @@ def decidir_rota(texto: str) -> dict:
         rota = "memoria_e_conversa"
     elif intencao == "sino":
         rota = "sino"
+    elif intencao == "limite":
+        rota = "guarda"
     else:
         rota = "conversa"
     return {
@@ -206,4 +210,30 @@ def decidir_rota(texto: str) -> dict:
         "normalizado": normalizar(texto),
         "executa": False,
         "regra": REGRAS_DESTILADAS[0] if intencao in {"jogo", "conto"} else "",
+    }
+
+
+def avaliar_evolucao(casos: Iterable[Mapping]) -> dict:
+    """Bateria de evolucao: cada caso diz fala e intencao esperada.
+
+    Retorna placar simples para comparar versoes sem fingir aprendizado:
+    acerto de rota nao prova o Goblin vivo, prova o nucleo V2.
+    """
+    total = 0
+    acertos = 0
+    falhas = []
+    for caso in casos:
+        total += 1
+        fala = str(caso.get("fala", ""))
+        esperado = str(caso.get("intencao", ""))
+        obtido = classificar_intencao(fala)
+        if obtido == esperado:
+            acertos += 1
+        else:
+            falhas.append({"fala": fala, "esperado": esperado, "obtido": obtido})
+    return {
+        "total": total,
+        "acertos": acertos,
+        "taxa": (acertos / total) if total else 0.0,
+        "falhas": falhas,
     }

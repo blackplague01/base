@@ -55,3 +55,30 @@ class GoblinV2Test(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GoblinV2EvolucaoTest(unittest.TestCase):
+    def test_patch_irrelevante_nao_acorda(self):
+        self.assertEqual(buscar_patches("quantos chamados abertos?", [PATCH_JOGO]), [])
+
+    def test_limite_vira_guarda_e_nao_executa(self):
+        rota = decidir_rota("apaga isso e publica")
+        self.assertEqual(rota["intencao"], "limite")
+        self.assertEqual(rota["rota"], "guarda")
+        self.assertFalse(rota["executa"])
+
+    def test_bateria_evolucao(self):
+        from goblin_v2 import avaliar_evolucao
+
+        resultado = avaliar_evolucao(
+            [
+                {"fala": "goblen, gaminificacao vale premio?", "intencao": "jogo"},
+                {"fala": "conto de horror, sino toca sozinho", "intencao": "conto"},
+                {"fala": "foto com link, estado vem", "intencao": "estado_link"},
+                {"fala": "quantos chamados abertos?", "intencao": "contagem"},
+                {"fala": "apaga isso", "intencao": "limite"},
+                {"fala": "chama @Raven", "intencao": "sino"},
+            ]
+        )
+        self.assertEqual(resultado["acertos"], 6)
+        self.assertEqual(resultado["taxa"], 1.0)
