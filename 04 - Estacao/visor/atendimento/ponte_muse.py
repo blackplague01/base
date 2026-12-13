@@ -1234,9 +1234,12 @@ def _dms_listas() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
             ]
     except Exception:
         return [], []
+    # Zero PII na pauta (contrato /muse/pauta-agenda): nome e texto da DM
+    # nunca saem por aqui — a identidade operacional para o Mercurio vive
+    # no endpoint de clientes. Ficam id/cliente_id/instagram/quando.
     for item in enviadas + pendentes:
-        if item.get("texto"):
-            item["texto"] = str(item["texto"])[:160]
+        item.pop("nome", None)
+        item.pop("texto", None)
     return enviadas, pendentes
 
 

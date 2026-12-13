@@ -2375,13 +2375,29 @@ def _auditor_retrato() -> str:
     )
     _sino_store = _ler_invocacoes_store()
     _pendentes = [i for i in _sino_store.get("invocacoes") or [] if i.get("estado") == "pendente"]
-    _sino_counts = Counter(str(i.get("citado") or "") for i in _pendentes)
+    _sino_counts = Counter(
+        "Mercurio"
+        if str(i.get("citado") or "").lower().replace("ú", "u").startswith("mercur")
+        else str(i.get("citado") or "")
+        for i in _pendentes
+    )
     _retorno = _sino_store.get("ultimo_retorno") or {}
     _aprovs = _sino_store.get("aprovacoes") or []
     _ult_aprov = _aprovs[-1] if _aprovs else {}
+    _mais_antiga = (
+        min(_pendentes, key=lambda i: str(i.get("quando") or "")) if _pendentes else {}
+    )
     sino_txt = (
         f"@Raven {_sino_counts.get('Raven', 0)} · @Mercurio {_sino_counts.get('Mercurio', 0)} "
         f"· @Marcus {_sino_counts.get('Marcus', 0)} pendentes"
+        + (
+            f"; pendencia mais antiga: @{_mais_antiga.get('citado')} de {_mais_antiga.get('quando')}"
+            f" (fio {_mais_antiga.get('fio_id')})"
+            if _mais_antiga
+            else ""
+        )
+        + "; obsessao do vigia: cacar pendencias por agente como placar do jogo — dono da vez de cada"
+        " sino e o citado; cita o @agente da pendencia mais antiga e cobra ate fechar na rotina dele"
         + (
             f"; ultimo retorno da Raven: {_retorno.get('quando')} ({_retorno.get('nota')})"
             if _retorno
@@ -2915,6 +2931,14 @@ def auditor_perguntar(payload: dict[str, Any]) -> dict[str, Any]:
         }
         while len(_AUDITOR_JOBS) > 50:
             _AUDITOR_JOBS.pop(next(iter(_AUDITOR_JOBS)))
+    # Elo do utilizador (pedido do Marcus, 12/12): @agente digitado pelo
+    # Marcus na pergunta tambem toca o sino — so sobre a pergunta final,
+    # nunca sobre o historico anexado pelo widget.
+    try:
+        _texto_user = mensagem.rsplit("\nMarcus: ", 1)[-1]
+        _detetar_mencoes("goblin-chat-user", _texto_user, job_id)
+    except Exception:
+        pass
     threading.Thread(target=_auditor_correr, args=(job_id, mensagem), daemon=True).start()
     return {"ok": True, "id": job_id, "estado": "a_correr", "lacuna_criada": lacuna_criada}
 

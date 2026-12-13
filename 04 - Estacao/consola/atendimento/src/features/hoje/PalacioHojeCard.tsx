@@ -1401,6 +1401,10 @@ export function PalacioHojeCard({
       setEstadoAgente('pensando')
       await new Promise((r) => setTimeout(r, 450))
       setThread((prev) => [...prev, { quem: 'auditor', texto: local }])
+      // Elo do utilizador (Marcus, 12/12): @agente digitado na pergunta
+      // tambem toca o sino no caminho local (no provider, o hub ja o faz
+      // em auditor_perguntar — aqui nao duplicar).
+      void post('/auditor/mencao', { origem: 'goblin-chat-user', texto: limpo, fio_id: `widget-user-${Date.now()}` }).catch(() => undefined)
       void post('/auditor/mencao', { origem: 'goblin-chat', texto: local, fio_id: 'widget-local' }).catch(() => undefined)
       setEsperando(false)
       setEstadoAgente('online')

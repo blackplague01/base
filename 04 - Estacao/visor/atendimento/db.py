@@ -253,7 +253,23 @@ def _migrar(conn: sqlite3.Connection) -> list[str]:
     return criadas
 
 
-def connect(path: Path | str | None = DB_PATH) -> sqlite3.Connection:
+class _Connection(sqlite3.Connection):
+    """Conexao do atendimento: sai do `with` com commit/rollback E fecha.
+
+    O `with conn:` do sqlite3 so faz commit/rollback e deixa a conexao
+    aberta; em Windows isso segurava o ficheiro (o banco temporario do
+    teste nao apagava na limpeza). Fechar depois do __exit__ preserva a
+    semantica transacional e solta o ficheiro.
+    """
+
+    def __exit__(self, exc_type, exc_val, exc_tb):  # type: ignore[override]
+        try:
+            return super().__exit__(exc_type, exc_val, exc_tb)
+        finally:
+            self.close()
+
+
+def connect(path: Path | str | None = None) -> sqlite3.Connection:
     """Abre (e cria, se preciso) o banco do atendimento.
 
     `path` vazio usa o `DB_PATH` corrente. Quem precisa de um banco
@@ -261,7 +277,7 @@ def connect(path: Path | str | None = DB_PATH) -> sqlite3.Connection:
     """
     caminho = Path(path) if path else DB_PATH
     caminho.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(caminho, timeout=30)
+    conn = sqlite3.connect(caminho, timeout=30, factory=_Connection)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA foreign_keys=ON")
@@ -288,7 +304,7 @@ DRIVE_BACKUPS_PADRAO = Path(r"I:\Meu Drive\mercurio\03 - Atendimento\backups")
 
 
 def backup_para_drive(
-    db_path: Path | str | None = DB_PATH,
+    db_path: Path | str | None = None,
     destino_dir: Path | None = None,
     *,
     manter: int = 10,
@@ -322,7 +338,7 @@ DRIVE_CLIENTES_ESPELHO = Path(r"I:\Meu Drive\mercurio\03 - Atendimento\fichas_cl
 
 
 def exportar_clientes_drive(
-    db_path: Path | str | None = DB_PATH,
+    db_path: Path | str | None = None,
     destino: Path | None = None,
 ) -> Path | None:
     """Espelha as fichas de clientes (incluindo whats/instagram/email/telefone/endereco) só no Drive privado."""
@@ -365,7 +381,7 @@ DRIVE_ESPELHOS_DB_DIR = Path(r"I:\Meu Drive\mercurio\03 - Atendimento\espelhos_d
 
 
 def exportar_espelhos_db_drive(
-    db_path: Path | str | None = DB_PATH,
+    db_path: Path | str | None = None,
     destino_dir: Path | None = None,
 ) -> dict[str, int]:
     """Exporta espelhos JSON de todas as tabelas do atendimento.db só para o Drive privado."""
