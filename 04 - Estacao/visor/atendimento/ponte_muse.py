@@ -1415,6 +1415,65 @@ def resolver_chamado_consolidado(
     return None
 
 
+def arquivar_resolvidos_antigos(
+    dias: int = 5, caminho: Path | None = None, agora: datetime | None = None
+) -> dict[str, Any]:
+    """Higiene do canal (13/12): move resolvidos com mais de `dias` para o
+    arquivo irmao consultavel (canal_arquivo.json), com backup do quente
+    antes de mexer. Abertos nunca arquivam por idade; IDs preservados."""
+    alvo = caminho or CHAMADOS_PATH_PADRAO
+    agora = agora or datetime.now(timezone.utc)
+    caixa = _ler_caixa_chamados(alvo)
+    msgs = caixa.get("mensagens") or []
+    corte = agora - timedelta(days=int(dias))
+
+    def _quando(m: dict[str, Any]) -> datetime | None:
+        try:
+            d = datetime.fromisoformat(str(m.get("quando") or "").replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            return None
+        return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+    velhas = [
+        m
+        for m in msgs
+        if m.get("resolvido") and (_quando(m) is not None and _quando(m) < corte)
+    ]
+    caminho_arq = alvo.parent / "canal_arquivo.json"
+    if not velhas:
+        return {"movidos": 0, "restantes": len(msgs), "arquivo": str(caminho_arq)}
+    try:
+        shutil.copy2(
+            alvo,
+            alvo.with_name(
+                alvo.stem + ".bak-" + agora.strftime("%Y%m%d-higiene") + alvo.suffix
+            ),
+        )
+    except OSError:
+        pass
+    ids = {m.get("id") for m in velhas}
+    caixa["mensagens"] = [m for m in msgs if m.get("id") not in ids]
+    _gravar_caixa_chamados(caixa, alvo)
+    try:
+        arq = json.loads(caminho_arq.read_text(encoding="utf-8"))
+        if not isinstance(arq, dict):
+            arq = {}
+    except (OSError, ValueError):
+        arq = {}
+    lista = arq.get("arquivados") or []
+    lista.extend(velhas)
+    arq["arquivados"] = lista
+    arq["ultima_higiene"] = agora.isoformat()
+    tmp = caminho_arq.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(arq, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, caminho_arq)
+    return {
+        "movidos": len(velhas),
+        "restantes": len(caixa["mensagens"]),
+        "arquivo": str(caminho_arq),
+    }
+
+
 def listar_chamados(caminho: Path | None = None) -> dict[str, Any]:
     """Lista a caixa. Um GET é só leitura: ==nunca marca como lido==.
 

@@ -1275,6 +1275,7 @@ _PULSO_CAMPOS = (
     "quando", "diff", "batidas", "duracao_s", "estimado_s", "lacuna_tempo",
     "travessia", "segmentos", "emergencias", "historico", "frenesi_episodio",
     "frenesi_devolucoes", "frenesi_severidade", "em_curso_stats", "chamado_stats",
+    "higiene_canal_dia",
 )
 
 
@@ -1791,6 +1792,22 @@ def _pulso_bater() -> dict[str, Any]:
         pass
     try:
         _frenesi_varrer()
+    except Exception:
+        pass
+    # Higiene do canal 1x/dia (13/12): arquiva resolvidos >5 dias para o
+    # arquivo irmao (backup antes; abertos nunca por idade).
+    try:
+        _hoje_h = datetime.now(timezone.utc).date().isoformat()
+        with _PULSO_LOCK:
+            _ult_h = str(_PULSO.get("higiene_canal_dia") or "")
+        if _ult_h != _hoje_h:
+            try:
+                from . import ponte_muse as _pm_h
+            except Exception:
+                from atendimento import ponte_muse as _pm_h
+            _pm_h.arquivar_resolvidos_antigos()
+            with _PULSO_LOCK:
+                _PULSO["higiene_canal_dia"] = _hoje_h
     except Exception:
         pass
     _guardar_pulso_persistido()

@@ -30,7 +30,7 @@ Uma ronda só (diagnóstico):
 
 Parar: terminar o processo do watchdog (o mutex liberta-se; se for kill forçado, a próxima instância assume o mutex abandonado e regista).
 
-Arranque automático (Task Scheduler no logon, repetição 5 min `IgnoreNew`) é o passo 6 do desenho da Cão — ainda não registado de propósito.
+Arranque automático: **tarefa `RavenWatchdog` registada** (Task Scheduler, trigger no logon, `MultipleInstances=IgnoreNew`, limite PT0S, `pythonw -u watchdog.py` na sessão do utilizador) — passo 6 do desenho da Cão adiantado para o observador, porque um observador parado não mata nada. Desligar: `Unregister-ScheduledTask -TaskName RavenWatchdog`. Autoridade de restart continua passo futuro (semana de observador primeiro).
 
 ## Ficheiros
 

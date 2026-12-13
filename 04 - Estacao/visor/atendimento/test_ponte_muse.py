@@ -1407,6 +1407,47 @@ def correr_testes() -> None:
             srv.server_close()
 
 
+def testar_higiene_arquivo() -> None:
+    """Arquivar resolvidos >5 dias (higiene 13/12): move sem apagar; abertos ficam."""
+    import datetime as _dtm
+
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = Path(tmp)
+        canal = pasta / "canal_chamados_mercurio.json"
+        msgs = [
+            {"id": "velho_resolvido", "quando": "2026-12-01T10:00:00+00:00",
+             "resolvido": True, "de": "Mercurio", "para": "Raven", "assunto": "velho"},
+            {"id": "recente_resolvido", "quando": "2026-12-12T10:00:00+00:00",
+             "resolvido": True, "de": "Mercurio", "para": "Raven", "assunto": "recente"},
+            {"id": "velho_aberto", "quando": "2026-12-01T10:00:00+00:00",
+             "resolvido": False, "de": "Mercurio", "para": "Raven", "assunto": "aberto antigo"},
+        ]
+        canal.write_text(json.dumps({"mensagens": msgs}), encoding="utf-8")
+        agora = _dtm.datetime(2026, 12, 13, 12, 0, tzinfo=_dtm.timezone.utc)
+        r = ponte_muse.arquivar_resolvidos_antigos(dias=5, caminho=canal, agora=agora)
+        ok(r["movidos"] == 1, "so o resolvido velho arquiva")
+        quente = json.loads(canal.read_text(encoding="utf-8"))
+        ids_quente = [m["id"] for m in quente["mensagens"]]
+        ok(
+            "velho_resolvido" not in ids_quente
+            and "velho_aberto" in ids_quente
+            and "recente_resolvido" in ids_quente,
+            "quente guarda recentes e abertos velhos",
+        )
+        arq = json.loads((pasta / "canal_arquivo.json").read_text(encoding="utf-8"))
+        ok(
+            [m["id"] for m in arq["arquivados"]] == ["velho_resolvido"],
+            "arquivo irmao consultavel com o id preservado",
+        )
+        ok(
+            any(p.name.startswith("canal_chamados_mercurio.bak-") for p in pasta.iterdir()),
+            "backup do quente antes de mexer",
+        )
+        r2 = ponte_muse.arquivar_resolvidos_antigos(dias=5, caminho=canal, agora=agora)
+        ok(r2["movidos"] == 0, "segunda varredura no mesmo dia nao move nada")
+
+
 if __name__ == "__main__":
+    testar_higiene_arquivo()
     correr_testes()
     print(f"OK — {VERIFICACOES} verificacoes da Ponte Mercurio passaram.")
