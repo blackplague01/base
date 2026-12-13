@@ -1764,6 +1764,7 @@ export function PalacioHojeCard({
     void post('/auditor/invocacoes/marcar', {
       id,
       estado: 'lido',
+      operador: true,
       nota: 'vista no painel do sino do widget',
     })
       .catch(() => undefined)
@@ -1774,7 +1775,7 @@ export function PalacioHojeCard({
       })
   }
   const pegarInvocacao = (id: string) => {
-    void post('/auditor/invocacoes/pegar', { id, autor: 'Marcus' })
+    void post('/auditor/invocacoes/pegar', { id, autor: 'Marcus', operador: true })
       .catch(() => undefined)
       .finally(() => {
         void queryClient.invalidateQueries({ queryKey: ['auditor-invocacoes'] })

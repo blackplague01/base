@@ -8,6 +8,7 @@ dicionario serializavel; nenhuma delas conhece rede ou HTML.
 from __future__ import annotations
 
 import calendar
+import hashlib
 import json
 from collections import Counter
 import logging
@@ -1273,7 +1274,7 @@ _PULSO_PATH = Path(__file__).resolve().parent / "pulso_goblin.json"
 _PULSO_CAMPOS = (
     "quando", "diff", "batidas", "duracao_s", "estimado_s", "lacuna_tempo",
     "travessia", "segmentos", "emergencias", "historico", "frenesi_episodio",
-    "frenesi_devolucoes", "frenesi_severidade", "em_curso_stats",
+    "frenesi_devolucoes", "frenesi_severidade", "em_curso_stats", "chamado_stats",
 )
 
 
@@ -1433,7 +1434,8 @@ def _libertar_inibidas(store: dict[str, Any], mae_ids: set[str]) -> int:
     return n
 
 
-_PROGRESSOS_MAX_SEM_SINAL = 6
+_SEM_SINAL_DIGEST_S = 45 * 60
+_SEM_SINAL_CORTE_S = 90 * 60
 _INIBICAO_MAX_S = 30 * 60
 
 
@@ -1469,19 +1471,92 @@ def _registar_devolucoes(estado: dict[str, Any], donos) -> dict[str, Any]:
     return sev
 
 
-def _registar_progresso_sinal(item: dict[str, Any], sinal: str) -> bool:
-    """Progresso verificavel ou nao (Cao aperto 1): sinal (artefato/commit/
-    item fechado/estado) zera o contador; ping puro conta para o teto.
-    Devolve False quando o teto de renovações sem fecho foi excedido."""
-    if sinal:
-        item["progressos_sem_fecho"] = 0
-        item["ultimo_sinal"] = str(sinal)[:80]
-        return True
-    novo = int(item.get("progressos_sem_fecho") or 0) + 1
-    if novo > _PROGRESSOS_MAX_SEM_SINAL:
-        return False
-    item["progressos_sem_fecho"] = novo
-    return True
+def _janela_sem_sinal(
+    item: dict[str, Any], agora: datetime
+) -> tuple[float, float, float]:
+    """(idade_s, digest_s, corte_s) sem sinal novo (Cao: eixo e tempo).
+
+    Digest aos 45min sem sinal novo; corte aos 90min — ou ao prazo_min
+    declarado no chamado, se maior (tarefa longa anuncia-se).
+    """
+    marca = str(item.get("sem_sinal_desde") or item.get("em_curso_em") or "")
+    try:
+        q = datetime.fromisoformat(marca.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return (0.0, float(_SEM_SINAL_DIGEST_S), float(_SEM_SINAL_CORTE_S))
+    if q.tzinfo is None:
+        q = q.replace(tzinfo=timezone.utc)
+    idade = (agora - q).total_seconds()
+    try:
+        declarado = int(item.get("prazo_declarado_min") or 0) * 60
+    except (TypeError, ValueError):
+        declarado = 0
+    corte = float(max(_SEM_SINAL_CORTE_S, declarado))
+    digest = float(min(_SEM_SINAL_DIGEST_S, corte / 2))
+    return (idade, digest, corte)
+
+
+def _aplicar_sinal(
+    item: dict[str, Any], sinal: str, agora: datetime
+) -> tuple[bool, bool]:
+    """Aplica o sinal de progresso ao lease. (escalou_45, excedeu_corte).
+
+    Sinal NOVO (hash diferente do ultimo) zera o relogio sem-sinal; sinal
+    repetido ou ausente conta como ping e o relogio continua. Passado o
+    digest sem sinal novo, escala uma vez; passado o corte, o chamador
+    devolve de imediato (Cao, validacao 13/12).
+    """
+    idade, digest_s, corte_s = _janela_sem_sinal(item, agora)
+    if idade > corte_s:
+        return (False, True)
+    sinal_norm = " ".join(str(sinal or "").split()).lower()
+    if sinal_norm:
+        h = hashlib.sha256(sinal_norm.encode("utf-8")).hexdigest()[:12]
+        if h != str(item.get("ultimo_sinal_hash") or ""):
+            item["ultimo_sinal"] = str(sinal).strip()[:80]
+            item["ultimo_sinal_hash"] = h
+            item["sem_sinal_desde"] = agora.isoformat()
+            item["escalada_45_feita"] = False
+            item["progressos_sem_fecho"] = 0
+            return (False, False)
+    escalou = False
+    if idade > digest_s and not item.get("escalada_45_feita"):
+        item["escalada_45_feita"] = True
+        escalou = True
+    return (escalou, False)
+
+
+def _stats_bucket(chave: str, bucket: str) -> None:
+    with _PULSO_LOCK:
+        st = dict(_PULSO.get("em_curso_stats") or {})
+        sub = dict(st.get(chave) or {})
+        sub[bucket] = int(sub.get(bucket) or 0) + 1
+        st[chave] = sub
+        _PULSO["em_curso_stats"] = st
+
+
+def _bucket_tempo(segundos: float) -> str:
+    if segundos < 60:
+        return "<60s"
+    if segundos < 300:
+        return "1-5min"
+    if segundos < 900:
+        return "5-15min"
+    if segundos < 2700:
+        return "15-45min"
+    return ">45min"
+
+
+def _registar_intervalo(item: dict[str, Any], agora: datetime) -> None:
+    """Intervalo entre renovacoes na telemetria (calibracao da Cao)."""
+    marca = str(item.get("ultimo_progresso_em") or "")
+    try:
+        q = datetime.fromisoformat(marca.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return
+    if q.tzinfo is None:
+        q = q.replace(tzinfo=timezone.utc)
+    _stats_bucket("intervalos_renovacao", _bucket_tempo((agora - q).total_seconds()))
 
 
 def _stats_em_curso(chave: str, inc: int = 1) -> None:
@@ -1572,11 +1647,11 @@ def _frenesi_varrer() -> None:
             _episodio = dict(_PULSO.get("frenesi_episodio") or {})
             _severidade = dict(_PULSO.get("frenesi_severidade") or {})
         if not dono:
-            # Ciclo fresco apos acalmar: contadores/severidade zeram.
+            # Calmaria limpa so a severidade ativa; a memoria de devolucoes
+            # fica ate o dono fechar um item com sucesso (Cao).
             _severidade = {}
             with _PULSO_LOCK:
                 _PULSO["frenesi_severidade"] = {}
-                _PULSO["frenesi_devolucoes"] = {}
         _limiar_eff = 11 if int(_severidade.get(dono) or 0) >= 11 else None
         _chave_ep = _frenesi_chave_episodio(dono, n, _limiar_eff)
         # Cao R4 (13/12): um grito por episodio — so cruzar 8/11, trocar de
@@ -1594,7 +1669,16 @@ def _frenesi_varrer() -> None:
                 pendentes_anteriores=int(antes_dono) if antes_dono is not None else None,
             )
             if est.get("deve_invocar") and est.get("fala"):
-                _criadas = _detetar_mencoes("frenesi", str(est["fala"]), f"pulso-frenesi:{dono}")
+                _criadas = _detetar_mencoes(
+                    "frenesi",
+                    str(est["fala"]),
+                    f"pulso-frenesi:{dono}",
+                    lacuna=f"conto {n} pendentes do @{dono}; nao baixo a fila sozinho",
+                    severidade=str(_frenesi_limiar(n)),
+                    episodio=_chave_ep,
+                    sinal_esperado="pegar as mais antigas ou baixar abaixo do limiar",
+                    prazo="lease 30min apos pegar; grace 7min com progresso",
+                )
                 if _criadas:
                     with _PULSO_LOCK:
                         _PULSO["frenesi_episodio"] = {
@@ -3043,7 +3127,76 @@ def _guardar_invocacoes_store(dados: dict[str, Any]) -> None:
         pass
 
 
-def _detetar_mencoes(origem: str, texto: str, fio_id: str = "") -> list[dict[str, Any]]:
+def _tipo_chamado(origem: str) -> str:
+    """Vocabulario fechado de tipo (Cao, desenho do chamado, 13/12).
+
+    Origem que nao mapeia vira `desconhecido` — nunca inventar tipo.
+    """
+    o = str(origem or "").lower()
+    if o.startswith("frenesi"):
+        return "frenesi"
+    if o.startswith("lacuna"):
+        return "lacuna"
+    if o.startswith("reteste"):
+        return "reteste"
+    if o.startswith("devolucao"):
+        return "devolucao"
+    if o.startswith(("goblin-chat", "patch-aplicado", "emergencia", "pulso")):
+        return "invocacao"
+    return "desconhecido"
+
+
+def _validar_chamado(item: dict[str, Any]) -> list[str]:
+    """Validador zero-token em sombra (Cao, passo 2): campos em falta do item.
+
+    Nunca bloqueia nesta fase; a telemetria conta faltantes por campo para
+    a semana de sombra mostrar onde a forma falha antes de bloquear.
+    """
+    faltantes: list[str] = []
+    if str(item.get("citado") or "") not in ("Raven", "Mercurio", "Marcus"):
+        faltantes.append("dono")
+    if str(item.get("tipo") or "") not in (
+        "frenesi", "invocacao", "lacuna", "reteste", "devolucao", "desconhecido",
+    ):
+        faltantes.append("tipo")
+    if not str(item.get("severidade") or "").strip():
+        faltantes.append("severidade")
+    if not str(item.get("episodio") or "").strip():
+        faltantes.append("episodio")
+    if not str(item.get("lacuna") or "").strip():
+        faltantes.append("lacuna")
+    if not str(item.get("sinal_esperado") or "").strip():
+        faltantes.append("sinal_esperado")
+    if not str(item.get("prazo") or "").strip():
+        faltantes.append("prazo")
+    return faltantes
+
+
+def _registar_validacao(item: dict[str, Any]) -> None:
+    faltantes = _validar_chamado(item)
+    item["validacao_faltantes"] = faltantes
+    with _PULSO_LOCK:
+        st = dict(_PULSO.get("chamado_stats") or {})
+        st["validados"] = int(st.get("validados") or 0) + 1
+        falt = dict(st.get("faltantes") or {})
+        for f in faltantes:
+            falt[f] = int(falt.get(f) or 0) + 1
+        st["faltantes"] = falt
+        _PULSO["chamado_stats"] = st
+    if item.get("tipo") == "desconhecido":
+        _stats_em_curso("tipos_desconhecidos")
+
+
+def _detetar_mencoes(
+    origem: str,
+    texto: str,
+    fio_id: str = "",
+    lacuna: str = "",
+    severidade: str = "",
+    episodio: str = "",
+    sinal_esperado: str = "",
+    prazo: str = "",
+) -> list[dict[str, Any]]:
     """Cria invocacoes duraveis para @Raven/@Mercurio/@Marcus (dedupe por trecho)."""
     achados: list[dict[str, Any]] = []
     vistos: set[str] = set()
@@ -3121,6 +3274,23 @@ def _detetar_mencoes(origem: str, texto: str, fio_id: str = "") -> list[dict[str
                 if _q > _agora_i:
                     _mae = str(_m.get("id") or "")
                     break
+        _tipo = _tipo_chamado(origem)
+        _lacuna = str(lacuna or "").strip() or (
+            "conto a fila, nao baixo sozinho"
+            if _tipo == "frenesi"
+            else "nao consta alem do trecho citado"
+            if _tipo == "invocacao"
+            else "origem sem mapeamento no vocabulario"
+            if _tipo == "desconhecido"
+            else "sem lacuna"
+        )
+        _sinal_esp = str(sinal_esperado or "").strip() or (
+            "pegar invocacao ou baixar abaixo do limiar"
+            if _tipo == "frenesi"
+            else "responder ou marcar no fio"
+            if _tipo == "invocacao"
+            else ""
+        )
         item = {
             "id": f"inv_{time.time_ns()}_{len(store['invocacoes']) + len(criadas)}",
             "quando": db.iso(),
@@ -3129,10 +3299,17 @@ def _detetar_mencoes(origem: str, texto: str, fio_id: str = "") -> list[dict[str
             "citado": achado["citado"],
             "trecho": achado["trecho"],
             "estado": "pendente",
+            "tipo": _tipo,
+            "severidade": str(severidade or ""),
+            "episodio": str(episodio or fio_id or ""),
+            "lacuna": _lacuna,
+            "sinal_esperado": _sinal_esp,
+            "prazo": str(prazo or ""),
         }
         if _mae:
             item["inibida_por"] = _mae
             item["inibida_em"] = datetime.now(timezone.utc).isoformat()
+        _registar_validacao(item)
         store["invocacoes"].append(item)
         criadas.append(item)
     if criadas:
@@ -3995,8 +4172,21 @@ def auditor_invocacao_marcar(payload: dict[str, Any]) -> dict[str, Any]:
     for item in store.get("invocacoes") or []:
         if str(item.get("id") or "") == alvo_id:
             _epoch_m = payload.get("lease_epoch")
-            if _epoch_m is not None and int(item.get("lease_epoch") or 0) != int(_epoch_m):
-                raise ValueError("epoch velho (fencing): lease assumido por outro")
+            _operador = payload.get("operador") is True
+            _bypass_epoch = False
+            if _epoch_m is not None:
+                if int(item.get("lease_epoch") or 0) != int(_epoch_m):
+                    raise ValueError("epoch velho (fencing): lease assumido por outro")
+            elif item.get("estado") == "em_curso":
+                if not _operador:
+                    raise ValueError(
+                        "epoch obrigatorio para agentes: so o operador Marcus "
+                        "passa sem epoch (bypass auditado)"
+                    )
+                _bypass_epoch = True
+                item["bypass_epoch_operador_em"] = datetime.now(
+                    timezone.utc
+                ).isoformat()
             item["estado"] = novo_estado
             achou = item
             break
@@ -4007,6 +4197,24 @@ def auditor_invocacao_marcar(payload: dict[str, Any]) -> dict[str, Any]:
         "nota": str(payload.get("nota") or "rotina de retorno da Raven")[:160],
         "invocacao_id": alvo_id,
     }
+    if _bypass_epoch:
+        _nr = store.get("ultimo_retorno") or {}
+        _nr["nota"] = (str(_nr.get("nota") or "") + " [bypass epoch operador]")[:160]
+        store["ultimo_retorno"] = _nr
+    # Reset de devolucoes por fecho do proprio dono (Cao): sucesso limpa a
+    # memoria do ciclo; a severidade ativa so cai com a calmaria.
+    if novo_estado in ("lido", "resolvido") and achou is not None:
+        _cit_m = str(achou.get("citado") or "")
+        _cit_m = (
+            "Mercurio"
+            if _cit_m.lower().replace("ú", "u").startswith("mercur")
+            else _cit_m
+        )
+        with _PULSO_LOCK:
+            _cont_dev = dict(_PULSO.get("frenesi_devolucoes") or {})
+            if _cit_m in _cont_dev:
+                _cont_dev[_cit_m] = 0
+                _PULSO["frenesi_devolucoes"] = _cont_dev
     _libertar_inibidas(store, {alvo_id})
     _guardar_invocacoes_store(store)
     return {"ok": True, "invocacao": achou, "ultimo_retorno": store["ultimo_retorno"]}
@@ -4032,20 +4240,40 @@ def auditor_invocacao_pegar(payload: dict[str, Any]) -> dict[str, Any]:
     renovando = item.get("estado") == "em_curso"
     mesmo_dono = str(item.get("em_curso_por") or "") == autor
     _sinal_pg = str(payload.get("sinal") or "").strip()
+    try:
+        _prazo_decl = int(payload.get("prazo_min") or 0)
+    except (TypeError, ValueError):
+        _prazo_decl = 0
+    if _prazo_decl > 0:
+        item["prazo_declarado_min"] = _prazo_decl
+    _escalou_pg = False
+    if renovando and mesmo_dono:
+        _escalou_pg, _excedeu_pg = _aplicar_sinal(item, _sinal_pg, agora)
+        if _excedeu_pg:
+            item["estado"] = "pendente"
+            item["devolvido_em"] = agora.isoformat()
+            item["devolvido_motivo"] = "tempo sem sinal novo excedido (45/90 da Cao)"
+            _libertar_inibidas(store, {alvo_id})
+            _guardar_invocacoes_store(store)
+            _stats_em_curso("devolvidas_teto_tempo")
+            raise ValueError(
+                "tempo sem sinal novo excedido (teto 90min ou prazo declarado): "
+                "lease devolvido de imediato; pega de novo para continuar"
+            )
+        _registar_intervalo(item, agora)
     item["estado"] = "em_curso"
     if not renovando or not mesmo_dono:
         # Aquisicao/tomada nova incrementa o epoch (fencing, Cao 2.4):
         # escritas do dono anterior com epoch velho serao rejeitadas.
         item["lease_epoch"] = int(item.get("lease_epoch") or 0) + 1
         item["progressos_sem_fecho"] = 0
+        item["sem_sinal_desde"] = agora.isoformat()
+        item["escalada_45_feita"] = False
         if _sinal_pg:
             item["ultimo_sinal"] = _sinal_pg[:80]
-    elif not _registar_progresso_sinal(item, _sinal_pg):
-        _stats_em_curso("progressos_recusados_sem_sinal")
-        raise ValueError(
-            "progresso sem sinal verificavel: renovacoes sem fecho excedidas — "
-            "fecha um item ou envia sinal (artefato/commit/estado)"
-        )
+            item["ultimo_sinal_hash"] = hashlib.sha256(
+                " ".join(_sinal_pg.split()).lower().encode("utf-8")
+            ).hexdigest()[:12]
     if not renovando:
         item["em_curso_em"] = agora.isoformat()
     item["ultimo_progresso_em"] = agora.isoformat()
@@ -4055,6 +4283,8 @@ def auditor_invocacao_pegar(payload: dict[str, Any]) -> dict[str, Any]:
         1 if renovando else 0
     )
     _stats_em_curso("renovacoes" if renovando else "pegadas")
+    if _escalou_pg:
+        _stats_em_curso("escaladas_45")
     store["ultimo_retorno"] = {
         "quando": db.iso(),
         "nota": (
@@ -4083,17 +4313,37 @@ def auditor_invocacao_progresso(payload: dict[str, Any]) -> dict[str, Any]:
     if item.get("estado") != "em_curso":
         raise ValueError("sem lease ativo: pega a invocacao primeiro")
     _epoch = payload.get("lease_epoch")
-    if _epoch is not None and int(item.get("lease_epoch") or 0) != int(_epoch):
-        raise ValueError("epoch velho (fencing): lease assumido por outro")
-    _sinal_pr = str(payload.get("sinal") or "").strip()
-    if not _registar_progresso_sinal(item, _sinal_pr):
-        _stats_em_curso("progressos_recusados_sem_sinal")
+    if _epoch is None:
         raise ValueError(
-            "progresso sem sinal verificavel: renovacoes sem fecho excedidas — "
-            "fecha um item ou envia sinal (artefato/commit/estado)"
+            "epoch obrigatorio para agentes: usa o lease_epoch do pegar "
+            "(so o operador Marcus passa sem epoch, com bypass auditado)"
         )
-    _stats_em_curso("progressos")
+    if int(item.get("lease_epoch") or 0) != int(_epoch):
+        raise ValueError("epoch velho (fencing): lease assumido por outro")
     agora = datetime.now(timezone.utc)
+    try:
+        _prazo_decl_pr = int(payload.get("prazo_min") or 0)
+    except (TypeError, ValueError):
+        _prazo_decl_pr = 0
+    if _prazo_decl_pr > 0:
+        item["prazo_declarado_min"] = _prazo_decl_pr
+    _sinal_pr = str(payload.get("sinal") or "").strip()
+    _escalou_pr, _excedeu_pr = _aplicar_sinal(item, _sinal_pr, agora)
+    if _excedeu_pr:
+        item["estado"] = "pendente"
+        item["devolvido_em"] = agora.isoformat()
+        item["devolvido_motivo"] = "tempo sem sinal novo excedido (45/90 da Cao)"
+        _libertar_inibidas(store, {alvo_id})
+        _guardar_invocacoes_store(store)
+        _stats_em_curso("devolvidas_teto_tempo")
+        raise ValueError(
+            "tempo sem sinal novo excedido (teto 90min ou prazo declarado): "
+            "lease devolvido de imediato; pega de novo para continuar"
+        )
+    if _escalou_pr:
+        _stats_em_curso("escaladas_45")
+    _stats_em_curso("progressos")
+    _registar_intervalo(item, agora)
     item["em_curso_progresso"] = int(item.get("em_curso_progresso") or 0) + 1
     item["ultimo_progresso_em"] = agora.isoformat()
     item["em_curso_por"] = autor

@@ -122,13 +122,19 @@ def sondar(
         # orcamento total; refused de qualquer tentativa e refused.
         restante = limite - time.monotonic()
         if restante <= 0.15:
-            return "timeout_connect", det
+            return "timeout_connect", {
+                **det,
+                "total_ms": int((time.monotonic() - inicio) * 1000),
+            }
         espera = connect_s if tentativa == 0 else max(0.2, restante - 0.1)
         try:
             sock = socket.create_connection(("127.0.0.1", porta), timeout=espera)
             break
         except ConnectionRefusedError:
-            return "refused", det
+            return "refused", {
+                **det,
+                "total_ms": int((time.monotonic() - inicio) * 1000),
+            }
         except socket.timeout:
             tentativa += 1
             continue
@@ -307,6 +313,8 @@ def _ronda(st: dict, graca_ate: float, sem_canal: bool = False) -> None:
                       "connect_ms", "total_ms", "status")
             if det.get(k) is not None
         }
+        if classe in ("ok", "refused") and int(det.get("total_ms") or 0) >= 2000:
+            s["sondas_2_3s"] = int(s.get("sondas_2_3s") or 0) + 1
         if cfg.get("queimada"):
             if mudou:
                 _log(f"[{nome}] transicao {anterior} -> {classe} (porta queimada, so observo)")

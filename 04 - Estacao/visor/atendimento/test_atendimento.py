@@ -956,7 +956,9 @@ def testar_em_curso_lease() -> None:
         r = api.auditor_invocacao_pegar({"id": "inv_t1", "autor": "Raven"})
         ok(r["invocacao"]["estado"] == "em_curso", "pegar poe a invocacao em curso")
         ok(bool(r["invocacao"].get("lease_expira_em")), "pegar carimba o lease")
-        r2 = api.auditor_invocacao_progresso({"id": "inv_t1"})
+        r2 = api.auditor_invocacao_progresso(
+            {"id": "inv_t1", "lease_epoch": r["invocacao"]["lease_epoch"]}
+        )
         ok(r2["invocacao"]["em_curso_progresso"] == 1, "progresso conta e renova o lease")
         store = api._ler_invocacoes_store()
         for i in store["invocacoes"]:
@@ -1021,7 +1023,7 @@ def testar_em_curso_fase2() -> None:
         fid = criadas[0]["id"]
         cont = api.auditor_invocacoes({})["pendentes"]
         ok(int(cont.get("Raven") or 0) == 0, "inibida nao conta nas pendentes do sino")
-        api.auditor_invocacao_marcar({"id": "mae1", "estado": "resolvido"})
+        api.auditor_invocacao_marcar({"id": "mae1", "estado": "resolvido", "operador": True})
         st = api._ler_invocacoes_store()
         filha = next(i for i in st["invocacoes"] if i["id"] == fid)
         ok("inibida_por" not in filha, "fechar a mae liberta a filha")
@@ -1070,25 +1072,52 @@ def testar_apertos_cao() -> None:
                 "invocacoes": [
                     {"id": "inv_p1", "estado": "em_curso", "citado": "Raven",
                      "quando": agora.isoformat(), "trecho": "teto",
-                     "em_curso_por": "Raven",
+                     "em_curso_por": "Raven", "lease_epoch": 1,
+                     "em_curso_em": agora.isoformat(),
+                     "sem_sinal_desde": agora.isoformat(),
                      "lease_expira_em": (agora + timedelta(minutes=20)).isoformat()},
                 ]
             }
         )
-        for _ in range(6):
-            api.auditor_invocacao_progresso({"id": "inv_p1"})
+        # Eixo tempo (Cao): pings dentro da janela nao cortam; o relogio manda.
+        for _ in range(7):
+            api.auditor_invocacao_progresso({"id": "inv_p1", "lease_epoch": 1})
         st = api._ler_invocacoes_store()
         it = next(i for i in st["invocacoes"] if i["id"] == "inv_p1")
-        ok(it.get("progressos_sem_fecho") == 6, "ping puro conta para o teto sem sinal")
-        espera_erro(
-            lambda: api.auditor_invocacao_progresso({"id": "inv_p1"}),
-            "septimo ping sem sinal e recusado",
+        ok(it.get("estado") == "em_curso", "pings sem sinal nao cortam dentro da janela")
+        api.auditor_invocacao_progresso(
+            {"id": "inv_p1", "lease_epoch": 1, "sinal": "commit:abc123"}
         )
-        api.auditor_invocacao_progresso({"id": "inv_p1", "sinal": "commit:abc123"})
         st = api._ler_invocacoes_store()
         it = next(i for i in st["invocacoes"] if i["id"] == "inv_p1")
-        ok(it.get("progressos_sem_fecho") == 0 and it.get("ultimo_sinal") == "commit:abc123",
-           "sinal verificavel zera o contador")
+        ok(bool(it.get("ultimo_sinal_hash")) and it.get("ultimo_sinal") == "commit:abc123",
+           "sinal novo fica registado com hash")
+        # Relogio velho + sinal REPETIDO nao zera: corte devolve de imediato.
+        st = api._ler_invocacoes_store()
+        for i in st["invocacoes"]:
+            if i["id"] == "inv_p1":
+                i["sem_sinal_desde"] = (agora - timedelta(minutes=100)).isoformat()
+        api._guardar_invocacoes_store(st)
+        espera_erro(
+            lambda: api.auditor_invocacao_progresso(
+                {"id": "inv_p1", "lease_epoch": 1, "sinal": "commit:abc123"}
+            ),
+            "sinal repetido nao zera o relogio do corte",
+        )
+        st = api._ler_invocacoes_store()
+        it = next(i for i in st["invocacoes"] if i["id"] == "inv_p1")
+        ok(it.get("estado") == "pendente" and bool(it.get("devolvido_motivo")),
+           "corte por tempo devolve de imediato, sem meio-estado")
+        # Re-pegar e sinal NOVO renovam o lease.
+        r3 = api.auditor_invocacao_pegar({"id": "inv_p1", "autor": "Raven"})
+        api.auditor_invocacao_progresso(
+            {"id": "inv_p1", "lease_epoch": r3["invocacao"]["lease_epoch"],
+             "sinal": "commit:def456"}
+        )
+        st = api._ler_invocacoes_store()
+        it = next(i for i in st["invocacoes"] if i["id"] == "inv_p1")
+        ok(it.get("ultimo_sinal") == "commit:def456" and it.get("estado") == "em_curso",
+           "sinal novo apos re-pegar renova o lease")
 
         ok(api._inibicao_viva({"inibida_por": "m", "quando": agora.isoformat()}, agora) is True,
            "inibicao recente esta viva")
@@ -1123,6 +1152,45 @@ def testar_apertos_cao() -> None:
         api._INVOCACOES_PATH = anterior
 
 
+def testar_forma_chamado() -> None:
+    """Forma fixa do chamado (Cao): campos + validador sombra (passos 1-2)."""
+    anterior = api._INVOCACOES_PATH
+    pasta_tmp = Path(tempfile.mkdtemp(prefix="forma-"))
+    api._INVOCACOES_PATH = pasta_tmp / "invocacoes_goblin.json"
+    try:
+        api._guardar_invocacoes_store({"invocacoes": []})
+        with api._PULSO_LOCK:
+            api._PULSO["chamado_stats"] = {}
+        c = api._detetar_mencoes(
+            "frenesi", "@Mercurio, frenesi no sino: 9 chamadas", "pulso-frenesi:Mercurio",
+            lacuna="conto 9, nao baixo sozinho", severidade="8",
+            episodio="Mercurio:8", sinal_esperado="pegar as mais antigas",
+            prazo="lease 30min apos pegar",
+        )
+        ok(c and c[0].get("tipo") == "frenesi", "tipo frenesi do vocabulario fechado")
+        ok(c[0].get("validacao_faltantes") == [], "chamado completo nao falta campo nenhum")
+        ok(c[0].get("lacuna") == "conto 9, nao baixo sozinho", "lacuna declarada viaja no item")
+        c2 = api._detetar_mencoes("origem-rara", "@Raven ola mundo", "fio-x")
+        ok(c2 and c2[0].get("tipo") == "desconhecido",
+           "origem sem mapa vira desconhecido, nunca tipo inventado")
+        falt = c2[0].get("validacao_faltantes") or []
+        ok("severidade" in falt and "prazo" in falt, "validador sombra conta os faltantes por campo")
+        st = api._PULSO.get("chamado_stats") or {}
+        ok(int((st.get("faltantes") or {}).get("severidade") or 0) >= 1,
+           "telemetria de faltantes registada")
+        item_ok = {"citado": "Raven", "tipo": "invocacao", "severidade": "8",
+                   "episodio": "e1", "lacuna": "sem lacuna",
+                   "sinal_esperado": "responder", "prazo": "lease 30min"}
+        ok(api._validar_chamado(item_ok) == [], "item completo valida sem faltantes")
+        ok(
+            api._validar_chamado({})
+            == ["dono", "tipo", "severidade", "episodio", "lacuna", "sinal_esperado", "prazo"],
+            "item vazio falta tudo, por ordem",
+        )
+    finally:
+        api._INVOCACOES_PATH = anterior
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="atendimento-") as temporaria:
         pasta = Path(temporaria)
@@ -1148,6 +1216,7 @@ def main() -> int:
         testar_em_curso_lease()
         testar_em_curso_fase2()
         testar_apertos_cao()
+        testar_forma_chamado()
 
     print(f"OK ({VERIFICACOES} verificacoes)")
     return 0
