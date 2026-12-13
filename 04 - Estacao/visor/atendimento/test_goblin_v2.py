@@ -59,6 +59,30 @@ class GoblinV2Test(unittest.TestCase):
         self.assertTrue(achados)
         self.assertGreaterEqual(achados[0][0], 3.0)
 
+    PATCH_REGIAO = {
+        "id": "patch_regiao_teste",
+        "frase": "Disse onde é no corpo: guarda a região na ficha.",
+        "gatilhos": ["disse onde", "regiao na ficha", "antes de qualquer preco"],
+        "estado": "aplicado",
+        "teste_ok": True,
+    }
+
+    def test_negativo_nao_acorda_regiao(self):
+        # Held-out 13/12: estas perguntas nao sao da regiao — nao podem
+        # acordar a regra com score de guarda (3.0).
+        for q in [
+            "o que é o chamado Resposta do Mercúrio?",
+            "e o chamado das 4h07 do Mercurio, o que é?",
+            "o que é este urgente obsoleto?",
+        ]:
+            achados = buscar_patches(q, [self.PATCH_REGIAO])
+            self.assertTrue(all(s < 3.0 for s, _ in achados), q)
+
+    def test_legitimo_acorda_regiao(self):
+        achados = buscar_patches("disse onde é no corpo?", [self.PATCH_REGIAO])
+        self.assertTrue(achados)
+        self.assertGreaterEqual(achados[0][0], 3.0)
+
     def test_id_cru_fica_fora_da_leitura(self):
         self.assertNotIn("msg_123_abc", esconder_id_cru("fio msg_123_abc aberto"))
 

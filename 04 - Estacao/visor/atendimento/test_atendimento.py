@@ -886,6 +886,19 @@ def testar_mesclagem_e_idempotencia() -> None:
     api.cliente_delete({"id": p1})
 
 
+def testar_frenesi_episodio() -> None:
+    """Episodio de frenesi (Cao R4, 13/12): um grito por mudanca relevante."""
+    ok(api._frenesi_limiar(0) == 0 and api._frenesi_limiar(7) == 4, "limiar abaixo de 8 nao grita")
+    ok(api._frenesi_limiar(8) == 8 and api._frenesi_limiar(10) == 8, "limiar 8 entre 8 e 10")
+    ok(api._frenesi_limiar(11) == 11 and api._frenesi_limiar(40) == 11, "limiar 11 a partir de 11")
+    ok(api._frenesi_chave_episodio("Mercurio", 8) == "Mercurio:8", "chave do episodio ao cruzar 8")
+    ok(api._frenesi_chave_episodio("Mercurio", 10) == "Mercurio:8", "mesmo episodio dentro do limiar nao muda a chave")
+    ok(api._frenesi_chave_episodio("Mercurio", 11) == "Mercurio:11", "cruzar 11 muda a chave")
+    ok(api._frenesi_chave_episodio("Raven", 9) == "Raven:8", "trocar de dono muda a chave")
+    ok(api._frenesi_chave_episodio("Raven", 7) == "", "abaixo do limiar nao ha episodio")
+    ok(api._frenesi_chave_episodio("", 20) == "", "sem dono nao ha episodio")
+
+
 def testar_migalha_pendencias() -> None:
     """Migalha de pendencias por dono (Cao, 13/12): leitura pura dos segmentos."""
     seg = {
@@ -945,6 +958,7 @@ def main() -> int:
         testar_preferencias_painel(pasta)
         testar_mesclagem_e_idempotencia()
         testar_migalha_pendencias()
+        testar_frenesi_episodio()
 
     print(f"OK ({VERIFICACOES} verificacoes)")
     return 0

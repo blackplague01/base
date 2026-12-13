@@ -1253,7 +1253,7 @@ _PULSO: dict[str, Any] = {
 _PULSO_PATH = Path(__file__).resolve().parent / "pulso_goblin.json"
 _PULSO_CAMPOS = (
     "quando", "diff", "batidas", "duracao_s", "estimado_s", "lacuna_tempo",
-    "travessia", "segmentos", "emergencias", "historico",
+    "travessia", "segmentos", "emergencias", "historico", "frenesi_episodio",
 )
 
 
@@ -1331,10 +1331,26 @@ def _pulso_segmentos(retrato: str) -> dict[str, str]:
     return out
 
 
+def _frenesi_limiar(x: int) -> int:
+    return 11 if x >= 11 else 8 if x >= 8 else 4 if x >= 4 else 0
+
+
+def _frenesi_chave_episodio(dono: str, n: int) -> str:
+    """Chave do episodio de frenesi (Cao R4, 13/12): dono + limiar cruzado.
+
+    Um grito por episodio: a chave so muda ao cruzar 8, cruzar 11, trocar
+    de dono ou voltar apos baixar do limiar (no interim devolve "").
+    Cooldown puro, sem mudanca de chave, nao reinvoca nem toca.
+    """
+    if not dono or _frenesi_limiar(n) < 8:
+        return ""
+    return f"{dono}:{_frenesi_limiar(n)}"
+
+
 def _frenesi_varrer() -> None:
     """Frenesi do Goblin (V2 do Mercurio): com muitas chamadas pendentes por
-    agente, o sino chama o dono da vez ate a fila baixar — cooldown de 60s,
-    so na subida de limiar ou reinvocacao apos o cooldown. Nunca executa."""
+    agente, o sino chama o dono da vez so em mudanca de episodio (cruzar
+    limiar, trocar de dono, voltar apos acalmar) — Cao R4, 13/12. Nunca executa."""
     try:
         store = _ler_invocacoes_store()
         invs = store.get("invocacoes") or []
@@ -1355,9 +1371,6 @@ def _frenesi_varrer() -> None:
             prev = dict(_PULSO.get("frenesi_prev") or {})
         agora = datetime.now(timezone.utc)
 
-        def _limiar(x: int) -> int:
-            return 11 if x >= 11 else 8 if x >= 8 else 4 if x >= 4 else 0
-
         # Dono unico por varredura (decisao do Marcus via Mercurio, 12/12):
         # @Mercurio automatico a partir de 8 (com chamado via Ponte);
         # @Marcus so em frenesi (11+) — urgencia real; Raven no seu limiar.
@@ -1374,67 +1387,65 @@ def _frenesi_varrer() -> None:
         for agente in ("Raven", "Mercurio", "Marcus"):
             prev[agente] = int(cont.get(agente, 0))
         n = int(cont.get(dono, 0)) if dono else 0
-        if dono and _limiar(n) >= 8:
-            ultima = None
-            for i in invs:
-                if str(i.get("origem") or "") == "frenesi" and _norm(i.get("citado")) == dono:
+        with _PULSO_LOCK:
+            _episodio = dict(_PULSO.get("frenesi_episodio") or {})
+        _chave_ep = _frenesi_chave_episodio(dono, n)
+        # Cao R4 (13/12): um grito por episodio — so cruzar 8/11, trocar de
+        # dono ou voltar apos acalmar reinvoca; cooldown puro fica em silencio.
+        if _chave_ep and _chave_ep != str(_episodio.get("chave") or ""):
+            _criadas: list[dict[str, Any]] = []
+            est = goblin_v2_mod.estado_frenesi(
+                n,
+                agente=dono,
+                segundos_desde_ultima_invocacao=None,
+                pendentes_anteriores=int(antes_dono) if antes_dono is not None else None,
+            )
+            if est.get("deve_invocar") and est.get("fala"):
+                _criadas = _detetar_mencoes("frenesi", str(est["fala"]), f"pulso-frenesi:{dono}")
+                if _criadas:
+                    with _PULSO_LOCK:
+                        _PULSO["frenesi_episodio"] = {
+                            "chave": _chave_ep,
+                            "dono": dono,
+                            "limiar": _frenesi_limiar(n),
+                            "quando": agora.isoformat(),
+                        }
+                        _PULSO["frenesi_alerta"] = {
+                            "id": _criadas[0].get("id") or "",
+                            "citado": dono,
+                            "frase": str(est["fala"]),
+                            "quando": _criadas[0].get("quando") or db.iso(),
+                        }
+                # Disparo automatico via Ponte (decisao Marcus 12/12):
+                # so para o Mercurio, um unico chamado aberto por dono,
+                # atualizado so em mudanca de episodio — pedido urgente
+                # do Mercurio (pacote sino) + criterio da Cao (R4). Sem PII.
+                if dono == "Mercurio" and _criadas:
                     try:
-                        q = datetime.fromisoformat(
-                            str(i.get("quando") or "").replace("Z", "+00:00")
+                        try:
+                            from . import ponte_muse as _ponte_mod
+                        except Exception:
+                            from atendimento import ponte_muse as _ponte_mod
+
+                        _ponte_mod.emitir_chamado_raven(
+                            f"Goblin frenesi: sino @Mercurio com {n} chamadas",
+                            (
+                                f"{est['fala']} (disparo automatico do pulso do Goblin via Ponte; "
+                                "um unico chamado aberto por dono, atualizado so em mudanca de episodio, sem rajada)."
+                            ),
+                            prioridade="urgente" if n >= 11 else "alta",
+                            categoria="sistema",
+                            acao_requerida=(
+                                "Mercurio: reduzir a fila do sino (marcar lidas/responder no fio) "
+                                "ate baixar do limiar; o Goblin acalma na proxima batida."
+                            ),
+                            consolidar_chave="frenesi:Mercurio",
                         )
-                        if q.tzinfo is None:
-                            q = q.replace(tzinfo=timezone.utc)
-                        ultima = q if ultima is None or q > ultima else ultima
                     except Exception:
                         pass
-            seg_desde = (agora - ultima).total_seconds() if ultima else None
-            cruzou = antes_dono is None or _limiar(n) > _limiar(int(antes_dono))
-            reinvoca = seg_desde is not None and seg_desde >= 60
-            if cruzou or reinvoca:
-                est = goblin_v2_mod.estado_frenesi(
-                    n,
-                    agente=dono,
-                    segundos_desde_ultima_invocacao=seg_desde,
-                    pendentes_anteriores=int(antes_dono) if antes_dono is not None else None,
-                )
-                if est.get("deve_invocar") and est.get("fala"):
-                    _criadas = _detetar_mencoes("frenesi", str(est["fala"]), f"pulso-frenesi:{dono}")
-                    if _criadas:
-                        with _PULSO_LOCK:
-                            _PULSO["frenesi_alerta"] = {
-                                "id": _criadas[0].get("id") or "",
-                                "citado": dono,
-                                "frase": str(est["fala"]),
-                                "quando": _criadas[0].get("quando") or db.iso(),
-                            }
-                    # Disparo automatico via Ponte (decisao Marcus 12/12):
-                    # so para o Mercurio, um unico chamado aberto por dono
-                    # (consolidar_chave) atualizado a cada cooldown — a
-                    # rajada de um chamado por minuto vira fila (pedido
-                    # urgente do Mercurio, pacote sino 13/12). Sem PII.
-                    if dono == "Mercurio" and _criadas:
-                        try:
-                            try:
-                                from . import ponte_muse as _ponte_mod
-                            except Exception:
-                                from atendimento import ponte_muse as _ponte_mod
-
-                            _ponte_mod.emitir_chamado_raven(
-                                f"Goblin frenesi: sino @Mercurio com {n} chamadas",
-                                (
-                                    f"{est['fala']} (disparo automatico do pulso do Goblin via Ponte; "
-                                    "um unico chamado aberto por dono, atualizado a cada cooldown, sem rajada)."
-                                ),
-                                prioridade="urgente" if n >= 11 else "alta",
-                                categoria="sistema",
-                                acao_requerida=(
-                                    "Mercurio: reduzir a fila do sino (marcar lidas/responder no fio) "
-                                    "ate baixar do limiar; o Goblin acalma na proxima batida."
-                                ),
-                                consolidar_chave="frenesi:Mercurio",
-                            )
-                        except Exception:
-                            pass
+        if not _chave_ep and _episodio:
+            with _PULSO_LOCK:
+                _PULSO["frenesi_episodio"] = {}
         # A fila do Mercurio baixou do limiar: resolve o chamado consolidado
         # de frenesi (o Goblin acalmou) em vez de o deixar aberto a contar.
         if int(cont.get("Mercurio", 0)) < 8:
