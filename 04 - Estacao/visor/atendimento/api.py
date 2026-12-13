@@ -1523,7 +1523,40 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
             if alvo in texto:
                 return cab + f"{alvo} consta em {nome}: {texto[:300]}"
         return cab + f"{alvo} nao consta nos segmentos do pulso. Farejei os segmentos e nao achei — livro certo para isto: o retrato completo (pergunta ao provider) ou o /oi."
-    return cab + "a intencao nao cabe nos segmentos do pulso; reformula ou pede as pendencias. Sou pequeno para isto sem o livro certo: sugere-me a consulta (pendencias, emergencias, ligacoes, diff) ou pede o excerto a Raven."
+    _fb = cab + "a intencao nao cabe nos segmentos do pulso; reformula ou pede as pendencias. Sou pequeno para isto sem o livro certo: sugere-me a consulta (pendencias, emergencias, ligacoes, diff) ou pede o excerto a Raven."
+    # Curadoria do pulso (Goblin V2 do Mercurio, 12/12): uma boca so fala;
+    # o resto fica guardado com contagens. So acrescenta ao fallback.
+    try:
+        _seg_cur: dict[str, list[str]] = {}
+        _pubs = [seg.get("VENCIDAS por postar", ""), seg.get("PARA HOJE por postar", "")]
+        _pubs = [_p for _p in _pubs if _p]
+        if _pubs:
+            _seg_cur["publicacoes"] = _pubs
+        if seg.get("ATRASADAS ABERTAS"):
+            _seg_cur["atrasadas"] = [seg["ATRASADAS ABERTAS"]]
+        if seg.get("EMERGENCIAS"):
+            _seg_cur["emergencias"] = [seg["EMERGENCIAS"]]
+        if seg.get("CHAMADOS ABERTOS do Palacio"):
+            _seg_cur["chamados"] = [seg["CHAMADOS ABERTOS do Palacio"]]
+        _interesse = next(
+            (
+                nome
+                for nome, chaves in (
+                    ("publicacoes", ("publica", "posta", "post")),
+                    ("atrasadas", ("atrasada",)),
+                    ("emergencias", ("emergencia",)),
+                    ("chamados", ("chamado",)),
+                )
+                if any(c in t for c in chaves)
+            ),
+            None,
+        )
+        _cur = goblin_v2_mod.curar_pulso(_seg_cur, interesse=_interesse)
+        if _cur.get("fala"):
+            _fb += " " + str(_cur["fala"])
+    except Exception:
+        pass
+    return _fb
 
 
 def _ultima_pergunta_texto(mensagem: str) -> str:

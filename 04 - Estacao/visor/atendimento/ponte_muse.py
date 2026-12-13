@@ -1745,6 +1745,10 @@ def gerar_openapi(public_base_url: str = PUBLIC_BASE_URL_PADRAO) -> dict[str, An
 
 class PonteMuseServer(ThreadingHTTPServer):
     daemon_threads = True
+    # Sem SO_REUSEADDR: segunda instancia na mesma porta falha a ligar
+    # (auditoria estrutural do Mercurio, 12/12) em vez de dividir a Ponte
+    # em silencio — o mesmo padrao do hub unico documentado na casa.
+    allow_reuse_address = False
 
     def __init__(
         self,

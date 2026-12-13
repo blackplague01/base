@@ -301,3 +301,33 @@ def estado_frenesi(
         "executa": False,
         "fala": fala,
     }
+
+
+def curar_pulso(segmentos: dict, *, interesse: str | None = None) -> dict:
+    """Curadoria do pulso: muita informacao guardada, uma boca so falando.
+
+    Marcus, 2026-12-13: sem filtro vira parede. Melhor curado carrega mais
+    por baixo e responde menos por cima. Se demonstrar interesse num
+    segmento, abre um caminho so, nao todos de uma vez.
+    """
+    ordem = ("publicacoes", "atrasadas", "emergencias", "chamados", "artefatos")
+    disponiveis = [nome for nome in ordem if segmentos.get(nome)]
+    if interesse:
+        alvo = normalizar(interesse).replace(" ", "_")
+        caminho = next((nome for nome in disponiveis if alvo in nome), None)
+        if caminho:
+            return {
+                "boca": caminho,
+                "caminho": caminho,
+                "itens": list(segmentos[caminho])[:5],
+                "guardados": {nome: len(segmentos[nome]) for nome in disponiveis},
+                "fala": f"Abro so {caminho}. O resto fica guardado no livrinho.",
+            }
+    boca = disponiveis[0] if disponiveis else "silencio"
+    return {
+        "boca": boca,
+        "caminho": None,
+        "itens": list(segmentos.get(boca, []))[:3],
+        "guardados": {nome: len(segmentos[nome]) for nome in disponiveis},
+        "fala": "Conto o principal. Se interessar, abro um caminho so.",
+    }

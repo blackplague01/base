@@ -1,1 +1,0 @@
-import{k as e}from"./api-DpQnt4uR.js";import{t}from"./Mercurio-B_5q_BJ9.js";var n=e();function r({aoAtualizarClientes:e}){return(0,n.jsx)(t,{vistaForcada:`painel`,aoAtualizarClientes:e})}export{r as Mesa};
