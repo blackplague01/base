@@ -392,6 +392,7 @@ export function Mercurio({
   const statsAgenteMesa = (nome: string) => ({
     abriu: raizesDialogo.filter((r) => r.de === nome).length,
     fechou: raizesDialogo.filter((r) => r.resolvido && (r.resolvido_por || '') === nome).length,
+    paraResponder: raizesDialogo.filter((r) => !r.resolvido && r.para === nome).length,
   })
   const participaMesa = (r: (typeof raizesDialogo)[number], nome: string) =>
     r.de === nome ||
@@ -592,16 +593,17 @@ export function Mercurio({
                     : 'border-line bg-panel text-muted hover:text-txt'
                 }`}
               >
-                {nome === 'Todos'
+                  {nome === 'Todos'
                   ? 'Todos os agentes'
-                  : `${nome} · abriu ${st?.abriu ?? 0} · fechou ${st?.fechou ?? 0}`}
+                  : `${nome} · abriu ${st?.abriu ?? 0} · fechou ${st?.fechou ?? 0} · p/ responder ${st?.paraResponder ?? 0}`}
               </button>
             )
           })}
         </div>
         <p className="mb-2 text-[11px] text-muted">
           Fio por chamado, do mais mexido ao menos: o último movimento diz quem mexeu por último e quando;
-          fechado mostra quem fechou, quando, e o XP registado.
+          fechado mostra quem fechou, quando, e o XP registado. O chip de agente filtra por participação
+          (abriu/respondeu/para); “p/ responder” conta os abertos endereçados àquele agente agora.
         </p>
         {raizesVisiveis.length === 0 ? (
           <p className="text-[12px] text-muted">
