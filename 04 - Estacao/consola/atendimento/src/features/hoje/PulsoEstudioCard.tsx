@@ -117,6 +117,34 @@ export function RadarUrgenciasCard({
     )
   }
 
+  // Destaque visual de @agente no texto (radar/conversa): so pinta, nunca
+  // regista mencao nem gera pulso/son — o sino vive nos artefactos do hub.
+  const destacarMencoes = (texto: string) => {
+    const partes = texto.split(/(@raven|@mercurio|@mercúrio|@marcus)\b/gi)
+    return partes.map((p, i) => {
+      const pl = p.toLowerCase()
+      if (pl === '@raven')
+        return (
+          <span key={i} className="rounded bg-accent2/20 px-0.5 font-bold text-accent2">
+            {p}
+          </span>
+        )
+      if (pl.startsWith('@merc'))
+        return (
+          <span key={i} className="rounded bg-accent/20 px-0.5 font-bold text-accent">
+            {p}
+          </span>
+        )
+      if (pl === '@marcus')
+        return (
+          <span key={i} className="rounded bg-ok/20 px-0.5 font-bold text-ok">
+            {p}
+          </span>
+        )
+      return <span key={i}>{p}</span>
+    })
+  }
+
   return (
     <section
       id="hoje-bloco-urgencias"
@@ -193,7 +221,18 @@ export function RadarUrgenciasCard({
           const ultimoPasse = [...respostas]
             .reverse()
             .find((r) => r.modo === 'passar' || !!(r.acao_requerida || '').trim())
-          const vezAtual = ultimoPasse?.para || dono
+          // Vez: passe explícito se houver; senão, quem respondeu por
+          // último devolve a vez ao outro (a Raven responder volta ao
+          // Mercúrio e vice-versa) — assim o radar identifica a volta.
+          const vezAtual =
+            ultimoPasse?.para ||
+            (ultimaResposta
+              ? ultimaResposta.de === 'Raven'
+                ? 'Mercurio'
+                : ultimaResposta.de === 'Mercurio'
+                  ? 'Raven'
+                  : dono
+              : dono)
           const outroAgente = vezAtual === 'Mercurio' ? 'Raven' : 'Mercurio'
           const pausasFio = ch.pausas ?? []
           const estaPausado = !!pausasFio.length && !pausasFio[pausasFio.length - 1]?.ate
@@ -263,7 +302,19 @@ export function RadarUrgenciasCard({
             >
               <div className="flex min-w-0 flex-1 items-start gap-3">
                 <div className="flex flex-col items-center gap-1 pt-0.5">
-                  {renderAvatar(vezAtual, 'lg')}
+                  {/* Empilhado como nas respostas: o outro agente atras, quem
+                      tem a vez na frente com anel — a volta da vez lê-se logo. */}
+                  <div className="flex items-center" title={`Vez: ${vezAtual}`}>
+                    <span className="opacity-75">{renderAvatar(outroAgente, 'lg')}</span>
+                    <span className="-ml-3 relative z-10 rounded-full ring-2 ring-accent">
+                      {renderAvatar(vezAtual, 'lg')}
+                    </span>
+                  </div>
+                  {ultimoPasse ? (
+                    <span className="text-center text-[9px] leading-tight text-muted">
+                      veio de {ultimoPasse.de}
+                    </span>
+                  ) : null}
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -287,7 +338,7 @@ export function RadarUrgenciasCard({
                       {ch.prazo_em ? ` · prazo ${dataHora(ch.prazo_em)}` : ''}
                     </span>
                   </div>
-                  <div className="mt-0.5 text-[13px] font-semibold leading-snug text-txt">{ch.assunto}</div>
+                  <div className="mt-0.5 text-[13px] font-semibold leading-snug text-txt">{destacarMencoes(ch.assunto || '')}</div>
                   <div className="mt-0.5 flex items-center gap-1">
                     <span className="font-mono text-[10px] text-muted">{ch.id}</span>
                     <button
@@ -306,11 +357,11 @@ export function RadarUrgenciasCard({
                   </div>
                   {ch.acao_requerida && (
                     <p className={`mt-0.5 text-[11px] text-warn ${aberto ? '' : 'line-clamp-2'}`}>
-                      Ação: {ch.acao_requerida}
+                      Ação: {destacarMencoes(ch.acao_requerida)}
                     </p>
                   )}
                   {aberto && ch.mensagem && (
-                    <p className="mt-1 whitespace-pre-wrap text-[11px] text-muted">{ch.mensagem}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-[11px] text-muted">{destacarMencoes(ch.mensagem)}</p>
                   )}
                   {ch.foto && (
                     <ChamadoFotoThumb
@@ -351,7 +402,7 @@ export function RadarUrgenciasCard({
                           {discordou(`${ultimaResposta.assunto} ${ultimaResposta.mensagem}`)
                             ? 'discordou'
                             : 'respondeu'}
-                          : {ultimaResposta.mensagem}
+                          : {destacarMencoes(ultimaResposta.mensagem || '')}
                         </>
                       ) : (
                         'Aguardando resposta (sem argumento ainda)'
@@ -379,7 +430,7 @@ export function RadarUrgenciasCard({
                           <b className="text-txt">{r.de}</b>{' '}
                           {discordou(`${r.assunto} ${r.mensagem}`) ? 'discordou' : 'respondeu'} ·{' '}
                           {dataHora(r.quando)}
-                          <span className="block">{r.mensagem}</span>
+                          <span className="block">{destacarMencoes(r.mensagem || '')}</span>
                         </span>
                       </div>
                     ))}
