@@ -402,6 +402,21 @@ export function PalacioHojeCard({
       }>('/auditor/bancada'),
     refetchInterval: 30_000,
   })
+  const patchesChatQ = useQuery({
+    queryKey: ['auditor-patches-chat'],
+    queryFn: () =>
+      get<{
+        patches?: Array<{
+          id: string
+          alvo?: string
+          frase?: string
+          fonte?: string
+          teste_pergunta?: string
+          quando?: string
+        }>
+      }>('/auditor/patches?estado=proposto'),
+    refetchInterval: 30_000,
+  })
   const ultimoAuditor = modelosQ.data?.ultimo
   const ultimoErro =
     ultimoAuditor?.estado === 'erro'
@@ -789,7 +804,7 @@ export function PalacioHojeCard({
       : ultimoErro && estadoAgente === 'online'
         ? 'provider com erro'
         : undefined
-  const atividadeCabecalho = perguntaPesada
+  const atividadeBase = perguntaPesada
     ? `A processar no pulso: “${perguntaPesada}…”`
     : esperando
       ? `A pensar… ${segundosEspera}s`
@@ -798,6 +813,10 @@ export function PalacioHojeCard({
         : pulsoDiff && pulsoDiff !== 'sem mudancas face a batida anterior'
           ? `Farejei: ${pulsoDiff.slice(0, 110)}`
           : `Pulso #${pulsoQ.data?.batidas ?? 0} quieto — farejei e nada mudou`
+  const patchesPendentes = patchesChatQ.data?.patches?.length || 0
+  const atividadeCabecalho = patchesPendentes
+    ? `${atividadeBase} · patch pendente: ${patchesPendentes}`
+    : atividadeBase
   const estadoVisivel: EstadoGoblin =
     estadoAgente === 'pensando'
       ? 'pensando'
@@ -1417,6 +1436,15 @@ export function PalacioHojeCard({
     setDraftMsg(sim ? 'Sim — aprovo o texto proposto.' : 'Não aprovo — ajusta o texto, por favor.')
     window.setTimeout(() => formAgenteRef.current?.requestSubmit(), 60)
   }
+  const responderPatch = (id: string, aplicar: boolean) => {
+    void post(aplicar ? '/auditor/patch/aplicar' : '/auditor/patch/rejeitar', { id })
+      .catch(() => undefined)
+      .finally(() => {
+        void queryClient.invalidateQueries({ queryKey: ['auditor-patches-chat'] })
+        void queryClient.invalidateQueries({ queryKey: ['auditor-bancada'] })
+        void queryClient.invalidateQueries({ queryKey: ['auditor-pulso'] })
+      })
+  }
   const fechados = (dia?.itens ?? []).filter((i) => i.feito && i.tipo !== 'publicacao')
   const amanha = somarDias(diaAtual, 1)
   const todosHoje = [...obrigacoes, ...tarefas, ...fechados]
@@ -1670,6 +1698,35 @@ export function PalacioHojeCard({
           </form>
           <div className="text-[10px] text-muted">{MSG.rodape}</div>
           <div className="mt-1.5">
+            {(patchesChatQ.data?.patches || []).map((patch) => (
+              <div
+                key={patch.id}
+                className="mb-1.5 rounded-[8px] border border-accent/50 bg-accent/10 p-2 text-[11px] text-muted"
+              >
+                <div className="font-mono text-[9px] font-bold uppercase tracking-wide text-accent">
+                  Patch de aprendizagem · {patch.alvo}
+                </div>
+                <p className="mt-0.5 leading-relaxed text-txt">{patch.frase}</p>
+                {patch.fonte ? <p className="mt-0.5">Fonte: {patch.fonte}</p> : null}
+                {patch.teste_pergunta ? <p className="mt-0.5 italic">Teste: “{patch.teste_pergunta}”</p> : null}
+                <div className="mt-1.5 flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => responderPatch(patch.id, true)}
+                    className="touch-alvo rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold text-bg"
+                  >
+                    Aplicar patch
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => responderPatch(patch.id, false)}
+                    className="touch-alvo rounded-full border border-line bg-panel px-2.5 py-1 text-[11px] font-semibold text-muted hover:text-txt"
+                  >
+                    Rejeitar
+                  </button>
+                </div>
+              </div>
+            ))}
             <div className="mb-1 text-[9px] font-bold uppercase tracking-wide text-muted">
               Teia Viva — fichas
             </div>

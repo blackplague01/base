@@ -3679,6 +3679,13 @@ class Handler(BaseHTTPRequestHandler):
                             parse_qs(urlparse(self.path).query)
                         ),
                     )
+                elif rota == "/api/atendimento/auditor/patches":
+                    _enviar_json(
+                        self,
+                        atendimento_api.auditor_patches(
+                            parse_qs(urlparse(self.path).query)
+                        ),
+                    )
                 elif rota == "/api/atendimento/mapa":
                     _enviar_json(self, atendimento_api.mapa())
                 else:
@@ -4278,6 +4285,10 @@ class Handler(BaseHTTPRequestHandler):
                 "/api/atendimento/auditor/mencao": atendimento_api.auditor_mencao_registar,
                 "/api/atendimento/auditor/invocacoes/marcar": atendimento_api.auditor_invocacao_marcar,
                 "/api/atendimento/auditor/aprovacao": atendimento_api.auditor_aprovacao_registar,
+                "/api/atendimento/auditor/patch/propor": atendimento_api.auditor_patch_propor,
+                "/api/atendimento/auditor/patch/aplicar": atendimento_api.auditor_patch_aplicar,
+                "/api/atendimento/auditor/patch/rejeitar": atendimento_api.auditor_patch_rejeitar,
+                "/api/atendimento/auditor/patch/conferir": atendimento_api.auditor_patch_conferir,
                 "/api/atendimento/auditor/modelo": atendimento_api.auditor_modelo_salvar,
             }
             funcao = acoes.get(rota)

@@ -1577,6 +1577,13 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return any(p in t for p in palavras)
 
     cab = f"Do meu pulso (batida #{batidas} das {quando or 'agora'}, sem provider): "
+    try:
+        _regras_pulso, _ = _regras_aprendidas()
+    except Exception:
+        _regras_pulso = []
+    for _regra in _regras_pulso:
+        if any(str(g).lower() in t for g in (_regra.get("gatilhos") or [])):
+            return cab + str(_regra.get("resposta") or "")
     _eh_correcao = _tem(
         "correcao", "correção", "repita corrigido", "peca errada", "peça errada", "seccao 8",
     )
@@ -2449,8 +2456,32 @@ def _detetar_mencoes(origem: str, texto: str, fio_id: str = "") -> list[dict[str
     return criadas
 
 
+_PATCHES_PATH = Path(__file__).resolve().parent / "patches_goblin.json"
+
+
+def _ler_patches_store() -> dict[str, Any]:
+    try:
+        dados = json.loads(_PATCHES_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"patches": []}
+    if not isinstance(dados, dict) or not isinstance(dados.get("patches"), list):
+        return {"patches": []}
+    return dados
+
+
+def _guardar_patches_store(dados: dict[str, Any]) -> None:
+    try:
+        _PATCHES_PATH.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def _regras_aprendidas() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    store = _ler_invocacoes_store()
+    return list(store.get("regras_pulso") or []), list(store.get("regras_contexto") or [])
+
+
 def _sino_varrer_origens() -> None:
-    """Varre os chamados recentes a procura de mencoes novas (dedupe no registo)."""
     try:
         canal = json.loads(
             (Path(__file__).resolve().parent.parent / "canal_chamados_mercurio.json").read_text(encoding="utf-8")
@@ -2564,7 +2595,14 @@ def _widget_contexto(mensagem: str = "") -> str:
         _sel.append(_WIDGET_BLOCOS["chamados"])
     if _tem("ficheiro", "arquivo", "codigo", "opiniao", "segredo"):
         _sel.append(_WIDGET_BLOCOS["ficheiros_opiniao"])
-    return _nucleo + (" ".join(s.strip() for s in _sel) + " " if _sel else "")
+    try:
+        _regras_ctx = []
+        for _regra_ctx in _ler_invocacoes_store().get("regras_contexto") or []:
+            if any(str(g).lower() in _t for g in (_regra_ctx.get("gatilhos") or [])):
+                _regras_ctx.append(str(_regra_ctx.get("frase") or ""))
+    except Exception:
+        _regras_ctx = []
+    return _nucleo + (" ".join(s.strip() for s in _sel) + " " if _sel else "") + (" ".join(_regras_ctx) + " " if _regras_ctx else "")
 
 
 def _auditor_correr(job_id: str, mensagem: str, _modelo_fallback: str = "") -> None:
@@ -3170,6 +3208,17 @@ def auditor_bancada(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         "passo": "Decisao do Marcus sobre publicar a linhagem local; ate la, cada linhagem com a sua verdade declarada.",
         "aprovacao": "push/merge exige Marcus", "sugestao": "",
     })
+    _pstore = _ler_patches_store()
+    _patches_props = [p for p in (_pstore.get("patches") or []) if p.get("estado") == "proposto"]
+    _patches_aplic = [p for p in (_pstore.get("patches") or []) if str(p.get("estado") or "").startswith("aplicado")]
+    externas.append({
+        "id": "patches", "titulo": "Patches de aprendizagem", "icone": "graduation-cap",
+        "estado": f"{len(_patches_props)} propostos · {len(_patches_aplic)} aplicados por conferir",
+        "diff": "propostas visiveis no header do avatar; resultado volta @Raven",
+        "lacunas": [],
+        "passo": "Marcus clica Aplicar no chat; teste corre e resultado volta como invocacao @Raven para conferir.",
+        "aprovacao": "Marcus (clique Aplicar/Rejeitar)", "sugestao": "",
+    })
     _sino_store = _ler_invocacoes_store()
     _pend_sino = [i for i in _sino_store.get("invocacoes") or [] if i.get("estado") == "pendente"]
     _sino_cont = Counter(str(i.get("citado") or "") for i in _pend_sino)
@@ -3292,6 +3341,129 @@ def auditor_aprovacao_registar(payload: dict[str, Any]) -> dict[str, Any]:
             "Marcus clicou Nao: ajustar o texto antes de propor outra vez",
         )
     return {"ok": True, "aprovacao": item, "lacuna_criada": lacuna_criada}
+
+
+def auditor_patches(payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Fila de patches de aprendizagem (proposto/aplicado/conferido)."""
+    store = _ler_patches_store()
+    itens = list(store.get("patches") or [])
+    bruto = (payload or {}).get("estado") or ""
+    if isinstance(bruto, list):
+        bruto = bruto[0] if bruto else ""
+    estado = str(bruto or "").strip()
+    if estado:
+        itens = [p for p in itens if str(p.get("estado") or "") == estado]
+    cont = Counter(str(p.get("estado") or "") for p in (store.get("patches") or []))
+    return {"ok": True, "patches": itens[-50:], "contagens": dict(cont)}
+
+
+def auditor_patch_propor(payload: dict[str, Any]) -> dict[str, Any]:
+    """Propoe um patch (Raven/rotina): frase/gatilhos/fonte/teste para o Marcus aplicar."""
+    frase = " ".join(str(payload.get("frase") or payload.get("resposta") or "").split()).strip()
+    if not frase:
+        raise ValueError("frase do patch obrigatoria")
+    alvo = str(payload.get("alvo") or "pulso").strip().lower()
+    if alvo not in ("pulso", "contexto"):
+        alvo = "pulso"
+    gatilhos_raw = payload.get("gatilhos") or []
+    if isinstance(gatilhos_raw, str):
+        gatilhos_raw = [g.strip() for g in gatilhos_raw.split(",")]
+    gatilhos = [str(g).strip().lower()[:60] for g in list(gatilhos_raw)[:8] if str(g).strip()]
+    if not gatilhos:
+        raise ValueError("gatilhos obrigatorios (1-8 palavras-chave)")
+    store = _ler_patches_store()
+    item = {
+        "id": f"patch_{int(time.time())}_{len(store.get('patches') or [])}",
+        "quando": db.iso(),
+        "estado": "proposto",
+        "alvo": alvo,
+        "gatilhos": gatilhos,
+        "frase": frase[:500],
+        "fonte": " ".join(str(payload.get("fonte") or "").split())[:160],
+        "teste_pergunta": " ".join(str(payload.get("teste_pergunta") or "").split())[:300],
+        "lacuna_pergunta": " ".join(str(payload.get("lacuna_pergunta") or "").split())[:200],
+    }
+    store["patches"] = ([*(store.get("patches") or []), item])[-100:]
+    _guardar_patches_store(store)
+    return {"ok": True, "patch": item}
+
+
+def _patch_definir_estado(patch_id: str, novo_estado: str, extra: dict[str, Any] | None = None) -> dict[str, Any]:
+    store = _ler_patches_store()
+    for patch in store.get("patches") or []:
+        if str(patch.get("id") or "") == patch_id:
+            patch["estado"] = novo_estado
+            if extra:
+                patch.update(extra)
+            _guardar_patches_store(store)
+            return patch
+    raise ValueError("patch nao encontrado")
+
+
+def auditor_patch_aplicar(payload: dict[str, Any]) -> dict[str, Any]:
+    """Aplica patch aprovado (clique do Marcus): regra aprendida + teste + retorno @Raven."""
+    patch_id = str(payload.get("id") or "").strip()
+    store = _ler_patches_store()
+    alvo_patch = next((p for p in (store.get("patches") or []) if str(p.get("id") or "") == patch_id), None)
+    if alvo_patch is None:
+        raise ValueError("patch nao encontrado")
+    if alvo_patch.get("estado") != "proposto":
+        raise ValueError("patch nao esta proposto")
+    sino = _ler_invocacoes_store()
+    if alvo_patch.get("alvo") == "contexto":
+        regra = {"patch_id": patch_id, "quando": db.iso(), "gatilhos": alvo_patch.get("gatilhos") or [], "frase": alvo_patch.get("frase") or ""}
+        sino["regras_contexto"] = ([*(sino.get("regras_contexto") or []), regra])[-20:]
+    else:
+        regra = {"patch_id": patch_id, "quando": db.iso(), "gatilhos": alvo_patch.get("gatilhos") or [], "resposta": alvo_patch.get("frase") or ""}
+        sino["regras_pulso"] = ([*(sino.get("regras_pulso") or []), regra])[-20:]
+    _guardar_invocacoes_store(sino)
+    teste = str(alvo_patch.get("teste_pergunta") or "")
+    if alvo_patch.get("alvo") == "contexto":
+        resultado_teste = (alvo_patch.get("frase") or "")[:40] in _widget_contexto(teste)
+    else:
+        resposta_teste = _pulso_consulta_previa(teste) or ""
+        resultado_teste = (alvo_patch.get("frase") or "")[:40] in resposta_teste
+    estado_novo = "aplicado" if resultado_teste else "aplicado-falhou"
+    if not resultado_teste:
+        sino2 = _ler_invocacoes_store()
+        chave = "regras_contexto" if alvo_patch.get("alvo") == "contexto" else "regras_pulso"
+        sino2[chave] = [r for r in (sino2.get(chave) or []) if r.get("patch_id") != patch_id]
+        _guardar_invocacoes_store(sino2)
+    patch = _patch_definir_estado(patch_id, estado_novo, {
+        "aplicado_quando": db.iso(),
+        "teste_ok": bool(resultado_teste),
+        "teste_pergunta_executada": teste,
+    })
+    _detetar_mencoes(
+        "patch-aplicado",
+        f"Patch {patch_id} {'aplicado e testado' if resultado_teste else 'aplicado mas o teste falhou'}: {str(alvo_patch.get('frase') or '')[:120]} @Raven confere o patch",
+        patch_id,
+    )
+    return {"ok": True, "patch": patch, "teste_ok": bool(resultado_teste)}
+
+
+def auditor_patch_rejeitar(payload: dict[str, Any]) -> dict[str, Any]:
+    patch = _patch_definir_estado(str(payload.get("id") or "").strip(), "rejeitado", {
+        "rejeitado_quando": db.iso(),
+        "nota": " ".join(str(payload.get("nota") or "").split())[:160],
+    })
+    return {"ok": True, "patch": patch}
+
+
+def auditor_patch_conferir(payload: dict[str, Any]) -> dict[str, Any]:
+    """A Raven confere o resultado do patch aplicado (volta do sino)."""
+    patch_id = str(payload.get("id") or "").strip()
+    store = _ler_patches_store()
+    atual = next((p for p in (store.get("patches") or []) if str(p.get("id") or "") == patch_id), None)
+    if atual is None:
+        raise ValueError("patch nao encontrado")
+    if atual.get("estado") not in ("aplicado", "aplicado-falhou"):
+        raise ValueError("patch nao esta aplicado")
+    patch = _patch_definir_estado(patch_id, "conferido", {
+        "conferido_quando": db.iso(),
+        "conferencia_nota": " ".join(str(payload.get("nota") or "conferido na rotina de retorno").split())[:160],
+    })
+    return {"ok": True, "patch": patch}
 
 
 def palacio_fechar(payload: dict[str, Any]) -> dict[str, Any]:

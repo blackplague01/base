@@ -96,6 +96,17 @@ def main() -> int:
     for item in da_raven:
         print(f"  - @Raven {item.get('quando')} | {item.get('id')} | {str(item.get('trecho') or '')[:120]}")
 
+    passo_titulo("3b. PATCHES (propostos / aplicados por conferir)")
+    try:
+        patches = chamar("/auditor/patches")
+        cont = patches.get("contagens") or {}
+        print(f"- contagens: {cont}")
+        for p in (patches.get("patches") or [])[-6:]:
+            print(f"  - {p.get('id')} [{p.get('estado')}] alvo={p.get('alvo')} | {str(p.get('frase') or '')[:100]}")
+        print("- Aplicado nao conferido volta como invocacao @Raven (origem patch-aplicado); confirmar com POST /auditor/patch/conferir apos conferir.")
+    except Exception as exc:
+        print(f"- patches indisponiveis: {exc}")
+
     passo_titulo("4. PULSO + LACUNAS")
     try:
         pulso = chamar("/auditor/pulso")
