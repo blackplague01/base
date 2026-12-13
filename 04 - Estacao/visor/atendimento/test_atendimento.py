@@ -1173,6 +1173,8 @@ def testar_forma_chamado() -> None:
         c2 = api._detetar_mencoes("origem-rara", "@Raven ola mundo", "fio-x")
         ok(c2 and c2[0].get("tipo") == "desconhecido",
            "origem sem mapa vira desconhecido, nunca tipo inventado")
+        ok(api._tipo_chamado("chamado") == "invocacao",
+           "origem chamado mapeia para invocacao (nao desconhecido)")
         falt = c2[0].get("validacao_faltantes") or []
         ok("severidade" in falt and "prazo" in falt, "validador sombra conta os faltantes por campo")
         st = api._PULSO.get("chamado_stats") or {}

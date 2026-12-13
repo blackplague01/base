@@ -2507,7 +2507,8 @@ def main(argv: list[str] | None = None) -> int:
         public_base_url=args.public_url,
     )
     print(
-        f"[ponte_muse] Viva em http://{args.host}:{args.porta} "
+        f"[boot] servico=ponte pid={os.getpid()} porta={args.porta} "
+        f"versao={__version__} hora={datetime.now(timezone.utc).isoformat(timespec='seconds')} "
         f"(funnel -> {args.public_url})",
         flush=True,
     )
@@ -2516,6 +2517,11 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         pass
     finally:
+        print(
+            f"[shutdown] servico=ponte pid={os.getpid()} porta={args.porta} "
+            f"hora={datetime.now(timezone.utc).isoformat(timespec='seconds')}",
+            flush=True,
+        )
         servidor.server_close()
     return 0
 

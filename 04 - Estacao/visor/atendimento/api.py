@@ -3209,7 +3209,7 @@ def _tipo_chamado(origem: str) -> str:
         return "reteste"
     if o.startswith("devolucao"):
         return "devolucao"
-    if o.startswith(("goblin-chat", "patch-aplicado", "emergencia", "pulso")):
+    if o.startswith(("goblin-chat", "patch-aplicado", "emergencia", "pulso", "chamado")):
         return "invocacao"
     return "desconhecido"
 

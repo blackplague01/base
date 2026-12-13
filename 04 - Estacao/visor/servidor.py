@@ -5967,6 +5967,12 @@ def main() -> None:
             super().handle_error(request, client_address)
 
     httpd = HubServer((args.host, args.porta), Handler)
+    print(
+        f"[boot] servico=hub pid={os.getpid()} porta={args.porta} "
+        f"versao={atendimento_api.__version__} "
+        f"hora={time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}",
+        flush=True,
+    )
     if args.abrir:
         threading.Timer(1.0, lambda: webbrowser.open(
             f"http://127.0.0.1:{args.porta}/")).start()
@@ -5979,6 +5985,11 @@ def main() -> None:
         print(f"\n[visor] ERRO NO SERVIDOR: {exc}", file=sys.stderr, flush=True)
         traceback.print_exc()
     finally:
+        print(
+            f"[shutdown] servico=hub pid={os.getpid()} porta={args.porta} "
+            f"hora={time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}",
+            flush=True,
+        )
         httpd.server_close()
 
 
