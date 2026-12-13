@@ -123,10 +123,24 @@ class Patch:
         )
 
 
+PARADAS = {
+    "o", "a", "os", "as", "e", "do", "da", "dos", "das", "de", "no", "na",
+    "nos", "nas", "em", "ao", "aos", "um", "uma", "uns", "umas", "que",
+    "se", "com", "por", "para", "ou", "mas", "como", "so", "ja",
+}
+
+
 def pontuar_patch(texto: str, patch: Patch) -> float:
-    """Pontua gatilho exato, sinonimo e semelhanca leve de escrita."""
+    """Pontua gatilho exato, sinonimo e semelhanca leve de escrita.
+
+    Aperto de 13/12 (diagnostico do Marcus): o overlap contava palavras
+    paradas (o/que/e/do) a 1.5 por gatilho, e perguntas genericas do tipo
+    «o que é este X?» acordavam regras erradas com 3.0+. Agora so palavras
+    de conteudo pontuam no fuzzy (0.5 por token, ate 1.5 por gatilho); o
+    exato continua 3.0 e a semelhanca de escrita nao muda.
+    """
     normal = normalizar(texto)
-    termos = expandir(texto)
+    termos = expandir(texto) - PARADAS
     pontos = 0.0
     for gatilho in patch.gatilhos:
         g = normalizar(gatilho)
@@ -134,8 +148,10 @@ def pontuar_patch(texto: str, patch: Patch) -> float:
             continue
         if g in normal:
             pontos += 3.0
-        elif set(g.split()) & termos:
-            pontos += 1.5
+            continue
+        sobre = (set(g.split()) - PARADAS) & termos
+        if sobre:
+            pontos += min(1.5, 0.5 * len(sobre))
         elif SequenceMatcher(None, g, normal).ratio() >= 0.82:
             pontos += 1.0
     if pontos > 0 and patch.estado == "conferido":

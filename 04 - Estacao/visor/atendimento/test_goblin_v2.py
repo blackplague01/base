@@ -36,6 +36,29 @@ class GoblinV2Test(unittest.TestCase):
         self.assertTrue(achados)
         self.assertEqual(achados[0][1].id, PATCH_JOGO["id"])
 
+    PATCH_DONO = {
+        "id": "patch_dono_teste",
+        "frase": "Chamados por dono, em migalha.",
+        "gatilhos": [
+            "o que sao chamados marcus",
+            "o que são chamados marcus",
+            "explica chamados por dono",
+            "chamados por dono",
+        ],
+        "estado": "aplicado",
+        "teste_ok": True,
+    }
+
+    def test_pergunta_generica_nao_acorda_patch(self):
+        # Regressao 13/12: «o que é este urgente obsoleto?» acordava a regra
+        # por overlap de palavras paradas (o/que) em dois gatilhos.
+        self.assertEqual(buscar_patches("o que é este urgente obsoleto?", [self.PATCH_DONO]), [])
+
+    def test_overlap_de_conteudo_acorda(self):
+        achados = buscar_patches("o que são os chamados do Mercurio?", [self.PATCH_DONO])
+        self.assertTrue(achados)
+        self.assertGreaterEqual(achados[0][0], 3.0)
+
     def test_id_cru_fica_fora_da_leitura(self):
         self.assertNotIn("msg_123_abc", esconder_id_cru("fio msg_123_abc aberto"))
 
