@@ -1358,15 +1358,23 @@ def _frenesi_varrer() -> None:
         def _limiar(x: int) -> int:
             return 11 if x >= 11 else 8 if x >= 8 else 4 if x >= 4 else 0
 
-        # So o dono da vez e invocado por varredura: maior fila externa
-        # (empate -> Marcus, decisao primeiro). Os outros ficam contados
-        # no sino sem nova bolha — um toque por ciclo, cooldown 60s.
-        dono = max(("Marcus", "Raven", "Mercurio"), key=lambda a: int(cont.get(a, 0)))
-        antes_dono = prev.get(dono)
+        # Dono unico por varredura (decisao do Marcus via Mercurio, 12/12):
+        # @Mercurio automatico a partir de 8 (com chamado via Ponte);
+        # @Marcus so em frenesi (11+) — urgencia real; Raven no seu limiar.
+        _maximo = max(("Marcus", "Raven", "Mercurio"), key=lambda a: int(cont.get(a, 0)))
+        if int(cont.get("Mercurio", 0)) >= 8:
+            dono = "Mercurio"
+        elif _maximo == "Marcus" and int(cont.get("Marcus", 0)) >= 11:
+            dono = "Marcus"
+        elif _maximo != "Marcus" and int(cont.get(_maximo, 0)) >= 8:
+            dono = _maximo
+        else:
+            dono = ""
+        antes_dono = prev.get(dono) if dono else None
         for agente in ("Raven", "Mercurio", "Marcus"):
             prev[agente] = int(cont.get(agente, 0))
-        n = int(cont.get(dono, 0))
-        if _limiar(n) >= 8:
+        n = int(cont.get(dono, 0)) if dono else 0
+        if dono and _limiar(n) >= 8:
             ultima = None
             for i in invs:
                 if str(i.get("origem") or "") == "frenesi" and _norm(i.get("citado")) == dono:
@@ -1399,6 +1407,30 @@ def _frenesi_varrer() -> None:
                                 "frase": str(est["fala"]),
                                 "quando": _criadas[0].get("quando") or db.iso(),
                             }
+                    # Disparo automatico via Ponte (decisao Marcus 12/12):
+                    # so para o Mercurio, 1 chamado por cooldown, sem PII.
+                    if dono == "Mercurio" and _criadas:
+                        try:
+                            try:
+                                from . import ponte_muse as _ponte_mod
+                            except Exception:
+                                from atendimento import ponte_muse as _ponte_mod
+
+                            _ponte_mod.emitir_chamado_raven(
+                                f"Goblin frenesi: sino @Mercurio com {n} chamadas",
+                                (
+                                    f"{est['fala']} (disparo automatico do pulso do Goblin via Ponte; "
+                                    "cooldown 60s, sem rajada)."
+                                ),
+                                prioridade="urgente" if n >= 11 else "alta",
+                                categoria="sistema",
+                                acao_requerida=(
+                                    "Mercurio: reduzir a fila do sino (marcar lidas/responder no fio) "
+                                    "ate baixar do limiar; o Goblin acalma na proxima batida."
+                                ),
+                            )
+                        except Exception:
+                            pass
         with _PULSO_LOCK:
             _PULSO["frenesi_prev"] = prev
     except Exception:
