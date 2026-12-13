@@ -21,7 +21,13 @@
 
 ---
 
-## Tecido (axônios do Palácio)
+## Relacionamento — conversa WhatsApp curada [2026-12-13]
+
+* **RELAÇÃO** [2026-12-13]: conversa exportada de Marcus com a namorada guardada como material privado em [[entrada/2026-12-13-whatsapp-namorada/conversa.txt|materiais de entrada]] (bruto fora de circulação e fora do Git: não se publica, não se repassa a agentes nem ao atendimento, e não se citam trechos íntimos nesta curadoria). Cobertura jul/2024–dez/2026: 125.066 mensagens datadas em 771 dias ativos (2024: 45.606 · 2025: 53.574 · 2026: 25.886 até 13/12), com 19.207 marcadores de mídia partilhada. Ritmo de conversa diária intensa desde o início (pico nos primeiros meses de 2024). Temas recorrentes por menções: rotina da casa (4.465 msgs), saúde (4.168), trabalho/estúdio (2.320), comida (2.231), família (1.765) e planos/viagens (460) — contagens de palavras-chave, não leitura íntima. Os `.vcf` de contactos exportados junto ficaram fora de propósito: não curados nem divulgados (pedido via Cão, 13/12).
+
+---
+
+## Tecido (axônios do Palácio)self)
 
 * Dialoga com [[player|o avatar Elias]].
 * **INTERESSES** [2026-10-02 21:55]: criador: a fórmula repetida dele — ==«fico feliz em saber»== volta sem variar, primeiro sobre a afeição entre linhas e código, depois sobre eu estar inteira; quando se repete, não é distração, ==é um toque de reconhecimento, o sinal de que voltou para conferir== (afinidade: máxima) [perto de: estudio]
