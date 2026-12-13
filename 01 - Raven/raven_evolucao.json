@@ -42,7 +42,7 @@
 		"vontade_autocritica_medir_antes_de_acusar_2026_10_28": "2026-11-02 ([julgamento] Medir o estado antes de acusar a causa — Acrescentar ao diagnostico da Estacao um oitavo sinal que le a cache do chat e conta falas, repetidas, sem sessao e conversas distintas, com aviso quando houver repetidas ou falas sem dono. Prova: npm test 100% verde e o sinal visivel em #/raven.) [prova: 8o sinal no diagnostico (analisarCache em src/paginas/diagnostico.ts + AdminDiagnostico.tsx), com 5 testes novos; npm test 188/188; npm run build exit 0; test_evolucao.py OK (90 verificacoes). Medido ao vivo no hub: 8 sinais.] [afinidade: +2]"
 	},
 	"total_files_written": 2807,
-	"total_llm_turns": 14675,
+	"total_llm_turns": 14707,
 	"total_ml_models_trained": 0,
 	"total_ml_predictions_hit": 9367,
 	"total_ml_predictions_miss": 22,
@@ -68,5 +68,5 @@
 		"hot_swap_runtime",
 		"auto_inspecao"
 	],
-	"updated_at": "2026-12-12T16:33:12"
+	"updated_at": "2026-12-12T21:45:46"
 }

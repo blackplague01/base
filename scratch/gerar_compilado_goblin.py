@@ -87,6 +87,9 @@ def _ler_malha() -> list[dict[str, object]]:
         "quando usar": "quando_usar",
         "fontes": "fontes",
         "rotina": "rotina",
+        "passo": "passo",
+        "aprovacao": "aprovacao",
+        "sugestao": "sugestao",
         "nao inventar": "nao_inventar",
         "exemplo": "exemplo",
     }
@@ -113,7 +116,7 @@ def _ler_malha() -> list[dict[str, object]]:
     if atual is not None:
         malhas.append(atual)
     for malha in malhas:
-        for campo in ("titulo", "icone", "gatilhos", "quando_usar", "fontes", "rotina", "nao_inventar", "exemplo"):
+        for campo in ("titulo", "icone", "gatilhos", "quando_usar", "fontes", "rotina", "passo", "aprovacao", "sugestao", "nao_inventar", "exemplo"):
             malha.setdefault(campo, "")
         malha["titulo"] = malha["titulo"] or str(malha["id"])
     return malhas
