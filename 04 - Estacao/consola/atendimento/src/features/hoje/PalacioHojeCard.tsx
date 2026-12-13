@@ -1,12 +1,22 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  Activity,
   AlertTriangle,
+  BarChart3,
+  BookOpen,
   CalendarClock,
   Check,
   ChevronDown,
   ChevronRight,
+  Clock,
+  Crown,
+  Feather,
+  Image as ImageIcon,
+  Layers,
+  Link2,
   Lock,
+  Moon,
   Plus,
   RotateCcw,
   Send,
@@ -411,6 +421,7 @@ export function PalacioHojeCard({
   const pulsoLacuna = pulsoQ.data?.lacuna_tempo || ''
   const [perguntaPesada, setPerguntaPesada] = useState('')
   const [fichaAberta, setFichaAberta] = useState<string | null>(null)
+  const [painelAberto, setPainelAberto] = useState<string | null>(null)
   const malhasChatQ = useQuery({
     queryKey: ['auditor-malhas'],
     queryFn: () =>
@@ -893,7 +904,11 @@ export function PalacioHojeCard({
   // 'aprendido' ficam mapeados quando chegarem os MP4 do pack 2 — sem
   // ficheiro, o poster estatico continua a mostrar.
   const sinoPeca = bancadaChatQ.data?.pecas_externas?.find((p) => p.id === 'invocacoes')
-  const marcusPendentes = Number(/@Marcus\s+(\d+)/.exec(sinoPeca?.estado || '')?.[1] || 0)
+  const sinoMapa: Record<string, number> = {}
+  for (const _m of (sinoPeca?.estado || '').matchAll(/@(Raven|Mercurio|Marcus)\s+(\d+)/gi)) {
+    sinoMapa[_m[1]] = Number(_m[2])
+  }
+  const marcusPendentes = sinoMapa.Marcus || 0
   // Frenesi por numero de chamadas (parametros do Mercurio, 12/12): a
   // contagem real por agente do segmento SINO manda no avatar —
   // 0-3 observando, 4-7 inquieto, 8-10 nervoso/bravo, 11+ frenesi.
@@ -941,6 +956,70 @@ export function PalacioHojeCard({
             ? 'bg-panel text-muted'
             : 'bg-accent/15 text-accent',
   } as const
+  // Menu de painéis do Goblin (desenho aprovado pelo Marcus, 12/12): grupos
+  // com ícone+nome, um painel aberto por vez, contadores da fonte viva.
+  const marcusChamados = (chamadosAbertos || []).filter((c) => c.para === 'Marcus')
+  const dataHoraLocal = (iso: string) => {
+    const d = new Date(iso)
+    return Number.isNaN(d.getTime())
+      ? ''
+      : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+  }
+  const abrirPainel = (chave: string, malhaId?: string) => {
+    const abrindo = painelAberto !== chave
+    setPainelAberto(abrindo ? chave : null)
+    setFichaAberta(abrindo && malhaId ? malhaId : null)
+  }
+  const menuGrupos: Array<{
+    titulo: string
+    itens: Array<{
+      chave: string
+      rotulo: string
+      icone: ReactNode
+      count?: number
+      malhaId?: string
+      destaque?: boolean
+    }>
+  }> = [
+    {
+      titulo: 'Precisa de você',
+      itens: [
+        { chave: 'marcus', rotulo: '@Marcus', icone: <Crown size={13} />, count: marcusChamados.length },
+        {
+          chave: 'emergencias',
+          rotulo: 'Emergências',
+          icone: <AlertTriangle size={13} />,
+          count: emergencias?.length || 0,
+          malhaId: 'emergencias',
+          destaque: true,
+        },
+      ],
+    },
+    {
+      titulo: 'Bancada',
+      itens: [
+        { chave: 'pendencias', rotulo: 'Pendências', icone: <Clock size={13} />, malhaId: 'pendencias' },
+        { chave: 'chamados-foto', rotulo: 'Chamados & foto', icone: <ImageIcon size={13} />, malhaId: 'chamados-foto' },
+        { chave: 'placar', rotulo: 'Placar', icone: <BarChart3 size={13} />, malhaId: 'placar' },
+      ],
+    },
+    {
+      titulo: 'Teia Viva',
+      itens: [
+        { chave: 'palco-post', rotulo: 'Palco & post novo', icone: <Layers size={13} />, malhaId: 'palco-post' },
+        { chave: 'ligacoes', rotulo: 'Ligações', icone: <Link2 size={13} />, malhaId: 'ligacoes' },
+        { chave: 'novidades', rotulo: 'Novidades', icone: <Activity size={13} />, malhaId: 'novidades' },
+        { chave: 'ensinar-goblin', rotulo: 'Ensinar o Goblin', icone: <BookOpen size={13} />, malhaId: 'ensinar-goblin' },
+      ],
+    },
+    {
+      titulo: 'Sino',
+      itens: [
+        { chave: 'sino-raven', rotulo: '@Raven', icone: <Feather size={13} />, count: sinoMapa.Raven || 0 },
+        { chave: 'sino-mercurio', rotulo: '@Mercurio', icone: <Moon size={13} />, count: sinoMapa.Mercurio || 0 },
+      ],
+    },
+  ]
   const urgentesAntesRef = useRef<string | null>(null)
   const audioCtxRef = useRef<AudioContext | null>(null)
   const ultimoSomRef = useRef(0)
@@ -1801,12 +1880,20 @@ export function PalacioHojeCard({
             </div>
           )}
           </div>
-          <form ref={formAgenteRef} onSubmit={enviarParaAgente} className="mt-2 flex items-center gap-1.5">
-            <input
+          <form ref={formAgenteRef} onSubmit={enviarParaAgente} className="mt-2 flex items-end gap-1.5">
+            <textarea
               value={draftMsg}
               onChange={(e) => setDraftMsg(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault()
+                  formAgenteRef.current?.requestSubmit()
+                }
+              }}
               placeholder={MSG.placeholder}
-              className="input min-w-0 flex-1"
+              rows={4}
+              style={{ minHeight: 88 }}
+              className="input min-w-0 flex-1 resize-none [field-sizing:content] max-h-40"
               aria-label={MSG.placeholder}
             />
             <button
@@ -1848,38 +1935,51 @@ export function PalacioHojeCard({
                 </div>
               </div>
             ))}
-            <div className="mb-1 text-[9px] font-bold uppercase tracking-wide text-muted">
-              Teia Viva — fichas
-            </div>
-            <div className="flex flex-wrap gap-1">
-              {(malhasChatQ.data?.malhas || []).map((m) => {
-                const ativa = fichaAberta === m.id
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setFichaAberta(ativa ? null : m.id)}
-                    aria-pressed={ativa}
-                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
-                      ativa
-                        ? 'border-accent/50 bg-accent/10 text-accent'
-                        : 'border-line bg-panel text-muted hover:text-txt'
-                    }`}
-                    title={m.quando_usar || m.titulo}
-                  >
-                    {m.titulo}
-                    {m.slots_vivos?.length ? <span className="text-emerald-300"> ●</span> : null}
-                  </button>
-                )
-              })}
-              {!malhasChatQ.data?.malhas?.length ? (
-                <span className="text-[10px] text-muted">teia a tecer…</span>
-              ) : null}
-            </div>
-            {fichaMalha ? (
-              <div className="mt-1.5 max-h-52 overflow-y-auto rounded-[8px] border border-line bg-panel2 p-2 text-[11px] text-muted">
+            <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+              <nav
+                aria-label="Painéis do Goblin"
+                className="flex flex-row flex-wrap gap-x-3 gap-y-2 sm:w-[188px] sm:shrink-0 sm:flex-col sm:flex-nowrap"
+              >
+                {menuGrupos.map((g) => (
+                  <div key={g.titulo} className="flex flex-col gap-0.5">
+                    <div className="text-[9px] font-bold uppercase tracking-wide text-muted">{g.titulo}</div>
+                    {g.itens.map((it) => {
+                      const ativa = painelAberto === it.chave
+                      const dest = !!it.destaque && (it.count || 0) > 0
+                      return (
+                        <button
+                          key={it.chave}
+                          type="button"
+                          aria-pressed={ativa}
+                          onClick={() => abrirPainel(it.chave, it.malhaId)}
+                          className={`flex items-center gap-1.5 rounded-[7px] border px-2 py-1 text-left text-[11px] font-medium ${
+                            ativa
+                              ? 'border-accent/60 bg-accent/10 text-accent'
+                              : dest
+                                ? 'border-err/50 bg-err/10 text-err'
+                                : 'border-line bg-panel text-muted hover:text-txt'
+                          }`}
+                        >
+                          <span className={ativa ? 'text-accent' : dest ? 'text-err' : 'text-muted'}>{it.icone}</span>
+                          <span className="min-w-0 flex-1 truncate">{it.rotulo}</span>
+                          {it.count != null ? <span className="tabular-nums text-[10px]">{it.count}</span> : null}
+                        </button>
+                      )
+                    })}
+                  </div>
+                ))}
+              </nav>
+              <div className="min-w-0 flex-1">
+            {fichaMalha && painelAberto === fichaMalha.id ? (
+              <div className="max-h-52 overflow-y-auto rounded-[8px] border border-line bg-panel2 p-2 text-[11px] text-muted">
                 <div className="font-mono text-[9px] uppercase tracking-wide text-accent">malha:{fichaMalha.id}</div>
                 <div className="text-[12px] font-semibold text-txt">{fichaMalha.titulo}</div>
+                {fichaMalha.slots_vivos?.some((s) => /sem mudanc/i.test(s.texto)) &&
+                (pulsoQ.data as { quando?: string } | undefined)?.quando ? (
+                  <p className="mt-0.5 text-[10px] text-muted">
+                    sem mudança desde {dataHoraLocal((pulsoQ.data as { quando?: string }).quando || '')}
+                  </p>
+                ) : null}
                 {fichaMalha.quando_usar ? <p className="mt-1 leading-relaxed">{fichaMalha.quando_usar}</p> : null}
                 {fichaMalha.rotina ? (
                   <div className="mt-1">
@@ -1908,45 +2008,38 @@ export function PalacioHojeCard({
                 ) : null}
               </div>
             ) : null}
-            <div className="mt-2">
-              <div className="mb-1 text-[9px] font-bold uppercase tracking-wide text-muted">
-                Bancada — resumo (peças do Goblin primeiro)
+            {painelAberto === 'marcus' ? (
+              <div className="rounded-[8px] border border-ok/40 bg-ok/10 p-2 text-[11px]">
+                <div className="font-semibold text-txt">
+                  Precisa de você — {marcusChamados.length} decisão(ões) pendente(s)
+                </div>
+                {marcusChamados.length ? (
+                  marcusChamados.map((c) => (
+                    <p key={c.id} className="mt-0.5 leading-snug text-muted">
+                      <span className="text-txt">{c.assunto}</span> · {c.ultimo_de} ·{' '}
+                      {dataHoraLocal(c.ultimo_quando)}
+                    </p>
+                  ))
+                ) : (
+                  <p className="mt-0.5 text-muted">Nenhuma decisão pendente para ti agora.</p>
+                )}
+                <p className="mt-1 text-[10px] text-muted">
+                  As decisões com botões Sim/Não aparecem nos patches acima quando o Goblin as propõe.
+                </p>
               </div>
-              <div className="space-y-1">
-                {(bancadaChatQ.data?.pecas || []).slice(0, 4).map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setFichaAberta(fichaAberta === p.id ? null : p.id)}
-                    className="block w-full rounded-[8px] border border-line bg-panel px-2 py-1.5 text-left hover:border-accent/50"
-                    title={p.passo || p.titulo}
-                  >
-                    <span className="block truncate text-[11px] font-semibold text-txt">
-                      {p.titulo}
-                      {p.lacunas?.length ? (
-                        <span className="ml-1.5 rounded-full bg-warn/20 px-1.5 py-0.5 text-[9px] font-bold text-warn">
-                          lacuna {p.lacunas.length}
-                        </span>
-                      ) : null}
-                    </span>
-                    <span className="mt-0.5 block truncate text-[10px] text-muted">
-                      {(p.diff || 'sem diff nesta foto').replace(/\b(chm|msg)_[0-9a-z_]+\b/gi, 'um chamado')}
-                    </span>
-                  </button>
-                ))}
-                {(bancadaChatQ.data?.pecas_externas || [])
-                  .filter((p) => p.id === 'invocacoes')
-                  .map((p) => (
-                    <div
-                      key={p.id}
-                      className="rounded-[8px] border border-accent/40 bg-accent/10 px-2 py-1.5 text-[10px] text-muted"
-                    >
-                      <span className="font-semibold text-txt">Sino @agentes:</span> {p.estado}
-                    </div>
-                  ))}
-                {!bancadaChatQ.data?.pecas?.length ? (
-                  <span className="text-[10px] text-muted">bancada a montar…</span>
-                ) : null}
+            ) : null}
+            {painelAberto === 'sino-raven' || painelAberto === 'sino-mercurio' ? (
+              <div className="rounded-[8px] border border-accent/40 bg-accent/10 p-2 text-[11px] text-muted">
+                <span className="font-semibold text-txt">
+                  Sino @{painelAberto === 'sino-raven' ? 'Raven' : 'Mercurio'} —{' '}
+                  {(painelAberto === 'sino-raven' ? sinoMapa.Raven : sinoMapa.Mercurio) || 0} pendentes
+                </span>
+                <p className="mt-0.5 whitespace-pre-wrap">{sinoPeca?.estado || 'sem retorno do sino nesta batida.'}</p>
+                <p className="mt-0.5 text-[10px]">
+                  A ronda lê e responde no fio; sem ronda, fica pendente visível na Bancada.
+                </p>
+              </div>
+            ) : null}
               </div>
             </div>
           </div>
