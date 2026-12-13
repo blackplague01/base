@@ -8,10 +8,10 @@ serie: Principal, Especial e Flash
 preco: Principal a partir de R$ 500, Especial R$ 700, Flash R$ 300
 dia: 2026-12-10
 hora: "12:00"
-estado: agendado
+estado: publicado
 arte: Krampus 62 (Principal), Chatterer 10 (Especial), maça medieval 49 (Flash), lâmina final
 foto: carrossel-53-v5/53-1-krampus.png, carrossel-53-v5/53-2-chatterer.png, carrossel-53-v5/53-3-maca.png, carrossel-53-v5/53-4-final.png
-link_publicado: ""
+link_publicado: "https://www.instagram.com/p/DgwUTEgDpQE/"
 ---
 
 # Legenda
@@ -43,4 +43,5 @@ Chama na DM: @artofblackplague.
 - Legenda limpa v5, validada pelo Marcus em 2026-12-10 01:36 -03. Fonte do masthead Pirata One, frase "10 DE DEZEMBRO • ANIVERSÁRIO DO MARCUS" removida das lâminas 1-3, "Neste aniversário" removido da legenda a pedido do Marcus em 01:35 -03.
 - 4 lâminas: Krampus 62 (Principal), Chatterer 10 (Especial), maça medieval 49 (Flash), lâmina final fornecida pelo Marcus.
 - Agendado no Instagram para 10/12 12:00 (-03:00), media_fbid 18194150170413371, aprovado pelo Marcus. Agendado no Palácio.
+- Publicado em 10/12/2026: https://www.instagram.com/p/DgwUTEgDpQE/ — registo fechado no git e no Palácio em 13/12 (Palácio já estava publicado/feito com o link; aviso da Cão 13/12).
 - Este arquivo é a fonte da verdade da legenda. O Palácio e o painel espelham este arquivo. A legenda vive no Palácio (atendimento.db local), não neste repositório — o git sozinho não altera o painel; a Raven aplica a partir daqui.
