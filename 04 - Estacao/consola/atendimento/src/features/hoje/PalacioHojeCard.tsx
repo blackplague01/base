@@ -820,7 +820,11 @@ export function PalacioHojeCard({
       return 'Ordem comercial: validar ideia, região, tamanho e foto primeiro; só depois preço, fechado e sem revelar cálculo por hora nem baixar o piso; sinal pago antes do esboço; esboço aprovado antes da agulha.'
     if (/(agrupar|quantos grupos|grupos reais|por que agrupar|o que precisa acompanhar|como contar|contar chamados|confiavel)/.test(t))
       return null
-    if (/(pendencia|pendencias|lista completa|lista atualizada|resumo completo|quais sao as pendencias)/.test(t))
+    // Dono+numeros vivem no backend (guarda estrutural do hub, 13/12): local
+    // so sabe listar generico — delegar pendencias/chamados/sino total para
+    // a consulta do pulso (migalha por dono com contagens vivas).
+    if (/(chamado|sino total|pendencia|pendencias)/.test(t)) return null
+    if (/(lista completa|lista atualizada|resumo completo|quais sao)/.test(t))
       return formatarListaDetalhada(auditoria, tarefasAtrasadas, chamadosAbertos ?? [])
     if (/atrasada/.test(t)) return MSG.formatarAtrasadasCurado(tarefasAtrasadas)
     if (/chamado/.test(t))
