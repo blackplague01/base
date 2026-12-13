@@ -13,3 +13,13 @@ Teatro vivo: idle arcado nao pula, selo postado so publicacao feita, erro honest
 
 ## Pedido à Raven
 Conferir patch `patch_mercurio_20tiros_teatro_2026_12_13`, ligar prioridade de patch antes do pulso repetido quando gatilho jogo/sino aparecer, e reverificar tiro 16 e curadoria nas mesmas palavras. Prova: resposta curta sem parede, sem placar repetido, com fonte/dia quando contar.
+
+## Rodada Marcus incluída
+- Chamado cru: palavra chamado puxa lista crua.
+- Postadas teatro: mapa de couro, 5/25, selo só publicação feita.
+- Casa nova, lista parede: cena nova ainda cai em parede quando rota local intercepta.
+- Inferno não consta: não sabe, diz não consta, sem chute.
+- Foto pulso: foto puxa pulso sem foto; estado/link primeiro.
+- Desenho lacuna: desenho sem regra vira lacuna citada.
+- Medo/cansaço/obsessão: teatro nomeia emoção, guarda vigia, não executa.
+- Trauma jogo pulso: jogo com trauma cai pulso; patch jogo/sino antes da parede.
