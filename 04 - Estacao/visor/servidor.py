@@ -257,6 +257,9 @@ MIMES = {
     ".txt": "text/plain; charset=utf-8",
     ".map": "application/json; charset=utf-8",
     ".mp3": "audio/mpeg",
+    ".mp4": "video/mp4",
+    ".webm": "video/webm",
+    ".mov": "video/quicktime",
     ".wav": "audio/wav",
     ".ogg": "audio/ogg",
     ".py": "text/x-python; charset=utf-8",
@@ -3516,11 +3519,30 @@ class Handler(BaseHTTPRequestHandler):
         ctype = MIMES.get(alvo.suffix.lower(), "application/octet-stream")
         if ctype.startswith("text/") or ctype in ("application/javascript",):
             ctype = f"{ctype}; charset=utf-8"
-        corpo = alvo.read_bytes()
-        self.send_response(200)
+        total = alvo.stat().st_size
+        ini, fim, status = 0, total - 1, 200
+        range_h = (self.headers.get("Range") or "").strip()
+        m_range = re.match(r"bytes=(\d*)-(\d*)$", range_h) if range_h else None
+        if m_range:
+            if m_range.group(1):
+                ini = int(m_range.group(1))
+            if m_range.group(2):
+                fim = min(int(m_range.group(2)), total - 1)
+            if ini > fim or ini >= total:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{total}")
+                self.send_header("Accept-Ranges", "bytes")
+                self.end_headers()
+                return True
+            status = 206
+        corpo = alvo.read_bytes()[ini : fim + 1]
+        self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(corpo)))
         self.send_header("Cache-Control", "no-cache")
+        self.send_header("Accept-Ranges", "bytes")
+        if status == 206:
+            self.send_header("Content-Range", f"bytes {ini}-{fim}/{total}")
         self.end_headers()
         self.wfile.write(corpo)
         return True

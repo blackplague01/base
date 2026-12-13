@@ -251,15 +251,28 @@ function AvatarGoblin({
   estado: EstadoGoblin
   /** Texto do estado quando difere do rotulo padrao (ex.: sem ligacao ao hub). */
   rotulo?: string
-  /** MVP Goblin animado por estado (spec c482a3e): video MP4 por cima do
-   * poster estatico; sem ficheiro ou com reduzir-movimento fica a imagem. */
-  animacao?: 'observando' | 'bravo'
+  /** MVP Goblin animado por estado (spec c482a3e + adendo 12/12): video
+   * MP4 por cima do poster estatico; sem ficheiro ou com reduzir-movimento
+   * fica a imagem. 'lacuna'/'aprendido' sao slots prontos para o pack 2. */
+  animacao?: 'observando' | 'bravo' | 'patch' | 'sino' | 'lacuna' | 'aprendido'
 }) {
   const [semArte, setSemArte] = useState(false)
   const [videoOk, setVideoOk] = useState(false)
   const base = import.meta.env.BASE_URL || '/atendimento/'
-  const dimensao = tamanho === 'grande' ? 'h-11 w-11' : 'h-7 w-7'
-  const ponto = tamanho === 'grande' ? 'h-3 w-3' : 'h-2.5 w-2.5'
+  const dimensao = tamanho === 'grande' ? 'h-16 w-16' : 'h-8 w-8'
+  const ponto = tamanho === 'grande' ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'
+  const rotuloAnimacao =
+    animacao === 'bravo'
+      ? ' · bravo (emergência)'
+      : animacao === 'patch'
+        ? ' · patch pendente'
+        : animacao === 'sino'
+          ? ' · sino @Marcus'
+          : animacao === 'lacuna'
+            ? ' · lacuna'
+            : animacao === 'aprendido'
+              ? ' · aprendido'
+              : ''
   const reduzMovimento =
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
@@ -268,18 +281,19 @@ function AvatarGoblin({
     <div
       className={`relative ${dimensao} shrink-0`}
       role="img"
-      aria-label={`Goblin — ${rotulo ?? ESTADO_ROTULO[estado]}${animacao === 'bravo' ? ' · bravo (emergência)' : ''}`}
+      aria-label={`Goblin — ${rotulo ?? ESTADO_ROTULO[estado]}${rotuloAnimacao}`}
     >
       <div className="relative h-full w-full overflow-hidden rounded-full border border-accent/60 bg-[#ded8cc]">
         {semArte ? (
           <span className="flex h-full w-full items-center justify-center text-[#1c212b]">
-            <ShieldCheck size={tamanho === 'grande' ? 20 : 14} />
+            <ShieldCheck size={tamanho === 'grande' ? 28 : 16} />
           </span>
         ) : (
           <img
             src={`${base}avatars/goblin.png`}
             alt=""
-            className="h-full w-full object-cover object-center"
+            style={{ objectPosition: '50% 18%' }}
+            className="h-full w-full object-cover"
             loading="lazy"
             decoding="async"
             onError={() => setSemArte(true)}
@@ -288,7 +302,8 @@ function AvatarGoblin({
         {!semArte && animacao && !reduzMovimento ? (
           <video
             key={animacao}
-            className={`absolute inset-0 h-full w-full object-cover object-center ${videoOk ? '' : 'opacity-0'}`}
+            style={{ objectPosition: '50% 18%' }}
+            className={`absolute inset-0 h-full w-full object-cover ${videoOk ? '' : 'opacity-0'}`}
             src={`${base}avatars/goblin-${animacao}.mp4`}
             poster={`${base}avatars/goblin.png`}
             autoPlay
@@ -868,13 +883,21 @@ export function PalacioHojeCard({
           : !somLigado
             ? 'silenciado'
             : estadoAgente
-  // Goblin animado por estado (MVP c482a3e): bravo com emergencia aberta
-  // (pulso/erros ou urgentes por publicar); observando no resto. O MP4 e
-  // so a pele — sem ficheiro, o poster estatico continua a mostrar.
-  const goblinAnimacao: 'observando' | 'bravo' =
+  // Goblin animado por estado (MVP c482a3e + adendo 12/12): bravo com
+  // emergencia aberta; patch com patch pendente no header; sino com
+  // invocacao @Marcus por decidir; observando no resto. 'lacuna' e
+  // 'aprendido' ficam mapeados quando chegarem os MP4 do pack 2 — sem
+  // ficheiro, o poster estatico continua a mostrar.
+  const sinoPeca = bancadaChatQ.data?.pecas_externas?.find((p) => p.id === 'invocacoes')
+  const marcusPendentes = Number(/@Marcus\s+(\d+)/.exec(sinoPeca?.estado || '')?.[1] || 0)
+  const goblinAnimacao: 'observando' | 'bravo' | 'patch' | 'sino' | 'lacuna' | 'aprendido' =
     estadoVisivel === 'erro' || (emergencias?.length ?? 0) > 0 || (auditoria?.urgentes?.length ?? 0) > 0
       ? 'bravo'
-      : 'observando'
+      : patchesPendentes > 0
+        ? 'patch'
+        : marcusPendentes > 0
+          ? 'sino'
+          : 'observando'
   const urgentesAntesRef = useRef<string | null>(null)
   const audioCtxRef = useRef<AudioContext | null>(null)
   const ultimoSomRef = useRef(0)
