@@ -683,14 +683,14 @@ def painel_admin_dados(
     )
     entregas_topo = [
         e for e in (entregas_bruto.get("entregas") or [])
-        if not str(e.get("nome") or "").startswith("todos_desenhos_transparentes/")
+        if not str(e.get("nome") or "").startswith("matrizes/")
     ]
     entregas_info = {
         "ok": entregas_bruto.get("ok", True),
         "total_entregas": entregas_bruto.get("total_entregas", 0),
         "pngs_transparentes": sum(
             1 for e in (entregas_bruto.get("entregas") or [])
-            if str(e.get("nome") or "").startswith("todos_desenhos_transparentes/")
+            if str(e.get("nome") or "").startswith("matrizes/")
         ),
         "entregas": entregas_topo,
     }
@@ -1144,11 +1144,11 @@ def gerar_manifesto_entregas(pasta_drive: Path | None = None) -> dict[str, Any]:
         for arq in sorted(pasta_entregas.iterdir()):
             if arq.is_file() and arq.name.lower() not in ignorar:
                 candidatos.append((arq.name, arq))
-        pasta_pngs = pasta_entregas / "todos_desenhos_transparentes"
+        pasta_pngs = pasta_entregas / "matrizes"
         if pasta_pngs.is_dir():
             for arq in sorted(pasta_pngs.iterdir()):
                 if arq.is_file() and arq.suffix.lower() == ".png":
-                    candidatos.append((f"todos_desenhos_transparentes/{arq.name}", arq))
+                    candidatos.append((f"matrizes/{arq.name}", arq))
 
         for nome_rel, arq in candidatos:
             stat = arq.stat()

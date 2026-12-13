@@ -34,7 +34,7 @@ Guia operacional para agentes (Raven, Mercúrio e colaboradores) atuando no mód
   - `00 - Ponte/PONTE_MUSE_RAVEN.md` — Espelho sincronizado do contrato da Ponte.
   - `01 - Raven para Mercurio/MAPA_COMPLETO_COMO_FUNCIONA.md` — Mapa completo da arquitetura, fluxos e conexões.
   - `01 - Raven para Mercurio/INDICE_ID_PUBLICACOES.md` — Índice oficial de `#ID`s das publicações do Palácio.
-  - `01 - Raven para Mercurio/INDICE_62_PNGS_TRANSPARENTES.md` — Catálogo dos 62 PNGs transparentes autorais (`todos_desenhos_transparentes/`).
+  - `01 - Raven para Mercurio/INDICE_62_PNGS_TRANSPARENTES.md` — Catálogo dos 62 PNGs transparentes autorais (pasta no Drive renomeada para `matrizes/` a 12/12; a fonte local no Desktop mantém `todos_desenhos_transparentes`).
   - `MESA_DO_DEBATE.md` — Registro estruturado dos debates técnicos/criativos entre Raven e Mercúrio.
 
 ---
