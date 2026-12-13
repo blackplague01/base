@@ -1633,6 +1633,48 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
             if alvo in texto:
                 return cab + f"{alvo} consta em {nome}: {texto[:300]}"
         return cab + f"{alvo} nao consta nos segmentos do pulso. Farejei os segmentos e nao achei — livro certo para isto: o retrato completo (pergunta ao provider) ou o /oi."
+    # Boca crua com memoria (12/12 noite): sem provider, a emergencia ainda
+    # fareja patches por sinonimo/typo e lacunas abertas por sobreposicao —
+    # a lacuna vira fala honesta em vez de texto generico.
+    try:
+        _patches_fb = [
+            goblin_v2_mod.Patch(
+                id=str(_r.get("patch_id") or _r.get("id") or ""),
+                frase=str(_r.get("resposta") or _r.get("frase") or ""),
+                gatilhos=tuple(_r.get("gatilhos") or ()),
+                estado="aplicado",
+                teste_ok=True,
+            )
+            for _r in _regras_aprendidas()[0]
+        ]
+        _ach_fb = goblin_v2_mod.buscar_patches(t, _patches_fb)
+        if _ach_fb and _ach_fb[0][0] >= 1.5 and _ach_fb[0][1].frase:
+            return cab + f"acho que e isto (aproximado, da memoria de patches): {_ach_fb[0][1].frase}"
+    except Exception:
+        pass
+    try:
+        _lac_fb = _ler_lacunas_store()
+        _termos_fb = goblin_v2_mod.expandir(t)
+        _melhor_fb: dict[str, Any] | None = None
+        _melhor_pontos = 0
+        for _item_fb in (_lac_fb.get("lacunas") or []) + [
+            {"pergunta": _c.get("correcao")} for _c in (_lac_fb.get("correcoes") or [])
+        ]:
+            _txt_fb = str(_item_fb.get("pergunta") or "")
+            if not _txt_fb:
+                continue
+            _pontos_fb = len(_termos_fb & goblin_v2_mod.expandir(_txt_fb))
+            if _pontos_fb > _melhor_pontos:
+                _melhor_pontos = _pontos_fb
+                _melhor_fb = _item_fb
+        if _melhor_fb is not None and _melhor_pontos >= 2:
+            _q_fb = str(_melhor_fb.get("pergunta") or "")[:160]
+            return cab + (
+                f"isto esta em lacuna aberta («{_q_fb}») — nao consta resposta certa ainda; "
+                "fica anotado para a Raven destilar."
+            )
+    except Exception:
+        pass
     _fb = cab + "a intencao nao cabe nos segmentos do pulso; reformula ou pede as pendencias. Sou pequeno para isto sem o livro certo: sugere-me a consulta (pendencias, emergencias, ligacoes, diff) ou pede o excerto a Raven."
     # Curadoria do pulso (Goblin V2 do Mercurio, 12/12): uma boca so fala;
     # o resto fica guardado com contagens. So acrescenta ao fallback.
