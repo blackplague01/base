@@ -1331,6 +1331,65 @@ def _pulso_segmentos(retrato: str) -> dict[str, str]:
     return out
 
 
+def _frenesi_varrer() -> None:
+    """Frenesi do Goblin (V2 do Mercurio): com muitas chamadas pendentes por
+    agente, o sino chama o dono da vez ate a fila baixar — cooldown de 60s,
+    so na subida de limiar ou reinvocacao apos o cooldown. Nunca executa."""
+    try:
+        store = _ler_invocacoes_store()
+        invs = store.get("invocacoes") or []
+
+        def _norm(c: Any) -> str:
+            s = str(c or "")
+            return "Mercurio" if s.lower().replace("ú", "u").startswith("mercur") else s
+
+        cont = Counter(
+            _norm(i.get("citado")) for i in invs if i.get("estado") == "pendente"
+        )
+        with _PULSO_LOCK:
+            prev = dict(_PULSO.get("frenesi_prev") or {})
+        agora = datetime.now(timezone.utc)
+
+        def _limiar(x: int) -> int:
+            return 11 if x >= 11 else 8 if x >= 8 else 4 if x >= 4 else 0
+
+        for agente in ("Raven", "Mercurio", "Marcus"):
+            n = int(cont.get(agente, 0))
+            antes = prev.get(agente)
+            prev[agente] = n
+            if _limiar(n) < 8:
+                continue
+            ultima = None
+            for i in invs:
+                if str(i.get("origem") or "") == "frenesi" and _norm(i.get("citado")) == agente:
+                    try:
+                        q = datetime.fromisoformat(
+                            str(i.get("quando") or "").replace("Z", "+00:00")
+                        )
+                        if q.tzinfo is None:
+                            q = q.replace(tzinfo=timezone.utc)
+                        ultima = q if ultima is None or q > ultima else ultima
+                    except Exception:
+                        pass
+            seg_desde = (agora - ultima).total_seconds() if ultima else None
+            cruzou = antes is None or _limiar(n) > _limiar(int(antes))
+            reinvoca = seg_desde is not None and seg_desde >= 60
+            if not (cruzou or reinvoca):
+                continue
+            est = goblin_v2_mod.estado_frenesi(
+                n,
+                agente=agente,
+                segundos_desde_ultima_invocacao=seg_desde,
+                pendentes_anteriores=int(antes) if antes is not None else None,
+            )
+            if est.get("deve_invocar") and est.get("fala"):
+                _detetar_mencoes("frenesi", str(est["fala"]), f"pulso-frenesi:{agente}")
+        with _PULSO_LOCK:
+            _PULSO["frenesi_prev"] = prev
+    except Exception:
+        pass
+
+
 def _pulso_bater() -> dict[str, Any]:
     """Uma batida: travessia estimada, retrato quente e diff.
 
@@ -1374,6 +1433,10 @@ def _pulso_bater() -> dict[str, Any]:
         _snapshot = dict(_PULSO)
     try:
         _sino_varrer_origens()
+    except Exception:
+        pass
+    try:
+        _frenesi_varrer()
     except Exception:
         pass
     _guardar_pulso_persistido()
@@ -2457,6 +2520,12 @@ def _auditor_retrato() -> str:
         )
         + "; obsessao do vigia: cacar pendencias por agente como placar do jogo — dono da vez de cada"
         " sino e o citado; cita o @agente da pendencia mais antiga e cobra ate fechar na rotina dele"
+        + (
+            f"; @Mercurio tem {_sino_counts.get('Mercurio', 0)} pendentes: quando a resposta for do dominio dele"
+            " (Instagram/DMs/triagem), cita-o pelo nome para o sino tocar para ele"
+            if _sino_counts.get("Mercurio", 0) >= 8
+            else ""
+        )
         + (
             f"; ultimo retorno da Raven: {_retorno.get('quando')} ({_retorno.get('nota')})"
             if _retorno
