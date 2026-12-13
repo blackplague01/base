@@ -1241,8 +1241,24 @@ def testar_painel_e_dono() -> None:
            "sino total soma as parcelas")
         ok(api._resposta_chamados_dono(seg, "ola tudo bem") is None,
            "sem intencao nao ha resposta de dono")
+        # Eco do chat: resposta do Goblin a citar dono nao nasce pendencia.
+        anterior_ult = api.AUDITOR_ULTIMO_PATH
+        api.AUDITOR_ULTIMO_PATH = pasta_tmp / "ultimo.json"
+        with api._AUDITOR_LOCK:
+            api._AUDITOR_JOBS["job_teste_eco"] = {}
+        antes_eco = len(api._ler_invocacoes_store().get("invocacoes") or [])
+        api._auditor_atualizar(
+            "job_teste_eco", estado="ok",
+            resposta="@Mercurio 6 no sino, tudo contado",
+        )
+        depois_eco = len(api._ler_invocacoes_store().get("invocacoes") or [])
+        ok(depois_eco == antes_eco, "resposta do Goblin nao nasce pendencia (eco cortado)")
     finally:
         api._INVOCACOES_PATH = anterior
+        try:
+            api.AUDITOR_ULTIMO_PATH = anterior_ult
+        except NameError:
+            pass
 
 
 def main() -> int:

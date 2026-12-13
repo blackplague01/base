@@ -3449,11 +3449,10 @@ def _auditor_atualizar(job_id: str, **campos: Any) -> None:
                 final = dict(job)
     if final is not None:
         _auditor_registar_ultimo(final)
-        if final.get("estado") == "ok" and final.get("resposta"):
-            try:
-                _detetar_mencoes("goblin-chat", str(final["resposta"]), job_id)
-            except Exception:
-                pass
+        # Eco do chat nao nasce pendencia (prova do Mercurio, 13/12): a
+        # resposta do Goblin citar contagens/donos e dado, nao chamamento.
+        # Chamamentos reais seguem por mencao do utilizador, patch-aplicado,
+        # varredura de origens do canal e frenesi.
 
 
 def _auditor_opencode() -> Path | None:

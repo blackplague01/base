@@ -2256,19 +2256,19 @@ export function PalacioHojeCard({
                     <>
                       {lista.slice(0, 3).map((inv) => (
                         <p key={inv.id} className="mt-1 flex items-start gap-1.5 leading-snug">
-                          <span className="min-w-0 flex-1 truncate" title={inv.trecho || ''}>
+                          <span className="min-w-0 flex-1 truncate" title={limparCru(inv.trecho || '')}>
                             {limparCru(inv.trecho || '') || 'chamado no sino'}
                             {inv.quando ? <span className="text-muted"> · {dataHoraLocal(inv.quando)}</span> : null}
-                            {inv.estado === 'em_curso' ? (
-                              <span className="text-accent">
-                                {' '}· em curso
-                                {inv.lease_expira_em
-                                  ? ` · lease ${Math.max(0, Math.round((new Date(inv.lease_expira_em).getTime() - Date.now()) / 60000))}min`
-                                  : ''}
-                                {inv.lease_epoch ? ` · epoch ${inv.lease_epoch}` : ''}
-                              </span>
-                            ) : null}
                           </span>
+                          {inv.estado === 'em_curso' ? (
+                            <span className="shrink-0 text-accent">
+                              em curso
+                              {inv.lease_expira_em
+                                ? ` · lease ${Math.max(0, Math.round((new Date(inv.lease_expira_em).getTime() - Date.now()) / 60000))}min`
+                                : ''}
+                              {inv.lease_epoch ? ` · epoch ${inv.lease_epoch}` : ''}
+                            </span>
+                          ) : null}
                           <button
                             type="button"
                             onClick={() => pegarInvocacao(inv.id)}
