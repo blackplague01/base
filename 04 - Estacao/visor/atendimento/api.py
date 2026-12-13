@@ -1288,6 +1288,7 @@ _PULSO_SEGMENTOS = (
     "PRECISA DO MARCUS",
     "ATRASADAS ABERTAS",
     "GOVERNANCA dono da vez",
+    "SINO @AGENTES",
 )
 
 _PULSO_IDENTIDADE = (
@@ -1370,6 +1371,10 @@ def _pulso_bater() -> dict[str, Any]:
         _hist.append({"quando": _PULSO["quando"], "duracao_s": dur, "diff": _PULSO["diff"][:600]})
         _PULSO["historico"] = _hist[-20:]
         _snapshot = dict(_PULSO)
+    try:
+        _sino_varrer_origens()
+    except Exception:
+        pass
     _guardar_pulso_persistido()
     return _snapshot
 
@@ -2332,6 +2337,19 @@ def _auditor_retrato() -> str:
             if _ch24["thread_mais_longa"] else ""
         )
     )
+    _sino_store = _ler_invocacoes_store()
+    _pendentes = [i for i in _sino_store.get("invocacoes") or [] if i.get("estado") == "pendente"]
+    _sino_counts = Counter(str(i.get("citado") or "") for i in _pendentes)
+    _retorno = _sino_store.get("ultimo_retorno") or {}
+    sino_txt = (
+        f"@Raven {_sino_counts.get('Raven', 0)} · @Mercurio {_sino_counts.get('Mercurio', 0)} "
+        f"· @Marcus {_sino_counts.get('Marcus', 0)} pendentes"
+        + (
+            f"; ultimo retorno da Raven: {_retorno.get('quando')} ({_retorno.get('nota')})"
+            if _retorno
+            else "; Raven ainda nao retornou a nenhum sino"
+        )
+    )
     return (
         "AUDITORIA DO HUB (dados vivos, nao precisas de ler nada): "
         f"{aud['postadas']}/{aud['total']} postadas; "
@@ -2353,8 +2371,88 @@ def _auditor_retrato() -> str:
         f"PRECISA DO MARCUS (exclusivos, a Raven nao avanca): {precisa_txt}; "
         f"EMERGENCIAS (sinal amarelo zero-token — foto48, sinal parado, mesa vencida; nao e estado do avatar): {emergencias_txt}; "
         f"FASES ABERTAS (itens FASE N do Palacio): {fases_txt}; "
+        f"SINO @AGENTES (invocacoes pendentes): {sino_txt}; "
         f"AGENDA HOJE: {agenda_txt}."
     )
+
+
+_INVOCACOES_PATH = Path(__file__).resolve().parent / "invocacoes_goblin.json"
+_RE_MENCAO = re.compile(r"@(Raven|Mercurio|Mercúrio|Marcus)\b", re.IGNORECASE)
+
+
+def _ler_invocacoes_store() -> dict[str, Any]:
+    """Fila duravel do sino: invocacoes por mencao + ultimo retorno da Raven."""
+    try:
+        dados = json.loads(_INVOCACOES_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"invocacoes": [], "ultimo_retorno": None}
+    if not isinstance(dados, dict):
+        return {"invocacoes": [], "ultimo_retorno": None}
+    if not isinstance(dados.get("invocacoes"), list):
+        dados["invocacoes"] = []
+    return dados
+
+
+def _guardar_invocacoes_store(dados: dict[str, Any]) -> None:
+    try:
+        _INVOCACOES_PATH.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def _detetar_mencoes(origem: str, texto: str, fio_id: str = "") -> list[dict[str, Any]]:
+    """Cria invocacoes duraveis para @Raven/@Mercurio/@Marcus (dedupe por trecho)."""
+    achados: list[dict[str, Any]] = []
+    vistos: set[str] = set()
+    for m in _RE_MENCAO.finditer(texto or ""):
+        citado = m.group(1)
+        citado = "Mercurio" if citado.lower().replace("ú", "u").startswith("mercur") else citado.capitalize()
+        if citado in vistos:
+            continue
+        vistos.add(citado)
+        ini = max(0, m.start() - 60)
+        trecho = " ".join((texto or "")[ini : m.start() + 140].split()).strip()[:220]
+        achados.append({"citado": citado, "trecho": trecho})
+    if not achados:
+        return []
+    store = _ler_invocacoes_store()
+    existentes = {
+        (i.get("origem"), i.get("fio_id"), i.get("citado"), str(i.get("trecho") or "")[:80].lower())
+        for i in store.get("invocacoes") or []
+    }
+    criadas: list[dict[str, Any]] = []
+    for achado in achados:
+        chave = (origem, fio_id, achado["citado"], achado["trecho"][:80].lower())
+        if chave in existentes:
+            continue
+        item = {
+            "id": f"inv_{int(time.time())}_{len(store['invocacoes']) + len(criadas)}",
+            "quando": db.iso(),
+            "origem": origem,
+            "fio_id": fio_id,
+            "citado": achado["citado"],
+            "trecho": achado["trecho"],
+            "estado": "pendente",
+        }
+        store["invocacoes"].append(item)
+        criadas.append(item)
+    if criadas:
+        store["invocacoes"] = store["invocacoes"][-200:]
+        _guardar_invocacoes_store(store)
+    return criadas
+
+
+def _sino_varrer_origens() -> None:
+    """Varre os chamados recentes a procura de mencoes novas (dedupe no registo)."""
+    try:
+        canal = json.loads(
+            (Path(__file__).resolve().parent.parent / "canal_chamados_mercurio.json").read_text(encoding="utf-8")
+        )
+        for msg in (canal.get("mensagens") or [])[-10:]:
+            texto = f"{msg.get('assunto') or ''} {msg.get('mensagem') or ''}"
+            _detetar_mencoes("chamado", texto, str(msg.get("id") or ""))
+    except (OSError, ValueError):
+        pass
 
 
 def _auditor_atualizar(job_id: str, **campos: Any) -> None:
@@ -2367,6 +2465,11 @@ def _auditor_atualizar(job_id: str, **campos: Any) -> None:
                 final = dict(job)
     if final is not None:
         _auditor_registar_ultimo(final)
+        if final.get("estado") == "ok" and final.get("resposta"):
+            try:
+                _detetar_mencoes("goblin-chat", str(final["resposta"]), job_id)
+            except Exception:
+                pass
 
 
 def _auditor_opencode() -> Path | None:
@@ -3018,6 +3121,22 @@ def auditor_bancada(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         "passo": "Decisao do Marcus sobre publicar a linhagem local; ate la, cada linhagem com a sua verdade declarada.",
         "aprovacao": "push/merge exige Marcus", "sugestao": "",
     })
+    _sino_store = _ler_invocacoes_store()
+    _pend_sino = [i for i in _sino_store.get("invocacoes") or [] if i.get("estado") == "pendente"]
+    _sino_cont = Counter(str(i.get("citado") or "") for i in _pend_sino)
+    _ult_ret = _sino_store.get("ultimo_retorno") or {}
+    externas.append({
+        "id": "invocacoes", "titulo": "Invocações @agentes (sino)", "icone": "siren",
+        "estado": (
+            f"@Raven {_sino_cont.get('Raven', 0)} · @Mercurio {_sino_cont.get('Mercurio', 0)} "
+            f"· @Marcus {_sino_cont.get('Marcus', 0)} pendentes"
+            + (f"; ultimo retorno da Raven: {_ult_ret.get('quando')}" if _ult_ret else "")
+        ),
+        "diff": "sino exposto no pulso a cada batida",
+        "lacunas": [],
+        "passo": "Raven le na ronda de retorno e responde no fio; Goblin so cita.",
+        "aprovacao": "externa exige Marcus", "sugestao": "",
+    })
     externas.append({
         "id": "instagram", "titulo": "Instagram", "icone": "sparkles",
         "estado": "nao consta (sem snapshot via Ponte nesta foto)", "diff": "", "lacunas": [],
@@ -3032,6 +3151,69 @@ def auditor_bancada(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         "pecas": pecas,
         "pecas_externas": externas,
     }
+
+
+def auditor_invocacoes(payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Fila do sino: invocacoes por mencao @agente (filtro por citado/estado)."""
+    store = _ler_invocacoes_store()
+    itens = list(store.get("invocacoes") or [])
+    def _escalar(chave: str) -> str:
+        bruto = (payload or {}).get(chave) or ""
+        if isinstance(bruto, list):
+            bruto = bruto[0] if bruto else ""
+        return str(bruto or "").strip()
+
+    citado = _escalar("citado")
+    estado = _escalar("estado")
+    if citado:
+        itens = [i for i in itens if str(i.get("citado") or "").lower() == citado.lower()]
+    if estado:
+        itens = [i for i in itens if str(i.get("estado") or "") == estado]
+    pendentes = Counter(
+        str(i.get("citado") or "")
+        for i in (store.get("invocacoes") or [])
+        if i.get("estado") == "pendente"
+    )
+    return {
+        "ok": True,
+        "invocacoes": itens[-50:],
+        "pendentes": dict(pendentes),
+        "ultimo_retorno": store.get("ultimo_retorno"),
+    }
+
+
+def auditor_mencao_registar(payload: dict[str, Any]) -> dict[str, Any]:
+    """Regista mencoes @agente vindas do widget (respostas locais do Goblin)."""
+    criadas = _detetar_mencoes(
+        str(payload.get("origem") or "goblin-chat"),
+        str(payload.get("texto") or ""),
+        str(payload.get("fio_id") or "widget-local"),
+    )
+    return {"ok": True, "criadas": len(criadas), "invocacoes": criadas}
+
+
+def auditor_invocacao_marcar(payload: dict[str, Any]) -> dict[str, Any]:
+    """Marca invocacao lida/resolvida e regista o retorno da Raven (rotina)."""
+    alvo_id = str(payload.get("id") or "").strip()
+    novo_estado = str(payload.get("estado") or "lido").strip().lower()
+    if novo_estado not in ("lido", "resolvido"):
+        novo_estado = "lido"
+    store = _ler_invocacoes_store()
+    achou = None
+    for item in store.get("invocacoes") or []:
+        if str(item.get("id") or "") == alvo_id:
+            item["estado"] = novo_estado
+            achou = item
+            break
+    if achou is None:
+        raise ValueError("invocacao nao encontrada")
+    store["ultimo_retorno"] = {
+        "quando": db.iso(),
+        "nota": str(payload.get("nota") or "rotina de retorno da Raven")[:160],
+        "invocacao_id": alvo_id,
+    }
+    _guardar_invocacoes_store(store)
+    return {"ok": True, "invocacao": achou, "ultimo_retorno": store["ultimo_retorno"]}
 
 
 def palacio_fechar(payload: dict[str, Any]) -> dict[str, Any]:

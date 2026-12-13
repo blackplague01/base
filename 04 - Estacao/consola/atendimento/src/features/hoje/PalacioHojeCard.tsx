@@ -398,6 +398,7 @@ export function PalacioHojeCard({
           passo?: string
           lacunas?: Array<unknown>
         }>
+        pecas_externas?: Array<{ id: string; titulo: string; estado?: string }>
       }>('/auditor/bancada'),
     refetchInterval: 30_000,
   })
@@ -1333,6 +1334,7 @@ export function PalacioHojeCard({
       setEstadoAgente('pensando')
       await new Promise((r) => setTimeout(r, 450))
       setThread((prev) => [...prev, { quem: 'auditor', texto: local }])
+      void post('/auditor/mencao', { origem: 'goblin-chat', texto: local, fio_id: 'widget-local' }).catch(() => undefined)
       setEsperando(false)
       setEstadoAgente('online')
       return
@@ -1752,6 +1754,16 @@ export function PalacioHojeCard({
                     </span>
                   </button>
                 ))}
+                {(bancadaChatQ.data?.pecas_externas || [])
+                  .filter((p) => p.id === 'invocacoes')
+                  .map((p) => (
+                    <div
+                      key={p.id}
+                      className="rounded-[8px] border border-accent/40 bg-accent/10 px-2 py-1.5 text-[10px] text-muted"
+                    >
+                      <span className="font-semibold text-txt">Sino @agentes:</span> {p.estado}
+                    </div>
+                  ))}
                 {!bancadaChatQ.data?.pecas?.length ? (
                   <span className="text-[10px] text-muted">bancada a montar…</span>
                 ) : null}

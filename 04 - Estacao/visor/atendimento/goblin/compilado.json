@@ -76,9 +76,9 @@
    "sha256": "900c5e43fe6823ad"
   },
   {
-   "bytes": 41932,
+   "bytes": 42886,
    "ficheiro": "ENSINO.md",
-   "sha256": "50f31f09da43a62e"
+   "sha256": "9abf0fa2b7357e8e"
   },
   {
    "bytes": 9100,
@@ -343,16 +343,16 @@
    "visor/atendimento/goblin/MALHA-DE-CONTEUDOS.md",
    "visor/atendimento/goblin/*.md"
   ],
-  "gerado_em": "2026-12-12T23:25:07.457107+00:00",
+  "gerado_em": "2026-12-13T00:11:00.584915+00:00",
   "hashes": {
    "armazenamento": "1e71f913b455d44e",
-   "biblioteca": "ba299a099a80e114",
+   "biblioteca": "232eb2397d6ff482",
    "blocos": "92347ddac4eeb33e",
    "ciclos": "fe84e8359a649bd9",
    "instrucoes_corrida": "beeeb9ae32e02f35",
    "intencoes_locais": "ca2c8980d4cc2e56",
    "nucleo": "db87fc5bfb2dde56",
-   "segmentos_pulso": "334df5a091bf9800",
+   "segmentos_pulso": "8bc3ed608847167b",
    "teia_viva": "0282ea1449e44826",
    "zpd": "554dfb6295714aaa"
   },
@@ -374,7 +374,8 @@
   "FASES ABERTAS",
   "PRECISA DO MARCUS",
   "ATRASADAS ABERTAS",
-  "GOVERNANCA dono da vez"
+  "GOVERNANCA dono da vez",
+  "SINO @AGENTES"
  ],
  "teia_viva": {
   "fonte": "visor/atendimento/goblin/MALHA-DE-CONTEUDOS.md",
