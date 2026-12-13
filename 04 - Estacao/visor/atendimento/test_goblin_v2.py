@@ -110,3 +110,26 @@ class GoblinFrenesiTest(unittest.TestCase):
         self.assertEqual(estado["estado"], "observando")
         self.assertTrue(estado["reduziu"])
         self.assertFalse(estado["deve_invocar"])
+
+
+class GoblinCuradoriaTest(unittest.TestCase):
+    def test_sem_interesse_uma_boca_so(self):
+        from goblin_v2 import curar_pulso
+
+        resultado = curar_pulso({
+            "publicacoes": ["#55", "#54", "#31", "#56"],
+            "emergencias": ["sinal parado"],
+        })
+        self.assertEqual(resultado["boca"], "publicacoes")
+        self.assertEqual(len(resultado["itens"]), 3)
+        self.assertEqual(resultado["guardados"]["emergencias"], 1)
+
+    def test_interesse_abre_um_caminho(self):
+        from goblin_v2 import curar_pulso
+
+        resultado = curar_pulso(
+            {"publicacoes": ["#55"], "emergencias": ["sinal parado"]},
+            interesse="emergencias",
+        )
+        self.assertEqual(resultado["caminho"], "emergencias")
+        self.assertEqual(resultado["itens"], ["sinal parado"])
