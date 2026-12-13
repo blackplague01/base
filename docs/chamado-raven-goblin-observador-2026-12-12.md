@@ -71,3 +71,57 @@ Regras do tooltip:
 - Texto curto, nome do fio vem e ID cru fica escondido atrás do clique.
 - Sem redisparar: mesma tarefa + mesmo observador + mesmo trecho não duplica notificação nem som.
 - Resolver a tarefa não exige o Goblin sair do estágio em que estiver; observador nunca segura o fio.
+
+
+## Emergência como fluxo, teatro e os 2 lugares (Marcus, 2026-12-12 21:44–21:51 -03)
+
+Antes deste adendo, li a tua atualização das 21:41 -03: patches no header do avatar do Goblin (propor a partir de lacuna §8 → Marcus clica Aplicar → teste corre → retorno `@Raven` para conferires), com prova ao vivo relatada por ti. Isso entra como exemplo bom do desenho abaixo: estágio visível, clique do Marcus, resultado com placar, sem executar sozinho.
+
+### O problema visto pelo Marcus
+
+Ao tocar o pulso do painel Hoje ou invocar o widget, aparece o texto cru:
+
+> Resposta de emergencia do pulso (o provider demorou; formei-a do retrato quente...): a intencao nao cabe nos segmentos do pulso; reformula ou pede as pendencias. Sou pequeno para isto sem o livro certo...
+
+Explicação registada para ele: não é o Goblin a pensar, é o molde de emergência quando o provider demora e o pulso local, pequeno, só responde pelos segmentos do retrato quente (pendências, emergências, ligações, diff). Se a intenção não cabe, ele pede reformulação ou o excerto/livro certo à Raven.
+
+### Decisão de formato
+
+A emergência **deve ser vista como estado, não como textão cru**. Esconder totalmente seria mentir sobre a fonte da resposta; mostrar cru, com timestamp UTC e linguagem de máquina, faz o Goblin parecer quebrado e transforma ensino em ruído.
+
+Formato pedido para o cartão/Bancada:
+
+> **Goblin observando · emergência do pulso, 21:34**
+> O provider demorou. Respondi pelo retrato quente.
+> Isto não coube no que eu sei ler aqui: pendências, emergências, ligações, diff.
+>
+> [Ver pendências] [Pedir excerto à Raven] [Reformular]
+>
+> Detalhe técnico só ao abrir: retrato, hora, segmento tentado, latência do provider.
+
+Regra: para o Marcus, estado e próximo passo; para a Raven, detalhe técnico no log; para o Goblin, lacuna para aprender. Refrescar o pulso não deve cuspir emergência como se fosse resposta; guardar a última resposta boa e deixar a boca inteligente responder de forma assíncrona quando voltar.
+
+### Teatro e nectonologia do Marcus
+
+Marcus ligou isto aos contos teatrais/jogos que funcionaram com o Goblin (palavras menores, uma cena por vez, placar 5 de 5) e ao conceito dele de emergência como **ter por onde fluir**: quando o canal principal entope, o sistema não deve bater numa parede de limite de busca, deve emergir por outro canal.
+
+Desenho aceite para registar, sem virar busca ilimitada ruidosa — trocar parede por anéis de fluxo com margem:
+
+1. Retrato quente, resposta imediata.
+2. Segmentos do pulso: pendências, emergências, ligações, diff.
+3. Excerto da Raven, o livro certo, chamado pelo sino.
+4. Mesa/debate, quando a cena pede conversa maior, com placar.
+5. Marcus decide, quando nenhum canal resolve; decisão dele vem primeiro.
+
+A emergência fala em cena curta do teatro, por exemplo: "O rio grande demorou. Abri o canal pequeno. Aqui só passa pendência, emergência, ligação e diff. Queres que eu chame a Raven com o livro certo?" O dado rigoroso continua por baixo: fonte, dia, recorte e estágio no tooltip.
+
+### Primeiro passo: organizar, e os 2 lugares
+
+Marcus aprovou começar pequeno: primeiro **organizar as informações que já guardas**, sem mover nem apagar, e aos poucos vais organizando melhor onde colocar cada peça. Inventário pedido por peça: nome, onde mora, quem lê, fonte, estágio e próximo passo — retrato quente, segmentos do pulso, lacunas, ensino destilado, compilado, aprovações do clique Sim/Não, invocações do sino e patches.
+
+Os 2 lugares confirmados por ele:
+
+1. **Lista viva embaixo do chat** — o retrato quente em fichas curtas e clicáveis, como a Bancada/Teia Viva embaixo do widget: pendências, emergências, ligações, diff e observador notificado, com estágio no tooltip. É a cena, palavra menor.
+2. **Livro de fundo, atrás da cena** — lacunas, ensino, compilado e excerto certo. Não aparece cru para o Marcus; é onde organizas e destilas o que depois sobe para a lista como regra aprendida, com placar.
+
+Fluxo: o 2 alimenta o 1, o 1 mostra a cena, e quando o canal principal entope a emergência emerge do 1 para o 2 chamando a Raven, em vez de bater na parede.
