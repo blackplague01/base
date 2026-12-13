@@ -20,8 +20,8 @@
 
 ## Tailscale — nós e caminhos (topologia já vivia noutros módulos; aqui fica o índice)
 
-- Conta: **`fogassabass@`**. Nós medidos: esta máquina `blackplague` **100.78.167.99** · `macbunto` **100.81.143.32** · `muse` **100.106.86.108** (VM do Mercúrio, instável/offline intermitente — ping daqui falha com frequência mesmo quando o estado diz online).
-- **Funnel público** `https://blackplague.tail05a46b.ts.net` → `/muse` para a ponte `:8776`, `/atendimento` para o hub `:8770`; `/ponte-admin` só leituras GET com token válido do painel (escritas tailnet-only).
+- Conta: **`fogassabass@gmail.com`** (verificada ao vivo com `tailscale whoami` em 13/12; tailnet `TsxK1L6YZf11CNTRL`, sufixo `tail05a46b.ts.net`). Para outro agente entrar **convida-se o email dele** (Admin Console → Users → Invite) — nunca se entrega esta conta. Nós medidos: esta máquina `blackplague` **100.78.167.99** · `macbunto` **100.81.143.32** · `muse` **100.106.86.108** (VM do Mercúrio, instável/offline intermitente — ping daqui falha com frequência mesmo quando o estado diz online).
+- **Funnel público** `https://blackplague.tail05a46b.ts.net` → `/muse` para a ponte `:8778` (a `:8776` ficou com um processo zumbi preso no kernel em 13/12 e foi remapeada no funil/Serve — URLs iguais), `/atendimento` para o hub `:8770`; `/ponte-admin` só leituras GET com token válido do painel (escritas tailnet-only).
 - **Serve :8443 tailnet-only** (mesmos mounts) — o navegador da VM do Mercúrio não roteia por ela; o caminho dele é o funil :443.
 - Hub `:8770` escuta só loopback; a casa entra por Serve/Funil. Detalhe completo em [[arquitetura_comunhao_raven_mercurio|Comunhão]] e [[raven_arvore_processos_conexoes_agentes|Árvore de Processos]].
 
