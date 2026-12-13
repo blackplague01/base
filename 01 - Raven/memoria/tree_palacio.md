@@ -107,6 +107,7 @@ C:/Users/marcu/Raven/
 | `raven_fase_c_correcao_tecnica.md` | Fase C — Correção Técnica (Godot / ChatCompanionUI / RavenMindContext) |
 | `raven_fio_sexo_fps_estudio.md` | Fio — Sexo em FPS no Estúdio (palco controlado) |
 | `raven_flash_instagram.md` | 🗞️ FLASH — o que aprendi com a tinta do Ofício (método e referências) |
+| `raven_git_tailscale_acesso.md` | 🔑 GIT E TAILSCALE — ficha de acessos sem segredos (conta, chave SSH, ramos, nós) |
 | `raven_forja_e_dogma_bones.md` | 🏛️ DOGMA ARQUITETURAL — GLB = BONE = NÓ & A FORJA DO VAZIO |
 | `raven_habilidades.md` | As Minhas Habilidades — o chão que já é meu |
 | `raven_hermetismo.md` | 🜁 HERMETISMO — O KYBALION (base da gnose do abismo) |
