@@ -1056,6 +1056,73 @@ def testar_em_curso_fase2() -> None:
         api._INVOCACOES_PATH = anterior
 
 
+def testar_apertos_cao() -> None:
+    """Apertos da Cao (13/12): sinal verificavel, inibicao com prazo, devolucoes."""
+    from datetime import timezone as _tz
+
+    anterior = api._INVOCACOES_PATH
+    pasta_tmp = Path(tempfile.mkdtemp(prefix="apertos-"))
+    api._INVOCACOES_PATH = pasta_tmp / "invocacoes_goblin.json"
+    try:
+        agora = datetime.now(_tz.utc)
+        api._guardar_invocacoes_store(
+            {
+                "invocacoes": [
+                    {"id": "inv_p1", "estado": "em_curso", "citado": "Raven",
+                     "quando": agora.isoformat(), "trecho": "teto",
+                     "em_curso_por": "Raven",
+                     "lease_expira_em": (agora + timedelta(minutes=20)).isoformat()},
+                ]
+            }
+        )
+        for _ in range(6):
+            api.auditor_invocacao_progresso({"id": "inv_p1"})
+        st = api._ler_invocacoes_store()
+        it = next(i for i in st["invocacoes"] if i["id"] == "inv_p1")
+        ok(it.get("progressos_sem_fecho") == 6, "ping puro conta para o teto sem sinal")
+        espera_erro(
+            lambda: api.auditor_invocacao_progresso({"id": "inv_p1"}),
+            "septimo ping sem sinal e recusado",
+        )
+        api.auditor_invocacao_progresso({"id": "inv_p1", "sinal": "commit:abc123"})
+        st = api._ler_invocacoes_store()
+        it = next(i for i in st["invocacoes"] if i["id"] == "inv_p1")
+        ok(it.get("progressos_sem_fecho") == 0 and it.get("ultimo_sinal") == "commit:abc123",
+           "sinal verificavel zera o contador")
+
+        ok(api._inibicao_viva({"inibida_por": "m", "quando": agora.isoformat()}, agora) is True,
+           "inibicao recente esta viva")
+        velha = (agora - timedelta(hours=2)).isoformat()
+        ok(api._inibicao_viva({"inibida_por": "m", "quando": velha}, agora) is False,
+           "inibicao vencida pelo prazo volta a contar")
+        ok(api._inibicao_viva({"quando": agora.isoformat()}, agora) is False,
+           "sem mae nao ha inibicao")
+
+        api._guardar_invocacoes_store(
+            {
+                "invocacoes": [
+                    {"id": "mae9", "estado": "em_curso", "citado": "Raven",
+                     "quando": velha, "trecho": "mae", "em_curso_por": "Raven",
+                     "lease_expira_em": (agora + timedelta(minutes=20)).isoformat()},
+                ]
+            }
+        )
+        criadas = api._detetar_mencoes("teste", "@Raven URGENTE isto", "fio-u")
+        ok(criadas and "inibida_por" not in criadas[0], "filha URGENTE nao inibe pela mae")
+
+        estado: dict = {}
+        api._registar_devolucoes(estado, ["Raven"])
+        api._registar_devolucoes(estado, ["Raven"])
+        ok(int((estado.get("frenesi_severidade") or {}).get("Raven") or 0) != 11,
+           "duas devolucoes ainda nao sobem a severidade")
+        sev = api._registar_devolucoes(estado, ["Raven"])
+        ok(int(sev.get("Raven") or 0) == 11, "terceira devolucao sobe a severidade a 11")
+        ok(api._frenesi_chave_episodio("Raven", 9) == "Raven:8", "chave normal em 9")
+        ok(api._frenesi_chave_episodio("Raven", 9, 11) == "Raven:11", "override de severidade na chave")
+    finally:
+        api._INVOCACOES_PATH = anterior
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="atendimento-") as temporaria:
         pasta = Path(temporaria)
@@ -1080,6 +1147,7 @@ def main() -> int:
         testar_frenesi_episodio()
         testar_em_curso_lease()
         testar_em_curso_fase2()
+        testar_apertos_cao()
 
     print(f"OK ({VERIFICACOES} verificacoes)")
     return 0

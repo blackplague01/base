@@ -1254,6 +1254,7 @@ _PULSO_PATH = Path(__file__).resolve().parent / "pulso_goblin.json"
 _PULSO_CAMPOS = (
     "quando", "diff", "batidas", "duracao_s", "estimado_s", "lacuna_tempo",
     "travessia", "segmentos", "emergencias", "historico", "frenesi_episodio",
+    "frenesi_devolucoes", "frenesi_severidade", "em_curso_stats",
 )
 
 
@@ -1413,20 +1414,83 @@ def _libertar_inibidas(store: dict[str, Any], mae_ids: set[str]) -> int:
     return n
 
 
+_PROGRESSOS_MAX_SEM_SINAL = 6
+_INIBICAO_MAX_S = 30 * 60
+
+
+def _inibicao_viva(item: dict[str, Any], agora: datetime | None = None) -> bool:
+    """Inibicao ainda vigente (Cao aperto 2): filha inibida so conta outra
+    vez apos _INIBICAO_MAX_S, mesmo com a mae viva — prazo maximo."""
+    if not item.get("inibida_por"):
+        return False
+    agora = agora or datetime.now(timezone.utc)
+    marca = str(item.get("inibida_em") or item.get("quando") or "")
+    try:
+        q = datetime.fromisoformat(marca.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return True
+    if q.tzinfo is None:
+        q = q.replace(tzinfo=timezone.utc)
+    return (agora - q).total_seconds() <= _INIBICAO_MAX_S
+
+
+def _registar_devolucoes(estado: dict[str, Any], donos) -> dict[str, Any]:
+    """Contador de devolucoes por dono (Cao aperto 3): a 3a seguida sobe a
+    severidade do dono para 11 (episodio nao limpa em ciclo grita-pega-vence)."""
+    cont = dict(estado.get("frenesi_devolucoes") or {})
+    sev = dict(estado.get("frenesi_severidade") or {})
+    for d in donos:
+        if not d:
+            continue
+        cont[d] = int(cont.get(d) or 0) + 1
+        if cont[d] >= 3:
+            sev[d] = 11
+    estado["frenesi_devolucoes"] = cont
+    estado["frenesi_severidade"] = sev
+    return sev
+
+
+def _registar_progresso_sinal(item: dict[str, Any], sinal: str) -> bool:
+    """Progresso verificavel ou nao (Cao aperto 1): sinal (artefato/commit/
+    item fechado/estado) zera o contador; ping puro conta para o teto.
+    Devolve False quando o teto de renovações sem fecho foi excedido."""
+    if sinal:
+        item["progressos_sem_fecho"] = 0
+        item["ultimo_sinal"] = str(sinal)[:80]
+        return True
+    novo = int(item.get("progressos_sem_fecho") or 0) + 1
+    if novo > _PROGRESSOS_MAX_SEM_SINAL:
+        return False
+    item["progressos_sem_fecho"] = novo
+    return True
+
+
+def _stats_em_curso(chave: str, inc: int = 1) -> None:
+    """Telemetria de calibracao da Cao: contadores simples no snapshot."""
+    with _PULSO_LOCK:
+        st = dict(_PULSO.get("em_curso_stats") or {})
+        st[chave] = int(st.get(chave) or 0) + inc
+        _PULSO["em_curso_stats"] = st
+
+
 def _frenesi_limiar(x: int) -> int:
     return 11 if x >= 11 else 8 if x >= 8 else 4 if x >= 4 else 0
 
 
-def _frenesi_chave_episodio(dono: str, n: int) -> str:
+def _frenesi_chave_episodio(
+    dono: str, n: int, limiar_override: int | None = None
+) -> str:
     """Chave do episodio de frenesi (Cao R4, 13/12): dono + limiar cruzado.
 
     Um grito por episodio: a chave so muda ao cruzar 8, cruzar 11, trocar
     de dono ou voltar apos baixar do limiar (no interim devolve "").
     Cooldown puro, sem mudanca de chave, nao reinvoca nem toca.
+    `limiar_override`=11 quando a severidade subiu por devolucoes repetidas.
     """
-    if not dono or _frenesi_limiar(n) < 8:
+    limiar = limiar_override if limiar_override is not None else _frenesi_limiar(n)
+    if not dono or limiar < 8:
         return ""
-    return f"{dono}:{_frenesi_limiar(n)}"
+    return f"{dono}:{limiar}"
 
 
 def _frenesi_varrer() -> None:
@@ -1450,7 +1514,9 @@ def _frenesi_varrer() -> None:
         }
         if _devolvidos:
             _guardar_invocacoes_store(store)
+            _stats_em_curso("devolvidas", len(_devolvidos))
             with _PULSO_LOCK:
+                _registar_devolucoes(_PULSO, sorted(_devolvidos))
                 _ep_atual = dict(_PULSO.get("frenesi_episodio") or {})
                 if str(_ep_atual.get("dono") or "") in _devolvidos:
                     _PULSO["frenesi_episodio"] = {}
@@ -1461,7 +1527,7 @@ def _frenesi_varrer() -> None:
         cont = Counter(
             _norm(i.get("citado"))
             for i in invs
-            if i.get("estado") == "pendente" and str(i.get("origem") or "") != "frenesi" and not i.get("inibida_por")
+            if i.get("estado") == "pendente" and str(i.get("origem") or "") != "frenesi" and not _inibicao_viva(i)
         )
         with _PULSO_LOCK:
             prev = dict(_PULSO.get("frenesi_prev") or {})
@@ -1485,7 +1551,15 @@ def _frenesi_varrer() -> None:
         n = int(cont.get(dono, 0)) if dono else 0
         with _PULSO_LOCK:
             _episodio = dict(_PULSO.get("frenesi_episodio") or {})
-        _chave_ep = _frenesi_chave_episodio(dono, n)
+            _severidade = dict(_PULSO.get("frenesi_severidade") or {})
+        if not dono:
+            # Ciclo fresco apos acalmar: contadores/severidade zeram.
+            _severidade = {}
+            with _PULSO_LOCK:
+                _PULSO["frenesi_severidade"] = {}
+                _PULSO["frenesi_devolucoes"] = {}
+        _limiar_eff = 11 if int(_severidade.get(dono) or 0) >= 11 else None
+        _chave_ep = _frenesi_chave_episodio(dono, n, _limiar_eff)
         # Cao R4 (13/12): um grito por episodio — so cruzar 8/11, trocar de
         # dono ou voltar apos acalmar reinvoca; cooldown puro fica em silencio.
         if (
@@ -1507,7 +1581,7 @@ def _frenesi_varrer() -> None:
                         _PULSO["frenesi_episodio"] = {
                             "chave": _chave_ep,
                             "dono": dono,
-                            "limiar": _frenesi_limiar(n),
+                            "limiar": int(_chave_ep.rsplit(":", 1)[1]),
                             "quando": agora.isoformat(),
                         }
                         _PULSO["frenesi_alerta"] = {
@@ -2838,7 +2912,7 @@ def _auditor_retrato() -> str:
     _pendentes = [
         i
         for i in _sino_store.get("invocacoes") or []
-        if i.get("estado") == "pendente" and str(i.get("origem") or "") != "frenesi" and not i.get("inibida_por")
+        if i.get("estado") == "pendente" and str(i.get("origem") or "") != "frenesi" and not _inibicao_viva(i)
     ]
     _sino_counts = Counter(
         "Mercurio"
@@ -3001,7 +3075,10 @@ def _detetar_mencoes(origem: str, texto: str, fio_id: str = "") -> list[dict[str
         # Inibicao pela causa (Cao 2.2): com tarefa-mae em curso do mesmo
         # dono, a filha ja nasce mutada sob ela (so a mae aparece/grita).
         _mae = ""
-        if not str(origem or "").startswith("frenesi"):
+        _filha_urgente = bool(re.search(r"\bURGENTE\b", texto or "")) or str(
+            origem or ""
+        ).lower().startswith("emergencia")
+        if not _filha_urgente and not str(origem or "").startswith("frenesi"):
             _agora_i = datetime.now(timezone.utc)
             for _m in (store.get("invocacoes") or []):
                 if _m.get("estado") != "em_curso":
@@ -3036,6 +3113,7 @@ def _detetar_mencoes(origem: str, texto: str, fio_id: str = "") -> list[dict[str
         }
         if _mae:
             item["inibida_por"] = _mae
+            item["inibida_em"] = datetime.now(timezone.utc).isoformat()
         store["invocacoes"].append(item)
         criadas.append(item)
     if criadas:
@@ -3867,7 +3945,7 @@ def auditor_invocacoes(payload: dict[str, Any] | None = None) -> dict[str, Any]:
     pendentes = Counter(
         str(i.get("citado") or "")
         for i in (store.get("invocacoes") or [])
-        if i.get("estado") == "pendente" and not i.get("inibida_por")
+        if i.get("estado") == "pendente" and not _inibicao_viva(i)
     )
     return {
         "ok": True,
@@ -3934,11 +4012,21 @@ def auditor_invocacao_pegar(payload: dict[str, Any]) -> dict[str, Any]:
     agora = datetime.now(timezone.utc)
     renovando = item.get("estado") == "em_curso"
     mesmo_dono = str(item.get("em_curso_por") or "") == autor
+    _sinal_pg = str(payload.get("sinal") or "").strip()
     item["estado"] = "em_curso"
     if not renovando or not mesmo_dono:
         # Aquisicao/tomada nova incrementa o epoch (fencing, Cao 2.4):
         # escritas do dono anterior com epoch velho serao rejeitadas.
         item["lease_epoch"] = int(item.get("lease_epoch") or 0) + 1
+        item["progressos_sem_fecho"] = 0
+        if _sinal_pg:
+            item["ultimo_sinal"] = _sinal_pg[:80]
+    elif not _registar_progresso_sinal(item, _sinal_pg):
+        _stats_em_curso("progressos_recusados_sem_sinal")
+        raise ValueError(
+            "progresso sem sinal verificavel: renovacoes sem fecho excedidas — "
+            "fecha um item ou envia sinal (artefato/commit/estado)"
+        )
     if not renovando:
         item["em_curso_em"] = agora.isoformat()
     item["ultimo_progresso_em"] = agora.isoformat()
@@ -3947,6 +4035,7 @@ def auditor_invocacao_pegar(payload: dict[str, Any]) -> dict[str, Any]:
     item["em_curso_progresso"] = int(item.get("em_curso_progresso") or 0) + (
         1 if renovando else 0
     )
+    _stats_em_curso("renovacoes" if renovando else "pegadas")
     store["ultimo_retorno"] = {
         "quando": db.iso(),
         "nota": (
@@ -3977,6 +4066,14 @@ def auditor_invocacao_progresso(payload: dict[str, Any]) -> dict[str, Any]:
     _epoch = payload.get("lease_epoch")
     if _epoch is not None and int(item.get("lease_epoch") or 0) != int(_epoch):
         raise ValueError("epoch velho (fencing): lease assumido por outro")
+    _sinal_pr = str(payload.get("sinal") or "").strip()
+    if not _registar_progresso_sinal(item, _sinal_pr):
+        _stats_em_curso("progressos_recusados_sem_sinal")
+        raise ValueError(
+            "progresso sem sinal verificavel: renovacoes sem fecho excedidas — "
+            "fecha um item ou envia sinal (artefato/commit/estado)"
+        )
+    _stats_em_curso("progressos")
     agora = datetime.now(timezone.utc)
     item["em_curso_progresso"] = int(item.get("em_curso_progresso") or 0) + 1
     item["ultimo_progresso_em"] = agora.isoformat()
