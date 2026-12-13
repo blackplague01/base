@@ -985,6 +985,77 @@ def testar_em_curso_lease() -> None:
         api._INVOCACOES_PATH = anterior
 
 
+def testar_em_curso_fase2() -> None:
+    """Passos 3-4 da Cao: heartbeat+progresso, inibicao pela mae, fencing."""
+    from datetime import timezone as _tz
+
+    anterior = api._INVOCACOES_PATH
+    pasta_tmp = Path(tempfile.mkdtemp(prefix="emcurso2-"))
+    api._INVOCACOES_PATH = pasta_tmp / "invocacoes_goblin.json"
+    try:
+        agora = datetime.now(_tz.utc)
+        recente = (agora - timedelta(seconds=60)).isoformat()
+        antigo = (agora - timedelta(hours=2)).isoformat()
+        invs = [
+            {"estado": "em_curso", "citado": "Raven",
+             "ultimo_progresso_em": recente, "em_curso_em": antigo}
+        ]
+        ok(api._dono_trabalhando(invs, "Raven", agora) is True, "progresso recente suprime o frenesi do dono")
+        invs[0]["ultimo_progresso_em"] = antigo
+        ok(api._dono_trabalhando(invs, "Raven", agora) is False, "progresso parado alem do grace volta a gritar")
+        ok(api._dono_trabalhando(invs, "Marcus", agora) is False, "em_curso de outro dono nao suprime")
+
+        api._guardar_invocacoes_store(
+            {
+                "invocacoes": [
+                    {"id": "mae1", "estado": "em_curso", "citado": "Raven",
+                     "quando": antigo, "trecho": "tarefa mae", "em_curso_por": "Raven",
+                     "lease_epoch": 1,
+                     "lease_expira_em": (agora + timedelta(minutes=20)).isoformat(),
+                     "ultimo_progresso_em": recente},
+                ]
+            }
+        )
+        criadas = api._detetar_mencoes("teste", "@Raven filha da tarefa", "fio-filha")
+        ok(criadas and criadas[0].get("inibida_por") == "mae1", "filha nasce inibida pela mae em curso")
+        fid = criadas[0]["id"]
+        cont = api.auditor_invocacoes({})["pendentes"]
+        ok(int(cont.get("Raven") or 0) == 0, "inibida nao conta nas pendentes do sino")
+        api.auditor_invocacao_marcar({"id": "mae1", "estado": "resolvido"})
+        st = api._ler_invocacoes_store()
+        filha = next(i for i in st["invocacoes"] if i["id"] == fid)
+        ok("inibida_por" not in filha, "fechar a mae liberta a filha")
+        cont2 = api.auditor_invocacoes({})["pendentes"]
+        ok(int(cont2.get("Raven") or 0) == 1, "libertada volta a contar")
+
+        api._guardar_invocacoes_store(
+            {
+                "invocacoes": [
+                    {"id": "inv_f1", "estado": "pendente", "citado": "Raven",
+                     "quando": antigo, "trecho": "fencing"},
+                ]
+            }
+        )
+        e1 = api.auditor_invocacao_pegar({"id": "inv_f1", "autor": "Raven"})["invocacao"]["lease_epoch"]
+        api.auditor_invocacao_progresso({"id": "inv_f1", "lease_epoch": e1})
+        e2 = api.auditor_invocacao_pegar({"id": "inv_f1", "autor": "Outro"})["invocacao"]["lease_epoch"]
+        ok(e2 == e1 + 1, "tomada por outro autor incrementa o epoch")
+        espera_erro(
+            lambda: api.auditor_invocacao_progresso({"id": "inv_f1", "lease_epoch": e1}),
+            "progresso com epoch velho e rejeitado (fencing)",
+        )
+        r = api.auditor_invocacao_progresso({"id": "inv_f1", "lease_epoch": e2})
+        ok(r["ok"] is True, "progresso com epoch atual passa")
+        espera_erro(
+            lambda: api.auditor_invocacao_marcar(
+                {"id": "inv_f1", "estado": "lido", "lease_epoch": e1}
+            ),
+            "marcar com epoch velho e rejeitado",
+        )
+    finally:
+        api._INVOCACOES_PATH = anterior
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="atendimento-") as temporaria:
         pasta = Path(temporaria)
@@ -1008,6 +1079,7 @@ def main() -> int:
         testar_migalha_pendencias()
         testar_frenesi_episodio()
         testar_em_curso_lease()
+        testar_em_curso_fase2()
 
     print(f"OK ({VERIFICACOES} verificacoes)")
     return 0

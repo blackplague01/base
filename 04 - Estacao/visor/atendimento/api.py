@@ -1345,6 +1345,7 @@ def _devolver_leases_expirados(
     """
     agora = agora or datetime.now(timezone.utc)
     donos: list[str] = []
+    devolvidos_ids: set[str] = set()
     for i in (store.get("invocacoes") or []):
         if i.get("estado") != "em_curso":
             continue
@@ -1360,7 +1361,56 @@ def _devolver_leases_expirados(
             i["estado"] = "pendente"
             i["devolvido_em"] = agora.isoformat()
             donos.append(str(i.get("citado") or ""))
+            devolvidos_ids.add(str(i.get("id") or ""))
+    if devolvidos_ids:
+        _libertar_inibidas(store, devolvidos_ids)
     return donos
+
+
+_PRESENCA_PERIOD_S = 120
+_PRESENCA_GRACE_S = 300
+
+
+def _dono_trabalhando(
+    invocs: list[dict[str, Any]] | None, dono: str, agora: datetime | None = None
+) -> bool:
+    """Heartbeat+progresso (Cao 2.3, 13/12): dono com em_curso e progresso
+    dentro de period+grace esta a trabalhar — o frenesi dele suprime-se.
+    Progresso parado alem do grace volta a ser gritavel (abandono presumido).
+    """
+    if not dono:
+        return False
+    agora = agora or datetime.now(timezone.utc)
+    limite = agora - timedelta(seconds=_PRESENCA_PERIOD_S + _PRESENCA_GRACE_S)
+    for i in invocs or []:
+        if i.get("estado") != "em_curso":
+            continue
+        cit = str(i.get("citado") or "")
+        cit = "Mercurio" if cit.lower().replace("ú", "u").startswith("mercur") else cit
+        if cit != dono:
+            continue
+        marca = str(i.get("ultimo_progresso_em") or i.get("em_curso_em") or "")
+        try:
+            q = datetime.fromisoformat(marca.replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            continue
+        if q.tzinfo is None:
+            q = q.replace(tzinfo=timezone.utc)
+        if q >= limite:
+            return True
+    return False
+
+
+def _libertar_inibidas(store: dict[str, Any], mae_ids: set[str]) -> int:
+    """Liberta as filhas inibidas de uma mae que fechou/devolveu (Cao 2.2)."""
+    if not mae_ids:
+        return 0
+    n = 0
+    for i in (store.get("invocacoes") or []):
+        if i.get("inibida_por") in mae_ids:
+            del i["inibida_por"]
+            n += 1
+    return n
 
 
 def _frenesi_limiar(x: int) -> int:
@@ -1411,7 +1461,7 @@ def _frenesi_varrer() -> None:
         cont = Counter(
             _norm(i.get("citado"))
             for i in invs
-            if i.get("estado") == "pendente" and str(i.get("origem") or "") != "frenesi"
+            if i.get("estado") == "pendente" and str(i.get("origem") or "") != "frenesi" and not i.get("inibida_por")
         )
         with _PULSO_LOCK:
             prev = dict(_PULSO.get("frenesi_prev") or {})
@@ -1438,7 +1488,11 @@ def _frenesi_varrer() -> None:
         _chave_ep = _frenesi_chave_episodio(dono, n)
         # Cao R4 (13/12): um grito por episodio — so cruzar 8/11, trocar de
         # dono ou voltar apos acalmar reinvoca; cooldown puro fica em silencio.
-        if _chave_ep and _chave_ep != str(_episodio.get("chave") or ""):
+        if (
+            _chave_ep
+            and not _dono_trabalhando(invs, dono, agora)
+            and _chave_ep != str(_episodio.get("chave") or "")
+        ):
             _criadas: list[dict[str, Any]] = []
             est = goblin_v2_mod.estado_frenesi(
                 n,
@@ -2784,7 +2838,7 @@ def _auditor_retrato() -> str:
     _pendentes = [
         i
         for i in _sino_store.get("invocacoes") or []
-        if i.get("estado") == "pendente" and str(i.get("origem") or "") != "frenesi"
+        if i.get("estado") == "pendente" and str(i.get("origem") or "") != "frenesi" and not i.get("inibida_por")
     ]
     _sino_counts = Counter(
         "Mercurio"
@@ -2944,6 +2998,33 @@ def _detetar_mencoes(origem: str, texto: str, fio_id: str = "") -> list[dict[str
         chave = (origem, fio_id, achado["citado"], achado["trecho"][:80].lower())
         if chave in existentes:
             continue
+        # Inibicao pela causa (Cao 2.2): com tarefa-mae em curso do mesmo
+        # dono, a filha ja nasce mutada sob ela (so a mae aparece/grita).
+        _mae = ""
+        if not str(origem or "").startswith("frenesi"):
+            _agora_i = datetime.now(timezone.utc)
+            for _m in (store.get("invocacoes") or []):
+                if _m.get("estado") != "em_curso":
+                    continue
+                _cit = str(_m.get("citado") or "")
+                _cit = (
+                    "Mercurio"
+                    if _cit.lower().replace("ú", "u").startswith("mercur")
+                    else _cit
+                )
+                if _cit != achado["citado"]:
+                    continue
+                try:
+                    _q = datetime.fromisoformat(
+                        str(_m.get("lease_expira_em") or "").replace("Z", "+00:00")
+                    )
+                except (TypeError, ValueError):
+                    continue
+                if _q.tzinfo is None:
+                    _q = _q.replace(tzinfo=timezone.utc)
+                if _q > _agora_i:
+                    _mae = str(_m.get("id") or "")
+                    break
         item = {
             "id": f"inv_{time.time_ns()}_{len(store['invocacoes']) + len(criadas)}",
             "quando": db.iso(),
@@ -2953,6 +3034,8 @@ def _detetar_mencoes(origem: str, texto: str, fio_id: str = "") -> list[dict[str
             "trecho": achado["trecho"],
             "estado": "pendente",
         }
+        if _mae:
+            item["inibida_por"] = _mae
         store["invocacoes"].append(item)
         criadas.append(item)
     if criadas:
@@ -3784,7 +3867,7 @@ def auditor_invocacoes(payload: dict[str, Any] | None = None) -> dict[str, Any]:
     pendentes = Counter(
         str(i.get("citado") or "")
         for i in (store.get("invocacoes") or [])
-        if i.get("estado") == "pendente"
+        if i.get("estado") == "pendente" and not i.get("inibida_por")
     )
     return {
         "ok": True,
@@ -3814,6 +3897,9 @@ def auditor_invocacao_marcar(payload: dict[str, Any]) -> dict[str, Any]:
     achou = None
     for item in store.get("invocacoes") or []:
         if str(item.get("id") or "") == alvo_id:
+            _epoch_m = payload.get("lease_epoch")
+            if _epoch_m is not None and int(item.get("lease_epoch") or 0) != int(_epoch_m):
+                raise ValueError("epoch velho (fencing): lease assumido por outro")
             item["estado"] = novo_estado
             achou = item
             break
@@ -3824,6 +3910,7 @@ def auditor_invocacao_marcar(payload: dict[str, Any]) -> dict[str, Any]:
         "nota": str(payload.get("nota") or "rotina de retorno da Raven")[:160],
         "invocacao_id": alvo_id,
     }
+    _libertar_inibidas(store, {alvo_id})
     _guardar_invocacoes_store(store)
     return {"ok": True, "invocacao": achou, "ultimo_retorno": store["ultimo_retorno"]}
 
@@ -3846,9 +3933,15 @@ def auditor_invocacao_pegar(payload: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("invocacao ja resolvida")
     agora = datetime.now(timezone.utc)
     renovando = item.get("estado") == "em_curso"
+    mesmo_dono = str(item.get("em_curso_por") or "") == autor
     item["estado"] = "em_curso"
+    if not renovando or not mesmo_dono:
+        # Aquisicao/tomada nova incrementa o epoch (fencing, Cao 2.4):
+        # escritas do dono anterior com epoch velho serao rejeitadas.
+        item["lease_epoch"] = int(item.get("lease_epoch") or 0) + 1
     if not renovando:
         item["em_curso_em"] = agora.isoformat()
+    item["ultimo_progresso_em"] = agora.isoformat()
     item["em_curso_por"] = autor
     item["lease_expira_em"] = (agora + timedelta(seconds=_EM_CURSO_TTL_S)).isoformat()
     item["em_curso_progresso"] = int(item.get("em_curso_progresso") or 0) + (
@@ -3881,6 +3974,9 @@ def auditor_invocacao_progresso(payload: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("invocacao nao encontrada")
     if item.get("estado") != "em_curso":
         raise ValueError("sem lease ativo: pega a invocacao primeiro")
+    _epoch = payload.get("lease_epoch")
+    if _epoch is not None and int(item.get("lease_epoch") or 0) != int(_epoch):
+        raise ValueError("epoch velho (fencing): lease assumido por outro")
     agora = datetime.now(timezone.utc)
     item["em_curso_progresso"] = int(item.get("em_curso_progresso") or 0) + 1
     item["ultimo_progresso_em"] = agora.isoformat()
