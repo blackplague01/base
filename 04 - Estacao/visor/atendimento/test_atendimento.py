@@ -891,7 +891,9 @@ def testar_migalha_pendencias() -> None:
     seg = {
         "SINO @AGENTES": (
             "@Raven 39 · @Mercurio 38 · @Marcus 14 pendentes; pendencia mais antiga: "
-            "@Marcus de 2026-12-13T16:18:14+00:00 (fio msg_1_a); obsessao do vigia"
+            "@Marcus de 2026-12-13T16:18:14+00:00 (fio msg_1_a); "
+            "@Marcus mais antiga: 2026-12-10 (Jogo do passe: bonus…); "
+            "@Raven mais antiga: 2026-12-11 (LOTE 11/12…); obsessao do vigia"
         ),
         "GOVERNANCA dono da vez": "Marcus 9 · Raven 8 · Mercurio 6",
         "PRECISA DO MARCUS": (
@@ -911,8 +913,10 @@ def testar_migalha_pendencias() -> None:
     ok("#75" in m and "#31" in m, "migalha traz os exclusivos principais do Marcus")
     ok("msg_1_a" not in m and "cliente secreto" not in m, "migalha sem ID cru e sem o segmento de emergencias")
     ok(len(m) <= 430, "migalha cabe no teto de leitura")
+    ok("2026-12-10" in m and "Jogo do passe" in m, "migalha usa a mais antiga do dono com tema (fase 2)")
     mr = api._migalha_pendencias(seg, "Raven")
     ok("#98" in mr and "#99" not in mr, "migalha da Raven so traz itens com dono Raven")
+    ok("2026-12-11" in mr and "LOTE 11/12" in mr, "migalha da Raven usa a mais antiga dela com tema")
     ok(api._pendencias_dono("quais são as minhas pendências?") == "Marcus", "minhas pendencias pergunta ao Marcus")
     ok(api._pendencias_dono("e as pendências da Raven?") == "Raven", "dono nomeado vence na pergunta")
     ok(api._pendencias_dono("o que eu tenho para decidir?") == "Marcus", "decidir sem dono nomeado cai no Marcus")

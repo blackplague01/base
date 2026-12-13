@@ -1568,13 +1568,29 @@ def _migalha_pendencias(seg: dict[str, str], dono: str) -> str:
     m_gov = re.search(rf"\b{dono} (\d+)", gov_txt)
     if m_gov:
         partes.append(f"{m_gov.group(1)} abertos com dono marcado")
+    # Fase 2 (Cao): mais antiga DO DONO com tema, quando o retrato a traz;
+    # sem ela, cai na global (compatibilidade com retratos antigos).
+    m_own = re.search(
+        rf"@{dono} mais antiga: (\d{{4}}-\d{{2}}-\d{{2}})(?: \((.+?)\))?(?:;|$)",
+        sino_txt,
+    )
     m_old = re.search(
         r"pendencia mais antiga: @(\w+) de (\d{4}-\d{2}-\d{2})", sino_txt
     )
-    if m_old:
+    if m_own:
+        _tema = f" ({m_own.group(2)})" if m_own.group(2) else ""
+        if dono == "Marcus":
+            partes.append(f"a tua mais antiga no sino é de {m_own.group(1)}{_tema}")
+        elif dono == "Raven":
+            partes.append(f"a mais antiga dela no sino é de {m_own.group(1)}{_tema}")
+        else:
+            partes.append(f"a mais antiga dele no sino é de {m_own.group(1)}{_tema}")
+    elif m_old:
         if m_old.group(1) == dono:
             if dono == "Marcus":
                 partes.append(f"a tua mais antiga no sino é de {m_old.group(2)}")
+            elif dono == "Raven":
+                partes.append(f"a mais antiga dela no sino é de {m_old.group(2)}")
             else:
                 partes.append(f"a mais antiga dele no sino é de {m_old.group(2)}")
         else:
@@ -2725,6 +2741,25 @@ def _auditor_retrato() -> str:
     _mais_antiga = (
         min(_pendentes, key=lambda i: str(i.get("quando") or "")) if _pendentes else {}
     )
+
+    # Fase 2 do desenho da Cao (13/12): a mais antiga POR DONO com tema curto
+    # sanitizado, para a migalha de pendencias nao depender so da global.
+    def _norm_sino(cit: Any) -> str:
+        s = str(cit or "")
+        return "Mercurio" if s.lower().replace("ú", "u").startswith("mercur") else s
+
+    _sino_por_dono = ""
+    for _ag in ("Marcus", "Raven", "Mercurio"):
+        _cand = [i for i in _pendentes if _norm_sino(i.get("citado")) == _ag]
+        if not _cand:
+            continue
+        _mold = min(_cand, key=lambda i: str(i.get("quando") or ""))
+        _trecho = goblin_v2_mod.esconder_id_cru(
+            _cortar(str(_mold.get("trecho") or "sem trecho"), 48)
+        )
+        _sino_por_dono += (
+            f"; @{_ag} mais antiga: {str(_mold.get('quando') or '')[:10]} ({_trecho})"
+        )
     sino_txt = (
         f"@Raven {_sino_counts.get('Raven', 0)} · @Mercurio {_sino_counts.get('Mercurio', 0)} "
         f"· @Marcus {_sino_counts.get('Marcus', 0)} pendentes"
@@ -2734,6 +2769,7 @@ def _auditor_retrato() -> str:
             if _mais_antiga
             else ""
         )
+        + _sino_por_dono
         + "; obsessao do vigia: cacar pendencias por agente como placar do jogo — dono da vez de cada"
         " sino e o citado; cita o @agente da pendencia mais antiga e cobra ate fechar na rotina dele"
         + (
