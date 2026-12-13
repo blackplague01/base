@@ -245,23 +245,32 @@ function AvatarGoblin({
   tamanho,
   estado,
   rotulo,
+  animacao,
 }: {
   tamanho: 'grande' | 'pequeno'
   estado: EstadoGoblin
   /** Texto do estado quando difere do rotulo padrao (ex.: sem ligacao ao hub). */
   rotulo?: string
+  /** MVP Goblin animado por estado (spec c482a3e): video MP4 por cima do
+   * poster estatico; sem ficheiro ou com reduzir-movimento fica a imagem. */
+  animacao?: 'observando' | 'bravo'
 }) {
   const [semArte, setSemArte] = useState(false)
+  const [videoOk, setVideoOk] = useState(false)
   const base = import.meta.env.BASE_URL || '/atendimento/'
   const dimensao = tamanho === 'grande' ? 'h-11 w-11' : 'h-7 w-7'
   const ponto = tamanho === 'grande' ? 'h-3 w-3' : 'h-2.5 w-2.5'
+  const reduzMovimento =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
   return (
     <div
       className={`relative ${dimensao} shrink-0`}
       role="img"
-      aria-label={`Goblin — ${rotulo ?? ESTADO_ROTULO[estado]}`}
+      aria-label={`Goblin — ${rotulo ?? ESTADO_ROTULO[estado]}${animacao === 'bravo' ? ' · bravo (emergência)' : ''}`}
     >
-      <div className="h-full w-full overflow-hidden rounded-full border border-accent/60 bg-[#ded8cc]">
+      <div className="relative h-full w-full overflow-hidden rounded-full border border-accent/60 bg-[#ded8cc]">
         {semArte ? (
           <span className="flex h-full w-full items-center justify-center text-[#1c212b]">
             <ShieldCheck size={tamanho === 'grande' ? 20 : 14} />
@@ -276,6 +285,22 @@ function AvatarGoblin({
             onError={() => setSemArte(true)}
           />
         )}
+        {!semArte && animacao && !reduzMovimento ? (
+          <video
+            key={animacao}
+            className={`absolute inset-0 h-full w-full object-cover object-center ${videoOk ? '' : 'opacity-0'}`}
+            src={`${base}avatars/goblin-${animacao}.mp4`}
+            poster={`${base}avatars/goblin.png`}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+            onCanPlay={() => setVideoOk(true)}
+            onError={() => setVideoOk(false)}
+          />
+        ) : null}
       </div>
       <span
         aria-hidden="true"
@@ -667,6 +692,22 @@ export function PalacioHojeCard({
       }
       return null
     }
+    // Tiro 4 (Mercurio, 12/12): foto com link — o estado/link vem primeiro;
+    // so desvia para a lista sem foto com pedido explicito de foto.
+    // (O pulso ja tinha a guarda no hub; faltava a rota local do widget.)
+    if (
+      /foto/.test(t) &&
+      /(link|estado|publicad)/.test(t) &&
+      !/(sem foto|mostra.*foto|foto do post|foto da|quais.*foto|ver.*foto)/.test(t)
+    )
+      return 'Sim — foto com link: o estado e o link vem primeiro (publicado so com link real); so desvio para a lista sem foto com pedido explicito de foto.'
+    // Sondagem Fase A (12/12): "ordem certa" com matriz/formacao/final/post
+    // e o caminho da matriz — nunca a ordem comercial (preco/esboco).
+    if (/(ordem certa)/.test(t) && /(matriz|formacao|final|post)/.test(t))
+      return 'Sim — ordem certa: matriz, formacao, final, post. A matriz nao muda (nunca repinta, inverte nem apaga); final e matriz mais fundo mais moldura da serie, so com aval do Marcus e link real apos publicar.'
+    // Sondagem Fase A (12/12): vitrine vazia nao prova arte sumida.
+    if (/vitrine/.test(t) && /(sumiu|sumida|perdida|desapareceu)/.test(t))
+      return 'Nao — vitrine vazia nao prova arte sumida: pode ser tela que nao carregou. Confiro o acervo e a fonte antes de dizer que sumiu; sem provar, nao consta.'
     if (/(anota lacuna|anotar lacuna|erro vira nota|errou.*anota|anota.*erro)/.test(t)) {
       registarLacuna(pergunta, 'tiro de ensino do Mercurio: erro vira nota')
       return 'Sim — erro vira nota, Marcus: anoto a peça errada com a frase certa e a fonte; o que faltar digo não consta só sobre essa peça. Fica anotado para a Raven destilar.'
@@ -827,6 +868,13 @@ export function PalacioHojeCard({
           : !somLigado
             ? 'silenciado'
             : estadoAgente
+  // Goblin animado por estado (MVP c482a3e): bravo com emergencia aberta
+  // (pulso/erros ou urgentes por publicar); observando no resto. O MP4 e
+  // so a pele — sem ficheiro, o poster estatico continua a mostrar.
+  const goblinAnimacao: 'observando' | 'bravo' =
+    estadoVisivel === 'erro' || (emergencias?.length ?? 0) > 0 || (auditoria?.urgentes?.length ?? 0) > 0
+      ? 'bravo'
+      : 'observando'
   const urgentesAntesRef = useRef<string | null>(null)
   const audioCtxRef = useRef<AudioContext | null>(null)
   const ultimoSomRef = useRef(0)
@@ -1579,7 +1627,7 @@ export function PalacioHojeCard({
     return (
       <section className="rounded-[12px] border border-line bg-panel">
         <header className="flex items-center gap-2.5 border-b border-line px-3.5 py-2.5">
-          <AvatarGoblin tamanho="grande" estado={estadoVisivel} rotulo={rotuloEstado} />
+          <AvatarGoblin tamanho="grande" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} />
           <div className="min-w-0">
             <div className="truncate text-[13px] font-semibold text-txt">Goblin</div>
             <div className="truncate text-[10px] text-muted">
@@ -1869,7 +1917,7 @@ export function PalacioHojeCard({
       {erroLigacao && (
         <div className="mx-3.5 mt-2.5 rounded-[8px] border border-err/40 bg-err/10 p-2.5">
           <div className="flex items-center gap-1.5">
-            <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} />
+            <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} />
             <span className="text-[11px] font-semibold text-err">{MSG.semLigacaoTitulo}</span>
           </div>
           <div className="mt-0.5 text-[10px] text-err/80">
@@ -1881,7 +1929,7 @@ export function PalacioHojeCard({
       {ultimoErro && !erroLigacao && (
         <div className="mx-3.5 mt-2.5 rounded-[8px] border border-err/40 bg-err/10 p-2.5">
           <div className="flex items-center gap-1.5">
-            <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} />
+            <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} />
             <span className="text-[11px] font-semibold text-err">{MSG.provedorTitulo}</span>
           </div>
           <div className="mt-0.5 text-[10px] text-err/80">
@@ -1898,7 +1946,7 @@ export function PalacioHojeCard({
           auditoria.futuras_sem_foto.length > 0) && (
           <div className="mx-3.5 mt-2.5 rounded-[8px] border border-warn/40 bg-warn/10 p-2.5">
             <div className="flex items-center gap-1.5">
-              <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} />
+              <AvatarGoblin tamanho="pequeno" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} />
               <span className="text-[11px] font-semibold text-txt">Goblin</span>
               <span className="rounded-full bg-accent/15 px-1.5 py-0.5 text-[9px] font-bold text-accent">
                 AO VIVO

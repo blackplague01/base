@@ -1443,6 +1443,20 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
             "So conto, separo em fases, listo os exclusivos do Marcus primeiro "
             "e proponho textos; nunca executo sozinho."
         )
+    # Sondagem Fase A (12/12): mesma guarda da consulta previa — ordem com
+    # matriz e o caminho da matriz; vitrine vazia nao prova arte sumida.
+    if _tem("ordem certa") and _tem("matriz", "formacao", "formação", "final", "post"):
+        return cab + (
+            "sim — ordem certa: matriz, formacao, final, post. a matriz nao muda "
+            "(nunca repinta, inverte nem apaga); final e matriz mais fundo mais "
+            "moldura da serie, so com aval do Marcus e link real apos publicar."
+        )
+    if _tem("vitrine") and _tem("sumiu", "sumida", "perdida", "desapareceu"):
+        return cab + (
+            "nao — vitrine vazia nao prova arte sumida: pode ser tela que nao "
+            "carregou. confiro o acervo e a fonte antes de dizer que sumiu; "
+            "sem provar, nao consta."
+        )
     if _tem("ordem certa", "preco e esboco", "preço e esboço", "validar ideia", "pediu preco", "pediu preço"):
         return cab + (
             "ordem comercial: validar ideia, regiao, tamanho e foto primeiro; "
@@ -1599,6 +1613,21 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
                 "e proponho textos; nunca executo sozinho."
             )
         return None
+    # Sondagem Fase A (12/12): "ordem certa" com matriz/formacao/final/post
+    # e o caminho da matriz — nunca a ordem comercial (preco/esboco).
+    if _tem("ordem certa") and _tem("matriz", "formacao", "formação", "final", "post"):
+        return cab + (
+            "sim — ordem certa: matriz, formacao, final, post. a matriz nao muda "
+            "(nunca repinta, inverte nem apaga); final e matriz mais fundo mais "
+            "moldura da serie, so com aval do Marcus e link real apos publicar."
+        )
+    # Sondagem Fase A (12/12): vitrine vazia nao prova arte sumida.
+    if _tem("vitrine") and _tem("sumiu", "sumida", "perdida", "desapareceu"):
+        return cab + (
+            "nao — vitrine vazia nao prova arte sumida: pode ser tela que nao "
+            "carregou. confiro o acervo e a fonte antes de dizer que sumiu; "
+            "sem provar, nao consta."
+        )
     if _tem("ordem certa", "preco e esboco", "preço e esboço", "validar ideia", "pediu preco", "pediu preço"):
         return cab + (
             "ordem comercial: validar ideia, regiao, tamanho e foto primeiro; "
