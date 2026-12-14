@@ -89,6 +89,7 @@ export interface MensagemPonte {
   aguardando_quem?: string
   fechado_por?: string
   tipo_mesa?: 'projeto' | 'ajuste' | 'post' | 'campanha' | 'geral' | 'sistema'
+  sino_visto_em?: string
   _thread_pecas?: MensagemPonte[]
 }
 

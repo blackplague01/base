@@ -763,6 +763,11 @@ def enriquecer_chamados_mesa(
         item["de_efetivo"] = de_ef
         item["para_efetivo"] = para_ef
         item["tipo_mesa"] = _classificar_tipo_mesa(item)
+        _vp = item.get("visto_por") if isinstance(item.get("visto_por"), dict) else {}
+        _sino_visto = str(_vp.get("Goblin") or "")
+        if not _sino_visto and cid in leases:
+            _sino_visto = str(leases[cid].get("executando_desde") or "")
+        item["sino_visto_em"] = _sino_visto
 
         if item.get("resolvido"):
             item["estado_mesa"] = "fechado"
@@ -792,3 +797,30 @@ def enriquecer_chamados_mesa(
                     item["estado_mesa"] = "aberto"
         saida.append(item)
     return saida
+
+
+def marcar_visto_goblin(
+    payload: dict[str, Any],
+    *,
+    chamados_path: Path | None = None,
+) -> dict[str, Any]:
+    """Regista ciencia/toque do sino do Goblin no chamado (visto_por['Goblin'])."""
+    alvo_id = str((payload or {}).get("id") or "").strip()
+    if not alvo_id:
+        raise ValueError("id do chamado obrigatorio")
+    caminho = chamados_path or (Path(__file__).resolve().parent.parent / "canal_chamados_mercurio.json")
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    msgs = dados.get("mensagens") or []
+    agora_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    achou = False
+    for m in msgs:
+        if str(m.get("id") or "") == alvo_id:
+            vp = m.get("visto_por") if isinstance(m.get("visto_por"), dict) else {}
+            vp["Goblin"] = agora_iso
+            m["visto_por"] = vp
+            achou = True
+            break
+    if not achou:
+        raise ValueError("chamado nao encontrado")
+    caminho.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "id": alvo_id, "sino_visto_em": agora_iso}

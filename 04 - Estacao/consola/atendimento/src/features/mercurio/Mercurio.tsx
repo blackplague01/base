@@ -1,6 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
+  Bell,
+  BellRing,
   BookOpen,
+  CheckCircle2,
+  CircleDot,
+  Clock,
+  Loader2,
   ChevronDown,
   ChevronUp,
   Crown,
@@ -92,6 +98,17 @@ export function Mercurio({
   const [buscaDoc, setBuscaDoc] = useState('')
   const [mostrarConsultasMercurio, setMostrarConsultasMercurio] = useState(false)
   const [fiosExpandidos, setFiosExpandidos] = useState<Record<string, boolean>>({})
+  const marcarSinoGoblin = useMutation({
+    mutationFn: (id: string) =>
+      pedirPonte('/ponte-admin/chamado/sino-goblin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    },
+  })
   const [filtroMesa, setFiltroMesa] = useState<'aberto' | 'em_execucao' | 'aguardando' | 'fechado' | 'todos'>('aberto')
   const [agenteMesa, setAgenteMesa] = useState<'Todos' | 'Raven' | 'Mercurio' | 'Marcus' | 'Cão'>('Todos')
   const [tipoMesa, setTipoMesa] = useState<'todos' | 'projeto' | 'ajuste' | 'post' | 'campanha' | 'sistema' | 'geral'>('todos')
@@ -781,15 +798,27 @@ export function Mercurio({
                                         : 'border-rose-400/45 bg-rose-950/35 text-rose-200'
                                 }`}
                               >
-                                {est === 'fechado'
-                                  ? `✓ Fechado por ${raiz.fechado_por || raiz.resolvido_por || '—'}${raiz.resolvido_em ? ` · ${formatarHora(raiz.resolvido_em)}` : ''}`
-                                  : est === 'em_execucao'
-                                    ? `⟳ ${raiz.executando_por || 'Agente'} executando${raiz.executando_min != null ? ` há ${raiz.executando_min} min` : ''}`
-                                    : est === 'aguardando'
-                                      ? `⏳ ${raiz.aguardando_quem || 'aguardando'}`
-                                      : soObservacoes
-                                        ? '● Aberto (com notas)'
-                                        : '● Aberto'}
+                                {est === 'fechado' ? (
+                                  <>
+                                    <CheckCircle2 size={11} className="shrink-0" />
+                                    {`Fechado por ${raiz.fechado_por || raiz.resolvido_por || '—'}${raiz.resolvido_em ? ` · ${formatarHora(raiz.resolvido_em)}` : ''}`}
+                                  </>
+                                ) : est === 'em_execucao' ? (
+                                  <>
+                                    <Loader2 size={11} className="shrink-0 animate-spin" />
+                                    {`${raiz.executando_por || 'Agente'} executando${raiz.executando_min != null ? ` há ${raiz.executando_min} min` : ''}`}
+                                  </>
+                                ) : est === 'aguardando' ? (
+                                  <>
+                                    <Clock size={11} className="shrink-0" />
+                                    {raiz.aguardando_quem || 'aguardando'}
+                                  </>
+                                ) : (
+                                  <>
+                                    <CircleDot size={11} className="shrink-0" />
+                                    {soObservacoes ? 'Aberto (com notas)' : 'Aberto'}
+                                  </>
+                                )}
                               </span>
                               <span className="rounded bg-panel px-1.5 py-0.5 text-[9.5px] font-semibold text-muted">
                                 {rotTp[tp] || tp}
@@ -799,6 +828,33 @@ export function Mercurio({
                                   Cão
                                 </span>
                               )}
+                              {(() => {
+                                const sinoEm = raiz.sino_visto_em || raiz.visto_por?.Goblin || ''
+                                const jaVisto = !!sinoEm
+                                return (
+                                  <button
+                                    type="button"
+                                    disabled={marcarSinoGoblin.isPending}
+                                    onClick={(e) => {
+                                      e.stopPropagation()
+                                      marcarSinoGoblin.mutate(raiz.id)
+                                    }}
+                                    title={
+                                      jaVisto
+                                        ? `Visto pelo pulso do Goblin (${formatarHora(sinoEm)}) — clique para atualizar ciência`
+                                        : 'Tocar sino do Goblin: marcar este chamado como visto no pulso'
+                                    }
+                                    aria-label={jaVisto ? 'Chamado visto pelo Goblin' : 'Marcar ciência no sino do Goblin'}
+                                    className={`ml-auto inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition ${
+                                      jaVisto
+                                        ? 'border-emerald-500/45 bg-emerald-950/45 text-emerald-300 hover:bg-emerald-900/50'
+                                        : 'border-accent/60 bg-accent/15 text-accent hover:bg-accent/25'
+                                    } disabled:opacity-50`}
+                                  >
+                                    {jaVisto ? <Bell size={13} /> : <BellRing size={13} />}
+                                  </button>
+                                )
+                              })()}
                             </>
                           )
                         })()}

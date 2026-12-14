@@ -2192,6 +2192,7 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
             "/ponte-admin/chamado/editar",
             "/ponte-admin/chamado/remover",
             "/ponte-admin/chamados/higienizar",
+            "/ponte-admin/chamado/sino-goblin",
             "/ponte-admin/palacio/foto",
             "/ponte-admin/ingerir-drive",
             "/ponte-admin/mesa",
@@ -2276,6 +2277,8 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
                     res = remover_chamado(payload)
                 elif rota_bruta == "/ponte-admin/chamados/higienizar":
                     res = higienizar_chamados(payload)
+                elif rota_bruta == "/ponte-admin/chamado/sino-goblin":
+                    res = chamados_higiene.marcar_visto_goblin(payload)
                 elif rota_bruta == "/ponte-admin/palacio/foto":
                     res = chamados_store.editar_foto_palacio_item(payload)
                 else:

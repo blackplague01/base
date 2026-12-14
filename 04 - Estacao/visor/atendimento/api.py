@@ -3097,7 +3097,7 @@ def _auditor_retrato() -> str:
     chamados24_txt = (
         f"fechados {_ch24['fechados_24h']} nas ultimas 24h "
         f"(ultimo autor: {', '.join(f'{k} {v}' for k, v in _ch24['por_ultimo_autor'].items()) or 'nenhum'}), "
-        f"abertos {_ch24['abertos']}, parados>2h {_ch24['parados_mais_2h']}"
+        f"abertos {_ch24['abertos']} (vistos pelo sino: {_ch24.get('vistos_goblin', 0)}), parados>2h {_ch24['parados_mais_2h']}"
         + (
             f"; mais parado: {_ch24['mais_parado']['id']} ({_ch24['mais_parado']['horas']}h)"
             if _ch24["mais_parado"] else ""
