@@ -32,6 +32,7 @@ from . import chamados_higiene as chamados_higiene_mod
 from . import chamados_store as chamados_store_mod
 from . import goblin_v2 as goblin_v2_mod
 from . import goblin_ollama as goblin_ollama_mod
+from . import goblin_estrelinhas as goblin_estrelinhas_mod
 from . import palco_migalhas as palco_migalhas_mod
 
 LOG = logging.getLogger("atendimento")
@@ -4056,6 +4057,7 @@ def auditor_pulso(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         "travessia": estado.get("travessia") or "",
         "emergencias_pulso": estado.get("emergencias") or {},
         "cerca_stats": estado.get("cerca_stats") or {},
+        "estrelinhas": goblin_estrelinhas_mod.resumo_painel(estado),
         "sino_mudancas": (estado.get("sino_mudancas") or [])[-5:],
         "frenesi_alerta": estado.get("frenesi_alerta") or {},
         "segmentos": estado.get("segmentos") or {},

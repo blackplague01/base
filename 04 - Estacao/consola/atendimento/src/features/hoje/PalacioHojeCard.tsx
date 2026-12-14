@@ -28,6 +28,7 @@ import { navegar } from '../../shell/useRota'
 import type { ChamadoAbertoResumo, PalacioAuditoria, PalacioChamados24h, PalacioDia, PalacioEmergencia, PalacioItem } from '../../types/api'
 import { get, post } from '../../lib/api'
 import { contarPlacar, itemN, listarIdsCompacto, sortearSemRepetir } from './respostaLocal'
+import { GoblinEstrelinhasBar, type GoblinEstrelinhasDados } from './GoblinEstrelinhasBar'
 import { MarkdownSimples } from './MarkdownSimples'
 import {
   useAddPalacio,
@@ -271,7 +272,7 @@ function AvatarGoblin({
   const [semArte, setSemArte] = useState(false)
   const [videoOk, setVideoOk] = useState(false)
   const base = import.meta.env.BASE_URL || '/atendimento/'
-  const dimensao = tamanho === 'grande' ? 'h-16 w-16' : 'h-8 w-8'
+  const dimensao = tamanho === 'grande' ? 'h-20 w-20' : 'h-8 w-8'
   const ponto = tamanho === 'grande' ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'
   const reduzMovimento =
     typeof window !== 'undefined' &&
@@ -489,6 +490,7 @@ export function PalacioHojeCard({
         duracao_s?: number
         lacuna_tempo?: string
         segmentos?: Record<string, string>
+        estrelinhas?: GoblinEstrelinhasDados
         frenesi_alerta?: { id?: string; citado?: string; frase?: string; quando?: string }
       }>(
         '/auditor/pulso?forcar=1',
@@ -1948,9 +1950,12 @@ export function PalacioHojeCard({
           : MSG.aCarregar
     return (
       <section className="rounded-[12px] border border-line bg-panel">
-        <header className="flex items-center gap-2.5 border-b border-line px-3.5 py-2.5">
-          <AvatarGoblin tamanho="grande" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} chamadas={contagensSino.reduce((a, b) => a + b, 0)} />
-          <div className="min-w-0">
+        <header className="flex items-start gap-3 border-b border-line px-3.5 py-2.5">
+          <div className="flex shrink-0 flex-col items-center">
+            <AvatarGoblin tamanho="grande" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} chamadas={contagensSino.reduce((a, b) => a + b, 0)} />
+            <GoblinEstrelinhasBar estrelinhas={pulsoQ.data?.estrelinhas} />
+          </div>
+          <div className="min-w-0 flex-1 pt-0.5">
             <div className="truncate text-[13px] font-semibold text-txt">Goblin</div>
             <div className="truncate text-[10px] text-muted">
               {MSG.subtituloChat}
@@ -1961,6 +1966,14 @@ export function PalacioHojeCard({
             >
               {atividadeCabecalho}
             </div>
+            {pulsoQ.data?.estrelinhas?.impulso ? (
+              <div
+                className="mt-0.5 truncate text-[9.5px] text-[#c9a227]/90"
+                title={pulsoQ.data.estrelinhas.impulso}
+              >
+                {pulsoQ.data.estrelinhas.impulso}
+              </div>
+            ) : null}
           </div>
           <span
             className={`ml-auto rounded-full px-1.5 py-0.5 text-[9px] font-bold ${seloEstado.classe}`}
