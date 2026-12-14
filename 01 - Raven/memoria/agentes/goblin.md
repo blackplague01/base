@@ -34,3 +34,9 @@ O Palácio e o banco são da **Raven**; a vitrine é do **Mercúrio**; as mãos 
 ---
 
 **Ver também:** biblioteca operacional completa em `04 - Estacao\visor\atendimento\goblin\` (README, FICHA-DIA + schema, PAINEIS, LIMITES-E-GAMIFICACAO, PLANO-VISUAL-V2, ERROS-E-DIVERGENCIAS); skill `auditor-palacio`; árvore em [[raven_arvore_processos_conexoes_agentes]].
+
+## Atualização 2026-12-14
+
+- **Cerca determinística (Camada 1, `d60f694`) e Forma (Camada 2, `b874f67`):** `cercar_saida_boca` + `cerca_stats` em `goblin_v2.py` cobrindo `pulso_previa`, `pulso_emergencia`, `provider_ok` e `provider_erro`; zero PII (mesmo em `/oi`), zero ID cru, zero ISO, zero cabeçalho/bloco de regras recitado; resumo do Palácio só quando perguntado, quando muda ou no fecho da cena (provado **8/8**).
+- **Rota externa de diálogo (`efd0f86`, `ponte_goblin.py`):** `POST /muse/goblin/dialogo` na Ponte `:8778` (Funnel `blackplague.tail05a46b.ts.net`), Bearer do cofre, `chamador` `cao`/`mercurio`, modo `somente_dialogo`, rate-limit `6/min`, chave `goblin.dialogo_ponte_ativo`, provada **7/7**.
+- **Motor atual:** Pulso 100% Python (zero token); LLM titular local `raven-local/qwen2.5:1.5b` (Ollama) com fallback gratuito `opencode-go/muse-ember-1.1-free`.

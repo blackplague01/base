@@ -186,6 +186,33 @@ def gerar_openapi(public_base_url: str) -> dict[str, Any]:
                     "responses": {"200": {"description": "Ponte ativa"}},
                 }
             },
+            "/goblin/dialogo": {
+                "post": {
+                    "operationId": "goblinDialogo",
+                    "summary": "Diálogo estreito e cercado com o Goblin (somente conversa, zero PII, rate-limit 6/min por chamador)",
+                    "requestBody": {
+                        "required": True,
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": ["chamador", "mensagem"],
+                                    "properties": {
+                                        "chamador": {"type": "string", "enum": ["cao", "mercurio"]},
+                                        "mensagem": {"type": "string", "maxLength": 600},
+                                    },
+                                }
+                            }
+                        },
+                    },
+                    "responses": {
+                        "200": {"description": "Resposta do Goblin já cercada (Camada 1/2)"},
+                        "403": {"description": "Chamador não autorizado"},
+                        "429": {"description": "Rate-limit ou corrida em curso"},
+                        "503": {"description": "Rota desligada em preferencias_painel.json"},
+                    },
+                }
+            },
             "/status": {
                 "get": {
                     "operationId": "getAtendimentoStatus",

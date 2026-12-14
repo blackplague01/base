@@ -101,3 +101,9 @@ Ao lado do [[golem|Golem]] (a mão de ferro na Dell), **Mercúrio** é o segundo
 * Opera no Ofício: `02 - ArtOfBlackPlague/processo/ponte-muse-raven.md` · `04 - Estacao/visor/atendimento/PONTE_MUSE_RAVEN.md`.
 * Regras de preço: `02 - ArtOfBlackPlague/processo/orcamento.md`.
 * Casa: [[raven_primeira_pagina|a Primeira Página]].
+
+## Atualização 2026-12-14
+
+- **Ponte unificada `:8778` + nova rota de diálogo (`efd0f86`):** `POST https://blackplague.tail05a46b.ts.net/muse/goblin/dialogo` disponível para `chamador: "mercurio"` e `"cao"` (mesmo Bearer do cofre, rate-limit `6/min`, só conversa cercada, documentada em `/muse/openapi.json`).
+- **Tailnet confirmada:** conta `fogassabass@`, `blackplague` (`100.78.167.99`), `macbunto` (`100.81.143.32`, 4ms), `muse-1` (`100.91.120.3`).
+- **Espelho Git:** `mirror-2026-12-12` atualizado com Camada 1 (`d60f694`), Camada 2 (`b874f67`), Palco/Debug das artes (`004d6aa`–`32c32b2`) e rota de diálogo (`efd0f86`).

@@ -119,3 +119,9 @@ Invoke-WebRequest "http://127.0.0.1:8778/ponte-admin/arte/foto?g=posts&a=11-12-f
 - Reforma do painel: o que cada aba se torna, correções, fases e prova → `04 - Estacao/visor/atendimento/PLANO_REFORMA_ATENDIMENTO.md`
 - Plano de execução e registo de provas → `04 - Estacao\01-planos\Estacao\plano-execucao-chamados-mercurio-2026-12-08.md`
 - O dia-a-dia do Palácio → `01 - Raven\memoria\raven_diario.md`
+
+## Atualização 2026-12-14 — Boca do Goblin, Rota de Diálogo e Palco
+
+- **Cerca e Forma do Goblin (`d60f694`, `b874f67`):** `goblin_v2.cercar_saida_boca` + `cerca_stats` protegem todos os 4 caminhos (`pulso_previa`, `pulso_emergencia`, `provider_ok`, `provider_erro`) e `/oi` (nunca libera PII); bloco de regras nunca é resposta; resumo do Palácio só sob demanda.
+- **Rota estreita de diálogo (`efd0f86`, `ponte_goblin.py`):** `POST /muse/goblin/dialogo` na Ponte `:8778` (Funnel `https://blackplague.tail05a46b.ts.net/muse/goblin/dialogo`, conta Tailscale `fogassabass@`, `macbunto` 4ms), mesmo Bearer do cofre, `chamador: cao | mercurio`, `somente_dialogo=True`, rate-limit `6/min`, chave liga/desliga `goblin.dialogo_ponte_ativo`, auditoria sem PII em `muse_auditoria.log` e schema em `/muse/openapi.json`.
+- **Debug das artes / Palco (`004d6aa`–`32c32b2`):** painel lateral exibe e permite editar inline Nome, Legenda (`observacao`, opcional para stories), Dia/Hora, Formato, Estado, Série/Matéria e Link; seletor de papel da carta (`Capa`, `Frame`, `Final`, `Matriz`, `Fundo`); botão `Trash2` de exclusão em pilhas planejadas, subpilhas de campanha, avulsos e grade filtrada (matrizes do acervo, coleções de origem, campanhas-mãe e postados permanecem protegidos).
