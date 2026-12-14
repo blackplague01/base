@@ -824,3 +824,39 @@ def marcar_visto_goblin(
         raise ValueError("chamado nao encontrado")
     caminho.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
     return {"ok": True, "id": alvo_id, "sino_visto_em": agora_iso}
+
+
+def rastrear_chamados_vistos_goblin(
+    mensagens: list[dict[str, Any]],
+    mapa_anterior: dict[str, str] | None,
+    *,
+    inv_path: Path = _INVOCACOES_MESA_PATH,
+    agora: datetime | None = None,
+) -> tuple[dict[str, str], list[str]]:
+    """Acompanha chamados marcados com o sino do Goblin e sinaliza mudancas de estado."""
+    enr = enriquecer_chamados_mesa(mensagens, inv_path=inv_path, agora=agora)
+    ant = dict(mapa_anterior or {})
+    novo_mapa: dict[str, str] = {}
+    mudancas: list[str] = []
+    for item in enr:
+        cid = str(item.get("id") or "")
+        if not cid:
+            continue
+        if not str(item.get("sino_visto_em") or ""):
+            continue
+        est = str(item.get("estado_mesa") or "aberto")
+        novo_mapa[cid] = est
+        if cid in ant and ant[cid] != est:
+            assunto = " ".join(str(item.get("assunto") or "chamado").split())[:56]
+            if est == "em_execucao":
+                quem = item.get("executando_por") or "agente"
+                mudancas.append(f"Sino: «{assunto}» entrou em execução ({quem})")
+            elif est == "fechado":
+                quem = item.get("fechado_por") or item.get("resolvido_por") or "agente"
+                mudancas.append(f"Sino: «{assunto}» foi fechado por {quem}")
+            elif est == "aguardando":
+                quem = item.get("aguardando_quem") or "aguardando"
+                mudancas.append(f"Sino: «{assunto}» passou para {quem}")
+            else:
+                mudancas.append(f"Sino: «{assunto}» mudou {ant[cid]} → {est}")
+    return novo_mapa, mudancas

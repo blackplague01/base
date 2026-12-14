@@ -1611,9 +1611,38 @@ def testar_enriquecer_mesa() -> None:
         ok(por_id["chm_aguard"]["tipo_mesa"] == "post", "tipo post classificado")
         ok(por_id["chm_fech"]["estado_mesa"] == "fechado" and por_id["chm_fech"]["fechado_por"] == "Raven" and por_id["chm_fech"]["tipo_mesa"] == "projeto", "fechado + tipo projeto")
 
+
+def testar_rastreio_sino_goblin() -> None:
+    import datetime as _dt
+    from atendimento import chamados_higiene as ch
+
+    with tempfile.TemporaryDirectory(prefix="sino-rast-") as tmp:
+        inv_p = Path(tmp) / "inv.json"
+        agora = _dt.datetime(2026, 12, 14, 16, 0, tzinfo=_dt.timezone.utc)
+        inv_p.write_text(json.dumps({"invocacoes": []}), encoding="utf-8")
+
+        m1 = [{"id": "chm_proj1", "de": "Raven", "para": "Cão", "assunto": "Animação Goblin no sino", "resolvido": False, "visto_por": {"Goblin": "2026-12-14T15:50:00+00:00"}}]
+        mapa1, mud1 = ch.rastrear_chamados_vistos_goblin(m1, {}, inv_path=inv_p, agora=agora)
+        ok(mapa1.get("chm_proj1") == "aberto" and mud1 == [], "1a batida so regista estado inicial sem alarme falso")
+
+        # Transicao para em_execucao via lease
+        inv_p.write_text(json.dumps({"invocacoes": [{"id": "inv_x", "fio_id": "chm_proj1", "estado": "em_curso", "citado": "Raven", "pegou_em": "2026-12-14T15:55:00+00:00", "lease_expira_em": "2026-12-14T16:30:00+00:00"}]}), encoding="utf-8")
+        mapa2, mud2 = ch.rastrear_chamados_vistos_goblin(m1, mapa1, inv_path=inv_p, agora=agora)
+        ok(mapa2.get("chm_proj1") == "em_execucao" and len(mud2) == 1 and "entrou em execução (Raven)" in mud2[0], "avisa entrada em execucao")
+
+        # Transicao para fechado
+        m2 = [{**m1[0], "resolvido": True, "resolvido_por": "Cão"}]
+        mapa3, mud3 = ch.rastrear_chamados_vistos_goblin(m2, mapa2, inv_path=inv_p, agora=agora)
+        ok(mapa3.get("chm_proj1") == "fechado" and len(mud3) == 1 and "foi fechado por Cão" in mud3[0], "avisa fechamento por quem fechou")
+
+        # Batida seguinte sem mudanca -> lista vazia
+        _, mud4 = ch.rastrear_chamados_vistos_goblin(m2, mapa3, inv_path=inv_p, agora=agora)
+        ok(mud4 == [], "batida sem mudanca nao repete alerta")
+
 if __name__ == "__main__":
     testar_higiene_arquivo()
     testar_ponte_goblin_dialogo()
     testar_enriquecer_mesa()
+    testar_rastreio_sino_goblin()
     correr_testes()
     print(f"OK — {VERIFICACOES} verificacoes da Ponte Mercurio passaram.")

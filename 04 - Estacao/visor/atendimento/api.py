@@ -28,6 +28,7 @@ from urllib.parse import quote
 from . import __version__, agenda as agenda_mod, clientes as clientes_mod, db
 from . import interacoes as interacoes_mod, palacio as palacio_mod
 from . import blocos as blocos_mod, publicacoes as publicacoes_mod
+from . import chamados_higiene as chamados_higiene_mod
 from . import chamados_store as chamados_store_mod
 from . import goblin_v2 as goblin_v2_mod
 from . import goblin_ollama as goblin_ollama_mod
@@ -1278,6 +1279,8 @@ _PULSO_CAMPOS = (
     "frenesi_devolucoes", "frenesi_severidade", "em_curso_stats", "chamado_stats",
     "higiene_canal_dia",
     "cerca_stats",
+    "sino_acompanhados",
+    "sino_mudancas",
 )
 
 
@@ -1772,6 +1775,18 @@ def _pulso_bater() -> dict[str, Any]:
             velho = anterior.get(nome, "")
             if novo and novo != velho:
                 mudancas.append(f"{nome}: {novo[:220]}")
+        try:
+            _caixa_sino = json.loads(CHAMADOS_PATH.read_text(encoding="utf-8"))
+            _msgs_sino = _caixa_sino.get("mensagens") or []
+            _novo_acomp, _mud_sino = chamados_higiene_mod.rastrear_chamados_vistos_goblin(
+                _msgs_sino, _PULSO.get("sino_acompanhados") or {}
+            )
+            _PULSO["sino_acompanhados"] = _novo_acomp
+            if _mud_sino:
+                _PULSO["sino_mudancas"] = (list(_PULSO.get("sino_mudancas") or []) + _mud_sino)[-10:]
+                mudancas.extend(_mud_sino)
+        except Exception:
+            pass
         _PULSO["retrato"] = retrato
         _PULSO["quando"] = db.iso()
         _PULSO["diff"] = " | ".join(mudancas) if mudancas else "sem mudancas face a batida anterior"
@@ -3964,6 +3979,7 @@ def auditor_pulso(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         "travessia": estado.get("travessia") or "",
         "emergencias_pulso": estado.get("emergencias") or {},
         "cerca_stats": estado.get("cerca_stats") or {},
+        "sino_mudancas": (estado.get("sino_mudancas") or [])[-5:],
         "frenesi_alerta": estado.get("frenesi_alerta") or {},
         "segmentos": estado.get("segmentos") or {},
         "historico": (estado.get("historico") or [])[-10:],
