@@ -325,13 +325,30 @@ function AvatarGoblin({
         : animacao
           ? `goblin-${animacao}`
           : ''
+  const descTooltipAnim =
+    nomeFicheiroAnim === 'goblin-sino-frenetico'
+      ? `Sino frenético — ${chamadas ?? 0} chamada(s) pendente(s) no sino do Palácio.`
+      : nomeFicheiroAnim === 'goblin-quarta-parede'
+        ? 'Quarta parede — o Goblin olha direto para você na tocaia.'
+        : nomeFicheiroAnim === 'goblin-idle-arcado-osso'
+          ? 'Vigília calma — aguardando a próxima batida do pulso.'
+          : nomeFicheiroAnim === 'goblin-bravo'
+            ? 'Bravo — pendências ou atrasos acumulados pedindo atenção.'
+            : nomeFicheiroAnim === 'goblin-inquieto'
+              ? 'Inquieto — movimento no radar de pendências.'
+              : 'Observando — vigia ativo acompanhando o pulso do Palácio.'
   return (
     <div
-      className={`relative ${dimensao} shrink-0`}
+      className={`group/av relative ${dimensao} shrink-0`}
       role="img"
       aria-label={`Goblin — ${rotulo ?? ESTADO_ROTULO[estado]}${rotuloAnimacao}`}
-      title={`${rotulo ?? ESTADO_ROTULO[estado]}${rotuloAnimacao} · ${chamadas ?? 0} chamadas pendentes no sino (fonte: segmento SINO do pulso)`}
     >
+      <div className="pointer-events-none absolute left-1/2 top-full z-40 mt-1.5 w-52 -translate-x-1/2 rounded-[8px] border border-[#c9a227]/60 bg-[#0c0d13]/95 px-2.5 py-1.5 text-left opacity-0 shadow-xl backdrop-blur transition-opacity duration-150 group-hover/av:opacity-100">
+        <div className="text-[10.5px] font-bold text-[#c9a227]">
+          {rotulo ?? ESTADO_ROTULO[estado]}{rotuloAnimacao}
+        </div>
+        <div className="mt-0.5 text-[10px] leading-snug text-txt/90">{descTooltipAnim}</div>
+      </div>
       <div
         className={`relative h-full w-full overflow-hidden rounded-full border border-accent/60 bg-[#ded8cc] ${
           animacao === 'frenesi' ? 'ring-2 ring-err animate-pulse' : ''

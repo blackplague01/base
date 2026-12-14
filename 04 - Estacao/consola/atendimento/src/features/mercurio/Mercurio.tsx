@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  Bell,
   BookOpen,
   CheckCircle2,
   CircleDot,
@@ -830,39 +829,68 @@ export function Mercurio({
                               {(() => {
                                 const sinoEm = raiz.sino_visto_em || raiz.visto_por?.Goblin || ''
                                 const jaVisto = !!sinoEm
+                                const infoGoblin =
+                                  est === 'fechado'
+                                    ? {
+                                        arq: 'goblin-fechado.mp4',
+                                        titulo: 'Fechado no livrinho',
+                                        desc: `Encerrado por ${raiz.fechado_por || raiz.resolvido_por || 'agente'} — o Goblin riscou este chamado.`,
+                                        borda: 'border-emerald-500/60 ring-emerald-400/30',
+                                      }
+                                    : est === 'em_execucao'
+                                      ? {
+                                          arq: 'goblin-executando.mp4',
+                                          titulo: 'Em execução',
+                                          desc: `${raiz.executando_por || 'Agente'} executando há ${raiz.executando_min ?? 0} min (lease ativo).`,
+                                          borda: 'border-violet-400/70 ring-violet-400/40',
+                                        }
+                                      : est === 'aguardando'
+                                        ? {
+                                            arq: 'goblin-aguardando.mp4',
+                                            titulo: 'Aguardando na soleira',
+                                            desc: `${raiz.aguardando_quem || 'Aguardando aval'} — o Goblin espera decisão sem cobrar à toa.`,
+                                            borda: 'border-amber-400/70 ring-amber-400/35',
+                                          }
+                                        : jaVisto
+                                          ? {
+                                              arq: 'goblin-visto.mp4',
+                                              titulo: 'Visto pelo Goblin',
+                                              desc: `Ciência registrada no pulso (${formatarHora(sinoEm)}) — acompanhando transições.`,
+                                              borda: 'border-emerald-500/55 ring-emerald-400/25',
+                                            }
+                                          : {
+                                              arq: 'goblin-sino-frenetico.mp4',
+                                              titulo: 'Sino frenético (sem ciência)',
+                                              desc: 'Chamado aberto ainda sem ciência do Goblin — clique para marcar como visto no pulso.',
+                                              borda: 'border-[#c9a227]/80 ring-[#c9a227]/45',
+                                            }
                                 return (
-                                  <button
-                                    type="button"
-                                    disabled={marcarSinoGoblin.isPending}
-                                    onClick={(e) => {
-                                      e.stopPropagation()
-                                      marcarSinoGoblin.mutate(raiz.id)
-                                    }}
-                                    title={
-                                      jaVisto
-                                        ? `Visto pelo pulso do Goblin (${formatarHora(sinoEm)}) — clique para atualizar ciência`
-                                        : 'Tocar sino do Goblin: marcar este chamado como visto no pulso'
-                                    }
-                                    aria-label={jaVisto ? 'Chamado visto pelo Goblin' : 'Marcar ciência no sino do Goblin'}
-                                    className={`ml-auto inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border transition ${
-                                      jaVisto
-                                        ? 'border-emerald-500/45 bg-emerald-950/45 text-emerald-300 hover:bg-emerald-900/50'
-                                        : 'border-accent/70 bg-black/70 text-accent ring-1 ring-accent/40 hover:ring-accent'
-                                    } disabled:opacity-50`}
-                                  >
-                                    {jaVisto ? (
-                                      <Bell size={14} />
-                                    ) : (
+                                  <div className="group/goblin relative ml-auto shrink-0">
+                                    <button
+                                      type="button"
+                                      disabled={marcarSinoGoblin.isPending}
+                                      onClick={(e) => {
+                                        e.stopPropagation()
+                                        marcarSinoGoblin.mutate(raiz.id)
+                                      }}
+                                      aria-label={`${infoGoblin.titulo}: ${infoGoblin.desc}`}
+                                      className={`inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border bg-[#0c0d13] ring-1 transition hover:scale-105 ${infoGoblin.borda} disabled:opacity-50`}
+                                    >
                                       <video
-                                        src={`${import.meta.env.BASE_URL}avatars/goblin-sino-frenetico.mp4`}
+                                        key={infoGoblin.arq}
+                                        src={`${import.meta.env.BASE_URL}avatars/${infoGoblin.arq}`}
                                         autoPlay
                                         loop
                                         muted
                                         playsInline
                                         className="h-full w-full object-cover"
                                       />
-                                    )}
-                                  </button>
+                                    </button>
+                                    <div className="pointer-events-none absolute bottom-full right-0 z-30 mb-1.5 w-56 rounded-[8px] border border-[#c9a227]/60 bg-[#0c0d13]/95 px-2.5 py-1.5 text-left opacity-0 shadow-xl backdrop-blur transition-opacity duration-150 group-hover/goblin:opacity-100">
+                                      <div className="text-[10.5px] font-bold text-[#c9a227]">{infoGoblin.titulo}</div>
+                                      <div className="mt-0.5 text-[10px] leading-snug text-txt/90">{infoGoblin.desc}</div>
+                                    </div>
+                                  </div>
                                 )
                               })()}
                             </>
