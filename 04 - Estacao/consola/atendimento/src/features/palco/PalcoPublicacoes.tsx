@@ -21,6 +21,7 @@ import {
 } from '../mercurio/ponteMercurio'
 import { basePonteFotoUrl, ModalFotoChamado } from '../mercurio/ModalFotoChamado'
 import { PublicacaoCard, type PilarInstagram } from '../hoje/PublicacaoCard'
+import { ThumbImg } from './ThumbImg'
 
 type ModoVisao = 'campanha' | 'fases' | 'cronologico'
 type FiltroFormato = 'todos' | 'feed' | 'carrossel' | 'story' | 'reels'
@@ -416,11 +417,51 @@ export function PalcoPublicacoes({
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
+          <div
+            className={`grid grid-cols-1 gap-2.5 ${campanhas.length > 1 ? 'lg:grid-cols-2' : ''}`}
+          >
             {campanhas.map((c) => {
               const est = CAMPANHA_ESTADO_ESTILO[c.estado] ?? CAMPANHA_ESTADO_ESTILO.planejada
               const pct = c.total_ativas > 0 ? Math.round((c.publicadas / c.total_ativas) * 100) : 0
               const selecionada = campanhaFiltro === c.id
+              // Agrupa pilhas/dias dentro desta campanha para o leque visual
+              const pilhasDaCamp = (() => {
+                const mapaP = new Map<
+                  string,
+                  {
+                    chave: string
+                    rotulo: string
+                    dia: string
+                    formato: string
+                    itens: PublicacaoHojeItem[]
+                    fotos: string[]
+                    pubCount: number
+                  }
+                >()
+                for (const p of ativas.filter((x) => x.campanha_id === c.id)) {
+                  const info = chavePilhaDaPub(p)
+                  const reg = mapaP.get(info.chave) ?? {
+                    chave: info.chave,
+                    rotulo:
+                      p.formato === 'story' && p.dia
+                        ? `Story ${fmtDataCurta(p.dia)}`
+                        : `${p.formato === 'carrossel' ? 'Carrossel' : p.formato === 'reels' ? 'Reel' : 'Post'} ${fmtDataCurta(p.dia || '')}`,
+                    dia: p.dia || '',
+                    formato: p.formato,
+                    itens: [],
+                    fotos: [],
+                    pubCount: 0,
+                  }
+                  reg.itens.push(p)
+                  if (p.estado === 'publicado' || p.feito) reg.pubCount += 1
+                  const fts = p.fotos?.length ? p.fotos : p.foto ? [p.foto] : []
+                  for (const f of fts) {
+                    if (f && !reg.fotos.includes(f)) reg.fotos.push(f)
+                  }
+                  mapaP.set(info.chave, reg)
+                }
+                return Array.from(mapaP.values()).sort((a, b) => a.dia.localeCompare(b.dia))
+              })()
               return (
                 <div
                   key={c.id}
@@ -510,6 +551,109 @@ export function PalcoPublicacoes({
                       {c.por_formato.reels > 0 ? ` · ${c.por_formato.reels} reels` : ''}
                     </span>
                   </div>
+
+                  {/* Leque visual de pilhas por dia dentro desta campanha */}
+                  {pilhasDaCamp.length > 0 && (
+                    <div className="pt-1">
+                      <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wide text-muted">
+                        <span>Pilhas por dia nesta campanha ({pilhasDaCamp.length})</span>
+                        {pilhaFiltro !== 'todas' && (
+                          <button
+                            type="button"
+                            onClick={() => setPilhaFiltro('todas')}
+                            className="normal-case text-accent hover:underline"
+                          >
+                            Ver todas as pilhas
+                          </button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                        {pilhasDaCamp.map((pl) => {
+                          const ativaPilha = pilhaFiltro === pl.chave
+                          const tudoPub = pl.itens.length > 0 && pl.pubCount === pl.itens.length
+                          const parcialPub = pl.pubCount > 0 && !tudoPub
+                          const temFoto = pl.fotos.length > 0
+                          const seloTxt = tudoPub
+                            ? 'Postado'
+                            : parcialPub
+                              ? 'Parcial'
+                              : temFoto
+                                ? 'Planejado'
+                                : 'Sem foto'
+                          const seloCor = tudoPub
+                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
+                            : parcialPub
+                              ? 'bg-amber-400/20 text-amber-200 border-amber-400/50'
+                              : temFoto
+                                ? 'bg-sky-400/20 text-sky-200 border-sky-400/45'
+                                : 'bg-panel text-muted border-line'
+                          const idsLabel = pl.itens
+                            .map((i) => (i.palacio_id != null ? `#${i.palacio_id}` : ''))
+                            .filter(Boolean)
+                            .join(', ')
+                          return (
+                            <button
+                              key={pl.chave}
+                              type="button"
+                              onClick={() => {
+                                setCampanhaFiltro(c.id)
+                                setPilhaFiltro(ativaPilha ? 'todas' : pl.chave)
+                              }}
+                              title={`${pl.rotulo} (${idsLabel}) — clique para filtrar esta pilha`}
+                              className={`group flex flex-col overflow-hidden rounded-[9px] border p-2 text-left transition ${
+                                ativaPilha
+                                  ? 'border-accent bg-accent/10 ring-1 ring-accent/50'
+                                  : 'border-line bg-bg/80 hover:border-accent/55'
+                              }`}
+                            >
+                              <div className="relative h-24 w-full">
+                                {temFoto ? (
+                                  pl.fotos.slice(0, 3).map((fotoUrl, idx, arr) => {
+                                    const centro = (arr.length - 1) / 2
+                                    const off = idx - centro
+                                    return (
+                                      <span
+                                        key={fotoUrl}
+                                        className="absolute left-1/2 top-1/2 shadow-[0_4px_12px_rgba(0,0,0,0.45)] transition-transform group-hover:scale-105"
+                                        style={{
+                                          transform: `translate(-50%,-52%) rotate(${off * 7}deg) translateX(${off * 18}px)`,
+                                          zIndex: idx + 1,
+                                        }}
+                                      >
+                                        <ThumbImg
+                                          rel={fotoUrl}
+                                          alt={pl.rotulo}
+                                          className="h-20 w-16 rounded-[5px] border border-white/25 bg-[#12131a] object-cover"
+                                        />
+                                      </span>
+                                    )
+                                  })
+                                ) : (
+                                  <div className="flex h-full w-full items-center justify-center rounded-[6px] border border-dashed border-line/80 bg-panel2/40 text-[10px] text-muted">
+                                    sem imagem
+                                  </div>
+                                )}
+                                <span
+                                  className={`absolute right-0.5 top-0.5 z-10 rounded-full border px-1.5 py-0.2 text-[8.5px] font-bold uppercase backdrop-blur ${seloCor}`}
+                                >
+                                  {seloTxt}
+                                </span>
+                                <span className="absolute bottom-0.5 right-0.5 z-10 rounded-full bg-black/75 px-1.5 py-0.2 font-mono text-[9px] font-bold text-white tabular-nums">
+                                  {pl.fotos.length > 0 ? `${pl.fotos.length} img` : `${pl.itens.length} pç`}
+                                </span>
+                              </div>
+                              <div className="mt-1.5 truncate text-[11px] font-semibold text-txt">
+                                {pl.rotulo}
+                              </div>
+                              <div className="truncate font-mono text-[9.5px] text-muted">
+                                {idsLabel || `${pl.itens.length} peça(s)`}
+                              </div>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Ações rápidas da campanha */}
                   <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]">
