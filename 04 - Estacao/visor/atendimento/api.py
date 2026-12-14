@@ -1276,6 +1276,7 @@ _PULSO_CAMPOS = (
     "travessia", "segmentos", "emergencias", "historico", "frenesi_episodio",
     "frenesi_devolucoes", "frenesi_severidade", "em_curso_stats", "chamado_stats",
     "higiene_canal_dia",
+    "cerca_stats",
 )
 
 
@@ -3439,11 +3440,39 @@ def _sino_varrer_origens() -> None:
         pass
 
 
+def _cercar_boca(texto: str, origem: str, *, permitir_parede: bool = False) -> str:
+    limpo, cortes = goblin_v2_mod.cercar_saida_boca(texto, permitir_parede=permitir_parede)
+    if sum(cortes.values()) > 0:
+        with _PULSO_LOCK:
+            _PULSO["cerca_stats"] = goblin_v2_mod.registrar_cerca_stats(
+                _PULSO.get("cerca_stats"), origem, cortes
+            )
+        _guardar_pulso_persistido()
+    return limpo
+
+
 def _auditor_atualizar(job_id: str, **campos: Any) -> None:
     final: dict[str, Any] | None = None
     with _AUDITOR_LOCK:
         job = _AUDITOR_JOBS.get(job_id)
         if job is not None:
+            permitir_parede = str(job.get("mensagem") or "").strip().lower().startswith("/oi")
+            _erro_str = str(campos.get("erro") or "")
+            origem = (
+                "pulso_emergencia"
+                if _erro_str.startswith("emergencia do pulso")
+                else (
+                    "pulso_previa"
+                    if _erro_str.startswith("consulta previa do pulso")
+                    else ("provider_erro" if campos.get("estado") == "erro" else "provider_ok")
+                )
+            )
+            if isinstance(campos.get("resposta"), str) and campos["resposta"]:
+                campos["resposta"] = _cercar_boca(
+                    campos["resposta"], origem, permitir_parede=permitir_parede
+                )
+            if campos.get("estado") == "erro" and isinstance(campos.get("erro"), str) and campos["erro"]:
+                campos["erro"] = _cercar_boca(campos["erro"], "provider_erro", permitir_parede=False)
             job.update(campos)
             if job.get("estado") in ("ok", "erro"):
                 final = dict(job)
@@ -3881,6 +3910,7 @@ def auditor_pulso(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         "lacuna_tempo": estado.get("lacuna_tempo") or "",
         "travessia": estado.get("travessia") or "",
         "emergencias_pulso": estado.get("emergencias") or {},
+        "cerca_stats": estado.get("cerca_stats") or {},
         "frenesi_alerta": estado.get("frenesi_alerta") or {},
         "segmentos": estado.get("segmentos") or {},
         "historico": (estado.get("historico") or [])[-10:],

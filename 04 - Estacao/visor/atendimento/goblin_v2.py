@@ -347,3 +347,101 @@ def curar_pulso(segmentos: dict, *, interesse: str | None = None) -> dict:
         "guardados": {nome: len(segmentos[nome]) for nome in disponiveis},
         "fala": "Conto o principal. Se interessar, abro um caminho so.",
     }
+
+
+_HANDLES_CASA = frozenset({"@raven", "@mercurio", "@mercúrio", "@marcus", "@artofblackplague"})
+_RE_HANDLE = re.compile(r"(?<!\w)@[A-Za-zÀ-ÿ0-9._]{2,40}\b")
+_RE_ID_CRU = re.compile(r"\b(?:chm|msg|inv)_[A-Za-z0-9_]+\b")
+_RE_ISO_TS = re.compile(r"\b\d{4}-\d{2}-\d{2}T(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?\b")
+_RE_FICHA_PII = re.compile(
+    r"(?:"
+    r"\bficha\s+#?\d+(?:\s*\([^)]*\))?"
+    r"|\bcliente\s+#\d+"
+    r"|\bsem\s+sess[aã]o\s+futura:\s*[^·;\n]+"
+    r"|\bDM\s+nova\s+de\s+cliente:\s*[^·;\n]+"
+    r"|\bInstagram:\s*[A-ZÀ-Ý][a-zà-ÿ]+[^·;\n]+"
+    r"|\bEsbo[cç]o\s*\(sinal\s+pago\):\s*[A-ZÀ-Ý][a-zà-ÿ]+(?:\s+[A-ZÀ-Ý][a-zà-ÿ]+)+"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def cercar_saida_boca(
+    texto: str,
+    *,
+    permitir_parede: bool = False,
+    limite: int = 320,
+) -> tuple[str, dict[str, int]]:
+    """Cerca deterministica de saida da boca do Goblin (Camada 1 da Cao).
+
+    Remove PII (handles fora da whitelist da casa, fichas/nomes de cliente),
+    IDs internos crus (chm_/msg_/inv_, preservando #ID do Palacio), timestamps
+    ISO crus (vira hora curta HH:MM) e corta parede acima do teto.
+    `permitir_parede=True` (/oi) libera tamanho, NUNCA PII.
+    """
+    cortes = {"pii": 0, "id_cru": 0, "iso": 0, "parede": 0}
+    s = str(texto or "").strip()
+    if not s:
+        return "", cortes
+
+    def _sub_handle(m: re.Match[str]) -> str:
+        val = m.group(0)
+        if val.lower() in _HANDLES_CASA:
+            return val
+        cortes["pii"] += 1
+        return "[handle]"
+
+    s = _RE_HANDLE.sub(_sub_handle, s)
+
+    def _sub_ficha(m: re.Match[str]) -> str:
+        cortes["pii"] += 1
+        return "[ficha privada]"
+
+    s = _RE_FICHA_PII.sub(_sub_ficha, s)
+
+    def _sub_id(m: re.Match[str]) -> str:
+        cortes["id_cru"] += 1
+        return "[fio]"
+
+    s = _RE_ID_CRU.sub(_sub_id, s)
+
+    def _sub_iso(m: re.Match[str]) -> str:
+        cortes["iso"] += 1
+        return m.group(1)
+
+    s = _RE_ISO_TS.sub(_sub_iso, s)
+    s = re.sub(r"[ \t]{2,}", " ", s).strip()
+
+    sufixo = "… Resto no livrinho — peça o detalhe."
+    if not permitir_parede and len(s) > limite and not s.endswith(sufixo):
+        teto = max(80, limite - len(sufixo))
+        corte = s[:teto]
+        if " " in corte:
+            corte = corte.rsplit(" ", 1)[0]
+        corte = corte.rstrip(" ,;:-·.")
+        s = corte + sufixo
+        cortes["parede"] += 1
+
+    return s, cortes
+
+
+def registrar_cerca_stats(
+    stats: dict | None, origem: str, cortes: Mapping[str, int]
+) -> dict:
+    """Acumula telemetria da cerca por origem (pii/id_cru/iso/parede)."""
+    base = dict(stats or {})
+    por_origem = dict(base.get("por_origem") or {})
+    totais = dict(base.get("totais") or {"pii": 0, "id_cru": 0, "iso": 0, "parede": 0})
+    chave = str(origem or "desconhecida")
+    slot = dict(por_origem.get(chave) or {"pii": 0, "id_cru": 0, "iso": 0, "parede": 0, "cortes": 0})
+    houve = False
+    for k in ("pii", "id_cru", "iso", "parede"):
+        n = int(cortes.get(k) or 0)
+        if n > 0:
+            slot[k] = int(slot.get(k) or 0) + n
+            totais[k] = int(totais.get(k) or 0) + n
+            houve = True
+    if houve:
+        slot["cortes"] = int(slot.get("cortes") or 0) + 1
+        por_origem[chave] = slot
+    return {"por_origem": por_origem, "totais": totais}

@@ -1261,6 +1261,71 @@ def testar_painel_e_dono() -> None:
             pass
 
 
+
+def testar_cerca_boca_auditor(pasta: Path) -> None:
+    ant_pulso_path = api._PULSO_PATH
+    ant_ult = api.AUDITOR_ULTIMO_PATH
+    ant_stats = api._PULSO.get("cerca_stats")
+    try:
+        api._PULSO_PATH = pasta / "pulso_cerca.json"
+        api.AUDITOR_ULTIMO_PATH = pasta / "ultimo_cerca.json"
+        with api._PULSO_LOCK:
+            api._PULSO["cerca_stats"] = {}
+
+        # 1) pulso_previa com ISO + @cliente + chm_ cru
+        jid1 = "cerca_test_1"
+        with api._AUDITOR_LOCK:
+            api._AUDITOR_JOBS[jid1] = {"id": jid1, "estado": "a_correr", "mensagem": "pendencias", "resposta": "", "erro": ""}
+        api._auditor_atualizar(
+            jid1,
+            estado="ok",
+            resposta="Pulso 2026-12-14T01:27:06+00:00: @zyer_dna ficha 44 chm_1797251411_e92d29 #54",
+            erro="consulta previa do pulso (sem provider)",
+            modelo="raven-local/gemma",
+        )
+        r1 = api._AUDITOR_JOBS[jid1]["resposta"]
+        ok("@zyer_dna" not in r1 and "ficha 44" not in r1, "cerca corta PII em pulso_previa")
+        ok("chm_1797251411_e92d29" not in r1 and "#54" in r1, "cerca corta ID cru e preserva #54")
+        ok("2026-12-14T01:27:06" not in r1 and "01:27" in r1, "cerca compacta ISO para HH:MM")
+
+        # 2) /oi libera parede, mas NUNCA libera PII
+        jid2 = "cerca_test_2"
+        with api._AUDITOR_LOCK:
+            api._AUDITOR_JOBS[jid2] = {"id": jid2, "estado": "a_correr", "mensagem": "/oi", "resposta": "", "erro": ""}
+        longo = ("Item #54 pendente para hoje. " * 20) + "Cliente @off.frambo na fila."
+        api._auditor_atualizar(jid2, estado="ok", resposta=longo, modelo="cloud/ember")
+        r2 = api._AUDITOR_JOBS[jid2]["resposta"]
+        ok(len(r2) > 320, "/oi libera teto de caracteres")
+        ok("@off.frambo" not in r2, "/oi NUNCA libera PII de cliente")
+
+        # 3) provider_erro tambem passa pela cerca
+        jid3 = "cerca_test_3"
+        with api._AUDITOR_LOCK:
+            api._AUDITOR_JOBS[jid3] = {"id": jid3, "estado": "a_correr", "mensagem": "oi", "resposta": "", "erro": ""}
+        api._auditor_atualizar(
+            jid3,
+            estado="erro",
+            erro="Falha 2026-12-14T02:15:00+00:00 ao processar @cliente_x em msg_1797206912_c72ef9",
+            modelo="cloud/ember",
+        )
+        e3 = api._AUDITOR_JOBS[jid3]["erro"]
+        ok("@cliente_x" not in e3 and "msg_1797206912_c72ef9" not in e3, "cerca protege caminho provider_erro")
+
+        # 4) telemetria cerca_stats persistida em disco e exposta em _PULSO
+        st = api._PULSO.get("cerca_stats") or {}
+        ok((st.get("por_origem") or {}).get("pulso_previa", {}).get("cortes", 0) >= 1, "cerca_stats conta pulso_previa")
+        ok((st.get("por_origem") or {}).get("provider_ok", {}).get("pii", 0) >= 1, "cerca_stats conta provider_ok")
+        ok((st.get("por_origem") or {}).get("provider_erro", {}).get("cortes", 0) >= 1, "cerca_stats conta provider_erro")
+        ok(api._PULSO_PATH.is_file() and "cerca_stats" in api._PULSO_PATH.read_text(encoding="utf-8"), "cerca_stats persistido em pulso_goblin.json")
+    finally:
+        api._PULSO_PATH = ant_pulso_path
+        api.AUDITOR_ULTIMO_PATH = ant_ult
+        with api._PULSO_LOCK:
+            if ant_stats is None:
+                api._PULSO.pop("cerca_stats", None)
+            else:
+                api._PULSO["cerca_stats"] = ant_stats
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="atendimento-") as temporaria:
         pasta = Path(temporaria)
@@ -1288,6 +1353,7 @@ def main() -> int:
         testar_apertos_cao()
         testar_forma_chamado()
         testar_painel_e_dono()
+        testar_cerca_boca_auditor(pasta)
 
     print(f"OK ({VERIFICACOES} verificacoes)")
     return 0

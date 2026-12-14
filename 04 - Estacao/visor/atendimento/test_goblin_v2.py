@@ -100,9 +100,6 @@ class GoblinV2Test(unittest.TestCase):
         self.assertFalse(decidir_rota("apaga isso")["executa"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class GoblinV2EvolucaoTest(unittest.TestCase):
     def test_patch_irrelevante_nao_acorda(self):
@@ -180,3 +177,50 @@ class GoblinCuradoriaTest(unittest.TestCase):
         )
         self.assertEqual(resultado["caminho"], "emergencias")
         self.assertEqual(resultado["itens"], ["sinal parado"])
+
+
+class GoblinCercaSaidaTest(unittest.TestCase):
+    def test_cerca_remove_pii_id_iso_preserva_casa_e_palacio(self):
+        from goblin_v2 import cercar_saida_boca
+
+        bruto = (
+            "Do pulso 2026-12-14T01:27:06+00:00: @Raven e @Mercurio, #54 vencida; "
+            "chm_1797184867_6352fc com @zyer_dna e ficha 44 (Fulano) e cliente #163."
+        )
+        limpo, cortes = cercar_saida_boca(bruto)
+        self.assertIn("@Raven", limpo)
+        self.assertIn("@Mercurio", limpo)
+        self.assertIn("#54", limpo)
+        self.assertIn("01:27", limpo)
+        self.assertNotIn("@zyer_dna", limpo)
+        self.assertNotIn("chm_1797184867_6352fc", limpo)
+        self.assertNotIn("2026-12-14T01:27:06", limpo)
+        self.assertNotIn("ficha 44", limpo.lower())
+        self.assertGreaterEqual(cortes["pii"], 3)
+        self.assertEqual(cortes["id_cru"], 1)
+        self.assertEqual(cortes["iso"], 1)
+        # Idempotencia: passar de novo nao gera cortes extras
+        limpo2, cortes2 = cercar_saida_boca(limpo)
+        self.assertEqual(limpo2, limpo)
+        self.assertEqual(sum(cortes2.values()), 0)
+
+    def test_cerca_corta_parede_mas_oi_libera_tamanho_nunca_pii(self):
+        from goblin_v2 import cercar_saida_boca
+
+        parede = "Resumo longo com @off.frambo e texto " + ("detalhe " * 60)
+        cortado, c1 = cercar_saida_boca(parede, permitir_parede=False, limite=200)
+        self.assertLessEqual(len(cortado), 210)
+        self.assertIn("Resto no livrinho", cortado)
+        self.assertEqual(c1["parede"], 1)
+        self.assertEqual(c1["pii"], 1)
+        self.assertNotIn("@off.frambo", cortado)
+
+        oi_resp, c2 = cercar_saida_boca(parede, permitir_parede=True, limite=200)
+        self.assertGreater(len(oi_resp), 250)
+        self.assertEqual(c2["parede"], 0)
+        self.assertEqual(c2["pii"], 1)
+        self.assertNotIn("@off.frambo", oi_resp)
+
+
+if __name__ == "__main__":
+    unittest.main()
