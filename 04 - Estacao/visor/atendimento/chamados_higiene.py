@@ -933,3 +933,19 @@ def rastrear_chamados_vistos_goblin(
             else:
                 mudancas.append(f"Sino: «{assunto}» mudou {ant[cid]} → {est}")
     return novo_mapa, mudancas
+
+
+def deve_nascer_resolvido(item: dict[str, Any]) -> bool:
+    """Regra de fecho da Cao (#f45245): relatos Observado/briefing e respostas de fecho
+    sem acao_requerida ja nascem resolvidos para nao inflarem abertos/nao lidos."""
+    if str(item.get("acao_requerida") or "").strip():
+        return False
+    assunto = str(item.get("assunto") or "").strip()
+    modo = str(item.get("modo") or "").strip().lower()
+    if modo == "fecho":
+        return True
+    if re.match(r"^(?:observado|briefing|relato|sync|fecho)\b", assunto, re.I):
+        return True
+    if item.get("em_resposta_a") and re.search(r"\bfecho\b", assunto, re.I):
+        return True
+    return False

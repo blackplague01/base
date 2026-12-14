@@ -1291,6 +1291,11 @@ def emitir_chamado_raven(
     )
     if chave:
         item["consolidar_chave"] = chave
+    if chamados_higiene.deve_nascer_resolvido(item):
+        item["resolvido"] = True
+        item["resolvido_em"] = item.get("quando") or ""
+        item["resolvido_por"] = item.get("de") or "Raven"
+        item["lido_por_mercurio"] = True
     _gravar_caixa_chamados(caixa, alvo)
     _registrar_passe_do_chamado(item)
     return item

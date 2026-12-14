@@ -1674,11 +1674,20 @@ def testar_sino_destilacao_contexto() -> None:
         ok(item_l.get("codigo") == "#f45245" and item_l.get("dono") == "Cão" and item_l.get("responsavel") == "Raven", "codigo/dono/responsavel estruturados")
         ok("@zyer_dna" not in str(item_l.get("pergunta") or ""), "contexto de destilacao sanitizado sem PII")
 
+
+def testar_regra_fecho_cao() -> None:
+    from atendimento import chamados_higiene as ch
+
+    ok(ch.deve_nascer_resolvido({"assunto": "Observado — rotina do meio-dia 14/12", "acao_requerida": ""}), "relato Observado sem acao nasce resolvido")
+    ok(ch.deve_nascer_resolvido({"assunto": "Re: lote 5 - fecho Raven", "em_resposta_a": "msg_1", "acao_requerida": ""}), "resposta de fecho sem acao nasce resolvida")
+    ok(not ch.deve_nascer_resolvido({"assunto": "Observado — precisa ajuste", "acao_requerida": "Corrigir X"}), "com acao_requerida continua aberto")
+
 if __name__ == "__main__":
     testar_higiene_arquivo()
     testar_ponte_goblin_dialogo()
     testar_enriquecer_mesa()
     testar_rastreio_sino_goblin()
     testar_sino_destilacao_contexto()
+    testar_regra_fecho_cao()
     correr_testes()
     print(f"OK — {VERIFICACOES} verificacoes da Ponte Mercurio passaram.")
