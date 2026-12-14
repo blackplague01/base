@@ -90,6 +90,9 @@ export interface MensagemPonte {
   fechado_por?: string
   tipo_mesa?: 'projeto' | 'ajuste' | 'post' | 'campanha' | 'geral' | 'sistema'
   sino_visto_em?: string
+  sino_modo?: 'acompanhando' | 'visto' | ''
+  codigo_curto?: string
+  responsavel?: string
   palacio_id?: number | null
   _thread_pecas?: MensagemPonte[]
 }

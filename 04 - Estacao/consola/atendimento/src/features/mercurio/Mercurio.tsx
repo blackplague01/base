@@ -96,14 +96,16 @@ export function Mercurio({
   const [buscaDoc, setBuscaDoc] = useState('')
   const [mostrarConsultasMercurio, setMostrarConsultasMercurio] = useState(false)
   const [fiosExpandidos, setFiosExpandidos] = useState<Record<string, boolean>>({})
+  const [menuSinoAberto, setMenuSinoAberto] = useState<string | null>(null)
   const marcarSinoGoblin = useMutation({
-    mutationFn: (id: string) =>
+    mutationFn: ({ id, modo }: { id: string; modo: 'acompanhando' | 'visto' }) =>
       pedirPonte('/ponte-admin/chamado/sino-goblin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id }),
+        body: JSON.stringify({ id, modo }),
       }),
     onSuccess: () => {
+      setMenuSinoAberto(null)
       void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
     },
   })
@@ -766,7 +768,17 @@ export function Mercurio({
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
+                        {raiz.codigo_curto && (
+                          <span className="rounded bg-panel px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-accent">
+                            {raiz.codigo_curto}
+                          </span>
+                        )}
                         <span className="truncate font-medium text-txt">{raiz.assunto}</span>
+                        {raiz.responsavel && (
+                          <span className="rounded border border-line bg-panel px-1.5 py-0.5 text-[9.5px] font-semibold text-muted">
+                            Resp: <b className="text-txt">{raiz.responsavel}</b>
+                          </span>
+                        )}
                         {raiz.prioridade && (
                           <span className="rounded bg-panel px-1.5 py-0.5 text-[9.5px] font-bold uppercase text-muted">
                             {raiz.prioridade}
@@ -828,7 +840,8 @@ export function Mercurio({
                               )}
                               {(() => {
                                 const sinoEm = raiz.sino_visto_em || raiz.visto_por?.Goblin || ''
-                                const jaVisto = !!sinoEm
+                                const modoSino = raiz.sino_modo || (sinoEm ? 'visto' : '')
+                                const menuAberto = menuSinoAberto === raiz.id
                                 const infoGoblin =
                                   est === 'fechado'
                                     ? {
@@ -851,19 +864,26 @@ export function Mercurio({
                                             desc: `${raiz.aguardando_quem || 'Aguardando aval'} — o Goblin espera decisão sem cobrar à toa.`,
                                             borda: 'border-amber-400/70 ring-amber-400/35',
                                           }
-                                        : jaVisto
+                                        : modoSino === 'acompanhando'
                                           ? {
-                                              arq: 'goblin-visto.mp4',
-                                              titulo: 'Visto pelo Goblin',
-                                              desc: `Ciência registrada no pulso (${formatarHora(sinoEm)}) — acompanhando transições.`,
-                                              borda: 'border-emerald-500/55 ring-emerald-400/25',
+                                              arq: 'goblin-curioso-acompanhando.mp4',
+                                              titulo: 'Acompanhando p/ destilar',
+                                              desc: `Contexto enviado à fila de destilação (${formatarHora(sinoEm)}) — Goblin estudando este fio.`,
+                                              borda: 'border-sky-400/80 ring-sky-400/40',
                                             }
-                                          : {
-                                              arq: 'goblin-sino-frenetico.mp4',
-                                              titulo: 'Sino frenético (sem ciência)',
-                                              desc: 'Chamado aberto ainda sem ciência do Goblin — clique para marcar como visto no pulso.',
-                                              borda: 'border-[#c9a227]/80 ring-[#c9a227]/45',
-                                            }
+                                          : modoSino === 'visto'
+                                            ? {
+                                                arq: 'goblin-visto.mp4',
+                                                titulo: 'Visto pelo Goblin',
+                                                desc: `Ciência registrada no pulso (${formatarHora(sinoEm)}) — clique para enviar à destilação.`,
+                                                borda: 'border-emerald-500/55 ring-emerald-400/25',
+                                              }
+                                            : {
+                                                arq: 'goblin-sino-frenetico.mp4',
+                                                titulo: 'Sino frenético (sem triagem)',
+                                                desc: 'Clique para acompanhar p/ destilar (gera contexto sem PII) ou marcar só visto.',
+                                                borda: 'border-[#c9a227]/80 ring-[#c9a227]/45',
+                                              }
                                 return (
                                   <div className="group/goblin relative ml-auto shrink-0">
                                     <button
@@ -871,7 +891,7 @@ export function Mercurio({
                                       disabled={marcarSinoGoblin.isPending}
                                       onClick={(e) => {
                                         e.stopPropagation()
-                                        marcarSinoGoblin.mutate(raiz.id)
+                                        setMenuSinoAberto(menuAberto ? null : raiz.id)
                                       }}
                                       aria-label={`${infoGoblin.titulo}: ${infoGoblin.desc}`}
                                       className={`inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border bg-[#0c0d13] ring-1 transition hover:scale-105 ${infoGoblin.borda} disabled:opacity-50`}
@@ -886,10 +906,47 @@ export function Mercurio({
                                         className="h-full w-full object-cover"
                                       />
                                     </button>
-                                    <div className="pointer-events-none absolute bottom-full right-0 z-30 mb-1.5 w-56 rounded-[8px] border border-[#c9a227]/60 bg-[#0c0d13]/95 px-2.5 py-1.5 text-left opacity-0 shadow-xl backdrop-blur transition-opacity duration-150 group-hover/goblin:opacity-100">
-                                      <div className="text-[10.5px] font-bold text-[#c9a227]">{infoGoblin.titulo}</div>
-                                      <div className="mt-0.5 text-[10px] leading-snug text-txt/90">{infoGoblin.desc}</div>
-                                    </div>
+                                    {menuAberto ? (
+                                      <div
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="absolute right-0 top-full z-40 mt-1.5 w-52 rounded-[8px] border border-[#c9a227]/70 bg-[#0c0d13]/98 p-2 shadow-2xl backdrop-blur"
+                                      >
+                                        <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-[#c9a227]">
+                                          Ciclo do Goblin {raiz.codigo_curto || ''}
+                                        </div>
+                                        <div className="flex flex-col gap-1">
+                                          <button
+                                            type="button"
+                                            disabled={marcarSinoGoblin.isPending}
+                                            onClick={() =>
+                                              marcarSinoGoblin.mutate({ id: raiz.id, modo: 'acompanhando' })
+                                            }
+                                            className="rounded border border-sky-400/50 bg-sky-950/50 px-2 py-1 text-left text-[10.5px] font-semibold text-sky-200 hover:bg-sky-900/60"
+                                          >
+                                            Acompanhar p/ destilar
+                                            <span className="block text-[9.5px] font-normal text-sky-200/75">
+                                              Envia contexto sem PII à fila do Goblin
+                                            </span>
+                                          </button>
+                                          <button
+                                            type="button"
+                                            disabled={marcarSinoGoblin.isPending}
+                                            onClick={() => marcarSinoGoblin.mutate({ id: raiz.id, modo: 'visto' })}
+                                            className="rounded border border-emerald-500/40 bg-emerald-950/40 px-2 py-1 text-left text-[10.5px] font-semibold text-emerald-200 hover:bg-emerald-900/50"
+                                          >
+                                            Marcar só visto
+                                            <span className="block text-[9.5px] font-normal text-emerald-200/75">
+                                              Ciência no pulso sem gerar lacuna
+                                            </span>
+                                          </button>
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      <div className="pointer-events-none absolute bottom-full right-0 z-30 mb-1.5 w-56 rounded-[8px] border border-[#c9a227]/60 bg-[#0c0d13]/95 px-2.5 py-1.5 text-left opacity-0 shadow-xl backdrop-blur transition-opacity duration-150 group-hover/goblin:opacity-100">
+                                        <div className="text-[10.5px] font-bold text-[#c9a227]">{infoGoblin.titulo}</div>
+                                        <div className="mt-0.5 text-[10px] leading-snug text-txt/90">{infoGoblin.desc}</div>
+                                      </div>
+                                    )}
                                   </div>
                                 )
                               })()}

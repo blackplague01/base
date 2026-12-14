@@ -762,12 +762,16 @@ def enriquecer_chamados_mesa(
         para_ef = _normalizar_agente_mesa(item.get("para") or "")
         item["de_efetivo"] = de_ef
         item["para_efetivo"] = para_ef
+        item["responsavel"] = para_ef or "Raven"
+        item["codigo_curto"] = f"#{cid.rsplit('_', 1)[-1][:6]}" if cid else ""
         item["tipo_mesa"] = _classificar_tipo_mesa(item)
         _vp = item.get("visto_por") if isinstance(item.get("visto_por"), dict) else {}
-        _sino_visto = str(_vp.get("Goblin") or "")
+        _sg = item.get("sino_goblin") if isinstance(item.get("sino_goblin"), dict) else {}
+        _sino_visto = str(_sg.get("quando") or _vp.get("Goblin") or "")
         if not _sino_visto and cid in leases:
             _sino_visto = str(leases[cid].get("executando_desde") or "")
         item["sino_visto_em"] = _sino_visto
+        item["sino_modo"] = str(_sg.get("modo") or ("visto" if _sino_visto else ""))
 
         if item.get("resolvido"):
             item["estado_mesa"] = "fechado"
@@ -803,27 +807,96 @@ def marcar_visto_goblin(
     payload: dict[str, Any],
     *,
     chamados_path: Path | None = None,
+    lacunas_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Regista ciencia/toque do sino do Goblin no chamado (visto_por['Goblin'])."""
+    """Regista ciencia ou acompanhamento para destilacao do Goblin no chamado.
+
+    modo="visto": ciencia silenciosa (goblin-visto.mp4).
+    modo="acompanhando": ativa goblin-curioso-acompanhando.mp4 e grava contexto
+    estruturado sem PII em lacunas_goblin.json para destilacao.
+    """
     alvo_id = str((payload or {}).get("id") or "").strip()
     if not alvo_id:
         raise ValueError("id do chamado obrigatorio")
+    modo = str((payload or {}).get("modo") or "acompanhando").strip().lower()
+    if modo not in ("visto", "acompanhando"):
+        modo = "acompanhando"
     caminho = chamados_path or (Path(__file__).resolve().parent.parent / "canal_chamados_mercurio.json")
     dados = json.loads(caminho.read_text(encoding="utf-8"))
     msgs = dados.get("mensagens") or []
     agora_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    achou = False
+    alvo_msg = None
     for m in msgs:
         if str(m.get("id") or "") == alvo_id:
             vp = m.get("visto_por") if isinstance(m.get("visto_por"), dict) else {}
             vp["Goblin"] = agora_iso
             m["visto_por"] = vp
-            achou = True
+            de_ef = "Cão" if _eh_da_cao(m) else _normalizar_agente_mesa(m.get("de") or "")
+            para_ef = _normalizar_agente_mesa(m.get("para") or "") or "Raven"
+            tipo_m = _classificar_tipo_mesa(m)
+            cod = f"#{alvo_id.rsplit('_', 1)[-1][:6]}"
+            m["sino_goblin"] = {
+                "modo": modo,
+                "quando": agora_iso,
+                "codigo": cod,
+                "dono": de_ef,
+                "responsavel": para_ef,
+                "tipo": tipo_m,
+            }
+            alvo_msg = m
             break
-    if not achou:
+    if alvo_msg is None:
         raise ValueError("chamado nao encontrado")
     caminho.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {"ok": True, "id": alvo_id, "sino_visto_em": agora_iso}
+
+    lacuna_gravada = False
+    if modo == "acompanhando":
+        try:
+            try:
+                from . import goblin_v2 as _gv2
+            except ImportError:
+                import goblin_v2 as _gv2
+            lp = lacunas_path or (Path(__file__).resolve().parent / "lacunas_goblin.json")
+            try:
+                ld = json.loads(lp.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                ld = {"lacunas": [], "correcoes": []}
+            if not isinstance(ld, dict):
+                ld = {"lacunas": [], "correcoes": []}
+            lista = list(ld.get("lacunas") or [])
+            sg = alvo_msg["sino_goblin"]
+            assunto_limpo, _ = _gv2.cercar_saida_boca(str(alvo_msg.get("assunto") or ""), limite=180)
+            acao_limpa, _ = _gv2.cercar_saida_boca(str(alvo_msg.get("acao_requerida") or ""), limite=140)
+            pergunta = f"[{sg['codigo']}] {assunto_limpo}".strip()[:240]
+            motivo = (
+                f"destilacao Mesa ({sg['tipo']} · dono:{sg['dono']} · resp:{sg['responsavel']})"
+                + (f" — {acao_limpa}" if acao_limpa else "")
+            )[:240]
+            if not any(str(x.get("pergunta") or "").startswith(f"[{sg['codigo']}]") for x in lista):
+                lista.insert(0, {
+                    "pergunta": pergunta,
+                    "motivo": motivo,
+                    "quando": agora_iso,
+                    "origem": "mesa_sino",
+                    "codigo": sg["codigo"],
+                    "dono": sg["dono"],
+                    "responsavel": sg["responsavel"],
+                    "tipo": sg["tipo"],
+                })
+                ld["lacunas"] = lista[:50]
+                lp.write_text(json.dumps(ld, ensure_ascii=False, indent=2), encoding="utf-8")
+                lacuna_gravada = True
+        except Exception:
+            lacuna_gravada = False
+
+    return {
+        "ok": True,
+        "id": alvo_id,
+        "modo": modo,
+        "sino_visto_em": agora_iso,
+        "sino_goblin": alvo_msg["sino_goblin"],
+        "lacuna_gravada": lacuna_gravada,
+    }
 
 
 def rastrear_chamados_vistos_goblin(

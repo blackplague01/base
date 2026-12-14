@@ -1639,10 +1639,46 @@ def testar_rastreio_sino_goblin() -> None:
         _, mud4 = ch.rastrear_chamados_vistos_goblin(m2, mapa3, inv_path=inv_p, agora=agora)
         ok(mud4 == [], "batida sem mudanca nao repete alerta")
 
+
+def testar_sino_destilacao_contexto() -> None:
+    from atendimento import chamados_higiene as ch
+
+    with tempfile.TemporaryDirectory(prefix="sino-dest-") as tmp:
+        canal = Path(tmp) / "canal.json"
+        lac = Path(tmp) / "lacunas.json"
+        canal.write_text(
+            json.dumps({
+                "mensagens": [
+                    {
+                        "id": "msg_1797264339_f45245",
+                        "de": "Mercurio",
+                        "para": "Raven",
+                        "categoria": "sistema",
+                        "assunto": "Cao: regra de fecho — cliente @zyer_dna nao vaza",
+                        "acao_requerida": "Compilar regra de fecho",
+                        "resolvido": False,
+                    }
+                ]
+            }),
+            encoding="utf-8",
+        )
+        res = ch.marcar_visto_goblin(
+            {"id": "msg_1797264339_f45245", "modo": "acompanhando"},
+            chamados_path=canal,
+            lacunas_path=lac,
+        )
+        ok(res.get("ok") is True and res.get("modo") == "acompanhando", "modo acompanhando gravado")
+        ok(res.get("lacuna_gravada") is True, "contexto estruturado gravado na fila de lacunas")
+        ld = json.loads(lac.read_text(encoding="utf-8"))
+        item_l = (ld.get("lacunas") or [{}])[0]
+        ok(item_l.get("codigo") == "#f45245" and item_l.get("dono") == "Cão" and item_l.get("responsavel") == "Raven", "codigo/dono/responsavel estruturados")
+        ok("@zyer_dna" not in str(item_l.get("pergunta") or ""), "contexto de destilacao sanitizado sem PII")
+
 if __name__ == "__main__":
     testar_higiene_arquivo()
     testar_ponte_goblin_dialogo()
     testar_enriquecer_mesa()
     testar_rastreio_sino_goblin()
+    testar_sino_destilacao_contexto()
     correr_testes()
     print(f"OK — {VERIFICACOES} verificacoes da Ponte Mercurio passaram.")
