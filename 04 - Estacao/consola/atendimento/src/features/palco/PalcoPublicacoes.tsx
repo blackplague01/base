@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { post, tokenDoPainel } from '../../lib/api'
 import { hoje } from '../../lib/format'
+import { tocarSomPublicacao } from '../../lib/somPainel'
 import {
   useEditarChamado,
   type CampanhaPalcoItem,
@@ -273,6 +274,7 @@ export function PalcoPublicacoes({
       setNovaLegenda('')
       setCriando(false)
       setMsgAcao('Publicação adicionada ao Palco.')
+      tocarSomPublicacao()
       invalidarTudo()
     },
   })
@@ -296,6 +298,7 @@ export function PalcoPublicacoes({
           ? `${total} publicação(ões) já publicada(s) da Campanha #${camp.id} movida(s) para Arquivadas.`
           : 'Nenhuma peça publicada para arquivar nesta campanha.',
       )
+      if (total > 0) tocarSomPublicacao()
       invalidarTudo()
     },
   })

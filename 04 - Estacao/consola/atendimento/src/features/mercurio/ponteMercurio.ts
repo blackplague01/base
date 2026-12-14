@@ -114,7 +114,7 @@ export interface MensagemPonte {
   _thread_resolvidos?: number
   de_efetivo?: string
   para_efetivo?: string
-  estado_mesa?: 'aberto' | 'em_execucao' | 'aguardando' | 'fechado'
+  estado_mesa?: 'aberto' | 'reaberto' | 'em_execucao' | 'aguardando' | 'fechado'
   executando_por?: string
   executando_desde?: string
   executando_min?: number

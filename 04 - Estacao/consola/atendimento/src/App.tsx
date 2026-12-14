@@ -11,6 +11,7 @@ import { useClientes } from './features/clientes/useClientes'
 import { Hoje } from './features/hoje/Hoje'
 import { usePainelMercurio } from './features/mercurio/ponteMercurio'
 import { usePreferenciasPainel } from './features/hoje/preferenciasHoje'
+import { useMonitorSomGlobal } from './lib/useMonitorSomGlobal'
 
 const Clientes = lazy(() =>
   import('./features/clientes/Clientes').then((m) => ({ default: m.Clientes })),
@@ -40,6 +41,7 @@ export default function App() {
   const mercurio = usePainelMercurio()
   const [buscaAberta, setBuscaAberta] = useState(false)
   usePreferenciasPainel()
+  useMonitorSomGlobal(mercurio.data)
 
   useEffect(() => {
     const aoTecla = (e: KeyboardEvent) => {

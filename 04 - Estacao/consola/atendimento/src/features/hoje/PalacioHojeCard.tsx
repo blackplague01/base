@@ -27,6 +27,7 @@ import { hoje } from '../../lib/format'
 import { navegar } from '../../shell/useRota'
 import type { ChamadoAbertoResumo, PalacioAuditoria, PalacioChamados24h, PalacioDia, PalacioEmergencia, PalacioItem } from '../../types/api'
 import { get, post } from '../../lib/api'
+import { assinarSomPainel, definirSomPainel, somPainelAtivo } from '../../lib/somPainel'
 import { contarPlacar, itemN, listarIdsCompacto, sortearSemRepetir } from './respostaLocal'
 import { GoblinEstrelinhasBar, type GoblinEstrelinhasDados } from './GoblinEstrelinhasBar'
 import { MarkdownSimples } from './MarkdownSimples'
@@ -454,13 +455,8 @@ export function PalacioHojeCard({
   const [confirmarFecho, setConfirmarFecho] = useState(false)
   const [subDraft, setSubDraft] = useState<Record<number, string>>({})
   const [subAberta, setSubAberta] = useState<number | null>(null)
-  const [somLigado, setSomLigado] = useState(() => {
-    try {
-      return localStorage.getItem('auditor-palacio-som') !== '0'
-    } catch {
-      return true
-    }
-  })
+  const [somLigado, setSomLigado] = useState(() => somPainelAtivo())
+  useEffect(() => assinarSomPainel(setSomLigado), [])
   const [fraseSemLigacao] = useState(() => escolher(MSG.semLigacaoVariantes))
   const [fraseSemLigacaoBanner] = useState(() => escolher(MSG.semLigacaoBannerVariantes))
   const [esperando, setEsperando] = useState(false)
@@ -1180,10 +1176,8 @@ export function PalacioHojeCard({
   }, [thread])
 
   useEffect(() => {
-    try {
-      localStorage.setItem('auditor-palacio-som', somLigado ? '1' : '0')
-    } catch {
-      /* sem persistencia local */
+    if (somPainelAtivo() !== somLigado) {
+      definirSomPainel(somLigado)
     }
   }, [somLigado])
 
