@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
+  Archive,
+  ArchiveRestore,
   ChevronDown,
   ChevronUp,
   Download,
   ExternalLink,
+  FolderKanban,
   Image as ImageIcon,
+  Layers,
   Pencil,
   Trash2,
 } from 'lucide-react'
@@ -14,6 +18,7 @@ import {
   useEditarChamado,
   useRemoverChamado,
   useResolverChamado,
+  type CampanhaPalcoItem,
   type CategoriaChamado,
   type PublicacaoHojeItem,
 } from '../mercurio/ponteMercurio'
@@ -27,6 +32,38 @@ export type PilarInstagram =
   | 'Bastidores'
   | 'Marco'
 
+export const ESTADOS_PUBLICACAO_VALIDOS = [
+  'nao_validada',
+  'ideia',
+  'planejado',
+  'finalizado',
+  'agendado',
+  'publicado',
+  'divergente',
+  'congelada',
+  'arquivado',
+] as const
+
+export const ESTADO_ROTULO: Record<string, string> = {
+  nao_validada: 'Não validada',
+  ideia: 'Ideia',
+  planejado: 'Planejado',
+  finalizado: 'Finalizado',
+  agendado: 'Agendado',
+  publicado: 'Publicado',
+  divergente: 'Divergente',
+  congelada: 'Congelada',
+  arquivado: 'Arquivado',
+  aguardando_marcus: 'Aguardando Marcus',
+}
+
+export const FORMATO_COR: Record<string, string> = {
+  carrossel: 'border-accent/45 bg-accent/15 text-accent',
+  feed: 'border-accent2/45 bg-accent2/15 text-accent2',
+  story: 'border-sky-400/45 bg-sky-400/15 text-sky-300',
+  reels: 'border-fuchsia-400/45 bg-fuchsia-400/15 text-fuchsia-300',
+}
+
 export const ESTADO_COR: Record<string, string> = {
   feito: 'bg-ok/15 text-ok border-ok/35',
   publicado: 'bg-ok/15 text-ok border-ok/35',
@@ -36,6 +73,9 @@ export const ESTADO_COR: Record<string, string> = {
   planejado: 'bg-warn/15 text-warn border-warn/35',
   fazendo: 'bg-accent/15 text-accent border-accent/35',
   aguardando_marcus: 'bg-warn/15 text-warn border-warn/35',
+  nao_validada: 'bg-amber-400/15 text-amber-300 border-amber-400/40',
+  divergente: 'bg-err/15 text-err border-err/45',
+  congelada: 'bg-sky-400/15 text-sky-300 border-sky-400/40',
   aguardando: 'bg-panel2 text-muted border-line',
   ideia: 'bg-panel2 text-muted border-line',
   rascunho: 'bg-panel2 text-muted border-line',
@@ -50,11 +90,17 @@ function montarMateria(cat: string, pilar: PilarInstagram): string {
 export function PublicacaoCard({
   pub: p,
   compacto,
+  campanhas,
+  mostrarCampanhaBadge = true,
   onAbrirFoto,
+  onAbrirNoDebug,
 }: {
   pub: PublicacaoHojeItem
   compacto?: boolean
+  campanhas?: CampanhaPalcoItem[]
+  mostrarCampanhaBadge?: boolean
   onAbrirFoto: (fotoAlvo?: string) => void
+  onAbrirNoDebug?: (pub: PublicacaoHojeItem) => void
 }) {
   const qc = useQueryClient()
   const editarChamado = useEditarChamado()
@@ -89,13 +135,16 @@ export function PublicacaoCard({
   const [editDia, setEditDia] = useState(p.dia || '')
   const [editHora, setEditHora] = useState(p.hora || '')
   const [editEstado, setEditEstado] = useState(
-    ['ideia', 'planejado', 'finalizado', 'agendado', 'publicado', 'arquivado'].includes(p.estado)
+    (ESTADOS_PUBLICACAO_VALIDOS as readonly string[]).includes(p.estado)
       ? p.estado
       : p.feito
         ? 'publicado'
         : 'ideia',
   )
   const [editLink, setEditLink] = useState(p.link_publicado ?? '')
+  const [editCampanhaId, setEditCampanhaId] = useState(
+    p.campanha_id != null ? String(p.campanha_id) : '',
+  )
 
   const invalidarTudo = () => {
     qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
@@ -122,6 +171,9 @@ export function PublicacaoCard({
           body.hora = editHora.trim()
           body.estado_post = editEstado
           body.link_publicado = editLink.trim()
+          if (campanhas) {
+            body.subtarefa_de = editCampanhaId ? Number(editCampanhaId) : null
+          }
         } else {
           if (novoEst !== undefined) body.estado_post = novoEst
           if (dados.link !== undefined) body.link_publicado = dados.link
@@ -130,7 +182,7 @@ export function PublicacaoCard({
         const estAlvo = dados.completo ? editEstado : novoEst
         if (estAlvo === 'publicado') {
           await post('/palacio/feito', { id: p.palacio_id, feito: true })
-        } else if (estAlvo && p.feito) {
+        } else if (estAlvo && estAlvo !== 'arquivado' && p.feito) {
           await post('/palacio/feito', { id: p.palacio_id, feito: false })
         }
         return
@@ -207,15 +259,19 @@ export function PublicacaoCard({
     setEditDia(p.dia || '')
     setEditHora(p.hora || '')
     setEditEstado(
-      ['ideia', 'planejado', 'finalizado', 'agendado', 'publicado', 'arquivado'].includes(p.estado)
+      (ESTADOS_PUBLICACAO_VALIDOS as readonly string[]).includes(p.estado)
         ? p.estado
         : p.feito
           ? 'publicado'
           : 'ideia',
     )
     setEditLink(p.link_publicado ?? '')
+    setEditCampanhaId(p.campanha_id != null ? String(p.campanha_id) : '')
     setEditando(true)
   }
+
+  const corFormato = FORMATO_COR[p.formato] ?? 'border-line bg-panel2 text-muted'
+  const rotuloEstado = ESTADO_ROTULO[p.estado] ?? p.estado.replace(/_/g, ' ')
 
   return (
     <div
@@ -241,27 +297,48 @@ export function PublicacaoCard({
             >
               #{p.palacio_id ?? p.id}
             </span>
-            <span
-              className={`rounded px-1.5 py-0.5 font-semibold uppercase ${
-                p.categoria === 'promocao' || p.categoria === 'campanha'
-                  ? 'bg-warn/15 text-warn'
-                  : 'bg-accent/15 text-accent'
-              }`}
-            >
-              {p.categoria === 'promocao' ? 'Promoção' : p.categoria}
+            <span className={`rounded border px-1.5 py-0.5 font-semibold uppercase ${corFormato}`}>
+              {p.formato}
             </span>
+            {p.post_ref && (
+              <span className="rounded border border-line bg-bg px-1.5 py-0.5 font-mono text-[10px] text-txt">
+                {p.post_ref}
+              </span>
+            )}
+            <span className={`rounded border px-1.5 py-0.5 font-medium ${corEstado}`}>
+              {rotuloEstado}
+            </span>
+            {mostrarCampanhaBadge &&
+              (p.campanha_id != null ? (
+                <span
+                  title={p.campanha_nome || `Campanha #${p.campanha_id}`}
+                  className="inline-flex max-w-[220px] items-center gap-1 truncate rounded border border-accent/35 bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium text-accent"
+                >
+                  <FolderKanban size={10} className="shrink-0" />
+                  <span className="truncate">
+                    #{p.campanha_id} {p.campanha_nome || 'Campanha'}
+                  </span>
+                </span>
+              ) : (
+                <span className="rounded border border-line/70 bg-panel2 px-1.5 py-0.5 text-[10px] text-muted">
+                  Avulsa
+                </span>
+              ))}
+            {(p.cartas_total ?? 0) > 0 && (
+              <span
+                title="Cartas/matrizes vinculadas em publicacao_imagens"
+                className="inline-flex items-center gap-1 rounded border border-line bg-bg px-1.5 py-0.5 text-[10px] text-muted tabular-nums"
+              >
+                <Layers size={10} />
+                {p.cartas_total} {p.cartas_total === 1 ? 'carta' : 'cartas'}
+              </span>
+            )}
+            {p.horario && <span className="font-mono text-muted tabular-nums">{p.horario}</span>}
             {p.pilar && (
-              <span className="rounded border border-accent2/35 bg-accent2/10 px-1.5 py-0.5 font-medium text-accent2">
+              <span className="rounded border border-accent2/30 bg-accent2/10 px-1.5 py-0.5 font-medium text-accent2">
                 {p.pilar}
               </span>
             )}
-            <span className="rounded border border-line bg-panel2 px-1.5 py-0.5 uppercase text-muted">
-              {p.formato}
-            </span>
-            {p.horario && <span className="font-mono text-muted">{p.horario}</span>}
-            <span className={`rounded border px-1.5 py-0.5 ${corEstado}`}>
-              {p.estado.replace(/_/g, ' ')}
-            </span>
           </div>
 
           <button
@@ -325,11 +402,13 @@ export function PublicacaoCard({
                 aria-label="Condição / Estado"
                 className="min-h-[34px] rounded-[6px] border border-line bg-panel px-2 py-1 text-txt"
               >
+                <option value="nao_validada">Estado: Não validada</option>
                 <option value="ideia">Estado: Ideia</option>
                 <option value="planejado">Estado: Planejado</option>
                 <option value="finalizado">Estado: Finalizado (Curado)</option>
                 <option value="agendado">Estado: Agendado</option>
                 <option value="publicado">Estado: Publicado</option>
+                <option value="divergente">Estado: Divergente</option>
                 <option value="arquivado">Estado: Arquivado</option>
               </select>
               {p.palacio_id && (
@@ -352,6 +431,22 @@ export function PublicacaoCard({
                 </>
               )}
             </div>
+
+            {p.palacio_id && campanhas && campanhas.length > 0 && (
+              <select
+                value={editCampanhaId}
+                onChange={(e) => setEditCampanhaId(e.target.value)}
+                aria-label="Campanha pai"
+                className="min-h-[34px] rounded-[6px] border border-line bg-panel px-2 py-1 text-txt"
+              >
+                <option value="">Sem campanha (Avulsa)</option>
+                {campanhas.map((c) => (
+                  <option key={c.id} value={String(c.id)}>
+                    Campanha #{c.id} — {c.titulo}
+                  </option>
+                ))}
+              </select>
+            )}
 
             <input
               type="text"
@@ -482,7 +577,7 @@ export function PublicacaoCard({
                 aria-label={`Estado de ${p.titulo}`}
                 disabled={salvarEdicao.isPending}
                 value={
-                  ['ideia', 'planejado', 'finalizado', 'agendado', 'publicado', 'arquivado'].includes(p.estado)
+                  (ESTADOS_PUBLICACAO_VALIDOS as readonly string[]).includes(p.estado)
                     ? p.estado
                     : p.feito
                       ? 'publicado'
@@ -502,13 +597,48 @@ export function PublicacaoCard({
                 }}
                 className="min-h-[32px] rounded-[6px] border border-line bg-panel2 px-2 py-0.5 text-[11px] font-medium text-txt outline-none focus:border-accent"
               >
+                <option value="nao_validada">Estado: Não validada</option>
                 <option value="ideia">Estado: Ideia</option>
                 <option value="planejado">Estado: Planejado</option>
                 <option value="finalizado">Estado: Finalizado (Curado)</option>
                 <option value="agendado">Estado: Agendado</option>
                 <option value="publicado">Estado: Publicado</option>
+                <option value="divergente">Estado: Divergente</option>
                 <option value="arquivado">Estado: Arquivado</option>
               </select>
+
+              {onAbrirNoDebug && p.palacio_id && (
+                <button
+                  type="button"
+                  onClick={() => onAbrirNoDebug(p)}
+                  title="Abrir esta publicação direto no Debug das artes"
+                  className="inline-flex min-h-[32px] items-center gap-1 rounded-[6px] border border-accent/35 bg-accent/10 px-2.5 py-0.5 text-[11px] font-medium text-accent hover:bg-accent/20"
+                >
+                  <Layers size={12} />
+                  <span>Debug</span>
+                </button>
+              )}
+
+              {p.palacio_id && (
+                <button
+                  type="button"
+                  disabled={salvarEdicao.isPending}
+                  onClick={() => {
+                    const restaurando = p.estado === 'arquivado'
+                    const destino = restaurando ? (p.feito ? 'publicado' : 'planejado') : 'arquivado'
+                    salvarEdicao.mutate({ estado: destino })
+                  }}
+                  title={
+                    p.estado === 'arquivado'
+                      ? 'Restaurar esta publicação para a vista ativa'
+                      : 'Arquivar esta publicação (preserva foto, link e matrizes)'
+                  }
+                  className="inline-flex min-h-[32px] items-center gap-1 rounded-[6px] border border-line bg-panel2 px-2 py-0.5 text-[11px] text-muted hover:border-accent hover:text-txt disabled:opacity-40"
+                >
+                  {p.estado === 'arquivado' ? <ArchiveRestore size={12} /> : <Archive size={12} />}
+                  <span>{p.estado === 'arquivado' ? 'Restaurar' : 'Arquivar'}</span>
+                </button>
+              )}
 
               <button
                 type="button"

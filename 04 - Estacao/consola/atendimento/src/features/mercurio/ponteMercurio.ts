@@ -32,6 +32,36 @@ export interface PublicacaoHojeItem {
   foto: string
   fotos?: string[]
   feito: boolean
+  campanha_id?: number | null
+  campanha_nome?: string
+  post_ref?: string
+  cartas_total?: number
+}
+
+export interface CampanhaPalcoItem {
+  id: number
+  titulo: string
+  dia: string
+  prazo: string
+  estado: 'em_andamento' | 'planejada' | 'concluida' | 'arquivada' | string
+  atrasada: boolean
+  total_ativas: number
+  publicadas: number
+  agendadas: number
+  finalizadas: number
+  planejadas: number
+  ideias: number
+  nao_validadas: number
+  divergentes: number
+  arquivadas: number
+  sem_foto: number
+  sem_link: number
+  por_formato: {
+    feed: number
+    carrossel: number
+    story: number
+    reels: number
+  }
 }
 
 export interface AtividadeHojeItem {
@@ -371,6 +401,8 @@ export interface PainelMercurioDados {
   urgentes_lista?: MensagemPonte[]
   publicacoes_hoje?: PublicacaoHojeItem[]
   publicacoes_mercurio?: PublicacaoHojeItem[]
+  publicacoes_arquivadas?: PublicacaoHojeItem[]
+  campanhas_palco?: CampanhaPalcoItem[]
   atividades_hoje?: {
     mercurio: AtividadeHojeItem[]
     raven: AtividadeHojeItem[]

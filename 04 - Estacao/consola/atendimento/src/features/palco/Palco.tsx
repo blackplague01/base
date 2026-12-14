@@ -1,16 +1,17 @@
 import { KeyRound, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { guardarToken } from '../../lib/api'
-import { MesaIdeiasPublicacoesCard } from '../hoje/PublicacoesAtividadesHoje'
-import { DebugArtes } from './DebugArtes'
-import { useDebugArtes, usePainelMercurio } from '../mercurio/ponteMercurio'
+import { DebugArtes, type AlvoDebugPalco } from './DebugArtes'
+import { PalcoPublicacoes } from './PalcoPublicacoes'
+import { useDebugArtes, usePainelMercurio, type PublicacaoHojeItem } from '../mercurio/ponteMercurio'
 
 /**
  * Casa Palco (#/palco): o que vai ao ar, com que texto e foto, quando e se já saiu.
- * Na F1 separa as publicações da antiga tela mista sem tocar no banco.
+ * Unifica Campanhas → Publicações (Publicações) com a pilha/deck de peças (Debug das artes).
  */
 export function Palco() {
   const [vistaPalco, setVistaPalco] = useState<'posts' | 'debug'>('posts')
+  const [alvoDebug, setAlvoDebug] = useState<AlvoDebugPalco | null>(null)
   const mercurio = usePainelMercurio()
   const debugArtes = useDebugArtes(vistaPalco === 'debug')
   const publicacoes = useMemo(() => {
@@ -26,8 +27,25 @@ export function Palco() {
     return Array.from(porId.values())
   }, [mercurio.data?.publicacoes_mercurio, mercurio.data?.publicacoes_hoje])
 
+  const campanhasAtivas = (mercurio.data?.campanhas_palco ?? []).filter(
+    (c) => c.estado !== 'arquivada',
+  ).length
   const semFoto = publicacoes.filter((p) => !p.foto && !(p.fotos && p.fotos.length > 0)).length
   const semLink = publicacoes.filter((p) => !p.link_publicado).length
+
+  const abrirCampanhaNoDebug = (campanhaId: number) => {
+    setAlvoDebug({ campanhaId, nonce: Date.now() })
+    setVistaPalco('debug')
+  }
+
+  const abrirPubNoDebug = (pub: PublicacaoHojeItem) => {
+    setAlvoDebug({
+      palacioId: pub.palacio_id,
+      campanhaId: pub.campanha_id ?? undefined,
+      nonce: Date.now(),
+    })
+    setVistaPalco('debug')
+  }
 
   return (
     <div className="mx-auto flex max-w-[1260px] flex-col gap-3 p-3 sm:p-4">
@@ -43,6 +61,10 @@ export function Palco() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
+          <span className="rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-accent tabular-nums">
+            {mercurio.isLoading && !mercurio.data ? '—' : campanhasAtivas}{' '}
+            {campanhasAtivas === 1 ? 'campanha' : 'campanhas'}
+          </span>
           <span className="rounded-full border border-line bg-bg px-2.5 py-1 text-txt tabular-nums">
             {mercurio.isLoading && !mercurio.data ? '—' : publicacoes.length} no palco
           </span>
@@ -125,10 +147,18 @@ export function Palco() {
             Carregando publicações do Palco…
           </div>
         ) : (
-          <MesaIdeiasPublicacoesCard mercurio={mercurio.data} />
+          <PalcoPublicacoes
+            mercurio={mercurio.data}
+            onAbrirCampanhaNoDebug={abrirCampanhaNoDebug}
+            onAbrirPubNoDebug={abrirPubNoDebug}
+          />
         )
       ) : (
-        <DebugArtes dados={debugArtes.data ?? mercurio.data?.debug_artes} />
+        <DebugArtes
+          dados={debugArtes.data ?? mercurio.data?.debug_artes}
+          alvoInicial={alvoDebug}
+          onConsumirAlvo={() => setAlvoDebug(null)}
+        />
       )}
     </div>
   )

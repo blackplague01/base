@@ -534,6 +534,8 @@ def index_operacional(
         "meta_do_turno": chamados_higiene.calcular_meta_do_turno(caixa, placar=placar),
         "publicacoes_hoje": hoje_blocos["publicacoes_hoje"],
         "publicacoes_mercurio": hoje_blocos["publicacoes_mercurio"],
+        "publicacoes_arquivadas": hoje_blocos.get("publicacoes_arquivadas", []),
+        "campanhas_palco": hoje_blocos.get("campanhas_palco", []),
         "atividades_hoje": hoje_blocos["atividades_hoje"],
         "divisao_obrigacoes": {
             "mercurio": {
@@ -722,7 +724,14 @@ def painel_admin_dados(
         _hoje_blocos=hoje_blocos,
     )
     # Remove chaves pesadas já expostas na raiz do /ponte-admin/painel (~14.9 KB duplicados/poll)
-    _chaves_duplicadas_painel = {"placar_agentes", "publicacoes_hoje", "publicacoes_mercurio", "atividades_hoje"}
+    _chaves_duplicadas_painel = {
+        "placar_agentes",
+        "publicacoes_hoje",
+        "publicacoes_mercurio",
+        "publicacoes_arquivadas",
+        "campanhas_palco",
+        "atividades_hoje",
+    }
     idx_painel = {k: v for k, v in idx_completo.items() if k not in _chaves_duplicadas_painel}
 
     payload: dict[str, Any] = {
@@ -741,6 +750,8 @@ def painel_admin_dados(
         "urgentes_lista": urgentes_lista[:100],
         "publicacoes_hoje": hoje_blocos["publicacoes_hoje"],
         "publicacoes_mercurio": hoje_blocos["publicacoes_mercurio"],
+        "publicacoes_arquivadas": hoje_blocos.get("publicacoes_arquivadas", []),
+        "campanhas_palco": hoje_blocos.get("campanhas_palco", []),
         "atividades_hoje": hoje_blocos["atividades_hoje"],
         "ultimo_contato_externo": ultimo_contato_externo,
         "mensagens": chamados_higiene.enriquecer_chamados_mesa(ordenadas[:120]),

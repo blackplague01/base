@@ -32,6 +32,7 @@ from . import chamados_higiene as chamados_higiene_mod
 from . import chamados_store as chamados_store_mod
 from . import goblin_v2 as goblin_v2_mod
 from . import goblin_ollama as goblin_ollama_mod
+from . import palco_migalhas as palco_migalhas_mod
 
 LOG = logging.getLogger("atendimento")
 
@@ -1317,6 +1318,8 @@ _PULSO_SEGMENTOS = (
     "ATRASADAS ABERTAS",
     "GOVERNANCA dono da vez",
     "SINO @AGENTES",
+    "PALCO CAMPANHAS",
+    "ACERVO ARTES",
 )
 
 _PULSO_IDENTIDADE = (
@@ -3258,6 +3261,7 @@ def _auditor_retrato() -> str:
         f"EMERGENCIAS (sinal amarelo zero-token — foto48, sinal parado, mesa vencida; nao e estado do avatar): {emergencias_txt}; "
         f"FASES ABERTAS (itens FASE N do Palacio): {fases_txt}; "
         f"SINO @AGENTES (invocacoes pendentes): {sino_txt}; "
+        f"{palco_migalhas_mod.resumo_retrato()}"
         f"AGENDA HOJE: {agenda_txt}."
     )
 

@@ -18,7 +18,21 @@ import { CampanhaSubpilhasView, DeckLeitor } from './DeckLeitor'
 import { PilhasView } from './PilhasView'
 import { invalidarCacheThumb, ThumbImg } from './ThumbImg'
 
-export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
+export interface AlvoDebugPalco {
+  campanhaId?: number
+  palacioId?: number
+  nonce: number
+}
+
+export function DebugArtes({
+  dados,
+  alvoInicial,
+  onConsumirAlvo,
+}: {
+  dados?: DebugArtesDados
+  alvoInicial?: AlvoDebugPalco | null
+  onConsumirAlvo?: () => void
+}) {
   const [texto, setTexto] = useState('')
   const [serie, setSerie] = useState('')
   const [grupo, setGrupo] = useState('')
@@ -283,6 +297,28 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
   const pilhaAtual = pilhaSelecionada
     ? [...gruposPilha.pilhas, ...gruposPilha.subpilhas].find((p) => p.chave === pilhaSelecionada)
     : undefined
+
+  useEffect(() => {
+    if (!alvoInicial || !dados) return
+    const todas = [...gruposPilha.pilhas, ...gruposPilha.subpilhas]
+    if (!todas.length) return
+    let encontrada: PilhaView | undefined
+    if (alvoInicial.palacioId != null) {
+      encontrada = todas.find((p) => p.palacio_ids?.includes(alvoInicial.palacioId as number))
+    }
+    if (!encontrada && alvoInicial.campanhaId != null) {
+      encontrada = gruposPilha.pilhas.find(
+        (p) => tipoDaPilha(p) === 'campanha' && p.campanha_id === alvoInicial.campanhaId,
+      )
+    }
+    if (encontrada) {
+      setGrupo('')
+      setOrigemPilha(encontrada.pais?.[0] ?? null)
+      setPilhaSelecionada(encontrada.chave)
+      setDeckIdx(0)
+    }
+    onConsumirAlvo?.()
+  }, [alvoInicial, dados, gruposPilha.pilhas, gruposPilha.subpilhas, onConsumirAlvo])
   const ehCampanhaSelecionada = !!pilhaAtual && tipoDaPilha(pilhaAtual) === 'campanha'
   const filhasDaCampanha = ehCampanhaSelecionada
     ? gruposPilha.subpilhas.filter((sp) => sp.pais?.includes(pilhaSelecionada as string))

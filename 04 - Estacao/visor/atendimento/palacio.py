@@ -700,14 +700,33 @@ def marcar_feito(conn, item_id: int, feito: bool = True) -> dict[str, Any]:
 
 
 def remover(conn, item_id: int) -> bool:
-    # Cascata explicita: apagar a tarefa apaga o seu historico de passes
-    # e as suas ligacoes a clientes (cliente_publicacoes).
-    passes.remover_da_tarefa(conn, item_id)
-    publicacoes.remover_da_publicacao(conn, item_id)
+    # Cascata explicita: apagar o item limpa passes, ligacoes a clientes
+    # e vinculos de imagem/unidade do Palco (sem apagar arquivos/matrizes).
+    pid = int(item_id)
+    passes.remover_da_tarefa(conn, pid)
+    publicacoes.remover_da_publicacao(conn, pid)
+    for sql_limpeza in (
+        "DELETE FROM publicacao_imagens WHERE palacio_id = ?",
+        "UPDATE arte_unidades SET palacio_id = NULL WHERE palacio_id = ?",
+        "UPDATE arte_unidades_nome SET palacio_id = NULL WHERE palacio_id = ?",
+    ):
+        try:
+            conn.execute(sql_limpeza, (pid,))
+        except Exception:
+            pass
     cur = conn.execute(
-        "DELETE FROM palacio_itens WHERE id = ?", (int(item_id),)
+        "DELETE FROM palacio_itens WHERE id = ?", (pid,)
     )
     conn.commit()
+    try:
+        import sys as _sys
+
+        mod_a = _sys.modules.get("atendimento.ponte_artes") or _sys.modules.get("ponte_artes")
+        fn_inv = getattr(mod_a, "invalidar_cache_debug", None) if mod_a is not None else None
+        if callable(fn_inv):
+            fn_inv()
+    except Exception:
+        pass
     return cur.rowcount > 0
 
 

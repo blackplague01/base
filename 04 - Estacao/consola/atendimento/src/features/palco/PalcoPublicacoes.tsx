@@ -1,0 +1,1005 @@
+import { useMemo, useState } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  Archive,
+  ChevronDown,
+  ChevronRight,
+  FolderKanban,
+  Layers,
+  Plus,
+  Search,
+} from 'lucide-react'
+import { post, tokenDoPainel } from '../../lib/api'
+import { hoje } from '../../lib/format'
+import {
+  useEditarChamado,
+  type CampanhaPalcoItem,
+  type MensagemPonte,
+  type PainelMercurioDados,
+  type PublicacaoHojeItem,
+} from '../mercurio/ponteMercurio'
+import { basePonteFotoUrl, ModalFotoChamado } from '../mercurio/ModalFotoChamado'
+import { PublicacaoCard, type PilarInstagram } from '../hoje/PublicacaoCard'
+
+type ModoVisao = 'campanha' | 'fases' | 'cronologico'
+type FiltroFormato = 'todos' | 'feed' | 'carrossel' | 'story' | 'reels'
+type FiltroCategoria = 'todas' | 'post' | 'promocao' | 'campanha'
+type FiltroFase =
+  | 'todas'
+  | 'publicado'
+  | 'agendado'
+  | 'finalizado'
+  | 'planejado'
+  | 'ideia'
+  | 'nao_validada'
+  | 'divergente'
+
+function chavePilhaDaPub(p: PublicacaoHojeItem): { chave: string; rotulo: string } {
+  if (p.formato === 'story' && p.dia) {
+    const curto = fmtDataCurta(p.dia)
+    return { chave: `story:${p.dia}`, rotulo: `Story ${curto}` }
+  }
+  const idTag = p.palacio_id != null ? `#${p.palacio_id} ` : ''
+  const curto = (p.titulo || '').trim().slice(0, 46)
+  return { chave: `pub:${p.id}`, rotulo: `${idTag}${curto}` }
+}
+
+const CAMPANHA_ESTADO_ESTILO: Record<string, { rotulo: string; classe: string }> = {
+  em_andamento: {
+    rotulo: 'Em andamento',
+    classe: 'border-accent/50 bg-accent/15 text-accent',
+  },
+  concluida: {
+    rotulo: 'Concluída',
+    classe: 'border-ok/45 bg-ok/15 text-ok',
+  },
+  planejada: {
+    rotulo: 'Planejada',
+    classe: 'border-sky-400/45 bg-sky-400/15 text-sky-300',
+  },
+  arquivada: {
+    rotulo: 'Arquivada',
+    classe: 'border-line bg-panel2 text-muted',
+  },
+}
+
+function fmtDataCurta(iso: string): string {
+  if (!iso || iso.length < 10) return iso || '—'
+  return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
+}
+
+function ordenarCronologico(a: PublicacaoHojeItem, b: PublicacaoHojeItem): number {
+  const cmpDia = (a.dia || '').localeCompare(b.dia || '')
+  if (cmpDia !== 0) return cmpDia
+  const cmpHora = (a.hora || '').localeCompare(b.hora || '')
+  if (cmpHora !== 0) return cmpHora
+  return (a.palacio_id ?? 0) - (b.palacio_id ?? 0)
+}
+
+function publicacaoParaChamado(pub: PublicacaoHojeItem): MensagemPonte {
+  return {
+    id: pub.chamado_id || pub.id,
+    quando: '',
+    de: 'Mercurio',
+    para: 'Raven',
+    categoria: pub.categoria,
+    tipo_midia: pub.formato,
+    foto: pub.foto,
+    fotos: pub.fotos,
+    assunto: pub.titulo,
+    mensagem: pub.legenda,
+    resolvido: pub.feito,
+  }
+}
+
+export function PalcoPublicacoes({
+  mercurio,
+  onAbrirCampanhaNoDebug,
+  onAbrirPubNoDebug,
+}: {
+  mercurio?: PainelMercurioDados
+  onAbrirCampanhaNoDebug?: (campanhaId: number) => void
+  onAbrirPubNoDebug?: (pub: PublicacaoHojeItem) => void
+}) {
+  const qc = useQueryClient()
+  const editar = useEditarChamado()
+
+  const [modoVisao, setModoVisao] = useState<ModoVisao>('campanha')
+  const [campanhaFiltro, setCampanhaFiltro] = useState<number | 'avulsas' | null>(null)
+  const [formatoFiltro, setFormatoFiltro] = useState<FiltroFormato>('todos')
+  const [categoriaFiltro, setCategoriaFiltro] = useState<FiltroCategoria>('todas')
+  const [pilarFiltro, setPilarFiltro] = useState<string>('todos')
+  const [pilhaFiltro, setPilhaFiltro] = useState<string>('todas')
+  const [faseFiltro, setFaseFiltro] = useState<FiltroFase>('todas')
+  const [busca, setBusca] = useState('')
+  const [verArquivadas, setVerArquivadas] = useState(false)
+  const [recolhidas, setRecolhidas] = useState<Record<string, boolean>>({})
+  const [modalPub, setModalPub] = useState<{ id: string; foto?: string } | null>(null)
+  const [msgAcao, setMsgAcao] = useState('')
+
+  // Estado de criação de nova publicação
+  const [criando, setCriando] = useState(false)
+  const [novoTitulo, setNovoTitulo] = useState('')
+  const [novaCategoria, setNovaCategoria] = useState<'promocao' | 'post' | 'campanha'>('post')
+  const [novoPilar, setNovoPilar] = useState<PilarInstagram>('Ofertas')
+  const [novoFormato, setNovoFormato] = useState<'story' | 'feed' | 'carrossel' | 'reels'>('story')
+  const [novoEstado, setNovoEstado] = useState<'ideia' | 'planejado' | 'finalizado'>('planejado')
+  const [novoDia, setNovoDia] = useState(hoje())
+  const [novaHora, setNovaHora] = useState('12:00')
+  const [novaLegenda, setNovaLegenda] = useState('')
+  const [novaCampanhaId, setNovaCampanhaId] = useState('')
+
+  const campanhas = useMemo(() => mercurio?.campanhas_palco ?? [], [mercurio?.campanhas_palco])
+
+  const ativas = useMemo(() => {
+    const mapa = new Map<string, PublicacaoHojeItem>()
+    for (const p of mercurio?.publicacoes_hoje ?? []) {
+      const chave = p.palacio_id ? `pal_${p.palacio_id}` : p.id
+      if (!mapa.has(chave)) mapa.set(chave, p)
+    }
+    for (const p of mercurio?.publicacoes_mercurio ?? []) {
+      const chave = p.palacio_id ? `pal_${p.palacio_id}` : p.id
+      if (!mapa.has(chave)) mapa.set(chave, p)
+    }
+    return Array.from(mapa.values()).sort(ordenarCronologico)
+  }, [mercurio?.publicacoes_hoje, mercurio?.publicacoes_mercurio])
+
+  const arquivadas = useMemo(
+    () => [...(mercurio?.publicacoes_arquivadas ?? [])].sort(ordenarCronologico),
+    [mercurio?.publicacoes_arquivadas],
+  )
+
+  const baseLista = verArquivadas ? arquivadas : ativas
+
+  // Contadores rápidos de conferência por fase (sobre ativas)
+  const resumoFases = useMemo(() => {
+    const c = {
+      publicado: 0,
+      agendado: 0,
+      finalizado: 0,
+      planejado: 0,
+      ideia: 0,
+      nao_validada: 0,
+      divergente: 0,
+    }
+    for (const p of ativas) {
+      if (p.estado === 'publicado' || p.feito) c.publicado += 1
+      else if (p.estado === 'agendado') c.agendado += 1
+      else if (p.estado === 'finalizado') c.finalizado += 1
+      else if (p.estado === 'planejado') c.planejado += 1
+      else if (p.estado === 'divergente') c.divergente += 1
+      else if (p.estado === 'nao_validada' || p.estado === 'congelada') c.nao_validada += 1
+      else c.ideia += 1
+    }
+    return c
+  }, [ativas])
+
+  const opcoesPilha = useMemo(() => {
+    const mapa = new Map<string, { rotulo: string; total: number }>()
+    for (const p of baseLista) {
+      const info = chavePilhaDaPub(p)
+      const prev = mapa.get(info.chave)
+      if (prev) prev.total += 1
+      else mapa.set(info.chave, { rotulo: info.rotulo, total: 1 })
+    }
+    return Array.from(mapa.entries())
+      .map(([chave, v]) => ({
+        chave,
+        rotulo: v.total > 1 ? `${v.rotulo} (${v.total} peças)` : v.rotulo,
+      }))
+      .sort((a, b) => a.rotulo.localeCompare(b.rotulo))
+  }, [baseLista])
+
+  const opcoesPilar = useMemo(() => {
+    const s = new Set<string>()
+    for (const p of baseLista) {
+      if (p.pilar) s.add(p.pilar)
+    }
+    return Array.from(s).sort((a, b) => a.localeCompare(b))
+  }, [baseLista])
+
+  const filtradas = useMemo(() => {
+    const q = busca.trim().toLowerCase()
+    return baseLista.filter((p) => {
+      if (campanhaFiltro === 'avulsas' && p.campanha_id != null) return false
+      if (typeof campanhaFiltro === 'number' && p.campanha_id !== campanhaFiltro) return false
+      if (formatoFiltro !== 'todos' && p.formato !== formatoFiltro) return false
+      if (categoriaFiltro !== 'todas' && p.categoria !== categoriaFiltro) return false
+      if (pilarFiltro !== 'todos' && (p.pilar || '') !== pilarFiltro) return false
+      const infoPilha = chavePilhaDaPub(p)
+      if (pilhaFiltro !== 'todas' && infoPilha.chave !== pilhaFiltro) return false
+      if (!verArquivadas && faseFiltro !== 'todas') {
+        if (faseFiltro === 'publicado' && !(p.estado === 'publicado' || p.feito)) return false
+        if (
+          faseFiltro === 'nao_validada' &&
+          p.estado !== 'nao_validada' &&
+          p.estado !== 'congelada'
+        ) {
+          return false
+        }
+        if (
+          faseFiltro !== 'publicado' &&
+          faseFiltro !== 'nao_validada' &&
+          p.estado !== faseFiltro
+        ) {
+          return false
+        }
+      }
+      if (!q) return true
+      return `#${p.palacio_id ?? ''} ${p.titulo} ${p.legenda} ${p.arte} ${p.campanha_nome ?? ''} ${p.post_ref ?? ''} ${infoPilha.rotulo} ${p.categoria} ${p.pilar ?? ''}`
+        .toLowerCase()
+        .includes(q)
+    })
+  }, [
+    baseLista,
+    campanhaFiltro,
+    formatoFiltro,
+    categoriaFiltro,
+    pilarFiltro,
+    pilhaFiltro,
+    faseFiltro,
+    busca,
+    verArquivadas,
+  ])
+
+  const invalidarTudo = () => {
+    qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    qc.invalidateQueries({ queryKey: ['palacio'] })
+    qc.invalidateQueries({ queryKey: ['status'] })
+  }
+
+  const criarPub = useMutation({
+    mutationFn: () => {
+      const pref =
+        novaCategoria === 'campanha'
+          ? 'Campanha'
+          : novaCategoria === 'promocao'
+            ? 'Promoção'
+            : 'Post'
+      return post<{ ok: boolean }>('/palacio/add', {
+        dia: novoDia || hoje(),
+        tipo: 'publicacao',
+        texto: novoTitulo.trim(),
+        materia: `${pref} · ${novoPilar}`,
+        formato: novoFormato,
+        estado_post: novoEstado,
+        hora: novaHora.trim(),
+        observacao: novaLegenda.trim(),
+        ...(novaCampanhaId ? { subtarefa_de: Number(novaCampanhaId) } : {}),
+      })
+    },
+    onSuccess: () => {
+      setNovoTitulo('')
+      setNovaLegenda('')
+      setCriando(false)
+      setMsgAcao('Publicação adicionada ao Palco.')
+      invalidarTudo()
+    },
+  })
+
+  const arquivarPublicadosDaCampanha = useMutation({
+    mutationFn: async (camp: CampanhaPalcoItem) => {
+      const alvos = ativas.filter(
+        (p) =>
+          p.campanha_id === camp.id &&
+          p.palacio_id != null &&
+          (p.estado === 'publicado' || p.feito),
+      )
+      for (const p of alvos) {
+        await post('/palacio/update', { id: p.palacio_id, estado_post: 'arquivado' })
+      }
+      return { total: alvos.length, camp }
+    },
+    onSuccess: ({ total, camp }) => {
+      setMsgAcao(
+        total > 0
+          ? `${total} publicação(ões) já publicada(s) da Campanha #${camp.id} movida(s) para Arquivadas.`
+          : 'Nenhuma peça publicada para arquivar nesta campanha.',
+      )
+      invalidarTudo()
+    },
+  })
+
+  const pubModal = modalPub ? [...ativas, ...arquivadas].find((p) => p.id === modalPub.id) : undefined
+
+  const salvarFotoModal = async (payload: {
+    id: string
+    foto?: string
+    foto_base64?: string
+    foto_nome?: string
+  }) => {
+    if (!pubModal) return
+    if (pubModal.fonte === 'chamado' && pubModal.chamado_id) {
+      await editar.mutateAsync({ ...payload, id: pubModal.chamado_id })
+      return
+    }
+    if (pubModal.palacio_id) {
+      const tok = tokenDoPainel()
+      const resp = await fetch(`${basePonteFotoUrl()}/palacio/foto`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'X-Panel-Token': tok } : {}),
+        },
+        body: JSON.stringify({
+          id: pubModal.palacio_id,
+          foto: payload.foto,
+          foto_base64: payload.foto_base64,
+          foto_nome: payload.foto_nome,
+        }),
+      })
+      if (!resp.ok) {
+        const erroJson = (await resp.json().catch(() => null)) as { error?: string } | null
+        throw new Error(erroJson?.error ?? `HTTP ${resp.status}`)
+      }
+      invalidarTudo()
+    }
+  }
+
+  // Agrupamento Por Campanha + Avulsas
+  const gruposPorCampanha = useMemo(() => {
+    const porCamp = new Map<number, PublicacaoHojeItem[]>()
+    const avulsas: PublicacaoHojeItem[] = []
+    for (const p of filtradas) {
+      if (p.campanha_id != null) {
+        const arr = porCamp.get(p.campanha_id) ?? []
+        arr.push(p)
+        porCamp.set(p.campanha_id, arr)
+      } else {
+        avulsas.push(p)
+      }
+    }
+    const secoesCamp = campanhas
+      .filter((c) => {
+        if (typeof campanhaFiltro === 'number') return c.id === campanhaFiltro
+        if (campanhaFiltro === 'avulsas') return false
+        return (porCamp.get(c.id)?.length ?? 0) > 0 || (!busca && faseFiltro === 'todas' && formatoFiltro === 'todos' && !verArquivadas)
+      })
+      .map((c) => ({
+        campanha: c,
+        itens: (porCamp.get(c.id) ?? []).sort(ordenarCronologico),
+      }))
+    return { secoesCamp, avulsas: avulsas.sort(ordenarCronologico) }
+  }, [filtradas, campanhas, campanhaFiltro, busca, faseFiltro, formatoFiltro, verArquivadas])
+
+  // Agrupamento Por Fase (Pipeline)
+  const gruposPorFase = useMemo(() => {
+    const buckets: Array<{ chave: string; titulo: string; cor: string; itens: PublicacaoHojeItem[] }> = [
+      { chave: 'publicado', titulo: 'Publicadas', cor: 'text-ok', itens: [] },
+      { chave: 'agendado_fin', titulo: 'Agendadas & Finalizadas', cor: 'text-accent2', itens: [] },
+      { chave: 'planejado', titulo: 'Planejadas', cor: 'text-warn', itens: [] },
+      { chave: 'ideia', titulo: 'Ideias', cor: 'text-muted', itens: [] },
+      { chave: 'atencao', titulo: 'Atenção · Não validadas / Divergentes', cor: 'text-err', itens: [] },
+    ]
+    for (const p of filtradas) {
+      if (p.estado === 'publicado' || p.feito) buckets[0].itens.push(p)
+      else if (p.estado === 'agendado' || p.estado === 'finalizado') buckets[1].itens.push(p)
+      else if (p.estado === 'planejado') buckets[2].itens.push(p)
+      else if (p.estado === 'nao_validada' || p.estado === 'divergente' || p.estado === 'congelada') {
+        buckets[4].itens.push(p)
+      } else {
+        buckets[3].itens.push(p)
+      }
+    }
+    return buckets.filter((b) => b.itens.length > 0)
+  }, [filtradas])
+
+  const toggleSecao = (chave: string) =>
+    setRecolhidas((prev) => ({ ...prev, [chave]: !prev[chave] }))
+
+  const abrirNovaNaCampanha = (cid?: number) => {
+    setNovaCampanhaId(cid != null ? String(cid) : '')
+    setCriando(true)
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      {/* ── 1. RADAR DE CAMPANHAS ATIVAS ─────────────────────────────────── */}
+      {campanhas.length > 0 && (
+        <section className="rounded-[12px] border border-line bg-panel p-3">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-1.5 text-[12.5px] font-semibold text-txt">
+              <FolderKanban size={14} className="text-accent" />
+              Campanhas no Palco
+            </h2>
+            {campanhaFiltro !== null && (
+              <button
+                type="button"
+                onClick={() => setCampanhaFiltro(null)}
+                className="text-[11px] font-medium text-accent hover:underline"
+              >
+                Limpar filtro de campanha
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
+            {campanhas.map((c) => {
+              const est = CAMPANHA_ESTADO_ESTILO[c.estado] ?? CAMPANHA_ESTADO_ESTILO.planejada
+              const pct = c.total_ativas > 0 ? Math.round((c.publicadas / c.total_ativas) * 100) : 0
+              const selecionada = campanhaFiltro === c.id
+              return (
+                <div
+                  key={c.id}
+                  className={`flex flex-col gap-2 rounded-[10px] border p-3 transition ${
+                    selecionada
+                      ? 'border-accent/70 bg-accent/5'
+                      : 'border-line bg-panel2/40 hover:border-accent/40'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded border border-line bg-panel px-1.5 py-0.5 font-mono text-[10px] font-semibold text-txt">
+                          #{c.id}
+                        </span>
+                        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${est.classe}`}>
+                          {est.rotulo}
+                        </span>
+                        {c.atrasada && (
+                          <span className="rounded-full border border-err/50 bg-err/15 px-2 py-0.5 text-[10px] font-semibold text-err">
+                            Prazo vencido
+                          </span>
+                        )}
+                        <span className="font-mono text-[10.5px] text-muted">
+                          {fmtDataCurta(c.dia)} → {fmtDataCurta(c.prazo)}
+                        </span>
+                      </div>
+                      <h3 className="mt-1 truncate text-[13px] font-semibold text-txt" title={c.titulo}>
+                        {c.titulo}
+                      </h3>
+                    </div>
+                    <div className="text-right font-mono text-[11px] tabular-nums">
+                      <div className="font-semibold text-txt">
+                        {c.publicadas}/{c.total_ativas} publicadas
+                      </div>
+                      <div className="text-[10px] text-muted">{pct}%</div>
+                    </div>
+                  </div>
+
+                  {/* Barra de progresso */}
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-panel">
+                    <div
+                      className="h-full rounded-full bg-ok transition-all"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+
+                  {/* Pílulas de conferência rápida por fase + formatos */}
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] tabular-nums">
+                    <span className="rounded border border-ok/35 bg-ok/10 px-1.5 py-0.5 text-ok">
+                      {c.publicadas} pub
+                    </span>
+                    {c.agendadas > 0 && (
+                      <span className="rounded border border-accent2/35 bg-accent2/10 px-1.5 py-0.5 text-accent2">
+                        {c.agendadas} agend
+                      </span>
+                    )}
+                    {c.planejadas > 0 && (
+                      <span className="rounded border border-warn/35 bg-warn/10 px-1.5 py-0.5 text-warn">
+                        {c.planejadas} plan
+                      </span>
+                    )}
+                    {c.ideias > 0 && (
+                      <span className="rounded border border-line bg-panel px-1.5 py-0.5 text-muted">
+                        {c.ideias} ideias
+                      </span>
+                    )}
+                    {c.nao_validadas > 0 && (
+                      <span className="rounded border border-amber-400/40 bg-amber-400/15 px-1.5 py-0.5 text-amber-300">
+                        {c.nao_validadas} não validadas
+                      </span>
+                    )}
+                    {c.divergentes > 0 && (
+                      <span className="rounded border border-err/45 bg-err/15 px-1.5 py-0.5 text-err">
+                        {c.divergentes} divergente
+                      </span>
+                    )}
+                    {c.arquivadas > 0 && (
+                      <span className="rounded border border-line bg-panel px-1.5 py-0.5 text-muted">
+                        {c.arquivadas} arq
+                      </span>
+                    )}
+                    <span className="ml-auto text-[10px] text-muted">
+                      {c.por_formato.carrossel > 0 ? `${c.por_formato.carrossel} carr · ` : ''}
+                      {c.por_formato.feed > 0 ? `${c.por_formato.feed} feed · ` : ''}
+                      {c.por_formato.story > 0 ? `${c.por_formato.story} stories` : ''}
+                      {c.por_formato.reels > 0 ? ` · ${c.por_formato.reels} reels` : ''}
+                    </span>
+                  </div>
+
+                  {/* Ações rápidas da campanha */}
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setCampanhaFiltro(selecionada ? null : c.id)}
+                      className={`rounded-[6px] border px-2 py-1 font-medium ${
+                        selecionada
+                          ? 'border-accent bg-accent/15 text-accent'
+                          : 'border-line bg-panel text-txt hover:border-accent'
+                      }`}
+                    >
+                      {selecionada ? 'Mostrando só esta' : 'Filtrar peças'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => abrirNovaNaCampanha(c.id)}
+                      className="inline-flex items-center gap-1 rounded-[6px] border border-accent/40 bg-accent/10 px-2 py-1 font-medium text-accent hover:bg-accent/20"
+                    >
+                      <Plus size={11} />
+                      Nova peça
+                    </button>
+                    {onAbrirCampanhaNoDebug && (
+                      <button
+                        type="button"
+                        onClick={() => onAbrirCampanhaNoDebug(c.id)}
+                        className="inline-flex items-center gap-1 rounded-[6px] border border-line bg-panel px-2 py-1 text-muted hover:border-accent hover:text-txt"
+                      >
+                        <Layers size={11} />
+                        Abrir no Debug
+                      </button>
+                    )}
+                    {c.publicadas > 0 && (
+                      <button
+                        type="button"
+                        disabled={arquivarPublicadosDaCampanha.isPending}
+                        onClick={() => {
+                          if (
+                            confirm(
+                              `Arquivar as ${c.publicadas} publicação(ões) já publicada(s) da Campanha #${c.id}? Peças em ideia, planejamento ou não validadas permanecem ativas.`,
+                            )
+                          ) {
+                            arquivarPublicadosDaCampanha.mutate(c)
+                          }
+                        }}
+                        title="Arquivamento por fase: move apenas os itens já publicados para a gaveta Arquivadas"
+                        className="ml-auto inline-flex items-center gap-1 rounded-[6px] border border-line bg-panel px-2 py-1 text-muted hover:border-accent hover:text-txt disabled:opacity-40"
+                      >
+                        <Archive size={11} />
+                        Arquivar publicados ({c.publicadas})
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* ── 2. BARRA DE CONTROLE, CONFERÊNCIA RÁPIDA E CRIAÇÃO ────────────── */}
+      <section className="rounded-[12px] border border-line bg-panel">
+        <header className="flex flex-col gap-2.5 border-b border-line p-3.5">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Modos de visualização */}
+            <div className="flex items-center gap-1 rounded-full border border-line bg-bg p-0.5 text-[11px]">
+              {(
+                [
+                  ['campanha', 'Por Campanha'],
+                  ['fases', 'Por Fase'],
+                  ['cronologico', 'Cronológico'],
+                ] as const
+              ).map(([k, rotulo]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setModoVisao(k)}
+                  className={`rounded-full px-2.5 py-1 font-medium transition ${
+                    modoVisao === k
+                      ? 'bg-accent/20 text-accent'
+                      : 'text-muted hover:text-txt'
+                  }`}
+                >
+                  {rotulo}
+                </button>
+              ))}
+            </div>
+
+            {/* Busca */}
+            <label className="flex items-center gap-1.5 rounded-[7px] border border-line bg-bg px-2.5 py-1">
+              <Search size={12} className="text-muted" />
+              <input
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+                placeholder="Buscar #ID, nome, pilha, legenda…"
+                className="w-[180px] bg-transparent text-[11.5px] text-txt outline-none placeholder:text-muted"
+              />
+            </label>
+
+            {/* Formato */}
+            <select
+              value={formatoFiltro}
+              onChange={(e) => setFormatoFiltro(e.target.value as FiltroFormato)}
+              aria-label="Filtrar por formato"
+              className="rounded-[7px] border border-line bg-bg px-2 py-1 text-[11px] text-txt outline-none focus:border-accent"
+            >
+              <option value="todos">Formato: Todos</option>
+              <option value="carrossel">Carrossel (4:5)</option>
+              <option value="feed">Feed (4:5)</option>
+              <option value="story">Story (9:16)</option>
+              <option value="reels">Reels (9:16)</option>
+            </select>
+
+            {/* Tipo / Categoria */}
+            <select
+              value={categoriaFiltro}
+              onChange={(e) => setCategoriaFiltro(e.target.value as FiltroCategoria)}
+              aria-label="Filtrar por tipo de publicação"
+              className="rounded-[7px] border border-line bg-bg px-2 py-1 text-[11px] text-txt outline-none focus:border-accent"
+            >
+              <option value="todas">Tipo: Todos</option>
+              <option value="post">Post</option>
+              <option value="promocao">Condição Especial / Promoção</option>
+              <option value="campanha">Campanha</option>
+            </select>
+
+            {/* Pilar */}
+            {opcoesPilar.length > 0 && (
+              <select
+                value={pilarFiltro}
+                onChange={(e) => setPilarFiltro(e.target.value)}
+                aria-label="Filtrar por pilar"
+                className="rounded-[7px] border border-line bg-bg px-2 py-1 text-[11px] text-txt outline-none focus:border-accent"
+              >
+                <option value="todos">Pilar: Todos</option>
+                {opcoesPilar.map((pil) => (
+                  <option key={pil} value={pil}>
+                    {pil}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            {/* Pilha / Publicação */}
+            {opcoesPilha.length > 0 && (
+              <select
+                value={pilhaFiltro}
+                onChange={(e) => setPilhaFiltro(e.target.value)}
+                aria-label="Filtrar por pilha ou publicação"
+                className="max-w-[230px] rounded-[7px] border border-line bg-bg px-2 py-1 text-[11px] text-txt outline-none focus:border-accent"
+              >
+                <option value="todas">Pilha / Publicação: Todas</option>
+                {opcoesPilha.map((op) => (
+                  <option key={op.chave} value={op.chave}>
+                    {op.rotulo}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            <div className="ml-auto flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setVerArquivadas((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                  verArquivadas
+                    ? 'border-accent bg-accent/15 text-accent'
+                    : 'border-line bg-bg text-muted hover:text-txt'
+                }`}
+              >
+                <Archive size={11} />
+                Arquivadas ({arquivadas.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => abrirNovaNaCampanha(typeof campanhaFiltro === 'number' ? campanhaFiltro : undefined)}
+                className="inline-flex items-center gap-1 rounded-full border border-accent/45 bg-accent/15 px-2.5 py-1 text-[11px] font-semibold text-accent hover:bg-accent/25"
+              >
+                <Plus size={12} />
+                Nova publicação
+              </button>
+            </div>
+          </div>
+
+          {/* Faixa de conferência rápida por fase (migalhas clicáveis) */}
+          {!verArquivadas && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] tabular-nums">
+              {(
+                [
+                  ['todas', `Todas (${ativas.length})`, 'border-line text-muted'],
+                  ['publicado', `Publicadas (${resumoFases.publicado})`, 'border-ok/40 text-ok'],
+                  ['agendado', `Agendadas (${resumoFases.agendado})`, 'border-accent2/40 text-accent2'],
+                  ['planejado', `Planejadas (${resumoFases.planejado})`, 'border-warn/40 text-warn'],
+                  ['ideia', `Ideias (${resumoFases.ideia})`, 'border-line text-muted'],
+                  [
+                    'nao_validada',
+                    `Não validadas (${resumoFases.nao_validada})`,
+                    'border-amber-400/40 text-amber-300',
+                  ],
+                  ['divergente', `Divergentes (${resumoFases.divergente})`, 'border-err/45 text-err'],
+                ] as const
+              ).map(([k, rotulo, cor]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setFaseFiltro(k)}
+                  className={`rounded-full border px-2.5 py-0.5 font-medium transition ${
+                    faseFiltro === k ? 'bg-accent/20 border-accent text-accent' : `${cor} bg-bg hover:border-accent/60`
+                  }`}
+                >
+                  {rotulo}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setCampanhaFiltro(campanhaFiltro === 'avulsas' ? null : 'avulsas')}
+                className={`ml-auto rounded-full border px-2.5 py-0.5 font-medium transition ${
+                  campanhaFiltro === 'avulsas'
+                    ? 'border-accent bg-accent/20 text-accent'
+                    : 'border-line bg-bg text-muted hover:text-txt'
+                }`}
+              >
+                Só avulsas ({ativas.filter((p) => p.campanha_id == null).length})
+              </button>
+            </div>
+          )}
+
+          {msgAcao && <p className="text-[11px] text-ok">{msgAcao}</p>}
+        </header>
+
+        {/* Formulário Nova Publicação */}
+        {criando && (
+          <div className="flex flex-col gap-2 border-b border-line bg-panel2/60 p-3 text-[12px]">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-4">
+              <select
+                value={novaCampanhaId}
+                onChange={(e) => setNovaCampanhaId(e.target.value)}
+                aria-label="Campanha pai"
+                className="min-h-[36px] rounded-[7px] border border-line bg-panel px-2 py-1 text-txt"
+              >
+                <option value="">Sem campanha (Avulsa)</option>
+                {campanhas.map((c) => (
+                  <option key={c.id} value={String(c.id)}>
+                    Campanha #{c.id} — {c.titulo}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={novoFormato}
+                onChange={(e) =>
+                  setNovoFormato(e.target.value as 'story' | 'feed' | 'carrossel' | 'reels')
+                }
+                aria-label="Formato"
+                className="min-h-[36px] rounded-[7px] border border-line bg-panel px-2 py-1 text-txt"
+              >
+                <option value="story">Formato: Story (9:16)</option>
+                <option value="feed">Formato: Post Feed (4:5)</option>
+                <option value="carrossel">Formato: Carrossel (4:5)</option>
+                <option value="reels">Formato: Reels (9:16)</option>
+              </select>
+              <select
+                value={novaCategoria}
+                onChange={(e) =>
+                  setNovaCategoria(e.target.value as 'promocao' | 'post' | 'campanha')
+                }
+                aria-label="Categoria"
+                className="min-h-[36px] rounded-[7px] border border-line bg-panel px-2 py-1 text-txt"
+              >
+                <option value="post">Categoria: Post</option>
+                <option value="promocao">Categoria: Condição Especial</option>
+                <option value="campanha">Categoria: Campanha</option>
+              </select>
+              <select
+                value={novoPilar}
+                onChange={(e) => setNovoPilar(e.target.value as PilarInstagram)}
+                aria-label="Pilar"
+                className="min-h-[36px] rounded-[7px] border border-line bg-panel px-2 py-1 text-txt"
+              >
+                <option value="Ofertas">Pilar: Ofertas</option>
+                <option value="Portfólio">Pilar: Portfólio</option>
+                <option value="Educação">Pilar: Educação</option>
+                <option value="Filosofia">Pilar: Filosofia</option>
+                <option value="Bastidores">Pilar: Bastidores</option>
+                <option value="Marco">Pilar: Marco</option>
+              </select>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <select
+                value={novoEstado}
+                onChange={(e) => setNovoEstado(e.target.value as 'ideia' | 'planejado' | 'finalizado')}
+                aria-label="Estado inicial"
+                className="min-h-[36px] rounded-[7px] border border-line bg-panel px-2 py-1 text-txt"
+              >
+                <option value="ideia">Estado: Ideia</option>
+                <option value="planejado">Estado: Planejado</option>
+                <option value="finalizado">Estado: Finalizado</option>
+              </select>
+              <input
+                type="date"
+                value={novoDia}
+                onChange={(e) => setNovoDia(e.target.value)}
+                aria-label="Data"
+                className="min-h-[36px] rounded-[7px] border border-line bg-panel px-2 py-1 text-txt"
+              />
+              <input
+                type="text"
+                value={novaHora}
+                onChange={(e) => setNovaHora(e.target.value)}
+                placeholder="Horário (ex. 12:00)"
+                className="min-h-[36px] rounded-[7px] border border-line bg-panel px-2 py-1 text-txt"
+              />
+            </div>
+
+            <input
+              type="text"
+              value={novoTitulo}
+              onChange={(e) => setNovoTitulo(e.target.value)}
+              placeholder="Título / Chamada da publicação…"
+              className="min-h-[36px] rounded-[7px] border border-line bg-panel px-2.5 py-1 text-txt"
+            />
+            <textarea
+              rows={2}
+              value={novaLegenda}
+              onChange={(e) => setNovaLegenda(e.target.value)}
+              placeholder="Legenda / Copy (opcional para stories)…"
+              className="rounded-[7px] border border-line bg-panel px-2.5 py-1.5 text-txt"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setCriando(false)}
+                className="rounded-[7px] border border-line px-3 py-1 text-[11px] text-muted"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={!novoTitulo.trim() || criarPub.isPending}
+                onClick={() => criarPub.mutate()}
+                className="rounded-[7px] bg-accent px-3 py-1 text-[11px] font-semibold text-black disabled:opacity-40"
+              >
+                {criarPub.isPending ? 'Salvando…' : 'Criar publicação'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ── 3. CONTEÚDO PRINCIPAL ───────────────────────────────────────── */}
+        {filtradas.length === 0 ? (
+          <div className="px-4 py-8 text-center text-[12px] text-muted">
+            {verArquivadas
+              ? 'Nenhuma publicação arquivada ainda.'
+              : 'Nenhuma publicação encontrada com estes filtros.'}
+          </div>
+        ) : modoVisao === 'campanha' ? (
+          <div className="divide-y divide-line">
+            {gruposPorCampanha.secoesCamp.map(({ campanha: c, itens }) => {
+              const chave = `camp_${c.id}`
+              const fechada = !!recolhidas[chave]
+              const est = CAMPANHA_ESTADO_ESTILO[c.estado] ?? CAMPANHA_ESTADO_ESTILO.planejada
+              return (
+                <div key={chave}>
+                  <button
+                    type="button"
+                    onClick={() => toggleSecao(chave)}
+                    className="flex w-full flex-wrap items-center gap-2 bg-panel2/50 px-3.5 py-2.5 text-left hover:bg-panel2"
+                  >
+                    {fechada ? (
+                      <ChevronRight size={14} className="text-muted" />
+                    ) : (
+                      <ChevronDown size={14} className="text-muted" />
+                    )}
+                    <FolderKanban size={13} className="text-accent" />
+                    <span className="font-mono text-[11px] font-semibold text-accent">#{c.id}</span>
+                    <span className="font-semibold text-[12.5px] text-txt">{c.titulo}</span>
+                    <span className={`rounded-full border px-2 py-0.2 text-[10px] font-semibold ${est.classe}`}>
+                      {est.rotulo}
+                    </span>
+                    <span className="ml-auto font-mono text-[11px] text-muted tabular-nums">
+                      {itens.length} exibida(s) · {c.publicadas}/{c.total_ativas} pub
+                    </span>
+                  </button>
+                  {!fechada && (
+                    <div className="divide-y divide-line/60">
+                      {itens.length === 0 ? (
+                        <p className="px-4 py-3 text-[11.5px] text-muted">
+                          Nenhuma peça desta campanha corresponde ao filtro atual.
+                        </p>
+                      ) : (
+                        itens.map((p) => (
+                          <PublicacaoCard
+                            key={p.id}
+                            pub={p}
+                            campanhas={campanhas}
+                            mostrarCampanhaBadge={false}
+                            onAbrirFoto={(foto) => setModalPub({ id: p.id, foto })}
+                            onAbrirNoDebug={onAbrirPubNoDebug}
+                          />
+                        ))
+                      )}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+
+            {gruposPorCampanha.avulsas.length > 0 && (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => toggleSecao('avulsas')}
+                  className="flex w-full items-center gap-2 bg-panel2/40 px-3.5 py-2.5 text-left hover:bg-panel2"
+                >
+                  {recolhidas.avulsas ? (
+                    <ChevronRight size={14} className="text-muted" />
+                  ) : (
+                    <ChevronDown size={14} className="text-muted" />
+                  )}
+                  <span className="font-semibold text-[12.5px] text-txt">
+                    Publicações Avulsas (fora de campanha)
+                  </span>
+                  <span className="ml-auto font-mono text-[11px] text-muted tabular-nums">
+                    {gruposPorCampanha.avulsas.length}
+                  </span>
+                </button>
+                {!recolhidas.avulsas && (
+                  <div className="divide-y divide-line/60">
+                    {gruposPorCampanha.avulsas.map((p) => (
+                      <PublicacaoCard
+                        key={p.id}
+                        pub={p}
+                        campanhas={campanhas}
+                        mostrarCampanhaBadge
+                        onAbrirFoto={(foto) => setModalPub({ id: p.id, foto })}
+                        onAbrirNoDebug={onAbrirPubNoDebug}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ) : modoVisao === 'fases' ? (
+          <div className="divide-y divide-line">
+            {gruposPorFase.map((b) => (
+              <div key={b.chave}>
+                <div className="flex items-center gap-2 bg-panel2/50 px-3.5 py-2 text-[12px] font-semibold">
+                  <span className={b.cor}>{b.titulo}</span>
+                  <span className="rounded-full bg-panel px-2 py-0.2 font-mono text-[10.5px] text-muted tabular-nums">
+                    {b.itens.length}
+                  </span>
+                </div>
+                <div className="divide-y divide-line/60">
+                  {b.itens.map((p) => (
+                    <PublicacaoCard
+                      key={p.id}
+                      pub={p}
+                      campanhas={campanhas}
+                      mostrarCampanhaBadge
+                      onAbrirFoto={(foto) => setModalPub({ id: p.id, foto })}
+                      onAbrirNoDebug={onAbrirPubNoDebug}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="divide-y divide-line/60">
+            {filtradas.map((p) => (
+              <PublicacaoCard
+                key={p.id}
+                pub={p}
+                campanhas={campanhas}
+                mostrarCampanhaBadge
+                onAbrirFoto={(foto) => setModalPub({ id: p.id, foto })}
+                onAbrirNoDebug={onAbrirPubNoDebug}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {pubModal && (
+        <ModalFotoChamado
+          chamado={publicacaoParaChamado(pubModal)}
+          fotoInicial={modalPub?.foto}
+          salvando={editar.isPending}
+          aoFechar={() => setModalPub(null)}
+          aoSalvarFoto={salvarFotoModal}
+        />
+      )}
+    </div>
+  )
+}

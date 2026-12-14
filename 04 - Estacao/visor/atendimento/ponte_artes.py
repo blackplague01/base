@@ -550,10 +550,15 @@ def _apagar_arte(payload: dict[str, Any]) -> dict[str, Any]:
             con_ap.close()
 
     ligado = _existe(
-        "SELECT 1 FROM publicacao_imagens WHERE lower(nome) = ? LIMIT 1",
+        "SELECT 1 FROM publicacao_imagens pi "
+        "JOIN palacio_itens p ON p.id = pi.palacio_id "
+        "WHERE lower(pi.nome) = ? AND p.tipo = 'publicacao' "
+        "AND COALESCE(p.status, 'aberto') != 'cancelado' LIMIT 1",
         (nome.lower(),),
     ) or _existe(
-        "SELECT 1 FROM palacio_itens WHERE foto LIKE ? LIMIT 1",
+        "SELECT 1 FROM palacio_itens "
+        "WHERE foto LIKE ? AND tipo = 'publicacao' "
+        "AND COALESCE(status, 'aberto') != 'cancelado' LIMIT 1",
         (f"%{nome}%",),
     )
     if ligado:
@@ -565,9 +570,19 @@ def _apagar_arte(payload: dict[str, Any]) -> dict[str, Any]:
     con_ap_del = None
     try:
         con_ap_del = db.connect(db.DB_PATH)
-        con_ap_del.execute(
-            "DELETE FROM arte_confirmada WHERE nome = ?", (nome.lower(),)
-        )
+        for sql_del, params_del in (
+            ("DELETE FROM arte_confirmada WHERE nome = ?", (nome.lower(),)),
+            ("DELETE FROM publicacao_imagens WHERE lower(nome) = ?", (nome.lower(),)),
+            ("DELETE FROM arte_unidades_nome WHERE lower(nome) = ?", (nome.lower(),)),
+            (
+                "DELETE FROM pilhas_arte_itens WHERE lower(item_chave) = ?",
+                (f"{grupo}:{nome}".lower(),),
+            ),
+        ):
+            try:
+                con_ap_del.execute(sql_del, params_del)
+            except Exception:
+                pass
         con_ap_del.commit()
     except Exception:
         pass
@@ -1777,18 +1792,26 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
             continue
         pilhas_debug.append(_pilha(chave, g["rotulo"], g["itens"], "colecao"))
 
+    pubs_vivas: set[int] = set()
     try:
         with db.connect() as _conn_sub:
             texto_map = {
                 int(r[0]): str(r[1] or "")
-                for r in _conn_sub.execute("SELECT id, texto FROM palacio_itens")
+                for r in _conn_sub.execute(
+                    "SELECT id, texto FROM palacio_itens "
+                    "WHERE tipo = 'publicacao' AND COALESCE(status, 'aberto') != 'cancelado'"
+                )
             }
             dia_map = {
                 int(r[0]): str(r[1] or "")
-                for r in _conn_sub.execute("SELECT id, dia FROM palacio_itens")
+                for r in _conn_sub.execute(
+                    "SELECT id, dia FROM palacio_itens "
+                    "WHERE tipo = 'publicacao' AND COALESCE(status, 'aberto') != 'cancelado'"
+                )
             }
+            pubs_vivas = set(texto_map.keys())
     except Exception:
-        texto_map, dia_map = {}, {}
+        texto_map, dia_map, pubs_vivas = {}, {}, set()
 
     subpilhas: list[dict[str, Any]] = []
     try:
@@ -1796,7 +1819,7 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
         for _g in grupos.values():
             for _it in _g["itens"]:
                 _pid = _it.get("palacio_id")
-                if _pid is not None:
+                if _pid is not None and int(_pid) in pubs_vivas:
                     por_pid2.setdefault(int(_pid), []).append(_it)
 
         def _montar_sub(
