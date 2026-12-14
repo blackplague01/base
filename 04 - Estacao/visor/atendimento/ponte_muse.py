@@ -700,44 +700,16 @@ def painel_admin_dados(
     ordenadas = _ordenar_chamados(msgs)
     urgentes_estritos = [m for m in ordenadas if _eh_urgente_real(m)]
     prioritarios_msgs = [m for m in ordenadas if _eh_prioritario_aberto(m)]
-    # Radar por fio: uma entrada por raiz (a raiz representa a thread; respostas
-    # continuam a vir de `mensagens`). Prioridade do cartao = maior entre as mensagens.
-    _por_id = {m.get("id"): m for m in msgs if m.get("id")}
-
-    def _raiz_de(m: dict[str, Any]) -> dict[str, Any]:
-        vistos: set[str] = set()
-        atual = m
-        while atual is not None:
-            pai = str(atual.get("em_resposta_a") or "")
-            if not pai or pai in vistos or pai not in _por_id:
-                return atual
-            vistos.add(str(atual.get("id") or ""))
-            atual = _por_id[pai]
-        return m
-
-    _threads: dict[str, dict[str, Any]] = {}
-    for m in prioritarios_msgs:
-        r = _raiz_de(m)
-        rid = str(r.get("id") or "")
-        slot = _threads.setdefault(rid, {"raiz": r, "membros": []})
-        slot["membros"].append(m)
-    urgentes_lista = []
-    for slot in _threads.values():
-        raiz = slot["raiz"]
-        membros = slot["membros"]
-        item = dict(raiz)
-        if any(_eh_urgente_real(x) for x in membros):
-            item["prioridade"] = "urgente"
-        elif any(str(x.get("prioridade") or "").lower() == "alta" for x in membros):
-            item["prioridade"] = "alta"
-        item["_thread_msgs"] = len(membros)
-        item["_thread_ultima"] = max(
-            [str(raiz.get("quando") or "")]
-            + [str(x.get("quando") or "") for x in membros]
-        )
-        urgentes_lista.append(item)
-    urgentes_lista.sort(key=lambda x: x.get("_thread_ultima") or "", reverse=True)
+    urgentes_lista = chamados_higiene.montar_urgentes_lista(
+        msgs, prioritarios_msgs, _eh_urgente_real
+    )
     resolvidos_total = sum(1 for m in msgs if m.get("resolvido"))
+    hoje_prefixo = datetime.now().strftime("%Y-%m-%d")
+    resolvidos_hoje = sum(
+        1
+        for m in msgs
+        if m.get("resolvido") and str(m.get("resolvido_em") or "").startswith(hoje_prefixo)
+    )
     placar = _montar_placar_agentes(caixa, chamados_path=chamados_path, st=st_info)
     hoje_blocos = chamados_store.publicacoes_e_atividades_hoje(caixa)
     idx_completo = index_operacional(
@@ -761,6 +733,7 @@ def painel_admin_dados(
         "pendentes_mercurio": pendentes_mercurio,
         "respostas_mercurio": respostas_mercurio,
         "resolvidos_total": resolvidos_total,
+        "resolvidos_hoje": resolvidos_hoje,
         "placar_agentes": placar,
         "meta_do_turno": chamados_higiene.calcular_meta_do_turno(caixa, placar=placar),
         "urgentes_abertos": len(urgentes_estritos),

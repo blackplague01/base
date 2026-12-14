@@ -584,6 +584,65 @@ def correr_testes() -> None:
                 "painel_admin_dados(incluir_artes=True) deveria devolver debug_artes sob demanda",
             )
 
+            # Teste de fio misto no Radar: raiz resolvida + filha urgente aberta
+            caixa_mista = pasta / "caixa_fio_misto.json"
+            caixa_mista.write_text(
+                json.dumps(
+                    {
+                        "mensagens": [
+                            {
+                                "id": "chm_raiz_fechada",
+                                "quando": "2026-12-13T18:01:00+00:00",
+                                "de": "Raven",
+                                "para": "Mercurio",
+                                "prioridade": "normal",
+                                "categoria": "sistema",
+                                "assunto": "Goblin frenesi: raiz ja consolidada",
+                                "mensagem": "Consolidado.",
+                                "resolvido": True,
+                                "resolvido_em": "2026-12-13T18:20:00+00:00",
+                                "resolvido_por": "Raven",
+                            },
+                            {
+                                "id": "chm_filha_urgente",
+                                "em_resposta_a": "chm_raiz_fechada",
+                                "quando": "2026-12-13T19:34:00+00:00",
+                                "de": "Marcus",
+                                "para": "Mercurio",
+                                "prioridade": "urgente",
+                                "categoria": "sistema",
+                                "assunto": "Re: Goblin frenesi",
+                                "mensagem": "fechado resolveu?",
+                                "resolvido": False,
+                            },
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            painel_misto = ponte_muse.painel_admin_dados(
+                chamados_path=caixa_mista,
+                auditoria_path=pasta / "audit_vazio.log",
+            )
+            ok(
+                painel_misto["urgentes_abertos"] == 1
+                and painel_misto["prioritarios_abertos"] == 1
+                and painel_misto["resolvidos_total"] == 1,
+                "soma de abertos no Radar nao pode contar raiz resolvida como aberta (1 aberta, 1 resolvida)",
+            )
+            item_misto = painel_misto["urgentes_lista"][0]
+            ok(
+                item_misto["id"] == "chm_raiz_fechada"
+                and item_misto["resolvido"] is True
+                and item_misto["prioridade"] == "normal"
+                and item_misto["_thread_prio_aberta"] == "urgente"
+                and item_misto["_thread_abertos"] == 1
+                and item_misto["_thread_resolvidos"] == 1
+                and len(item_misto["_thread_pecas"]) == 1
+                and item_misto["_thread_pecas"][0]["resolvido"] is False,
+                "fio misto deve preservar raiz resolvida sem herdar prioridade vermelha e expor estado por peca",
+            )
+
             # Teste de chamado tipo post com foto (anexar base64, trocar por URL, remover)
             png_1x1_b64 = (
                 "data:image/png;base64,"

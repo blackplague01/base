@@ -575,3 +575,86 @@ def calcular_meta_do_turno(
         "raven": _melhor_para("Raven", float(p_raven.get("combo", 1.0))),
         "mercurio": _melhor_para("Mercurio", float(p_merc.get("combo", 1.0))),
     }
+
+
+def montar_urgentes_lista(
+    msgs: list[dict[str, Any]],
+    prioritarios_msgs: list[dict[str, Any]],
+    eh_urgente_fn: Any,
+) -> list[dict[str, Any]]:
+    """Agrupa fios prioritários para o Radar preservando estado individual em fios mistos."""
+    por_id = {m.get("id"): m for m in msgs if m.get("id")}
+
+    def _raiz_de(m: dict[str, Any]) -> dict[str, Any]:
+        vistos: set[str] = set()
+        atual = m
+        while atual is not None:
+            pai = str(atual.get("em_resposta_a") or "")
+            if not pai or pai in vistos or pai not in por_id:
+                return atual
+            vistos.add(str(atual.get("id") or ""))
+            atual = por_id[pai]
+        return m
+
+    todos_por_raiz: dict[str, list[dict[str, Any]]] = {}
+    for m in msgs:
+        rid_m = str(_raiz_de(m).get("id") or "")
+        if rid_m:
+            todos_por_raiz.setdefault(rid_m, []).append(m)
+
+    threads: dict[str, dict[str, Any]] = {}
+    for m in prioritarios_msgs:
+        r = _raiz_de(m)
+        rid = str(r.get("id") or "")
+        slot = threads.setdefault(rid, {"raiz": r, "membros": []})
+        slot["membros"].append(m)
+
+    urgentes_lista: list[dict[str, Any]] = []
+    for rid, slot in threads.items():
+        raiz = slot["raiz"]
+        membros = slot["membros"]
+        todos_fio = sorted(
+            todos_por_raiz.get(rid, [raiz]),
+            key=lambda x: str(x.get("quando") or ""),
+        )
+        filhas_fio = [x for x in todos_fio if x.get("id") != rid]
+        prio_aberta = (
+            "urgente"
+            if any(eh_urgente_fn(x) for x in membros)
+            else (
+                "alta"
+                if any(str(x.get("prioridade") or "").lower() == "alta" for x in membros)
+                else "normal"
+            )
+        )
+        item = dict(raiz)
+        if not item.get("resolvido"):
+            item["prioridade"] = prio_aberta
+        item["_thread_prio_aberta"] = prio_aberta
+        item["_thread_msgs"] = len(membros)
+        item["_thread_abertos"] = sum(1 for x in todos_fio if not x.get("resolvido"))
+        item["_thread_resolvidos"] = sum(1 for x in todos_fio if x.get("resolvido"))
+        item["_thread_pecas"] = [
+            {
+                "id": x.get("id"),
+                "de": x.get("de"),
+                "para": x.get("para"),
+                "quando": x.get("quando"),
+                "assunto": x.get("assunto") or "",
+                "mensagem": str(x.get("mensagem") or "")[:360],
+                "acao_requerida": x.get("acao_requerida") or "",
+                "prioridade": x.get("prioridade") or "normal",
+                "modo": x.get("modo") or "",
+                "resolvido": bool(x.get("resolvido")),
+                "resolvido_em": x.get("resolvido_em") or "",
+                "resolvido_por": x.get("resolvido_por") or "",
+                "pausas": x.get("pausas") or [],
+            }
+            for x in filhas_fio
+        ]
+        item["_thread_ultima"] = max(
+            [str(raiz.get("quando") or "")] + [str(x.get("quando") or "") for x in todos_fio]
+        )
+        urgentes_lista.append(item)
+    urgentes_lista.sort(key=lambda x: x.get("_thread_ultima") or "", reverse=True)
+    return urgentes_lista

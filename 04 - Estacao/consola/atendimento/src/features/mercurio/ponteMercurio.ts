@@ -76,6 +76,11 @@ export interface MensagemPonte {
   xp_ganho?: number
   xp_por?: string
   pausas?: Array<{ de: string; ate: string | null; por?: string }>
+  _thread_prio_aberta?: PrioridadeChamado | string
+  _thread_msgs?: number
+  _thread_abertos?: number
+  _thread_resolvidos?: number
+  _thread_pecas?: MensagemPonte[]
 }
 
 export interface EventoAuditoria {
@@ -319,6 +324,7 @@ export interface PainelMercurioDados {
   pendentes_mercurio: number
   respostas_mercurio: number
   resolvidos_total?: number
+  resolvidos_hoje?: number
   placar_agentes?: {
     raven: PlacarAgente
     mercurio: PlacarAgente

@@ -52,11 +52,26 @@ export function RadarUrgenciasCard({
   const [fotoModalId, setFotoModalId] = useState<string | null>(null)
   const [idCopiado, setIdCopiado] = useState<string | null>(null)
   const pesoPrio = (p?: string) => (p === 'urgente' ? 0 : p === 'alta' ? 1 : 2)
+  const prioEfetivaFio = (c: NonNullable<PainelMercurioDados['urgentes_lista']>[number]) =>
+    c.resolvido ? String(c._thread_prio_aberta || c.prioridade || 'normal') : String(c.prioridade || 'normal')
   const chamados = [...(mercurio?.urgentes_lista ?? [])].sort(
-    (a, b) => pesoPrio(a.prioridade) - pesoPrio(b.prioridade),
+    (a, b) => pesoPrio(prioEfetivaFio(a)) - pesoPrio(prioEfetivaFio(b)),
   )
-  const nUrgentes = chamados.filter((c) => c.prioridade === 'urgente').length
-  const nAltas = chamados.filter((c) => c.prioridade === 'alta').length
+  const totalAbertosPrioritarios =
+    mercurio?.prioritarios_abertos ??
+    chamados.reduce((acc, c) => acc + (c._thread_abertos ?? (c.resolvido ? 0 : 1)), 0)
+  const nUrgentes =
+    mercurio?.urgentes_abertos ??
+    chamados.filter((c) => !c.resolvido && c.prioridade === 'urgente').length
+  const nAltas = Math.max(0, totalAbertosPrioritarios - nUrgentes)
+  const raizesResolvidasNoFio = chamados.filter((c) => !!c.resolvido).length
+  const horaCurtaEstado = (iso?: string) => {
+    if (!iso) return ''
+    const d = new Date(iso)
+    if (Number.isNaN(d.getTime())) return String(iso).slice(11, 16)
+    return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+  }
+  const autorCurto = (autor?: string) => (autor ? autor.split('(')[0].trim() : '')
   const esperaDe = (c: (typeof chamados)[number]) => {
     const ini = new Date(c.quando).getTime()
     const pausaMs = (c.pausas ?? []).reduce((soma, p) => {
@@ -150,15 +165,27 @@ export function RadarUrgenciasCard({
       id="hoje-bloco-urgencias"
       className="rounded-[12px] border border-err/50 bg-err/5"
     >
-      <header className="flex items-center gap-2 border-b border-err/25 px-3.5 py-2.5">
+      <header className="flex flex-wrap items-center gap-2 border-b border-err/25 px-3.5 py-2.5">
         <AlertTriangle size={14} className="text-err" />
         <span className="font-semibold text-txt">Radar imediato</span>
-        <span className="rounded-full bg-err px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
-          {chamados.length + lembretesUrgentes.length}
+        <span
+          className="rounded-full bg-err px-2 py-0.5 text-[10px] font-bold text-white tabular-nums"
+          title="Contagem honesta: soma apenas pendências prioritárias abertas (resolvidos ficam fora)"
+        >
+          {totalAbertosPrioritarios + lembretesUrgentes.length}
         </span>
         <span className="hidden text-[10.5px] text-muted sm:inline">
           {nUrgentes} urgente(s) · {nAltas} alta(s)
         </span>
+        {raizesResolvidasNoFio > 0 && (
+          <span
+            className="inline-flex items-center gap-1 rounded-full border border-emerald-500/45 bg-emerald-950/40 px-2 py-0.5 text-[10px] font-semibold text-emerald-300"
+            title="Raiz já resolvida mantida no Radar como referência de resposta aberta no fio misto"
+          >
+            <Check size={10} />
+            {raizesResolvidasNoFio} raiz(es) resolvida(s) no fio
+          </span>
+        )}
         <button
           type="button"
           onClick={() => {
@@ -175,11 +202,16 @@ export function RadarUrgenciasCard({
           Antigas primeiro
         </button>
         <div className="ml-auto flex items-center gap-2.5">
+          {!!mercurio?.resolvidos_hoje && (
+            <span className="hidden text-[10.5px] font-medium text-emerald-300/90 md:inline">
+              {mercurio.resolvidos_hoje} resolvido(s) hoje
+            </span>
+          )}
           {!!mercurio?.resolvidos_total && (
             <button
               type="button"
               onClick={() => navegar('mesa')}
-              className="text-[11px] text-ok/85 hover:text-ok"
+              className="text-[11px] text-emerald-300/85 hover:text-emerald-200"
               title="Ver chamados concluídos na Casa Mesa"
             >
               {mercurio.resolvidos_total} concluído(s)
@@ -200,9 +232,15 @@ export function RadarUrgenciasCard({
           const aberto = !!expandidos[ch.id]
           const textoLongo = (ch.acao_requerida || '').length > 90 || (ch.mensagem || '').length > 140
           const dono = resolverDono(ch)
-          const respostas = [...(mercurio?.mensagens ?? [])]
-            .filter((m) => m.em_resposta_a === ch.id)
-            .sort((a, b) => String(a.quando).localeCompare(String(b.quando)))
+          const respostas = (
+            ch._thread_pecas && ch._thread_pecas.length > 0
+              ? [...ch._thread_pecas]
+              : [...(mercurio?.mensagens ?? [])].filter((m) => m.em_resposta_a === ch.id)
+          ).sort((a, b) => String(a.quando).localeCompare(String(b.quando)))
+          const pecasAbertasFio = respostas.filter((r) => !r.resolvido)
+          const estaResolvido = !!ch.resolvido
+          const horaResolvido = horaCurtaEstado(ch.resolvido_em)
+          const autorResolvido = autorCurto(ch.resolvido_por)
           const ultimaResposta = respostas[respostas.length - 1]
           const discordou = (txt: string) => /discord|não concordo|nao concordo/i.test(txt)
           const autoresResposta = [
@@ -235,7 +273,8 @@ export function RadarUrgenciasCard({
               : dono)
           const outroAgente = vezAtual === 'Mercurio' ? 'Raven' : 'Mercurio'
           const pausasFio = ch.pausas ?? []
-          const estaPausado = !!pausasFio.length && !pausasFio[pausasFio.length - 1]?.ate
+          const estaPausado = !estaResolvido && !!pausasFio.length && !pausasFio[pausasFio.length - 1]?.ate
+          const emCurso = !estaResolvido && !estaPausado && ch.modo === 'em_curso'
           const pausaMs = pausasFio.reduce((soma, p) => {
             const ini = new Date(p.de).getTime()
             const fim = p.ate ? new Date(p.ate).getTime() : agora
@@ -253,13 +292,17 @@ export function RadarUrgenciasCard({
           const valorPts = Math.max(2, basePts - penalidadePts)
           const corGlow =
             penalidadePts >= 18 ? '239,68,68' : penalidadePts >= 8 ? '168,85,247' : '251,191,36'
-          const classeCirculo = estaPausado
-            ? 'border-ok/70 bg-ok/15 text-ok shadow-[0_0_16px_rgba(74,222,128,0.45)]'
-            : penalidadePts >= 18
-              ? 'border-err/70 bg-err/15 text-err animate-pulse'
-              : penalidadePts >= 8
-                ? 'border-purple-400/70 bg-purple-400/10 text-purple-200 animate-pulse'
-                : 'border-amber-300/70 bg-amber-300/10 text-amber-200 animate-pulse'
+          const classeCirculo = estaResolvido
+            ? 'border-emerald-500/60 bg-emerald-950/55 text-emerald-300'
+            : estaPausado
+              ? 'border-sky-400/70 bg-sky-950/45 text-sky-300 shadow-[0_0_14px_rgba(56,189,248,0.35)]'
+              : emCurso
+                ? 'border-accent2/70 bg-accent2/15 text-accent2'
+                : penalidadePts >= 18
+                  ? 'border-err/70 bg-err/15 text-err animate-pulse'
+                  : penalidadePts >= 8
+                    ? 'border-purple-400/70 bg-purple-400/10 text-purple-200 animate-pulse'
+                    : 'border-amber-300/70 bg-amber-300/10 text-amber-200 animate-pulse'
           const esperaTexto =
             esperaMin < 60
               ? `${esperaMin}m`
@@ -296,17 +339,22 @@ export function RadarUrgenciasCard({
           return (
             <div
               key={ch.id}
+              data-estado-radar={estaResolvido ? 'resolvido' : estaPausado ? 'pausado' : emCurso ? 'em_curso' : 'aberto'}
               className={`flex flex-wrap items-center justify-between gap-3 px-3.5 ${
                 compacto ? 'py-2.5' : 'py-3'
-              }`}
+              } ${estaResolvido ? 'bg-emerald-950/10' : estaPausado ? 'bg-sky-950/10' : ''}`}
             >
               <div className="flex min-w-0 flex-1 items-start gap-3">
                 <div className="flex flex-col items-center gap-1 pt-0.5">
                   {/* Empilhado como nas respostas: o outro agente atras, quem
                       tem a vez na frente com anel — a volta da vez lê-se logo. */}
-                  <div className="flex items-center" title={`Vez: ${vezAtual}`}>
+                  <div className={`flex items-center ${estaResolvido ? 'opacity-70' : ''}`} title={`Vez: ${vezAtual}`}>
                     <span className="opacity-75">{renderAvatar(outroAgente, 'lg')}</span>
-                    <span className="-ml-3 relative z-10 rounded-full ring-2 ring-accent">
+                    <span
+                      className={`-ml-3 relative z-10 rounded-full ring-2 ${
+                        estaResolvido ? 'ring-emerald-500/60' : estaPausado ? 'ring-sky-400/70' : 'ring-accent'
+                      }`}
+                    >
                       {renderAvatar(vezAtual, 'lg')}
                     </span>
                   </div>
@@ -319,26 +367,62 @@ export function RadarUrgenciasCard({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
+                    {estaResolvido ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/50 bg-emerald-950/50 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                        <Check size={11} />
+                        Resolvido{horaResolvido ? ` ${horaResolvido}` : ''}
+                        {autorResolvido ? ` · ${autorResolvido}` : ''}
+                      </span>
+                    ) : estaPausado ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/55 bg-sky-950/50 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
+                        <Pause size={11} />
+                        Pausado
+                      </span>
+                    ) : emCurso ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-accent2/55 bg-accent2/15 px-2 py-0.5 text-[10px] font-semibold text-accent2">
+                        <LoaderCircle size={11} />
+                        Em curso
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/45 bg-amber-950/35 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+                        <Radio size={11} />
+                        Aberto
+                      </span>
+                    )}
                     <span
                       className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                        ch.prioridade === 'alta'
-                          ? 'border border-warn/70 bg-warn/15 text-warn'
-                          : ch.prioridade === 'urgente'
-                            ? 'bg-err text-white'
-                            : 'border border-line bg-panel text-muted'
+                        estaResolvido
+                          ? 'border border-line bg-panel text-muted'
+                          : ch.prioridade === 'alta'
+                            ? 'border border-warn/70 bg-warn/15 text-warn'
+                            : ch.prioridade === 'urgente'
+                              ? 'bg-err text-white'
+                              : 'border border-line bg-panel text-muted'
                       }`}
                     >
-                      {ch.prioridade || 'urgente'}
+                      {ch.prioridade || 'normal'}
                     </span>
-                    <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${corVez}`}>
-                      Vez: {vezAtual}
-                    </span>
+                    {estaResolvido && pecasAbertasFio.length > 0 ? (
+                      <span className="rounded-full border border-warn/50 bg-warn/10 px-2 py-0.5 text-[10px] font-semibold text-warn">
+                        Fio misto · {pecasAbertasFio.length} aberto(s) abaixo
+                      </span>
+                    ) : (
+                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${corVez}`}>
+                        Vez: {vezAtual}
+                      </span>
+                    )}
                     <span className="text-[10.5px] text-muted">
                       de {ch.de} · {dataHora(ch.quando)}
                       {ch.prazo_em ? ` · prazo ${dataHora(ch.prazo_em)}` : ''}
                     </span>
                   </div>
-                  <div className="mt-0.5 text-[13px] font-semibold leading-snug text-txt">{destacarMencoes(ch.assunto || '')}</div>
+                  <div
+                    className={`mt-0.5 text-[13px] font-semibold leading-snug ${
+                      estaResolvido ? 'text-txt/75' : 'text-txt'
+                    }`}
+                  >
+                    {destacarMencoes(ch.assunto || '')}
+                  </div>
                   <div className="mt-0.5 flex items-center gap-1">
                     <span className="font-mono text-[10px] text-muted">{ch.id}</span>
                     <button
@@ -422,18 +506,57 @@ export function RadarUrgenciasCard({
                       )}
                     </span>
                   </div>
-                  {aberto &&
-                    respostas.map((r) => (
-                      <div key={r.id} className="mt-1 flex items-start gap-1.5 text-[11px] text-muted">
-                        <span className="shrink-0 pt-0.5">{renderAvatar(r.de, 'sm')}</span>
-                        <span className="min-w-0 flex-1 whitespace-pre-wrap">
-                          <b className="text-txt">{r.de}</b>{' '}
-                          {discordou(`${r.assunto} ${r.mensagem}`) ? 'discordou' : 'respondeu'} ·{' '}
-                          {dataHora(r.quando)}
-                          <span className="block">{destacarMencoes(r.mensagem || '')}</span>
-                        </span>
-                      </div>
-                    ))}
+                  {(aberto || (estaResolvido && pecasAbertasFio.length > 0)) &&
+                    (aberto ? respostas : pecasAbertasFio).map((r) => {
+                      const rPausado =
+                        !r.resolvido && !!(r.pausas?.length && !r.pausas[r.pausas.length - 1]?.ate)
+                      const rHoraFecho = horaCurtaEstado(r.resolvido_em)
+                      return (
+                        <div
+                          key={r.id}
+                          className={`mt-1.5 flex items-start gap-1.5 rounded-[7px] border px-2 py-1 text-[11px] ${
+                            r.resolvido
+                              ? 'border-emerald-500/25 bg-emerald-950/15 text-muted opacity-80'
+                              : rPausado
+                                ? 'border-sky-400/35 bg-sky-950/20 text-txt'
+                                : r.prioridade === 'urgente'
+                                  ? 'border-err/40 bg-err/10 text-txt'
+                                  : 'border-warn/35 bg-warn/5 text-txt'
+                          }`}
+                        >
+                          <span className="shrink-0 pt-0.5">{renderAvatar(r.de, 'sm')}</span>
+                          <span className="min-w-0 flex-1 whitespace-pre-wrap">
+                            <span className="inline-flex flex-wrap items-center gap-1.5">
+                              <b className="text-txt">{r.de}</b>
+                              <span className="text-[10px] text-muted">
+                                → {r.para} · {dataHora(r.quando)}
+                              </span>
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0 text-[9.5px] font-semibold ${
+                                  r.resolvido
+                                    ? 'border-emerald-500/45 bg-emerald-950/45 text-emerald-300'
+                                    : rPausado
+                                      ? 'border-sky-400/55 bg-sky-950/45 text-sky-300'
+                                      : r.prioridade === 'urgente'
+                                        ? 'border-err/60 bg-err/20 text-err'
+                                        : 'border-amber-400/45 bg-amber-950/35 text-amber-200'
+                                }`}
+                              >
+                                {r.resolvido
+                                  ? `✓ Resolvido${rHoraFecho ? ` ${rHoraFecho}` : ''}`
+                                  : rPausado
+                                    ? '⏸ Pausado'
+                                    : `● Aberto${r.prioridade && r.prioridade !== 'normal' ? ` · ${r.prioridade.toUpperCase()}` : ''}`}
+                              </span>
+                              <span className="font-mono text-[9.5px] text-muted">{r.id}</span>
+                            </span>
+                            <span className="mt-0.5 block text-[11px] text-muted">
+                              {destacarMencoes(r.assunto ? `${r.assunto} — ${r.mensagem || ''}` : r.mensagem || '')}
+                            </span>
+                          </span>
+                        </div>
+                      )
+                    })}
                   <button
                     type="button"
                     onClick={() =>
@@ -496,53 +619,89 @@ export function RadarUrgenciasCard({
                   )}
                     </>
                   )}
-                  {textoLongo && (
+                  {(textoLongo || respostas.length > 0) && (
                     <button
                       type="button"
                       onClick={() => setExpandidos((e) => ({ ...e, [ch.id]: !aberto }))}
-                      className="mt-0.5 text-[10.5px] text-accent hover:underline"
+                      className="mt-1 ml-2 text-[10.5px] text-accent hover:underline"
                     >
-                      {aberto ? 'Recolher' : 'Ler mais'}
+                      {aberto
+                        ? 'Recolher fio'
+                        : respostas.length > 0
+                          ? `Ver fio completo (${respostas.length} peça(s))`
+                          : 'Ler mais'}
                     </button>
                   )}
                 </div>
               </div>
 
-              <div className="flex shrink-0 flex-col items-center gap-1 rounded-[10px] border border-line/70 bg-panel/80 p-1.5">
+              <div
+                className={`flex shrink-0 flex-col items-center gap-1 rounded-[10px] border p-1.5 ${
+                  estaResolvido
+                    ? 'border-emerald-500/40 bg-emerald-950/25'
+                    : estaPausado
+                      ? 'border-sky-400/40 bg-sky-950/25'
+                      : 'border-line/70 bg-panel/80'
+                }`}
+              >
                 <div
                   role="status"
-                  aria-label={estaPausado ? 'Pausado — relógio parado' : 'À espera — a contar tempo de resolução'}
+                  aria-label={
+                    estaResolvido
+                      ? `Resolvido${horaResolvido ? ` às ${horaResolvido}` : ''}`
+                      : estaPausado
+                        ? 'Pausado — relógio parado'
+                        : 'À espera — a contar tempo de resolução'
+                  }
                   className={`flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-full border-2 ${classeCirculo}`}
                   style={
-                    estaPausado
+                    estaResolvido || estaPausado || emCurso
                       ? undefined
                       : {
                           boxShadow: `0 0 ${6 + Math.round(penalidadePts * 0.8)}px rgba(${corGlow}, ${(0.25 + penalidadePts * 0.02).toFixed(2)})`,
                         }
                   }
                   title={
-                    estaPausado
-                      ? 'Pausado — o relógio parou; retoma para continuar a contagem'
-                      : 'À espera — quem tem a vez finaliza ao responder/concluir; o resultado e a prova aparecem na Mesa'
+                    estaResolvido
+                      ? `Chamado raiz resolvido${horaResolvido ? ` às ${horaResolvido}` : ''}${autorResolvido ? ` por ${autorResolvido}` : ''} — mantido como referência histórica do fio`
+                      : estaPausado
+                        ? 'Pausado — o relógio parou; retoma para continuar a contagem'
+                        : 'À espera — quem tem a vez finaliza ao responder/concluir; o resultado e a prova aparecem na Mesa'
                   }
                 >
-                  {estaPausado ? <LoaderCircle size={20} className="animate-spin" /> : <Pause size={20} />}
-                  <span className="text-[10px] font-bold tabular-nums leading-none">{esperaTexto}</span>
+                  {estaResolvido ? (
+                    <Check size={20} />
+                  ) : estaPausado ? (
+                    <LoaderCircle size={20} className="animate-spin" />
+                  ) : (
+                    <Pause size={20} />
+                  )}
+                  <span className="text-[10px] font-bold tabular-nums leading-none">
+                    {estaResolvido ? horaResolvido || 'fechado' : esperaTexto}
+                  </span>
                 </div>
                 <span
                   className={`text-center text-[9px] font-semibold leading-tight ${
-                    estaPausado
-                      ? 'text-ok'
-                      : penalidadePts >= 18
-                        ? 'text-err'
-                        : penalidadePts >= 8
-                          ? 'text-purple-200'
-                          : 'text-amber-200'
+                    estaResolvido
+                      ? 'text-emerald-300'
+                      : estaPausado
+                        ? 'text-sky-300'
+                        : penalidadePts >= 18
+                          ? 'text-err'
+                          : penalidadePts >= 8
+                            ? 'text-purple-200'
+                            : 'text-amber-200'
                   }`}
                 >
-                  {estaPausado ? 'pausado' : 'à espera'}
+                  {estaResolvido ? 'resolvido' : estaPausado ? 'pausado' : emCurso ? 'em curso' : 'à espera'}
                   <span className="block tabular-nums text-muted">
-                    +{valorPts} pts{!estaPausado && penalidadePts >= 25 ? ' · teto' : ''}
+                    {estaResolvido
+                      ? ch.xp_ganho
+                        ? `+${ch.xp_ganho} XP`
+                        : autorResolvido || 'fechado'
+                      : estaPausado
+                        ? 'relógio parado'
+                        : `+${valorPts} pts${penalidadePts >= 25 ? ' · teto' : ''}`}
                   </span>
                 </span>
               </div>

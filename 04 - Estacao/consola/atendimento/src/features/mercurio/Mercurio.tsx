@@ -701,23 +701,27 @@ export function Mercurio({
                           </span>
                         )}
                         <span
-                          className={`rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold ${
+                          className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold ${
                             raiz.resolvido
-                              ? 'border-ok/40 bg-ok/15 text-ok'
+                              ? 'border-emerald-500/45 bg-emerald-950/45 text-emerald-300'
                               : soObservacoes
                                 ? 'border-line bg-panel text-muted'
-                                : 'border-warn/40 bg-warn/10 text-warn'
+                                : raiz.modo === 'em_curso'
+                                  ? 'border-accent2/55 bg-accent2/15 text-accent2'
+                                  : 'border-amber-400/45 bg-amber-950/35 text-amber-200'
                           }`}
                         >
                           {raiz.resolvido
-                            ? `Fechado por ${raiz.resolvido_por || '—'}${raiz.resolvido_em ? ` · ${formatarHora(raiz.resolvido_em)}` : ''}`
+                            ? `✓ Resolvido por ${raiz.resolvido_por || '—'}${raiz.resolvido_em ? ` · ${formatarHora(raiz.resolvido_em)}` : ''}`
                             : soObservacoes
                               ? 'Só observações'
-                              : 'Aberto'}
+                              : raiz.modo === 'em_curso'
+                                ? '⟳ Em curso'
+                                : '● Aberto'}
                         </span>
                         {estaPausadoMesa ? (
-                          <span className="rounded-full border border-ok/40 bg-ok/15 px-1.5 py-0.5 text-[9.5px] font-semibold text-ok">
-                            Pausado
+                          <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/55 bg-sky-950/45 px-1.5 py-0.5 text-[9.5px] font-semibold text-sky-300">
+                            ⏸ Pausado
                           </span>
                         ) : (
                           vezAtual && (
@@ -760,9 +764,24 @@ export function Mercurio({
                               <AvatarAgente nome={r.de} pequeno />
                             </span>
                             <span className="min-w-0 flex-1 whitespace-pre-wrap">
-                              <b className="text-txt">{r.de}</b>{' '}
-                              {discordouTexto(`${r.assunto} ${r.mensagem}`) ? 'discordou' : 'respondeu'} ·{' '}
-                              {formatarHora(r.quando)}
+                              <span className="inline-flex flex-wrap items-center gap-1.5">
+                                <b className="text-txt">{r.de}</b>
+                                <span>
+                                  {discordouTexto(`${r.assunto} ${r.mensagem}`) ? 'discordou' : 'respondeu'} ·{' '}
+                                  {formatarHora(r.quando)}
+                                </span>
+                                <span
+                                  className={`rounded-full border px-1.5 py-0 text-[9px] font-semibold ${
+                                    r.resolvido
+                                      ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-300'
+                                      : 'border-amber-400/45 bg-amber-950/35 text-amber-200'
+                                  }`}
+                                >
+                                  {r.resolvido
+                                    ? `✓ Resolvido${r.resolvido_em ? ` ${formatarHora(r.resolvido_em)}` : ''}`
+                                    : `● Aberto${r.prioridade && r.prioridade !== 'normal' ? ` · ${r.prioridade}` : ''}`}
+                                </span>
+                              </span>
                               <span className="block">{r.mensagem}</span>
                             </span>
                           </div>
