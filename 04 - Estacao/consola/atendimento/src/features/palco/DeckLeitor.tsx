@@ -556,8 +556,16 @@ export function DeckLeitor({
               {pilhaAtual?.tipo === 'story' ? 'Informações do story' : 'Informações do post'}
             </div>
             <div className="mt-1 text-[12px] font-semibold text-txt">
-              {pilhaAtual?.rotulo || deckItem.titulo || deckItem.nome}
+              {pubDaPilha?.texto ||
+                deckItem.titulo ||
+                (pilhaAtual?.rotulo && !/^#\d+$/.test(pilhaAtual.rotulo) ? pilhaAtual.rotulo : '') ||
+                deckItem.nome}
             </div>
+            {pidDoDeck != null && !pubDaPilha && (
+              <div className="mt-1 rounded-[6px] border border-warn/40 bg-warn/10 px-2 py-1 text-[10.5px] text-warn">
+                Registro #{pidDoDeck} não encontrado no Palácio (vínculo órfão).
+              </div>
+            )}
             <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11.5px]">
               {(
                 [
@@ -573,25 +581,65 @@ export function DeckLeitor({
                     ) || (pidDoDeck != null ? 'Planejado' : ''),
                   ],
                   [
-                    'Dia do post',
+                    'Dia / Hora',
                     [pubDaPilha?.dia, pubDaPilha?.hora].filter(Boolean).join(' ') ||
                       deckItem.dia_palacio ||
                       '',
                   ],
                   ['Formato', pubDaPilha?.formato || deckItem.formato || ''],
-                  ['Legenda', pubDaPilha?.texto || pilhaAtual?.rotulo || ''],
+                  [
+                    'Estrutura',
+                    (() => {
+                      const tot = listaDeck.length
+                      const fin = listaDeck.filter((x) => estadoArteDe(x) === 'final').length
+                      const mat = listaDeck.filter((x) => estadoArteDe(x) === 'matriz').length
+                      if (tot <= 1) return `${tot} carta (${fin ? 'final' : mat ? 'matriz' : 'formação'})`
+                      return `${tot} cartas (${fin} final · ${mat} matriz)`
+                    })(),
+                  ],
+                  ['Série / Matéria', pubDaPilha?.materia || deckItem.serie || ''],
+                  ['Dono da vez', pubDaPilha?.dono_vez || ''],
                   ['Tipo da imagem', tipoDoDeck],
                   ['Processo', `${rotuloEstadoArte(estadoArteDe(deckItem))} → Final`],
+                  [
+                    'Link publicado',
+                    pubDaPilha?.link_publicado
+                      ? pubDaPilha.link_publicado
+                      : pidDoDeck != null
+                        ? 'Sem link publicado'
+                        : '',
+                  ],
                 ] as const
               )
                 .filter(([, v]) => !!v)
                 .map(([k, v]) => (
                   <div key={k} className="min-w-0">
                     <dt className="text-[10px] uppercase tracking-wide text-muted">{k}</dt>
-                    <dd className="break-words text-txt">{v}</dd>
+                    <dd className="break-words text-txt">
+                      {k === 'Link publicado' && /^https?:\/\//i.test(v) ? (
+                        <a
+                          href={v}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-accent underline hover:opacity-80"
+                        >
+                          Abrir publicação
+                        </a>
+                      ) : (
+                        v
+                      )}
+                    </dd>
                   </div>
                 ))}
             </dl>
+            <div className="mt-2 border-t border-line/70 pt-2">
+              <div className="text-[10px] uppercase tracking-wide text-muted">Legenda do post</div>
+              <p className="mt-0.5 whitespace-pre-wrap break-words text-[11px] leading-relaxed text-txt/90">
+                {pubDaPilha?.observacao?.trim() || (
+                  <span className="italic text-muted">Sem legenda cadastrada no Palácio.</span>
+                )}
+              </p>
+            </div>
             <div className="mt-2 flex flex-col gap-1.5 border-t border-line pt-2">
               <button
                 type="button"

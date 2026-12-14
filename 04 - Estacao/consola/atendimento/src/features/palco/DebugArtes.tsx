@@ -768,6 +768,83 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
     }
   }
 
+  const excluirPilha = async (p: PilhaView) => {
+    if ((p.postados ?? 0) > 0) {
+      window.alert('Pilhas com itens já publicados não podem ser excluídas.')
+      return
+    }
+    const pids = p.palacio_ids ?? []
+    const tp = tipoDaPilha(p)
+    const alvoTxt = pids.length > 0 ? `${p.rotulo} (${pids.map((x) => `#${x}`).join(', ')})` : p.rotulo
+    if (
+      !window.confirm(
+        `Excluir a pilha planejada “${alvoTxt}”? Os arquivos e matrizes permanecem intactos nas pastas.`,
+      )
+    ) {
+      return
+    }
+    try {
+      for (const pid of pids) {
+        await post('/palacio/delete', { id: pid })
+      }
+      if (tp === 'minha' || p.chave.startsWith('pilha-') || p.chave.startsWith('manual:')) {
+        atualizarPilhasNomeadas((prev) => {
+          const next: Record<string, string> = {}
+          for (const [k, v] of Object.entries(prev)) {
+            if (v !== p.rotulo) next[k] = v
+          }
+          return next
+        })
+        await chamarArte('/ponte-admin/arte/pilha-apagar', { chave: p.chave, rotulo: p.rotulo })
+      }
+      setDragMsg(`Pilha excluída: ${p.rotulo}`)
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    } catch (e) {
+      window.alert(`Falhou ao excluir a pilha: ${(e as Error).message || 'tenta de novo.'}`)
+    }
+  }
+
+  const limparPilhasPlanejadas = async (alvos: PilhaView[]) => {
+    const elegiveis = alvos.filter((p) => (p.postados ?? 0) === 0)
+    if (elegiveis.length === 0) return
+    if (
+      !window.confirm(
+        `Excluir ${elegiveis.length} pilha(s) planejada(s)? Apenas registros planejados e pilhas manuais serão removidos — publicadas, campanhas, coleções e matrizes permanecem intactos.`,
+      )
+    ) {
+      return
+    }
+    try {
+      let removidas = 0
+      const rotulosManuais = new Set<string>()
+      for (const p of elegiveis) {
+        const pids = p.palacio_ids ?? []
+        for (const pid of pids) {
+          await post('/palacio/delete', { id: pid })
+        }
+        const tp = tipoDaPilha(p)
+        if (tp === 'minha' || p.chave.startsWith('pilha-') || p.chave.startsWith('manual:')) {
+          rotulosManuais.add(p.rotulo)
+          await chamarArte('/ponte-admin/arte/pilha-apagar', { chave: p.chave, rotulo: p.rotulo })
+        }
+        removidas += 1
+      }
+      if (rotulosManuais.size > 0) {
+        atualizarPilhasNomeadas((prev) => {
+          const next: Record<string, string> = {}
+          for (const [k, v] of Object.entries(prev)) {
+            if (!rotulosManuais.has(v)) next[k] = v
+          }
+          return next
+        })
+      }
+      setDragMsg(`${removidas} pilha(s) planejada(s) excluída(s).`)
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    } catch (e) {
+      window.alert(`Falhou ao limpar pilhas planejadas: ${(e as Error).message || 'tenta de novo.'}`)
+    }
+  }
+
   const contagemVisivel = ehCampanhaSelecionada
     ? `${filhasDaCampanha.length} pilha(s)`
     : deckItem
@@ -987,6 +1064,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
               }}
               onLargarSobre={largarSobre}
               onIniciarArrasto={iniciarArrasto}
+              onExcluirPilha={(p) => void excluirPilha(p)}
+              onLimparPlanejadas={(alvos) => void limparPilhasPlanejadas(alvos)}
             />
           ) : (
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">

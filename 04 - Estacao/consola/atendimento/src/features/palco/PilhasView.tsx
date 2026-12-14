@@ -39,6 +39,8 @@ interface PilhasViewProps {
   onAdicionarCardAPilhaManual: (chaveCard: string, rotuloPilha: string, nomeCard: string) => void
   onLargarSobre: (e: React.DragEvent, destinoItem?: DebugArteItem) => void
   onIniciarArrasto: (e: React.DragEvent, it: DebugArteItem) => void
+  onExcluirPilha?: (p: PilhaView) => void
+  onLimparPlanejadas?: (alvos: PilhaView[]) => void
 }
 
 export function PilhasView({
@@ -62,6 +64,8 @@ export function PilhasView({
   onAdicionarCardAPilhaManual,
   onLargarSobre,
   onIniciarArrasto,
+  onExcluirPilha,
+  onLimparPlanejadas,
 }: PilhasViewProps) {
   const pilhasOrdenadas =
     orgPilhas === 'secoes'
@@ -81,6 +85,13 @@ export function PilhasView({
       )
 
   const todasPilhas = [...pilhas, ...subpilhas]
+  const podeExcluirPilha = (p: PilhaView) => {
+    const tp = tipoDaPilha(p)
+    if (tp === 'colecao' || tp === 'campanha') return false
+    if ((p.postados ?? 0) > 0) return false
+    return (p.palacio_ids?.length ?? 0) > 0 || tp === 'minha'
+  }
+  const pilhasPlanejadasExcluiveis = pilhasOrdenadas.filter(podeExcluirPilha)
   const todosItens = [...listaAvulsas, ...itens]
 
   const tratarDropEmCard = (e: React.DragEvent, destinoItem: DebugArteItem) => {
@@ -110,6 +121,16 @@ export function PilhasView({
           <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">
             Organizar:
           </span>
+          {onLimparPlanejadas && pilhasPlanejadasExcluiveis.length > 0 && (
+            <button
+              type="button"
+              onClick={() => onLimparPlanejadas(pilhasPlanejadasExcluiveis)}
+              className="ml-auto rounded-full border border-err/50 bg-err/10 px-2.5 py-0.5 text-[10.5px] font-semibold text-err hover:bg-err/20"
+              title="Exclui apenas pilhas planejadas (sem itens publicados). Nunca apaga arquivos nem matrizes."
+            >
+              Limpar planejadas ({pilhasPlanejadasExcluiveis.length})
+            </button>
+          )}
           {(
             [
               ['secoes', 'Por secções'],
@@ -251,8 +272,31 @@ export function PilhasView({
                     </span>
                   </div>
                   <div className="relative px-1 pb-1">
-                    <div className="truncate text-[11px] font-medium text-white" title={p.rotulo}>
-                      {p.rotulo}
+                    <div className="flex items-center justify-between gap-1">
+                      <div className="min-w-0 truncate text-[11px] font-medium text-white" title={p.rotulo}>
+                        {p.rotulo}
+                      </div>
+                      {onExcluirPilha && podeExcluirPilha(p) && (
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onExcluirPilha(p)
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              e.stopPropagation()
+                              onExcluirPilha(p)
+                            }
+                          }}
+                          className="shrink-0 rounded border border-red-300/40 bg-black/50 px-1.5 py-0.5 text-[9.5px] font-semibold text-red-200 hover:bg-red-500/35"
+                          title="Excluir esta pilha planejada (mantém arquivos e matrizes intactos)"
+                        >
+                          Excluir
+                        </span>
+                      )}
                     </div>
                     {(p.posts != null || p.stories != null) && (
                       <div className="text-[10px] text-white/85">

@@ -147,9 +147,13 @@ def _vinculos_publicacao() -> dict[tuple[str, Any], list[dict[str, Any]]]:
                     "estado_post": rp[4] or "",
                     "feito": bool(rp[5]),
                     "texto": rp[6] or "",
+                    "observacao": rp[7] or "",
+                    "materia": rp[8] or "",
+                    "link_publicado": rp[9] or "",
+                    "dono_vez": rp[10] or "",
                 }
                 for rp in con.execute(
-                    "SELECT id, dia, hora, formato, estado_post, feito, texto FROM palacio_itens"
+                    "SELECT id, dia, hora, formato, estado_post, feito, texto, observacao, materia, link_publicado, dono_vez FROM palacio_itens"
                 ).fetchall()
             }
     except Exception:
@@ -166,6 +170,10 @@ def _vinculos_publicacao() -> dict[tuple[str, Any], list[dict[str, Any]]]:
             "estado_post": "",
             "feito": False,
             "texto": "",
+            "observacao": "",
+            "materia": "",
+            "link_publicado": "",
+            "dono_vez": "",
             **pubs_vinc.get(int(r[0]), {}),
         }
         if r[2] is not None:
@@ -382,6 +390,32 @@ def _sincronizar_pilhas(payload: dict[str, Any]) -> dict[str, Any]:
         con.commit()
     invalidar_cache_debug()
     return {"ok": True, "pilhas": len(por_rotulo)}
+
+
+def _apagar_pilha(payload: dict[str, Any]) -> dict[str, Any]:
+    """Apaga pilha manual em pilhas_arte (por chave ou rotulo) sem tocar em arquivos/matrizes."""
+    chave = str((payload or {}).get("chave") or "").strip()
+    rotulo = str((payload or {}).get("rotulo") or "").strip()
+    if not chave and not rotulo:
+        raise ValueError("chave ou rotulo obrigatorio")
+    with db.connect() as con:
+        _garantir_tabelas_pilhas(con)
+        alvos = []
+        if chave:
+            alvos.extend(
+                str(r[0]) for r in con.execute("SELECT chave FROM pilhas_arte WHERE chave=?", (chave,)).fetchall()
+            )
+        if rotulo:
+            alvos.extend(
+                str(r[0]) for r in con.execute("SELECT chave FROM pilhas_arte WHERE rotulo=?", (rotulo,)).fetchall()
+            )
+        alvos_unicos = sorted(set(alvos))
+        for ch in alvos_unicos:
+            con.execute("DELETE FROM pilhas_arte_itens WHERE chave=?", (ch,))
+            con.execute("DELETE FROM pilhas_arte WHERE chave=?", (ch,))
+        con.commit()
+    invalidar_cache_debug()
+    return {"ok": True, "removidas": len(alvos_unicos), "chaves": alvos_unicos}
 
 
 def _unidades_por_nome() -> dict[str, dict[str, Any]]:
@@ -1596,9 +1630,13 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                     "estado_post": rp[4] or "",
                     "feito": bool(rp[5]),
                     "texto": rp[6] or "",
+                    "observacao": rp[7] or "",
+                    "materia": rp[8] or "",
+                    "link_publicado": rp[9] or "",
+                    "dono_vez": rp[10] or "",
                 }
                 for rp in _conn.execute(
-                    "SELECT id, dia, hora, formato, estado_post, feito, texto FROM palacio_itens"
+                    "SELECT id, dia, hora, formato, estado_post, feito, texto, observacao, materia, link_publicado, dono_vez FROM palacio_itens"
                 ).fetchall()
             }
         for _g_pub in grupos.values():

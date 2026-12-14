@@ -169,6 +169,10 @@ export interface ArtePublicacaoVinculo {
   estado_post?: string
   feito?: boolean
   texto?: string
+  observacao?: string
+  materia?: string
+  link_publicado?: string
+  dono_vez?: string
 }
 
 export interface ArtePostRef {
@@ -205,6 +209,10 @@ export interface DebugArteItem {
     estado_post?: string
     feito?: boolean
     texto?: string
+    observacao?: string
+    materia?: string
+    link_publicado?: string
+    dono_vez?: string
   }
   arte_numero?: number | null
   valor?: number | null

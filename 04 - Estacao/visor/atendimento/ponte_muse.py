@@ -989,6 +989,7 @@ _nomes_arte_confirmada = ponte_artes._nomes_arte_confirmada
 _garantir_tabelas_pilhas = ponte_artes._garantir_tabelas_pilhas
 _pilhas_arte_bd = ponte_artes._pilhas_arte_bd
 _sincronizar_pilhas = ponte_artes._sincronizar_pilhas
+_apagar_pilha = ponte_artes._apagar_pilha
 _unidades_por_nome = ponte_artes._unidades_por_nome
 _montar_composicao = ponte_artes_composicao._montar_composicao
 _frac_cam = ponte_artes_composicao._frac_cam
@@ -2207,6 +2208,7 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
             "/ponte-admin/arte/renomear",
             "/ponte-admin/arte/copiar",
             "/ponte-admin/arte/pilhas-sync",
+            "/ponte-admin/arte/pilha-apagar",
         ):
             if not self._exigir_auth_painel(rota_bruta):
                 return
@@ -2260,6 +2262,8 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
                     res = _copiar_arte(payload)
                 elif rota_bruta == "/ponte-admin/arte/pilhas-sync":
                     res = _sincronizar_pilhas(payload)
+                elif rota_bruta == "/ponte-admin/arte/pilha-apagar":
+                    res = _apagar_pilha(payload)
                 elif rota_bruta == "/ponte-admin/mesa":
                     res = salvar_mesa_debate({**payload, "autor": payload.get("autor") or "Marcus"})
                 elif rota_bruta == "/ponte-admin/chamado/resolver":
