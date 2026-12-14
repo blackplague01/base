@@ -320,8 +320,8 @@ function AvatarGoblin({
     ? 'goblin-quarta-parede'
     : idleAtivo && ehEstadoAnim
       ? 'goblin-idle-arcado-osso'
-      : animacao === 'frenesi'
-        ? 'goblin-frenesi-gore'
+      : animacao === 'frenesi' || (chamadas ?? 0) > 0
+        ? 'goblin-sino-frenetico'
         : animacao
           ? `goblin-${animacao}`
           : ''

@@ -304,6 +304,7 @@ def auditoria_publicacoes(conn, dia: str | None = None) -> dict[str, Any]:
     postadas = 0
     vencidas: list[dict[str, Any]] = []
     hoje_nao: list[dict[str, Any]] = []
+    nao_validadas: list[dict[str, Any]] = []
     sem_foto: list[int] = []
     fora_campanha: list[int] = []
     inconsistencias: list[str] = []
@@ -311,8 +312,11 @@ def auditoria_publicacoes(conn, dia: str | None = None) -> dict[str, Any]:
         j = item_json(row)
         est = str(j.get("estado_post") or "").strip().lower()
         is_pub = est == "publicado"
+        is_congelada = est in ("nao_validada", "divergente", "congelada")
         if is_pub:
             postadas += 1
+        elif is_congelada:
+            nao_validadas.append(j)
         elif j["dia"] < hoje_str:
             vencidas.append(j)
         elif j["dia"] == hoje_str:
@@ -338,6 +342,7 @@ def auditoria_publicacoes(conn, dia: str | None = None) -> dict[str, Any]:
         "urgentes": vencidas + hoje_nao,
         "vencidas": vencidas,
         "hoje_nao_postadas": hoje_nao,
+        "nao_validadas": nao_validadas,
         "futuras_sem_foto": sem_foto,
         "fora_campanha": fora_campanha,
         "inconsistencias": inconsistencias,

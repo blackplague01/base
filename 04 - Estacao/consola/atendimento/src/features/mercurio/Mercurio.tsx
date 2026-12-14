@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Bell,
-  BellRing,
   BookOpen,
   CheckCircle2,
   CircleDot,
@@ -845,13 +844,24 @@ export function Mercurio({
                                         : 'Tocar sino do Goblin: marcar este chamado como visto no pulso'
                                     }
                                     aria-label={jaVisto ? 'Chamado visto pelo Goblin' : 'Marcar ciência no sino do Goblin'}
-                                    className={`ml-auto inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition ${
+                                    className={`ml-auto inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border transition ${
                                       jaVisto
                                         ? 'border-emerald-500/45 bg-emerald-950/45 text-emerald-300 hover:bg-emerald-900/50'
-                                        : 'border-accent/60 bg-accent/15 text-accent hover:bg-accent/25'
+                                        : 'border-accent/70 bg-black/70 text-accent ring-1 ring-accent/40 hover:ring-accent'
                                     } disabled:opacity-50`}
                                   >
-                                    {jaVisto ? <Bell size={13} /> : <BellRing size={13} />}
+                                    {jaVisto ? (
+                                      <Bell size={14} />
+                                    ) : (
+                                      <video
+                                        src={`${import.meta.env.BASE_URL}avatars/goblin-sino-frenetico.mp4`}
+                                        autoPlay
+                                        loop
+                                        muted
+                                        playsInline
+                                        className="h-full w-full object-cover"
+                                      />
+                                    )}
                                   </button>
                                 )
                               })()}
