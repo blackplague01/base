@@ -189,14 +189,14 @@ const MSG = {
       .join(' | ')}`
   },
   formatarEmergencias: (itens: PalacioEmergencia[]) => {
-    const rotulo: Record<string, string> = {
-      foto48: 'foto a ≤48h',
-      sinal: 'sinal parado',
-      mesa: 'Mesa vencida',
-    }
-    return `Emergências (${itens.length}): ${itens
-      .map((e) => `${rotulo[e.kind] || e.kind} ${e.id != null ? `#${e.id} ` : ''}${e.texto}`)
-      .join(' · ')}`
+    const rotulo: Record<string, string> = { foto48: 'foto ≤48h', sinal: 'sinal parado', mesa: 'Mesa vencida' }
+    const porTipo = new Map<string, PalacioEmergencia[]>()
+    for (const e of itens) porTipo.set(e.kind, [...(porTipo.get(e.kind) ?? []), e])
+    const partes = [...porTipo.entries()].map(([k, arr]) => {
+      const ids = arr.map((x) => (x.id != null ? `#${x.id}` : '')).filter(Boolean).slice(0, 4)
+      return `${arr.length} ${rotulo[k] || k}${ids.length ? ` (${ids.join(', ')})` : ''}`
+    })
+    return `Emergências (${itens.length}): ${partes.join(' · ')}. Detalhe sem parede na Mesa/Clientes.`
   },
 }
 
