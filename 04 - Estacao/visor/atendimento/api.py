@@ -2335,6 +2335,12 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             "so depois preco, fechado e sem revelar calculo por hora nem baixar o piso; "
             "sinal pago antes do esboco; esboco aprovado antes da agulha."
         )
+    if _tem("sino") and _tem("como esta", "como está", "segue o pulso"):
+        _sino_txt2 = str(seg.get("SINO @AGENTES") or "")
+        def _n_sino(ag: str) -> int:
+            _m = re.search(rf"@{ag} (\d+)", _sino_txt2)
+            return int(_m.group(1)) if _m else 0
+        return cab + f"Sino total: {_n_sino('Raven') + _n_sino('Mercurio') + _n_sino('Marcus')} pendentes = @Raven {_n_sino('Raven')} + @Mercurio {_n_sino('Mercurio')} + @Marcus {_n_sino('Marcus')}. Cada dono com a sua migalha; resto no livrinho."
     if _tem("sino dono") or (_tem("dono nome") and _tem("sino")):
         _sino_txt = str(seg.get("SINO @AGENTES") or "")
         _cont_sino = {a: int(re.search(rf"@{a} (\d+)", _sino_txt).group(1)) if re.search(rf"@{a} (\d+)", _sino_txt) else 0 for a in ("Raven", "Mercurio", "Marcus")}
