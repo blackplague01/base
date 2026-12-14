@@ -3844,11 +3844,13 @@ def auditor_perguntar(payload: dict[str, Any]) -> dict[str, Any]:
     mensagem = str(payload.get("mensagem") or "").strip()
     if not mensagem:
         raise ValueError("mensagem obrigatoria")
+    somente_dialogo = bool(payload.get("somente_dialogo"))
     lacuna_criada = False
-    try:
-        lacuna_criada = _registar_correcao_estruturada(mensagem)
-    except Exception:
-        lacuna_criada = False
+    if not somente_dialogo:
+        try:
+            lacuna_criada = _registar_correcao_estruturada(mensagem)
+        except Exception:
+            lacuna_criada = False
     job_id = uuid.uuid4().hex[:12]
     with _AUDITOR_LOCK:
         _AUDITOR_JOBS[job_id] = {
@@ -3863,11 +3865,12 @@ def auditor_perguntar(payload: dict[str, Any]) -> dict[str, Any]:
     # Elo do utilizador (pedido do Marcus, 12/12): @agente digitado pelo
     # Marcus na pergunta tambem toca o sino — so sobre a pergunta final,
     # nunca sobre o historico anexado pelo widget.
-    try:
-        _texto_user = mensagem.rsplit("\nMarcus: ", 1)[-1]
-        _detetar_mencoes("goblin-chat-user", _texto_user, job_id)
-    except Exception:
-        pass
+    if not somente_dialogo:
+        try:
+            _texto_user = mensagem.rsplit("\nMarcus: ", 1)[-1]
+            _detetar_mencoes("goblin-chat-user", _texto_user, job_id)
+        except Exception:
+            pass
     threading.Thread(target=_auditor_correr, args=(job_id, mensagem), daemon=True).start()
     return {"ok": True, "id": job_id, "estado": "a_correr", "lacuna_criada": lacuna_criada}
 

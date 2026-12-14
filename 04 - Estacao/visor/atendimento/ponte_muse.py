@@ -42,9 +42,9 @@ from urllib.parse import parse_qs, quote, urlparse
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from atendimento import __version__, api, chamados_higiene, chamados_store, clientes as clientes_mod, db, interacoes as interacoes_mod, passes, ponte_artes, ponte_artes_composicao, ponte_crm, ponte_openapi
+    from atendimento import __version__, api, chamados_higiene, chamados_store, clientes as clientes_mod, db, interacoes as interacoes_mod, passes, ponte_artes, ponte_artes_composicao, ponte_crm, ponte_goblin, ponte_openapi
 else:
-    from . import __version__, api, chamados_higiene, chamados_store, clientes as clientes_mod, db, interacoes as interacoes_mod, passes, ponte_artes, ponte_artes_composicao, ponte_crm, ponte_openapi
+    from . import __version__, api, chamados_higiene, chamados_store, clientes as clientes_mod, db, interacoes as interacoes_mod, passes, ponte_artes, ponte_artes_composicao, ponte_crm, ponte_goblin, ponte_openapi
 
 PASTA_ATENDIMENTO = Path(__file__).resolve().parent
 _PONTE_INICIO = time.monotonic()
@@ -2323,6 +2323,17 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
 
         payload = self._ler_json(rota)
         if payload is None:
+            return
+
+        if rota == "/goblin/dialogo":
+            codigo, body, meta = ponte_goblin.executar_dialogo(payload)
+            det = (
+                f"chamador={meta.get('chamador') or '?'} "
+                f"tam={meta.get('tamanho', 0)} "
+                f"cortes={sum((meta.get('cortes') or {}).values())} "
+                f"origem={meta.get('origem') or meta.get('motivo') or ''}"
+            )
+            self._responder_json(body, codigo, rota=rota, detalhe=det)
             return
 
         rotas_post = {

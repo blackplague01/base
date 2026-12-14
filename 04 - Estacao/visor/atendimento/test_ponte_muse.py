@@ -1515,7 +1515,65 @@ def testar_higiene_arquivo() -> None:
         ok(r2["movidos"] == 0, "segunda varredura no mesmo dia nao move nada")
 
 
+
+def testar_ponte_goblin_dialogo() -> None:
+    import ponte_goblin
+
+    with tempfile.TemporaryDirectory(prefix="ponte-goblin-") as tmp:
+        prefs = Path(tmp) / "prefs.json"
+        prefs.write_text(json.dumps({"goblin": {"dialogo_ponte_ativo": True}}), encoding="utf-8")
+        ponte_goblin._HISTORICO_CHAMADAS.clear()
+        ponte_goblin._EM_CURSO.clear()
+
+        # 1) Chamador invalido -> 403
+        st, body, _ = ponte_goblin.executar_dialogo({"chamador": "estranho", "mensagem": "oi"}, prefs_path=prefs)
+        ok(st == 403 and body.get("ok") is False, "chamador estranho bloqueado com 403")
+
+        # 2) Mensagem vazia -> 400
+        st, body, _ = ponte_goblin.executar_dialogo({"chamador": "cao", "mensagem": "  "}, prefs_path=prefs)
+        ok(st == 400 and body.get("ok") is False, "mensagem vazia rejeitada com 400")
+
+        # 3) Rota desligada -> 503
+        prefs.write_text(json.dumps({"goblin": {"dialogo_ponte_ativo": False}}), encoding="utf-8")
+        st, body, _ = ponte_goblin.executar_dialogo({"chamador": "cao", "mensagem": "oi"}, prefs_path=prefs)
+        ok(st == 503 and body.get("ok") is False, "chave desligada bloqueia com 503")
+        prefs.write_text(json.dumps({"goblin": {"dialogo_ponte_ativo": True}}), encoding="utf-8")
+
+        # 4) Cerca aplicada em /oi (libera tamanho mas NUNCA PII) e corta ID/ISO/bloco
+        def _fake_oi(_m, _h, _t):
+            return (
+                "Do meu pulso (batida #1 das 2026-12-14T10:00:00+00:00, sem provider): "
+                + ("Item #54 pendente. " * 22)
+                + "Cliente @zyer_dna ficha 44 chm_1797251411_e92d29",
+                "hub_ok",
+            )
+
+        st, body, _ = ponte_goblin.executar_dialogo(
+            {"chamador": "cao", "mensagem": "/oi"}, prefs_path=prefs, perguntar_fn=_fake_oi
+        )
+        ok(st == 200 and body.get("ok") is True, "/oi na rota responde 200")
+        resp_oi = body.get("resposta") or ""
+        ok("@zyer_dna" not in resp_oi and "ficha 44" not in resp_oi, "/oi na rota NUNCA libera PII")
+        ok("chm_1797251411_e92d29" not in resp_oi and "#54" in resp_oi, "rota corta ID cru e preserva #54")
+        ok("Do meu pulso" not in resp_oi and "2026-12-14T" not in resp_oi, "rota corta cabecalho pulso e ISO")
+
+        # 5) Rate-limit por chamador -> 429 apos RATE_LIMIT_POR_MIN
+        ponte_goblin._HISTORICO_CHAMADAS.clear()
+        def _fake_ok(_m, _h, _t):
+            return "Da lua nada consta no retrato; sigo de vigia.", "hub_ok"
+        for _i in range(ponte_goblin.RATE_LIMIT_POR_MIN):
+            st_i, _, _ = ponte_goblin.executar_dialogo(
+                {"chamador": "mercurio", "mensagem": "e a lua?"}, prefs_path=prefs, perguntar_fn=_fake_ok
+            )
+            ok(st_i == 200, "dentro do limite de taxa passa")
+        st_lim, _, _ = ponte_goblin.executar_dialogo(
+            {"chamador": "mercurio", "mensagem": "e a lua?"}, prefs_path=prefs, perguntar_fn=_fake_ok
+        )
+        ok(st_lim == 429, "excesso de chamadas no minuto devolve 429")
+        ponte_goblin._HISTORICO_CHAMADAS.clear()
+
 if __name__ == "__main__":
     testar_higiene_arquivo()
+    testar_ponte_goblin_dialogo()
     correr_testes()
     print(f"OK — {VERIFICACOES} verificacoes da Ponte Mercurio passaram.")
