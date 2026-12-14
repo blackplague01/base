@@ -319,13 +319,11 @@ function AvatarGoblin({
   }, [idleAtivo, reduzMovimento])
   const ehEstadoAnim =
     animacao === 'observando' || animacao === 'inquieto' || animacao === 'bravo' || animacao === 'frenesi' || animacao === 'reaberto'
-  const nomeFicheiroAnim = quartaAtiva && idleAtivo
-    ? 'goblin-quarta-parede'
-    : idleAtivo && ehEstadoAnim
-      ? 'goblin-idle-arcado-osso'
-      : animacao === 'reaberto'
-        ? 'goblin-reaberto'
-        : animacao === 'frenesi' || (chamadas ?? 0) > 0
+  const nomeFicheiroAnim = idleAtivo && ehEstadoAnim
+    ? 'goblin-idle-arcado-osso'
+    : animacao === 'reaberto'
+      ? 'goblin-reaberto'
+      : animacao === 'frenesi' || (chamadas ?? 0) > 0
         ? 'goblin-sino-frenetico'
         : animacao
           ? `goblin-${animacao}`
@@ -1968,7 +1966,7 @@ export function PalacioHojeCard({
             </div>
             {pulsoQ.data?.estrelinhas?.impulso ? (
               <div
-                className="mt-0.5 truncate text-[9.5px] text-[#c9a227]/90"
+                className="mt-0.5 line-clamp-2 text-[9.5px] leading-snug text-[#c9a227]/90"
                 title={pulsoQ.data.estrelinhas.impulso}
               >
                 {pulsoQ.data.estrelinhas.impulso}

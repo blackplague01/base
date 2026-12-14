@@ -113,6 +113,8 @@ export function Mercurio({
   const [filtroMesa, setFiltroMesa] = useState<'aberto' | 'reaberto' | 'em_execucao' | 'aguardando' | 'fechado' | 'todos'>('aberto')
   const [agenteMesa, setAgenteMesa] = useState<'Todos' | 'Raven' | 'Mercurio' | 'Marcus' | 'Cão'>('Todos')
   const [tipoMesa, setTipoMesa] = useState<'todos' | 'projeto' | 'ajuste' | 'post' | 'campanha' | 'sistema' | 'geral'>('todos')
+  const [goblinFiltro, setGoblinFiltro] = useState<'todos' | 'sino' | 'acompanhando' | 'visto' | 'reaberto' | 'fechado'>('todos')
+  const [buscaMesa, setBuscaMesa] = useState('')
 
   const ingerirDrive = useMutation({
     mutationFn: () =>
@@ -448,12 +450,36 @@ export function Mercurio({
       ? basePorAgenteEEstado.length
       : basePorAgenteEEstado.filter((r) => tipoDe(r) === tp).length
 
-  const raizesVisiveis = raizesDialogo.filter(
-    (r) =>
-      (filtroMesa === 'todos' ? true : estadoDe(r) === filtroMesa) &&
-      (agenteMesa === 'Todos' || participaMesa(r, agenteMesa)) &&
-      (tipoMesa === 'todos' || tipoDe(r) === tipoMesa),
-  )
+  const comportamentoGoblinDe = (
+    r: (typeof raizesDialogo)[number],
+  ): 'reaberto' | 'fechado' | 'acompanhando' | 'visto' | 'sino' => {
+    const est = estadoDe(r)
+    if (est === 'reaberto') return 'reaberto'
+    if (est === 'fechado') return 'fechado'
+    const sinoEm = r.sino_visto_em || r.visto_por?.Goblin || ''
+    const modo = r.sino_modo || (sinoEm ? 'visto' : '')
+    if (modo === 'acompanhando') return 'acompanhando'
+    if (modo === 'visto') return 'visto'
+    return 'sino'
+  }
+
+  const qMesa = buscaMesa.trim().toLowerCase()
+  const raizesVisiveis = raizesDialogo.filter((r) => {
+    if (filtroMesa !== 'todos' && estadoDe(r) !== filtroMesa) return false
+    if (agenteMesa !== 'Todos' && !participaMesa(r, agenteMesa)) return false
+    if (tipoMesa !== 'todos' && tipoDe(r) !== tipoMesa) return false
+    if (goblinFiltro !== 'todos' && comportamentoGoblinDe(r) !== goblinFiltro) return false
+    if (qMesa) {
+      const hay = `${r.codigo_curto || ''} ${r.id} ${r.assunto || ''} ${r.mensagem || ''} ${donoDe(r)}`.toLowerCase()
+      if (!hay.includes(qMesa)) return false
+    }
+    return true
+  })
+  const temFiltroAtivoMesa =
+    agenteMesa !== 'Todos' ||
+    tipoMesa !== 'todos' ||
+    goblinFiltro !== 'todos' ||
+    buscaMesa.trim() !== ''
   const discordouTexto = (txt: string) => /discord|não concordo|nao concordo/i.test(txt)
 
   return (
@@ -607,85 +633,110 @@ export function Mercurio({
       </section>
 
       <section className="rounded-[12px] border border-line bg-panel p-3.5">
-        <h2 className="mb-1 text-[13px] font-semibold text-txt">Diálogo de chamados</h2>
-        <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">Dono:</span>
-          {(['Todos', 'Raven', 'Mercurio', 'Marcus', 'Cão'] as const).map((nome) => {
-            const st = nome === 'Todos' ? null : statsAgenteMesa(nome)
-            return (
-              <button
-                key={nome}
-                type="button"
-                onClick={() => setAgenteMesa(nome)}
-                className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
-                  agenteMesa === nome
-                    ? 'border-accent/60 bg-accent/15 text-accent'
-                    : 'border-line bg-panel text-muted hover:text-txt'
-                }`}
-              >
-                {nome === 'Todos'
-                  ? `Todos (${raizesDialogo.length})`
-                  : `${nome} · ${st?.abertos ?? 0} ab · ${st?.fechados ?? 0} fc${st?.emExec ? ` · ${st.emExec} exec` : ''}`}
-              </button>
-            )
-          })}
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[13px] font-semibold text-txt">Diálogo de chamados</h2>
+          <span className="text-[11px] text-muted tabular-nums">
+            {raizesVisiveis.length} exibido(s) · {raizesDialogo.length} na janela viva
+          </span>
         </div>
-        <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">Estado:</span>
+
+        {/* Linha 1: Abas de Estado (foco primário: Aberto × Fechado × Ativos) */}
+        <div className="mb-2 flex flex-wrap items-center gap-1 rounded-[10px] border border-line bg-bg/70 p-1">
           {(
             [
-              ['aberto', `Aberto (${nAbertoMesa})`],
-              ['reaberto', `Reaberto (${nReabertoMesa})`],
-              ['em_execucao', `Em execução (${nExecMesa})`],
-              ['aguardando', `Aguardando (${nAguardMesa})`],
-              ['fechado', `Fechado (${nFechadoMesa})`],
-              ['todos', `Todos (${basePorAgenteETipo.length})`],
+              ['aberto', 'Abertos', nAbertoMesa, 'bg-rose-400'],
+              ['reaberto', 'Reabertos', nReabertoMesa, 'bg-red-500'],
+              ['em_execucao', 'Executando', nExecMesa, 'bg-violet-400'],
+              ['aguardando', 'Aguardando', nAguardMesa, 'bg-amber-400'],
+              ['fechado', 'Fechados', nFechadoMesa, 'bg-emerald-400'],
+              ['todos', 'Todos', basePorAgenteETipo.length, 'bg-muted'],
             ] as const
-          ).map(([valor, rotulo]) => (
+          ).map(([valor, rotulo, n, corPonto]) => (
             <button
               key={valor}
               type="button"
               onClick={() => setFiltroMesa(valor)}
-              className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+              className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[11px] font-semibold transition ${
                 filtroMesa === valor
-                  ? 'border-accent/60 bg-accent/15 text-accent'
-                  : 'border-line bg-panel text-muted hover:text-txt'
+                  ? 'bg-accent/20 text-accent shadow-sm ring-1 ring-accent/45'
+                  : 'text-muted hover:bg-panel hover:text-txt'
               }`}
             >
-              {rotulo}
+              <span className={`h-1.5 w-1.5 rounded-full ${corPonto}`} />
+              <span>{rotulo}</span>
+              <span className="font-mono text-[10px] opacity-80 tabular-nums">({n})</span>
             </button>
           ))}
         </div>
-        <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">Tipo:</span>
-          {(
-            [
-              ['todos', 'Todos'],
-              ['projeto', 'Projeto novo'],
-              ['ajuste', 'Ajuste'],
-              ['post', 'Publicação/Post'],
-              ['campanha', 'Campanha'],
-              ['sistema', 'Sistema'],
-              ['geral', 'Geral'],
-            ] as const
-          ).map(([valor, rotulo]) => (
+
+        {/* Linha 2: Ferramentas compactas (Busca + Dono + Tipo + Goblin) */}
+        <div className="mb-3 flex flex-wrap items-center gap-1.5">
+          <input
+            type="search"
+            value={buscaMesa}
+            onChange={(e) => setBuscaMesa(e.target.value)}
+            placeholder="Buscar #código, assunto ou texto…"
+            aria-label="Buscar chamados na Mesa"
+            className="min-w-[180px] flex-1 rounded-[7px] border border-line bg-bg px-2.5 py-1 text-[11.5px] text-txt outline-none placeholder:text-muted focus:border-accent"
+          />
+          <select
+            value={agenteMesa}
+            onChange={(e) => setAgenteMesa(e.target.value as typeof agenteMesa)}
+            aria-label="Filtrar por dono"
+            className="rounded-[7px] border border-line bg-bg px-2 py-1 text-[11px] text-txt outline-none focus:border-accent"
+          >
+            <option value="Todos">Dono: Todos ({raizesDialogo.length})</option>
+            {(['Raven', 'Mercurio', 'Marcus', 'Cão'] as const).map((nome) => {
+              const st = statsAgenteMesa(nome)
+              return (
+                <option key={nome} value={nome}>
+                  {nome} ({st.abertos} ab · {st.fechados} fc)
+                </option>
+              )
+            })}
+          </select>
+          <select
+            value={tipoMesa}
+            onChange={(e) => setTipoMesa(e.target.value as typeof tipoMesa)}
+            aria-label="Filtrar por tipo"
+            className="rounded-[7px] border border-line bg-bg px-2 py-1 text-[11px] text-txt outline-none focus:border-accent"
+          >
+            <option value="todos">Tipo: Todos ({contaTipoMesa('todos')})</option>
+            <option value="projeto">Projeto novo ({contaTipoMesa('projeto')})</option>
+            <option value="ajuste">Ajuste ({contaTipoMesa('ajuste')})</option>
+            <option value="post">Publicação/Post ({contaTipoMesa('post')})</option>
+            <option value="campanha">Campanha ({contaTipoMesa('campanha')})</option>
+            <option value="sistema">Sistema ({contaTipoMesa('sistema')})</option>
+            <option value="geral">Geral ({contaTipoMesa('geral')})</option>
+          </select>
+          <select
+            value={goblinFiltro}
+            onChange={(e) => setGoblinFiltro(e.target.value as typeof goblinFiltro)}
+            aria-label="Filtrar por comportamento do Goblin"
+            className="rounded-[7px] border border-line bg-bg px-2 py-1 text-[11px] text-txt outline-none focus:border-accent"
+          >
+            <option value="todos">Goblin: Todos</option>
+            <option value="sino">Sino frenético</option>
+            <option value="acompanhando">Acompanhando p/ destilar</option>
+            <option value="visto">Visto</option>
+            <option value="reaberto">Reaberto (regressão)</option>
+            <option value="fechado">Fechado no livrinho</option>
+          </select>
+          {temFiltroAtivoMesa && (
             <button
-              key={valor}
               type="button"
-              onClick={() => setTipoMesa(valor)}
-              className={`rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${
-                tipoMesa === valor
-                  ? 'border-accent2/60 bg-accent2/15 text-accent2'
-                  : 'border-line bg-panel text-muted hover:text-txt'
-              }`}
+              onClick={() => {
+                setAgenteMesa('Todos')
+                setTipoMesa('todos')
+                setGoblinFiltro('todos')
+                setBuscaMesa('')
+              }}
+              className="rounded-[7px] border border-line bg-panel2 px-2 py-1 text-[11px] font-medium text-accent hover:border-accent"
             >
-              {rotulo} ({contaTipoMesa(valor)})
+              Limpar
             </button>
-          ))}
+          )}
         </div>
-        <p className="mb-2 text-[11px] text-muted">
-          Filtros cruzáveis (Dono × Estado × Tipo) sobre a janela viva da Mesa. Placar no chip: abertos (ab) e fechados (fc).
-        </p>
         {raizesVisiveis.length === 0 ? (
           <p className="text-[12px] text-muted">
             Nenhum chamado encontrado para esta combinação de filtros (dono={agenteMesa}, estado={filtroMesa}, tipo={tipoMesa}).
@@ -759,24 +810,218 @@ export function Mercurio({
               const vistoMercurioEm = vistoEm('Mercurio')
               const xpGanho = raiz.xp_ganho ?? raiz.xp_bonus ?? ultima?.xp_ganho ?? ultima?.xp_bonus ?? 0
               const fioAberto = !!fiosExpandidos[raiz.id]
+              const estRaiz = estadoDe(raiz)
+              const tpRaiz = tipoDe(raiz)
+              const sinoEmRaiz = raiz.sino_visto_em || raiz.visto_por?.Goblin || ''
+              const modoSinoRaiz = raiz.sino_modo || (sinoEmRaiz ? 'visto' : '')
+              const menuAbertoRaiz = menuSinoAberto === raiz.id
+              const infoGoblinRaiz =
+                estRaiz === 'reaberto'
+                  ? {
+                      arq: 'goblin-reaberto.mp4',
+                      curto: 'Reaberto',
+                      corChip: 'border-red-400/70 bg-red-950/60 text-red-200',
+                      titulo: 'Reaberto — regressão',
+                      desc: 'Fechado voltou a aberto — o Goblin reacende a vigia neste fio.',
+                      borda: 'border-red-400/75 ring-red-400/35',
+                    }
+                  : estRaiz === 'fechado'
+                    ? {
+                        arq: 'goblin-fechado.mp4',
+                        curto: 'Fechado',
+                        corChip: 'border-emerald-500/55 bg-emerald-950/55 text-emerald-300',
+                        titulo: 'Fechado no livrinho',
+                        desc: `Encerrado por ${raiz.fechado_por || raiz.resolvido_por || 'agente'} — o Goblin riscou este chamado.`,
+                        borda: 'border-emerald-500/65 ring-emerald-400/30',
+                      }
+                    : estRaiz === 'em_execucao'
+                      ? {
+                          arq: 'goblin-executando.mp4',
+                          curto: 'Exec',
+                          corChip: 'border-violet-400/65 bg-violet-950/55 text-violet-200',
+                          titulo: 'Em execução',
+                          desc: `${raiz.executando_por || 'Agente'} executando há ${raiz.executando_min ?? 0} min (lease ativo).`,
+                          borda: 'border-violet-400/75 ring-violet-400/40',
+                        }
+                      : estRaiz === 'aguardando'
+                        ? {
+                            arq: 'goblin-aguardando.mp4',
+                            curto: 'Espera',
+                            corChip: 'border-amber-400/65 bg-amber-950/55 text-amber-200',
+                            titulo: 'Aguardando na soleira',
+                            desc: `${raiz.aguardando_quem || 'Aguardando aval'} — o Goblin espera decisão sem cobrar à toa.`,
+                            borda: 'border-amber-400/75 ring-amber-400/35',
+                          }
+                        : modoSinoRaiz === 'acompanhando'
+                          ? {
+                              arq: 'goblin-curioso-acompanhando.mp4',
+                              curto: 'Destilar',
+                              corChip: 'border-sky-400/70 bg-sky-950/60 text-sky-200',
+                              titulo: 'Acompanhando p/ destilar',
+                              desc: `Contexto enviado à fila de destilação (${formatarHora(sinoEmRaiz)}) — Goblin estudando este fio.`,
+                              borda: 'border-sky-400/80 ring-sky-400/40',
+                            }
+                          : modoSinoRaiz === 'visto'
+                            ? {
+                                arq: 'goblin-visto.mp4',
+                                curto: 'Visto',
+                                corChip: 'border-emerald-500/50 bg-emerald-950/45 text-emerald-200',
+                                titulo: 'Visto pelo Goblin',
+                                desc: `Ciência registrada no pulso (${formatarHora(sinoEmRaiz)}) — clique para enviar à destilação.`,
+                                borda: 'border-emerald-500/55 ring-emerald-400/25',
+                              }
+                            : {
+                                arq: 'goblin-sino-frenetico.mp4',
+                                curto: 'Sino',
+                                corChip: 'border-[#c9a227]/75 bg-[#c9a227]/15 text-[#c9a227]',
+                                titulo: 'Sino frenético (sem triagem)',
+                                desc: 'Clique para acompanhar p/ destilar (gera contexto sem PII) ou marcar só visto.',
+                                borda: 'border-[#c9a227]/85 ring-[#c9a227]/45',
+                              }
+              const rotTpRaiz: Record<string, string> = {
+                projeto: 'Projeto novo',
+                ajuste: 'Ajuste',
+                post: 'Post',
+                campanha: 'Campanha',
+                sistema: 'Sistema',
+                geral: 'Geral',
+              }
               return (
-                <div key={raiz.id} className="rounded-[9px] border border-line bg-panel2/50 p-2.5">
-                  <div className="flex items-start gap-2">
-                    <span className="flex shrink-0 items-center pt-0.5">
-                      {autores.map((nome, idx) => (
-                        <span key={nome} className={idx > 0 ? '-ml-2 relative z-10' : ''} title={nome}>
-                          <AvatarAgente nome={nome} pequeno />
-                        </span>
-                      ))}
-                    </span>
+                <div key={raiz.id} className="rounded-[10px] border border-line bg-panel2/50 p-2.5">
+                  <div className="flex items-start gap-3">
+                    {/* Coluna esquerda estilo Reddit: Rail dedicado do Goblin (emoção + estado embaixo) */}
+                    <div className="group/goblin relative flex w-[68px] shrink-0 flex-col items-center border-r border-line/60 pr-2.5">
+                      <button
+                        type="button"
+                        disabled={marcarSinoGoblin.isPending}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setMenuSinoAberto(menuAbertoRaiz ? null : raiz.id)
+                        }}
+                        aria-label={`${infoGoblinRaiz.titulo}: ${infoGoblinRaiz.desc}`}
+                        className={`inline-flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border bg-[#0c0d13] ring-1 transition hover:scale-105 ${infoGoblinRaiz.borda} disabled:opacity-50`}
+                      >
+                        <video
+                          key={infoGoblinRaiz.arq}
+                          src={`${import.meta.env.BASE_URL}avatars/${infoGoblinRaiz.arq}`}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                      <span
+                        className={`mt-1.5 inline-flex max-w-full items-center justify-center truncate rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${infoGoblinRaiz.corChip}`}
+                      >
+                        {infoGoblinRaiz.curto}
+                      </span>
+                      {menuAbertoRaiz ? (
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="absolute left-0 top-full z-40 mt-1.5 w-56 rounded-[8px] border border-[#c9a227]/70 bg-[#0c0d13]/98 p-2 shadow-2xl backdrop-blur"
+                        >
+                          <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-[#c9a227]">
+                            Ciclo do Goblin {raiz.codigo_curto || ''}
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <button
+                              type="button"
+                              disabled={marcarSinoGoblin.isPending}
+                              onClick={() =>
+                                marcarSinoGoblin.mutate({ id: raiz.id, modo: 'acompanhando' })
+                              }
+                              className="rounded border border-sky-400/50 bg-sky-950/50 px-2 py-1 text-left text-[10.5px] font-semibold text-sky-200 hover:bg-sky-900/60"
+                            >
+                              Acompanhar p/ destilar
+                              <span className="block text-[9.5px] font-normal text-sky-200/75">
+                                Envia contexto sem PII à fila do Goblin
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={marcarSinoGoblin.isPending}
+                              onClick={() => marcarSinoGoblin.mutate({ id: raiz.id, modo: 'visto' })}
+                              className="rounded border border-emerald-500/40 bg-emerald-950/40 px-2 py-1 text-left text-[10.5px] font-semibold text-emerald-200 hover:bg-emerald-900/50"
+                            >
+                              Marcar só visto
+                              <span className="block text-[9.5px] font-normal text-emerald-200/75">
+                                Ciência no pulso sem gerar lacuna
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="pointer-events-none absolute left-0 top-full z-30 mt-1.5 w-56 rounded-[8px] border border-[#c9a227]/60 bg-[#0c0d13]/95 px-2.5 py-1.5 text-left opacity-0 shadow-xl backdrop-blur transition-opacity duration-150 group-hover/goblin:opacity-100">
+                          <div className="text-[10.5px] font-bold text-[#c9a227]">{infoGoblinRaiz.titulo}</div>
+                          <div className="mt-0.5 text-[10px] leading-snug text-txt/90">{infoGoblinRaiz.desc}</div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Coluna direita: Informações do chamado */}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="flex shrink-0 items-center">
+                          {autores.map((nome, idx) => (
+                            <span key={nome} className={idx > 0 ? '-ml-2 relative z-10' : ''} title={nome}>
+                              <AvatarAgente nome={nome} pequeno />
+                            </span>
+                          ))}
+                        </span>
                         {raiz.codigo_curto && (
                           <span className="rounded bg-panel px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-accent">
                             {raiz.codigo_curto}
                           </span>
                         )}
-                        <span className="truncate font-medium text-txt">{raiz.assunto}</span>
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold ${
+                            estRaiz === 'reaberto'
+                              ? 'border-red-400/70 bg-red-950/50 text-red-200'
+                              : estRaiz === 'fechado'
+                                ? 'border-emerald-500/45 bg-emerald-950/45 text-emerald-300'
+                                : estRaiz === 'em_execucao'
+                                  ? 'border-violet-400/60 bg-violet-950/45 text-violet-200'
+                                  : estRaiz === 'aguardando'
+                                    ? 'border-amber-400/55 bg-amber-950/45 text-amber-200'
+                                    : 'border-rose-400/45 bg-rose-950/35 text-rose-200'
+                          }`}
+                        >
+                          {estRaiz === 'reaberto' ? (
+                            <>
+                              <RotateCcw size={11} className="shrink-0" />
+                              Reaberto (regressão)
+                            </>
+                          ) : estRaiz === 'fechado' ? (
+                            <>
+                              <CheckCircle2 size={11} className="shrink-0" />
+                              {`Fechado por ${raiz.fechado_por || raiz.resolvido_por || '—'}${raiz.resolvido_em ? ` · ${formatarHora(raiz.resolvido_em)}` : ''}`}
+                            </>
+                          ) : estRaiz === 'em_execucao' ? (
+                            <>
+                              <Loader2 size={11} className="shrink-0 animate-spin" />
+                              {`${raiz.executando_por || 'Agente'} executando${raiz.executando_min != null ? ` há ${raiz.executando_min} min` : ''}`}
+                            </>
+                          ) : estRaiz === 'aguardando' ? (
+                            <>
+                              <Clock size={11} className="shrink-0" />
+                              {raiz.aguardando_quem || 'aguardando'}
+                            </>
+                          ) : (
+                            <>
+                              <CircleDot size={11} className="shrink-0" />
+                              {soObservacoes ? 'Aberto (com notas)' : 'Aberto'}
+                            </>
+                          )}
+                        </span>
+                        <span className="rounded bg-panel px-1.5 py-0.5 text-[9.5px] font-semibold text-muted">
+                          {rotTpRaiz[tpRaiz] || tpRaiz}
+                        </span>
+                        {donoDe(raiz) === 'Cão' && (
+                          <span className="rounded-full border border-accent/50 bg-accent/15 px-1.5 py-0.5 text-[9.5px] font-bold text-accent">
+                            Cão
+                          </span>
+                        )}
                         {raiz.responsavel && (
                           <span className="rounded border border-line bg-panel px-1.5 py-0.5 text-[9.5px] font-semibold text-muted">
                             Resp: <b className="text-txt">{raiz.responsavel}</b>
@@ -787,189 +1032,6 @@ export function Mercurio({
                             {raiz.prioridade}
                           </span>
                         )}
-                        {(() => {
-                          const est = estadoDe(raiz)
-                          const tp = tipoDe(raiz)
-                          const rotTp: Record<string, string> = {
-                            projeto: 'Projeto novo',
-                            ajuste: 'Ajuste',
-                            post: 'Post',
-                            campanha: 'Campanha',
-                            sistema: 'Sistema',
-                            geral: 'Geral',
-                          }
-                          return (
-                            <>
-                              <span
-                                className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold ${
-                                  est === 'reaberto'
-                                    ? 'border-red-400/70 bg-red-950/50 text-red-200'
-                                    : est === 'fechado'
-                                    ? 'border-emerald-500/45 bg-emerald-950/45 text-emerald-300'
-                                    : est === 'em_execucao'
-                                      ? 'border-violet-400/60 bg-violet-950/45 text-violet-200'
-                                      : est === 'aguardando'
-                                        ? 'border-amber-400/55 bg-amber-950/45 text-amber-200'
-                                        : 'border-rose-400/45 bg-rose-950/35 text-rose-200'
-                                }`}
-                              >
-                                {est === 'reaberto' ? (
-                                  <>
-                                    <RotateCcw size={11} className="shrink-0" />
-                                    Reaberto (regressão)
-                                  </>
-                                ) : est === 'fechado' ? (
-                                  <>
-                                    <CheckCircle2 size={11} className="shrink-0" />
-                                    {`Fechado por ${raiz.fechado_por || raiz.resolvido_por || '—'}${raiz.resolvido_em ? ` · ${formatarHora(raiz.resolvido_em)}` : ''}`}
-                                  </>
-                                ) : est === 'em_execucao' ? (
-                                  <>
-                                    <Loader2 size={11} className="shrink-0 animate-spin" />
-                                    {`${raiz.executando_por || 'Agente'} executando${raiz.executando_min != null ? ` há ${raiz.executando_min} min` : ''}`}
-                                  </>
-                                ) : est === 'aguardando' ? (
-                                  <>
-                                    <Clock size={11} className="shrink-0" />
-                                    {raiz.aguardando_quem || 'aguardando'}
-                                  </>
-                                ) : (
-                                  <>
-                                    <CircleDot size={11} className="shrink-0" />
-                                    {soObservacoes ? 'Aberto (com notas)' : 'Aberto'}
-                                  </>
-                                )}
-                              </span>
-                              <span className="rounded bg-panel px-1.5 py-0.5 text-[9.5px] font-semibold text-muted">
-                                {rotTp[tp] || tp}
-                              </span>
-                              {donoDe(raiz) === 'Cão' && (
-                                <span className="rounded-full border border-accent/50 bg-accent/15 px-1.5 py-0.5 text-[9.5px] font-bold text-accent">
-                                  Cão
-                                </span>
-                              )}
-                              {(() => {
-                                const sinoEm = raiz.sino_visto_em || raiz.visto_por?.Goblin || ''
-                                const modoSino = raiz.sino_modo || (sinoEm ? 'visto' : '')
-                                const menuAberto = menuSinoAberto === raiz.id
-                                const infoGoblin =
-                                  est === 'reaberto'
-                                    ? {
-                                        arq: 'goblin-reaberto.mp4',
-                                        titulo: 'Reaberto — regressão',
-                                        desc: 'Fechado voltou a aberto — o Goblin reacende a vigia neste fio.',
-                                        borda: 'border-red-400/70 ring-red-400/30',
-                                      }
-                                    : est === 'fechado'
-                                    ? {
-                                        arq: 'goblin-fechado.mp4',
-                                        titulo: 'Fechado no livrinho',
-                                        desc: `Encerrado por ${raiz.fechado_por || raiz.resolvido_por || 'agente'} — o Goblin riscou este chamado.`,
-                                        borda: 'border-emerald-500/60 ring-emerald-400/30',
-                                      }
-                                    : est === 'em_execucao'
-                                      ? {
-                                          arq: 'goblin-executando.mp4',
-                                          titulo: 'Em execução',
-                                          desc: `${raiz.executando_por || 'Agente'} executando há ${raiz.executando_min ?? 0} min (lease ativo).`,
-                                          borda: 'border-violet-400/70 ring-violet-400/40',
-                                        }
-                                      : est === 'aguardando'
-                                        ? {
-                                            arq: 'goblin-aguardando.mp4',
-                                            titulo: 'Aguardando na soleira',
-                                            desc: `${raiz.aguardando_quem || 'Aguardando aval'} — o Goblin espera decisão sem cobrar à toa.`,
-                                            borda: 'border-amber-400/70 ring-amber-400/35',
-                                          }
-                                        : modoSino === 'acompanhando'
-                                          ? {
-                                              arq: 'goblin-curioso-acompanhando.mp4',
-                                              titulo: 'Acompanhando p/ destilar',
-                                              desc: `Contexto enviado à fila de destilação (${formatarHora(sinoEm)}) — Goblin estudando este fio.`,
-                                              borda: 'border-sky-400/80 ring-sky-400/40',
-                                            }
-                                          : modoSino === 'visto'
-                                            ? {
-                                                arq: 'goblin-visto.mp4',
-                                                titulo: 'Visto pelo Goblin',
-                                                desc: `Ciência registrada no pulso (${formatarHora(sinoEm)}) — clique para enviar à destilação.`,
-                                                borda: 'border-emerald-500/55 ring-emerald-400/25',
-                                              }
-                                            : {
-                                                arq: 'goblin-sino-frenetico.mp4',
-                                                titulo: 'Sino frenético (sem triagem)',
-                                                desc: 'Clique para acompanhar p/ destilar (gera contexto sem PII) ou marcar só visto.',
-                                                borda: 'border-[#c9a227]/80 ring-[#c9a227]/45',
-                                              }
-                                return (
-                                  <div className="group/goblin relative ml-auto shrink-0">
-                                    <button
-                                      type="button"
-                                      disabled={marcarSinoGoblin.isPending}
-                                      onClick={(e) => {
-                                        e.stopPropagation()
-                                        setMenuSinoAberto(menuAberto ? null : raiz.id)
-                                      }}
-                                      aria-label={`${infoGoblin.titulo}: ${infoGoblin.desc}`}
-                                      className={`inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border bg-[#0c0d13] ring-1 transition hover:scale-105 ${infoGoblin.borda} disabled:opacity-50`}
-                                    >
-                                      <video
-                                        key={infoGoblin.arq}
-                                        src={`${import.meta.env.BASE_URL}avatars/${infoGoblin.arq}`}
-                                        autoPlay
-                                        loop
-                                        muted
-                                        playsInline
-                                        className="h-full w-full object-cover"
-                                      />
-                                    </button>
-                                    {menuAberto ? (
-                                      <div
-                                        onClick={(e) => e.stopPropagation()}
-                                        className="absolute right-0 top-full z-40 mt-1.5 w-52 rounded-[8px] border border-[#c9a227]/70 bg-[#0c0d13]/98 p-2 shadow-2xl backdrop-blur"
-                                      >
-                                        <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-[#c9a227]">
-                                          Ciclo do Goblin {raiz.codigo_curto || ''}
-                                        </div>
-                                        <div className="flex flex-col gap-1">
-                                          <button
-                                            type="button"
-                                            disabled={marcarSinoGoblin.isPending}
-                                            onClick={() =>
-                                              marcarSinoGoblin.mutate({ id: raiz.id, modo: 'acompanhando' })
-                                            }
-                                            className="rounded border border-sky-400/50 bg-sky-950/50 px-2 py-1 text-left text-[10.5px] font-semibold text-sky-200 hover:bg-sky-900/60"
-                                          >
-                                            Acompanhar p/ destilar
-                                            <span className="block text-[9.5px] font-normal text-sky-200/75">
-                                              Envia contexto sem PII à fila do Goblin
-                                            </span>
-                                          </button>
-                                          <button
-                                            type="button"
-                                            disabled={marcarSinoGoblin.isPending}
-                                            onClick={() => marcarSinoGoblin.mutate({ id: raiz.id, modo: 'visto' })}
-                                            className="rounded border border-emerald-500/40 bg-emerald-950/40 px-2 py-1 text-left text-[10.5px] font-semibold text-emerald-200 hover:bg-emerald-900/50"
-                                          >
-                                            Marcar só visto
-                                            <span className="block text-[9.5px] font-normal text-emerald-200/75">
-                                              Ciência no pulso sem gerar lacuna
-                                            </span>
-                                          </button>
-                                        </div>
-                                      </div>
-                                    ) : (
-                                      <div className="pointer-events-none absolute bottom-full right-0 z-30 mb-1.5 w-56 rounded-[8px] border border-[#c9a227]/60 bg-[#0c0d13]/95 px-2.5 py-1.5 text-left opacity-0 shadow-xl backdrop-blur transition-opacity duration-150 group-hover/goblin:opacity-100">
-                                        <div className="text-[10.5px] font-bold text-[#c9a227]">{infoGoblin.titulo}</div>
-                                        <div className="mt-0.5 text-[10px] leading-snug text-txt/90">{infoGoblin.desc}</div>
-                                      </div>
-                                    )}
-                                  </div>
-                                )
-                              })()}
-                            </>
-                          )
-                        })()}
                         {estaPausadoMesa ? (
                           <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/55 bg-sky-950/45 px-1.5 py-0.5 text-[9.5px] font-semibold text-sky-300">
                             ⏸ Pausado
@@ -983,6 +1045,9 @@ export function Mercurio({
                             </span>
                           )
                         )}
+                      </div>
+                      <div className="mt-1 text-[12.5px] font-semibold leading-snug text-txt">
+                        {raiz.assunto}
                       </div>
                       <div className="mt-0.5 text-[10.5px] text-muted">
                         <b className="text-txt/90">{donoDe(raiz)}</b> → {paraDe(raiz)} · aberto em {formatarHora(raiz.quando)}
