@@ -41,6 +41,7 @@ interface PilhasViewProps {
   onIniciarArrasto: (e: React.DragEvent, it: DebugArteItem) => void
   onExcluirPilha?: (p: PilhaView) => void
   onLimparPlanejadas?: (alvos: PilhaView[]) => void
+  onApagarItem?: (it: DebugArteItem) => Promise<boolean>
 }
 
 export function PilhasView({
@@ -66,6 +67,7 @@ export function PilhasView({
   onIniciarArrasto,
   onExcluirPilha,
   onLimparPlanejadas,
+  onApagarItem,
 }: PilhasViewProps) {
   const pilhasOrdenadas =
     orgPilhas === 'secoes'
@@ -475,10 +477,33 @@ export function PilhasView({
                       <div className="truncar text-[11px] font-medium text-txt" title={it.nome}>
                         {it.titulo || it.nome}
                       </div>
-                      <div className="text-[10px] text-muted tabular-nums">
-                        {it.valor != null
-                          ? `R$ ${it.valor}`
-                          : it.preco || grupos[it.grupo]?.rotulo || it.grupo}
+                      <div className="flex items-center justify-between gap-1">
+                        <div className="min-w-0 truncate text-[10px] text-muted tabular-nums">
+                          {it.valor != null
+                            ? `R$ ${it.valor}`
+                            : it.preco || grupos[it.grupo]?.rotulo || it.grupo}
+                        </div>
+                        {onApagarItem && !it.postado && it.grupo !== 'acervo' && (
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              void onApagarItem(it)
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                e.stopPropagation()
+                                void onApagarItem(it)
+                              }
+                            }}
+                            className="shrink-0 rounded border border-err/50 bg-err/10 px-1.5 py-0.5 text-[9.5px] font-semibold text-err hover:bg-err/25"
+                            title="Excluir este arquivo avulso da pasta (matrizes do acervo ficam protegidas)"
+                          >
+                            Excluir
+                          </span>
+                        )}
                       </div>
                     </div>
                   </button>

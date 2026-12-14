@@ -1089,6 +1089,7 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
               onIniciarArrasto={iniciarArrasto}
               onExcluirPilha={(p) => void excluirPilha(p)}
               onLimparPlanejadas={(alvos) => void limparPilhasPlanejadas(alvos)}
+              onApagarItem={apagarItem}
             />
           ) : (
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
