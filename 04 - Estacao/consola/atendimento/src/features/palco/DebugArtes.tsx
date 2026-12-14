@@ -1,4 +1,4 @@
-import { Images, Search } from 'lucide-react'
+import { Images, Search , Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { post, tokenDoPainel } from '../../lib/api'
@@ -960,6 +960,8 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
               onJuntarPilhas={juntarPilhasArrasto}
               onVincularItemAPublicacao={(it, pid) => void vincularItemAPublicacao(it, pid)}
               onLargarSobre={largarSobre}
+              onExcluirPilha={(p) => void excluirPilha(p)}
+              onLimparPlanejadas={(alvos) => void limparPilhasPlanejadas(alvos)}
             />
           ) : (grupo === 'acervo' || pilhaSelecionada) && listaDeck.length === 0 ? (
             <div className="mt-3 rounded-[9px] border border-line bg-panel2/50 p-4 text-center">
@@ -1144,10 +1146,34 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
                       <div className="truncar text-[11px] font-medium text-txt" title={it.nome}>
                         {it.titulo || it.nome}
                       </div>
-                      <div className="text-[10px] text-muted tabular-nums">
-                        {it.valor != null
-                          ? `R$ ${it.valor}`
-                          : it.preco || grupos[it.grupo]?.rotulo || it.grupo}
+                      <div className="flex items-center justify-between gap-1">
+                        <div className="min-w-0 truncate text-[10px] text-muted tabular-nums">
+                          {it.valor != null
+                            ? `R$ ${it.valor}`
+                            : it.preco || grupos[it.grupo]?.rotulo || it.grupo}
+                        </div>
+                        {!it.postado && it.grupo !== 'acervo' && (
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Excluir arquivo ${it.nome}`}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              void apagarItem(it)
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                e.stopPropagation()
+                                void apagarItem(it)
+                              }
+                            }}
+                            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-err/40 bg-err/10 text-err transition hover:border-err hover:bg-err/25 hover:text-red-100"
+                            title="Excluir este arquivo da pasta (matrizes do acervo ficam protegidas)"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </span>
+                        )}
                       </div>
                     </div>
                   </button>

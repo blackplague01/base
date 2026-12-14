@@ -1,3 +1,4 @@
+import { Trash2 } from 'lucide-react'
 import { Fragment } from 'react'
 import type { DebugArteItem, DebugArtesGrupo } from '../mercurio/ponteMercurio'
 import {
@@ -127,9 +128,10 @@ export function PilhasView({
             <button
               type="button"
               onClick={() => onLimparPlanejadas(pilhasPlanejadasExcluiveis)}
-              className="ml-auto rounded-full border border-err/50 bg-err/10 px-2.5 py-0.5 text-[10.5px] font-semibold text-err hover:bg-err/20"
+              className="ml-auto inline-flex items-center gap-1 rounded-full border border-err/50 bg-err/10 px-2.5 py-0.5 text-[10.5px] font-semibold text-err transition hover:border-err hover:bg-err/25"
               title="Exclui apenas pilhas planejadas (sem itens publicados). Nunca apaga arquivos nem matrizes."
             >
+              <Trash2 className="h-3 w-3" />
               Limpar planejadas ({pilhasPlanejadasExcluiveis.length})
             </button>
           )}
@@ -293,10 +295,11 @@ export function PilhasView({
                               onExcluirPilha(p)
                             }
                           }}
-                          className="shrink-0 rounded border border-red-300/40 bg-black/50 px-1.5 py-0.5 text-[9.5px] font-semibold text-red-200 hover:bg-red-500/35"
+                          aria-label={`Excluir pilha ${p.rotulo}`}
+                          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-red-400/35 bg-black/55 text-red-300 transition hover:border-red-400/80 hover:bg-red-500/35 hover:text-red-100"
                           title="Excluir esta pilha planejada (mantém arquivos e matrizes intactos)"
                         >
-                          Excluir
+                          <Trash2 className="h-3.5 w-3.5" />
                         </span>
                       )}
                     </div>
@@ -498,10 +501,11 @@ export function PilhasView({
                                 void onApagarItem(it)
                               }
                             }}
-                            className="shrink-0 rounded border border-err/50 bg-err/10 px-1.5 py-0.5 text-[9.5px] font-semibold text-err hover:bg-err/25"
+                            aria-label={`Excluir arquivo ${it.nome}`}
+                            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-err/40 bg-err/10 text-err transition hover:border-err hover:bg-err/25 hover:text-red-100"
                             title="Excluir este arquivo avulso da pasta (matrizes do acervo ficam protegidas)"
                           >
-                            Excluir
+                            <Trash2 className="h-3.5 w-3.5" />
                           </span>
                         )}
                       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Pause, Play } from 'lucide-react'
+import { Pause, Play, Trash2 } from 'lucide-react'
 import type { DebugArteItem, DebugArtesDados } from '../mercurio/ponteMercurio'
 import {
   chaveItem,
@@ -27,6 +27,8 @@ interface CampanhaSubpilhasViewProps {
   onJuntarPilhas: (chaveOrigem: string, chaveDestino: string) => void
   onVincularItemAPublicacao: (it: DebugArteItem, palacioId: number) => void
   onLargarSobre: (e: React.DragEvent, destinoItem?: DebugArteItem) => void
+  onExcluirPilha?: (p: PilhaView) => void
+  onLimparPlanejadas?: (alvos: PilhaView[]) => void
 }
 
 export function CampanhaSubpilhasView({
@@ -41,9 +43,13 @@ export function CampanhaSubpilhasView({
   onJuntarPilhas,
   onVincularItemAPublicacao,
   onLargarSobre,
+  onExcluirPilha,
+  onLimparPlanejadas,
 }: CampanhaSubpilhasViewProps) {
   const totalCartasCamp = filhasDaCampanha.reduce((soma, sp) => soma + sp.itens.length, 0)
   const campId = pilhaAtual?.campanha_id ?? filhasDaCampanha[0]?.campanha_id
+  const podeExcluirSub = (sp: PilhaView) => (sp.postados ?? 0) === 0 && (sp.palacio_ids?.length ?? 0) > 0
+  const subsPlanejadas = filhasDaCampanha.filter(podeExcluirSub)
 
   return (
     <div className="mt-3 flex flex-col gap-3 lg:flex-row">
@@ -62,6 +68,17 @@ export function CampanhaSubpilhasView({
           <span className="text-[11px] text-muted">
             {filhasDaCampanha.length} pilha(s) dentro · {pluralCartas(totalCartasCamp)}
           </span>
+          {onLimparPlanejadas && subsPlanejadas.length > 0 && (
+            <button
+              type="button"
+              onClick={() => onLimparPlanejadas(subsPlanejadas)}
+              className="ml-auto inline-flex items-center gap-1 rounded-full border border-err/50 bg-err/10 px-2.5 py-0.5 text-[10.5px] font-semibold text-err transition hover:border-err hover:bg-err/25"
+              title="Exclui apenas subpilhas planejadas desta campanha (sem itens publicados). Arquivos e matrizes ficam intactos."
+            >
+              <Trash2 className="h-3 w-3" />
+              Limpar planejadas ({subsPlanejadas.length})
+            </button>
+          )}
         </div>
         {filhasDaCampanha.length === 0 ? (
           <p className="text-[12px] text-muted">Nenhum post/story nesta campanha.</p>
@@ -144,8 +161,32 @@ export function CampanhaSubpilhasView({
                   </span>
                 </div>
                 <div className="relative px-1 pb-1">
-                  <div className="truncate text-[11px] font-medium text-white" title={sp.rotulo}>
-                    {sp.rotulo}
+                  <div className="flex items-center justify-between gap-1">
+                    <div className="min-w-0 truncate text-[11px] font-medium text-white" title={sp.rotulo}>
+                      {sp.rotulo}
+                    </div>
+                    {onExcluirPilha && podeExcluirSub(sp) && (
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Excluir subpilha ${sp.rotulo}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onExcluirPilha(sp)
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            onExcluirPilha(sp)
+                          }
+                        }}
+                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-red-400/35 bg-black/55 text-red-300 transition hover:border-red-400/80 hover:bg-red-500/35 hover:text-red-100"
+                        title="Excluir esta subpilha planejada (mantém arquivos e matrizes intactos)"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </span>
+                    )}
                   </div>
                   <div
                     className={`text-[10px] ${sp.itens.length > 0 && sp.postados === sp.itens.length ? 'font-bold text-emerald-300' : 'text-white/70'}`}
