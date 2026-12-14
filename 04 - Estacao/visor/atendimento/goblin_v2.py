@@ -140,7 +140,7 @@ def pontuar_patch(texto: str, patch: Patch) -> float:
     exato continua 3.0 e a semelhanca de escrita nao muda.
     """
     normal = normalizar(texto)
-    termos = expandir(texto) - PARADAS - {"teatro"}
+    termos = expandir(texto) - PARADAS - {"teatro", "sim", "nao"}
     pontos = 0.0
     for gatilho in patch.gatilhos:
         g = normalizar(gatilho)
@@ -149,7 +149,7 @@ def pontuar_patch(texto: str, patch: Patch) -> float:
         if g in normal:
             pontos += 3.0
             continue
-        sobre = (set(g.split()) - PARADAS - {"teatro"}) & termos
+        sobre = (set(g.split()) - PARADAS - {"teatro", "sim", "nao"}) & termos
         if sobre:
             pontos += min(1.5, 0.5 * len(sobre))
         elif SequenceMatcher(None, g, normal).ratio() >= 0.82:
@@ -353,6 +353,14 @@ _HANDLES_CASA = frozenset({"@raven", "@mercurio", "@mercúrio", "@marcus", "@art
 _RE_HANDLE = re.compile(r"(?<!\w)@[A-Za-zÀ-ÿ0-9._]{2,40}\b")
 _RE_ID_CRU = re.compile(r"\b(?:chm|msg|inv)_[A-Za-z0-9_]+\b")
 _RE_ISO_TS = re.compile(r"\b\d{4}-\d{2}-\d{2}T(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?\b")
+_RE_CAB_PULSO = re.compile(
+    r"^(?:Do meu pulso|Resposta de emergencia do pulso)\s*\([^)]*\):\s*",
+    re.IGNORECASE,
+)
+_RE_BLOCO_REGRAS = re.compile(
+    r"(?:Pergunta curta resposta curta:|principal so,\s*resto livrinho|parede nunca,\s*nome de cliente nunca)",
+    re.IGNORECASE,
+)
 _RE_FICHA_PII = re.compile(
     r"(?:"
     r"\bficha\s+#?\d+(?:\s*\([^)]*\))?"
@@ -379,10 +387,18 @@ def cercar_saida_boca(
     ISO crus (vira hora curta HH:MM) e corta parede acima do teto.
     `permitir_parede=True` (/oi) libera tamanho, NUNCA PII.
     """
-    cortes = {"pii": 0, "id_cru": 0, "iso": 0, "parede": 0}
+    cortes = {"pii": 0, "id_cru": 0, "iso": 0, "parede": 0, "bloco_pulso": 0}
     s = str(texto or "").strip()
     if not s:
         return "", cortes
+
+    if _RE_CAB_PULSO.match(s):
+        s = _RE_CAB_PULSO.sub("", s, count=1).strip()
+        cortes["bloco_pulso"] += 1
+
+    if _RE_BLOCO_REGRAS.search(s):
+        cortes["bloco_pulso"] += 1
+        return "Não consta no retrato; sigo de vigia.", cortes
 
     def _sub_handle(m: re.Match[str]) -> str:
         val = m.group(0)
@@ -431,11 +447,11 @@ def registrar_cerca_stats(
     """Acumula telemetria da cerca por origem (pii/id_cru/iso/parede)."""
     base = dict(stats or {})
     por_origem = dict(base.get("por_origem") or {})
-    totais = dict(base.get("totais") or {"pii": 0, "id_cru": 0, "iso": 0, "parede": 0})
+    totais = dict(base.get("totais") or {"pii": 0, "id_cru": 0, "iso": 0, "parede": 0, "bloco_pulso": 0})
     chave = str(origem or "desconhecida")
-    slot = dict(por_origem.get(chave) or {"pii": 0, "id_cru": 0, "iso": 0, "parede": 0, "cortes": 0})
+    slot = dict(por_origem.get(chave) or {"pii": 0, "id_cru": 0, "iso": 0, "parede": 0, "bloco_pulso": 0, "cortes": 0})
     houve = False
-    for k in ("pii", "id_cru", "iso", "parede"):
+    for k in ("pii", "id_cru", "iso", "parede", "bloco_pulso"):
         n = int(cortes.get(k) or 0)
         if n > 0:
             slot[k] = int(slot.get(k) or 0) + n

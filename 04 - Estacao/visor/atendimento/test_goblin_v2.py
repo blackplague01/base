@@ -221,6 +221,38 @@ class GoblinCercaSaidaTest(unittest.TestCase):
         self.assertEqual(c2["pii"], 1)
         self.assertNotIn("@off.frambo", oi_resp)
 
+    def test_cerca_corta_cabecalho_pulso_e_bloco_regras(self):
+        from goblin_v2 import cercar_saida_boca
+
+        bruto = (
+            "Do meu pulso (batida #6748 das 2026-12-14T13:01:00+00:00, sem provider): "
+            "Pergunta curta resposta curta: principal so, resto livrinho, parede nunca."
+        )
+        limpo, cortes = cercar_saida_boca(bruto)
+        self.assertNotIn("Do meu pulso", limpo)
+        self.assertNotIn("Pergunta curta resposta curta", limpo)
+        self.assertNotIn("2026-12-14T", limpo)
+        self.assertGreaterEqual(cortes["bloco_pulso"], 2)
+
+        so_cab = "Do meu pulso (batida #6748 das 2026-12-14T13:01:00+00:00, sem provider): Da lua nada consta."
+        limpo2, cortes2 = cercar_saida_boca(so_cab)
+        self.assertEqual(limpo2, "Da lua nada consta.")
+        self.assertEqual(cortes2["bloco_pulso"], 1)
+
+    def test_sim_ou_nao_nao_sequestra_patch_por_fuzzy(self):
+        from goblin_v2 import Patch, pontuar_patch
+
+        p = Patch(
+            id="p49",
+            frase="Matriz fundo igual nao.",
+            gatilhos=("matriz fundo igual sim ou nao", "story tem pilha sim ou nao", "nao sabe lacuna sim ou nao"),
+            estado="conferido",
+            teste_ok=True,
+        )
+        self.assertEqual(pontuar_patch("lua = noite, sim ou nao?", p), 0.0)
+        self.assertLess(pontuar_patch("dia igual sol teatro sim ou nao?", p), 3.0)
+        self.assertGreaterEqual(pontuar_patch("matriz fundo igual sim ou nao?", p), 3.0)
+
 
 if __name__ == "__main__":
     unittest.main()

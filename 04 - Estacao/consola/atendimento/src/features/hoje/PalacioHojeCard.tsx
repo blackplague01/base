@@ -630,12 +630,6 @@ export function PalacioHojeCard({
       .toLowerCase()
       .trim()
       .replace(/\?+$/, '')
-    // Saudacao e conversa CURTAS: so o titulo do estado, nunca o relatorio
-    // inteiro (a lista completa e so quando pedida mesmo).
-    const tituloEstado = `${auditoria.postadas}/${auditoria.total} postadas`
-    const contagens =
-      `Vencidas: ${auditoria.vencidas.length} · Atrasadas/recentes abertas: ${tarefasAtrasadas.length} · ` +
-      `Para hoje: ${auditoria.hoje_nao_postadas.length} · Chamados abertos: ${chamadosAbertos?.length ?? 0}`
     const partesContagem = [
       auditoria.vencidas.length
         ? `há ${itemN(auditoria.vencidas.length, 'vencida', 'vencidas')}`
@@ -736,10 +730,10 @@ export function PalacioHojeCard({
           : t.startsWith('boa noite')
             ? 'Boa noite, Marcus.'
             : sortearSemRepetir('saudacao', [`${saudacaoHora}, Marcus.`, ...MSG.aberturasSaudacao])
-      return `${abertura} Resumo do Palácio agora: ${tituloEstado}. ${contagens}.${destaque} Pede as pendências ou /oi para a lista completa.`
+      return `${abertura} De vigia — pede pendências ou /oi se quiseres o quadro.`
     }
     if (/(tudo bem|como vai|como vc esta|como voce esta)/.test(t))
-      return `${sortearSemRepetir('conversa-bem', MSG.conversaBemVariantes)} Resumo rápido: ${tituloEstado}; ${contagensFrase}.${destaque}`
+      return `${sortearSemRepetir('conversa-bem', MSG.conversaBemVariantes)}`
     if (/(como te corriges|onde te corriges|como aprendes|aprendes com|corrigir os teus erros)/.test(t))
       return 'Quando tu ou a Raven dizem que não gostaram ou que está errado, não me defendo: isolo a peça errada (sujeito, verbo, objeto, adjetivo ou ligação), repito corrigido só com peças do retrato/contexto e, se faltar peça, digo não consta só sobre ela. A correção fica registada para a Raven infiltrar.'
     if (/(quem es tu|quem e voce|quem e o goblin|qual e o teu nome|teu nome|quem es(?![a-z])|apresenta-te|apresenta te)/.test(t))
