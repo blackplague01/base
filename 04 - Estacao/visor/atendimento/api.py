@@ -2325,6 +2325,25 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             "so depois preco, fechado e sem revelar calculo por hora nem baixar o piso; "
             "sinal pago antes do esboco; esboco aprovado antes da agulha."
         )
+    if _tem("sino dono") or (_tem("dono nome") and _tem("sino")):
+        _sino_txt = str(seg.get("SINO @AGENTES") or "")
+        _cont_sino = {a: int(re.search(rf"@{a} (\d+)", _sino_txt).group(1)) if re.search(rf"@{a} (\d+)", _sino_txt) else 0 for a in ("Raven", "Mercurio", "Marcus")}
+        _max_sino = max(("Marcus", "Raven", "Mercurio"), key=lambda a: _cont_sino.get(a, 0))
+        if _cont_sino.get("Mercurio", 0) >= 8:
+            _dono_sino = "Mercurio"
+        elif _max_sino == "Marcus" and _cont_sino.get("Marcus", 0) >= 11:
+            _dono_sino = "Marcus"
+        elif _max_sino != "Marcus" and _cont_sino.get(_max_sino, 0) >= 8:
+            _dono_sino = _max_sino
+        else:
+            _dono_sino = ""
+        _alvo_sino = _dono_sino or _max_sino
+        _mig_sino = _migalha_pendencias(seg, _alvo_sino)
+        if goblin_v2_mod._RE_BLOCO_REGRAS.search(_mig_sino):
+            _mig_sino = re.sub(r"\([^)]*\)", "", _mig_sino).strip()
+        if _dono_sino:
+            return cab + f"Dono da vez do sino: @{_dono_sino} ({_cont_sino.get(_dono_sino, 0)} no sino). {_mig_sino}"
+        return cab + f"Nenhum dono em frenesi agora: maior fila @{_max_sino} ({_cont_sino.get(_max_sino, 0)} no sino). {_mig_sino}"
     _dono_pend = _pendencias_dono(t)
     if _dono_pend:
         _migalha = _migalha_pendencias(seg, _dono_pend)
@@ -2333,9 +2352,15 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     _resp_dono = _resposta_chamados_dono(seg, t)
     if _resp_dono:
         return cab + _resp_dono
+    _exactas = []
     for _regra in _regras_pulso:
-        if any(str(g).lower() in t for g in (_regra.get("gatilhos") or [])):
-            return cab + str(_regra.get("resposta") or "")
+        _gatilhos_exactos = [str(g).lower() for g in (_regra.get("gatilhos") or []) if str(g).lower() in t]
+        if _gatilhos_exactos:
+            _exactas.append((max(len(g) for g in _gatilhos_exactos), -len(str(_regra.get("resposta") or "")), _regra))
+    if _exactas:
+        # Especifico vence megapascal: maior gatilho exato, frase mais curta.
+        _exactas.sort(key=lambda par: (par[0], par[1]), reverse=True)
+        return cab + str(_exactas[0][2].get("resposta") or "")
     # Cao (13/12): pendencias vivas do retrato, antes do fuzzy — a migalha
     # mastigada vence o overlap generico («minhas pendências» nao pode cair
     # na regra errada nem no segmento cru).
