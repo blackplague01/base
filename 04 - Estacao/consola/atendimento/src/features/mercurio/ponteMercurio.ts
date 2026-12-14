@@ -102,6 +102,8 @@ export interface MensagemPonte {
   resolvido?: boolean
   resolvido_em?: string
   resolvido_por?: string
+  estrela_fecho?: boolean
+  estrela_prova?: string
   xp_bonus?: number
   xp_ganho?: number
   xp_por?: string

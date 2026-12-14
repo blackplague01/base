@@ -886,11 +886,40 @@ export function Mercurio({
                 sistema: 'Sistema',
                 geral: 'Geral',
               }
+              const temProvaFecho =
+                Boolean(raiz.estrela_fecho) ||
+                (estRaiz === 'fechado' && (reps.length > 0 || xpGanho > 0))
+              const feedbackEstrela =
+                estRaiz === 'reaberto'
+                  ? {
+                      texto: '! Regressão',
+                      classe: 'border-red-400/60 bg-red-950/60 text-red-200',
+                      dica: 'Reaberto: regressão repetida decai estrela e vira lacuna nomeada do Goblin.',
+                    }
+                  : estRaiz === 'fechado'
+                    ? temProvaFecho
+                      ? {
+                          texto: '★ Fecho',
+                          classe: 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300',
+                          dica: raiz.estrela_prova
+                            ? `Estrela de Fecho provado para o Goblin: ${raiz.estrela_prova}`
+                            : 'Chamado fechado com prova na trilha do Goblin.',
+                        }
+                      : {
+                          texto: '☆ 0★ s/ prova',
+                          classe: 'border-line bg-panel text-muted',
+                          dica: 'Fechado sem prova registrada — 0 estrela (anti-teatro).',
+                        }
+                    : {
+                        texto: '☆ +★ Fecho',
+                        classe: 'border-[#c9a227]/45 bg-[#c9a227]/10 text-[#c9a227]',
+                        dica: 'Completar este chamado com prova concede 1 estrela de Fecho ao Goblin (+ Vigia no sino).',
+                      }
               return (
                 <div key={raiz.id} className="rounded-[10px] border border-line bg-panel2/50 p-2.5">
                   <div className="flex items-start gap-3">
-                    {/* Coluna esquerda estilo Reddit: Rail dedicado do Goblin (emoção + estado embaixo) */}
-                    <div className="group/goblin relative flex w-[68px] shrink-0 flex-col items-center border-r border-line/60 pr-2.5">
+                    {/* Coluna esquerda estilo Reddit: Rail dedicado do Goblin (avatar 80px nítido + estado + estrela) */}
+                    <div className="group/goblin relative flex w-[96px] shrink-0 flex-col items-center border-r border-line/60 pr-2.5">
                       <button
                         type="button"
                         disabled={marcarSinoGoblin.isPending}
@@ -899,7 +928,7 @@ export function Mercurio({
                           setMenuSinoAberto(menuAbertoRaiz ? null : raiz.id)
                         }}
                         aria-label={`${infoGoblinRaiz.titulo}: ${infoGoblinRaiz.desc}`}
-                        className={`inline-flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border bg-[#0c0d13] ring-1 transition hover:scale-105 ${infoGoblinRaiz.borda} disabled:opacity-50`}
+                        className={`inline-flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border bg-[#0c0d13] ring-1 transition hover:scale-105 ${infoGoblinRaiz.borda} disabled:opacity-50`}
                       >
                         <video
                           key={infoGoblinRaiz.arq}
@@ -912,9 +941,15 @@ export function Mercurio({
                         />
                       </button>
                       <span
-                        className={`mt-1.5 inline-flex max-w-full items-center justify-center truncate rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${infoGoblinRaiz.corChip}`}
+                        className={`mt-1.5 inline-flex max-w-full items-center justify-center truncate rounded-full border px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wide ${infoGoblinRaiz.corChip}`}
                       >
                         {infoGoblinRaiz.curto}
+                      </span>
+                      <span
+                        title={feedbackEstrela.dica}
+                        className={`mt-1 inline-flex max-w-full items-center justify-center truncate rounded-full border px-1.5 py-0.5 text-[9px] font-semibold leading-none ${feedbackEstrela.classe}`}
+                      >
+                        {feedbackEstrela.texto}
                       </span>
                       {menuAbertoRaiz ? (
                         <div

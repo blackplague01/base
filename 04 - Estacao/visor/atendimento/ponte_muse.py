@@ -1681,20 +1681,55 @@ def resolver_chamado(
     autor = str(payload.get("autor") or payload.get("resolvido_por") or "Mercurio").strip()[:60]
     caixa = _ler_caixa_chamados(alvo)
     encontrado = None
+    estrela_res: dict[str, Any] | None = None
     for m in caixa.get("mensagens", []):
         if m.get("id") == alvo_id:
-            if resolvido and m.get("resolvido"):
+            estava_resolvido = bool(m.get("resolvido"))
+            if resolvido and estava_resolvido:
                 # Ja resolvido/expirado: nao reescreve auditoria nem credita outra vez.
                 encontrado = m
                 break
             if any(k in payload for k in ("prioridade", "para", "xp_bonus")):
                 chamados_store.aplicar_edicao_chamado(payload, caixa, caminho=alvo)
-            if resolvido and not m.get("resolvido"):
+            if resolvido and not estava_resolvido:
                 m["xp_ganho"] = _xp_ganho_no_fecho(m, caixa.get("mensagens"))
                 m["xp_por"] = autor
+                nota_prova = str(payload.get("nota") or payload.get("prova") or "").strip()
+                if not nota_prova:
+                    resps_fio = [
+                        str(r.get("mensagem") or "").strip()
+                        for r in caixa.get("mensagens", [])
+                        if r.get("em_resposta_a") == alvo_id and len(str(r.get("mensagem") or "").strip()) >= 12
+                    ]
+                    if resps_fio:
+                        nota_prova = resps_fio[-1]
+                tem_prova = len(nota_prova) >= 12
+                m["estrela_fecho"] = tem_prova
+                m["estrela_prova"] = nota_prova[:140] if tem_prova else ""
+                if caminho is None:
+                    try:
+                        from . import goblin_estrelinhas as _ge
+                        estrela_res = _ge.registrar_retorno(
+                            "fecho",
+                            provado=tem_prova,
+                            prova=f"{alvo_id[-6:]}: {nota_prova[:120]}" if tem_prova else "",
+                            chave_evento=f"fecho_{alvo_id}",
+                        )
+                    except Exception:
+                        estrela_res = None
             if not resolvido:
                 m["xp_ganho"] = 0
                 m["xp_por"] = ""
+                if estava_resolvido and caminho is None:
+                    try:
+                        from . import goblin_estrelinhas as _ge
+                        estrela_res = _ge.registrar_retorno(
+                            "vigia",
+                            provado=False,
+                            chave_erro=f"reaberto_{alvo_id}",
+                        )
+                    except Exception:
+                        estrela_res = None
             m["resolvido"] = resolvido
             m["resolvido_em"] = db.iso() if resolvido else ""
             m["resolvido_por"] = autor if resolvido else ""
@@ -1703,7 +1738,7 @@ def resolver_chamado(
     if encontrado is None:
         raise ValueError(f"chamado nao encontrado: {alvo_id}")
     _gravar_caixa_chamados(caixa, alvo)
-    return {"ok": True, "chamado": encontrado}
+    return {"ok": True, "chamado": encontrado, "estrela": estrela_res}
 
 
 def editar_chamado(
