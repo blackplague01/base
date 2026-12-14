@@ -603,7 +603,7 @@ export function Mercurio({
         <p className="mb-2 text-[11px] text-muted">
           Fio por chamado, do mais mexido ao menos: o último movimento diz quem mexeu por último e quando;
           fechado mostra quem fechou, quando, e o XP registado. O chip de agente filtra por participação
-          (abriu/respondeu/para); “p/ responder” conta os abertos endereçados àquele agente agora.
+          (abriu/respondeu/para); “p/ responder” conta os abertos endereçados àquele agente neste recorte (50 fios; total global no topo).
         </p>
         {raizesVisiveis.length === 0 ? (
           <p className="text-[12px] text-muted">
