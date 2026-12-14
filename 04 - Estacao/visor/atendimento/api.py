@@ -30,6 +30,7 @@ from . import interacoes as interacoes_mod, palacio as palacio_mod
 from . import blocos as blocos_mod, publicacoes as publicacoes_mod
 from . import chamados_store as chamados_store_mod
 from . import goblin_v2 as goblin_v2_mod
+from . import goblin_ollama as goblin_ollama_mod
 
 LOG = logging.getLogger("atendimento")
 
@@ -3596,6 +3597,29 @@ def _auditor_correr(job_id: str, mensagem: str, _modelo_fallback: str = "") -> N
             erro="consulta previa do pulso (sem provider)",
             modelo=modelo,
         )
+        return
+    # Modelos locais raven-local/* falam direto com o Ollama HTTP (127.0.0.1:11434),
+    # sem abrir opencode.exe nem criar sessoes lixo na Consola da Raven.
+    if usar_fallback:
+        _ult_ol = _ler_ultimo_auditor()
+        _ult_frase_ol = str(_ult_ol.get("primeira_frase") or "").strip()
+        _resp_ol, _err_ol = goblin_ollama_mod.perguntar_ollama(
+            modelo,
+            mensagem,
+            retrato=_pulso_retrato(),
+            contexto=_widget_contexto(mensagem),
+            ultima_frase=_ult_frase_ol,
+            timeout_s=25.0,
+        )
+        if _resp_ol:
+            _auditor_atualizar(
+                job_id,
+                estado="ok",
+                resposta=_resp_ol,
+                modelo=f"ollama/{goblin_ollama_mod.extrair_nome_modelo_ollama(modelo)}",
+            )
+            return
+        _auditor_correr(job_id, mensagem, _modelo_fallback=_FALLBACK_CLOUD)
         return
     exe = _auditor_opencode()
     if exe is None:
