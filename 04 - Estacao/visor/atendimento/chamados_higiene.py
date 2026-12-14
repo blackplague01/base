@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import json
 import os
 import subprocess
@@ -658,3 +660,135 @@ def montar_urgentes_lista(
         urgentes_lista.append(item)
     urgentes_lista.sort(key=lambda x: x.get("_thread_ultima") or "", reverse=True)
     return urgentes_lista
+
+
+_INVOCACOES_MESA_PATH = Path(__file__).resolve().parent / "invocacoes_goblin.json"
+
+
+def _normalizar_agente_mesa(valor: Any) -> str:
+    bruto = str(valor or "").strip()
+    low = bruto.lower()
+    if low in ("cao", "cão", "auditora", "cao auditora"):
+        return "Cão"
+    if low.startswith("mercur"):
+        return "Mercurio"
+    if low == "raven":
+        return "Raven"
+    if low == "marcus":
+        return "Marcus"
+    return bruto
+
+
+def _eh_da_cao(msg: dict[str, Any]) -> bool:
+    de = str(msg.get("de") or "").strip().lower()
+    if de in ("cao", "cão"):
+        return True
+    assunto = str(msg.get("assunto") or "")
+    corpo = str(msg.get("mensagem") or "")
+    if re.search(r"(?:^|\[|\b)(?:c[aã]o\s*[—:\-]|ordem\s+da\s+c[aã]o|auditoria\s+da\s+c[aã]o|—\s*c[aã]o\b)", f"{assunto}\n{corpo[-160:]}", re.I):
+        return True
+    return False
+
+
+def _classificar_tipo_mesa(msg: dict[str, Any]) -> str:
+    cat = str(msg.get("categoria") or "").strip().lower()
+    assunto = str(msg.get("assunto") or "").lower()
+    if cat == "campanha" or "campanha" in assunto:
+        return "campanha"
+    if cat == "post" or re.search(r"\b(?:post|story|stories|palco|publica[cç]|carrossel|reel)\b", assunto):
+        return "post"
+    if re.search(r"\b(?:projeto|nova\s+rota|camada\s+\d|criar\s+|feature)\b", assunto):
+        return "projeto"
+    if re.search(r"\b(?:ajuste|fix|corrig|melhor|bug|cerca|filtro|migalha|limpeza|higiene|radar|mesa)\b", assunto):
+        return "ajuste"
+    if cat in ("sistema", "geral"):
+        return cat
+    return "geral"
+
+
+def _leases_ativos_por_fio(inv_path: Path = _INVOCACOES_MESA_PATH, agora: datetime | None = None) -> dict[str, dict[str, Any]]:
+    agora_utc = agora or datetime.now(timezone.utc)
+    try:
+        dados = json.loads(inv_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    mapa: dict[str, dict[str, Any]] = {}
+    for inv in dados.get("invocacoes") or []:
+        if str(inv.get("estado") or "") != "em_curso":
+            continue
+        fio_id = str(inv.get("fio_id") or "").strip()
+        if not fio_id:
+            continue
+        exp_str = str(inv.get("lease_expira_em") or "").replace("Z", "+00:00")
+        try:
+            exp = datetime.fromisoformat(exp_str)
+            if exp.tzinfo is None:
+                exp = exp.replace(tzinfo=timezone.utc)
+            if exp <= agora_utc:
+                continue
+        except ValueError:
+            pass
+        desde_str = str(inv.get("pegou_em") or inv.get("quando") or "").replace("Z", "+00:00")
+        mins = 0
+        try:
+            ini = datetime.fromisoformat(desde_str)
+            if ini.tzinfo is None:
+                ini = ini.replace(tzinfo=timezone.utc)
+            mins = max(0, int((agora_utc - ini).total_seconds() // 60))
+        except ValueError:
+            mins = 0
+        mapa[fio_id] = {
+            "executando_por": _normalizar_agente_mesa(inv.get("citado") or inv.get("dono") or "Raven"),
+            "executando_desde": str(inv.get("pegou_em") or inv.get("quando") or ""),
+            "executando_min": mins,
+        }
+    return mapa
+
+
+def enriquecer_chamados_mesa(
+    mensagens: list[dict[str, Any]],
+    *,
+    inv_path: Path = _INVOCACOES_MESA_PATH,
+    agora: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """Enriquece cada chamado para a aba Mesa com dono (incl. Cao), estado vivo/lease e tipo."""
+    leases = _leases_ativos_por_fio(inv_path=inv_path, agora=agora)
+    saida: list[dict[str, Any]] = []
+    for m in mensagens:
+        item = dict(m)
+        cid = str(item.get("id") or "")
+        pai_id = str(item.get("em_resposta_a") or "")
+        de_ef = "Cão" if _eh_da_cao(item) else _normalizar_agente_mesa(item.get("de") or "")
+        para_ef = _normalizar_agente_mesa(item.get("para") or "")
+        item["de_efetivo"] = de_ef
+        item["para_efetivo"] = para_ef
+        item["tipo_mesa"] = _classificar_tipo_mesa(item)
+
+        if item.get("resolvido"):
+            item["estado_mesa"] = "fechado"
+            item["fechado_por"] = _normalizar_agente_mesa(item.get("resolvido_por") or "")
+        else:
+            lease = leases.get(cid) or (leases.get(pai_id) if pai_id else None)
+            if lease:
+                item["estado_mesa"] = "em_execucao"
+                item.update(lease)
+            else:
+                txt_all = f"{item.get('assunto') or ''} {item.get('acao_requerida') or ''}"
+                eh_aguard = (
+                    str(item.get("categoria") or "").lower() == "aprovacao"
+                    or para_ef == "Marcus"
+                    or bool(re.search(r"\b(?:aguardando|aval|decis[aã]o|aprova[cç][aã]o|bloquead)\b", txt_all, re.I))
+                )
+                if eh_aguard:
+                    item["estado_mesa"] = "aguardando"
+                    if re.search(r"\bmarcus\b", txt_all, re.I) or para_ef == "Marcus":
+                        quem = "Marcus"
+                    elif re.search(r"\bc[aã]o\b", txt_all, re.I):
+                        quem = "Cão"
+                    else:
+                        quem = para_ef or "Marcus"
+                    item["aguardando_quem"] = f"aguardando {quem}"
+                else:
+                    item["estado_mesa"] = "aberto"
+        saida.append(item)
+    return saida

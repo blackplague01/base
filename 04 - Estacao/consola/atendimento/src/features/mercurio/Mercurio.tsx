@@ -92,8 +92,9 @@ export function Mercurio({
   const [buscaDoc, setBuscaDoc] = useState('')
   const [mostrarConsultasMercurio, setMostrarConsultasMercurio] = useState(false)
   const [fiosExpandidos, setFiosExpandidos] = useState<Record<string, boolean>>({})
-  const [filtroMesa, setFiltroMesa] = useState<'abertos' | 'fechados' | 'todos'>('abertos')
-  const [agenteMesa, setAgenteMesa] = useState<'Todos' | 'Raven' | 'Mercurio' | 'Marcus'>('Todos')
+  const [filtroMesa, setFiltroMesa] = useState<'aberto' | 'em_execucao' | 'aguardando' | 'fechado' | 'todos'>('aberto')
+  const [agenteMesa, setAgenteMesa] = useState<'Todos' | 'Raven' | 'Mercurio' | 'Marcus' | 'Cão'>('Todos')
+  const [tipoMesa, setTipoMesa] = useState<'todos' | 'projeto' | 'ajuste' | 'post' | 'campanha' | 'sistema' | 'geral'>('todos')
 
   const ingerirDrive = useMutation({
     mutationFn: () =>
@@ -387,21 +388,52 @@ export function Mercurio({
       }
       return String(ultimaAtividade(b)).localeCompare(String(ultimaAtividade(a)))
     })
-  const nAbertosMesa = raizesDialogo.filter((r) => !r.resolvido).length
-  const nFechadosMesa = raizesDialogo.length - nAbertosMesa
-  const statsAgenteMesa = (nome: string) => ({
-    abriu: raizesDialogo.filter((r) => r.de === nome).length,
-    fechou: raizesDialogo.filter((r) => r.resolvido && (r.resolvido_por || '') === nome).length,
-    paraResponder: raizesDialogo.filter((r) => !r.resolvido && r.para === nome).length,
-  })
+  const estadoDe = (r: (typeof raizesDialogo)[number]): 'aberto' | 'em_execucao' | 'aguardando' | 'fechado' =>
+    r.estado_mesa ?? (r.resolvido ? 'fechado' : r.modo === 'em_curso' ? 'em_execucao' : 'aberto')
+  const tipoDe = (r: (typeof raizesDialogo)[number]): 'projeto' | 'ajuste' | 'post' | 'campanha' | 'sistema' | 'geral' =>
+    r.tipo_mesa ?? (r.categoria === 'campanha' ? 'campanha' : r.categoria === 'post' ? 'post' : r.categoria === 'sistema' ? 'sistema' : 'geral')
+  const donoDe = (r: (typeof raizesDialogo)[number]) => r.de_efetivo || r.de
+  const paraDe = (r: (typeof raizesDialogo)[number]) => r.para_efetivo || r.para
   const participaMesa = (r: (typeof raizesDialogo)[number], nome: string) =>
-    r.de === nome ||
-    r.para === nome ||
-    (respostasPorPai.get(r.id) ?? []).some((x) => x.de === nome)
+    donoDe(r) === nome ||
+    paraDe(r) === nome ||
+    r.executando_por === nome ||
+    (respostasPorPai.get(r.id) ?? []).some((x) => (x.de_efetivo || x.de) === nome)
+
+  const basePorAgenteETipo = raizesDialogo.filter(
+    (r) =>
+      (agenteMesa === 'Todos' || participaMesa(r, agenteMesa)) &&
+      (tipoMesa === 'todos' || tipoDe(r) === tipoMesa),
+  )
+  const nAbertoMesa = basePorAgenteETipo.filter((r) => estadoDe(r) === 'aberto').length
+  const nExecMesa = basePorAgenteETipo.filter((r) => estadoDe(r) === 'em_execucao').length
+  const nAguardMesa = basePorAgenteETipo.filter((r) => estadoDe(r) === 'aguardando').length
+  const nFechadoMesa = basePorAgenteETipo.filter((r) => estadoDe(r) === 'fechado').length
+
+  const statsAgenteMesa = (nome: string) => {
+    const dele = raizesDialogo.filter((r) => participaMesa(r, nome))
+    return {
+      abertos: dele.filter((r) => estadoDe(r) !== 'fechado').length,
+      fechados: dele.filter((r) => estadoDe(r) === 'fechado').length,
+      emExec: dele.filter((r) => estadoDe(r) === 'em_execucao').length,
+    }
+  }
+
+  const basePorAgenteEEstado = raizesDialogo.filter(
+    (r) =>
+      (agenteMesa === 'Todos' || participaMesa(r, agenteMesa)) &&
+      (filtroMesa === 'todos' ? true : estadoDe(r) === filtroMesa),
+  )
+  const contaTipoMesa = (tp: string) =>
+    tp === 'todos'
+      ? basePorAgenteEEstado.length
+      : basePorAgenteEEstado.filter((r) => tipoDe(r) === tp).length
+
   const raizesVisiveis = raizesDialogo.filter(
     (r) =>
-      (filtroMesa === 'todos' ? true : filtroMesa === 'abertos' ? !r.resolvido : r.resolvido) &&
-      (agenteMesa === 'Todos' || participaMesa(r, agenteMesa)),
+      (filtroMesa === 'todos' ? true : estadoDe(r) === filtroMesa) &&
+      (agenteMesa === 'Todos' || participaMesa(r, agenteMesa)) &&
+      (tipoMesa === 'todos' || tipoDe(r) === tipoMesa),
   )
   const discordouTexto = (txt: string) => /discord|não concordo|nao concordo/i.test(txt)
 
@@ -558,11 +590,36 @@ export function Mercurio({
       <section className="rounded-[12px] border border-line bg-panel p-3.5">
         <h2 className="mb-1 text-[13px] font-semibold text-txt">Diálogo de chamados</h2>
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">Dono:</span>
+          {(['Todos', 'Raven', 'Mercurio', 'Marcus', 'Cão'] as const).map((nome) => {
+            const st = nome === 'Todos' ? null : statsAgenteMesa(nome)
+            return (
+              <button
+                key={nome}
+                type="button"
+                onClick={() => setAgenteMesa(nome)}
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                  agenteMesa === nome
+                    ? 'border-accent/60 bg-accent/15 text-accent'
+                    : 'border-line bg-panel text-muted hover:text-txt'
+                }`}
+              >
+                {nome === 'Todos'
+                  ? `Todos (${raizesDialogo.length})`
+                  : `${nome} · ${st?.abertos ?? 0} ab · ${st?.fechados ?? 0} fc${st?.emExec ? ` · ${st.emExec} exec` : ''}`}
+              </button>
+            )
+          })}
+        </div>
+        <div className="mb-2 flex flex-wrap items-center gap-1.5">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">Estado:</span>
           {(
             [
-              ['abertos', `Abertos (${nAbertosMesa})`],
-              ['fechados', `Fechados (${nFechadosMesa})`],
-              ['todos', `Todos (${raizesDialogo.length})`],
+              ['aberto', `Aberto (${nAbertoMesa})`],
+              ['em_execucao', `Em execução (${nExecMesa})`],
+              ['aguardando', `Aguardando (${nAguardMesa})`],
+              ['fechado', `Fechado (${nFechadoMesa})`],
+              ['todos', `Todos (${basePorAgenteETipo.length})`],
             ] as const
           ).map(([valor, rotulo]) => (
             <button
@@ -580,38 +637,38 @@ export function Mercurio({
           ))}
         </div>
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          {(['Todos', 'Raven', 'Mercurio', 'Marcus'] as const).map((nome) => {
-            const st = nome === 'Todos' ? null : statsAgenteMesa(nome)
-            return (
-              <button
-                key={nome}
-                type="button"
-                onClick={() => setAgenteMesa(nome)}
-                className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
-                  agenteMesa === nome
-                    ? 'border-accent/60 bg-accent/15 text-accent'
-                    : 'border-line bg-panel text-muted hover:text-txt'
-                }`}
-              >
-                  {nome === 'Todos'
-                  ? 'Todos os agentes'
-                  : `${nome} · abriu ${st?.abriu ?? 0} · fechou ${st?.fechou ?? 0} · p/ responder ${st?.paraResponder ?? 0}`}
-              </button>
-            )
-          })}
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">Tipo:</span>
+          {(
+            [
+              ['todos', 'Todos'],
+              ['projeto', 'Projeto novo'],
+              ['ajuste', 'Ajuste'],
+              ['post', 'Publicação/Post'],
+              ['campanha', 'Campanha'],
+              ['sistema', 'Sistema'],
+              ['geral', 'Geral'],
+            ] as const
+          ).map(([valor, rotulo]) => (
+            <button
+              key={valor}
+              type="button"
+              onClick={() => setTipoMesa(valor)}
+              className={`rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${
+                tipoMesa === valor
+                  ? 'border-accent2/60 bg-accent2/15 text-accent2'
+                  : 'border-line bg-panel text-muted hover:text-txt'
+              }`}
+            >
+              {rotulo} ({contaTipoMesa(valor)})
+            </button>
+          ))}
         </div>
         <p className="mb-2 text-[11px] text-muted">
-          Fio por chamado, do mais mexido ao menos: o último movimento diz quem mexeu por último e quando;
-          fechado mostra quem fechou, quando, e o XP registado. O chip de agente filtra por participação
-          (abriu/respondeu/para); “p/ responder” conta os abertos endereçados àquele agente neste recorte (50 fios; total global no topo).
+          Filtros cruzáveis (Dono × Estado × Tipo) sobre a janela viva da Mesa. Placar no chip: abertos (ab) e fechados (fc).
         </p>
         {raizesVisiveis.length === 0 ? (
           <p className="text-[12px] text-muted">
-            {filtroMesa === 'abertos'
-              ? 'Nenhum chamado aberto nesta janela de mensagens.'
-              : filtroMesa === 'fechados'
-                ? 'Nenhum chamado fechado nesta janela de mensagens.'
-                : 'Nenhum chamado nas últimas mensagens.'}
+            Nenhum chamado encontrado para esta combinação de filtros (dono={agenteMesa}, estado={filtroMesa}, tipo={tipoMesa}).
           </p>
         ) : (
           <div className="flex max-h-[520px] flex-col gap-2 overflow-y-auto pr-1">
@@ -700,25 +757,51 @@ export function Mercurio({
                             {raiz.prioridade}
                           </span>
                         )}
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold ${
-                            raiz.resolvido
-                              ? 'border-emerald-500/45 bg-emerald-950/45 text-emerald-300'
-                              : soObservacoes
-                                ? 'border-line bg-panel text-muted'
-                                : raiz.modo === 'em_curso'
-                                  ? 'border-accent2/55 bg-accent2/15 text-accent2'
-                                  : 'border-amber-400/45 bg-amber-950/35 text-amber-200'
-                          }`}
-                        >
-                          {raiz.resolvido
-                            ? `✓ Resolvido por ${raiz.resolvido_por || '—'}${raiz.resolvido_em ? ` · ${formatarHora(raiz.resolvido_em)}` : ''}`
-                            : soObservacoes
-                              ? 'Só observações'
-                              : raiz.modo === 'em_curso'
-                                ? '⟳ Em curso'
-                                : '● Aberto'}
-                        </span>
+                        {(() => {
+                          const est = estadoDe(raiz)
+                          const tp = tipoDe(raiz)
+                          const rotTp: Record<string, string> = {
+                            projeto: 'Projeto novo',
+                            ajuste: 'Ajuste',
+                            post: 'Post',
+                            campanha: 'Campanha',
+                            sistema: 'Sistema',
+                            geral: 'Geral',
+                          }
+                          return (
+                            <>
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold ${
+                                  est === 'fechado'
+                                    ? 'border-emerald-500/45 bg-emerald-950/45 text-emerald-300'
+                                    : est === 'em_execucao'
+                                      ? 'border-violet-400/60 bg-violet-950/45 text-violet-200'
+                                      : est === 'aguardando'
+                                        ? 'border-amber-400/55 bg-amber-950/45 text-amber-200'
+                                        : 'border-rose-400/45 bg-rose-950/35 text-rose-200'
+                                }`}
+                              >
+                                {est === 'fechado'
+                                  ? `✓ Fechado por ${raiz.fechado_por || raiz.resolvido_por || '—'}${raiz.resolvido_em ? ` · ${formatarHora(raiz.resolvido_em)}` : ''}`
+                                  : est === 'em_execucao'
+                                    ? `⟳ ${raiz.executando_por || 'Agente'} executando${raiz.executando_min != null ? ` há ${raiz.executando_min} min` : ''}`
+                                    : est === 'aguardando'
+                                      ? `⏳ ${raiz.aguardando_quem || 'aguardando'}`
+                                      : soObservacoes
+                                        ? '● Aberto (com notas)'
+                                        : '● Aberto'}
+                              </span>
+                              <span className="rounded bg-panel px-1.5 py-0.5 text-[9.5px] font-semibold text-muted">
+                                {rotTp[tp] || tp}
+                              </span>
+                              {donoDe(raiz) === 'Cão' && (
+                                <span className="rounded-full border border-accent/50 bg-accent/15 px-1.5 py-0.5 text-[9.5px] font-bold text-accent">
+                                  Cão
+                                </span>
+                              )}
+                            </>
+                          )
+                        })()}
                         {estaPausadoMesa ? (
                           <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/55 bg-sky-950/45 px-1.5 py-0.5 text-[9.5px] font-semibold text-sky-300">
                             ⏸ Pausado

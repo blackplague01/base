@@ -1572,8 +1572,48 @@ def testar_ponte_goblin_dialogo() -> None:
         ok(st_lim == 429, "excesso de chamadas no minuto devolve 429")
         ponte_goblin._HISTORICO_CHAMADAS.clear()
 
+
+def testar_enriquecer_mesa() -> None:
+    import datetime as _dt
+    from atendimento import chamados_higiene as ch
+
+    with tempfile.TemporaryDirectory(prefix="mesa-filtros-") as tmp:
+        inv_p = Path(tmp) / "inv.json"
+        agora = _dt.datetime(2026, 12, 14, 15, 0, tzinfo=_dt.timezone.utc)
+        inv_p.write_text(
+            json.dumps({
+                "invocacoes": [
+                    {
+                        "id": "inv_1",
+                        "fio_id": "chm_exec",
+                        "estado": "em_curso",
+                        "citado": "Raven",
+                        "pegou_em": "2026-12-14T14:48:00+00:00",
+                        "lease_expira_em": "2026-12-14T15:30:00+00:00",
+                    }
+                ]
+            }),
+            encoding="utf-8",
+        )
+        msgs = [
+            {"id": "chm_cao", "de": "Mercurio", "para": "Raven", "assunto": "Cão — ajuste filtros Mesa", "categoria": "geral", "resolvido": False},
+            {"id": "chm_exec", "de": "Mercurio", "para": "Raven", "assunto": "Campanha fim de ano", "categoria": "campanha", "resolvido": False},
+            {"id": "chm_aguard", "de": "Raven", "para": "Marcus", "assunto": "Aguardando aval do Marcus para post", "categoria": "post", "resolvido": False},
+            {"id": "chm_fech", "de": "Raven", "para": "Mercurio", "assunto": "Projeto nova rota", "categoria": "sistema", "resolvido": True, "resolvido_por": "Raven"},
+        ]
+        res = ch.enriquecer_chamados_mesa(msgs, inv_path=inv_p, agora=agora)
+        por_id = {x["id"]: x for x in res}
+        ok(por_id["chm_cao"]["de_efetivo"] == "Cão", "Cao reconhecida como dono proprio")
+        ok(por_id["chm_cao"]["tipo_mesa"] == "ajuste" and por_id["chm_cao"]["estado_mesa"] == "aberto", "ajuste aberto classificado")
+        ok(por_id["chm_exec"]["estado_mesa"] == "em_execucao" and por_id["chm_exec"]["executando_por"] == "Raven" and por_id["chm_exec"]["executando_min"] == 12, "lease em execucao com minutos vivos")
+        ok(por_id["chm_exec"]["tipo_mesa"] == "campanha", "tipo campanha classificado")
+        ok(por_id["chm_aguard"]["estado_mesa"] == "aguardando" and por_id["chm_aguard"]["aguardando_quem"] == "aguardando Marcus", "aguardando Marcus classificado")
+        ok(por_id["chm_aguard"]["tipo_mesa"] == "post", "tipo post classificado")
+        ok(por_id["chm_fech"]["estado_mesa"] == "fechado" and por_id["chm_fech"]["fechado_por"] == "Raven" and por_id["chm_fech"]["tipo_mesa"] == "projeto", "fechado + tipo projeto")
+
 if __name__ == "__main__":
     testar_higiene_arquivo()
     testar_ponte_goblin_dialogo()
+    testar_enriquecer_mesa()
     correr_testes()
     print(f"OK — {VERIFICACOES} verificacoes da Ponte Mercurio passaram.")

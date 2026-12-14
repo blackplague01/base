@@ -80,6 +80,15 @@ export interface MensagemPonte {
   _thread_msgs?: number
   _thread_abertos?: number
   _thread_resolvidos?: number
+  de_efetivo?: string
+  para_efetivo?: string
+  estado_mesa?: 'aberto' | 'em_execucao' | 'aguardando' | 'fechado'
+  executando_por?: string
+  executando_desde?: string
+  executando_min?: number
+  aguardando_quem?: string
+  fechado_por?: string
+  tipo_mesa?: 'projeto' | 'ajuste' | 'post' | 'campanha' | 'geral' | 'sistema'
   _thread_pecas?: MensagemPonte[]
 }
 
