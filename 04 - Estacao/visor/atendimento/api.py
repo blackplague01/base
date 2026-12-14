@@ -3463,8 +3463,33 @@ def _guardar_patches_store(dados: dict[str, Any]) -> None:
 
 
 def _regras_aprendidas() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    # O catalogo de patches e a fonte das regras vivas: a janela curta do
+    # store de invocacoes esquecia regras conferidas antigas (lote 5, 14/12).
     store = _ler_invocacoes_store()
-    return list(store.get("regras_pulso") or []), list(store.get("regras_contexto") or [])
+    pulso: dict[str, dict[str, Any]] = {}
+    contexto: dict[str, dict[str, Any]] = {}
+    for p in (_ler_patches_store().get("patches") or []):
+        if not isinstance(p, dict) or p.get("estado") not in ("aplicado", "conferido"):
+            continue
+        pid = str(p.get("id") or "")
+        if not pid:
+            continue
+        if str(p.get("alvo") or "pulso") == "contexto":
+            contexto[pid] = {"patch_id": pid, "quando": p.get("quando") or "", "gatilhos": p.get("gatilhos") or [], "frase": p.get("frase") or ""}
+        else:
+            pulso[pid] = {"patch_id": pid, "quando": p.get("quando") or "", "gatilhos": p.get("gatilhos") or [], "resposta": p.get("frase") or ""}
+    for r in (store.get("regras_pulso") or []):
+        if isinstance(r, dict):
+            pulso.setdefault(str(r.get("patch_id") or ""), r)
+    for r in (store.get("regras_contexto") or []):
+        if isinstance(r, dict):
+            contexto.setdefault(str(r.get("patch_id") or ""), r)
+    pulso.pop("", None)
+    contexto.pop("", None)
+    # Frases-bloco de instrucao (Camada 1) nao sao regras de boca: na consulta
+    # elas so fariam a cerca devolver "nao consta" a frases uteis (14/12).
+    pulso = {pid: r for pid, r in pulso.items() if not goblin_v2_mod._RE_BLOCO_REGRAS.search(str(r.get("resposta") or r.get("frase") or ""))}
+    return list(pulso.values())[-120:], list(contexto.values())[-120:]
 
 
 def _sino_varrer_origens() -> None:
