@@ -44,7 +44,7 @@ $PastaConsola = Join-Path $EstacaoDir 'consola'
 # Voz emancipada em 04 - Estacao\tts_bridge
 $PortaVoz = 8123
 $PortaConsola = 5173
-$PortaMuse = 8776
+$PortaMuse = 8778
 $PastaAtendimento = Join-Path $Pasta 'atendimento'
 
 function Get-PontesMuse {

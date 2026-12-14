@@ -571,8 +571,17 @@ def correr_testes() -> None:
                 auditoria_path=pasta / "audit_vazio.log",
             )
             ok(
-                painel_d.get("ok") is True and "placar_agentes" in painel_d,
-                "painel_admin_dados deveria devolver placar_agentes sem erro",
+                painel_d.get("ok") is True and "placar_agentes" in painel_d and "debug_artes" not in painel_d,
+                "painel_admin_dados padrao deveria devolver placar_agentes e omitir debug_artes no poll global",
+            )
+            painel_artes = ponte_muse.painel_admin_dados(
+                chamados_path=caixa_hig,
+                auditoria_path=pasta / "audit_vazio.log",
+                incluir_artes=True,
+            )
+            ok(
+                "debug_artes" in painel_artes and painel_artes["debug_artes"].get("ok") is True,
+                "painel_admin_dados(incluir_artes=True) deveria devolver debug_artes sob demanda",
             )
 
             # Teste de chamado tipo post com foto (anexar base64, trocar por URL, remover)

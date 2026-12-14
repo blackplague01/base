@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { guardarToken } from '../../lib/api'
 import { MesaIdeiasPublicacoesCard } from '../hoje/PublicacoesAtividadesHoje'
 import { DebugArtes } from './DebugArtes'
-import { usePainelMercurio } from '../mercurio/ponteMercurio'
+import { useDebugArtes, usePainelMercurio } from '../mercurio/ponteMercurio'
 
 /**
  * Casa Palco (#/palco): o que vai ao ar, com que texto e foto, quando e se já saiu.
@@ -12,6 +12,7 @@ import { usePainelMercurio } from '../mercurio/ponteMercurio'
 export function Palco() {
   const [vistaPalco, setVistaPalco] = useState<'posts' | 'debug'>('posts')
   const mercurio = usePainelMercurio()
+  const debugArtes = useDebugArtes(vistaPalco === 'debug')
   const publicacoes = useMemo(() => {
     const lista = [
       ...(mercurio.data?.publicacoes_hoje ?? []),
@@ -127,7 +128,7 @@ export function Palco() {
           <MesaIdeiasPublicacoesCard mercurio={mercurio.data} />
         )
       ) : (
-        <DebugArtes dados={mercurio.data?.debug_artes} />
+        <DebugArtes dados={debugArtes.data ?? mercurio.data?.debug_artes} />
       )}
     </div>
   )

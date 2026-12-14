@@ -12,7 +12,7 @@ export default defineConfig({
     port: 5174,
     proxy: {
       '/api': { target: 'http://127.0.0.1:8770', changeOrigin: true, xfwd: true },
-      '/ponte-admin': { target: 'http://127.0.0.1:8776', changeOrigin: true, xfwd: true },
+      '/ponte-admin': { target: 'http://127.0.0.1:8778', changeOrigin: true, xfwd: true },
     },
   },
   build: {

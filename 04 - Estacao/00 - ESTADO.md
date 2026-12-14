@@ -9,12 +9,7 @@
 > hub `test_parsear_fala.py` **48/48** + `test_evolucao.py` **90/90** · `tsc -b` + `vite build` verdes ·
 > hub `/health` **200** · macbunto `:8080/status` **200** (LAN + Tailnet).
 
-**Atendimento (10/12).** Ponte Mercúrio ↔ Raven alinhada para `127.0.0.1:8776` — a porta do Funnel e do
-código (`gerir_visor.ps1` lançava `:8775`; o Muse via `502`). Fechadas duas rachadelas no `GET /muse/chamados`:
-deixou de marcar lido (==ler não consome estado==) e passou a contar a caixa inteira, não a última página de 30
-(`abertos_total`, `nao_lidos_para_mercurio`). Provado: `8776/muse/health` **200**, Funnel **401→200**,
-`test_ponte_muse.py` **103/103**, as três bocas coincidem (**89** abertas, **63** prioritárias) e o hash do
-`canal_chamados_mercurio.json` fica igual depois de um `GET`.
+**Atendimento (13/12).** Ponte Mercúrio ↔ Raven unificada em `127.0.0.1:8778` após zumbi de kernel na `:8776` — Funnel, Serve `:8443`, `RavenWatchdog`, `gerir_visor.ps1`, proxies Vite (`:5173/:5174`), `ponteMercurio.ts` e conhecimento do Goblin alinhados na `:8778` (fechando o `502` da Consola local e blindando o reboot). `GET /ponte-admin/painel` desacoplou `debug_artes` para carregamento sob demanda (`?artes=1` no Palco) e extraiu o histórico Git com cache para `ponte_crm.py` (`ponte_muse.py` reduzido abaixo de 2.500 linhas). `GET /muse/chamados` mantém leitura pura sem marcar lido e contagens sobre a caixa inteira.
 
 **Cura QDSAA (28/10).** O plano que manda é `00 - Plano Master (QDSAA).md` (raiz da casa). O que ele já
 mediu: **70** rotas (68 vivas, **0 mortas**), **106/106** módulos no fecho de importações (**0 órfãos**),

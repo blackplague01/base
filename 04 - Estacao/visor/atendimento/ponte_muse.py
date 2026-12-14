@@ -1,6 +1,6 @@
 """Micro-Gateway HTTP blindado da Ponte Mercúrio (Meta Muse) <-> Raven.
 
-Escuta estritamente em loopback (`127.0.0.1:8776`) atrás do Tailscale Funnel
+Escuta estritamente em loopback (`127.0.0.1:8778`) atrás do Tailscale Funnel
 (`https://blackplague.tail05a46b.ts.net/muse`), completamente isolado do Hub
 principal (`:8770`) para garantir:
 
@@ -71,7 +71,7 @@ def _pastas_artes_debug(pasta_drive: Path) -> dict[str, tuple[str, Path]]:
         "posts": ("Storys e posts", CHAMADOS_FOTOS_PADRAO),
         "fundos": ("Fundos e texturas", CHAMADOS_FOTOS_PADRAO / "fundos"),
     }
-PORTA_PADRAO = 8776
+PORTA_PADRAO = 8778
 PUBLIC_BASE_URL_PADRAO = "https://blackplague.tail05a46b.ts.net/muse"
 
 MAX_BODY_BYTES = 262_144  # 256 KB
@@ -634,6 +634,7 @@ def painel_admin_dados(
     auditoria_path: Path = AUDITORIA_PATH_PADRAO,
     chamados_path: Path = CHAMADOS_PATH_PADRAO,
     public_base_url: str = PUBLIC_BASE_URL_PADRAO,
+    incluir_artes: bool = False,
 ) -> dict[str, Any]:
     """Snapshot completo da Ponte Mercúrio para a aba visual do Atendimento."""
     caixa = _ler_caixa_chamados(chamados_path)
@@ -752,7 +753,7 @@ def painel_admin_dados(
     _chaves_duplicadas_painel = {"placar_agentes", "publicacoes_hoje", "publicacoes_mercurio", "atividades_hoje"}
     idx_painel = {k: v for k, v in idx_completo.items() if k not in _chaves_duplicadas_painel}
 
-    return {
+    payload: dict[str, Any] = {
         "ok": True,
         "funnel_url": public_base_url,
         "drive_conectado": drive_ok,
@@ -774,91 +775,19 @@ def painel_admin_dados(
         "mesa": mesa_info,
         "pauta_agenda": pauta_info,
         "entregas": entregas_info,
-        "debug_artes": debug_artes_dados(),
         "commits_recentes": _ultimos_commits_atendimento(),
         "index_operacional": idx_painel,
     }
+    if incluir_artes:
+        payload["debug_artes"] = debug_artes_dados()
+    return payload
 
 
-def _identificar_autor_commit(autor_git: str, assunto: str) -> str:
-    txt = f"{assunto} {autor_git}".lower()
-    if "(raven" in txt or "por raven" in txt:
-        return "Raven"
-    if "(mercurio" in txt or "por mercurio" in txt:
-        return "Mercúrio"
-    if "atendimento:" in assunto.lower() or "feat(" in assunto.lower() or "fix(" in assunto.lower():
-        return "Raven"
-    return autor_git or "Marcus"
+_identificar_autor_commit = ponte_crm.identificar_autor_commit
 
 
 def _ultimos_commits_atendimento(limite: int = 8) -> dict[str, Any]:
-    """Lê os últimos commits locais do módulo Atendimento (sem PII)."""
-    raiz = PASTA_VISOR.parent.parent
-    try:
-        rem = subprocess.run(
-            ["git", "-C", str(raiz), "remote"],
-            capture_output=True,
-            text=True,
-            timeout=2,
-            check=False,
-        )
-        remote_cfg = bool(rem.stdout.strip())
-        branch_res = subprocess.run(
-            ["git", "-C", str(raiz), "branch", "--show-current"],
-            capture_output=True,
-            text=True,
-            timeout=2,
-            check=False,
-        )
-        branch = branch_res.stdout.strip() or "master"
-        res = subprocess.run(
-            [
-                "git",
-                "-C",
-                str(raiz),
-                "log",
-                f"-n{max(1, min(limite, 15))}",
-                "--date=iso-strict",
-                "--format=%x1e%h%x1f%an%x1f%ad%x1f%s",
-                "--name-only",
-                "--",
-                "04 - Estacao/consola/atendimento",
-                "04 - Estacao/visor/atendimento",
-            ],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=3,
-            check=False,
-        )
-        if res.returncode != 0:
-            return {"ok": False, "branch": branch, "remote_configurado": remote_cfg, "itens": []}
-        itens: list[dict[str, Any]] = []
-        for bloco in res.stdout.split("\x1e"):
-            bloco = bloco.strip()
-            if not bloco:
-                continue
-            linhas = [ln.strip() for ln in bloco.splitlines() if ln.strip()]
-            partes = linhas[0].split("\x1f")
-            if len(partes) < 4:
-                continue
-            h, autor_git, quando, assunto = partes[0], partes[1], partes[2], partes[3]
-            arquivos = [ln.rsplit("/", 1)[-1] for ln in linhas[1:]][:5]
-            itens.append(
-                {
-                    "hash": h,
-                    "autor": _identificar_autor_commit(autor_git, assunto),
-                    "autor_git": autor_git,
-                    "quando": quando,
-                    "assunto": assunto,
-                    "arquivos": arquivos,
-                    "total_arquivos": len(linhas[1:]),
-                }
-            )
-        return {"ok": True, "branch": branch, "remote_configurado": remote_cfg, "itens": itens}
-    except Exception:  # noqa: BLE001
-        return {"ok": False, "branch": "master", "remote_configurado": False, "itens": []}
+    return ponte_crm.ultimos_commits_atendimento(PASTA_VISOR.parent.parent, limite=limite)
 
 
 def _mesa_padrao_texto() -> str:
@@ -2057,14 +1986,18 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
         return dados
 
     def do_GET(self) -> None:  # noqa: N802
-        rota_bruta = urlparse(self.path).path.rstrip("/") or "/"
+        parsed_url = urlparse(self.path)
+        rota_bruta = parsed_url.path.rstrip("/") or "/"
         if rota_bruta == "/ponte-admin/painel":
             if not self._exigir_auth_painel(rota_bruta):
                 return
+            qs_painel = parse_qs(parsed_url.query)
+            incluir_artes = str((qs_painel.get("artes") or ["0"])[0]).strip().lower() in ("1", "true", "sim")
             self._responder_json(
                 painel_admin_dados(
                     auditoria_path=self.server.auditoria_path,
                     public_base_url=self.server.public_base_url,
+                    incluir_artes=incluir_artes,
                 ),
                 200,
                 rota=rota_bruta,

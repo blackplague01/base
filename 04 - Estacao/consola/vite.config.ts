@@ -30,7 +30,7 @@ const PROXY = {
   // e' local e abriria as fichas sem token.
   '/api': { target: HUB, changeOrigin: true, xfwd: true },
   '/atendimento': { target: HUB, changeOrigin: true, xfwd: true },
-  '/ponte-admin': { target: 'http://127.0.0.1:8776', changeOrigin: true, xfwd: true },
+  '/ponte-admin': { target: 'http://127.0.0.1:8778', changeOrigin: true, xfwd: true },
   '/admin': { target: HUB, changeOrigin: true, xfwd: true },
   '/eventos': { target: HUB, changeOrigin: true, xfwd: true },
   '/estado': { target: HUB, changeOrigin: true },

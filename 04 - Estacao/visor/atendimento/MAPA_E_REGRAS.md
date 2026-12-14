@@ -2,7 +2,7 @@
 
 **Fonte única deste lado.** O hub lê este ficheiro em `/api/atendimento/mapa` e a aba **Mercúrio → Mapa & Regras** mostra-o tal e qual. O espelho no Drive é **gerado**, não editado: uma seta, um sentido.
 
-**Última verificação:** 2026-12-10 · Raven, medido nesta máquina — porta da Ponte alinhada para `:8776` (a do Funnel e do código; o gestor lançava `:8775` e o Mercúrio ficava com 502).
+**Última verificação:** 2026-12-13 · Raven, medido nesta máquina — porta da Ponte unificada em `:8778` (após zumbi de kernel na `:8776`; Funnel, Serve `:8443`, Watchdog, Mordomo `gerir_visor.ps1`, proxies Vite `:5173/:5174` e painel alinhados em `:8778`; `debug_artes` carregado sob demanda via `/ponte-admin/painel?artes=1`).
 
 ---
 
@@ -14,7 +14,7 @@
 - Fonte do painel: `04 - Estacao\consola\atendimento`
 - Build servido: `04 - Estacao\visor\atendimento_web` (Vite `base: /atendimento/`)
 - Hub: `04 - Estacao\visor\servidor.py` → `127.0.0.1:8770`
-- Ponte Mercúrio: `04 - Estacao\visor\atendimento\ponte_muse.py` → `127.0.0.1:8776`
+- Ponte Mercúrio: `04 - Estacao\visor\atendimento\ponte_muse.py` → `127.0.0.1:8778`
 - Base de dados: `04 - Estacao\visor\atendimento\atendimento.db`
 - Token Bearer: `04 - Estacao\visor\atendimento\muse_token.txt`
 - Caixa de chamados: `04 - Estacao\visor\canal_chamados_mercurio.json`
@@ -61,7 +61,7 @@
 
 ## Debug das artes & pilhas (Palco)
 
-- **Onde:** secção no Palco (`#/palco` → aba *Debug das artes*), dados do payload `debug_artes` do painel (só leitura; regra 10).
+- **Onde:** secção no Palco (`#/palco` → aba *Debug das artes*), dados do payload `debug_artes` do painel (`/ponte-admin/painel?artes=1`, sob demanda na aba; só leitura; regra 10).
 - **Fontes (por grupo):** `acervo` = Desktop `todos_desenhos_transparentes` (62 PNG, fonte canónica); `previas` = Drive `02 - Mercurio para Raven/publicacoes/catalogo-completo-1-1-62` (62 JPG + CSV); `flash`/`curadoria` = pastas irmãs em `02`; `recortes` = `Downloads/acervo-62-pngs` (quando sincronizados); `posts` = `visor/chamados_fotos` (ficheiros dos itens do Palácio com meta cruzada: título, dia, formato, postado).
 - **DB das artes (Mercúrio):** `catalogo-imagens.json` (73 artes: série, preço, status, pág. PDF) tem prioridade sobre o CSV espelho de 62; fontes por ordem: Drive `02/publicacoes`, depois `Downloads/catalogo-imagens.json|.md` (fallback MD), depois CSV.
 - **Rotas do painel (auth do painel, loopback):** `GET /ponte-admin/arte/foto?g=&a=&w=` (miniaturas com cache; `g` só da lista de pastas, nome sem path — travessia = 404); `POST /ponte-admin/arte/unidade` (nome/papel/valor/finalidade/agente/correção + ligar ou criar publicação em `dia`); `POST /ponte-admin/arte/montar` (compõe post 4:5 / story|reel 9:16 com a moldura oficial da série sobre papel antigo); `POST /ponte-admin/arte/correcao` (a correção vira chamado direto ao agente, normal/urgente).
@@ -89,7 +89,7 @@
 Invoke-RestMethod http://127.0.0.1:8770/api/atendimento/status
 
 # ponte (Bearer em muse_token.txt)
-Invoke-RestMethod http://127.0.0.1:8776/muse/status -Headers @{Authorization="Bearer <token>"}
+Invoke-RestMethod http://127.0.0.1:8778/muse/status -Headers @{Authorization="Bearer <token>"}
 
 # testes
 python "04 - Estacao\visor\atendimento\test_atendimento.py"
@@ -98,9 +98,9 @@ python "04 - Estacao\visor\atendimento\test_ponte_muse.py"
 # build do painel
 cd "04 - Estacao\consola\atendimento"; npm run build
 
-# debug das artes (payload + thumb; token em rede.json)
+# debug das artes (payload ?artes=1 + thumb; token em rede.json)
 $p.debug_artes.grupos | ConvertTo-Json -Depth 2
-Invoke-WebRequest "http://127.0.0.1:8776/ponte-admin/arte/foto?g=posts&a=11-12-flash-goblin-v3.png&w=200" -UseBasicParsing
+Invoke-WebRequest "http://127.0.0.1:8778/ponte-admin/arte/foto?g=posts&a=11-12-flash-goblin-v3.png&w=200" -UseBasicParsing
 ```
 
 ---

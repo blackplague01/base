@@ -39,7 +39,7 @@ export function urlArte(rel: string): string {
   if (typeof window === 'undefined') return rel
   const { hostname, port } = window.location
   if ((hostname === '127.0.0.1' || hostname === 'localhost') && port === '8770') {
-    return `http://127.0.0.1:8776${rel}`
+    return `http://127.0.0.1:8778${rel}`
   }
   return rel
 }

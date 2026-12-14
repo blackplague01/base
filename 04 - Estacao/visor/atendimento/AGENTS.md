@@ -10,7 +10,7 @@ Guia operacional para agentes (Raven, Mercúrio e colaboradores) atuando no mód
   - `api.py` — Servidor principal da Estação (`127.0.0.1:8770`, servido via Tailscale `:8443/atendimento/`).
   - `db.py`, `clientes.py`, `agenda.py`, `interacoes.py` — Núcleo de banco SQLite, CRM de clientes, agenda e histórico de interações.
   - `palacio.py` — Fila do Palácio de Publicações (`palacio_*`), com `#ID` (`palacio_id`), categoria, pilar, formato, mídia e `link_publicado`.
-  - `ponte_muse.py` — Micro-gateway HTTP da Ponte (`127.0.0.1:8776`, exposto em `/muse` via Tailscale Funnel).
+  - `ponte_muse.py` — Micro-gateway HTTP da Ponte (`127.0.0.1:8778`, exposto em `/muse` via Tailscale Funnel; `/ponte-admin/painel` enxuto no poll de 6s e `?artes=1` sob demanda no Palco).
   - `ponte_crm.py` — Rotas e operações de CRM / leitura compartilhada da Ponte.
   - `ponte_openapi.py` — Definição do schema OpenAPI 3.1 (`/muse/openapi.json`).
   - `chamados_store.py` — Persistência de chamados bidirecionais e histórico da **Mesa do Debate** (`substituir`, `anexar`, `arquivar_resolvido`).
