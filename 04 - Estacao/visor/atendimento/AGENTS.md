@@ -11,15 +11,19 @@ Guia operacional para agentes (Raven, Mercúrio e colaboradores) atuando no mód
   - `db.py`, `clientes.py`, `agenda.py`, `interacoes.py` — Núcleo de banco SQLite, CRM de clientes, agenda e histórico de interações.
   - `palacio.py` — Fila do Palácio de Publicações (`palacio_*`), com `#ID` (`palacio_id`), categoria, pilar, formato, mídia e `link_publicado`.
   - `ponte_muse.py` — Micro-gateway HTTP da Ponte (`127.0.0.1:8778`, exposto em `/muse` via Tailscale Funnel; `/ponte-admin/painel` enxuto no poll de 6s e `?artes=1` sob demanda no Palco).
+  - `ponte_artes.py` / `ponte_artes_composicao.py` — Gestão de matrizes, pilhas, unidades, composição de camadas e geração de artes do Palco.
+  - `palco_migalhas.py` — Segmentos leves `PALCO CAMPANHAS` e `ACERVO ARTES` (zero PII) para o retrato do Goblin.
+  - `goblin_v2.py`, `goblin_estrelinhas.py`, `ponte_goblin.py` — Cerca Camada 1, motor de estrelinhas benchmark anti-teatro (`fecho`/`boca`/`vigia`/`forma`) e rota estreita `POST /muse/goblin/dialogo`.
   - `ponte_crm.py` — Rotas e operações de CRM / leitura compartilhada da Ponte.
   - `ponte_openapi.py` — Definição do schema OpenAPI 3.1 (`/muse/openapi.json`).
-  - `chamados_store.py` — Persistência de chamados bidirecionais e histórico da **Mesa do Debate** (`substituir`, `anexar`, `arquivar_resolvido`).
-  - `chamados_higiene.py` — Sanitização, validação de payloads e regras de integridade da ponte.
+  - `chamados_store.py` — Persistência de chamados bidirecionais, `campanhas_palco` (estado derivado + fases + arquivadas) e histórico da **Mesa do Debate**.
+  - `chamados_higiene.py` — Sanitização, validação de payloads, estados da Mesa e regras de integridade da ponte.
 - **`04 - Estacao/consola/atendimento/`** (Frontend React + Vite + TypeScript):
-  - `src/App.tsx` — Shell com lazy-loading de rotas (`Agenda`, `Clientes`, `Ajustes`, `Mercurio`).
-  - `src/lib/api.ts`, `src/shell/PortaoToken.tsx`, `src/shell/AcessoCelular.tsx` — Cliente HTTP, portão de autenticação (`atendimento_token`, feedback `Validando...` / `401`) e instruções móveis Tailscale.
-  - `src/features/hoje/Hoje.tsx`, `PublicacaoCard.tsx` — Painel diário e cards de publicação com badge `#ID` (`#{p.palacio_id ?? p.id}`).
-  - `src/features/mercurio/ponteMercurio.ts`, `Mercurio.tsx`, `MesaDebateCard.tsx`, `ModalFotoChamado.tsx` — Cliente tipado da Ponte, painel do Mercúrio, Mesa do Debate com histórico e preview/anexo de mídia.
+  - `src/App.tsx` — Shell com lazy-loading de rotas (`Hoje`, `Clientes`, `Palco`, `Mesa`, `Dia`, `Sistema`).
+  - `src/lib/api.ts`, `src/lib/somPainel.ts`, `src/shell/Topbar.tsx`, `src/shell/PortaoToken.tsx`, `src/shell/AcessoCelular.tsx` — Cliente HTTP, controle global de som WebAudio, portão de autenticação (`atendimento_token`) e acesso móvel Tailscale.
+  - `src/features/hoje/Hoje.tsx`, `PalacioHojeCard.tsx`, `GoblinEstrelinhasBar.tsx`, `PublicacaoCard.tsx` — Pulso do dia, avatar ampliado do Goblin com estrelinhas benchmark e cards de publicação com `#ID`.
+  - `src/features/palco/Palco.tsx`, `PalcoPublicacoes.tsx`, `DebugArtes.tsx` — Casa Palco unificada (Campanhas → Publicações com arquivamento por fase ↔ Debug das artes com salto direto).
+  - `src/features/mercurio/ponteMercurio.ts`, `Mercurio.tsx`, `MesaDebateCard.tsx`, `ModalFotoChamado.tsx` — Cliente tipado da Ponte, Mesa estilo Reddit com rail do Goblin (`80px`), ações inline e Mesa do Debate.
 - **`04 - Estacao/visor/atendimento_web/`**:
   - Bundle estático compilado do frontend (`npm run build`).
 
@@ -51,7 +55,19 @@ Guia operacional para agentes (Raven, Mercúrio e colaboradores) atuando no mód
 
 ---
 
-## 4. Build & Testes
+## 4. Protocolo de Entrada para Qualquer LLM (Checklist de Rotinas)
+
+Qualquer agente/LLM (Raven, Mercúrio, Cão ou modelo substituto) deve seguir esta ordem exata ao iniciar um turno:
+
+1. **Ler a verdade local primeiro:** consultar `MAPA_E_REGRAS.md` (portas oficiais: Hub `:8770`, Ponte `:8778`, Painel Tailnet `:8443/atendimento/`, OpenAPI em `/muse/openapi.json`) e `GET /muse/index` (com Bearer de `muse_token.txt`, nunca versionado).
+2. **Triagem de chamados:** tratar primeiro `urgentes_abertos` e `prioritarios_abertos` do próprio domínio. Ler (`GET /muse/chamados`) nunca altera estado; só `responder` ou `resolver` movimentam o fio.
+3. **Execução segura:** nunca publicar, agendar, apagar matriz do acervo (`todos_desenhos_transparentes`) ou alterar ficha de cliente sem aval explícito de **Marcus**. Arquivamento de publicações ocorre **por fase** (`estado_post = 'arquivado'`), preservando fotos, links e matrizes.
+4. **Fecho obrigatório com prova (regra anti-teatro do Goblin):** ao concluir um chamado via `POST /muse/chamados/resolver` (ou `/ponte-admin/chamado/resolver`), informar `autor` real e `nota` de prova (`≥ 12` caracteres com commit SHA, teste ou validação ao vivo) para registrar `★ Fecho` no benchmark do Goblin.
+5. **Reinício e sincronização:** após alterações no backend Python, reiniciar o visor com `powershell -File "04 - Estacao\visor\gerir_visor.ps1" -Acao reiniciar`; após alterações no frontend, rodar `npm run build` em `04 - Estacao\consola\atendimento\`.
+
+---
+
+## 5. Build & Testes
 
 - **Frontend (`04 - Estacao/consola/atendimento/`):**
   ```powershell
@@ -62,6 +78,9 @@ Guia operacional para agentes (Raven, Mercúrio e colaboradores) atuando no mód
   python atendimento/test_atendimento.py
   python atendimento/test_ponte_muse.py
   python atendimento/test_palacio.py
+  python atendimento/test_palco_migalhas.py
+  python atendimento/test_goblin_v2.py
+  python atendimento/test_goblin_estrelinhas.py
   ```
 - **E2E (`04 - Estacao/consola/atendimento/`):**
   ```powershell
