@@ -911,23 +911,47 @@ export function Mercurio({
                         )}
                       </div>
                       <div className="mt-0.5 text-[10.5px] text-muted">
-                        {raiz.de} → {raiz.para} · aberto em {formatarHora(raiz.quando)}
+                        <b className="text-txt/90">{donoDe(raiz)}</b> → {paraDe(raiz)} · aberto em {formatarHora(raiz.quando)}
+                        {raiz.palacio_id ? (
+                          <span className="ml-1.5 rounded bg-accent/15 px-1 py-0.5 font-mono text-[9.5px] font-bold text-accent">
+                            #{raiz.palacio_id}
+                          </span>
+                        ) : null}
                         {raiz.prazo_em ? ` · prazo ${formatarHora(raiz.prazo_em)}` : ''} · último movimento:{' '}
-                        <b className="text-txt">{ultimoMov.quem}</b> {ultimoMov.rotulo} ·{' '}
-                        {formatarHora(ultimoMov.quando)}
+                        <b className="text-txt">{ultimoMov.quem === raiz.de ? donoDe(raiz) : ultimoMov.quem}</b>{' '}
+                        {ultimoMov.rotulo} · {formatarHora(ultimoMov.quando)}
                         {!estaPausadoMesa && penMesa >= 25 ? ' · teto — concluir ou passar' : ''}
                         {reps.length > 0 ? ` · ${reps.length} resposta(s)` : ''}
                         {nPasses > 0 ? ` · ${nPasses} passe(s)` : ''} · Visto: Raven{' '}
                         {vistoRavenEm ? `${formatarHora(vistoRavenEm)} ✓` : '—'} · Mercúrio{' '}
                         {vistoMercurioEm ? `${formatarHora(vistoMercurioEm)} ✓` : '—'}
                       </div>
-                      <div className="mt-1 truncate text-[11px] text-muted">
+                      {raiz.mensagem && (
+                        <p className="mt-1.5 line-clamp-2 whitespace-pre-wrap text-[11.5px] leading-snug text-txt/90">
+                          {raiz.mensagem}
+                        </p>
+                      )}
+                      {raiz.acao_requerida && !raiz.resolvido && (
+                        <div className="mt-1 text-[10.5px] font-medium text-accent">
+                          Próximo passo: <span className="text-txt/90">{raiz.acao_requerida}</span>
+                        </div>
+                      )}
+                      <div
+                        className={`mt-1.5 text-[11px] ${
+                          ultima
+                            ? 'rounded-r border-l-2 border-accent/55 bg-panel/60 py-1 pl-2 pr-2 text-txt/85'
+                            : 'text-muted'
+                        }`}
+                      >
                         {ultima ? (
-                          <>
-                            <b className="text-txt">{ultima.de}</b>{' '}
-                            {discordouTexto(`${ultima.assunto} ${ultima.mensagem}`) ? 'discordou' : 'respondeu'}:{' '}
+                          <div className="line-clamp-2">
+                            <b className="text-txt">{donoDe(ultima)}</b>{' '}
+                            <span className="text-[10px] text-muted">
+                              ({discordouTexto(`${ultima.assunto} ${ultima.mensagem}`) ? 'discordou' : 'respondeu'} ·{' '}
+                              {formatarHora(ultima.quando)}):
+                            </span>{' '}
                             {ultima.mensagem}
-                          </>
+                          </div>
                         ) : raiz.resolvido ? (
                           'Fechado sem respostas.'
                         ) : (
