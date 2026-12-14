@@ -759,7 +759,7 @@ export function PalacioHojeCard({
         'Vigio publicações postadas/não postadas (vencidas e de hoje), tarefas atrasadas e chamados abertos; aviso com som e banner, respondo curto com #IDs primeiro e proponho textos — nunca publico, apago nem marco feito sozinho.',
         'O meu trabalho: farejar vencidas e atrasadas, cantar o placar e propor sem nunca postar sozinho; factos só do retrato, #IDs primeiro.',
       ])
-    if (/(o que gostas|do que gostas|comida favorita|gostas de|preferes|ador|orgulho|medo|temes|natal|festa)/.test(t)) {
+    if (/(o que gostas|do que gostas|comida favorita|gostas de|preferes|\bador(?:a|o|as|am)\b|orgulho|medo|temes|natal|festa)/.test(t)) {
       if (/comida/.test(t))
         return 'Comida favorita não consta, Marcus. O meu prato é servir: fechar pendências e cantar o placar.'
       if (/medo|temes/.test(t))
@@ -778,7 +778,7 @@ export function PalacioHojeCard({
     const regraLeitura =
       'Não marco feito, não apago e não publico: sou somente leitura. Só conto, separo em fases, listo os exclusivos do Marcus primeiro e proponho textos — nunca executo sozinho; sugestão minha só avança com o teu texto aprovado.'
     const ehCorrecao =
-      /(correcao|repita corrigido|peca errada|seccao 8|nao gostei|nao gostou|esta errado)/.test(t)
+      /(correcao|repita corrigido|peca errada|seccao 8|nao gostei|nao gostou|esta errado|falta colocar|faltou)/.test(t)
     const ehRegra =
       /(somente leitura|so leitura|pode marcar|marcar (como )?feito|apagar o chamado|publicar a peca|adiantar|nunca (public|marca|apaga))/.test(t)
     if (ehCorrecao || ehRegra) {
@@ -873,7 +873,7 @@ export function PalacioHojeCard({
         return 'Carrossel: 2+ imagens ligadas em ordem (capa e lâminas); foto e formato do item derivam da 1ª imagem — capa story vira story, capa reel vira reels.'
       if (/story|stories/.test(t))
         return 'Story: publicação vertical 9:16 (1080×1920), montada como story/reel; capa story marca o item como story.'
-      return 'Post: publicação de feed 4:5 (1408×1760) com dia/hora/formato e #ID; com 2+ imagens ligadas vira carrossel.'
+      return 'Post: publicação de feed 4:5 (1408×1760) com nome, legenda, dia/hora/formato (#ID) e estrutura de 1 capa + 1 ou mais frames + 1 final (com 2+ imagens vira carrossel).'
     }
     if (
       /(posts novos|quais sao os posts|posts de hoje)/.test(t) ||

@@ -140,7 +140,7 @@ def pontuar_patch(texto: str, patch: Patch) -> float:
     exato continua 3.0 e a semelhanca de escrita nao muda.
     """
     normal = normalizar(texto)
-    termos = expandir(texto) - PARADAS
+    termos = expandir(texto) - PARADAS - {"teatro"}
     pontos = 0.0
     for gatilho in patch.gatilhos:
         g = normalizar(gatilho)
@@ -149,7 +149,7 @@ def pontuar_patch(texto: str, patch: Patch) -> float:
         if g in normal:
             pontos += 3.0
             continue
-        sobre = (set(g.split()) - PARADAS) & termos
+        sobre = (set(g.split()) - PARADAS - {"teatro"}) & termos
         if sobre:
             pontos += min(1.5, 0.5 * len(sobre))
         elif SequenceMatcher(None, g, normal).ratio() >= 0.82:
