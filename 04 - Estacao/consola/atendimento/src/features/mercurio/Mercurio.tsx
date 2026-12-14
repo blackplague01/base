@@ -856,10 +856,10 @@ export function Mercurio({
               const ultimoPasseMesa = [...reps]
                 .reverse()
                 .find((r) => r.modo === 'passar' || !!(r.acao_requerida || '').trim())
-              const donoMesa = /marcus/i.test(`${raiz.assunto} ${raiz.acao_requerida || ''}`)
-                ? 'Marcus'
-                : raiz.para || 'Raven'
-              const vezAtual = raiz.resolvido ? null : ultimoPasseMesa?.para || donoMesa
+              const donoMesa =
+                raiz.para ||
+                (/marcus/i.test(`${raiz.assunto} ${raiz.acao_requerida || ''}`) ? 'Marcus' : 'Raven')
+              const vezAtual = raiz.resolvido ? null : raiz.para || ultimoPasseMesa?.para || donoMesa
               const penMesa = (() => {
                 const ini = new Date(raiz.quando).getTime()
                 const pausaMsM = (raiz.pausas ?? []).reduce((soma, p) => {
