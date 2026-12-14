@@ -353,6 +353,7 @@ _HANDLES_CASA = frozenset({"@raven", "@mercurio", "@mercúrio", "@marcus", "@art
 _RE_HANDLE = re.compile(r"(?<!\w)@[A-Za-zÀ-ÿ0-9._]{2,40}\b")
 _RE_ID_CRU = re.compile(r"\b(?:chm|msg|inv)_[A-Za-z0-9_]+\b")
 _RE_ISO_TS = re.compile(r"\b\d{4}-\d{2}-\d{2}T(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?\b")
+_RE_DATA_ISO = re.compile(r"\b\d{4}-(\d{2})-(\d{2})\b")
 _RE_CAB_PULSO = re.compile(
     r"^(?:Do meu pulso|Resposta de emergencia do pulso)\s*\([^)]*\):\s*",
     re.IGNORECASE,
@@ -426,6 +427,12 @@ def cercar_saida_boca(
         return m.group(1)
 
     s = _RE_ISO_TS.sub(_sub_iso, s)
+
+    def _sub_data_iso(m: re.Match[str]) -> str:
+        cortes["iso"] += 1
+        return f"{m.group(2)}/{m.group(1)}"
+
+    s = _RE_DATA_ISO.sub(_sub_data_iso, s)
     s = re.sub(r"[ \t]{2,}", " ", s).strip()
 
     sufixo = "… Resto no livrinho — peça o detalhe."

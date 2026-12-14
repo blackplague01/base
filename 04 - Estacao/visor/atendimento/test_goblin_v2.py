@@ -253,6 +253,16 @@ class GoblinCercaSaidaTest(unittest.TestCase):
         self.assertLess(pontuar_patch("dia igual sol teatro sim ou nao?", p), 3.0)
         self.assertGreaterEqual(pontuar_patch("matriz fundo igual sim ou nao?", p), 3.0)
 
+    def test_cerca_converte_data_iso_para_dd_mm(self):
+        from goblin_v2 import cercar_saida_boca
+
+        limpo, cortes = cercar_saida_boca("Post #54 previsto 2026-12-11 e #55 em 2026-12-12.")
+        self.assertNotIn("2026-12-11", limpo)
+        self.assertNotIn("2026-12-12", limpo)
+        self.assertIn("11/12", limpo)
+        self.assertIn("12/12", limpo)
+        self.assertEqual(cortes["iso"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

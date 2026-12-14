@@ -56,8 +56,6 @@ def perguntar_ollama(
         blocos_sys.append("RETRATO ATUAL DO PALACIO:\n" + retrato[:1100])
     if contexto:
         blocos_sys.append("CONTEXTO RELEVANTE:\n" + contexto[:500])
-    if ultima_frase:
-        blocos_sys.append(f"ULTIMA FRASE (evita repetir igual): {ultima_frase[:200]}")
 
     payload: dict[str, Any] = {
         "model": nome_modelo,

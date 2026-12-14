@@ -2267,6 +2267,32 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     # Guardas estruturais antes do loop exato (13/12): a migalha viva e a
     # resposta por dono com numeros vencem a frase estatica de patch nas
     # intencoes de pendencias/dono — patch continua fallback fora da guarda.
+    # Ordem da Cao (14/12): saudacao curta responde cumprimento sem placar da campanha;
+    # pergunta de atendimento responde agenda/chamados sem trocar para posts vencidos.
+    _t_limpo = re.sub(r"[!?.,;:]+", " ", t).strip()
+    _pede_quadro = _tem("pendenc", "status", "resumo", "campanha", "post", "vencid", "atrasad", "chamado", "atendimento")
+    if not _pede_quadro and re.match(r"^(?:oi|ola|olá|bom dia|boa tarde|boa noite)(?:\s+goblin)?(?:\s*,?\s*sou\s+(?:a\s+|o\s+)?[a-zà-ÿ0-9_]+)?$", _t_limpo):
+        _m_sou = re.search(r"sou\s+(?:a\s+|o\s+)?([a-zà-ÿ0-9_]+)", _t_limpo)
+        _quem = _m_sou.group(1).capitalize() if _m_sou else "Marcus"
+        if _quem.lower() in ("cao", "cão"):
+            _quem = "Cão"
+        return f"Olá, {_quem} — sou o Goblin, vigia do Palácio do Marcus, à escuta."
+    if _tem("atendimento") and not _tem("campanha", "post", "publicac", "publicaç", "story", "stories"):
+        _ag_seg = ""
+        for _ln in retrato.splitlines():
+            if _ln.startswith("AGENDA HOJE:"):
+                _ag_seg = _ln.split(":", 1)[1].strip()
+                break
+        _ch_seg = seg.get("CHAMADOS ABERTOS do Palacio") or "nenhum aberto"
+        if _ag_seg:
+            _ag_sem_nomes = re.sub(r"\s*\([^)]*\)", "", _ag_seg).strip()
+            return f"Atendimento hoje: {_ag_sem_nomes}. Chamados do Palácio: {_ch_seg}."
+        return f"Atendimento hoje: não consta detalhe além dos chamados ({_ch_seg})."
+    if _tem("tem que ter no post", "precisa no post", "checklist do post", "estrutura do post"):
+        return (
+            "No post tem de ter: nome, legenda e formato; estrutura = 1 capa + 1 ou mais frames + 1 final "
+            "(feed 4:5 1408x1760, story/reel 9:16 1080x1920, matriz intacta, aval do Marcus antes do final)."
+        )
     _dono_pend = _pendencias_dono(t)
     if _dono_pend:
         _migalha = _migalha_pendencias(seg, _dono_pend)

@@ -111,10 +111,11 @@ def _perguntar_hub(mensagem: str, hub_base: str = HUB_BASE_URL, timeout_s: float
         )
         if st.get("estado") != "a_correr":
             resp = str(st.get("resposta") or "").strip()
+            mod = str(st.get("modelo") or "desconhecido").replace(" ", "_")[:48]
             if resp:
-                return resp, "hub_ok"
+                return resp, f"hub_ok:{mod}"
             erro = str(st.get("erro") or "sem resposta do Goblin")
-            return f"Sem resposta agora ({erro}); sigo de vigia.", "hub_erro"
+            return f"Sem resposta agora ({erro}); sigo de vigia.", f"hub_erro:{mod}"
         time.sleep(0.8)
     return "O provider demorou alem do limite; sigo de vigia.", "hub_timeout"
 
