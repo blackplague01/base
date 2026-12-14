@@ -1031,6 +1031,29 @@ export function DebugArtes({ dados }: { dados?: DebugArtesDados }) {
               }}
               onIniciarArrasto={iniciarArrasto}
               onLargarSobre={largarSobre}
+              onEditarPost={async (pid, campos) => {
+                await chamarArte('/ponte-admin/arte/unidade', {
+                  nome: deckItem.nome,
+                  grupo: deckItem.grupo,
+                  acao_pub: 'editar_post',
+                  palacio_id: pid,
+                  ...campos,
+                })
+                setDragMsg(`Post #${pid} atualizado.`)
+                void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+                void qc.invalidateQueries({ queryKey: ['palacio'] })
+              }}
+              onDefinirPapelCarta={async (it, papel, pid) => {
+                await chamarArte('/ponte-admin/arte/unidade', {
+                  nome: it.nome,
+                  grupo: it.grupo,
+                  finalidade: papel,
+                  papel,
+                  ...(pid != null ? { palacio_id: pid } : {}),
+                })
+                setDragMsg(`Papel de “${it.nome}” definido como ${papel}.`)
+                void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+              }}
             />
           ) : !pilhaSelecionada && grupo === '' ? (
             <PilhasView

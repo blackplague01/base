@@ -963,6 +963,27 @@ def _guardar_unidade_arte(payload: dict[str, Any]) -> dict[str, Any]:
                 "palacio_ids": vinculados,
             }
 
+        if acao_pub == "editar_post":
+            if palacio_id is None:
+                raise ValueError("palacio_id obrigatorio")
+            if (
+                con.execute(
+                    "SELECT id FROM palacio_itens WHERE id = ?", (palacio_id,)
+                ).fetchone()
+                is None
+            ):
+                raise ValueError("publicacao nao encontrada")
+            campos_post: dict[str, Any] = {}
+            for _cp in ("texto", "observacao", "dia", "hora", "formato", "estado_post", "materia", "link_publicado"):
+                if _cp in payload:
+                    campos_post[_cp] = str(payload.get(_cp) or "").strip()
+            if "texto" in campos_post and not campos_post["texto"]:
+                raise ValueError("nome do post nao pode ficar vazio")
+            item_att = palacio_mod.atualizar(con, palacio_id, campos_post) if campos_post else None
+            con.commit()
+            invalidar_cache_debug()
+            return {"ok": True, "acao": "editar_post", "palacio_id": palacio_id, "item": item_att}
+
         if acao_pub in ("adicionar", "remover", "mover"):
             if palacio_id is None:
                 raise ValueError("palacio_id obrigatorio")

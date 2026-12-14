@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import type { DebugArteItem, DebugArtesDados } from '../mercurio/ponteMercurio'
 import {
@@ -255,6 +256,20 @@ interface DeckLeitorProps {
   onCopiarParaEditar: (it: DebugArteItem) => Promise<void>
   onIniciarArrasto: (e: React.DragEvent, it: DebugArteItem) => void
   onLargarSobre: (e: React.DragEvent, destinoItem?: DebugArteItem) => void
+  onEditarPost?: (
+    palacioId: number,
+    campos: {
+      texto: string
+      observacao: string
+      dia: string
+      hora: string
+      formato: string
+      estado_post: string
+      materia: string
+      link_publicado: string
+    },
+  ) => Promise<void>
+  onDefinirPapelCarta?: (it: DebugArteItem, papel: string, palacioId?: number | null) => Promise<void>
 }
 
 export function DeckLeitor({
@@ -289,6 +304,8 @@ export function DeckLeitor({
   onCopiarParaEditar,
   onIniciarArrasto,
   onLargarSobre,
+  onEditarPost,
+  onDefinirPapelCarta,
 }: DeckLeitorProps) {
   const pubDoDeck = deckItem.pub ?? deckItem.publicacoes?.[0]
   const pidDoDeck = deckItem.palacio_id ?? pubDoDeck?.palacio_id ?? pilhaAtual?.palacio_ids?.[0]
@@ -310,6 +327,76 @@ export function DeckLeitor({
           .flatMap((g) => g.itens ?? [])
           .find((x) => x.palacio_id === pidDoDeck && x.publicacoes?.length)?.publicacoes?.[0]
       : undefined)
+
+  const [editandoPost, setEditandoPost] = useState(false)
+  const [salvandoPost, setSalvandoPost] = useState(false)
+  const [salvandoPapel, setSalvandoPapel] = useState(false)
+  const [edTexto, setEdTexto] = useState('')
+  const [edLegenda, setEdLegenda] = useState('')
+  const [edDia, setEdDia] = useState('')
+  const [edHora, setEdHora] = useState('')
+  const [edFormato, setEdFormato] = useState('post')
+  const [edEstado, setEdEstado] = useState('planejado')
+  const [edMateria, setEdMateria] = useState('')
+  const [edLink, setEdLink] = useState('')
+
+  useEffect(() => {
+    setEditandoPost(false)
+  }, [pidDoDeck, pilhaSelecionada])
+
+  const abrirEdicaoPost = () => {
+    setEdTexto(pubDaPilha?.texto || deckItem.titulo || '')
+    setEdLegenda(pubDaPilha?.observacao || '')
+    setEdDia(pubDaPilha?.dia || deckItem.dia_palacio || '')
+    setEdHora(pubDaPilha?.hora || '')
+    setEdFormato(pubDaPilha?.formato || deckItem.formato || 'post')
+    setEdEstado(pubDaPilha?.estado_post || 'planejado')
+    setEdMateria(pubDaPilha?.materia || deckItem.serie || '')
+    setEdLink(pubDaPilha?.link_publicado || '')
+    setEditandoPost(true)
+  }
+
+  const salvarEdicaoPost = async () => {
+    if (pidDoDeck == null || !onEditarPost) return
+    const nomeLimpo = edTexto.trim()
+    if (!nomeLimpo) {
+      window.alert('Informe o nome do post.')
+      return
+    }
+    setSalvandoPost(true)
+    try {
+      await onEditarPost(pidDoDeck, {
+        texto: nomeLimpo,
+        observacao: edLegenda.trim(),
+        dia: edDia.trim(),
+        hora: edHora.trim(),
+        formato: edFormato,
+        estado_post: edEstado,
+        materia: edMateria.trim(),
+        link_publicado: edLink.trim(),
+      })
+      setEditandoPost(false)
+    } finally {
+      setSalvandoPost(false)
+    }
+  }
+
+  const papelAtualCarta = (
+    deckItem.papel ||
+    deckItem.publicacoes?.find((v) => v.palacio_id === pidDoDeck)?.papel ||
+    deckItem.finalidade ||
+    ''
+  )
+    .toLowerCase()
+    .trim()
+
+  const PAPEIS_CARTA = [
+    ['capa', 'Capa'],
+    ['frame', 'Frame'],
+    ['final', 'Final'],
+    ['matriz', 'Matriz'],
+    ['fundo', 'Fundo'],
+  ] as const
 
   const primitivasDe = (it: DebugArteItem): DebugArteItem[] => {
     const stem = it.nome.replace(/\.[^.]+$/, '')
@@ -552,8 +639,19 @@ export function DeckLeitor({
 
         <aside className="w-full shrink-0 space-y-2 lg:w-72">
           <div className="rounded-[8px] border border-accent/30 bg-accent/5 p-2.5">
-            <div className="text-[10px] font-semibold uppercase tracking-wide text-muted">
-              {pilhaAtual?.tipo === 'story' ? 'Informações do story' : 'Informações do post'}
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                {pilhaAtual?.tipo === 'story' ? 'Informações do story' : 'Informações do post'}
+              </div>
+              {pidDoDeck != null && pubDaPilha && onEditarPost && !editandoPost && (
+                <button
+                  type="button"
+                  onClick={abrirEdicaoPost}
+                  className="rounded border border-accent/50 bg-accent/15 px-2 py-0.5 text-[10px] font-semibold text-accent hover:bg-accent/25"
+                >
+                  Editar post
+                </button>
+              )}
             </div>
             <div className="mt-1 text-[12px] font-semibold text-txt">
               {pubDaPilha?.texto ||
@@ -591,6 +689,19 @@ export function DeckLeitor({
                     'Estrutura',
                     (() => {
                       const tot = listaDeck.length
+                      const papeis = listaDeck.map((x) => (x.papel || x.finalidade || '').toLowerCase())
+                      const nCapa = papeis.filter((p) => p.includes('capa')).length
+                      const nFrame = papeis.filter((p) => p.includes('frame')).length
+                      const nFinal = papeis.filter((p) => p.includes('final')).length
+                      if (nCapa || nFrame || nFinal) {
+                        return [
+                          nCapa ? `${nCapa} capa` : '',
+                          nFrame ? `${nFrame} frame(s)` : '',
+                          nFinal ? `${nFinal} final` : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')
+                      }
                       const fin = listaDeck.filter((x) => estadoArteDe(x) === 'final').length
                       const mat = listaDeck.filter((x) => estadoArteDe(x) === 'matriz').length
                       if (tot <= 1) return `${tot} carta (${fin ? 'final' : mat ? 'matriz' : 'formação'})`
@@ -632,14 +743,129 @@ export function DeckLeitor({
                   </div>
                 ))}
             </dl>
-            <div className="mt-2 border-t border-line/70 pt-2">
-              <div className="text-[10px] uppercase tracking-wide text-muted">Legenda do post</div>
-              <p className="mt-0.5 whitespace-pre-wrap break-words text-[11px] leading-relaxed text-txt/90">
-                {pubDaPilha?.observacao?.trim() || (
-                  <span className="italic text-muted">Sem legenda cadastrada no Palácio.</span>
-                )}
-              </p>
-            </div>
+            {editandoPost ? (
+              <div className="mt-2 space-y-2 border-t border-line/70 pt-2 text-[11px]">
+                <label className="block">
+                  <span className="text-[10px] uppercase tracking-wide text-muted">Nome do post</span>
+                  <input
+                    type="text"
+                    value={edTexto}
+                    onChange={(e) => setEdTexto(e.target.value)}
+                    className="mt-0.5 w-full rounded border border-line bg-panel px-2 py-1 text-[11.5px] text-txt"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-[10px] uppercase tracking-wide text-muted">
+                    Legenda (pode ficar vazia para story)
+                  </span>
+                  <textarea
+                    rows={4}
+                    value={edLegenda}
+                    onChange={(e) => setEdLegenda(e.target.value)}
+                    placeholder="Opcional — deixe vazio para story"
+                    className="mt-0.5 w-full rounded border border-line bg-panel px-2 py-1 text-[11.5px] text-txt"
+                  />
+                </label>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <label className="block">
+                    <span className="text-[10px] uppercase tracking-wide text-muted">Dia</span>
+                    <input
+                      type="text"
+                      value={edDia}
+                      onChange={(e) => setEdDia(e.target.value)}
+                      placeholder="YYYY-MM-DD"
+                      className="mt-0.5 w-full rounded border border-line bg-panel px-2 py-1 text-[11px] text-txt"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="text-[10px] uppercase tracking-wide text-muted">Hora</span>
+                    <input
+                      type="text"
+                      value={edHora}
+                      onChange={(e) => setEdHora(e.target.value)}
+                      placeholder="12:00"
+                      className="mt-0.5 w-full rounded border border-line bg-panel px-2 py-1 text-[11px] text-txt"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="text-[10px] uppercase tracking-wide text-muted">Formato</span>
+                    <select
+                      value={edFormato}
+                      onChange={(e) => setEdFormato(e.target.value)}
+                      className="mt-0.5 w-full rounded border border-line bg-panel px-1.5 py-1 text-[11px] text-txt"
+                    >
+                      <option value="post">post</option>
+                      <option value="story">story</option>
+                      <option value="carrossel">carrossel</option>
+                      <option value="reels">reels</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-[10px] uppercase tracking-wide text-muted">Estado</span>
+                    <select
+                      value={edEstado}
+                      onChange={(e) => setEdEstado(e.target.value)}
+                      className="mt-0.5 w-full rounded border border-line bg-panel px-1.5 py-1 text-[11px] text-txt"
+                    >
+                      <option value="planejado">Planejado</option>
+                      <option value="aprovado">Aprovado</option>
+                      <option value="agendado">Agendado</option>
+                      <option value="publicado">Publicado</option>
+                    </select>
+                  </label>
+                </div>
+                <label className="block">
+                  <span className="text-[10px] uppercase tracking-wide text-muted">Série / Matéria</span>
+                  <input
+                    type="text"
+                    value={edMateria}
+                    onChange={(e) => setEdMateria(e.target.value)}
+                    className="mt-0.5 w-full rounded border border-line bg-panel px-2 py-1 text-[11px] text-txt"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-[10px] uppercase tracking-wide text-muted">Link publicado</span>
+                  <input
+                    type="text"
+                    value={edLink}
+                    onChange={(e) => setEdLink(e.target.value)}
+                    placeholder="https://instagram.com/..."
+                    className="mt-0.5 w-full rounded border border-line bg-panel px-2 py-1 text-[11px] text-txt"
+                  />
+                </label>
+                <div className="flex gap-1.5 pt-1">
+                  <button
+                    type="button"
+                    disabled={salvandoPost}
+                    onClick={() => void salvarEdicaoPost()}
+                    className="flex-1 rounded-[7px] border border-accent bg-accent/20 px-2.5 py-1 text-[11px] font-semibold text-accent hover:bg-accent/30 disabled:opacity-50"
+                  >
+                    {salvandoPost ? 'Salvando…' : 'Salvar post'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={salvandoPost}
+                    onClick={() => setEditandoPost(false)}
+                    className="rounded-[7px] border border-line bg-panel px-2.5 py-1 text-[11px] text-muted hover:text-txt"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-2 border-t border-line/70 pt-2">
+                <div className="text-[10px] uppercase tracking-wide text-muted">Legenda do post</div>
+                <p className="mt-0.5 whitespace-pre-wrap break-words text-[11px] leading-relaxed text-txt/90">
+                  {pubDaPilha?.observacao?.trim() || (
+                    <span className="italic text-muted">
+                      {pubDaPilha?.formato === 'story'
+                        ? 'Sem legenda (story).'
+                        : 'Sem legenda cadastrada no Palácio.'}
+                    </span>
+                  )}
+                </p>
+              </div>
+            )}
             <div className="mt-2 flex flex-col gap-1.5 border-t border-line pt-2">
               <button
                 type="button"
@@ -668,6 +894,40 @@ export function DeckLeitor({
             <div className="text-[10px] font-semibold uppercase tracking-wide text-muted">
               Informações da carta
             </div>
+            {onDefinirPapelCarta && (
+              <div className="mt-2">
+                <div className="text-[10px] uppercase tracking-wide text-muted">
+                  Papel deste arquivo na pilha
+                </div>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {PAPEIS_CARTA.map(([valor, rot]) => {
+                    const ativo = papelAtualCarta === valor || papelAtualCarta.includes(valor)
+                    return (
+                      <button
+                        key={valor}
+                        type="button"
+                        disabled={salvandoPapel || unidadeGuardando}
+                        onClick={async () => {
+                          setSalvandoPapel(true)
+                          try {
+                            await onDefinirPapelCarta(deckItem, valor, pidDoDeck)
+                          } finally {
+                            setSalvandoPapel(false)
+                          }
+                        }}
+                        className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold transition ${
+                          ativo
+                            ? 'border-accent bg-accent/25 text-accent'
+                            : 'border-line bg-panel text-muted hover:border-accent/50 hover:text-txt'
+                        } disabled:opacity-50`}
+                      >
+                        {rot}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <span
                 className={`rounded-full px-1.5 py-0.5 text-[9.5px] font-bold uppercase ${
