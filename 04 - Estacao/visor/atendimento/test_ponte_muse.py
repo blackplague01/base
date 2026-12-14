@@ -1639,6 +1639,19 @@ def testar_rastreio_sino_goblin() -> None:
         _, mud4 = ch.rastrear_chamados_vistos_goblin(m2, mapa3, inv_path=inv_p, agora=agora)
         ok(mud4 == [], "batida sem mudanca nao repete alerta")
 
+        # Reaberto (Cao, 14/12): fechado->aberto reage 1x como regressao e guarda o estado
+        inv_p.write_text(json.dumps({"invocacoes": []}), encoding="utf-8")
+        m3 = [{**m1[0], "resolvido": False}]
+        mapa4, mud5 = ch.rastrear_chamados_vistos_goblin(m3, mapa3, inv_path=inv_p, agora=agora)
+        ok(mapa4.get("chm_proj1") == "reaberto" and len(mud5) == 1 and "reabriu após fechado (regressão)" in mud5[0], "fechado->reaberto reage 1 vez como regressao")
+        mapa5, mud6 = ch.rastrear_chamados_vistos_goblin(m3, mapa4, inv_path=inv_p, agora=agora)
+        ok(mapa5.get("chm_proj1") == "reaberto" and mud6 == [], "reaberto sem mudanca nao repete alerta")
+
+        # Reaberto -> em_execucao volta ao fluxo normal com anuncio proprio
+        inv_p.write_text(json.dumps({"invocacoes": [{"id": "inv_x", "fio_id": "chm_proj1", "estado": "em_curso", "citado": "Raven", "pegou_em": "2026-12-14T15:55:00+00:00", "lease_expira_em": "2026-12-14T16:30:00+00:00"}]}), encoding="utf-8")
+        mapa6, mud7 = ch.rastrear_chamados_vistos_goblin(m3, mapa5, inv_path=inv_p, agora=agora)
+        ok(mapa6.get("chm_proj1") == "em_execucao" and len(mud7) == 1 and "entrou em execução (Raven)" in mud7[0], "reaberto->em_execucao volta ao fluxo")
+
 
 def testar_sino_destilacao_contexto() -> None:
     from atendimento import chamados_higiene as ch

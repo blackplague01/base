@@ -750,9 +750,15 @@ def enriquecer_chamados_mesa(
     *,
     inv_path: Path = _INVOCACOES_MESA_PATH,
     agora: datetime | None = None,
+    sino_acompanhados: dict[str, str] | None = None,
 ) -> list[dict[str, Any]]:
     """Enriquece cada chamado para a aba Mesa com dono (incl. Cao), estado vivo/lease e tipo."""
     leases = _leases_ativos_por_fio(inv_path=inv_path, agora=agora)
+    if sino_acompanhados is None:
+        try:
+            sino_acompanhados = json.loads((Path(__file__).resolve().parent / "pulso_goblin.json").read_text(encoding="utf-8")).get("sino_acompanhados") or {}
+        except (OSError, ValueError, AttributeError):
+            sino_acompanhados = {}
     saida: list[dict[str, Any]] = []
     for m in mensagens:
         item = dict(m)
@@ -798,7 +804,10 @@ def enriquecer_chamados_mesa(
                         quem = para_ef or "Marcus"
                     item["aguardando_quem"] = f"aguardando {quem}"
                 else:
-                    item["estado_mesa"] = "aberto"
+                    # Reaberto (Cao, 14/12): o mapa do pulso guarda a transicao
+                    # fechado->aberto; enquanto ela for a ultima vista, o fio
+                    # fica neste estado de regressao (nao e filtro novo de base).
+                    item["estado_mesa"] = "reaberto" if str((sino_acompanhados or {}).get(cid) or "") == "reaberto" else "aberto"
         saida.append(item)
     return saida
 
@@ -907,8 +916,8 @@ def rastrear_chamados_vistos_goblin(
     agora: datetime | None = None,
 ) -> tuple[dict[str, str], list[str]]:
     """Acompanha chamados marcados com o sino do Goblin e sinaliza mudancas de estado."""
-    enr = enriquecer_chamados_mesa(mensagens, inv_path=inv_path, agora=agora)
     ant = dict(mapa_anterior or {})
+    enr = enriquecer_chamados_mesa(mensagens, inv_path=inv_path, agora=agora, sino_acompanhados=ant)
     novo_mapa: dict[str, str] = {}
     mudancas: list[str] = []
     for item in enr:
@@ -918,6 +927,13 @@ def rastrear_chamados_vistos_goblin(
         if not str(item.get("sino_visto_em") or ""):
             continue
         est = str(item.get("estado_mesa") or "aberto")
+        # Reaberto (Cao, 14/12): fechado que volta a aberto e' regressao — reage
+        # 1x, guarda o estado no mapa do pulso e volta ao fluxo sem repetir.
+        if ant.get(cid) == "fechado" and est == "aberto":
+            novo_mapa[cid] = "reaberto"
+            assunto_r = " ".join(str(item.get("assunto") or "chamado").split())[:56]
+            mudancas.append(f"Sino: «{assunto_r}» reabriu após fechado (regressão) — vigia reacende")
+            continue
         novo_mapa[cid] = est
         if cid in ant and ant[cid] != est:
             assunto = " ".join(str(item.get("assunto") or "chamado").split())[:56]

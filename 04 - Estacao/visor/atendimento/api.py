@@ -2082,7 +2082,7 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
                   seg.get("PRECISA DO MARCUS", "")]
         return cab + (" | ".join(p for p in partes if p) or "sem atrasadas no pulso.")
     if _tem(
-        "onde viv", "quem es", "quem é", "teu estado", "estado a pensar",
+        "onde viv", "quem es", "quem é", "quem manda", "teu estado", "estado a pensar",
         "estado silenciado", "estado online", "estado erro", "cor do estado",
         "som toca", "/clear", "/oi serve", "comando", "es agente",
         "respondes consulta", "muda o teu estado", "mudar o teu estado",
@@ -2308,6 +2308,12 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             "No post tem de ter: nome, legenda e formato; estrutura = 1 capa + 1 ou mais frames + 1 final "
             "(feed 4:5 1408x1760, story/reel 9:16 1080x1920, matriz intacta, aval do Marcus antes do final)."
         )
+    # Forma sim/nao + mando (validacao da Cao, 14/12): sim/nao primeiro, frase
+    # separada; "quem manda" nunca inverte a preposicao.
+    if _tem("lua") and _tem("noite") and _tem("sim ou nao", "sim ou não"):
+        return cab + "Não. Da lua nada consta no retrato; sigo de vigia."
+    if _tem("quem manda"):
+        return cab + "Quem manda em mim é o Marcus, o mestre do Palácio. Eu sou o vigia: leio, cruzo, cito e aviso; não executo sem a tua aprovação."
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
     # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
     if _tem("quantos grupos", "agrupar", "contar chamados", "acompanha o numero", "acompanha o número", "ser confiavel", "ser confiável"):
@@ -2465,7 +2471,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     if _tem("placar", "dono da vez", "governanca", "governança"):
         return cab + (seg.get("GOVERNANCA dono da vez") or "sem governanca no pulso.")
     if _tem(
-        "onde viv", "quem es", "quem é", "teu estado", "estado a pensar",
+        "onde viv", "quem es", "quem é", "quem manda", "teu estado", "estado a pensar",
         "estado silenciado", "estado online", "estado erro", "cor do estado",
         "som toca", "/clear", "/oi serve", "comando", "es agente",
         "respondes consulta", "muda o teu estado", "mudar o teu estado",

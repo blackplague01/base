@@ -118,7 +118,7 @@ Rastreio entre batidas (`rastrear_chamados_vistos_goblin`): só fios com `sino_v
 
 | Eixo | Valores oficiais hoje | Onde se vê |
 |---|---|---|
-| Estado Mesa | `aberto`, `em_execucao`, `aguardando`, `fechado` (+ overlay `pausado`) | filtro Estado + chip colorido |
+| Estado Mesa | `aberto`, `reaberto`, `em_execucao`, `aguardando`, `fechado` (+ overlay `pausado`) | filtro Estado + chip colorido |
 | Tipo Mesa | `projeto`, `ajuste`, `post`, `campanha`, `sistema`, `geral` | filtro Tipo + chip no cartão |
 | Dono (filtro) | `Todos`, `Raven`, `Mercurio`, `Marcus`, `Cão` | filtro Dono (autor efetivo) |
 | Prioridade (registo) | `urgente`, `alta`, `normal` | chip cru com a prioridade |
@@ -128,7 +128,7 @@ Rastreio entre batidas (`rastrear_chamados_vistos_goblin`): só fios com `sino_v
 
 ## 9. Lacunas encontradas (sem corrigir nesta auditoria)
 
-1. `reaberto` não é estado da Mesa: um chamado reaberto volta a `aberto` (ou `aguardando`/`em_execucao` pelas regras). A animação `goblin-reaberto` existe como entrega da Cão a compilar, mas sem categoria de filtro própria.
+1. ~~`reaberto` não é estado da Mesa~~ **Compilado na execução da Cão (14/12):** transição `fechado → aberto` por ID no pulso/sino anuncia uma vez como regressão, guarda `reaberto` no mapa acompanhado (sem repetir sem mudança), volta ao fluxo em execução/aguardando/fechado e tem teste permanente em `test_ponte_muse.py`; a Mesa ganhou filtro, chip e avatar `goblin-reaberto.mp4`.
 2. `aprovacao` e `incidente` não têm tipo da Mesa: caem em `geral` salvo regex de assunto; a aprovação compensa-se pelo estado `aguardando`.
 3. `pausado` não é filtrável: é overlay de cartão (pausa aberta), invisível para o filtro de Estado.
 4. O modo do sino (`visto`/`acompanhando`) não é filtrável: é estado do avatar por fio, não eixo da lista.

@@ -14,6 +14,7 @@ import {
   GitCommitHorizontal,
   Radio,
   RefreshCw,
+  RotateCcw,
   ShieldAlert,
   Terminal,
   Trophy,
@@ -109,7 +110,7 @@ export function Mercurio({
       void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
     },
   })
-  const [filtroMesa, setFiltroMesa] = useState<'aberto' | 'em_execucao' | 'aguardando' | 'fechado' | 'todos'>('aberto')
+  const [filtroMesa, setFiltroMesa] = useState<'aberto' | 'reaberto' | 'em_execucao' | 'aguardando' | 'fechado' | 'todos'>('aberto')
   const [agenteMesa, setAgenteMesa] = useState<'Todos' | 'Raven' | 'Mercurio' | 'Marcus' | 'Cão'>('Todos')
   const [tipoMesa, setTipoMesa] = useState<'todos' | 'projeto' | 'ajuste' | 'post' | 'campanha' | 'sistema' | 'geral'>('todos')
 
@@ -405,7 +406,7 @@ export function Mercurio({
       }
       return String(ultimaAtividade(b)).localeCompare(String(ultimaAtividade(a)))
     })
-  const estadoDe = (r: (typeof raizesDialogo)[number]): 'aberto' | 'em_execucao' | 'aguardando' | 'fechado' =>
+  const estadoDe = (r: (typeof raizesDialogo)[number]): 'aberto' | 'reaberto' | 'em_execucao' | 'aguardando' | 'fechado' =>
     r.estado_mesa ?? (r.resolvido ? 'fechado' : r.modo === 'em_curso' ? 'em_execucao' : 'aberto')
   const tipoDe = (r: (typeof raizesDialogo)[number]): 'projeto' | 'ajuste' | 'post' | 'campanha' | 'sistema' | 'geral' =>
     r.tipo_mesa ?? (r.categoria === 'campanha' ? 'campanha' : r.categoria === 'post' ? 'post' : r.categoria === 'sistema' ? 'sistema' : 'geral')
@@ -423,6 +424,7 @@ export function Mercurio({
       (tipoMesa === 'todos' || tipoDe(r) === tipoMesa),
   )
   const nAbertoMesa = basePorAgenteETipo.filter((r) => estadoDe(r) === 'aberto').length
+  const nReabertoMesa = basePorAgenteETipo.filter((r) => estadoDe(r) === 'reaberto').length
   const nExecMesa = basePorAgenteETipo.filter((r) => estadoDe(r) === 'em_execucao').length
   const nAguardMesa = basePorAgenteETipo.filter((r) => estadoDe(r) === 'aguardando').length
   const nFechadoMesa = basePorAgenteETipo.filter((r) => estadoDe(r) === 'fechado').length
@@ -633,6 +635,7 @@ export function Mercurio({
           {(
             [
               ['aberto', `Aberto (${nAbertoMesa})`],
+              ['reaberto', `Reaberto (${nReabertoMesa})`],
               ['em_execucao', `Em execução (${nExecMesa})`],
               ['aguardando', `Aguardando (${nAguardMesa})`],
               ['fechado', `Fechado (${nFechadoMesa})`],
@@ -799,7 +802,9 @@ export function Mercurio({
                             <>
                               <span
                                 className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold ${
-                                  est === 'fechado'
+                                  est === 'reaberto'
+                                    ? 'border-red-400/70 bg-red-950/50 text-red-200'
+                                    : est === 'fechado'
                                     ? 'border-emerald-500/45 bg-emerald-950/45 text-emerald-300'
                                     : est === 'em_execucao'
                                       ? 'border-violet-400/60 bg-violet-950/45 text-violet-200'
@@ -808,7 +813,12 @@ export function Mercurio({
                                         : 'border-rose-400/45 bg-rose-950/35 text-rose-200'
                                 }`}
                               >
-                                {est === 'fechado' ? (
+                                {est === 'reaberto' ? (
+                                  <>
+                                    <RotateCcw size={11} className="shrink-0" />
+                                    Reaberto (regressão)
+                                  </>
+                                ) : est === 'fechado' ? (
                                   <>
                                     <CheckCircle2 size={11} className="shrink-0" />
                                     {`Fechado por ${raiz.fechado_por || raiz.resolvido_por || '—'}${raiz.resolvido_em ? ` · ${formatarHora(raiz.resolvido_em)}` : ''}`}
@@ -843,7 +853,14 @@ export function Mercurio({
                                 const modoSino = raiz.sino_modo || (sinoEm ? 'visto' : '')
                                 const menuAberto = menuSinoAberto === raiz.id
                                 const infoGoblin =
-                                  est === 'fechado'
+                                  est === 'reaberto'
+                                    ? {
+                                        arq: 'goblin-reaberto.mp4',
+                                        titulo: 'Reaberto — regressão',
+                                        desc: 'Fechado voltou a aberto — o Goblin reacende a vigia neste fio.',
+                                        borda: 'border-red-400/70 ring-red-400/30',
+                                      }
+                                    : est === 'fechado'
                                     ? {
                                         arq: 'goblin-fechado.mp4',
                                         titulo: 'Fechado no livrinho',

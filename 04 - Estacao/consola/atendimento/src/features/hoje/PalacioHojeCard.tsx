@@ -264,7 +264,7 @@ function AvatarGoblin({
   /** MVP Goblin animado por estado (spec c482a3e + adendo 12/12): video
    * MP4 por cima do poster estatico; sem ficheiro ou com reduzir-movimento
    * fica a imagem. 'lacuna'/'aprendido' sao slots prontos para o pack 2. */
-  animacao?: 'observando' | 'inquieto' | 'bravo' | 'frenesi' | 'patch' | 'sino' | 'lacuna' | 'aprendido'
+  animacao?: 'observando' | 'inquieto' | 'bravo' | 'frenesi' | 'patch' | 'sino' | 'lacuna' | 'aprendido' | 'reaberto'
   /** Total de chamadas pendentes no sino (numero junto ao avatar). */
   chamadas?: number
 }) {
@@ -278,7 +278,9 @@ function AvatarGoblin({
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const rotuloAnimacao =
-    animacao === 'frenesi'
+    animacao === 'reaberto'
+      ? ' · reaberto (regressão)'
+      : animacao === 'frenesi'
       ? ' · frenesi'
       : animacao === 'inquieto'
         ? ' · inquieto'
@@ -315,18 +317,22 @@ function AvatarGoblin({
     return () => window.clearInterval(ciclo)
   }, [idleAtivo, reduzMovimento])
   const ehEstadoAnim =
-    animacao === 'observando' || animacao === 'inquieto' || animacao === 'bravo' || animacao === 'frenesi'
+    animacao === 'observando' || animacao === 'inquieto' || animacao === 'bravo' || animacao === 'frenesi' || animacao === 'reaberto'
   const nomeFicheiroAnim = quartaAtiva && idleAtivo
     ? 'goblin-quarta-parede'
     : idleAtivo && ehEstadoAnim
       ? 'goblin-idle-arcado-osso'
-      : animacao === 'frenesi' || (chamadas ?? 0) > 0
+      : animacao === 'reaberto'
+        ? 'goblin-reaberto'
+        : animacao === 'frenesi' || (chamadas ?? 0) > 0
         ? 'goblin-sino-frenetico'
         : animacao
           ? `goblin-${animacao}`
           : ''
   const descTooltipAnim =
-    nomeFicheiroAnim === 'goblin-sino-frenetico'
+    nomeFicheiroAnim === 'goblin-reaberto'
+      ? 'Reaberto — regressão: fechado voltou a aberto e a vigia reacende.'
+      : nomeFicheiroAnim === 'goblin-sino-frenetico'
       ? `Sino frenético — ${chamadas ?? 0} chamada(s) pendente(s) no sino do Palácio.`
       : nomeFicheiroAnim === 'goblin-quarta-parede'
         ? 'Quarta parede — o Goblin olha direto para você na tocaia.'
