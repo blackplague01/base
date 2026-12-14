@@ -12,14 +12,22 @@ import {
   FileText,
   FolderSync,
   GitCommitHorizontal,
+  MessageSquare,
+  Pencil,
   Radio,
   RefreshCw,
   RotateCcw,
+  Send,
   ShieldAlert,
   Terminal,
   Trophy,
 } from 'lucide-react'
 import { useState } from 'react'
+import {
+  tocarSomFechoComEstrela,
+  tocarSomFechoSimples,
+  tocarSomReaberto,
+} from '../../lib/somPainel'
 import { navegar, useRota } from '../../shell/useRota'
 import { pedirPonte, usePainelMercurio } from './ponteMercurio'
 import { MapaRegrasCard } from './MapaRegrasCard'
@@ -115,6 +123,83 @@ export function Mercurio({
   const [tipoMesa, setTipoMesa] = useState<'todos' | 'projeto' | 'ajuste' | 'post' | 'campanha' | 'sistema' | 'geral'>('todos')
   const [goblinFiltro, setGoblinFiltro] = useState<'todos' | 'sino' | 'acompanhando' | 'visto' | 'reaberto' | 'fechado'>('todos')
   const [buscaMesa, setBuscaMesa] = useState('')
+  const [acaoCard, setAcaoCard] = useState<{ id: string; modo: 'responder' | 'editar' | 'concluir' } | null>(null)
+  const [draftResp, setDraftResp] = useState('')
+  const [draftProvaFecho, setDraftProvaFecho] = useState('')
+  const [draftEditAssunto, setDraftEditAssunto] = useState('')
+  const [draftEditAcao, setDraftEditAcao] = useState('')
+  const [draftEditPara, setDraftEditPara] = useState('Raven')
+  const [draftEditPrio, setDraftEditPrio] = useState('normal')
+  const [flashCard, setFlashCard] = useState<{ id: string; tipo: 'estrela' | 'simples' | 'reaberto' } | null>(null)
+
+  const dispararFlash = (id: string, tipo: 'estrela' | 'simples' | 'reaberto') => {
+    setFlashCard({ id, tipo })
+    window.setTimeout(() => {
+      setFlashCard((atual) => (atual?.id === id ? null : atual))
+    }, 1800)
+  }
+
+  const responderFio = useMutation({
+    mutationFn: ({ id, mensagem }: { id: string; mensagem: string }) =>
+      pedirPonte<{ ok: boolean }>('/chamado/argumentar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ em_resposta_a: id, mensagem, autor: 'Marcus' }),
+      }),
+    onSuccess: () => {
+      setDraftResp('')
+      setAcaoCard(null)
+      setFeedback('Resposta registrada no fio da Mesa.')
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    },
+    onError: (err) => setFeedback(`Erro ao responder: ${err instanceof Error ? err.message : String(err)}`),
+  })
+
+  const editarFio = useMutation({
+    mutationFn: (body: { id: string; assunto: string; acao_requerida: string; para: string; prioridade: string }) =>
+      pedirPonte<{ ok: boolean }>('/chamado/editar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...body, autor: 'Marcus' }),
+      }),
+    onSuccess: () => {
+      setAcaoCard(null)
+      setFeedback('Chamado atualizado na Mesa.')
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    },
+    onError: (err) => setFeedback(`Erro ao editar: ${err instanceof Error ? err.message : String(err)}`),
+  })
+
+  const fecharOuReabrirFio = useMutation({
+    mutationFn: ({ id, resolvido, nota }: { id: string; resolvido: boolean; nota?: string }) =>
+      pedirPonte<{ ok: boolean; chamado?: { estrela_fecho?: boolean } }>('/chamado/resolver', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, resolvido, nota: nota || '', autor: 'Marcus' }),
+      }),
+    onSuccess: (res, vars) => {
+      setAcaoCard(null)
+      setDraftProvaFecho('')
+      if (vars.resolvido) {
+        if (res?.chamado?.estrela_fecho) {
+          tocarSomFechoComEstrela()
+          dispararFlash(vars.id, 'estrela')
+          setFeedback('★ Chamado fechado com prova — estrela de Fecho concedida ao Goblin!')
+        } else {
+          tocarSomFechoSimples()
+          dispararFlash(vars.id, 'simples')
+          setFeedback('Chamado fechado sem prova registrada (0★ anti-teatro).')
+        }
+      } else {
+        tocarSomReaberto()
+        dispararFlash(vars.id, 'reaberto')
+        setFeedback('Chamado reaberto — regressão sinalizada ao Goblin.')
+      }
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+      void qc.invalidateQueries({ queryKey: ['auditor-pulso'] })
+    },
+    onError: (err) => setFeedback(`Erro ao atualizar estado: ${err instanceof Error ? err.message : String(err)}`),
+  })
 
   const ingerirDrive = useMutation({
     mutationFn: () =>
@@ -915,8 +1000,17 @@ export function Mercurio({
                         classe: 'border-[#c9a227]/45 bg-[#c9a227]/10 text-[#c9a227]',
                         dica: 'Completar este chamado com prova concede 1 estrela de Fecho ao Goblin (+ Vigia no sino).',
                       }
+              const flashTipo = flashCard?.id === raiz.id ? flashCard.tipo : null
+              const classeFlash =
+                flashTipo === 'estrela'
+                  ? 'border-emerald-400/90 ring-2 ring-emerald-400/50 bg-emerald-950/25 shadow-[0_0_24px_rgba(52,211,153,0.35)]'
+                  : flashTipo === 'reaberto'
+                    ? 'border-red-400/90 ring-2 ring-red-400/45 bg-red-950/20'
+                    : flashTipo === 'simples'
+                      ? 'border-accent/70 ring-1 ring-accent/40'
+                      : 'border-line bg-panel2/50'
               return (
-                <div key={raiz.id} className="rounded-[10px] border border-line bg-panel2/50 p-2.5">
+                <div key={raiz.id} className={`rounded-[10px] border p-2.5 transition-all duration-300 ${classeFlash}`}>
                   <div className="flex items-start gap-3">
                     {/* Coluna esquerda estilo Reddit: Rail dedicado do Goblin (avatar 80px nítido + estado + estrela) */}
                     <div className="group/goblin relative flex w-[96px] shrink-0 flex-col items-center border-r border-line/60 pr-2.5">
@@ -1161,16 +1255,220 @@ export function Mercurio({
                             </span>
                           </div>
                         ))}
-                      {reps.length > 0 && (
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                        {reps.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFiosExpandidos((e) => ({ ...e, [raiz.id]: !e[raiz.id] }))
+                            }
+                            className="rounded-[6px] border border-line bg-panel px-2 py-0.5 text-accent hover:border-accent"
+                          >
+                            {fioAberto ? 'Recolher fio' : `Ver fio (${reps.length})`}
+                          </button>
+                        )}
                         <button
                           type="button"
-                          onClick={() =>
-                            setFiosExpandidos((e) => ({ ...e, [raiz.id]: !e[raiz.id] }))
-                          }
-                          className="mt-1 text-[10.5px] text-accent hover:underline"
+                          onClick={() => {
+                            setDraftResp('')
+                            setAcaoCard(
+                              acaoCard?.id === raiz.id && acaoCard.modo === 'responder'
+                                ? null
+                                : { id: raiz.id, modo: 'responder' },
+                            )
+                          }}
+                          className="inline-flex items-center gap-1 rounded-[6px] border border-line bg-panel px-2 py-0.5 text-muted hover:border-accent hover:text-txt"
                         >
-                          {fioAberto ? 'Recolher fio' : `Ver fio (${reps.length} resposta(s))`}
+                          <MessageSquare size={11} />
+                          Responder
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (acaoCard?.id === raiz.id && acaoCard.modo === 'editar') {
+                              setAcaoCard(null)
+                              return
+                            }
+                            setDraftEditAssunto(raiz.assunto || '')
+                            setDraftEditAcao(raiz.acao_requerida || '')
+                            setDraftEditPara(raiz.para || 'Raven')
+                            setDraftEditPrio(raiz.prioridade || 'normal')
+                            setAcaoCard({ id: raiz.id, modo: 'editar' })
+                          }}
+                          className="inline-flex items-center gap-1 rounded-[6px] border border-line bg-panel px-2 py-0.5 text-muted hover:border-accent hover:text-txt"
+                        >
+                          <Pencil size={11} />
+                          Editar
+                        </button>
+                        {!raiz.resolvido ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDraftProvaFecho('')
+                              setAcaoCard(
+                                acaoCard?.id === raiz.id && acaoCard.modo === 'concluir'
+                                  ? null
+                                  : { id: raiz.id, modo: 'concluir' },
+                              )
+                            }}
+                            className="inline-flex items-center gap-1 rounded-[6px] border border-emerald-500/45 bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                          >
+                            <CheckCircle2 size={11} />
+                            Concluir
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={fecharOuReabrirFio.isPending}
+                            onClick={() =>
+                              fecharOuReabrirFio.mutate({ id: raiz.id, resolvido: false })
+                            }
+                            className="inline-flex items-center gap-1 rounded-[6px] border border-amber-400/45 bg-amber-500/10 px-2 py-0.5 text-amber-200 hover:bg-amber-500/20 disabled:opacity-50"
+                          >
+                            <RotateCcw size={11} />
+                            Reabrir
+                          </button>
+                        )}
+                      </div>
+
+                      {acaoCard?.id === raiz.id && acaoCard.modo === 'responder' && (
+                        <div className="mt-2 flex flex-col gap-1.5 rounded-[8px] border border-accent/40 bg-panel p-2">
+                          <textarea
+                            rows={2}
+                            value={draftResp}
+                            onChange={(e) => setDraftResp(e.target.value)}
+                            placeholder="Escreva a resposta / decisão do Marcus neste fio…"
+                            className="rounded-[6px] border border-line bg-bg px-2 py-1 text-[11.5px] text-txt outline-none focus:border-accent"
+                          />
+                          <div className="flex justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setAcaoCard(null)}
+                              className="rounded-[6px] border border-line px-2 py-0.5 text-[10.5px] text-muted"
+                            >
+                              Cancelar
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!draftResp.trim() || responderFio.isPending}
+                              onClick={() =>
+                                responderFio.mutate({ id: raiz.id, mensagem: draftResp.trim() })
+                              }
+                              className="inline-flex items-center gap-1 rounded-[6px] bg-accent px-2.5 py-0.5 text-[10.5px] font-semibold text-black disabled:opacity-40"
+                            >
+                              <Send size={10} />
+                              Enviar resposta
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {acaoCard?.id === raiz.id && acaoCard.modo === 'editar' && (
+                        <div className="mt-2 flex flex-col gap-1.5 rounded-[8px] border border-accent/40 bg-panel p-2 text-[11px]">
+                          <input
+                            type="text"
+                            value={draftEditAssunto}
+                            onChange={(e) => setDraftEditAssunto(e.target.value)}
+                            placeholder="Assunto do chamado"
+                            className="rounded-[6px] border border-line bg-bg px-2 py-1 text-txt outline-none focus:border-accent"
+                          />
+                          <input
+                            type="text"
+                            value={draftEditAcao}
+                            onChange={(e) => setDraftEditAcao(e.target.value)}
+                            placeholder="Próximo passo (acao_requerida)"
+                            className="rounded-[6px] border border-line bg-bg px-2 py-1 text-txt outline-none focus:border-accent"
+                          />
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <select
+                              value={draftEditPara}
+                              onChange={(e) => setDraftEditPara(e.target.value)}
+                              className="rounded-[6px] border border-line bg-bg px-2 py-1 text-txt"
+                            >
+                              <option value="Raven">Para: Raven</option>
+                              <option value="Mercurio">Para: Mercúrio</option>
+                              <option value="Marcus">Para: Marcus</option>
+                            </select>
+                            <select
+                              value={draftEditPrio}
+                              onChange={(e) => setDraftEditPrio(e.target.value)}
+                              className="rounded-[6px] border border-line bg-bg px-2 py-1 text-txt"
+                            >
+                              <option value="urgente">Prioridade: Urgente</option>
+                              <option value="alta">Prioridade: Alta</option>
+                              <option value="normal">Prioridade: Normal</option>
+                              <option value="baixa">Prioridade: Baixa</option>
+                            </select>
+                            <div className="ml-auto flex gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setAcaoCard(null)}
+                                className="rounded-[6px] border border-line px-2 py-0.5 text-muted"
+                              >
+                                Cancelar
+                              </button>
+                              <button
+                                type="button"
+                                disabled={!draftEditAssunto.trim() || editarFio.isPending}
+                                onClick={() =>
+                                  editarFio.mutate({
+                                    id: raiz.id,
+                                    assunto: draftEditAssunto.trim(),
+                                    acao_requerida: draftEditAcao.trim(),
+                                    para: draftEditPara,
+                                    prioridade: draftEditPrio,
+                                  })
+                                }
+                                className="rounded-[6px] bg-accent px-2.5 py-0.5 font-semibold text-black disabled:opacity-40"
+                              >
+                                Salvar
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {acaoCard?.id === raiz.id && acaoCard.modo === 'concluir' && (
+                        <div className="mt-2 flex flex-col gap-1.5 rounded-[8px] border border-emerald-500/45 bg-emerald-950/20 p-2 text-[11px]">
+                          <input
+                            type="text"
+                            value={draftProvaFecho}
+                            onChange={(e) => setDraftProvaFecho(e.target.value)}
+                            placeholder="Prova do fecho (commit, teste ou decisão ≥12 chars para ★ Fecho do Goblin)"
+                            className="rounded-[6px] border border-line bg-bg px-2 py-1 text-txt outline-none focus:border-emerald-400"
+                          />
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <span className="text-[10px] text-muted">
+                              {draftProvaFecho.trim().length >= 12 || reps.length > 0
+                                ? '★ Com prova: concede estrela de Fecho ao Goblin.'
+                                : 'Sem prova: fecha com 0★ (anti-teatro).'}
+                            </span>
+                            <div className="flex gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setAcaoCard(null)}
+                                className="rounded-[6px] border border-line px-2 py-0.5 text-muted"
+                              >
+                                Cancelar
+                              </button>
+                              <button
+                                type="button"
+                                disabled={fecharOuReabrirFio.isPending}
+                                onClick={() =>
+                                  fecharOuReabrirFio.mutate({
+                                    id: raiz.id,
+                                    resolvido: true,
+                                    nota: draftProvaFecho.trim(),
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 rounded-[6px] bg-emerald-400 px-2.5 py-0.5 font-semibold text-black hover:bg-emerald-300 disabled:opacity-40"
+                              >
+                                <CheckCircle2 size={11} />
+                                Confirmar fecho
+                              </button>
+                            </div>
+                          </div>
+                        </div>
                       )}
                     </div>
                     <div
