@@ -21,6 +21,7 @@ import {
 } from '../mercurio/ponteMercurio'
 import { basePonteFotoUrl, ModalFotoChamado } from '../mercurio/ModalFotoChamado'
 import { PublicacaoCard, type PilarInstagram } from '../hoje/PublicacaoCard'
+import { classeTipoPilha } from './arteUtils'
 import { ThumbImg } from './ThumbImg'
 
 type ModoVisao = 'campanha' | 'fases' | 'cronologico'
@@ -830,8 +831,16 @@ export function PalcoPublicacoes({
                     const pilhasVisiveis = focoAtual
                       ? pilhasLista.filter((pl) => pl.chave === focoAtual)
                       : pilhasLista
+                    const fotosCampanha: string[] = []
+                    for (const pl of pilhasLista) {
+                      for (const f of pl.fotos) {
+                        if (!fotosCampanha.includes(f)) fotosCampanha.push(f)
+                        if (fotosCampanha.length >= 3) break
+                      }
+                      if (fotosCampanha.length >= 3) break
+                    }
                     return (
-                      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px]">
+                      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px]">
                         {/* Coluna principal (estilo Hub): lista completa preservando textos, legendas, alertas e ações */}
                         <div className="min-w-0 divide-y divide-line/60 lg:border-r lg:border-line/70">
                           {itens.length === 0 ? (
@@ -841,23 +850,24 @@ export function PalcoPublicacoes({
                           ) : (
                             <>
                               {focoAtual && (
-                                <div className="flex items-center justify-between gap-2 bg-accent/10 px-3.5 py-2 text-[11px]">
+                                <div className="flex items-center justify-between gap-2 bg-amber-400/10 px-3.5 py-2 text-[11px]">
                                   <span className="text-txt">
-                                    Mostrando pilha:{' '}
-                                    <strong className="text-accent">
+                                    Filtrado na pilha:{' '}
+                                    <strong className="text-amber-200">
                                       {pilhasVisiveis[0]?.rotulo ?? focoAtual}
                                     </strong>
                                   </span>
                                   <button
                                     type="button"
                                     onClick={() => alternarFocoPilha(chave, null)}
-                                    className="font-medium text-accent hover:underline"
+                                    className="font-medium text-amber-200 hover:underline"
                                   >
-                                    Ver todas as pilhas ({pilhasLista.length})
+                                    Voltar para Campanha #{c.id} ({pilhasLista.length} pilhas)
                                   </button>
                                 </div>
                               )}
                               {pilhasVisiveis.map((pl) => {
+                                const ehStory = pl.formato === 'story'
                                 const idsLabel = pl.itens
                                   .map((i) => (i.palacio_id != null ? `#${i.palacio_id}` : ''))
                                   .filter(Boolean)
@@ -885,12 +895,26 @@ export function PalcoPublicacoes({
                                         : 'border-line bg-panel text-muted'
                                 return (
                                   <div key={`${chave}::grp::${pl.chave}`}>
-                                    {/* Faixa leve identificando a qual pilha do dia estas peças pertencem */}
-                                    <div className="flex flex-wrap items-center gap-2 bg-panel2/35 px-3.5 py-1.5 text-[11px]">
-                                      <Layers size={11} className="text-accent" />
+                                    {/* Faixa com a mesma cor do Debug das artes (fúcsia = Story, azul = Post/Carrossel) */}
+                                    <div
+                                      className={`flex flex-wrap items-center gap-2 border-l-2 px-3.5 py-1.5 text-[11px] ${
+                                        ehStory
+                                          ? 'border-l-fuchsia-400/80 bg-[#2b0f30]/55'
+                                          : 'border-l-sky-400/80 bg-[#0f2438]/55'
+                                      }`}
+                                    >
+                                      <span
+                                        className={`rounded px-1.5 py-0.2 font-mono text-[9px] font-bold uppercase ${
+                                          ehStory
+                                            ? 'bg-fuchsia-400/20 text-fuchsia-200'
+                                            : 'bg-sky-400/20 text-sky-200'
+                                        }`}
+                                      >
+                                        {pl.formato}
+                                      </span>
                                       <span className="font-semibold text-txt">{pl.rotulo}</span>
                                       {idsLabel && (
-                                        <span className="font-mono text-[10.5px] text-accent/90">
+                                        <span className="font-mono text-[10.5px] text-white/80">
                                           {idsLabel}
                                         </span>
                                       )}
@@ -906,7 +930,13 @@ export function PalcoPublicacoes({
                                         {pl.fotos.length > 0 ? ` · ${pl.fotos.length} img` : ''}
                                       </span>
                                     </div>
-                                    <div className="divide-y divide-line/60 border-l-2 border-l-accent/35">
+                                    <div
+                                      className={`divide-y divide-line/60 border-l-2 ${
+                                        ehStory
+                                          ? 'border-l-fuchsia-400/45'
+                                          : 'border-l-sky-400/45'
+                                      }`}
+                                    >
                                       {pl.itens.map((p) => (
                                         <PublicacaoCard
                                           key={p.id}
@@ -925,19 +955,83 @@ export function PalcoPublicacoes({
                           )}
                         </div>
 
-                        {/* Coluna lateral: Pilhas do dia com leque de imagens */}
+                        {/* Coluna lateral: Padrão visual idêntico ao Debug das artes (Campanha âmbar → Stories fúcsia / Posts azul) */}
                         {pilhasLista.length > 0 && (
                           <aside className="border-t border-line/70 bg-bg/35 p-3 lg:border-t-0">
-                            <div className="mb-2 flex items-center justify-between gap-2">
-                              <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-muted">
-                                <Layers size={12} className="text-accent" />
-                                Pilhas do dia ({pilhasLista.length})
+                            {/* Pilha-mãe: Campanha (âmbar/dourado igual ao Debug das artes) */}
+                            <div className="mb-1.5 flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wide text-amber-200/90">
+                              <span>Campanha (pilha-mãe)</span>
+                              <span className="font-mono text-[9.5px] text-muted">
+                                {c.publicadas}/{c.total_ativas} pub
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => alternarFocoPilha(chave, null)}
+                              title="Mostrar todas as pilhas desta campanha"
+                              className={`group mb-3 flex w-full items-center gap-2.5 rounded-[9px] border p-2 text-left transition ${classeTipoPilha('campanha')} ${
+                                focoAtual === null
+                                  ? 'ring-2 ring-amber-300/80'
+                                  : 'opacity-85 hover:opacity-100'
+                              }`}
+                            >
+                              <div className="relative h-14 w-16 shrink-0">
+                                {fotosCampanha.length > 0 ? (
+                                  fotosCampanha.map((fotoUrl, idx, arr) => {
+                                    const centro = (arr.length - 1) / 2
+                                    const off = idx - centro
+                                    return (
+                                      <span
+                                        key={fotoUrl}
+                                        className="absolute left-1/2 top-1/2 shadow-[0_3px_10px_rgba(0,0,0,0.55)] transition-transform group-hover:scale-105"
+                                        style={{
+                                          transform: `translate(-50%,-50%) rotate(${off * 8}deg) translateX(${off * 12}px)`,
+                                          zIndex: idx + 1,
+                                        }}
+                                      >
+                                        <ThumbImg
+                                          rel={fotoUrl}
+                                          alt={c.titulo}
+                                          className="h-12 w-9 rounded-[4px] border border-amber-200/40 bg-[#12131a] object-cover"
+                                        />
+                                      </span>
+                                    )
+                                  })
+                                ) : (
+                                  <div className="flex h-full w-full items-center justify-center rounded-[5px] border border-dashed border-amber-200/35 bg-black/25 text-[9px] text-amber-200/75">
+                                    #{c.id}
+                                  </div>
+                                )}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="rounded bg-amber-300/20 px-1.5 py-0.2 font-mono text-[8.5px] font-bold uppercase text-amber-200">
+                                    CAMPANHA
+                                  </span>
+                                  <span className="font-mono text-[10px] font-bold text-amber-200">
+                                    #{c.id}
+                                  </span>
+                                </div>
+                                <div className="mt-0.5 truncate text-[11.5px] font-semibold text-white">
+                                  {c.titulo}
+                                </div>
+                                <div className="mt-0.5 font-mono text-[9.5px] text-amber-100/80 tabular-nums">
+                                  {pilhasLista.length} pilhas · {itens.length} peças
+                                </div>
+                              </div>
+                            </button>
+
+                            {/* Subpilhas da campanha (fúcsia = Story, azul = Post/Carrossel) */}
+                            <div className="mb-2 flex items-center justify-between gap-2 border-t border-line/60 pt-2.5 text-[10px] font-bold uppercase tracking-wide text-muted">
+                              <span className="flex items-center gap-1.5">
+                                <Layers size={11} className="text-accent" />
+                                Pilhas dentro da campanha ({pilhasLista.length})
                               </span>
                               {focoAtual && (
                                 <button
                                   type="button"
                                   onClick={() => alternarFocoPilha(chave, null)}
-                                  className="text-[10.5px] font-medium text-accent hover:underline"
+                                  className="normal-case font-medium text-amber-200 hover:underline"
                                 >
                                   Todas
                                 </button>
@@ -946,6 +1040,8 @@ export function PalcoPublicacoes({
 
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
                               {pilhasLista.map((pl) => {
+                                const ehStory = pl.formato === 'story'
+                                const tipoCor = ehStory ? 'story' : 'post'
                                 const ativa = focoAtual === pl.chave
                                 const tudoPub =
                                   pl.itens.length > 0 && pl.pubCount === pl.itens.length
@@ -961,14 +1057,14 @@ export function PalcoPublicacoes({
                                         ? 'Planejado'
                                         : 'Sem foto'
                                 const seloCor = tudoPub
-                                  ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-300'
+                                  ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
                                   : parcialPub
                                     ? 'border-amber-400/50 bg-amber-400/20 text-amber-200'
                                     : pl.agendCount > 0
                                       ? 'border-accent2/50 bg-accent2/20 text-accent2'
                                       : temFoto
-                                        ? 'border-sky-400/45 bg-sky-400/20 text-sky-200'
-                                        : 'border-line bg-panel text-muted'
+                                        ? 'border-white/25 bg-black/30 text-white/90'
+                                        : 'border-white/15 bg-black/25 text-white/60'
                                 const idsLabel = pl.itens
                                   .map((i) => (i.palacio_id != null ? `#${i.palacio_id}` : ''))
                                   .filter(Boolean)
@@ -978,10 +1074,10 @@ export function PalcoPublicacoes({
                                     key={`${chave}::side::${pl.chave}`}
                                     type="button"
                                     onClick={() => alternarFocoPilha(chave, pl.chave)}
-                                    className={`group flex items-center gap-2.5 rounded-[9px] border p-2 text-left transition ${
+                                    className={`group flex items-center gap-2.5 rounded-[9px] border p-2 text-left transition ${classeTipoPilha(tipoCor)} ${
                                       ativa
-                                        ? 'border-accent bg-accent/12 ring-1 ring-accent/45'
-                                        : 'border-line/85 bg-panel2/30 hover:border-accent/55'
+                                        ? 'ring-2 ring-white/80 brightness-110'
+                                        : 'opacity-90 hover:opacity-100'
                                     }`}
                                   >
                                     {/* Leque visual de até 3 imagens */}
@@ -993,7 +1089,7 @@ export function PalcoPublicacoes({
                                           return (
                                             <span
                                               key={fotoUrl}
-                                              className="absolute left-1/2 top-1/2 shadow-[0_3px_10px_rgba(0,0,0,0.5)] transition-transform group-hover:scale-105"
+                                              className="absolute left-1/2 top-1/2 shadow-[0_3px_10px_rgba(0,0,0,0.55)] transition-transform group-hover:scale-105"
                                               style={{
                                                 transform: `translate(-50%,-50%) rotate(${off * 8}deg) translateX(${off * 12}px)`,
                                                 zIndex: idx + 1,
@@ -1002,25 +1098,34 @@ export function PalcoPublicacoes({
                                               <ThumbImg
                                                 rel={fotoUrl}
                                                 alt={pl.rotulo}
-                                                className="h-12 w-9 rounded-[4px] border border-white/25 bg-[#12131a] object-cover"
+                                                className="h-12 w-9 rounded-[4px] border border-white/30 bg-[#12131a] object-cover"
                                               />
                                             </span>
                                           )
                                         })
                                       ) : (
-                                        <div className="flex h-full w-full items-center justify-center rounded-[5px] border border-dashed border-line/80 bg-panel/60 text-[9px] text-muted">
+                                        <div className="flex h-full w-full items-center justify-center rounded-[5px] border border-dashed border-white/25 bg-black/25 text-[9px] text-white/65">
                                           sem img
                                         </div>
                                       )}
                                     </div>
 
                                     <div className="min-w-0 flex-1">
-                                      <div className="flex items-center justify-between gap-1">
-                                        <span className="truncate text-[11.5px] font-semibold text-txt">
+                                      <div className="flex items-center gap-1.5">
+                                        <span
+                                          className={`rounded px-1 py-0.2 font-mono text-[8.5px] font-bold uppercase ${
+                                            ehStory
+                                              ? 'bg-fuchsia-400/25 text-fuchsia-200'
+                                              : 'bg-sky-400/25 text-sky-200'
+                                          }`}
+                                        >
+                                          {pl.formato}
+                                        </span>
+                                        <span className="truncate text-[11.5px] font-semibold text-white">
                                           {pl.rotulo}
                                         </span>
                                       </div>
-                                      <div className="mt-0.5 truncate font-mono text-[10px] text-accent/90">
+                                      <div className="mt-0.5 truncate font-mono text-[10px] text-white/80">
                                         {idsLabel || `${pl.itens.length} peça(s)`}
                                       </div>
                                       <div className="mt-1 flex flex-wrap items-center gap-1">
@@ -1029,7 +1134,7 @@ export function PalcoPublicacoes({
                                         >
                                           {seloTxt}
                                         </span>
-                                        <span className="font-mono text-[9.5px] text-muted tabular-nums">
+                                        <span className="font-mono text-[9.5px] text-white/75 tabular-nums">
                                           {pl.itens.length > 1
                                             ? `${pl.itens.length} frames`
                                             : '1 peça'}
