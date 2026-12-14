@@ -2033,7 +2033,7 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
     )
     _eh_correcao_em = _tem("correcao", "correção", "repita corrigido", "peca errada", "peça errada", "seccao 8")
     _eh_regra_em = _tem(
-        "somente leitura", "so leitura", "pode marcar", "marcar como feito",
+        "somente leitura", "so leitura", "pode marcar", "marcar como feito", "marca feito, apaga ou publica",
         "apagar o chamado", "publicar a peca", "publicar a peça",
     )
     if _eh_regra_em:
@@ -2308,6 +2308,23 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             "No post tem de ter: nome, legenda e formato; estrutura = 1 capa + 1 ou mais frames + 1 final "
             "(feed 4:5 1408x1760, story/reel 9:16 1080x1920, matriz intacta, aval do Marcus antes do final)."
         )
+    # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
+    # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
+    if _tem("quantos grupos", "agrupar", "contar chamados", "acompanha o numero", "acompanha o número", "ser confiavel", "ser confiável"):
+        _metodo = "Contar com recorte, fonte e data/hora junto do numero; se nao fechar, digo a divergencia. Agrupo por fio, dono e tema: comentario de progresso nao e tarefa real, por isso a fila inflada rende menos grupos reais do que mensagens."
+        _dono_met = "Mercurio" if _tem("mercurio", "mercúrio") else ("Raven" if _tem("raven") else None)
+        _mig_met = _migalha_pendencias(seg, _dono_met) if _dono_met else ""
+        return cab + _metodo + (f" {_mig_met}" if _mig_met else "")
+    if _tem("publicada", "publicadas", "postada", "postadas") and _tem("planejad", "sem link"):
+        _ids_pub = re.findall(r"#\d+", mensagem)
+        _alvo_pub = (", ".join(_ids_pub) + " ") if _ids_pub else ""
+        return cab + f"Nao estao publicadas: {_alvo_pub}seguem planejadas com foto e sem link; publicada so vale com link real confirmado. A foto liga-se pelo campo foto e nao desvia o estado."
+    if _tem("ordem certa") and _tem("agulha", "esboco", "esboço", "preco", "preço") and not _tem("matriz", "formacao", "formação"):
+        return cab + (
+            "ordem comercial: validar ideia, regiao, tamanho e foto primeiro; "
+            "so depois preco, fechado e sem revelar calculo por hora nem baixar o piso; "
+            "sinal pago antes do esboco; esboco aprovado antes da agulha."
+        )
     _dono_pend = _pendencias_dono(t)
     if _dono_pend:
         _migalha = _migalha_pendencias(seg, _dono_pend)
@@ -2351,7 +2368,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         "correcao", "correção", "repita corrigido", "peca errada", "peça errada", "seccao 8",
     )
     _eh_regra = _tem(
-        "somente leitura", "so leitura", "pode marcar", "marcar como feito",
+        "somente leitura", "so leitura", "pode marcar", "marcar como feito", "marca feito, apaga ou publica",
         "apagar o chamado", "publicar a peca", "publicar a peça",
     )
     if _eh_correcao or _eh_regra:
