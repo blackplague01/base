@@ -1419,6 +1419,20 @@
         "palacio altera o criador"
       ],
       "frase": "No modo teatro ou conto curto, a cena é faz-de-conta, Marcus — nunca altera factos do Palácio nem vira afirmação real sobre o Criador ou o estúdio."
+    },
+    {
+      "id": "patch_20261215_pq_3_artes_carrossel",
+      "quando": "2026-12-15T05:19:00+00:00",
+      "estado": "conferido",
+      "alvo": "pulso",
+      "gatilhos": [
+        "pq enviar 3",
+        "por que enviar 3",
+        "porque enviar 3",
+        "pq 3 artes",
+        "por que 3 artes"
+      ],
+      "frase": "Um carrossel padrão leva 3 artes (frames) entre a capa e o final — número ideal para mostrar variedade da série sem cansar o arraste; cada peça segue matriz intacta e aval do Marcus."
     }
   ]
 }

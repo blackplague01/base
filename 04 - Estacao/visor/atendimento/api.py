@@ -2367,6 +2367,8 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         "producao de arte", "produção de arte", "migalhas de arte",
         "como estao as artes", "como estão as artes", "falta de arte",
         "prontas p/ aval", "prontas para aval",
+        "arte hj", "arte hoje", "artes hj", "artes hoje",
+        "arte nova", "artes novas",
     ) or (_tem("sem foto") and _tem("publicac", "publicaç", "post", "arte", "unica", "única", "qual")):
         return cab + (seg.get("PRODUCAO ARTES") or palco_migalhas_mod.resumo_producao_artes())
     _dono_pend = _pendencias_dono(t)
