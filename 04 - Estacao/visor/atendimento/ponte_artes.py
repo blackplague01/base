@@ -1787,10 +1787,7 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
             "postados": sum(1 for it in itens_p if it.get("postado")),
         }
 
-    for chave, g in grupos.items():
-        if chave in ("acervo", "posts", "fundos") or not g["total"]:
-            continue
-        pilhas_debug.append(_pilha(chave, g["rotulo"], g["itens"], "colecao"))
+    # Coleções de origem (pastas brutas) não entram como pilhas: ficam nas avulsas/matrizes para compor livremente.
 
     pubs_vivas: set[int] = set()
     try:
@@ -1877,7 +1874,16 @@ def debug_artes_dados(pasta_drive: Path | None = None) -> dict[str, Any]:
                 continue
             _fmt = fmt_map.get(_pid, "post")
             _tipo_post = "story" if _fmt == "story" else "post"
-            _rot_post = (texto_map.get(_pid, "") or f"#{_pid}")[:48]
+            _dia_p = dia_map.get(_pid, "")
+            _dia_curto_p = f"{_dia_p[8:10]}/{_dia_p[5:7]}" if len(_dia_p) >= 10 else ""
+            _palavra_p = {"story": "Story", "reels": "Reel", "carrossel": "Carrossel"}.get(
+                _fmt, "Post"
+            )
+            _rot_post = (
+                f"{_palavra_p} {_dia_curto_p} (#{_pid})"
+                if _dia_curto_p
+                else f"{_palavra_p} #{_pid}"
+            )
             subpilhas.append(
                 _montar_sub(f"post-{_pid}", _rot_post, _tipo_post, [_pid], por_pid2[_pid])
             )

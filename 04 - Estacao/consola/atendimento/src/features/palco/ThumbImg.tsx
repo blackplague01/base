@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { tokenDoPainel } from '../../lib/api'
 import { urlArte } from './arteUtils'
 
+export const GOBLIN_FALLBACK_IMG = '/atendimento/avatars/goblin-fallback.jpg'
+
 const CACHE_BLOBS = new Map<string, Promise<string>>()
 const MAX_CACHE_BLOBS = 320
 
@@ -76,7 +78,9 @@ export function ThumbImg({
       .then((url) => {
         if (!cancelado) setSrc(url)
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!cancelado) setSrc(GOBLIN_FALLBACK_IMG)
+      })
     return () => {
       cancelado = true
     }
@@ -91,5 +95,17 @@ export function ThumbImg({
       />
     )
   }
-  return <img src={src} alt={alt} draggable={false} className={className} />
+  return (
+    <img
+      src={src}
+      alt={alt}
+      draggable={false}
+      onError={(e) => {
+        if (!e.currentTarget.src.endsWith(GOBLIN_FALLBACK_IMG)) {
+          e.currentTarget.src = GOBLIN_FALLBACK_IMG
+        }
+      }}
+      className={className}
+    />
+  )
 }
