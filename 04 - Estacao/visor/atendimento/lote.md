@@ -39,7 +39,7 @@ Este ficheiro é o lote de trabalho: as opções para preencher o fluxo da Mesa 
 | 30/12 | 18:30 | #50 Carrossel — Véspera do último dia em SC | planejado |
 | 31/12 | 18:00 | #52 Story Agradecimento e fechamento do ano | planejado |
 
-Stories não agendam nesta conta (403 verificado 15/12): os de 18/12 vão a post manual nos horários, com o manifesto hash (arquivo canónico 02 + atestado visual + md5). Nada publica/marca sem aval do Marcus peça a peça; marcação do estúdio Tribo do Sol aguarda confirmação explícita.
+Stories não agendam nesta conta (403 verificado 15/12): os de 18/12 vão a post manual nos horários, com o manifesto hash (arquivo canónico 02 + atestado visual + md5). Marcação do estúdio Tribo do Sol **autorizada pelo André em 15/12 15:38** (registo da Cao a pedido do Marcus, fio `msg_1797360266_e28d54`) — publicação segue dependendo do aval do Marcus peça a peça; nada publicar só pela autorização.
 
 ### Bloco 2 — 01 a 15/01 ("Temporada SC", a preencher — validado 15/12)
 
@@ -103,7 +103,7 @@ Ritmo proposto: 3 posts/semana (ter/qui/sáb) + stories alternados. Artes reutil
 
 - **Publicações:** 5 publicadas com link (#28/#29/#30/#66 em 09/12, #53 carrossel 10/12 com 4 lâminas); 11 planejadas com foto (pilha 18/12 #664/#665/#667, chegada #36/#740 em 19/12, #44/#46/#50/#52/#69/#743) + 3 planejadas antigas sem formato (#59/#60/#61) para a limpeza do Marcus no Debug. Campanha #96: 13 ativas, 4 publicadas, 9 planejadas, 0 divergentes, 0 agendadas (story não agenda nesta conta, 403 verificado).
 - **Acervo/Debug:** imagens vinculadas 22 válidas e 0 órfãs (`publicacao_imagens`); pilhas 3 (15 itens); `arte_unidades` 10; espelho duplo das imagens do Palco em Drive `01` (arquivo) + `02` (entrega), manifesto MD5, atestado visual + manifesto hash das 11 arquivados.
-- **Temporada:** Curitiba fecha 15/12; chegada Tribo do Sol (Itapoá/SC) 19/12, temporada inteira, sem saída anunciada. Permissão de marcar o estúdio ainda sem confirmação explícita.
+- **Temporada:** Curitiba fecha 15/12; chegada Tribo do Sol (Itapoá/SC) 19/12, temporada inteira, sem saída anunciada. Marcação do estúdio **autorizada pelo André** (15/12 15:38, registo da Cao `msg_1797360266_e28d54`); publicação continua peça a peça com aval do Marcus.
 - **Segue operacional (não é este fio):** slots de janeiro como tarefas no Palácio; exclusões/vínculos/#109 (M4/D1) com o Marcus no Debug — recontagem final da Raven depois; D1 ritmo Jan/Fev e D3 fotos (#60) com o Marcus.
 - **Fio `chm_1796989034_26e317`:** fechado pela Raven com esta matriz em 15/12; o trabalho vivo continua nas tarefas do Palácio e nos chamados por peça.
 
