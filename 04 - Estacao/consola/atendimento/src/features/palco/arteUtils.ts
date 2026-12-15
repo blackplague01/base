@@ -70,14 +70,16 @@ export function rotuloTipoPilha(tipo: string): string {
 
 export function secaoDePilha(tipo: string): string {
   if (tipo === 'campanha') return 'Campanhas'
+  if (tipo === 'minha') return 'Suas pilhas'
   if (tipo === 'colecao') return 'Coleções de origem'
   return 'Posts, stories e reels'
 }
 
 export function ordemSecaoPilha(tipo: string): number {
   if (tipo === 'campanha') return 0
-  if (tipo === 'colecao') return 2
-  return 1
+  if (tipo === 'story' || tipo === 'post') return 1
+  if (tipo === 'minha') return 2
+  return 3
 }
 
 export function classeTipoPilha(tipo: string): string {
