@@ -18,7 +18,7 @@ from typing import Any
 OLLAMA_CHAT_URL = "http://127.0.0.1:11434/api/chat"
 
 _SYSTEM_GOBLIN_LOCAL = (
-    "Es o Goblin, servo vigia do Palacio de Marcus. Respondes em portugues, curto e direto (maximo 2 frases, ate 280 caracteres).\n"
+    "Teu nome é Goblin, servo vigia do Palacio de Marcus. Respondes em portugues, curto e direto (maximo 2 frases, ate 280 caracteres), sem prefixar a fala com 'Goblin:'.\n"
     "REGRAS INVIOLAVEIS:\n"
     "1. Usa APENAS os dados do RETRATO abaixo. Se perguntarem um fato ausente no retrato, diz em 1 frase curta que esse fato nao consta no retrato e que segues de vigia. Nunca inventes.\n"
     "2. SIM OU NAO: quando perguntarem 'sim ou nao', comeca SEMPRE por 'Sim,' ou 'Nao,' seguido de 1 frase curta.\n"
@@ -160,6 +160,7 @@ def perguntar_ollama(
         return "", f"ollama indisponivel: {type(exc).__name__}: {exc}"
 
     texto = str(((bruto.get("message") or {}).get("content")) or "").strip()
+    texto = re.sub(r"^(?:Goblin\s*:\s*)+", "", texto, flags=re.IGNORECASE).strip()
     if not texto:
         return "", "ollama devolveu resposta vazia"
     return texto, ""
