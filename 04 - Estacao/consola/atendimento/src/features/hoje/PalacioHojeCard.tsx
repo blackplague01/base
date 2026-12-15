@@ -1068,7 +1068,10 @@ export function PalacioHojeCard({
     | 'aprendido' =
     maxPendentes >= 11
       ? 'frenesi'
-      : estadoVisivel === 'erro' || (emergencias?.length ?? 0) > 0 || (auditoria?.urgentes?.length ?? 0) > 0
+      : maxPendentes >= 8 ||
+          estadoVisivel === 'erro' ||
+          (emergencias?.length ?? 0) > 0 ||
+          (auditoria?.urgentes?.length ?? 0) > 0
         ? 'bravo'
         : maxPendentes >= 4
           ? 'inquieto'
