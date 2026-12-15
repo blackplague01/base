@@ -2392,6 +2392,26 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         if _prox is not None:
             return cab + f"Proxima planejada: #{_prox[0]} em {_prox[1]} {str(_prox[2] or '')} ({_prox[3] or 'formato a definir'}) — {_prox[4] or ''}".strip()
         return cab + "Nenhuma publicacao planejada a seguir no retrato."
+    # Bordas restantes da sessao agent-to-agent (Marcus 15/12): agenda,
+    # decisoes do Marcus, tocaia e a receber — segmentos do retrato, <1s.
+    if _tem("sessoes") and _tem("hoje"):
+        _m_sess = re.search(r"sessoes (\d+)", retrato)
+        if _m_sess:
+            return cab + f"Sessoes hoje: {_m_sess.group(1)}."
+    if _tem("preciso decidir", "tenho para decidir", "o que decidir", "devo decidir"):
+        _prec = str(seg.get("PRECISA DO MARCUS") or "")
+        if _prec and "nenhum" not in _prec[:24]:
+            return cab + _prec[:300]
+        return cab + "Nada exclusivo teu a decidir agora no retrato."
+    if _tem("tocaia"):
+        _toc = str(seg.get("TAREFAS NA TOCAIA") or "")
+        if _toc:
+            return cab + _toc[:300]
+        return cab + "Nada na tocaia agora."
+    if _tem("receber") and _tem("quanto", "saldo", "a receber"):
+        _m_rec = re.search(r"a receber ([\d.,]+) \((\d+) pendentes", retrato)
+        if _m_rec:
+            return cab + f"A receber: {_m_rec.group(1)} ({_m_rec.group(2)} pendentes)."
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
     # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
     if _tem("grupos reais"):
