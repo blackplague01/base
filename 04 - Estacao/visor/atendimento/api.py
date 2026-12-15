@@ -2326,7 +2326,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         if _quem2.lower() in ("cao", "cão"):
             _quem2 = "Cão"
         return f"Olá, {_quem2} — sou o Goblin, vigia do Palácio do Marcus, à escuta."
-    if _tem("atendimento") and not _tem("campanha", "post", "publicac", "publicaç", "story", "stories"):
+    if _tem("atendimento") and not _tem("campanha", "post", "publicac", "publicaç", "story", "stories", "palco"):
         _ch_seg = str(seg.get("CHAMADOS ABERTOS do Palacio") or "")
         _m_ag_s = re.search(r"AGENDA HOJE:\s*sessoes (\d+)", retrato)
         _m_ag_c = re.search(r"AGENDA HOJE:.*?clientes sem data (\d+)", retrato)
@@ -2412,6 +2412,84 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         _m_rec = re.search(r"a receber ([\d.,]+) \((\d+) pendentes", retrato)
         if _m_rec:
             return cab + f"A receber: {_m_rec.group(1)} ({_m_rec.group(2)} pendentes)."
+    # Bateria de 20 (Marcus 15/12): contagens do Palco, campanha ativa, acervo,
+    # tarefas do dia, sino mais antiga, financeiro pago e significado.
+    if _tem("agendad") and _tem("quantas", "quantos", "estao", "estão", "publicac", "publicacoes", "publicações"):
+        try:
+            with db.connect() as _conn_ag:
+                _n_ag = _conn_ag.execute(
+                    "SELECT COUNT(*) FROM palacio_itens WHERE tipo='publicacao' AND estado_post='agendado'"
+                ).fetchone()[0]
+        except Exception:
+            _n_ag = None
+        if _n_ag is not None:
+            return cab + f"Agendadas no Instagram: {_n_ag} (story nao agenda nesta conta; agendada so vale programada com prova)."
+    if _tem("planejad") and _tem("quantas", "quantos", "estao", "estão"):
+        try:
+            with db.connect() as _conn_pl:
+                _n_plan = _conn_pl.execute(
+                    "SELECT COUNT(*) FROM palacio_itens WHERE tipo='publicacao' AND estado_post='planejado'"
+                ).fetchone()[0]
+                _n_foto_pl = _conn_pl.execute(
+                    "SELECT COUNT(DISTINCT pi.palacio_id) FROM publicacao_imagens pi JOIN palacio_itens i ON i.id=pi.palacio_id WHERE i.tipo='publicacao' AND i.estado_post='planejado'"
+                ).fetchone()[0]
+        except Exception:
+            _n_plan = _n_foto_pl = None
+        if _n_plan is not None:
+            return cab + f"Planejadas: {_n_plan} publicacoes ({_n_foto_pl} com foto vinculada)."
+    if _tem("publicad", "postad") and _tem("quantas", "quantos", "ja foram", "já foram"):
+        try:
+            with db.connect() as _conn_pb:
+                _n_pub = _conn_pb.execute(
+                    "SELECT COUNT(*) FROM palacio_itens WHERE tipo='publicacao' AND estado_post='publicado'"
+                ).fetchone()[0]
+        except Exception:
+            _n_pub = None
+        if _n_pub is not None:
+            return cab + f"Publicadas: {_n_pub} (so conta com link real confirmado)."
+    if _tem("campanha ativa", "qual campanha", "que campanha"):
+        _camp_seg = str(seg.get("PALCO CAMPANHAS") or "")
+        if _camp_seg and len(_camp_seg) > len("PALCO CAMPANHAS"):
+            return cab + _camp_seg[:280]
+        return cab + "Nenhuma campanha ativa consta no retrato."
+    if _tem("acervo") and _tem("existe", "tem", "ha", "há"):
+        _termos_ac = [
+            w
+            for w in re.findall(r"[a-zà-ÿ]{4,}", t)
+            if w not in ("existe", "acervo", "arte", "artes", "esta", "estao", "tem", "mais", "para", "qual", "quais", "quando", "quantas", "quantos", "isso")
+        ]
+        _hits_ac: list[dict[str, Any]] = []
+        _tm_ac = ""
+        for _tm_ac in _termos_ac:
+            try:
+                _hits_ac = palco_migalhas_mod.consultar_arte_no_acervo(_tm_ac)
+            except Exception:
+                _hits_ac = []
+            if _hits_ac:
+                break
+        if _hits_ac:
+            _h0 = _hits_ac[0]
+            _vin_ac = ", ".join(f"#{x}" for x in (_h0.get("palacio_ids") or [])[:4])
+            return cab + f"Existe no acervo: #{_h0.get('numero') or '?'} {_h0.get('nome')} ({len(_hits_ac)} achado(s) p/ '{_tm_ac}'" + (f"; ligado a {_vin_ac}" if _vin_ac else "") + ")."
+        return cab + "Nao consta arte desse termo no indice do acervo."
+    if _tem("tarefas") and _tem("abertas", "feitas", "hoje"):
+        _m_tar = re.search(r"TAREFAS de hoje \(abertas=(\d+), feitas=(\d+), atrasadas=(\d+)\)", retrato)
+        if _m_tar:
+            return cab + f"Tarefas de hoje: {_m_tar.group(1)} abertas, {_m_tar.group(2)} feitas, {_m_tar.group(3)} atrasadas."
+    if _tem("mais antiga") and _tem("sino"):
+        _sino_txt3 = str(seg.get("SINO @AGENTES") or "")
+        _m_ant = re.search(r"mais antiga: @(\w+) de (\S+)", _sino_txt3)
+        if _m_ant:
+            return cab + f"Pendencia mais antiga do sino: @{_m_ant.group(1)} de {_m_ant.group(2)[:10]}."
+        return cab + "Sino sem pendencias agora."
+    if _tem("pago") and _tem("quanto", "total", "ja foi", "já foi"):
+        _m_fin = re.search(r"FINANCEIRO \(hub\): total ([\d.,]+), pago ([\d.,]+), a receber ([\d.,]+)", retrato)
+        if _m_fin:
+            return cab + f"Pago ate agora: {_m_fin.group(2)} (total {_m_fin.group(1)}, a receber {_m_fin.group(3)})."
+    if _tem("significa", "quer dizer") and _tem("publicado", "publicada"):
+        return cab + "Publicado no Palacio = peca posta no Instagram com link real confirmado; sem link e planejada/divergente, nunca publicada."
+    if _tem("o que e uma pilha", "o que é uma pilha", "que e uma pilha", "que é uma pilha"):
+        return cab + "Pilha e conjunto de imagens por categoria (acervo, story/post por dia, campanha, grupo ou pilha tua); serve para folhear e montar sem apagar nada."
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
     # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
     if _tem("grupos reais"):
@@ -2434,7 +2512,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             _m = re.search(rf"@{ag} (\d+)", _sino_txt2)
             return int(_m.group(1)) if _m else 0
         return cab + f"Sino total: {_n_sino('Raven') + _n_sino('Mercurio') + _n_sino('Marcus')} pendentes = @Raven {_n_sino('Raven')} + @Mercurio {_n_sino('Mercurio')} + @Marcus {_n_sino('Marcus')}. Cada dono com a sua migalha; resto no livrinho."
-    if _tem("sino dono") or (_tem("dono nome") and _tem("sino")):
+    if _tem("sino dono") or (_tem("dono nome") and _tem("sino")) or (_tem("dono da vez") and _tem("sino")):
         _sino_txt = str(seg.get("SINO @AGENTES") or "")
         _cont_sino = {a: int(re.search(rf"@{a} (\d+)", _sino_txt).group(1)) if re.search(rf"@{a} (\d+)", _sino_txt) else 0 for a in ("Raven", "Mercurio", "Marcus")}
         _max_sino = max(("Marcus", "Raven", "Mercurio"), key=lambda a: _cont_sino.get(a, 0))
