@@ -2328,7 +2328,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         _dono_met = "Mercurio" if _tem("mercurio", "mercúrio") else ("Raven" if _tem("raven") else None)
         _mig_met = _migalha_pendencias(seg, _dono_met) if _dono_met else ""
         return cab + _metodo + (f" {_mig_met}" if _mig_met else "")
-    if _tem("publicada", "publicadas", "postada", "postadas") and _tem("planejad", "sem link"):
+    if _tem("publicada", "publicadas", "postada", "postadas", "publicacao", "publicação") and _tem("planejad", "sem link"):
         _ids_pub = re.findall(r"#\d+", mensagem)
         _alvo_pub = (", ".join(_ids_pub) + " ") if _ids_pub else ""
         return cab + f"Nao estao publicadas: {_alvo_pub}seguem planejadas com foto e sem link; publicada so vale com link real confirmado. A foto liga-se pelo campo foto e nao desvia o estado."
@@ -2371,6 +2371,47 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         "arte nova", "artes novas",
     ) or (_tem("sem foto") and _tem("publicac", "publicaç", "post", "arte", "unica", "única", "qual")):
         return cab + (seg.get("PRODUCAO ARTES") or palco_migalhas_mod.resumo_producao_artes())
+    # Sistema por abas (ciclo 20 tiros, 14/12): Palco/Mesa/Publicacoes/Debug
+    # antes da migalha/patches — pergunta de sistema nao e pendencia nem patch.
+    if _tem("o que é o palco", "o que e o palco", "que é o palco", "que e o palco"):
+        return cab + "O Palco é onde se vê o que vai ao ar: Publicações (o que sai, com #ID, foto, legenda e link) e Debug das artes (acervo, pilhas e deck para montar). Nada sai sem aval do Marcus."
+    if _tem("pilha") and _tem("filtro"):
+        return cab + "Pilha é conjunto por categoria (acervo, story/post por dia, campanha, grupo ou sua pilha); filtros tudo/ideia/publicado/post/story e reels folheiam esse conjunto sem apagar nada."
+    if _tem("nasce um post", "post novo") and _tem("palco", "acervo"):
+        return cab + "Post novo: matriz do acervo -> publicação dia/hora/formato (#ID) -> fundo opcional -> moldura/camadas Ensaio sem gravar -> salvar ligado ao #ID, matriz intacta -> aval Marcus -> Mercúrio posta; link só após real."
+    if _tem("selo postado") and _tem("fundo vermelho"):
+        return cab + "Selo Postado = ligada a publicação feita no Palácio (só conta com link real). Carta com fundo vermelho sem padding = transparente/sem moldura; fundo escuro próprio = moldura incluída."
+    if _tem("quem pode ligar") or (_tem("quem posta") and _tem("instagram")):
+        return cab + "Ligar a peça à publicação faz-se no Palco/Debug, pela ficha/pilhas com #ID; eu não ligo por ninguém. Depois do aval do Marcus, o Mercúrio posta/agenda no Instagram e o link só entra após publicação real."
+    if _tem("filtros") and _tem("dono") and _tem("estado") and _tem("tipo"):
+        return cab + "Na Mesa: Dono filtra pelo autor efetivo (Todos/Raven/Mercurio/Marcus/Cão); Estado por aberto/reaberto/em_execucao/aguardando/fechado; Tipo por projeto/ajuste/post/campanha/sistema/geral — cruzáveis, com contadores do recorte."
+    if _tem("estado") and _tem("fechado") and _tem("aguardando") and _tem("aberto"):
+        return cab + "Na Mesa: fechado = resolvido (quem/hora no chip); em_execucao = lease ativo de quem pegou; aguardando = decisão/aval pendente de quem nomeia; aberto = ninguém pegou ainda; reaberto = fechado que voltou a aberto (regressão)."
+    if _tem("dono da vez") and _tem("mesa", "seguinte", "responde"):
+        _gov_txt = str(seg.get("GOVERNANCA dono da vez") or "")
+        _nums_gov = {a: int(m.group(1)) for a in ("Marcus", "Raven", "Mercurio") if (m := re.search(rf"{a} (\d+)", _gov_txt))}
+        _extra_gov = f" No placar de abertas com dono: Marcus {_nums_gov.get('Marcus', 0)} · Raven {_nums_gov.get('Raven', 0)} · Mercurio {_nums_gov.get('Mercurio', 0)}." if _nums_gov else ""
+        return cab + f"Dono da vez na Mesa é quem tem a vez no fio: último passe com ação, ou o responsável (Marcus quando o assunto/ação o nomeia).{_extra_gov} Quem responde a seguir é esse dono, não eu."
+    if _tem("acompanhar para destilar") or _tem("marcar so visto", "marcar só visto"):
+        return cab + "Acompanhar para destilar grava contexto sem PII como lacuna no livrinho; marcar só visto regista ciência no pulso sem gerar lacuna. Nenhum dos dois fecha o chamado."
+    if _tem("resolvido na leitura"):
+        return cab + "Não. Visto na leitura não é fechado: fechado na Mesa só com resolvido=true (quem fechou fica no chip); leitura vira visto/passe, não fecho."
+    if _tem("estrutura de um post"):
+        return cab + "Nome, legenda e formato: 1 capa + 1 ou mais frames/lâminas + 1 final; feed 4:5, story/reel 9:16, carrossel em ordem — e divergir da ficha não publica."
+    if _tem("feed") and _tem("story") and _tem("carrossel"):
+        return cab + "Feed 4:5 (1408×1760); story/reel 9:16 (1080×1920); carrossel = 2+ imagens ligadas em ordem (capa, frames e final), e foto+formato derivam da 1ª imagem."
+    if (_tem("vendida") or _tem("reservada")) and _tem("disponivel", "disponível"):
+        return cab + "Não. Peça vendida ou reservada não se anuncia como disponível; sem selo/link real não conta como postada."
+    if _tem("ensaio") and _tem("salvar", "grava"):
+        return cab + "Ensaio (preview) não grava nada; Salvar camadas cria ficheiro novo *-camadas*.png, regista em arte_versoes e só com palacio_id/papel liga à publicação. A matriz fica intacta."
+    if _tem("matriz") and _tem("repintad"):
+        return cab + "Não. A matriz transparente nunca é repintada, invertida ou apagada; fundo, moldura e texto são camadas por cima dela."
+    if _tem("fundo enviado") or (_tem("fundo") and _tem("debug das artes", "debug artes", "upload")):
+        return cab + "Fundo vai por baixo: fundo -> matriz -> sobreposições -> moldura/selo -> texto. Upload de fundo entra como camada de fundo, nunca repinta a matriz."
+    if _tem("excluir") and _tem("pilha", "story", "post"):
+        return cab + "Excluir pilha planejada apaga só o registo/agrupamento — arquivos e matrizes ficam intactos nas pastas. Excluir story/post do Palácio também deixa os ficheiros nas pastas; arquivo partilhado com campanha/postado não se apaga."
+    if _tem("pilhas nomeadas") or (_tem("deck") and _tem("debug")):
+        return cab + "Pilhas nomeadas são os teus conjuntos no Debug (locais no browser e sincronizados ao servidor); o deck é a leitura folheável dessas pilhas/grupos no acervo, sem apagar artefactos."
     _dono_pend = _pendencias_dono(t)
     if _dono_pend:
         _migalha = _migalha_pendencias(seg, _dono_pend)
