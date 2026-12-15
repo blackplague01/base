@@ -85,7 +85,7 @@ export function useSrcFotoChamado(foto?: string): string {
         setBlobUrl(criado)
       })
       .catch(() => {
-        if (ativo) setBlobUrl('')
+        if (ativo) setBlobUrl('/atendimento/avatars/goblin-fallback.jpg')
       })
     return () => {
       ativo = false
@@ -132,6 +132,11 @@ export function ChamadoFotoThumb({
           <img
             src={src}
             alt={`Foto do chamado: ${assunto}`}
+            onError={(e) => {
+              if (!e.currentTarget.src.endsWith('/atendimento/avatars/goblin-fallback.jpg')) {
+                e.currentTarget.src = '/atendimento/avatars/goblin-fallback.jpg'
+              }
+            }}
             className="h-full w-full object-contain transition duration-200 group-hover:scale-[1.03]"
           />
         ) : (
@@ -490,6 +495,11 @@ export function ModalFotoChamado({
             <img
               src={srcAtual}
               alt={chamado.assunto}
+              onError={(e) => {
+                if (!e.currentTarget.src.endsWith('/atendimento/avatars/goblin-fallback.jpg')) {
+                  e.currentTarget.src = '/atendimento/avatars/goblin-fallback.jpg'
+                }
+              }}
               className="max-h-full max-w-full rounded-[8px] object-contain shadow-lg"
             />
           ) : (
