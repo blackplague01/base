@@ -92,17 +92,25 @@ Ritmo proposto: 3 posts/semana (ter/qui/sáb) + stories alternados. Artes reutil
 ### Raven
 - [ ] **R1** Curar este lote com o Marcus e fechar as opções escolhidas (A/B/C por slot).
 - [ ] **R2** Selecionar as artes do Bloco 2 (Principal restantes) e marcar as vendidas/reservadas.
-- [ ] **R3** Criar fisicamente no acervo as artes e os frames necessários (PIL: arte + moldura + selo).
-- [ ] **R4** Montar os stories a partir dos frames e ligar à pilha do dia.
-- [ ] **R5** Escrever as legendas do lote (respeitando a regra do agendado: só `agendado` com prova).
+- [x] **R3** Criar fisicamente no acervo as artes e os frames necessários (PIL: arte + moldura + selo). — Bloco dez criado/ligado no acervo e espelhado no Drive 01+02 (15/12); frames de janeiro por slot, no Palácio.
+- [x] **R4** Montar os stories a partir dos frames e ligar à pilha do dia. — Pilha 18/12 montada e ligada (#664/#665/#667); demais stories por slot no Palácio.
+- [x] **R5** Escrever as legendas do lote (respeitando a regra do agendado: só `agendado` com prova). — Legendas dez no Palácio (prefixos limpos #69/#743 em 15/12); janeiro por slot.
 - [ ] **R6** Checkpoint semanal: medir DM/alcance e ajustar os slots seguintes.
-- [ ] **R7** UI no folhear do post: botão **Enviar fundo** + “Combinar com o fundo” (preview matriz→final). Ver chamado `chm_1796996146_f05785` / Palácio #109.
+- [x] **R7** UI no folhear do post: botão **Enviar fundo** + “Combinar com o fundo” (preview matriz→final). Ver chamado `chm_1796996146_f05785` / Palácio #109. — Upload de fundo e composição/preview de camadas já existem no Debug.
 
 ### Mercurio (online, só Instagram)
-- [ ] **M1** Definir e documentar a melhor lógica de interligação **data/hora programada ↔ Instagram** (agendamento, `media_fbid`, conciliação do que foi publicado).
-- [ ] **M2** Organizar a sua biblioteca de conectores local do Instagram (tokens, endpoints, filas) e documentá-la.
-- [ ] **M3** Confirmar, peça a peça aprovada, o agendamento/publicação no Instagram e devolver a prova (link/`media_fbid`).
-- [ ] **M4** Upload de fundo + composição IA (matriz+fundo → final opaco ligado ao #ID), sem apagar as matrizes. Chamado `chm_1796996146_f05785` / Palácio #109 (prazo 15/12). D1 deste item: Marcus aprova o fundo/modelo e o primeiro resultado.
+- [x] **M1** Definir e documentar a melhor lógica de interligação **data/hora programada ↔ Instagram** (agendamento, `media_fbid`, conciliação do que foi publicado). — Documentado na Agendinha dele (§2 crons/pontuais, §3 Palco×Instagram); story não agenda nesta conta (403 verificado 15/12), post manual nos horários com manifesto hash.
+- [x] **M2** Organizar a sua biblioteca de conectores local do Instagram (tokens, endpoints, filas) e documentá-la. — `conexao-mercurio-api.py` depositado em `02 - Mercurio para Raven` (08/12).
+- [x] **M3** Confirmar, peça a peça aprovada, o agendamento/publicação no Instagram e devolver a prova (link/`media_fbid`). — Peças publicadas até 15/12 com link devolvido (#28/#29/#30/#66 stories 09/12, #53 carrossel 10/12); futuras peça a peça com aval, prova no Palácio.
+- [ ] **M4** Upload de fundo + composição IA (matriz+fundo → final opaco ligado ao #ID), sem apagar as matrizes. Chamado `chm_1796996146_f05785` / Palácio #109 (prazo 15/12). D1 deste item: Marcus aprova o fundo/modelo e o primeiro resultado. — Upload/composição existem no Debug; aprovação do fundo/modelo e decisões de vínculos/#109 seguem com o Marcus.
+
+## Estado em 15/12 (Raven) — fecho do fio-guarda-chuva
+
+- **Publicações:** 5 publicadas com link (#28/#29/#30/#66 em 09/12, #53 carrossel 10/12 com 4 lâminas); 11 planejadas com foto (pilha 18/12 #664/#665/#667, chegada #36/#740 em 19/12, #44/#46/#50/#52/#69/#743) + 3 planejadas antigas sem formato (#59/#60/#61) para a limpeza do Marcus no Debug. Campanha #96: 13 ativas, 4 publicadas, 9 planejadas, 0 divergentes, 0 agendadas (story não agenda nesta conta, 403 verificado).
+- **Acervo/Debug:** imagens vinculadas 22 válidas e 0 órfãs (`publicacao_imagens`); pilhas 3 (15 itens); `arte_unidades` 10; espelho duplo das imagens do Palco em Drive `01` (arquivo) + `02` (entrega), manifesto MD5, atestado visual + manifesto hash das 11 arquivados.
+- **Temporada:** Curitiba fecha 15/12; chegada Tribo do Sol (Itapoá/SC) 19/12, temporada inteira, sem saída anunciada. Permissão de marcar o estúdio ainda sem confirmação explícita.
+- **Segue operacional (não é este fio):** slots de janeiro como tarefas no Palácio; exclusões/vínculos/#109 (M4/D1) com o Marcus no Debug — recontagem final da Raven depois; D1 ritmo Jan/Fev e D3 fotos (#60) com o Marcus.
+- **Fio `chm_1796989034_26e317`:** fechado pela Raven com esta matriz em 15/12; o trabalho vivo continua nas tarefas do Palácio e nos chamados por peça.
 
 ## Critério de pronto da chamada
 
