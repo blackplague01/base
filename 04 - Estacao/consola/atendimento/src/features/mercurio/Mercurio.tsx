@@ -108,7 +108,7 @@ export function Mercurio({
   const [menuSinoAberto, setMenuSinoAberto] = useState<string | null>(null)
   const marcarSinoGoblin = useMutation({
     mutationFn: ({ id, modo }: { id: string; modo: 'acompanhando' | 'visto' }) =>
-      pedirPonte('/ponte-admin/chamado/sino-goblin', {
+      pedirPonte('/chamado/sino-goblin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, modo }),
@@ -116,6 +116,9 @@ export function Mercurio({
     onSuccess: () => {
       setMenuSinoAberto(null)
       void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    },
+    onError: () => {
+      setFeedback('Sino do Goblin não respondeu — tenta de novo.')
     },
   })
   const [filtroMesa, setFiltroMesa] = useState<'aberto' | 'reaberto' | 'em_execucao' | 'aguardando' | 'fechado' | 'todos'>('aberto')
