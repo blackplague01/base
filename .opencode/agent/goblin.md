@@ -24,7 +24,7 @@ sempre atual do hub (`agenda?fonte=palacio`, campo `auditoria`) e os
 chamados abertos relacionados na ponte, classifique as urgências e
 responda em português, curto e factual, com os `#ID` primeiro.
 
-**Ponte Mercúrio (só leitura na tua rotina):** `http://127.0.0.1:8776`
+**Ponte Mercúrio (só leitura na tua rotina):** `http://127.0.0.1:8778`
 (`atendimento/ponte_muse.py`). Sobe com o hub pelo arranque completo —
 `04 - Estacao\visor\acender_raven.bat` → `gerir_visor.ps1 -Acao reiniciar`
 (`Start-PonteMuse`). Para chamados abertos usa `GET /ponte-admin/painel`

@@ -39,14 +39,15 @@ Publicações filhas da campanha ainda `nao_validada` (sem foto, sem link), por 
 
 | Ordem | #ID | Dia | Publicação |
 |---|---|---|---|
-| 1 | #36 | 16/12 18:30 | Chegada em Itapoá — Tribo do Sol SC (story) |
-| 2 | #41 | 21/12 18:30 | Primeira semana em SC — Projetos Exclusivos (story) |
-| 3 | #44 | 24/12 18:30 | Véspera de Natal no Tribo do Sol (story, sem oferta) |
-| 4 | #46 | 26/12 12:00 | Retomada SC — projeto com maior retorno de DM (feed) |
-| 5 | #50 | 30/12 18:30 | Véspera do último dia do ano (story) |
-| 6 | #52 | 31/12 18:00 | Story Agradecimento e fechamento do ano (alta) |
+| 1 | #664/#665/#667 | 18/12 | Frames 1, 2 e 4 da Série Flash (story, planejados, com foto) |
+| 2 | #36 | 19/12 18:30 | Chegada em Itapoá — Tribo do Sol SC (story, `nao_validada`, com foto e sem link) |
+| 3 | #740 | 19/12 20:00 | Story Frame 2 — Estúdio Tribo do Sol, desenhos disponíveis (planejado, com foto) |
+| 4 | #44 | 24/12 18:30 | Véspera de Natal no Tribo do Sol (story, sem oferta; planejado, com foto) |
+| 5 | #46 | 26/12 12:00 | Carrossel Projetos Exclusivos · Itapoá SC, Principal R$ 500 (planejado, com foto) |
+| 6 | #50 | 30/12 18:30 | Carrossel Véspera do último dia · Itapoá SC, R$ 500 (planejado, com foto) |
+| 7 | #52 | 31/12 18:00 | Story Agradecimento e fechamento do ano (alta, `nao_validada`, sem foto/link) |
 
-Fora da campanha #96, a preparar contigo: #69 (01/01, Story Ano Novo — Temporada Tribo do Sol SC até 15/01, `nao_validada`, sem foto/link).
+Recontagem de 15/12 de manhã: o antigo #41 (primeira semana) já não tem linha viva — os frames de 18/12 e o #740 assumem a primeira semana. Fora da campanha #96, a preparar contigo: #69 (01/01, Story Ano Novo — Final de Ano com Tattoo, `nao_validada`, com foto e sem link) e #743 (01/01, Post Ano Novo, `nao_validada`).
 
 ## Candidatos a sair (nomeados na spec, ainda presentes)
 
