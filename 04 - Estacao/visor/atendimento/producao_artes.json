@@ -1,0 +1,62 @@
+{
+  "versao": 1,
+  "atualizado_em": "2026-12-15T05:01:00+00:00",
+  "presets_aprovados": [
+    "ondas_marca_dagua",
+    "flash_sheet_vintage"
+  ],
+  "pecas": [
+    {
+      "palacio_id": 41,
+      "formato": "carrossel",
+      "preset": "capa_projetos_exclusivos",
+      "matrizes": [
+        "13_bobo_da_corte_sol.png",
+        "43_mariposa_chifres.png",
+        "45_coracao_caveiras.png"
+      ],
+      "matriz_intacta": true,
+      "rodadas": 1,
+      "arte_final": "carrossel-41-01-capa.png",
+      "atualizado_em": "2026-12-15T03:58:24+00:00"
+    },
+    {
+      "palacio_id": 46,
+      "formato": "carrossel",
+      "preset": "ondas_marca_dagua",
+      "matrizes": [
+        "02_espantalho_busto.png",
+        "03_morte_e_mulher.png",
+        "62_krampus_cranios.png"
+      ],
+      "matriz_intacta": true,
+      "rodadas": 3,
+      "arte_final": "carrossel-46-01-capa.png",
+      "atualizado_em": "2026-12-15T04:10:52+00:00"
+    },
+    {
+      "palacio_id": 69,
+      "formato": "story",
+      "preset": "flash_sheet_vintage",
+      "matrizes": [
+        "62_krampus_cranios.png"
+      ],
+      "matriz_intacta": true,
+      "rodadas": 2,
+      "arte_final": "story-69-ano-novo.png",
+      "atualizado_em": "2026-12-15T04:42:42+00:00"
+    },
+    {
+      "palacio_id": 743,
+      "formato": "post",
+      "preset": "flash_sheet_vintage",
+      "matrizes": [
+        "62_krampus_cranios.png"
+      ],
+      "matriz_intacta": true,
+      "rodadas": 2,
+      "arte_final": "post-ano-novo-final-de-ano.png",
+      "atualizado_em": "2026-12-15T04:42:42+00:00"
+    }
+  ]
+}

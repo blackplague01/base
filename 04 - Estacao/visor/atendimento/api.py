@@ -1321,6 +1321,7 @@ _PULSO_SEGMENTOS = (
     "SINO @AGENTES",
     "PALCO CAMPANHAS",
     "ACERVO ARTES",
+    "PRODUCAO ARTES",
 )
 
 _PULSO_IDENTIDADE = (
@@ -2478,6 +2479,8 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return _foto_resposta(cab, t)
     if _tem("ligac", "ligado", "ligada"):
         return cab + (seg.get("LIGACOES chamado->publicacao") or "sem ligacoes computadas no pulso.")
+    if _tem("producao de arte", "produção de arte", "migalhas de arte", "como estao as artes", "como estão as artes", "falta de arte", "prontas p/ aval", "prontas para aval"):
+        return cab + (seg.get("PRODUCAO ARTES") or palco_migalhas_mod.resumo_producao_artes())
     if _tem("fases", "fase aberta", "fases abertas", "em que fase"):
         return cab + (seg.get("FASES ABERTAS") or "sem fases abertas no pulso.")
     if _tem("placar", "dono da vez", "governanca", "governança"):

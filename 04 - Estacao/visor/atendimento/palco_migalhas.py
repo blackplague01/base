@@ -12,6 +12,7 @@ Módulo isolado (regra anti-monólito) que fornece:
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,7 @@ from typing import Any
 from . import chamados_store, db
 
 ARTE_DESKTOP_PADRAO = Path(r"C:\Users\marcu\Desktop\todos_desenhos_transparentes")
+PRODUCAO_ARTES_PATH = db.DB_PATH.with_name("producao_artes.json")
 _EXTS_ARTE = {".png", ".jpg", ".jpeg", ".webp"}
 
 
@@ -194,4 +196,103 @@ def resumo_retrato(pasta_acervo: Path | None = None) -> str:
         f"{len(indice)} pecas no indice ({vinculadas} ligadas a publicacoes)"
         + (f"; amostra: {amostra_nomes}" if amostra_nomes else "")
     )
-    return f"PALCO CAMPANHAS: {camp_txt}; ACERVO ARTES: {acervo_txt}; "
+    prod_txt = resumo_producao_artes()
+    return f"PALCO CAMPANHAS: {camp_txt}; ACERVO ARTES: {acervo_txt}; {prod_txt}; "
+
+
+def carregar_producao_artes(path: Path | None = None) -> dict[str, Any]:
+    """Lê o índice de recibos de produção de artes (`producao_artes.json`)."""
+    alvo = path or PRODUCAO_ARTES_PATH
+    base: dict[str, Any] = {"versao": 1, "atualizado_em": "", "presets_aprovados": [], "pecas": []}
+    if not alvo.is_file():
+        return base
+    try:
+        bruto = json.loads(alvo.read_text(encoding="utf-8"))
+        if isinstance(bruto, dict):
+            base["atualizado_em"] = str(bruto.get("atualizado_em") or "")
+            base["presets_aprovados"] = [str(p) for p in (bruto.get("presets_aprovados") or []) if str(p).strip()]
+            base["pecas"] = [p for p in (bruto.get("pecas") or []) if isinstance(p, dict)]
+    except Exception:
+        pass
+    return base
+
+
+def registrar_producao_arte(
+    palacio_id: int,
+    *,
+    formato: str,
+    preset: str,
+    matrizes: list[str] | tuple[str, ...] = (),
+    matriz_intacta: bool = True,
+    rodadas: int = 1,
+    arte_final: str = "",
+    path: Path | None = None,
+) -> dict[str, Any]:
+    """Grava ou atualiza um recibo mensurável de produção de arte (sem PII)."""
+    alvo = path or PRODUCAO_ARTES_PATH
+    dados = carregar_producao_artes(alvo)
+    pid = int(palacio_id)
+    agora = db.iso()
+    item = {
+        "palacio_id": pid,
+        "formato": str(formato or "").strip().lower(),
+        "preset": str(preset or "").strip(),
+        "matrizes": [str(m).strip() for m in matrizes if str(m).strip()],
+        "matriz_intacta": bool(matriz_intacta),
+        "rodadas": max(1, int(rodadas)),
+        "arte_final": str(arte_final or "").strip(),
+        "atualizado_em": agora,
+    }
+    pecas = [p for p in dados["pecas"] if int(p.get("palacio_id") or 0) != pid]
+    pecas.append(item)
+    dados["pecas"] = pecas
+    dados["atualizado_em"] = agora
+    alvo.parent.mkdir(parents=True, exist_ok=True)
+    alvo.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return item
+
+
+def resumo_producao_artes(path: Path | None = None) -> str:
+    """Migalha compacta de produção de artes para o pulso do Goblin (zero PII)."""
+    dados = carregar_producao_artes(path)
+    recibos_por_id = {
+        int(p.get("palacio_id") or 0): p for p in dados.get("pecas") or [] if p.get("palacio_id") is not None
+    }
+
+    prontas_aval: list[str] = []
+    sem_foto: list[str] = []
+    try:
+        with db.connect() as con:
+            rows = con.execute(
+                "SELECT id, formato, texto, foto, estado_post FROM palacio_itens "
+                "WHERE tipo = 'publicacao' AND COALESCE(status, 'aberto') != 'cancelado' "
+                "AND COALESCE(estado_post, '') NOT IN ('publicado', 'arquivada') "
+                "ORDER BY id"
+            ).fetchall()
+            for r in rows:
+                pid = int(r["id"])
+                fmt = str(r["formato"] or "post").strip()
+                txt_curto = " ".join(str(r["texto"] or "").split())[:28]
+                foto = str(r["foto"] or "").strip()
+                est = str(r["estado_post"] or "").strip()
+                rec = recibos_por_id.get(pid)
+                extra_r = f" {rec['rodadas']}r" if rec and rec.get("rodadas") else ""
+                if not foto:
+                    sem_foto.append(f"#{pid} {fmt} {txt_curto}".strip())
+                elif est == "nao_validada":
+                    prontas_aval.append(f"#{pid} {fmt}{extra_r}".strip())
+    except Exception:
+        pass
+
+    pecas = dados.get("pecas") or []
+    media_r = (sum(int(p.get("rodadas") or 1) for p in pecas) / len(pecas)) if pecas else 0.0
+    intactas = sum(1 for p in pecas if p.get("matriz_intacta"))
+    taxa_intacta = int(round((intactas / len(pecas)) * 100)) if pecas else 100
+    presets = ", ".join(dados.get("presets_aprovados") or [])
+
+    bloco_aval = f"prontas p/ aval {len(prontas_aval)}" + (f" ({', '.join(prontas_aval[:5])})" if prontas_aval else "")
+    bloco_sem = f"sem foto {len(sem_foto)}" + (f" ({', '.join(sem_foto[:4])})" if sem_foto else "")
+    bloco_met = f"recibos {len(pecas)} (media {media_r:.1f}r/peca, matriz intacta {taxa_intacta}%)"
+    if presets:
+        bloco_met += f" · presets: {presets}"
+    return f"PRODUCAO ARTES: {bloco_aval} | {bloco_sem} | {bloco_met}"
