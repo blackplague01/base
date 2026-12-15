@@ -9,50 +9,45 @@ Este ficheiro é o lote de trabalho: as opções para preencher o fluxo da Mesa 
 - **Atividade** = uma subtarefa concreta, com um dono e um critério de pronto. Ex.: "compor o post #X com moldura 300 + selo".
 - **Observado** = confirmação de leitura, sem ação. Não substitui o fecho de nada: regista e morre. Na higiene, um Observado sem ação fecha sozinho ao fim de 48 h. Se há trabalho a fazer, não é observado — é atividade.
 
-## Estado real (DB, 11/12 07:30 -03)
+## Estado real (DB validado localmente, 15/12)
 
-- 27 publicações no Palácio, de 11/12 a 15/01. Estados: 15 planejado, 9 ideia, 5 publicado, 3 feito, 1 agendado.
-- Posts já programados de 11 a 15/12: #54 goblin (11/12 12:00), #55 coruja/espantalho (12/12 12:00), #56 cavaleiro+lobo/médico (13/12 12:00), #57 gatinhos (14/12 12:00).
-- #60 (tarefa, 15/12): **Marcus** enviar/aprovar as fotos das 12 publicações sem foto.
-- Bloco 11–31/12 está montado (campanha #96), mas 9 itens ainda em `ideia` (16 a 31/12).
-- **Lacunas reais**: 01–03/01, 06–10/01 e 12–14/01 não têm post de feed. É aqui que o lote tem de preencher.
+- 16 publicações no lote (09/12–15/01): **5 publicadas** (#28/#29/#30/#66 stories 09/12, #53 carrossel 10/12, todas com link) e **11 planejadas com foto** (#664/#665/#667 em 18/12, #36/#740 em 19/12, #44 24/12, #46 26/12, #50 30/12, #52 31/12, #69+#743 em 01/01). **0 agendadas** (story não agenda nesta conta — 403 verificado; post manual nos horários).
+- Campanha #96: 13 ativas, 4 publicadas, 9 planejadas, 0 divergentes. Imagens vinculadas: 22 válidas, 0 órfãs.
+- #60 (tarefa): fotos das publicações tratadas no bloco dez (11 planejadas com foto); restam as 3 planejadas antigas sem formato (#59/#60/#61) para a limpeza do Marcus no Debug.
+- **Lacunas reais**: 02–15/01 sem publicação (exceto 01/01 ocupado) — é aqui que o lote tem de preencher, com o ritmo aprovado pelo Marcus (D1).
 - **Lista viva de códigos do lote** (feitos marcados, valores por atividade): `lista-codigos-lote.md`, neste mesmo diretório.
+- As tabelas de calendário abaixo foram alinhadas a este estado validado em 15/12 (substituem o snapshot de 11/12).
 
 ## Calendário e opções
 
-### Bloco 1 — 11 a 31/12 (em curso, Curitiba → SC)
+### Bloco 1 — 09 a 31/12 (validado 15/12, Curitiba → SC)
 
-| Dia | Slot | Hoje | Opções |
+| Dia | Hora | Publicação validada | Estado |
 |---|---|---|---|
-| 11/12 | 12:00 feed | #54 Goblin Flash R$ 300 (planejado) | A) manter • B) trocar para carrossel 3 frames |
-| 12/12 | 12:00 feed | #55 Coruja+Espantalho (planejado) | **Série Principal, a partir de R$ 500 (decidido 11/12)** — arte a refazer com selo 500 |
-| 13/12 | 12:00 feed | #56 Cavaleiro+Lobo / Médico (planejado) | A) carrossel 2 peças • B) só cavaleiro |
-| 14/12 | 12:00 feed | #57 Gatinhos Duplas 2×300 (planejado) | A) manter • B) story 9:16 em vez de feed |
-| 15/12 | — | — | A) folga • B) story presença SC |
-| 16/12 | 18:30 | #36 chegada Itapoá (ideia) | A) story chegada • B) feed carrossel |
-| 17/12 | 12:00 | #37 maçã medieval Flash 300 (ideia) | A) feed simples • B) carrossel |
-| 18/12 | 18:30 | #38 Bobo+Cobra story (planejado) | A) manter • B) feed |
-| 19/12 | 12:00 | #39 Taça chorando Duplas (ideia) | A) feed • B) carrossel 2 peças |
-| 20/12 | 18:30 | #40 Coração de caveiras story (planejado) | A) manter |
-| 21/12 | 18:30 | #41 Primeira semana SC (ideia) | A) story balanço • B) carrossel Principal |
-| 22/12 | 12:00 | #42 Bode crânios + Lobo espinhos Flash (planejado) | A) manter |
-| 23/12 | 12:00 | #43 Krampus Principal (ideia) | A) feed • B) carrossel (fecha bloco escuro) |
-| 24/12 | 18:30 | #44 Véspera de Natal (ideia) | A) story sem oferta |
-| 25/12 | 00:30 | #45 Story Natal Krampus (planejado) | A) manter |
-| 26/12 | 12:00 | #46 Retomada SC (ideia) | A) feed projeto de maior DM |
-| 27/12 | 18:30 | #47 Story Fantasma+Demônio (planejado) | A) manter |
-| 28/12 | 12:00 | #48 Crânio com morcego Especial (ideia) | **A) usar como prova social (já vendido)** • B) trocar por arte disponível |
-| 29/12 | 18:30 | #49 Story Principal (planejado) | A) manter |
-| 30/12 | 18:30 | #50 Véspera do último dia (ideia) | A) story balanço |
-| 31/12 | 18:00 | #52 Agradecimento (planejado) | A) manter |
+| 09/12 | 12:00 | #28 Story Frame 1 — Bode Crânios (Principal) | publicado (link) |
+| 09/12 | 15:00 | #29 Story Frame 2 — Michael Myers (2 projetos = Flash) | publicado (link) |
+| 09/12 | 15:21 | #66 Story Homenagem Frank Miller | publicado (link) |
+| 09/12 | 18:00 | #30 Story Frame 3 — Cara de cordeiro (Principal) | publicado (link) |
+| 10/12 | 12:00 | #53 Carrossel Aniversário do Marcus (4 lâminas) | publicado (link) |
+| 18/12 | 10:00 | #664 Story Frame 1 — Capa Série Flash R$ 300 | planejado (post manual) |
+| 18/12 | 13:00 | #665 Story Frame 2 — Série Flash #16 | planejado (post manual) |
+| 18/12 | 19:00 | #667 Story Frame 4 — Série Flash #23 | planejado (post manual) |
+| 19/12 | 18:30 | #36 Chegada em Itapoá — Tribo do Sol SC | planejado |
+| 19/12 | 20:00 | #740 Story Frame 2 — Estúdio Tribo do Sol | planejado |
+| 24/12 | 18:30 | #44 Véspera de Natal no Tribo do Sol (sem oferta) | planejado |
+| 26/12 | 12:00 | #46 Carrossel — Projetos Exclusivos (Principal R$ 500) | planejado |
+| 30/12 | 18:30 | #50 Carrossel — Véspera do último dia em SC | planejado |
+| 31/12 | 18:00 | #52 Story Agradecimento e fechamento do ano | planejado |
 
-### Bloco 2 — 01 a 15/01 ("Temporada SC", a preencher)
+Stories não agendam nesta conta (403 verificado 15/12): os de 18/12 vão a post manual nos horários, com o manifesto hash (arquivo canónico 02 + atestado visual + md5). Nada publica/marca sem aval do Marcus peça a peça; marcação do estúdio Tribo do Sol aguarda confirmação explícita.
 
-Ritmo proposto: 3 posts/semana (ter/qui/sáb) + stories alternados. Artes reutilizáveis: Principal restantes (~15), sem desenhar nada novo.
+### Bloco 2 — 01 a 15/01 ("Temporada SC", a preencher — validado 15/12)
 
-| Dia | Slot | Estado | Opção A | Opção B | Opção C |
+Ritmo proposto: 3 posts/semana (ter/qui/sáb) + stories alternados. Artes reutilizáveis: Principal restantes (~15), sem desenhar nada novo. **Aprovado pelo Marcus: não** (D1 pendente) — opções abaixo são proposta até ele decidir o ritmo.
+
+| Dia | Slot | Estado validado (15/12) | Opção A | Opção B | Opção C |
 |---|---|---|---|---|---|
-| 01/01 | 12:00 | #69 story Ano Novo (planejado) | manter | + carrossel "Temporada até 15/01" | — |
+| 01/01 | 12:00 | #69 story Ano Novo + #743 post Ano Novo (**planejados, com foto**) | manter | + carrossel "Temporada até 15/01" | — |
 | 02/01 | 12:00 | vazio | carrossel Principal (Krampus) | Flash (maçã medieval) | — |
 | 03/01 | 18:30 | vazio | story presença Tribo do Sol | — | — |
 | 06/01 | 12:00 | vazio | carrossel Principal 2×500→Flash | Duplas gatinhos | — |
@@ -99,8 +94,8 @@ Ritmo proposto: 3 posts/semana (ter/qui/sáb) + stories alternados. Artes reutil
 - [x] **R7** UI no folhear do post: botão **Enviar fundo** + “Combinar com o fundo” (preview matriz→final). Ver chamado `chm_1796996146_f05785` / Palácio #109. — Upload de fundo e composição/preview de camadas já existem no Debug.
 
 ### Mercurio (online, só Instagram)
-- [x] **M1** Definir e documentar a melhor lógica de interligação **data/hora programada ↔ Instagram** (agendamento, `media_fbid`, conciliação do que foi publicado). — Documentado na Agendinha dele (§2 crons/pontuais, §3 Palco×Instagram); story não agenda nesta conta (403 verificado 15/12), post manual nos horários com manifesto hash.
-- [x] **M2** Organizar a sua biblioteca de conectores local do Instagram (tokens, endpoints, filas) e documentá-la. — `conexao-mercurio-api.py` depositado em `02 - Mercurio para Raven` (08/12).
+- [x] **M1** Lógica data/hora ↔ Instagram (plano vigente, 15/12): **story não agenda nesta conta** (403 verificado) — vai a **post manual nos horários da pauta**, com aval do Marcus peça a peça; feed/carrossel só agenda/publica com aval e prova (link/`media_fbid`). A prova de cada peça amarra: arquivo canónico no Drive (02 entrega / 01 arquivo) + atestado visual do Mercúrio + md5 no manifesto — mudou o arquivo, novo atestado antes de publicar. Conciliação Palco × Instagram a cada ciclo (função principal dele); divergência vira chamado com prova, nunca nota solta.
+- [x] **M2** Biblioteca de conectores do Instagram (plano vigente, 15/12): código de conexão depositado em `02 - Mercurio para Raven/conexao-mercurio-api.py` (08/12); tokens/credenciais ficam **só na máquina dele** (nunca em Drive/git/chat); endpoints e filas documentados na Agendinha dele (§2 crons reais, §3 superfícies) e no manifesto de entregas da Ponte. Rotinas dele por relógio; urgente quebra a rotina e vai primeiro.
 - [x] **M3** Confirmar, peça a peça aprovada, o agendamento/publicação no Instagram e devolver a prova (link/`media_fbid`). — Peças publicadas até 15/12 com link devolvido (#28/#29/#30/#66 stories 09/12, #53 carrossel 10/12); futuras peça a peça com aval, prova no Palácio.
 - [ ] **M4** Upload de fundo + composição IA (matriz+fundo → final opaco ligado ao #ID), sem apagar as matrizes. Chamado `chm_1796996146_f05785` / Palácio #109 (prazo 15/12). D1 deste item: Marcus aprova o fundo/modelo e o primeiro resultado. — Upload/composição existem no Debug; aprovação do fundo/modelo e decisões de vínculos/#109 seguem com o Marcus.
 
