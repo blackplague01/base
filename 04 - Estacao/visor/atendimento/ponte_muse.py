@@ -1202,10 +1202,10 @@ def pauta_agenda(pasta_drive: Path | None = None) -> dict[str, Any]:
         "semana_fim": semana.get("fim", ""),
         "temporada": {
             "curitiba_ate": "2026-12-15",
-            "tribo_do_sol_sc_inicio": "2026-12-16",
+            "tribo_do_sol_sc_inicio": "2026-12-19",
             "tribo_do_sol_sc_fim": "2027-01-15",
             "estendida_ate": "2027-01-15",
-            "resumo": "Curitiba até 15/12/2026 · Estúdio Tribo do Sol (SC) de 16/12/2026 a 15/01/2027",
+            "resumo": "Curitiba até 15/12/2026 · Estúdio Tribo do Sol (SC): chegada 19/12/2026, temporada inteira, sem saída anunciada",
         },
         "pauta_palacio": _pauta_palacio_estendida(),
         "dms_hoje": dms_hoje,
