@@ -2365,6 +2365,33 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + "Não. O pulso parar não é o Palácio acabar: sem snapshot fresco não consta fim — confere fonte/acervo e sigo de vigia."
     if _tem("quem manda"):
         return cab + "Quem manda em mim é o Marcus, o mestre do Palácio. Eu sou o vigia: leio, cruzo, cito e aviso; não executo sem a tua aprovação."
+    # Ensino agent-to-agent (Marcus 15/12): temporada, funil, visto e proxima
+    # publicacao — contagens vivas curtas, sem provider.
+    if _tem("temporada"):
+        return cab + "Temporada: Curitiba ate 15/12/2026; chegada ao Tribo do Sol (Itapoa/SC) em 19/12/2026, temporada inteira, sem saida anunciada (fim interno 15/01/2027)."
+    if _tem("ficha", "cliente", "funil") and _tem("aguardando", "mostrei", "situacao", "quantos", "quantas"):
+        try:
+            _sit = (clientes().get("contagens_situacao") or {})
+        except Exception:
+            _sit = {}
+        if _sit:
+            return cab + "Funil por situacao: " + ", ".join(f"{k} {v}" for k, v in sorted(_sit.items())) + "."
+    if _tem("visto") and _tem("sino", "goblin"):
+        with _PULSO_LOCK:
+            _nv = len(_PULSO.get("sino_acompanhados") or {})
+        return cab + f"Visto no sino = ciencia registada do Goblin num chamado (carimbo visto_por); acompanhando = o mesmo + contexto para destilacao. Agora: {_nv} com sino ativo."
+    if _tem("proxima") and _tem("publicac", "post", "story"):
+        try:
+            with db.connect() as _conn_px:
+                _prox = _conn_px.execute(
+                    "SELECT id, dia, hora, formato, texto FROM palacio_itens WHERE estado_post = 'planejado' AND tipo = 'publicacao' AND dia >= ? ORDER BY dia, hora, id LIMIT 1",
+                    (palacio_mod.hoje(),),
+                ).fetchone()
+        except Exception:
+            _prox = None
+        if _prox is not None:
+            return cab + f"Proxima planejada: #{_prox[0]} em {_prox[1]} {str(_prox[2] or '')} ({_prox[3] or 'formato a definir'}) — {_prox[4] or ''}".strip()
+        return cab + "Nenhuma publicacao planejada a seguir no retrato."
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
     # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
     if _tem("grupos reais"):
