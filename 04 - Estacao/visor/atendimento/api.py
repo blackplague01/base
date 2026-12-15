@@ -4093,6 +4093,7 @@ def auditor_pulso(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         "emergencias_pulso": estado.get("emergencias") or {},
         "cerca_stats": estado.get("cerca_stats") or {},
         "estrelinhas": goblin_estrelinhas_mod.resumo_painel(estado),
+        "sino_acompanhados": estado.get("sino_acompanhados") or {},
         "sino_mudancas": (estado.get("sino_mudancas") or [])[-5:],
         "tarefas_acompanhadas": estado.get("tarefas_acompanhadas") or {},
         "tarefas_mudancas": (estado.get("tarefas_mudancas") or [])[-5:],

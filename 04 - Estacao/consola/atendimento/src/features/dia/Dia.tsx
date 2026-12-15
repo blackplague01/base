@@ -1,6 +1,8 @@
-import { CalendarCheck2, CheckCircle2, ChevronDown, ChevronRight, Clock, MessageSquare } from 'lucide-react'
-import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Bell, CalendarCheck2, CheckCircle2, Clock, ExternalLink } from 'lucide-react'
+import { get } from '../../lib/api'
 import { hoje } from '../../lib/format'
+import { navegar } from '../../shell/useRota'
 import {
   useFecharPalacio,
   usePalacioDia,
@@ -9,9 +11,17 @@ import {
 import { PalacioAtrasadosCard, PalacioHojeCard } from '../hoje/PalacioHojeCard'
 import { GoblinVigiliaDiaCard } from './GoblinVigiliaDiaCard'
 
+interface SinoAcompItem {
+  assunto?: string
+  estado?: string
+  dono?: string
+  ultimo_de?: string
+  ultimo_quando?: string
+}
+
 /**
  * Casa Dia (#/dia): layout estilo Hub em 2 colunas —
- * esquerda: execução (tarefas, obrigações, atrasadas e gaveta recolhida do chat);
+ * esquerda: execução (tarefas, obrigações, atrasadas e migalhas da Mesa acompanhadas pelo Goblin);
  * direita: Vigília dedicada do Goblin (avatar, Na tocaia, radar e fecho único do dia).
  */
 export function Dia() {
@@ -19,7 +29,17 @@ export function Dia() {
   const palacio = usePalacioDia(diaHoje)
   const fechar = useFecharPalacio()
   const reabrir = useReabrirPalacio()
-  const [chatAberto, setChatAberto] = useState(false)
+
+  const pulsoQ = useQuery({
+    queryKey: ['auditor-pulso'],
+    queryFn: () =>
+      get<{
+        sino_acompanhados?: Record<string, SinoAcompItem>
+        sino_mudancas?: string[]
+      }>('/auditor/pulso?forcar=1'),
+    staleTime: 30_000,
+    refetchInterval: 30_000,
+  })
 
   const ehHistoricoChat = (texto?: string) =>
     (texto || '').trim().startsWith('Marcus → Auditor')
@@ -27,7 +47,6 @@ export function Dia() {
   const todasTarefasDia = (palacio.data?.dia?.tarefas ?? []).filter(
     (t) => t.tipo !== 'publicacao',
   )
-  const historicoChatDia = todasTarefasDia.filter((t) => ehHistoricoChat(t.texto))
   const tarefas = todasTarefasDia.filter((t) => !ehHistoricoChat(t.texto))
   const obrigacoes = (palacio.data?.dia?.obrigacoes ?? []).filter(
     (o) => o.tipo !== 'publicacao' && !ehHistoricoChat(o.texto),
@@ -41,6 +60,10 @@ export function Dia() {
   )
   const feitasHoje = [...obrigacoes, ...tarefas].filter((i) => i.feito)
   const diaFechado = Boolean(palacio.data?.dia?.fechado)
+
+  const sinoAcomp = pulsoQ.data?.sino_acompanhados ?? {}
+  const sinoMudancas = pulsoQ.data?.sino_mudancas ?? []
+  const chamadosMesa = palacio.data?.chamados_abertos ?? []
 
   return (
     <div className="mx-auto flex max-w-[1280px] flex-col gap-3 p-3 sm:p-4">
@@ -86,7 +109,7 @@ export function Dia() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-          {/* Coluna principal (execução limpa, sem duplicar banner/fecho) */}
+          {/* Coluna principal: execução + atrasadas + migalhas da Mesa vigiadas pelo Goblin */}
           <div className="flex min-w-0 flex-col gap-3">
             <PalacioHojeCard
               dia={palacio.data?.dia}
@@ -95,7 +118,7 @@ export function Dia() {
               auditoria={palacio.data?.auditoria}
               atrasadas={atrasados}
               recentes={palacio.data?.recentes}
-              chamadosAbertos={palacio.data?.chamados_abertos}
+              chamadosAbertos={chamadosMesa}
               governanca={palacio.data?.governanca}
               emergencias={palacio.data?.emergencias}
               chamados24h={palacio.data?.chamados_24h}
@@ -106,32 +129,90 @@ export function Dia() {
 
             <PalacioAtrasadosCard atrasados={atrasados} recolherApos={20} />
 
-            {historicoChatDia.length > 0 && (
-              <section className="rounded-[12px] border border-line/80 bg-panel/70">
+            {/* Migalhas da Mesa que o Goblin está acompanhando */}
+            <section className="rounded-[12px] border border-line bg-panel">
+              <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
+                <div className="flex items-center gap-2">
+                  <Bell size={14} className="text-amber-300" />
+                  <h2 className="text-[13px] font-semibold text-txt">
+                    Migalhas da Mesa acompanhadas pelo Goblin
+                  </h2>
+                  <span className="rounded-full border border-line bg-bg px-2 py-0.2 font-mono text-[10.5px] text-muted tabular-nums">
+                    {chamadosMesa.length} aberto(s)
+                  </span>
+                </div>
                 <button
                   type="button"
-                  onClick={() => setChatAberto((v) => !v)}
-                  className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[12px] text-muted hover:text-txt"
+                  onClick={() => navegar('mesa')}
+                  className="inline-flex items-center gap-1 rounded-[7px] border border-line bg-panel2 px-2.5 py-1 text-[11px] text-accent hover:border-accent"
                 >
-                  {chatAberto ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                  <MessageSquare size={13} className="text-accent" />
-                  <span className="font-medium">Histórico do chat com o Goblin</span>
-                  <span className="ml-auto font-mono text-[11px] tabular-nums">
-                    {historicoChatDia.length} registro(s) fora da fila de tarefas
-                  </span>
+                  <span>Abrir Mesa</span>
+                  <ExternalLink size={11} />
                 </button>
-                {chatAberto && (
-                  <div className="divide-y divide-line/50 border-t border-line/70 px-4 py-2 text-[11.5px] text-muted">
-                    {historicoChatDia.map((h) => (
-                      <div key={h.id} className="flex items-center justify-between gap-2 py-1.5">
-                        <span className="truncate">{h.texto}</span>
-                        <span className="shrink-0 font-mono text-[10px]">#{h.id}</span>
+              </header>
+
+              {chamadosMesa.length === 0 ? (
+                <p className="px-4 py-3 text-[12px] text-muted">
+                  Nenhum chamado aberto na Mesa sob vigília neste pulso.
+                </p>
+              ) : (
+                <div className="divide-y divide-line/60">
+                  {chamadosMesa.map((c) => {
+                    const comSino = Boolean(sinoAcomp[c.id])
+                    const horaCurta = c.ultimo_quando
+                      ? new Date(c.ultimo_quando).toLocaleString('pt-BR', {
+                          day: '2-digit',
+                          month: '2-digit',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : ''
+                    return (
+                      <div
+                        key={c.id}
+                        className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-[12px]"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-mono text-[11px] font-bold text-accent">
+                              #{c.id.slice(-6)}
+                            </span>
+                            {comSino && (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-400/15 px-1.5 py-0.2 text-[9.5px] font-semibold text-amber-200">
+                                <Bell size={9} />
+                                Sino ativo
+                              </span>
+                            )}
+                            <span className="truncate font-medium text-txt" title={c.assunto}>
+                              {c.assunto}
+                            </span>
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-muted">
+                            último movimento: <strong className="text-txt/85">@{c.ultimo_de}</strong>
+                            {horaCurta ? ` · ${horaCurta}` : ''} · vez de{' '}
+                            <strong className="text-accent">{c.para}</strong>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => navegar('mesa')}
+                          className="shrink-0 rounded-[7px] border border-line bg-panel2 px-2 py-1 text-[11px] text-muted hover:border-accent hover:text-txt"
+                        >
+                          Ver na Mesa
+                        </button>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </section>
-            )}
+                    )
+                  })}
+                </div>
+              )}
+
+              {sinoMudancas.length > 0 && (
+                <div className="border-t border-line/70 bg-bg/40 px-4 py-2 text-[11px] text-muted">
+                  <span className="font-semibold text-amber-200">Últimas mudanças no sino: </span>
+                  {sinoMudancas.slice(-3).join(' · ')}
+                </div>
+              )}
+            </section>
           </div>
 
           {/* Coluna lateral dedicada: Vigília do Goblin + Na tocaia + Fecho único */}
@@ -140,7 +221,7 @@ export function Dia() {
             dia={palacio.data?.dia}
             auditoria={palacio.data?.auditoria}
             atrasadas={atrasados}
-            chamadosAbertos={palacio.data?.chamados_abertos}
+            chamadosAbertos={chamadosMesa}
             fechandoDia={fechar.isPending}
             reabrindoDia={reabrir.isPending}
             onFecharDia={(linha) =>
