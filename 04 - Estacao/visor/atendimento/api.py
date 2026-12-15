@@ -2363,6 +2363,12 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         if _dono_sino:
             return cab + f"Dono da vez do sino: @{_dono_sino} ({_cont_sino.get(_dono_sino, 0)} no sino). {_mig_sino}"
         return cab + f"Nenhum dono em frenesi agora: maior fila @{_max_sino} ({_cont_sino.get(_max_sino, 0)} no sino). {_mig_sino}"
+    if _tem(
+        "producao de arte", "produção de arte", "migalhas de arte",
+        "como estao as artes", "como estão as artes", "falta de arte",
+        "prontas p/ aval", "prontas para aval",
+    ) or (_tem("sem foto") and _tem("publicac", "publicaç", "post", "arte", "unica", "única", "qual")):
+        return cab + (seg.get("PRODUCAO ARTES") or palco_migalhas_mod.resumo_producao_artes())
     _dono_pend = _pendencias_dono(t)
     if _dono_pend:
         _migalha = _migalha_pendencias(seg, _dono_pend)
@@ -2479,8 +2485,6 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return _foto_resposta(cab, t)
     if _tem("ligac", "ligado", "ligada"):
         return cab + (seg.get("LIGACOES chamado->publicacao") or "sem ligacoes computadas no pulso.")
-    if _tem("producao de arte", "produção de arte", "migalhas de arte", "como estao as artes", "como estão as artes", "falta de arte", "prontas p/ aval", "prontas para aval"):
-        return cab + (seg.get("PRODUCAO ARTES") or palco_migalhas_mod.resumo_producao_artes())
     if _tem("fases", "fase aberta", "fases abertas", "em que fase"):
         return cab + (seg.get("FASES ABERTAS") or "sem fases abertas no pulso.")
     if _tem("placar", "dono da vez", "governanca", "governança"):
