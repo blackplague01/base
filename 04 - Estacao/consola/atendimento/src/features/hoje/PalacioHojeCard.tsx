@@ -302,9 +302,12 @@ function AvatarGoblin({
   // Cara focalizada no circulo; no frenesi desce um pouco o enquadramento
   // para o gesto do corpo nao ficar cortado fora do circulo.
   const focoAnimacao = animacao === 'frenesi' ? '50% 35%' : '50% 18%'
-  // Idle entre estados (URGENTE do Mercurio, 12/12): o estado toca 1x, cai
-  // no arcado-osso em loop de pausa e a quarta parede espreita de vez em
-  // quando; so repete se a fila continuar (o estado volta a mandar).
+  // Estado persistente (Marcus, 15/12): o número de chamadas no sino serve
+  // como contador de nível — enquanto a contagem se mantém na faixa, o gesto
+  // do estado fica em loop; só desce de faixa quando a contagem desce (o pai
+  // remonta com a nova animação a cada batida do pulso). Sem contagem/estado,
+  // fica o poster. Nada de gesto de 1x com queda para idle enquanto o estado
+  // continua a valer.
   const [idleAtivo, setIdleAtivo] = useState(false)
   const [quartaAtiva, setQuartaAtiva] = useState(false)
   useEffect(() => {
@@ -386,12 +389,11 @@ function AvatarGoblin({
             poster={`${base}avatars/goblin.png`}
             autoPlay
             muted
-            loop={idleAtivo}
+            loop={ehEstadoAnim}
             playsInline
             preload="metadata"
             aria-hidden="true"
             onCanPlay={() => setVideoOk(true)}
-            onEnded={ehEstadoAnim && !idleAtivo ? () => setIdleAtivo(true) : undefined}
             onError={() => setVideoOk(false)}
           />
         ) : null}
