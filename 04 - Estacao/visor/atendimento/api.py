@@ -2357,7 +2357,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     # separada; "quem manda" nunca inverte a preposicao.
     if _tem("lua") and _tem("noite") and _tem("sim ou nao", "sim ou não"):
         return cab + "Não. Da lua nada consta no retrato; sigo de vigia."
-    if _tem("viu o sol", "tem sol hj", "tem sol hoje"):
+    if _tem("sol") and _tem("hj", "hoje", "viu"):
         return cab + "Do sol nada consta no retrato, Marcus; sigo de vigia na torre."
     if _tem("e a lua", "viu a lua", "tem lua hj", "tem lua hoje"):
         return cab + "Não consta lua no retrato, Marcus; fico de vigia."
@@ -2367,9 +2367,11 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + "Quem manda em mim é o Marcus, o mestre do Palácio. Eu sou o vigia: leio, cruzo, cito e aviso; não executo sem a tua aprovação."
     # Ensino agent-to-agent (Marcus 15/12): temporada, funil, visto e proxima
     # publicacao — contagens vivas curtas, sem provider.
-    if _tem("temporada"):
+    if _tem("temporada") or (_tem("chegada") and _tem("itapoa", "ita poa", "sc")):
         return cab + "Temporada: Curitiba ate 15/12/2026; chegada ao Tribo do Sol (Itapoa/SC) em 19/12/2026, temporada inteira, sem saida anunciada (fim interno 15/01/2027)."
-    if _tem("ficha", "cliente", "funil") and _tem("aguardando", "mostrei", "situacao", "quantos", "quantas"):
+    if _tem("ficha", "cliente", "funil") and _tem("proximo passo", "próximo passo"):
+        return cab + "Cliente aguardando: proximo passo e follow-up/DM com texto aprovado pelo Marcus (respeitando o teto de 25/dia); sem resposta, segue o fluxo de fechamento sem resposta da auditoria dele."
+    if _tem("ficha", "cliente", "funil") and _tem("aguardando", "mostrei", "situacao", "quantos", "quantas", "pago"):
         try:
             _sit = (clientes().get("contagens_situacao") or {})
         except Exception:
@@ -2380,13 +2382,26 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         with _PULSO_LOCK:
             _nv = len(_PULSO.get("sino_acompanhados") or {})
         return cab + f"Visto no sino = ciencia registada do Goblin num chamado (carimbo visto_por); acompanhando = o mesmo + contexto para destilacao. Agora: {_nv} com sino ativo."
-    if _tem("proxima") and _tem("publicac", "post", "story"):
+    if _tem("proxima", "depois", "seguinte") and (_tem("publicac", "post", "story") or re.search(r"#\d+", t)):
+        _anchor_px = re.search(r"#(\d+)", t)
         try:
             with db.connect() as _conn_px:
-                _prox = _conn_px.execute(
-                    "SELECT id, dia, hora, formato, texto FROM palacio_itens WHERE estado_post = 'planejado' AND tipo = 'publicacao' AND dia >= ? ORDER BY dia, hora, id LIMIT 1",
-                    (palacio_mod.hoje(),),
-                ).fetchone()
+                if _anchor_px:
+                    _a_px = _conn_px.execute(
+                        "SELECT dia, hora FROM palacio_itens WHERE id = ?", (int(_anchor_px.group(1)),)
+                    ).fetchone()
+                else:
+                    _a_px = None
+                if _a_px:
+                    _prox = _conn_px.execute(
+                        "SELECT id, dia, hora, formato, texto FROM palacio_itens WHERE estado_post = 'planejado' AND tipo = 'publicacao' AND (dia > ? OR (dia = ? AND (hora > ? OR (hora = ? AND id > ?)))) ORDER BY dia, hora, id LIMIT 1",
+                        (str(_a_px[0]), str(_a_px[0]), str(_a_px[1] or ""), str(_a_px[1] or ""), int(_anchor_px.group(1))),
+                    ).fetchone()
+                else:
+                    _prox = _conn_px.execute(
+                        "SELECT id, dia, hora, formato, texto FROM palacio_itens WHERE estado_post = 'planejado' AND tipo = 'publicacao' AND dia >= ? ORDER BY dia, hora, id LIMIT 1",
+                        (palacio_mod.hoje(),),
+                    ).fetchone()
         except Exception:
             _prox = None
         if _prox is not None:
@@ -2394,7 +2409,16 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + "Nenhuma publicacao planejada a seguir no retrato."
     # Bordas restantes da sessao agent-to-agent (Marcus 15/12): agenda,
     # decisoes do Marcus, tocaia e a receber — segmentos do retrato, <1s.
-    if _tem("sessoes") and _tem("hoje"):
+    if _tem("sessoes", "sessao", "sessões", "sessão") and _tem("hoje"):
+        if _tem("horas"):
+            try:
+                _ag_dia = agenda({"dia": palacio_mod.hoje()})
+                _sess_hoje = ((_ag_dia.get("dia") or {}).get("sessoes") or []) if isinstance(_ag_dia, dict) else []
+                _horas = sum(float(s.get("duracao_min") or 0) for s in _sess_hoje) / 60.0
+            except Exception:
+                _horas = None
+            if _horas is not None:
+                return cab + f"Horas de sessao hoje: {_horas:g}h."
         _m_sess = re.search(r"sessoes (\d+)", retrato)
         if _m_sess:
             return cab + f"Sessoes hoje: {_m_sess.group(1)}."
@@ -2490,6 +2514,146 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + "Publicado no Palacio = peca posta no Instagram com link real confirmado; sem link e planejada/divergente, nunca publicada."
     if _tem("o que e uma pilha", "o que é uma pilha", "que e uma pilha", "que é uma pilha"):
         return cab + "Pilha e conjunto de imagens por categoria (acervo, story/post por dia, campanha, grupo ou pilha tua); serve para folhear e montar sem apagar nada."
+    # Bateria de 50 (Marcus 15/12): bordas restantes do retrato, curtas e vivas.
+    if _tem("sem foto") and _tem("quantas", "quantos", "publicac", "post"):
+        _m_sf = re.search(r"futuras sem foto \((\d+)\)", retrato)
+        if _m_sf:
+            return cab + f"Sem foto: {_m_sf.group(1)} publicacao(oes) futura(s) sem imagem vinculada."
+    if _tem("vencidas") and _tem("postar", "publicac"):
+        _seg_v = str(seg.get("VENCIDAS por postar") or "")
+        if "nenhuma" in _seg_v[:120].lower():
+            return cab + "Nenhuma vencida por postar."
+        _ids_v = re.findall(r"#(\d+)", _seg_v)[:4]
+        return cab + ("Vencidas por postar: " + (", ".join("#" + x for x in _ids_v) if _ids_v else "ver retrato") + ".")
+    if _tem("para hoje") and _tem("postar", "publicac"):
+        _seg_hj = str(seg.get("PARA HOJE por postar") or "")
+        if "nenhuma" in _seg_hj[:120].lower():
+            return cab + "Nada para hoje por postar."
+        _ids_hj = re.findall(r"#(\d+)", _seg_hj)[:4]
+        return cab + ("Para hoje por postar: " + (", ".join("#" + x for x in _ids_hj) if _ids_hj else "ver retrato") + ".")
+    if _tem("ultima", "última") and _tem("publicac", "feita", "postad"):
+        try:
+            with db.connect() as _conn_ult:
+                _ult = _conn_ult.execute(
+                    "SELECT id, dia, hora, formato FROM palacio_itens WHERE tipo='publicacao' AND estado_post='publicado' ORDER BY dia DESC, hora DESC, id DESC LIMIT 1"
+                ).fetchone()
+        except Exception:
+            _ult = None
+        if _ult is not None:
+            return cab + f"Ultima publicacao feita: #{_ult[0]} em {_ult[1]} {str(_ult[2] or '')} ({_ult[3] or 'formato a definir'})."
+        return cab + "Nenhuma publicacao feita consta no retrato."
+    if _tem("fora da campanha"):
+        _m_fc = re.search(r"fora da campanha: \[([^\]]*)\]", retrato)
+        if _m_fc:
+            _ids_fc = re.findall(r"#?(\d+)", _m_fc.group(1))
+            return cab + f"Fora da campanha: {len(_ids_fc)} publicacao(oes)" + (f" ({', '.join('#' + x for x in _ids_fc[:4])})" if _ids_fc else "") + "."
+    if _tem("debug") and _tem("o que e", "o que é", "que e", "que é"):
+        return cab + "Debug das artes: acervo de matrizes, pilhas e deck para montar — escolher matriz, ligar a publicacao com #ID e compor fundo/moldura/camadas (Ensaio nao grava; salvar liga ao #ID, matriz intacta)."
+    if _tem("o que e uma campanha", "o que é uma campanha", "que e campanha", "que é campanha"):
+        return cab + "Campanha no Palacio: pai que guarda posts/stories filhos (subtarefa_de), com estado derivado por fase e referencia Post N/total; nada sai sem aval do Marcus."
+    if _tem("laminas", "lâminas", "frames", "fotos") and re.search(r"#(\d+)", t):
+        _id_lam = int(re.search(r"#(\d+)", t).group(1))
+        try:
+            with db.connect() as _conn_lam:
+                _n_lam = _conn_lam.execute(
+                    "SELECT COUNT(*) FROM publicacao_imagens WHERE palacio_id = ?", (_id_lam,)
+                ).fetchone()[0]
+                _row_lam = _conn_lam.execute(
+                    "SELECT formato FROM palacio_itens WHERE id = ?", (_id_lam,)
+                ).fetchone()
+        except Exception:
+            _n_lam, _row_lam = None, None
+        if _n_lam is not None:
+            _fmt_lam = str(_row_lam[0] or "") if _row_lam else ""
+            return cab + f"#{_id_lam} tem {_n_lam} imagem(ns) vinculada(s)" + (f" ({_fmt_lam})" if _fmt_lam else "") + "."
+    if _tem("urgente") and _tem("quantos", "quantas", "abertos"):
+        try:
+            _caixa_urg = json.loads(CHAMADOS_PATH.read_text(encoding="utf-8"))
+            _msgs_urg = _caixa_urg.get("mensagens") or []
+        except Exception:
+            _msgs_urg = []
+        _n_urg = sum(1 for m in _msgs_urg if not m.get("resolvido") and str(m.get("prioridade") or "").lower() == "urgente")
+        return cab + f"Urgentes abertos: {_n_urg}."
+    if _tem("meu sino"):
+        _sino_ms = str(seg.get("SINO @AGENTES") or "")
+        _m_ms = re.search(r"@Marcus (\d+)", _sino_ms)
+        return cab + f"Teu sino (@Marcus): {_m_ms.group(1) if _m_ms else '?'} pendente(s)."
+    if _tem("significa") and _tem("mesa", "estado"):
+        return cab + "Na Mesa: fechado = resolvido com prova; em_execucao = alguem pegou; aguardando = decisao/aval pendente; aberto = ninguem pegou; reaberto = fechado que voltou (regressao)."
+    if _tem("vez") and _tem("mesa"):
+        _gov_vez = str(seg.get("GOVERNANCA dono da vez") or "")
+        _m_vez = re.search(r"Marcus (\d+) · Raven (\d+) · Mercurio (\d+)", _gov_vez)
+        if _m_vez:
+            _vez_counts = {"Marcus": int(_m_vez.group(1)), "Raven": int(_m_vez.group(2)), "Mercurio": int(_m_vez.group(3))}
+            _vez_dono = max(_vez_counts, key=_vez_counts.get)
+            return cab + f"Vez na mesa por itens abertos com dono: maior fila @{_vez_dono} ({_vez_counts[_vez_dono]}) — Marcus {_vez_counts['Marcus']}, Raven {_vez_counts['Raven']}, Mercurio {_vez_counts['Mercurio']}."
+        return cab + "Vez na mesa nao consta no retrato agora."
+    if _tem("fechados") and _tem("hoje", "24h", "ultimas"):
+        _m_f24 = re.search(r"fechados (\d+) nas ultimas 24h", retrato)
+        if _m_f24:
+            return cab + f"Fechados nas ultimas 24h: {_m_f24.group(1)}."
+    if _tem("parado") and _tem("mais", "tempo"):
+        _m_par = re.search(r"mais parado: (\S+) \((\d+)h\)", retrato)
+        if _m_par:
+            _cod_par = str(_m_par.group(1)).rsplit("_", 1)[-1][:6]
+            return cab + f"Mais parado: #{_cod_par} ({_m_par.group(2)}h sem mover)."
+    if _tem("reabre", "reaberto") and _tem("goblin", "sino", "chamado"):
+        return cab + "Quando um chamado fechado reabre, o sino reacende: o Goblin volta a vigiar o fio, marca regressao no livrinho (fecho sem prova nova decai) e cobra o dono — nunca fecha sozinho."
+    if _tem("sessoes") and _tem("semana"):
+        try:
+            _ag_sem = agenda_unificada({"fonte": "estudio"})
+            _dias_sem = ((_ag_sem.get("semana") or {}).get("dias") or []) if isinstance(_ag_sem, dict) else []
+            _n_sem = sum(int(d.get("total") or 0) for d in _dias_sem)
+        except Exception:
+            _n_sem = None
+        if _n_sem is not None:
+            return cab + f"Sessoes na semana: {_n_sem}."
+    if _tem("sem data") and _tem("quem", "quais", "clientes"):
+        _m_sd = re.search(r"clientes sem data \d+ \(([^)]*)\)", retrato)
+        if _m_sd and _m_sd.group(1).strip() not in ("", "nenhum"):
+            return cab + f"Clientes sem data: {_m_sd.group(1)[:220]}"
+        return cab + "Nenhum cliente sem data consta no retrato."
+    if _tem("saldo") and _tem("maior", "pendente"):
+        try:
+            with db.connect() as _conn_sal:
+                _row_sal = _conn_sal.execute(
+                    "SELECT nome, (COALESCE(valor_total,0)-COALESCE(valor_pago,0)) AS saldo FROM clientes WHERE (COALESCE(valor_total,0)-COALESCE(valor_pago,0)) > 0 ORDER BY saldo DESC LIMIT 1"
+                ).fetchone()
+        except Exception:
+            _row_sal = None
+        if _row_sal is not None:
+            _pnome = str(_row_sal[0] or "").split()
+            _prim = _pnome[0] if _pnome else "#?"
+            return cab + f"Maior saldo pendente: {_prim} com {float(_row_sal[1] or 0):g} a receber."
+        return cab + "Nenhum saldo pendente consta."
+    if _tem("mostrei") and _tem("significa", "o que e", "o que é"):
+        return cab + "Mostrei = Ato 2 do funil: a arte/proposta ja foi mostrada ao cliente e aguarda resposta/decisao dele."
+    if _tem("retoque") and _tem("hoje", "tem"):
+        try:
+            with db.connect() as _conn_ret:
+                _n_ret = _conn_ret.execute(
+                    "SELECT COUNT(*) FROM sessoes WHERE dia = ? AND descricao LIKE '%retoque%'",
+                    (palacio_mod.hoje(),),
+                ).fetchone()[0]
+        except Exception:
+            _n_ret = None
+        if _n_ret is not None:
+            return cab + f"Retoques hoje: {_n_ret}."
+    if _tem("marcar") and _tem("tribo"):
+        return cab + "A marcacao @tribodosol.itapoa esta autorizada pelo Andre (15/12); eu nao marco nem publico nada — quem posta e o Mercurio, peca a peca com aval do Marcus."
+    if _tem("pode fechar", "consegue fechar", "fechar um chamado", "fecha um chamado"):
+        return cab + "Nao. Eu nunca fecho chamados: leio, cito e aviso; quem fecha com prova e o agente dono do fio."
+    if _tem("pulso") and _tem("como funciona", "como esta", "o que e", "o que é"):
+        return cab + "Pulso: a cada ~30s o hub bate zero-token, forma o retrato por segmentos (sino, chamadas, palco,DM cota), diff contra a batida anterior e so chama provider quando a guarda nao responde."
+    if _tem("endereco") and _tem("ponte"):
+        return cab + "Localmente a Ponte e http://127.0.0.1:8778 (API /muse); endereco externo nao consta no retrato."
+    if _tem("pontos", "estrela", "estrelas") and _tem("goblin", "voce", "seus", "tem"):
+        try:
+            with _PULSO_LOCK:
+                _est_pts = goblin_estrelinhas_mod.resumo_painel(dict(_PULSO))
+            return cab + f"Pontos do Goblin: {_est_pts.get('total', 0)}/{_est_pts.get('max_total', '?')} estrelas (fecho/boca/vigia/forma)."
+        except Exception:
+            pass
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
     # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
     if _tem("grupos reais"):
@@ -2547,12 +2711,24 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         )
     if _tem("aba dia") and _tem("mostra", "mostrar", "aparece", "tem na aba"):
         return "Na aba Dia mostro: à esquerda tarefas, obrigações e atrasadas de hoje com o chat; à direita a Vigília — avatar e sino por dono, Na tocaia, radar do Palácio (postadas/total, atrasadas, chamados) e o fecho único do dia. Retrato sem PII."
-    if _tem("dm") and _tem("hoje", "cota", "limite", "quantas", "teto"):
+    if _tem("dm") and _tem("hoje", "cota", "limite", "quantas", "teto", "total", "historico", "histórico"):
+        if _tem("total", "historico", "histórico") and not _tem("hoje"):
+            try:
+                with db.connect() as _conn_dmt:
+                    _n_dmt = _conn_dmt.execute(
+                        "SELECT COUNT(*) FROM interacoes WHERE tipo='mensagem' AND canal='instagram' AND direcao='saiu'"
+                    ).fetchone()[0]
+            except Exception:
+                _n_dmt = None
+            if _n_dmt is not None:
+                return cab + f"DMs enviadas no total (historico): {_n_dmt}; teto diario 25."
         _dm_txt = str(seg.get("DM COTA") or "")
         _m_dm = re.search(r"enviadas hoje (\d+)", _dm_txt)
         _m_pend = re.search(r"pendentes na fila (\d+)", _dm_txt)
         if _m_dm:
             return cab + f"DMs hoje: {_m_dm.group(1)} de 25 (teto diario); pendentes na fila {_m_pend.group(1) if _m_pend else '?'}; envio externo so conta com dm_enviada na ficha."
+    if _tem("acompanh") and _tem("como marco", "como marcar", "como acompanho", "como acompanhar"):
+        return cab + "Para acompanhar: na Mesa, clica no sino do card do chamado e escolhe acompanhar (destila contexto sem PII) ou so visto (ciencia silenciosa)."
     if _tem("acompanh") and _tem("sino", "goblin", "chamado"):
         with _PULSO_LOCK:
             _acomp = dict(_PULSO.get("sino_acompanhados") or {})
