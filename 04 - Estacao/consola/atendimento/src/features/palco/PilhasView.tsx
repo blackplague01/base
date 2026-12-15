@@ -70,14 +70,15 @@ export function PilhasView({
   onLimparPlanejadas,
   onApagarItem,
 }: PilhasViewProps) {
+  const pilhasVisiveis = pilhas.filter((p) => tipoDaPilha(p) !== 'colecao')
   const pilhasOrdenadas =
     orgPilhas === 'secoes'
-      ? [...pilhas].sort(
+      ? [...pilhasVisiveis].sort(
           (a, b) =>
             ordemSecaoPilha(tipoDaPilha(a)) - ordemSecaoPilha(tipoDaPilha(b)) ||
             a.rotulo.localeCompare(b.rotulo),
         )
-      : pilhas
+      : pilhasVisiveis
 
   const linhasAvulsas = filtroPilha
     ? listaAvulsas
