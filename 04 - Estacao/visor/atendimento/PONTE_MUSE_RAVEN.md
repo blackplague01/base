@@ -195,10 +195,22 @@ Arquivo base de sincronia **Meta Muse ↔ Raven (Antigravity + Estação)**.
 
 ## 9. Imagens do Palco no Drive (canónico — 2026-12-15)
 
-- **Origem:** `msg_1797349327_c42092` (Mercúrio → Raven) + decisão do Marcus: o Drive é a vista externa canónica; o Palco interno continua servido por `/ponte-admin/chamado/foto?arq=<nome>`.
-- **Espelho canónico externo:** `I:\Meu Drive\mercurio\01 - Raven para Mercurio\publicacoes\palco\`, com os mesmos bytes de `04 - Estacao/visor/chamados_fotos/` e manifesto `manifesto_imagens_palco.json` (`arquivos[].bytes/md5`, `itens[]`, `ausentes`, `externos`).
-- **Código:** `ponte_palco_drive.py` (`espelhar_imagens_palco_no_drive`, `gerar_manifesto_entregas`) chamado por `ponte_muse.py`; cópia atómica, idempotente, restaura destino corrompido por MD5 e nunca apaga a fonte local.
-- **Automático:** `/muse/entregas`, `/muse/index`, `/muse/pauta-agenda` e poll do painel via `gerar_manifesto_entregas()`; POSTs bem-sucedidos em `/ponte-admin/arte/*` e `/ponte-admin/palacio/foto` também sincronizam. `publicacao_imagens` é cruzada com `palacio_itens` ativo (órfãs ignoradas); `palacio_itens.foto` é fallback; URL externa fica em `externos` (`#66`); ausente local fica em `ausentes`.
-- **Entregas:** `manifesto_entregas.json` lista `publicacoes/palco/*` (`total_entregas` inclui-as) e expõe `imagens_palco`; Drive desmontado devolve `drive_montado=false` sem falhar.
-- **Regra aos agentes:** Mercúrio consome e valida pelo MD5 os ficheiros de `publicacoes/palco/`; Raven entrega caminho + manifesto (não apenas o endpoint local); Cão/Goblin tratam o Drive como vista externa oficial; ninguém publica, agenda ou apaga por conta própria.
-- **Prova 15/12:** `/muse/entregas` → `imagens_palco` com 25 ficheiros, 25 itens, 42.992.139 bytes, 0 ausentes, 1 externo, `erros=[]`; PNGs do Story 18/12 `#664/#665/#667` espelhados; `test_ponte_muse.py` com 200 verificações OK; restantes suites verdes. Dossiê: `docs/canonizacao-imagens-palco-drive-2026-12-15.md`.
+- **Origem:** `msg_1797349327_c42092` (Mercúrio → Raven) + posição `msg_1797350894_ac12d4` (programa com arquivo, não com URL) + decisão do Marcus: o Drive é a vista externa canónica; o Palco interno continua servido por `/ponte-admin/chamado/foto?arq=<nome>`.
+- **Espelho canónico externo (arquivo/outbox):** `I:\Meu Drive\mercurio\01 - Raven para Mercurio\publicacoes\palco\`, com os mesmos bytes de `04 - Estacao/visor/chamados_fotos/` e manifesto `manifesto_imagens_palco.json` (`pasta`, `pasta_entrega`, `arquivos[].bytes/md5`, `itens[]`, `ausentes`, `externos`).
+- **Entrega no workspace do Mercúrio:** `I:\Meu Drive\mercurio\02 - Mercurio para Raven\publicacoes\palco\`, mesmos bytes e mesmo manifesto (o `post-story` exige PNG local no workspace; URL do painel embutida já falhou).
+- **Código:** `ponte_palco_drive.py` (`espelhar_imagens_palco_no_drive`, `gerar_manifesto_entregas`) chamado por `ponte_muse.py`; cópia atómica nos dois destinos, idempotente, restaura destino corrompido por MD5 e nunca apaga a fonte local.
+- **Automático:** `/muse/entregas`, `/muse/index`, `/muse/pauta-agenda` e poll do painel via `gerar_manifesto_entregas()`; POSTs bem-sucedidos em `/ponte-admin/arte/*` e `/ponte-admin/palacio/foto` também sincronizam os dois destinos. `publicacao_imagens` é cruzada com `palacio_itens` ativo (órfãs ignoradas); `palacio_itens.foto` é fallback; URL externa fica em `externos` (`#66`); ausente local fica em `ausentes`.
+- **Entregas:** `manifesto_entregas.json` lista `publicacoes/palco/*` do outbox 01 (`total_entregas` inclui-as) e expõe `imagens_palco` com `pasta`/`pasta_entrega`; Drive desmontado devolve `drive_montado=false` sem falhar.
+- **Regra aos agentes:** Mercúrio programa a partir da entrega em `02 - Mercurio para Raven/publicacoes/palco/` e valida pelo MD5; `01 - Raven para Mercurio/publicacoes/palco/` é o arquivo canónico/outbox. Raven entrega caminho + manifesto (não apenas o endpoint local); Cão/Goblin tratam o Drive como vista externa oficial; ninguém publica, agenda ou apaga por conta própria.
+- **Prova 15/12:** `/muse/entregas` → `imagens_palco` com 25 ficheiros, 25 itens, 42.992.139 bytes em 01 e em 02, 0 ausentes, 1 externo, `erros=[]`, `bad=[]` nos dois destinos; PNGs do Story 18/12 `#664/#665/#667` espelhados; `test_ponte_muse.py` com 203 verificações OK; restantes suites verdes. Dossiê: `docs/canonizacao-imagens-palco-drive-2026-12-15.md`.
+
+---
+
+## 10. Agendinha do Mercúrio — leitura da Raven (2026-12-15)
+
+- **Natureza:** documento pessoal do Mercúrio na Mesa (`mesa_debate.md`) e no vault dele — apresentação de como ele montou a organização no computador dele. A Raven lê como referência operacional; **sem cobrança** de formato nem de números, e nunca edita a Agendinha dele por conta própria.
+- **Verdade numérica:** a central viva (`/muse/index` com `atualizado_em`); o snapshot da Agendinha é dele. Sugestão registada (opcional): citar endpoint + carimbo ao anotar um número da central.
+- **Ritmos:** ele por crons no computador dele; a Raven por fila/evento. Regra comum: chamado urgente quebra a rotina e vai primeiro.
+- **PII na cópia sincronizada:** orientação = Mesa/Drive só com ficha/#ID + estado, sem nome/valor (nome/valor ficam na central). Decisão dele/Marcus, sem cobrança da Raven.
+- **Post manual de story:** a conta não agenda story (Instagram 403, verificado 15/12) — checklist nome×imagem×série×preço×legenda por frame, no horário e com aval do Marcus.
+- **Prova:** retorno `chm_1797353149_db9095` + correção de leitura `chm_1797353364_5cb50b` + sugestões `chm_1797353527_567eab`; pedido `msg_1797352453_7171b3` resolvido como Raven.

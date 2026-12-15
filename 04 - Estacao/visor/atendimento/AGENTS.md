@@ -11,7 +11,7 @@ Guia operacional para agentes (Raven, Mercúrio e colaboradores) atuando no mód
   - `db.py`, `clientes.py`, `agenda.py`, `interacoes.py` — Núcleo de banco SQLite, CRM de clientes, agenda e histórico de interações.
   - `palacio.py` — Fila do Palácio de Publicações (`palacio_*`), com `#ID` (`palacio_id`), categoria, pilar, formato, mídia e `link_publicado`.
   - `ponte_muse.py` — Micro-gateway HTTP da Ponte (`127.0.0.1:8778`, exposto em `/muse` via Tailscale Funnel; `/ponte-admin/painel` enxuto no poll de 6s e `?artes=1` sob demanda no Palco).
-  - `ponte_palco_drive.py` — Espelho canónico das imagens do Palco em `01 - Raven para Mercurio/publicacoes/palco/` (`manifesto_imagens_palco.json`, MD5, cópia atómica, ausentes/externos) e geração do `manifesto_entregas.json`.
+  - `ponte_palco_drive.py` — Espelho canónico das imagens do Palco em `01 - Raven para Mercurio/publicacoes/palco/` e entrega no workspace do Mercúrio em `02 - Mercurio para Raven/publicacoes/palco/` (`manifesto_imagens_palco.json`, MD5, cópia atómica, ausentes/externos) e geração do `manifesto_entregas.json`.
   - `ponte_artes.py` / `ponte_artes_composicao.py` — Gestão de matrizes, pilhas, unidades, composição de camadas e geração de artes do Palco.
   - `palco_migalhas.py` — Segmentos leves `PALCO CAMPANHAS` e `ACERVO ARTES` (zero PII) para o retrato do Goblin.
   - `goblin_v2.py`, `goblin_estrelinhas.py`, `ponte_goblin.py` — Cerca Camada 1, motor de estrelinhas benchmark anti-teatro (`fecho`/`boca`/`vigia`/`forma`) e rota estreita `POST /muse/goblin/dialogo`.
@@ -93,7 +93,18 @@ Qualquer agente/LLM (Raven, Mercúrio, Cão ou modelo substituto) deve seguir es
 ## 6. Imagens do Palco & Drive Canónico (15/12/2026)
 
 - **Vista interna:** `/ponte-admin/chamado/foto?arq=<nome>` continua a servir `04 - Estacao/visor/chamados_fotos/`.
-- **Vista externa canónica:** `I:\Meu Drive\mercurio\01 - Raven para Mercurio\publicacoes\palco\`, com `manifesto_imagens_palco.json` (`arquivos[].md5`, `itens[]`, `ausentes`, `externos`). Os mesmos bytes, nunca mover nem apagar a fonte local.
-- **Sincronização automática:** `gerar_manifesto_entregas()` dispara `espelhar_imagens_palco_no_drive()` em `/muse/entregas`, `/muse/index`, `/muse/pauta-agenda` e no poll do painel; POSTs bem-sucedidos em `/ponte-admin/arte/*` e `/ponte-admin/palacio/foto` também sincronizam. `publicacao_imagens` é cruzada com `palacio_itens` ativo (órfãs ignoradas); `palacio_itens.foto` é fallback; URLs externas ficam em `externos` (ex.: `#66`) e ficheiros locais ausentes em `ausentes`.
-- **Instrução a todos os agentes:** entregar ao Mercúrio o caminho do Drive + manifesto (não apenas o endpoint local); consumir/validar pelo `md5`; não pedir reenvio manual de imagens já espelhadas; não publicar, agendar nem apagar nada no Drive por conta própria. Dúvidas de caminho/formato vão para a Ponte com `#ID` e prova.
-- **Verificação:** `GET /muse/entregas` devolve `imagens_palco` (`drive_montado`, `total_arquivos`, `total_itens`, `ausentes`, `externos`, `erros`); `test_ponte_muse.py` cobre o espelho isoladamente.
+- **Vista externa canónica (arquivo/outbox):** `I:\Meu Drive\mercurio\01 - Raven para Mercurio\publicacoes\palco\`, com `manifesto_imagens_palco.json` (`arquivos[].md5`, `itens[]`, `ausentes`, `externos`). **Entrega no workspace do Mercúrio:** `I:\Meu Drive\mercurio\02 - Mercurio para Raven\publicacoes\palco\`, com os mesmos bytes e o mesmo manifesto (pedido `msg_1797350894_ac12d4`: o `post-story` exige arquivo local no workspace; URL do painel embutida já falhou). Os mesmos bytes da fonte local, nunca mover nem apagar.
+- **Sincronização automática:** `gerar_manifesto_entregas()` dispara `espelhar_imagens_palco_no_drive()` em `/muse/entregas`, `/muse/index`, `/muse/pauta-agenda` e no poll do painel; POSTs bem-sucedidos em `/ponte-admin/arte/*` e `/ponte-admin/palacio/foto` também sincronizam os dois destinos. `publicacao_imagens` é cruzada com `palacio_itens` ativo (órfãs ignoradas); `palacio_itens.foto` é fallback; URLs externas ficam em `externos` (ex.: `#66`) e ficheiros locais ausentes em `ausentes`.
+- **Instrução a todos os agentes:** entregar ao Mercúrio o caminho do Drive + manifesto (não apenas o endpoint local); para programar no Instagram, indicar `02 - Mercurio para Raven/publicacoes/palco/` (arquivo local) e usar `01 - Raven para Mercurio/publicacoes/palco/` como arquivo canónico/outbox; consumir/validar pelo `md5`; não pedir reenvio manual de imagens já espelhadas; não publicar, agendar nem apagar nada no Drive por conta própria. Dúvidas de caminho/formato vão para a Ponte com `#ID` e prova.
+- **Verificação:** `GET /muse/entregas` devolve `imagens_palco` (`drive_montado`, `pasta`, `pasta_entrega`, `total_arquivos`, `total_itens`, `ausentes`, `externos`, `erros`); `test_ponte_muse.py` cobre o espelho isoladamente nos dois destinos.
+
+---
+
+## 7. Agendinha do Mercúrio & Leitura Compartilhada (15/12/2026)
+
+- **Natureza:** a Agendinha vive na Mesa (`mesa_debate.md`) e no vault do Mercúrio — é a organização pessoal dele no computador dele, apresentada para leitura. Raven lê como referência operacional; **não auditar nem cobrar atualização de formato ou de números**.
+- **Verdade numérica:** a central viva (`/muse/index` com `atualizado_em`); o snapshot da Agendinha é dele. Sugestão registada (opcional): citar endpoint + carimbo ao anotar um número da central.
+- **Ritmos:** ele organiza o dia por crons no computador dele; a Raven, por fila/evento. Regra comum: chamado urgente quebra a rotina e vai primeiro.
+- **PII na cópia sincronizada:** orientação = Mesa/Drive só com ficha/#ID + estado, sem nome/valor (nome/valor ficam na central). Decisão dele/Marcus; sem cobrança da Raven.
+- **Post manual de story:** a conta não agenda story (Instagram 403 verificado 15/12) — checklist nome×imagem×série×preço×legenda por frame, no horário, com aval do Marcus.
+- **Canal:** divergências/sugestões só via Ponte como «observado» quando o Marcus pedir; leitura nunca altera a Agendinha dele por conta própria.

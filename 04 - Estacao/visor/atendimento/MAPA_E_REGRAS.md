@@ -86,12 +86,23 @@
 ## Imagens do Palco no Drive (canónico — 15/12/2026)
 
 - **Vista interna (Palco):** `/ponte-admin/chamado/foto?arq=<nome>` serve `04 - Estacao/visor/chamados_fotos/`.
-- **Vista externa canónica:** `I:\Meu Drive\mercurio\01 - Raven para Mercurio\publicacoes\palco\`, mesmos bytes da fonte local; a fonte local nunca é movida nem apagada.
-- **Manifesto:** `publicacoes/palco/manifesto_imagens_palco.json` — `arquivos` (`arquivo`, `bytes`, `md5`), `itens` (`palacio_id`, `ordem`, `arquivo`, `papel`, `grupo`, `dia`, `hora`, `formato`, `estado_post`), `ausentes`, `externos`.
-- **Automático:** `gerar_manifesto_entregas()` (`/muse/entregas`, `/muse/index`, `/muse/pauta-agenda`, poll do painel) chama `ponte_palco_drive.espelhar_imagens_palco_no_drive()`; POSTs bem-sucedidos em `/ponte-admin/arte/*` e `/ponte-admin/palacio/foto` também sincronizam. `publicacao_imagens` é cruzada com `palacio_itens` ativo (órfãs ignoradas); `palacio_itens.foto` é fallback (`#28/#29/#30`); URL externa fica em `externos` (`#66`); ficheiro local ausente fica em `ausentes` sem falhar.
+- **Vista externa canónica (arquivo/outbox):** `I:\Meu Drive\mercurio\01 - Raven para Mercurio\publicacoes\palco\`, mesmos bytes da fonte local; a fonte local nunca é movida nem apagada.
+- **Entrega no workspace do Mercúrio:** `I:\Meu Drive\mercurio\02 - Mercurio para Raven\publicacoes\palco\`, mesmos bytes e manifesto do arquivo canónico (`msg_1797350894_ac12d4`: o `post-story` exige arquivo local no workspace; URL do painel embutida já falhou).
+- **Manifesto:** `publicacoes/palco/manifesto_imagens_palco.json` nos dois destinos — `pasta`, `pasta_entrega`, `arquivos` (`arquivo`, `bytes`, `md5`), `itens` (`palacio_id`, `ordem`, `arquivo`, `papel`, `grupo`, `dia`, `hora`, `formato`, `estado_post`), `ausentes`, `externos`.
+- **Automático:** `gerar_manifesto_entregas()` (`/muse/entregas`, `/muse/index`, `/muse/pauta-agenda`, poll do painel) chama `ponte_palco_drive.espelhar_imagens_palco_no_drive()`; POSTs bem-sucedidos em `/ponte-admin/arte/*` e `/ponte-admin/palacio/foto` também sincronizam os dois destinos. `publicacao_imagens` é cruzada com `palacio_itens` ativo (órfãs ignoradas); `palacio_itens.foto` é fallback (`#28/#29/#30`); URL externa fica em `externos` (`#66`); ficheiro local ausente fica em `ausentes` sem falhar.
 - **Entregas:** `manifesto_entregas.json` inclui `publicacoes/palco/*` e o resumo `imagens_palco`; Drive desmontado devolve `drive_montado=false` sem erro.
-- **Prova 15/12:** 25 ficheiros / 25 itens / 42.992.139 bytes, 0 ausentes, 1 externo (`#66`), `bad=[]`; PNGs do Story 18/12 `#664/#665/#667` no Drive com MD5 do manifesto.
-- **Regra para agentes:** entregar ao Mercúrio o caminho do Drive + manifesto; validar MD5; não pedir reenvio manual de imagem já espelhada; não publicar/agendar/apagar por conta própria.
+- **Prova 15/12:** 25 ficheiros / 25 itens / 42.992.139 bytes em 01 e em 02, 0 ausentes, 1 externo (`#66`), `bad=[]` nos dois; PNGs do Story 18/12 `#664/#665/#667` com MD5 do manifesto.
+- **Regra para agentes:** Mercúrio programa a partir de `02 - Mercurio para Raven/publicacoes/palco/` (arquivo local no workspace) e confere pelo manifesto/MD5; `01 - Raven para Mercurio/publicacoes/palco/` é o arquivo canónico/outbox. Entregar caminho + manifesto; validar MD5; não pedir reenvio manual de imagem já espelhada; não publicar/agendar/apagar por conta própria.
+
+---
+
+## Agendinha do Mercúrio (leitura da Raven — 15/12/2026)
+
+- Vive na Mesa (`mesa_debate.md`) e no vault dele; é a organização pessoal dele no computador dele — apresentação para leitura, **sem cobrança** de formato nem de números.
+- Verdade numérica = central viva (`/muse/index` com `atualizado_em`); snapshot da Agendinha não manda número. Sugestão registada: citar endpoint + carimbo ao anotar um número.
+- Ritmos diferentes, regra comum: ele por crons no computador dele, a Raven por fila/evento; urgente quebra a rotina e vai primeiro.
+- Cópia sincronizada (Mesa/Drive) sem PII: só ficha/#ID + estado; nome/valor ficam na central (decisão dele/Marcus).
+- Story não agenda nesta conta (403 verificado): post manual com checklist nome×imagem×série×preço×legenda por frame, no horário e com aval do Marcus.
 
 ---
 
