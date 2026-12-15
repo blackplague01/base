@@ -10,6 +10,7 @@ Evita disparar `opencode run` para modelos locais `raven-local/*`:
 from __future__ import annotations
 
 import json
+import re
 import urllib.error
 import urllib.request
 from typing import Any
@@ -36,6 +37,71 @@ def extrair_nome_modelo_ollama(modelo: str) -> str:
     return limpo
 
 
+_RE_CAB_HISTORICO = re.compile(
+    r"^\s*Hist[oó]rico recente da conversa[^\n]*:\s*",
+    re.IGNORECASE,
+)
+_RE_TURNO = re.compile(
+    r"^(Marcus|Goblin|Raven|Pergunta do Marcus)\s*:\s*(.*)$",
+    re.IGNORECASE,
+)
+
+
+def _separar_turnos(mensagem: str, max_turnos: int = 6) -> list[dict[str, str]]:
+    """Converte o historico concatenado do widget em turnos reais user/assistant.
+
+    Evita que o modelo local (3B) leia falas antigas do proprio Goblin dentro de
+    um unico turno `user` e entre em colapso por repeticao. Tambem deduplica
+    respostas repetidas consecutivas do assistente e limita a janela.
+    """
+    bruto = _RE_CAB_HISTORICO.sub("", str(mensagem or "")).strip()
+    if not bruto:
+        return [{"role": "user", "content": ""}]
+
+    turnos: list[dict[str, str]] = []
+    for linha in bruto.splitlines():
+        ln = linha.strip()
+        if not ln:
+            continue
+        m = _RE_TURNO.match(ln)
+        if m:
+            autor = m.group(1).lower()
+            conteudo = m.group(2).strip()
+            role = "assistant" if autor == "goblin" else "user"
+            if conteudo:
+                turnos.append({"role": role, "content": conteudo})
+        elif turnos:
+            turnos[-1]["content"] = (turnos[-1]["content"] + " " + ln).strip()
+        else:
+            turnos.append({"role": "user", "content": ln})
+
+    if not turnos:
+        return [{"role": "user", "content": bruto}]
+
+    # Deduplica respostas identicas do assistente para cortar eco no historico.
+    limpos: list[dict[str, str]] = []
+    ultimo_assistente = ""
+    for item in turnos:
+        if item["role"] == "assistant":
+            norm = re.sub(r"\s+", " ", item["content"].lower()).strip()
+            if norm == ultimo_assistente:
+                continue
+            ultimo_assistente = norm
+        limpos.append(item)
+
+    if len(limpos) > max_turnos:
+        limpos = limpos[-max_turnos:]
+    while limpos and limpos[0]["role"] != "user":
+        limpos.pop(0)
+    if not limpos or limpos[-1]["role"] != "user":
+        ultima_user = next((t for t in reversed(turnos) if t["role"] == "user"), None)
+        if ultima_user:
+            limpos.append(ultima_user)
+        else:
+            limpos.append({"role": "user", "content": bruto})
+    return limpos
+
+
 def perguntar_ollama(
     modelo: str,
     mensagem: str,
@@ -56,17 +122,26 @@ def perguntar_ollama(
         blocos_sys.append("RETRATO ATUAL DO PALACIO:\n" + retrato[:1100])
     if contexto:
         blocos_sys.append("CONTEXTO RELEVANTE:\n" + contexto[:500])
+    if ultima_frase:
+        blocos_sys.append(
+            "ULTIMA RESPOSTA TUA (NAO repitas nem recicles esta frase; responde apenas a pergunta atual):\n"
+            + str(ultima_frase).strip()[:220]
+        )
+
+    mensagens_chat: list[dict[str, str]] = [
+        {"role": "system", "content": "\n\n".join(blocos_sys)},
+        *_separar_turnos(mensagem),
+    ]
 
     payload: dict[str, Any] = {
         "model": nome_modelo,
         "stream": False,
         "keep_alive": "10m",
-        "messages": [
-            {"role": "system", "content": "\n\n".join(blocos_sys)},
-            {"role": "user", "content": str(mensagem or "").strip()},
-        ],
+        "messages": mensagens_chat,
         "options": {
             "temperature": 0.25,
+            "repeat_penalty": 1.25,
+            "repeat_last_n": 128,
             "num_ctx": 2048,
             "num_predict": 120,
         },

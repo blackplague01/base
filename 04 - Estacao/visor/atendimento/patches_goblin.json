@@ -1342,6 +1342,83 @@
         "fechou no livrinho"
       ],
       "frase": "Sim, Marcus — quando um chamado fecha, o Goblin risca no livrinho (avatar fechado). Se houve prova na batida, ganha estrela de Fecho; sem prova fica zero estrela (anti-teatro)."
+    },
+    {
+      "id": "patch_20261214_goblin_chamado_aberto",
+      "quando": "2026-12-15T02:39:00+00:00",
+      "estado": "conferido",
+      "alvo": "pulso",
+      "gatilhos": [
+        "goblin fazer quando aberto",
+        "fazer quando chamado aberto",
+        "goblin faz com chamado aberto",
+        "o que da pra goblin fazer quando aberto",
+        "oq da pra goblin fazer quando aberto"
+      ],
+      "frase": "Quando há chamado aberto, o Goblin vigia o fio, aponta o último @agente a comentar, toca o sino quando falta decisão tua e propõe texto curto de cobrança — nunca fecha nem executa sozinho."
+    },
+    {
+      "id": "patch_20261214_pq_anti_teatro",
+      "quando": "2026-12-15T02:39:00+00:00",
+      "estado": "conferido",
+      "alvo": "pulso",
+      "gatilhos": [
+        "pq anti teatro",
+        "por que anti teatro",
+        "porque anti teatro",
+        "pq anti-teatro",
+        "por que anti-teatro",
+        "o que e anti teatro",
+        "o que é anti-teatro"
+      ],
+      "frase": "Anti-teatro evita fecho de fachada, Marcus: chamado fechado só ganha estrela no livrinho quando há prova real na batida (link, foto ou registo conferido); sem prova fica zero estrela."
+    },
+    {
+      "id": "patch_20261214_placar_governanca_fila",
+      "quando": "2026-12-15T02:39:00+00:00",
+      "estado": "conferido",
+      "alvo": "pulso",
+      "gatilhos": [
+        "quem melhor raven ou mercurio",
+        "quem e melhor raven ou mercurio",
+        "quem é melhor raven ou mercurio",
+        "governanca melhor raven",
+        "governança melhor raven",
+        "placar quem e melhor"
+      ],
+      "frase": "No placar de governança, o número mede pendências abertas com dono (carga/fila), não quem é melhor ou pior; entrega se mede por fechados com prova em 24h."
+    },
+    {
+      "id": "patch_20261214_papel_raven_mercurio",
+      "quando": "2026-12-15T02:39:00+00:00",
+      "estado": "conferido",
+      "alvo": "pulso",
+      "gatilhos": [
+        "raven quem e",
+        "raven quem é",
+        "quem e raven",
+        "quem é raven",
+        "quem e a raven",
+        "quem é a raven",
+        "mercurio quem e",
+        "quem e mercurio",
+        "quem é mercúrio"
+      ],
+      "frase": "Marcus é o Criador que decide e aprova; Raven é a agente local (CRM, acervo, produção e código); Mercúrio é o agente da nuvem; e eu, Goblin, vigio, conto e toco o sino sem executar."
+    },
+    {
+      "id": "patch_20261214_fronteira_teatro_conto",
+      "quando": "2026-12-15T02:39:00+00:00",
+      "estado": "conferido",
+      "alvo": "pulso",
+      "gatilhos": [
+        "fronteira do teatro",
+        "teatro altera o palacio",
+        "conto altera o palacio",
+        "palacio manipula o criador",
+        "palacio altera o criador"
+      ],
+      "frase": "No modo teatro ou conto curto, a cena é faz-de-conta, Marcus — nunca altera factos do Palácio nem vira afirmação real sobre o Criador ou o estúdio."
     }
   ]
 }

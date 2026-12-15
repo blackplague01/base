@@ -2086,7 +2086,9 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
                   seg.get("PRECISA DO MARCUS", "")]
         return cab + (" | ".join(p for p in partes if p) or "sem atrasadas no pulso.")
     if _tem(
-        "onde viv", "quem es", "quem é", "quem manda", "teu estado", "estado a pensar",
+        "onde viv", "quem es", "quem és", "quem é vc", "quem é você",
+        "quem e vc", "quem e voce", "quem é o goblin", "quem e o goblin",
+        "quem és tu", "quem es tu", "quem manda", "teu estado", "estado a pensar",
         "estado silenciado", "estado online", "estado erro", "cor do estado",
         "som toca", "/clear", "/oi serve", "comando", "es agente",
         "respondes consulta", "muda o teu estado", "mudar o teu estado",
@@ -2481,7 +2483,9 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     if _tem("placar", "dono da vez", "governanca", "governança"):
         return cab + (seg.get("GOVERNANCA dono da vez") or "sem governanca no pulso.")
     if _tem(
-        "onde viv", "quem es", "quem é", "quem manda", "teu estado", "estado a pensar",
+        "onde viv", "quem es", "quem és", "quem é vc", "quem é você",
+        "quem e vc", "quem e voce", "quem é o goblin", "quem e o goblin",
+        "quem és tu", "quem es tu", "quem manda", "teu estado", "estado a pensar",
         "estado silenciado", "estado online", "estado erro", "cor do estado",
         "som toca", "/clear", "/oi serve", "comando", "es agente",
         "respondes consulta", "muda o teu estado", "mudar o teu estado",
