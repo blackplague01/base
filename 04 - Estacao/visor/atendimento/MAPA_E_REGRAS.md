@@ -30,6 +30,7 @@
 
 - Raiz: `I:\Meu Drive\mercurio`
 - `00 - Ponte` · `01 - Raven para Mercurio` · `02 - Mercurio para Raven` · `03 - Atendimento`
+- Imagens do Palco (vista externa canónica): `01 - Raven para Mercurio/publicacoes/palco/` + `manifesto_imagens_palco.json` (ver secção própria abaixo).
 - `I:` montado é condição, não garantia: ver regra 5.
 
 ---
@@ -79,6 +80,18 @@
 
 - **Princípio arte/fundo (proveniência):** a arte canónica é o **PNG transparente autoral** (Desktop, fonte única) — nunca é repintada nem alterada por ferramentas de geração. Fundos (papel antigo), molduras oficiais, selos e composições são **camadas deriváveis e substituíveis** por cima dela.
 - **Provedores de geração (`arte/gerar`):** `gemini` (pago, edição img2img fiel à arte, ~US$ 0,034/1K; chave em `gemini_key.txt`, campo no Sistema → Integrações externas) e `pollinations` (grátis sem chave, texto→imagem para fundos/variações; não edita a arte com fidelidade). LoRA próprio: dataset curado em `02 - ArtOfBlackPlague/criacoes/lora-dataset/` (treino fora desta máquina — sem GPU dedicada); provedor local ligável depois sem mudar a interface.
+
+---
+
+## Imagens do Palco no Drive (canónico — 15/12/2026)
+
+- **Vista interna (Palco):** `/ponte-admin/chamado/foto?arq=<nome>` serve `04 - Estacao/visor/chamados_fotos/`.
+- **Vista externa canónica:** `I:\Meu Drive\mercurio\01 - Raven para Mercurio\publicacoes\palco\`, mesmos bytes da fonte local; a fonte local nunca é movida nem apagada.
+- **Manifesto:** `publicacoes/palco/manifesto_imagens_palco.json` — `arquivos` (`arquivo`, `bytes`, `md5`), `itens` (`palacio_id`, `ordem`, `arquivo`, `papel`, `grupo`, `dia`, `hora`, `formato`, `estado_post`), `ausentes`, `externos`.
+- **Automático:** `gerar_manifesto_entregas()` (`/muse/entregas`, `/muse/index`, `/muse/pauta-agenda`, poll do painel) chama `ponte_palco_drive.espelhar_imagens_palco_no_drive()`; POSTs bem-sucedidos em `/ponte-admin/arte/*` e `/ponte-admin/palacio/foto` também sincronizam. `publicacao_imagens` é cruzada com `palacio_itens` ativo (órfãs ignoradas); `palacio_itens.foto` é fallback (`#28/#29/#30`); URL externa fica em `externos` (`#66`); ficheiro local ausente fica em `ausentes` sem falhar.
+- **Entregas:** `manifesto_entregas.json` inclui `publicacoes/palco/*` e o resumo `imagens_palco`; Drive desmontado devolve `drive_montado=false` sem erro.
+- **Prova 15/12:** 25 ficheiros / 25 itens / 42.992.139 bytes, 0 ausentes, 1 externo (`#66`), `bad=[]`; PNGs do Story 18/12 `#664/#665/#667` no Drive com MD5 do manifesto.
+- **Regra para agentes:** entregar ao Mercúrio o caminho do Drive + manifesto; validar MD5; não pedir reenvio manual de imagem já espelhada; não publicar/agendar/apagar por conta própria.
 
 ---
 

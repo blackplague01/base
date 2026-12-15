@@ -42,9 +42,9 @@ from urllib.parse import parse_qs, quote, urlparse
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from atendimento import __version__, api, chamados_higiene, chamados_store, clientes as clientes_mod, db, interacoes as interacoes_mod, passes, ponte_artes, ponte_artes_composicao, ponte_crm, ponte_goblin, ponte_openapi
+    from atendimento import __version__, api, chamados_higiene, chamados_store, clientes as clientes_mod, db, interacoes as interacoes_mod, passes, ponte_artes, ponte_artes_composicao, ponte_crm, ponte_goblin, ponte_openapi, ponte_palco_drive
 else:
-    from . import __version__, api, chamados_higiene, chamados_store, clientes as clientes_mod, db, interacoes as interacoes_mod, passes, ponte_artes, ponte_artes_composicao, ponte_crm, ponte_goblin, ponte_openapi
+    from . import __version__, api, chamados_higiene, chamados_store, clientes as clientes_mod, db, interacoes as interacoes_mod, passes, ponte_artes, ponte_artes_composicao, ponte_crm, ponte_goblin, ponte_openapi, ponte_palco_drive
 
 PASTA_ATENDIMENTO = Path(__file__).resolve().parent
 _PONTE_INICIO = time.monotonic()
@@ -698,6 +698,7 @@ def painel_admin_dados(
             if str(e.get("nome") or "").startswith("matrizes/")
         ),
         "entregas": entregas_topo,
+        "imagens_palco": entregas_bruto.get("imagens_palco") or {},
     }
     ordenadas = _ordenar_chamados(msgs)
     urgentes_estritos = [m for m in ordenadas if _eh_urgente_real(m)]
@@ -1030,74 +1031,22 @@ MAX_ARTE_UPLOAD_BYTES = ponte_artes_composicao.MAX_ARTE_UPLOAD_BYTES
 _EXTS_ARTE_UPLOAD = ponte_artes_composicao._EXTS_ARTE_UPLOAD
 
 
+def espelhar_imagens_palco_no_drive(
+    pasta_drive: Path | None = None,
+    fotos_dir: Path | None = None,
+) -> dict[str, Any]:
+    return ponte_palco_drive.espelhar_imagens_palco_no_drive(
+        pasta_drive=pasta_drive or DRIVE_MERCURIO_PADRAO,
+        fotos_dir=fotos_dir or CHAMADOS_FOTOS_PADRAO,
+    )
+
+
 def gerar_manifesto_entregas(pasta_drive: Path | None = None) -> dict[str, Any]:
     """Gera `01 - Raven para Mercurio/manifesto_entregas.json` (incluindo os 62 PNGs) sem vazar PII."""
-    pasta_drive = pasta_drive or DRIVE_MERCURIO_PADRAO
-    pasta_entregas = pasta_drive / "01 - Raven para Mercurio"
-    manifesto_path = pasta_entregas / "manifesto_entregas.json"
-
-    cache_sha: dict[tuple[str, int, str], str] = {}
-    assinatura_anterior: list[tuple[str, int, str]] = []
-    if manifesto_path.is_file():
-        try:
-            ant = json.loads(manifesto_path.read_text(encoding="utf-8"))
-            for item in ant.get("entregas", []):
-                chave = (
-                    str(item.get("nome") or ""),
-                    int(item.get("tamanho_bytes") or 0),
-                    str(item.get("atualizado_em") or ""),
-                )
-                cache_sha[chave] = str(item.get("sha256_curto") or "")
-                assinatura_anterior.append(chave)
-        except (OSError, ValueError):
-            pass
-
-    entregas: list[dict[str, Any]] = []
-    assinatura_atual: list[tuple[str, int, str]] = []
-    if pasta_entregas.is_dir():
-        ignorar = {"desktop.ini", "manifesto_entregas.json", "credencial-ponte-tailscale.md"}
-        candidatos: list[tuple[str, Path]] = []
-        for arq in sorted(pasta_entregas.iterdir()):
-            if arq.is_file() and arq.name.lower() not in ignorar:
-                candidatos.append((arq.name, arq))
-        pasta_pngs = pasta_entregas / "matrizes"
-        if pasta_pngs.is_dir():
-            for arq in sorted(pasta_pngs.iterdir()):
-                if arq.is_file() and arq.suffix.lower() == ".png":
-                    candidatos.append((f"matrizes/{arq.name}", arq))
-
-        for nome_rel, arq in candidatos:
-            stat = arq.stat()
-            atual_em = datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat(timespec="seconds")
-            chave = (nome_rel, stat.st_size, atual_em)
-            assinatura_atual.append(chave)
-            sha = cache_sha.get(chave)
-            if sha is None:
-                sha = _hash_arquivo_entrega(arq, stat.st_size)
-            entregas.append(
-                {
-                    "nome": nome_rel,
-                    "extensao": arq.suffix.lower().lstrip("."),
-                    "tamanho_bytes": stat.st_size,
-                    "atualizado_em": atual_em,
-                    "sha256_curto": sha,
-                }
-            )
-
-    manifesto = {
-        "ok": True,
-        "gerado_em": db.iso(),
-        "pasta": "01 - Raven para Mercurio",
-        "total_entregas": len(entregas),
-        "entregas": entregas,
-    }
-    if pasta_drive.is_dir() and (assinatura_atual != assinatura_anterior or not manifesto_path.is_file()):
-        pasta_entregas.mkdir(parents=True, exist_ok=True)
-        manifesto_path.write_text(
-            json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
-    return manifesto
+    return ponte_palco_drive.gerar_manifesto_entregas(
+        pasta_drive=pasta_drive or DRIVE_MERCURIO_PADRAO,
+        fotos_dir=CHAMADOS_FOTOS_PADRAO,
+    )
 
 
 def _pauta_palacio_estendida() -> dict[str, Any]:
@@ -2354,6 +2303,13 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
                         palacio_id=payload.get("palacio_id"),
                     )
                     res = {"ok": True, "chamado": item}
+                if isinstance(res, dict) and res.get("ok", True) and (
+                    rota_bruta.startswith("/ponte-admin/arte/") or rota_bruta == "/ponte-admin/palacio/foto"
+                ):
+                    try:
+                        res["imagens_palco"] = espelhar_imagens_palco_no_drive()
+                    except Exception:  # noqa: BLE001
+                        pass
                 self._responder_json(res, 200, rota=rota_bruta, auditar=False)
             except ValueError as exc:
                 self._responder_json({"ok": False, "error": str(exc)}, 400, rota=rota_bruta, auditar=False)

@@ -188,5 +188,17 @@ Objetivo: tirar trabalho repetitivo do Marcus e dividir com clareza o que roda n
 
 ---
 
-Atualizado: 2026-12-12 (sessão do lote 11/12→15/01: pilhas, estados de arte, auditoria + Goblin; §8 ensino do Goblin também pelo Mercúrio)
+Atualizado: 2026-12-15 (canonização das imagens do Palco no Drive; além do registo de 12/12: pilhas, estados de arte, auditoria + Goblin e §8 ensino do Goblin também pelo Mercúrio)
 Arquivo base de sincronia **Meta Muse ↔ Raven (Antigravity + Estação)**.
+
+---
+
+## 9. Imagens do Palco no Drive (canónico — 2026-12-15)
+
+- **Origem:** `msg_1797349327_c42092` (Mercúrio → Raven) + decisão do Marcus: o Drive é a vista externa canónica; o Palco interno continua servido por `/ponte-admin/chamado/foto?arq=<nome>`.
+- **Espelho canónico externo:** `I:\Meu Drive\mercurio\01 - Raven para Mercurio\publicacoes\palco\`, com os mesmos bytes de `04 - Estacao/visor/chamados_fotos/` e manifesto `manifesto_imagens_palco.json` (`arquivos[].bytes/md5`, `itens[]`, `ausentes`, `externos`).
+- **Código:** `ponte_palco_drive.py` (`espelhar_imagens_palco_no_drive`, `gerar_manifesto_entregas`) chamado por `ponte_muse.py`; cópia atómica, idempotente, restaura destino corrompido por MD5 e nunca apaga a fonte local.
+- **Automático:** `/muse/entregas`, `/muse/index`, `/muse/pauta-agenda` e poll do painel via `gerar_manifesto_entregas()`; POSTs bem-sucedidos em `/ponte-admin/arte/*` e `/ponte-admin/palacio/foto` também sincronizam. `publicacao_imagens` é cruzada com `palacio_itens` ativo (órfãs ignoradas); `palacio_itens.foto` é fallback; URL externa fica em `externos` (`#66`); ausente local fica em `ausentes`.
+- **Entregas:** `manifesto_entregas.json` lista `publicacoes/palco/*` (`total_entregas` inclui-as) e expõe `imagens_palco`; Drive desmontado devolve `drive_montado=false` sem falhar.
+- **Regra aos agentes:** Mercúrio consome e valida pelo MD5 os ficheiros de `publicacoes/palco/`; Raven entrega caminho + manifesto (não apenas o endpoint local); Cão/Goblin tratam o Drive como vista externa oficial; ninguém publica, agenda ou apaga por conta própria.
+- **Prova 15/12:** `/muse/entregas` → `imagens_palco` com 25 ficheiros, 25 itens, 42.992.139 bytes, 0 ausentes, 1 externo, `erros=[]`; PNGs do Story 18/12 `#664/#665/#667` espelhados; `test_ponte_muse.py` com 200 verificações OK; restantes suites verdes. Dossiê: `docs/canonizacao-imagens-palco-drive-2026-12-15.md`.

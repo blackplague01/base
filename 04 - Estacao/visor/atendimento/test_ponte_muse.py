@@ -1695,6 +1695,191 @@ def testar_regra_fecho_cao() -> None:
     ok(ch.deve_nascer_resolvido({"assunto": "Re: lote 5 - fecho Raven", "em_resposta_a": "msg_1", "acao_requerida": ""}), "resposta de fecho sem acao nasce resolvida")
     ok(not ch.deve_nascer_resolvido({"assunto": "Observado — precisa ajuste", "acao_requerida": "Corrigir X"}), "com acao_requerida continua aberto")
 
+def testar_espelho_imagens_palco() -> None:
+    import hashlib as _hashlib
+
+    with tempfile.TemporaryDirectory(prefix="espelho-palco-") as tmp:
+        pasta = Path(tmp)
+        drive = pasta / "drive_mercurio"
+        fotos = pasta / "fotos"
+        (drive / "01 - Raven para Mercurio").mkdir(parents=True)
+        fotos.mkdir(parents=True)
+        db_orig = db.DB_PATH
+        drive_orig = ponte_muse.DRIVE_MERCURIO_PADRAO
+        fotos_orig = ponte_muse.CHAMADOS_FOTOS_PADRAO
+        try:
+            db.DB_PATH = pasta / "teste_palco_drive.db"
+            ponte_muse.DRIVE_MERCURIO_PADRAO = drive
+            ponte_muse.CHAMADOS_FOTOS_PADRAO = fotos
+
+            story = b"PNG-STORY-18-12"
+            carrossel = b"PNG-CARROSSEL-2"
+            legado = b"WEBP-LEGADO"
+            (fotos / "story-18-12-01-capa.png").write_bytes(story)
+            (fotos / "carrossel-46-02-espantalho.png").write_bytes(carrossel)
+            (fotos / "story-legado.webp").write_bytes(legado)
+            (fotos / "orfao.png").write_bytes(b"ORFAO")
+
+            with db.connect() as con:
+                ponte_muse._garantir_tabelas_unidade(con)
+                item_a = palacio.adicionar(
+                    con,
+                    {
+                        "dia": "2026-12-18", "hora": "10:00", "tipo": "publicacao",
+                        "texto": "Story 18/12", "formato": "story",
+                        "estado_post": "planejado",
+                        "foto": "/ponte-admin/chamado/foto?arq=story-18-12-01-capa.png",
+                    },
+                )
+                item_b = palacio.adicionar(
+                    con,
+                    {
+                        "dia": "2026-12-09", "hora": "12:00", "tipo": "publicacao",
+                        "texto": "Story legado", "formato": "story",
+                        "estado_post": "publicado",
+                        "foto": "/ponte-admin/chamado/foto?arq=story-legado.webp",
+                    },
+                )
+                item_c = palacio.adicionar(
+                    con,
+                    {
+                        "dia": "2026-12-26", "hora": "12:00", "tipo": "publicacao",
+                        "texto": "Carrossel", "formato": "carrossel",
+                        "estado_post": "planejado",
+                    },
+                )
+                item_d = palacio.adicionar(
+                    con,
+                    {
+                        "dia": "2026-12-09", "hora": "15:21", "tipo": "publicacao",
+                        "texto": "Externo", "formato": "story",
+                        "estado_post": "publicado",
+                        "foto": "https://example.com/foto.webp?x=1",
+                    },
+                )
+                con.execute(
+                    "INSERT INTO publicacao_imagens (palacio_id, ordem, nome, grupo, papel, criado_em)"
+                    " VALUES (?,?,?,?,?,?)",
+                    (item_a["id"], 1, "story-18-12-01-capa.png", "posts", "capa", db.iso()),
+                )
+                con.execute(
+                    "INSERT INTO publicacao_imagens (palacio_id, ordem, nome, grupo, papel, criado_em)"
+                    " VALUES (?,?,?,?,?,?)",
+                    (item_c["id"], 1, "carrossel-46-02-espantalho.png", "posts", "lamina", db.iso()),
+                )
+                con.execute(
+                    "INSERT INTO publicacao_imagens (palacio_id, ordem, nome, grupo, papel, criado_em)"
+                    " VALUES (?,?,?,?,?,?)",
+                    (item_c["id"], 2, "ausente-local.png", "posts", "lamina", db.iso()),
+                )
+                con.execute(
+                    "INSERT INTO publicacao_imagens (palacio_id, ordem, nome, grupo, papel, criado_em)"
+                    " VALUES (?,?,?,?,?,?)",
+                    (99999, 1, "orfao.png", "posts", "capa", db.iso()),
+                )
+                con.commit()
+
+            r1 = ponte_muse.gerar_manifesto_entregas(drive)
+            palco = drive / "01 - Raven para Mercurio" / "publicacoes" / "palco"
+            palco_entrega = drive / "02 - Mercurio para Raven" / "publicacoes" / "palco"
+            manifesto_palco = palco / "manifesto_imagens_palco.json"
+            manifesto_palco_entrega = palco_entrega / "manifesto_imagens_palco.json"
+            manifesto_entregas = drive / "01 - Raven para Mercurio" / "manifesto_entregas.json"
+            ok(r1["ok"] is True and manifesto_palco.is_file(), "espelho deveria gerar manifesto no Drive")
+            ok(
+                manifesto_palco_entrega.is_file()
+                and r1["imagens_palco"]["pasta_entrega"] == "02 - Mercurio para Raven/publicacoes/palco",
+                "entrega 02 devia ter o mesmo manifesto e constar no resumo",
+            )
+            ok(r1["imagens_palco"]["total_arquivos"] == 3, "3 imagens locais deviam ser espelhadas")
+            ok(r1["imagens_palco"]["total_itens"] == 4, "4 itens ativos com imagem local")
+            ok(r1["imagens_palco"]["ausentes"] == 1, "1 ausente local devia ser registado")
+            ok(r1["imagens_palco"]["externos"] == 1, "1 URL externa devia ser registada")
+            for nome in ("story-18-12-01-capa.png", "carrossel-46-02-espantalho.png", "story-legado.webp"):
+                ok(
+                    (palco / nome).is_file()
+                    and (palco_entrega / nome).is_file()
+                    and (palco_entrega / nome).read_bytes() == (palco / nome).read_bytes(),
+                    f"{nome} deveria estar no Drive em 01 e 02 com os mesmos bytes",
+                )
+            ok(not (palco / "orfao.png").exists(), "linha orfa de publicacao_imagens nao devia ser espelhada")
+            ok(not (palco / "ausente-local.png").exists(), "ausente local nao devia criar ficheiro")
+            ok(
+                any(e.get("nome") == "publicacoes/palco/story-18-12-01-capa.png" for e in r1["entregas"]),
+                "manifesto_entregas deveria listar imagens de publicacoes/palco",
+            )
+
+            mp = json.loads(manifesto_palco.read_text(encoding="utf-8"))
+            mp_entrega = json.loads(manifesto_palco_entrega.read_text(encoding="utf-8"))
+            ok(
+                mp == mp_entrega and mp["pasta"] == "01 - Raven para Mercurio/publicacoes/palco",
+                "manifesto da entrega 02 devia ser identico ao do arquivo 01",
+            )
+            ok(mp["ok"] is True and mp["total_arquivos"] == 3 and len(mp["itens"]) == 4, "manifesto palco estrutural")
+            arqs = {a["arquivo"]: a for a in mp["arquivos"]}
+            ok(
+                arqs["story-18-12-01-capa.png"]["md5"] == _hashlib.md5(story).hexdigest()
+                and arqs["story-18-12-01-capa.png"]["bytes"] == len(story),
+                "manifesto palco deveria guardar bytes e md5",
+            )
+            item_legado = next(i for i in mp["itens"] if i["palacio_id"] == item_b["id"])
+            ok(
+                item_legado["arquivo"] == "story-legado.webp"
+                and item_legado["ordem"] == 1 and item_legado["papel"] == "capa"
+                and item_legado["grupo"] == "posts",
+                "fallback de palacio_itens.foto sem publicacao_imagens devia entrar como capa",
+            )
+            ok(
+                [a["arquivo"] for a in mp["ausentes"]] == ["ausente-local.png"]
+                and mp["externos"][0]["palacio_id"] == item_d["id"],
+                "ausentes e externos deveriam constar no manifesto",
+            )
+
+            r2 = ponte_muse.espelhar_imagens_palco_no_drive(drive)
+            ok(
+                r2["copiados"] == [] and r2["alterados"] == [] and r2["inalterados"] == 3
+                and r2["manifesto_escrito"] is False,
+                "segunda sincronizacao devia ser idempotente",
+            )
+            m_antes = json.loads(manifesto_entregas.read_text(encoding="utf-8"))
+            r2_ent = ponte_muse.gerar_manifesto_entregas(drive)
+            m_depois = json.loads(manifesto_entregas.read_text(encoding="utf-8"))
+            ok(
+                r2_ent["total_entregas"] == 3
+                and m_antes.get("gerado_em") == m_depois.get("gerado_em"),
+                "manifesto_entregas nao devia ser reescrito sem mudancas",
+            )
+
+            (palco / "carrossel-46-02-espantalho.png").write_bytes(b"corrompido")
+            r3 = ponte_muse.espelhar_imagens_palco_no_drive(drive)
+            ok(
+                r3["alterados"] == ["carrossel-46-02-espantalho.png"]
+                and r3["copiados"] == [] and r3["inalterados"] == 2
+                and (palco / "carrossel-46-02-espantalho.png").read_bytes() == carrossel,
+                "destino corrompido devia ser restaurado pelo md5",
+            )
+
+            (palco_entrega / "story-legado.webp").write_bytes(b"corrompido-02")
+            r3b = ponte_muse.espelhar_imagens_palco_no_drive(drive)
+            ok(
+                r3b["alterados"] == ["story-legado.webp"]
+                and (palco_entrega / "story-legado.webp").read_bytes() == legado,
+                "destino corrompido na entrega 02 devia ser restaurado pelo md5",
+            )
+
+            r4 = ponte_muse.espelhar_imagens_palco_no_drive(pasta / "drive_ausente")
+            ok(
+                r4["drive_montado"] is False and r4["total_arquivos"] == 0
+                and r4["erros"] == []
+                and "pasta_entrega" in r4 and "manifesto_entrega" in r4,
+                "Drive ausente nao pode falhar nem copiar",
+            )
+        finally:
+            db.DB_PATH = db_orig
+            ponte_muse.DRIVE_MERCURIO_PADRAO = drive_orig
+            ponte_muse.CHAMADOS_FOTOS_PADRAO = fotos_orig
+
+
 if __name__ == "__main__":
     testar_higiene_arquivo()
     testar_ponte_goblin_dialogo()
@@ -1702,5 +1887,6 @@ if __name__ == "__main__":
     testar_rastreio_sino_goblin()
     testar_sino_destilacao_contexto()
     testar_regra_fecho_cao()
+    testar_espelho_imagens_palco()
     correr_testes()
     print(f"OK — {VERIFICACOES} verificacoes da Ponte Mercurio passaram.")

@@ -543,7 +543,7 @@ def gerar_openapi(public_base_url: str) -> dict[str, Any]:
             "/entregas": {
                 "get": {
                     "operationId": "getManifestoEntregas",
-                    "summary": "Lê e atualiza manifesto_entregas.json com artes e PDFs publicados em 01 - Raven para Mercurio",
+                    "summary": "Lê e atualiza manifesto_entregas.json com artes e PDFs em 01 - Raven para Mercurio, espelhando imagens do Palco em publicacoes/palco/",
                     "responses": {"200": {"description": "Manifesto de entregas sem PII"}},
                 }
             },
