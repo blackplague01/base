@@ -17,7 +17,7 @@ Ao lado da [[raven_arvore_processos_conexoes_agentes|árvore de processos]], o G
 * **Auditar as publicações** — usa a auditoria determinística do servidor (`palacio.auditoria_publicacoes` via `agenda?fonte=palacio`) e classifica urgências: vencidas não postadas (vermelho), de hoje não postadas (âmbar).
 * **Avisar nos widgets** — chat do Palácio de Hoje (aba Hoje) e banner (aba Dia), com som cavernoso de alerta (de minuto em minuto com atrasados; som em cada mensagem dele, desligável em Sistema → Ajustes) e sinal `(!)` no título enquanto a página está aberta.
 * **Responder curto e factual** — primeiro os `#ID`, depois totais; nunca inventa links, estados ou contagens.
-* **Cruzar chamados da ponte** — `GET http://127.0.0.1:8776/ponte-admin/painel`, filtrar não resolvidos do Palácio; fallback só leitura `visor/canal_chamados_mercurio.json`.
+* **Cruzar chamados da ponte** — `GET http://127.0.0.1:8778/ponte-admin/painel`, filtrar não resolvidos do Palácio; fallback só leitura `visor/canal_chamados_mercurio.json`.
 
 ## O que NÃO faz (fronteiras)
 
@@ -40,3 +40,7 @@ O Palácio e o banco são da **Raven**; a vitrine é do **Mercúrio**; as mãos 
 - **Cerca determinística (Camada 1, `d60f694`) e Forma (Camada 2, `b874f67`):** `cercar_saida_boca` + `cerca_stats` em `goblin_v2.py` cobrindo `pulso_previa`, `pulso_emergencia`, `provider_ok` e `provider_erro`; zero PII (mesmo em `/oi`), zero ID cru, zero ISO, zero cabeçalho/bloco de regras recitado; resumo do Palácio só quando perguntado, quando muda ou no fecho da cena (provado **8/8**).
 - **Rota externa de diálogo (`efd0f86`, `ponte_goblin.py`):** `POST /muse/goblin/dialogo` na Ponte `:8778` (Funnel `blackplague.tail05a46b.ts.net`), Bearer do cofre, `chamador` `cao`/`mercurio`, modo `somente_dialogo`, rate-limit `6/min`, chave `goblin.dialogo_ponte_ativo`, provada **7/7**.
 - **Motor atual:** Pulso 100% Python (zero token); LLM titular local `raven-local/qwen2.5:1.5b` (Ollama) com fallback gratuito `opencode-go/muse-ember-1.1-free`.
+
+## Atualização 2026-12-15
+
+- **Arquitetura completa documentada:** [arquitetura-pulso-migalha-goblin-2026-12-15.md](file:///c:/Users/marcu/Raven/docs/arquitetura-pulso-migalha-goblin-2026-12-15.md) — detalha o ciclo de 30s (`_pulso_bater`), os 14 segmentos em `_PULSO_SEGMENTOS`, a cascata de resposta (`respostaLocal` → `_pulso_consulta_previa` → Ollama/fallback → `cercar_saida_boca`), o sino auto-limpante (`goblin_vigilia.py`), os limiares de frenesi (`8-10` nervoso/bravo, `11+` frenesi), `Visto` + `Na tocaia` na aba Dia, estrelinhas (`goblin_estrelinhas.py`) e conversão `UTC-3`.
