@@ -36,6 +36,53 @@ class GoblinV2Test(unittest.TestCase):
         self.assertTrue(achados)
         self.assertEqual(achados[0][1].id, PATCH_JOGO["id"])
 
+    PATCH_DONO = {
+        "id": "patch_dono_teste",
+        "frase": "Chamados por dono, em migalha.",
+        "gatilhos": [
+            "o que sao chamados marcus",
+            "o que são chamados marcus",
+            "explica chamados por dono",
+            "chamados por dono",
+        ],
+        "estado": "aplicado",
+        "teste_ok": True,
+    }
+
+    def test_pergunta_generica_nao_acorda_patch(self):
+        # Regressao 13/12: «o que é este urgente obsoleto?» acordava a regra
+        # por overlap de palavras paradas (o/que) em dois gatilhos.
+        self.assertEqual(buscar_patches("o que é este urgente obsoleto?", [self.PATCH_DONO]), [])
+
+    def test_overlap_de_conteudo_acorda(self):
+        achados = buscar_patches("o que são os chamados do Mercurio?", [self.PATCH_DONO])
+        self.assertTrue(achados)
+        self.assertGreaterEqual(achados[0][0], 3.0)
+
+    PATCH_REGIAO = {
+        "id": "patch_regiao_teste",
+        "frase": "Disse onde é no corpo: guarda a região na ficha.",
+        "gatilhos": ["disse onde", "regiao na ficha", "antes de qualquer preco"],
+        "estado": "aplicado",
+        "teste_ok": True,
+    }
+
+    def test_negativo_nao_acorda_regiao(self):
+        # Held-out 13/12: estas perguntas nao sao da regiao — nao podem
+        # acordar a regra com score de guarda (3.0).
+        for q in [
+            "o que é o chamado Resposta do Mercúrio?",
+            "e o chamado das 4h07 do Mercurio, o que é?",
+            "o que é este urgente obsoleto?",
+        ]:
+            achados = buscar_patches(q, [self.PATCH_REGIAO])
+            self.assertTrue(all(s < 3.0 for s, _ in achados), q)
+
+    def test_legitimo_acorda_regiao(self):
+        achados = buscar_patches("disse onde é no corpo?", [self.PATCH_REGIAO])
+        self.assertTrue(achados)
+        self.assertGreaterEqual(achados[0][0], 3.0)
+
     def test_id_cru_fica_fora_da_leitura(self):
         self.assertNotIn("msg_123_abc", esconder_id_cru("fio msg_123_abc aberto"))
 
@@ -52,9 +99,6 @@ class GoblinV2Test(unittest.TestCase):
     def test_rota_nunca_executa(self):
         self.assertFalse(decidir_rota("apaga isso")["executa"])
 
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class GoblinV2EvolucaoTest(unittest.TestCase):
@@ -133,3 +177,92 @@ class GoblinCuradoriaTest(unittest.TestCase):
         )
         self.assertEqual(resultado["caminho"], "emergencias")
         self.assertEqual(resultado["itens"], ["sinal parado"])
+
+
+class GoblinCercaSaidaTest(unittest.TestCase):
+    def test_cerca_remove_pii_id_iso_preserva_casa_e_palacio(self):
+        from goblin_v2 import cercar_saida_boca
+
+        bruto = (
+            "Do pulso 2026-12-14T01:27:06+00:00: @Raven e @Mercurio, #54 vencida; "
+            "chm_1797184867_6352fc com @zyer_dna e ficha 44 (Fulano) e cliente #163."
+        )
+        limpo, cortes = cercar_saida_boca(bruto)
+        self.assertIn("@Raven", limpo)
+        self.assertIn("@Mercurio", limpo)
+        self.assertIn("#54", limpo)
+        self.assertIn("01:27", limpo)
+        self.assertNotIn("@zyer_dna", limpo)
+        self.assertNotIn("chm_1797184867_6352fc", limpo)
+        self.assertNotIn("2026-12-14T01:27:06", limpo)
+        self.assertNotIn("ficha 44", limpo.lower())
+        self.assertGreaterEqual(cortes["pii"], 3)
+        self.assertEqual(cortes["id_cru"], 1)
+        self.assertEqual(cortes["iso"], 1)
+        # Idempotencia: passar de novo nao gera cortes extras
+        limpo2, cortes2 = cercar_saida_boca(limpo)
+        self.assertEqual(limpo2, limpo)
+        self.assertEqual(sum(cortes2.values()), 0)
+
+    def test_cerca_corta_parede_mas_oi_libera_tamanho_nunca_pii(self):
+        from goblin_v2 import cercar_saida_boca
+
+        parede = "Resumo longo com @off.frambo e texto " + ("detalhe " * 60)
+        cortado, c1 = cercar_saida_boca(parede, permitir_parede=False, limite=200)
+        self.assertLessEqual(len(cortado), 210)
+        self.assertIn("Resto no livrinho", cortado)
+        self.assertEqual(c1["parede"], 1)
+        self.assertEqual(c1["pii"], 1)
+        self.assertNotIn("@off.frambo", cortado)
+
+        oi_resp, c2 = cercar_saida_boca(parede, permitir_parede=True, limite=200)
+        self.assertGreater(len(oi_resp), 250)
+        self.assertEqual(c2["parede"], 0)
+        self.assertEqual(c2["pii"], 1)
+        self.assertNotIn("@off.frambo", oi_resp)
+
+    def test_cerca_corta_cabecalho_pulso_e_bloco_regras(self):
+        from goblin_v2 import cercar_saida_boca
+
+        bruto = (
+            "Do meu pulso (batida #6748 das 2026-12-14T13:01:00+00:00, sem provider): "
+            "Pergunta curta resposta curta: principal so, resto livrinho, parede nunca."
+        )
+        limpo, cortes = cercar_saida_boca(bruto)
+        self.assertNotIn("Do meu pulso", limpo)
+        self.assertNotIn("Pergunta curta resposta curta", limpo)
+        self.assertNotIn("2026-12-14T", limpo)
+        self.assertGreaterEqual(cortes["bloco_pulso"], 2)
+
+        so_cab = "Do meu pulso (batida #6748 das 2026-12-14T13:01:00+00:00, sem provider): Da lua nada consta."
+        limpo2, cortes2 = cercar_saida_boca(so_cab)
+        self.assertEqual(limpo2, "Da lua nada consta.")
+        self.assertEqual(cortes2["bloco_pulso"], 1)
+
+    def test_sim_ou_nao_nao_sequestra_patch_por_fuzzy(self):
+        from goblin_v2 import Patch, pontuar_patch
+
+        p = Patch(
+            id="p49",
+            frase="Matriz fundo igual nao.",
+            gatilhos=("matriz fundo igual sim ou nao", "story tem pilha sim ou nao", "nao sabe lacuna sim ou nao"),
+            estado="conferido",
+            teste_ok=True,
+        )
+        self.assertEqual(pontuar_patch("lua = noite, sim ou nao?", p), 0.0)
+        self.assertLess(pontuar_patch("dia igual sol teatro sim ou nao?", p), 3.0)
+        self.assertGreaterEqual(pontuar_patch("matriz fundo igual sim ou nao?", p), 3.0)
+
+    def test_cerca_converte_data_iso_para_dd_mm(self):
+        from goblin_v2 import cercar_saida_boca
+
+        limpo, cortes = cercar_saida_boca("Post #54 previsto 2026-12-11 e #55 em 2026-12-12.")
+        self.assertNotIn("2026-12-11", limpo)
+        self.assertNotIn("2026-12-12", limpo)
+        self.assertIn("11/12", limpo)
+        self.assertIn("12/12", limpo)
+        self.assertEqual(cortes["iso"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

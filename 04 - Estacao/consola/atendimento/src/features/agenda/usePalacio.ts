@@ -20,6 +20,7 @@ export type PalacioPayload = {
   observacao?: string
   prazo?: string
   link_publicado?: string
+  subtarefa_de?: number | null
 }
 
 const CHAVE = ['palacio'] as const
@@ -30,6 +31,10 @@ export function usePalacioDia(dia: string, enabled = true) {
     queryFn: () =>
       get<PalacioResponse>(`/agenda?fonte=palacio&dia=${encodeURIComponent(dia)}`),
     staleTime: 10_000,
+    // Relogio do vigia: enquanto a aba estiver ativa, re-verifica de 30 em 30 s
+    // (o QueryClient global tem refetchOnWindowFocus desligado). E isto que
+    // faz o widget emitir o sinal sonoro quando surge uma urgencia nova.
+    refetchInterval: 30_000,
     enabled,
   })
 }

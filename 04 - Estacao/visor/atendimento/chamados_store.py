@@ -267,6 +267,7 @@ def ordenar_chamados(msgs: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "resolvido": bool(m.get("resolvido")),
             "resolvido_em": str(m.get("resolvido_em") or ""),
             "resolvido_por": str(m.get("resolvido_por") or ""),
+            "pausas": m.get("pausas") or [],
         }
         for _, m in sorted(indexed, key=chave)
     ]
@@ -530,39 +531,128 @@ def editar_foto_palacio_item(payload: dict[str, Any]) -> dict[str, Any]:
     return {"ok": True, "item": item}
 
 
+def _palavra_formato(formato: str) -> str:
+    fmt = (formato or "").strip().lower()
+    if fmt == "story":
+        return "Story"
+    if fmt in ("reels", "reel"):
+        return "Reel"
+    if fmt == "carrossel":
+        return "Carrossel"
+    return "Post"
+
+
+def _derivar_estado_campanha(
+    camp: dict[str, Any],
+    contagens: dict[str, int],
+    dia_ref: str,
+) -> str:
+    """Deriva naturalmente o ciclo de vida da campanha a partir das filhas e do prazo."""
+    est_explicit = str(camp.get("estado_post") or "").strip().lower()
+    ativas = contagens["total_ativas"]
+    arquivadas = contagens["arquivadas"]
+    if est_explicit == "arquivado" or (ativas == 0 and arquivadas > 0):
+        return "arquivada"
+    if ativas == 0:
+        return "planejada"
+    if contagens["publicadas"] == ativas:
+        return "concluida"
+    em_curso = (
+        contagens["publicadas"] > 0
+        or contagens["agendadas"] > 0
+        or contagens["finalizadas"] > 0
+        or contagens["divergentes"] > 0
+    )
+    dia_ini = str(camp.get("dia") or "")
+    prazo = str(camp.get("prazo") or "")
+    na_janela = bool(dia_ini and dia_ini <= dia_ref and (not prazo or dia_ref <= prazo))
+    if em_curso or na_janela:
+        return "em_andamento"
+    return "planejada"
+
+
 def publicacoes_e_atividades_hoje(caixa: dict[str, Any], dia: str | None = None) -> dict[str, Any]:
-    """Consolida Publicações (Planejado/Agendado na inicial; Ideia/Publicado no Mercúrio) e Atividades."""
+    """Consolida Publicações (com hierarquia de campanhas, fases e arquivadas) e Atividades."""
     dia_ref = dia or palacio_mod.hoje()
-    try:
-        dia_corte = (date.fromisoformat(dia_ref) - timedelta(days=7)).isoformat()
-    except ValueError:
-        dia_corte = dia_ref
     itens_dia: list[dict[str, Any]] = []
     itens_pubs: list[dict[str, Any]] = []
+    itens_camps: list[dict[str, Any]] = []
+    cartas_por_pub: dict[int, int] = {}
     try:
         with db.connect() as con:
             itens_dia = palacio_mod.listar(con, dia_ref)
+            rows_camp = con.execute(
+                "SELECT * FROM palacio_itens "
+                "WHERE tipo = 'campanha' "
+                "AND COALESCE(status, 'aberto') != 'cancelado' "
+                "ORDER BY dia, id"
+            ).fetchall()
+            itens_camps = [palacio_mod.item_json(r) for r in rows_camp]
             rows_pub = con.execute(
                 "SELECT * FROM palacio_itens "
-                "WHERE tipo IN ('publicacao', 'criacao') "
+                "WHERE tipo = 'publicacao' "
                 "AND COALESCE(status, 'aberto') != 'cancelado' "
-                "AND COALESCE(estado_post, '') != 'arquivado' "
-                "AND (dia >= ? OR feito = 1) "
-                "ORDER BY dia, hora, ordem, id",
-                (dia_corte,),
+                "ORDER BY dia, hora, ordem, id"
             ).fetchall()
             itens_pubs = [palacio_mod.item_json(r) for r in rows_pub]
+            try:
+                for row_c in con.execute(
+                    "SELECT palacio_id, COUNT(*) AS n FROM publicacao_imagens GROUP BY palacio_id"
+                ).fetchall():
+                    cartas_por_pub[int(row_c["palacio_id"])] = int(row_c["n"])
+            except Exception:
+                cartas_por_pub = {}
     except Exception:
         itens_dia = []
         itens_pubs = []
+        itens_camps = []
+        cartas_por_pub = {}
+
+    camps_por_id: dict[int, dict[str, Any]] = {int(c["id"]): c for c in itens_camps}
+
+    # Calcula post_ref cronológico dentro de cada campanha (apenas itens não arquivados)
+    ordem_por_camp: dict[int, list[dict[str, Any]]] = {}
+    for it in itens_pubs:
+        est_raw_c = str(it.get("estado_post") or "").strip().lower()
+        if est_raw_c == "arquivado":
+            continue
+        sub = it.get("subtarefa_de")
+        if sub is not None and int(sub) in camps_por_id:
+            ordem_por_camp.setdefault(int(sub), []).append(it)
+    post_ref_por_id: dict[int, str] = {}
+    for cid, lista_c in ordem_por_camp.items():
+        tot_c = len(lista_c)
+        for idx_c, it_c in enumerate(lista_c, start=1):
+            palavra = _palavra_formato(str(it_c.get("formato") or "feed"))
+            post_ref_por_id[int(it_c["id"])] = f"{palavra} {idx_c}/{tot_c}"
+
+    # Agregadores de conferência rápida por campanha
+    agg_camp: dict[int, dict[str, Any]] = {}
+    for cid in camps_por_id:
+        agg_camp[cid] = {
+            "total_ativas": 0,
+            "publicadas": 0,
+            "agendadas": 0,
+            "finalizadas": 0,
+            "planejadas": 0,
+            "ideias": 0,
+            "nao_validadas": 0,
+            "divergentes": 0,
+            "arquivadas": 0,
+            "sem_foto": 0,
+            "sem_link": 0,
+            "por_formato": {"feed": 0, "carrossel": 0, "story": 0, "reels": 0},
+        }
 
     publicacoes: list[dict[str, Any]] = []
     publicacoes_mercurio: list[dict[str, Any]] = []
+    publicacoes_arquivadas: list[dict[str, Any]] = []
     atividades_merc: list[dict[str, Any]] = []
     atividades_raven: list[dict[str, Any]] = []
 
     for it in itens_pubs:
         formato = str(it.get("formato") or "post").lower()
+        formato_norm = formato if formato in ("feed", "story", "reels", "carrossel") else "feed"
         mat_raw = str(it.get("materia") or "")
         mat_low = mat_raw.lower()
         txt_low = str(it.get("texto") or "").lower()
@@ -596,14 +686,20 @@ def publicacoes_e_atividades_hoje(caixa: dict[str, Any], dia: str | None = None)
             fotos_item = [foto_raw]
         foto_principal = fotos_item[0] if fotos_item else ""
 
+        sub_val = it.get("subtarefa_de")
+        camp_id = int(sub_val) if sub_val is not None and int(sub_val) in camps_por_id else None
+        camp_nome = str(camps_por_id[camp_id].get("texto") or "") if camp_id is not None else ""
+        pid_int = int(it["id"])
+        cartas_n = cartas_por_pub.get(pid_int, 0)
+
         item_pub = {
-            "id": f"palacio_{it['id']}",
-            "palacio_id": it["id"],
+            "id": f"palacio_{pid_int}",
+            "palacio_id": pid_int,
             "fonte": "palacio",
             "categoria": categoria_post,
             "pilar": pilar_it,
             "materia": mat_raw,
-            "formato": formato if formato in ("feed", "story", "reels", "carrossel") else "feed",
+            "formato": formato_norm,
             "titulo": it.get("texto", ""),
             "arte": it.get("alvo") or mat_raw or "",
             "legenda": it.get("observacao") or "",
@@ -615,11 +711,66 @@ def publicacoes_e_atividades_hoje(caixa: dict[str, Any], dia: str | None = None)
             "foto": foto_principal,
             "fotos": fotos_item,
             "feito": bool(it.get("feito")),
+            "campanha_id": camp_id,
+            "campanha_nome": camp_nome,
+            "post_ref": post_ref_por_id.get(pid_int, ""),
+            "cartas_total": cartas_n,
         }
-        if est_post in ("planejado", "agendado", "finalizado"):
+
+        if camp_id is not None:
+            ag = agg_camp[camp_id]
+            if est_post == "arquivado":
+                ag["arquivadas"] += 1
+            else:
+                ag["total_ativas"] += 1
+                ag["por_formato"][formato_norm] = ag["por_formato"].get(formato_norm, 0) + 1
+                if not foto_principal and not fotos_item:
+                    ag["sem_foto"] += 1
+                if not item_pub["link_publicado"]:
+                    ag["sem_link"] += 1
+                if est_post == "publicado" or item_pub["feito"]:
+                    ag["publicadas"] += 1
+                elif est_post == "agendado":
+                    ag["agendadas"] += 1
+                elif est_post == "finalizado":
+                    ag["finalizadas"] += 1
+                elif est_post == "planejado":
+                    ag["planejadas"] += 1
+                elif est_post == "divergente":
+                    ag["divergentes"] += 1
+                elif est_post in ("nao_validada", "congelada"):
+                    ag["nao_validadas"] += 1
+                else:
+                    ag["ideias"] += 1
+
+        if est_post == "arquivado":
+            publicacoes_arquivadas.append(item_pub)
+        elif est_post in ("planejado", "agendado", "finalizado"):
             publicacoes.append(item_pub)
         else:
             publicacoes_mercurio.append(item_pub)
+
+    campanhas_palco: list[dict[str, Any]] = []
+    for c in itens_camps:
+        cid = int(c["id"])
+        ag = agg_camp[cid]
+        estado_deriv = _derivar_estado_campanha(c, ag, dia_ref)
+        prazo_c = str(c.get("prazo") or "")
+        atrasada = bool(
+            prazo_c
+            and prazo_c < dia_ref
+            and estado_deriv not in ("concluida", "arquivada")
+            and ag["total_ativas"] > ag["publicadas"]
+        )
+        campanhas_palco.append({
+            "id": cid,
+            "titulo": str(c.get("texto") or f"Campanha #{cid}"),
+            "dia": str(c.get("dia") or ""),
+            "prazo": prazo_c,
+            "estado": estado_deriv,
+            "atrasada": atrasada,
+            **ag,
+        })
 
     for it in itens_dia:
         estado = "feito" if it.get("feito") else ("fazendo" if it.get("status") == "fazendo" else "aguardando")
@@ -678,6 +829,8 @@ def publicacoes_e_atividades_hoje(caixa: dict[str, Any], dia: str | None = None)
         "dia": dia_ref,
         "publicacoes_hoje": publicacoes,
         "publicacoes_mercurio": publicacoes_mercurio,
+        "publicacoes_arquivadas": publicacoes_arquivadas,
+        "campanhas_palco": campanhas_palco,
         "atividades_hoje": {
             "mercurio": atividades_merc[:8],
             "raven": atividades_raven[:8],

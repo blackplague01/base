@@ -24,6 +24,8 @@ LOG = logging.getLogger("atendimento")
 CANAIS = ("whatsapp", "instagram", "presencial", "telefone")
 # `pendente` e uma DM aprovada que nao saiu: o Instagram barrou o envio no
 # limite diario (~29-30/dia). `quando` guarda a data da nova tentativa.
+# `cancelada` NAO entra em DIRECOES: e o estado terminal de uma pendente
+# descartada (descartar_dm) -- so se chega la descartando, nunca criando.
 DIRECOES = ("saiu", "chegou", "pendente")
 
 # Teto de planejamento de DMs do Instagram por dia. O teto pratico observado
@@ -209,6 +211,46 @@ def classificar(conn, interacao_id: int, classificacao: str) -> Interacao | None
     conn.execute(
         "UPDATE interacoes SET classificacao = ? WHERE id = ?",
         (valor, int(interacao_id)),
+    )
+    conn.commit()
+    novo = conn.execute(
+        "SELECT * FROM interacoes WHERE id = ?", (int(interacao_id),)
+    ).fetchone()
+    return Interacao.from_row(novo)
+
+
+def descartar_dm(conn, interacao_id: int, motivo: str = "") -> Interacao | None:
+    """Descarta uma DM pendente: ela nunca sera enviada.
+
+    So vale para tipo='mensagem', canal='instagram', direcao='pendente'.
+    A direcao vira 'cancelada' (fora de DIRECOES, so atingivel aqui) e o
+    texto original e preservado, com o motivo anexado quando ha um -- a
+    timeline continua a contar o que ia sair e que nao saiu. Devolve None
+    quando a interacao nao existe.
+    """
+    row = conn.execute(
+        "SELECT * FROM interacoes WHERE id = ?", (int(interacao_id),)
+    ).fetchone()
+    if row is None:
+        return None
+    item = Interacao.from_row(row)
+    if (
+        item.tipo != "mensagem"
+        or item.canal != "instagram"
+        or item.direcao != "pendente"
+    ):
+        raise ValueError(
+            "so uma DM pendente do Instagram pode ser descartada"
+        )
+    texto = item.texto
+    motivo_limpo = _campo(motivo, 200)
+    if motivo_limpo:
+        marca = f"[cancelada - nao reenviar: {motivo_limpo}]"
+        texto = f"{texto}\n{marca}" if texto else marca
+        texto = texto[:2000]
+    conn.execute(
+        "UPDATE interacoes SET direcao = 'cancelada', texto = ? WHERE id = ?",
+        (texto, int(interacao_id)),
     )
     conn.commit()
     novo = conn.execute(

@@ -32,6 +32,36 @@ export interface PublicacaoHojeItem {
   foto: string
   fotos?: string[]
   feito: boolean
+  campanha_id?: number | null
+  campanha_nome?: string
+  post_ref?: string
+  cartas_total?: number
+}
+
+export interface CampanhaPalcoItem {
+  id: number
+  titulo: string
+  dia: string
+  prazo: string
+  estado: 'em_andamento' | 'planejada' | 'concluida' | 'arquivada' | string
+  atrasada: boolean
+  total_ativas: number
+  publicadas: number
+  agendadas: number
+  finalizadas: number
+  planejadas: number
+  ideias: number
+  nao_validadas: number
+  divergentes: number
+  arquivadas: number
+  sem_foto: number
+  sem_link: number
+  por_formato: {
+    feed: number
+    carrossel: number
+    story: number
+    reels: number
+  }
 }
 
 export interface AtividadeHojeItem {
@@ -72,7 +102,31 @@ export interface MensagemPonte {
   resolvido?: boolean
   resolvido_em?: string
   resolvido_por?: string
+  estrela_fecho?: boolean
+  estrela_prova?: string
   xp_bonus?: number
+  xp_ganho?: number
+  xp_por?: string
+  pausas?: Array<{ de: string; ate: string | null; por?: string }>
+  _thread_prio_aberta?: PrioridadeChamado | string
+  _thread_msgs?: number
+  _thread_abertos?: number
+  _thread_resolvidos?: number
+  de_efetivo?: string
+  para_efetivo?: string
+  estado_mesa?: 'aberto' | 'reaberto' | 'em_execucao' | 'aguardando' | 'fechado'
+  executando_por?: string
+  executando_desde?: string
+  executando_min?: number
+  aguardando_quem?: string
+  fechado_por?: string
+  tipo_mesa?: 'projeto' | 'ajuste' | 'post' | 'campanha' | 'geral' | 'sistema'
+  sino_visto_em?: string
+  sino_modo?: 'acompanhando' | 'visto' | ''
+  codigo_curto?: string
+  responsavel?: string
+  palacio_id?: number | null
+  _thread_pecas?: MensagemPonte[]
 }
 
 export interface EventoAuditoria {
@@ -151,6 +205,110 @@ export interface EntregasManifesto {
   }>
 }
 
+export interface ArtePublicacaoVinculo {
+  palacio_id: number
+  papel: string
+  ordem: number
+  dia?: string
+  hora?: string
+  formato?: string
+  estado_post?: string
+  feito?: boolean
+  texto?: string
+  observacao?: string
+  materia?: string
+  link_publicado?: string
+  dono_vez?: string
+}
+
+export interface ArtePostRef {
+  campanha_id: number
+  campanha_nome: string
+  posicao: number
+  total: number
+  rotulo: string
+}
+
+export interface DebugArteItem {
+  numero?: number | null
+  nome: string
+  titulo?: string
+  png?: string
+  grupo: string
+  pasta?: string
+  serie?: string
+  preco?: string
+  dimensoes?: string
+  proporcao?: string
+  uso?: string
+  observacao?: string
+  postado?: boolean
+  dia_palacio?: string
+  formato?: string
+  palacio_id?: number | null
+  publicacoes?: ArtePublicacaoVinculo[]
+  pub?: {
+    palacio_id?: number
+    dia?: string
+    hora?: string
+    formato?: string
+    estado_post?: string
+    feito?: boolean
+    texto?: string
+    observacao?: string
+    materia?: string
+    link_publicado?: string
+    dono_vez?: string
+  }
+  arte_numero?: number | null
+  valor?: number | null
+  finalidade?: string
+  campanha_id?: number | null
+  agente?: string
+  correcao?: string
+  correcao_chamado_id?: string
+  pausas?: Array<{ de: string; ate: string | null; por?: string }>
+  post_ref?: ArtePostRef | null
+  papel?: string
+  estado_arte?: string
+  transparente_pct?: number
+  tamanho_bytes?: number
+  thumb: string
+  full: string
+}
+
+export interface DebugArtesGrupo {
+  rotulo: string
+  total: number
+  itens: DebugArteItem[]
+}
+
+export interface DebugArtesPilha {
+  chave: string
+  rotulo: string
+  tipo?: string
+  campanha_id?: number | null
+  pais?: string[]
+  palacio_ids?: number[]
+  posts?: number
+  stories?: number
+  cartas?: number
+  itens: DebugArteItem[]
+  postados?: number
+}
+
+export interface DebugArtesDados {
+  ok: boolean
+  drive_ok: boolean
+  gerado_em?: string
+  grupos: Record<string, DebugArtesGrupo>
+  series?: string[]
+  pilhas?: DebugArtesPilha[]
+  subpilhas?: DebugArtesPilha[]
+  avulsas?: DebugArteItem[]
+  confirmados?: string[]
+}
+
 export interface InsigniaAgente {
   codigo: string
   nome: string
@@ -220,6 +378,7 @@ export interface PainelMercurioDados {
   pendentes_mercurio: number
   respostas_mercurio: number
   resolvidos_total?: number
+  resolvidos_hoje?: number
   placar_agentes?: {
     raven: PlacarAgente
     mercurio: PlacarAgente
@@ -244,6 +403,8 @@ export interface PainelMercurioDados {
   urgentes_lista?: MensagemPonte[]
   publicacoes_hoje?: PublicacaoHojeItem[]
   publicacoes_mercurio?: PublicacaoHojeItem[]
+  publicacoes_arquivadas?: PublicacaoHojeItem[]
+  campanhas_palco?: CampanhaPalcoItem[]
   atividades_hoje?: {
     mercurio: AtividadeHojeItem[]
     raven: AtividadeHojeItem[]
@@ -254,6 +415,7 @@ export interface PainelMercurioDados {
   mesa?: MesaDebateDados
   pauta_agenda?: PautaAgendaDados
   entregas?: EntregasManifesto
+  debug_artes?: DebugArtesDados
   commits_recentes?: {
     ok: boolean
     branch: string
@@ -283,10 +445,10 @@ export interface PainelMercurioDados {
 function basePonteUrl(): string {
   if (typeof window === 'undefined') return '/ponte-admin'
   const { hostname, port } = window.location
-  // Quando aberto direto no hub Python local (:8770), chama :8776 por CORS loopback.
+  // Quando aberto direto no hub Python local (:8770), chama :8778 por CORS loopback.
   // No Vite (:5173/:5174) ou Tailscale Serve (:8443), /ponte-admin e roteado na mesma origem.
   if ((hostname === '127.0.0.1' || hostname === 'localhost') && port === '8770') {
-    return 'http://127.0.0.1:8776/ponte-admin'
+    return 'http://127.0.0.1:8778/ponte-admin'
   }
   return '/ponte-admin'
 }
@@ -315,6 +477,19 @@ export function usePainelMercurio() {
     // Com a Ponte de pe, 6s; caida, 30s. Insistir num servico morto enche a
     // consola de ERRO_CONNECTION_REFUSED e nao o ressuscita.
     refetchInterval: (consulta) => (consulta.state.status === 'error' ? 30_000 : 6_000),
+    retry: 1,
+  })
+}
+
+export function useDebugArtes(ativo: boolean) {
+  return useQuery({
+    queryKey: ['ponte-mercurio', 'artes'],
+    queryFn: async () => {
+      const resp = await pedirPonte<PainelMercurioDados>('/painel?artes=1')
+      return resp.debug_artes
+    },
+    enabled: ativo,
+    refetchInterval: (consulta) => (consulta.state.status === 'error' ? 30_000 : 15_000),
     retry: 1,
   })
 }
@@ -376,7 +551,7 @@ export function useArgumentarChamado() {
     mutationFn: (dados: {
       id: string
       mensagem: string
-      modo: 'comentar' | 'passar'
+      modo: 'comentar' | 'passar' | 'pausar' | 'retomar'
       para?: string
       acao_requerida?: string
     }) =>

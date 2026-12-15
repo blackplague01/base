@@ -19,8 +19,8 @@ from typing import Any
 
 from . import db, passes, publicacoes
 
-TIPOS = ("tarefa", "obrigacao", "publicacao", "criacao")
-TIPOS_TRABALHO = ("tarefa", "publicacao", "criacao")
+TIPOS = ("tarefa", "obrigacao", "publicacao", "criacao", "campanha")
+TIPOS_TRABALHO = ("tarefa", "publicacao", "criacao", "campanha")
 PRIORIDADES = ("alta", "media", "baixa")
 STATUS = ("aberto", "fazendo", "feito", "cancelado")
 
@@ -229,6 +229,9 @@ def item_json(row) -> dict[str, Any]:
         if "pontos_base" in row.keys()
         else 0.0,
         "dono_vez": row["dono_vez"] if "dono_vez" in row.keys() else "",
+        "subtarefa_de": int(row["subtarefa_de"])
+        if "subtarefa_de" in row.keys() and row["subtarefa_de"] is not None
+        else None,
         **_estado_prazo(prazo, bool(row["feito"]), hoje()),
         "status": row["status"],
         "feito": bool(row["feito"]),
@@ -290,6 +293,60 @@ def vencem_hoje(conn, dia: str | None = None) -> list[dict[str, Any]]:
         (hoje_str, hoje_str),
     ).fetchall()
     return _anexar_pontos_totais(conn, [item_json(r) for r in rows])
+
+
+def auditoria_publicacoes(conn, dia: str | None = None) -> dict[str, Any]:
+    """Auditoria sempre atual das publicacoes: postadas x nao postadas e urgencias."""
+    hoje_str = dia or hoje()
+    rows = conn.execute(
+        "SELECT * FROM palacio_itens WHERE tipo = 'publicacao' ORDER BY dia, id"
+    ).fetchall()
+    postadas = 0
+    vencidas: list[dict[str, Any]] = []
+    hoje_nao: list[dict[str, Any]] = []
+    nao_validadas: list[dict[str, Any]] = []
+    sem_foto: list[int] = []
+    fora_campanha: list[int] = []
+    inconsistencias: list[str] = []
+    for row in rows:
+        j = item_json(row)
+        est = str(j.get("estado_post") or "").strip().lower()
+        is_pub = est == "publicado"
+        is_congelada = est in ("nao_validada", "divergente", "congelada")
+        if is_pub:
+            postadas += 1
+        elif is_congelada:
+            nao_validadas.append(j)
+        elif j["dia"] < hoje_str:
+            vencidas.append(j)
+        elif j["dia"] == hoje_str:
+            hoje_nao.append(j)
+        if not is_pub and j["dia"] >= hoje_str and not str(j.get("foto") or "").strip():
+            sem_foto.append(int(j["id"]))
+        if j.get("subtarefa_de") in (None, ""):
+            fora_campanha.append(int(j["id"]))
+        if is_pub and not str(j.get("link_publicado") or "").strip():
+            inconsistencias.append(f"publicado sem link #{j['id']}")
+        if j.get("feito") and not is_pub:
+            inconsistencias.append(f"feito sem publicado #{j['id']}")
+        if is_pub and not j.get("feito"):
+            inconsistencias.append(f"publicado sem feito #{j['id']}")
+        if is_pub and j["dia"] > hoje_str:
+            inconsistencias.append(f"publicado no futuro #{j['id']} ({j['dia']})")
+        if est == "agendado":
+            inconsistencias.append(f"agendado exige prova no IG #{j['id']}")
+    return {
+        "dia_referencia": hoje_str,
+        "total": len(rows),
+        "postadas": postadas,
+        "urgentes": vencidas + hoje_nao,
+        "vencidas": vencidas,
+        "hoje_nao_postadas": hoje_nao,
+        "nao_validadas": nao_validadas,
+        "futuras_sem_foto": sem_foto,
+        "fora_campanha": fora_campanha,
+        "inconsistencias": inconsistencias,
+    }
 
 
 def resumo_dia(conn, dia: str) -> dict[str, Any]:
@@ -394,6 +451,20 @@ def adicionar(conn, dados: dict[str, Any]) -> dict[str, Any]:
     if dono_vez and dono_vez not in passes.DONOS_VEZ:
         raise ValueError(f"dono_vez invalido: {dono_vez}")
 
+    subtarefa_de: int | None = None
+    bruto_sub = dados.get("subtarefa_de")
+    if bruto_sub not in (None, ""):
+        try:
+            subtarefa_de = int(bruto_sub)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("subtarefa_de invalido") from exc
+        if subtarefa_de <= 0:
+            subtarefa_de = None
+    if subtarefa_de is not None and conn.execute(
+        "SELECT id FROM palacio_itens WHERE id = ?", (subtarefa_de,)
+    ).fetchone() is None:
+        raise ValueError("subtarefa_de nao encontrado")
+
     garantir_dia(conn, dia)
     ordem_row = conn.execute(
         "SELECT COALESCE(MAX(ordem), 0) + 1 AS n FROM palacio_itens WHERE dia = ?",
@@ -405,8 +476,8 @@ def adicionar(conn, dados: dict[str, Any]) -> dict[str, Any]:
         " dia, tipo, texto, materia, alvo, prioridade, hora, aviso,"
         " observacao, prazo, link_publicado, formato, foto, estado_post,"
         " status, feito, ordem, criado_em, feito_em, origem,"
-        " pontos_base, dono_vez"
-        ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        " pontos_base, dono_vez, subtarefa_de"
+        ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             dia,
             tipo,
@@ -430,6 +501,7 @@ def adicionar(conn, dados: dict[str, Any]) -> dict[str, Any]:
             str(dados.get("origem") or "manual").strip()[:60],
             pontos_base,
             dono_vez,
+            subtarefa_de,
         ),
     )
     conn.commit()
@@ -500,6 +572,23 @@ def atualizar(conn, item_id: int, dados: dict[str, Any]) -> dict[str, Any]:
         if dono_novo and dono_novo not in passes.DONOS_VEZ:
             raise ValueError(f"dono_vez invalido: {dono_novo}")
         add("dono_vez", dono_novo)
+
+    if "subtarefa_de" in dados:
+        bruto_sub = dados.get("subtarefa_de")
+        if bruto_sub in (None, ""):
+            add("subtarefa_de", None)
+        else:
+            try:
+                sub_id = int(bruto_sub)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("subtarefa_de invalido") from exc
+            if sub_id == int(item_id):
+                raise ValueError("item nao pode ser subtarefa de si mesmo")
+            if conn.execute(
+                "SELECT id FROM palacio_itens WHERE id = ?", (sub_id,)
+            ).fetchone() is None:
+                raise ValueError("subtarefa_de nao encontrado")
+            add("subtarefa_de", sub_id)
 
     for coluna in ("materia", "alvo", "observacao", "link_publicado", "formato", "foto", "estado_post"):
         if coluna in dados:
@@ -611,14 +700,33 @@ def marcar_feito(conn, item_id: int, feito: bool = True) -> dict[str, Any]:
 
 
 def remover(conn, item_id: int) -> bool:
-    # Cascata explicita: apagar a tarefa apaga o seu historico de passes
-    # e as suas ligacoes a clientes (cliente_publicacoes).
-    passes.remover_da_tarefa(conn, item_id)
-    publicacoes.remover_da_publicacao(conn, item_id)
+    # Cascata explicita: apagar o item limpa passes, ligacoes a clientes
+    # e vinculos de imagem/unidade do Palco (sem apagar arquivos/matrizes).
+    pid = int(item_id)
+    passes.remover_da_tarefa(conn, pid)
+    publicacoes.remover_da_publicacao(conn, pid)
+    for sql_limpeza in (
+        "DELETE FROM publicacao_imagens WHERE palacio_id = ?",
+        "UPDATE arte_unidades SET palacio_id = NULL WHERE palacio_id = ?",
+        "UPDATE arte_unidades_nome SET palacio_id = NULL WHERE palacio_id = ?",
+    ):
+        try:
+            conn.execute(sql_limpeza, (pid,))
+        except Exception:
+            pass
     cur = conn.execute(
-        "DELETE FROM palacio_itens WHERE id = ?", (int(item_id),)
+        "DELETE FROM palacio_itens WHERE id = ?", (pid,)
     )
     conn.commit()
+    try:
+        import sys as _sys
+
+        mod_a = _sys.modules.get("atendimento.ponte_artes") or _sys.modules.get("ponte_artes")
+        fn_inv = getattr(mod_a, "invalidar_cache_debug", None) if mod_a is not None else None
+        if callable(fn_inv):
+            fn_inv()
+    except Exception:
+        pass
     return cur.rowcount > 0
 
 

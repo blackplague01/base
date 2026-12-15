@@ -5,7 +5,7 @@
  * retoques -- e o que muda sozinho e precisa estar visivel o tempo todo.
  */
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   AlertTriangle,
   CalendarDays,
@@ -17,10 +17,18 @@ import {
   Settings,
   Smartphone,
   Users,
+  Volume2,
+  VolumeX,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { AtendimentoStatus } from '../types/api'
 import { ModalAparencia } from '../lib/ModuloAparencia'
+import {
+  assinarSomPainel,
+  definirSomPainel,
+  somPainelAtivo,
+  tocarSomFechoSimples,
+} from '../lib/somPainel'
 import { ModalAcessoCelular } from './AcessoCelular'
 import { navegar } from './useRota'
 
@@ -39,12 +47,15 @@ export function Topbar({
 }) {
   const [modalAparencia, setModalAparencia] = useState(false)
   const [modalCelular, setModalCelular] = useState(false)
+  const [somAtivo, setSomAtivo] = useState(() => somPainelAtivo())
+
+  useEffect(() => assinarSomPainel(setSomAtivo), [])
 
   return (
-    <header className="flex h-11 shrink-0 items-center gap-3 border-b border-line bg-panel px-4">
+    <header className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-panel px-4 py-1">
       <span className="shrink-0 text-[12px] font-semibold">Atendimento</span>
 
-      <div className="flex min-w-0 items-center gap-3 overflow-x-auto">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
         <Indicador
           icone={<Users size={13} />}
           valor={status?.abertos ?? 0}
@@ -117,6 +128,26 @@ export function Topbar({
         >
           <Smartphone size={13} />
           <span className="hidden sm:inline">Celular</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            const proximo = !somAtivo
+            definirSomPainel(proximo)
+            if (proximo) tocarSomFechoSimples()
+          }}
+          className={`inline-flex items-center gap-1 rounded-[8px] border px-2 py-1.5 text-[11px] transition-colors ${
+            somAtivo
+              ? 'border-accent/45 bg-accent/10 text-accent hover:bg-accent/20'
+              : 'border-line bg-panel text-muted hover:border-accent hover:text-txt'
+          }`}
+          title={somAtivo ? 'Som do painel ligado (clique para silenciar)' : 'Som do painel silenciado (clique para ligar)'}
+          aria-label={somAtivo ? 'Silenciar som do painel' : 'Ligar som do painel'}
+          aria-pressed={somAtivo}
+        >
+          {somAtivo ? <Volume2 size={13} /> : <VolumeX size={13} />}
+          <span className="hidden sm:inline">{somAtivo ? 'Som' : 'Mudo'}</span>
         </button>
 
         <button

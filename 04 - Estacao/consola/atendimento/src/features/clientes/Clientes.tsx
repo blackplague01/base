@@ -56,6 +56,7 @@ export function Clientes({ vista }: { vista: string }) {
   const semIgTotal = clientes.filter((c) => !c.instagram.trim()).length
   const revisarTotal = clientes.filter((c) => c.observacao.includes('[revisar_censo]')).length
   const b1 = clientes.filter((c) => c.grupo_campanha === 'bloco_01_30').length
+  const b1Resto = clientes.filter((c) => c.grupo_campanha === 'bloco_01').length
   const b2 = clientes.filter((c) => c.grupo_campanha === 'bloco_02_30').length
   const b3 = clientes.filter((c) => c.grupo_campanha === 'bloco_03_30').length
   const semGrupo = clientes.filter((c) => !c.grupo_campanha?.trim()).length
@@ -154,7 +155,8 @@ export function Clientes({ vista }: { vista: string }) {
               </select>
               <select value={filtroGrupo} onChange={(e) => setFiltroGrupo(e.target.value)} className="rounded-[8px] border border-line bg-panel px-2 py-1 text-[12px] text-txt">
                 <option value="todos">Grupo (todos)</option>
-                <option value="bloco_01_30">Bloco 1 ({b1}/30)</option>
+                <option value="bloco_01_30">Bloco 1 · 30 Follow-up ({b1}/30)</option>
+                <option value="bloco_01">Bloco 1 · Já contatados ({b1Resto})</option>
                 <option value="bloco_02_30">Bloco 2 ({b2}/30)</option>
                 <option value="bloco_03_30">Bloco 3 ({b3}/30)</option>
                 <option value="sem_grupo">Sem grupo ({semGrupo})</option>

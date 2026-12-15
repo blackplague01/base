@@ -1,0 +1,14 @@
+{
+  "ciclos": [
+    {"data": "2026-12-11", "ciclo": "100 nº1 (PERGUNTAS-1000, itens 1-10/cat)", "total": 100, "ok": 86, "fronteiras": null, "erros_tempo": 0, "lacunas_infiltradas": 14, "nota": "maior serie 28; recuperacao 14/14"},
+    {"data": "2026-12-11", "ciclo": "100 nº2 (itens 11-20/cat)", "total": 100, "ok": 73, "fronteiras": null, "erros_tempo": 0, "lacunas_infiltradas": 14, "nota": "ok aproximado 72-74; maior serie 28"},
+    {"data": "2026-12-11", "ciclo": "100 nº3 (itens 21-30/cat)", "total": 100, "ok": 88, "fronteiras": null, "erros_tempo": 4, "lacunas_infiltradas": 6, "nota": "maior serie 54 (#8-61); 4 timeouts recuperados 1 a 1"},
+    {"data": "2026-12-11", "ciclo": "Ronda leve A ciclo nº4 (itens 31-33/cat)", "total": 30, "ok": 23, "fronteiras": 11, "erros_tempo": 0, "lacunas_infiltradas": 7, "nota": "2 workers + triagem por snapshot"},
+    {"data": "2026-12-11", "ciclo": "Ronda B ciclo nº4 (itens 34-36/cat)", "total": 30, "ok": 26, "fronteiras": 0, "erros_tempo": 1, "lacunas_infiltradas": 3, "nota": "dialogo guardado; recuperados 4/4"},
+    {"data": "2026-12-11", "ciclo": "Boas praticas 100 (10x10 cenarios)", "total": 100, "ok": 84, "fronteiras": null, "erros_tempo": 9, "lacunas_infiltradas": 16, "nota": "9 timeouts recuperados; reverificacao 16/16"},
+    {"data": "2026-12-12", "ciclo": "Pulso 100 (10 temas CASA x 10 intencoes)", "total": 100, "ok": 65, "fronteiras": 20, "erros_tempo": 17, "lacunas_infiltradas": 0, "nota": "6 ok lentos >90s registados; recuperados 17/17"},
+    {"data": "2026-12-12", "ciclo": "Probabilidade 50 (tiros da Professora)", "total": 50, "ok": 44, "fronteiras": 0, "erros_tempo": 6, "lacunas_infiltradas": 0, "nota": "5 por recuperar (modelo local a falhar); clausula de calibracao infiltrada"},
+    {"data": "2026-12-12", "ciclo": "Aula vocabulario 30", "total": 30, "ok": 27, "fronteiras": 0, "erros_tempo": 2, "lacunas_infiltradas": 2, "nota": "erros R14 genero e R19 sintaxe corrigidos em errata"},
+    {"data": "2026-12-12", "ciclo": "Professora 1000 (945 ok)", "total": 1000, "ok": 945, "fronteiras": null, "erros_tempo": 55, "lacunas_infiltradas": 0, "nota": "55 inconclusivos por latencia; reconferencia 1 a 1 em curso (27/55)"}
+  ]
+}

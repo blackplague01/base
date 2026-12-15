@@ -571,8 +571,76 @@ def correr_testes() -> None:
                 auditoria_path=pasta / "audit_vazio.log",
             )
             ok(
-                painel_d.get("ok") is True and "placar_agentes" in painel_d,
-                "painel_admin_dados deveria devolver placar_agentes sem erro",
+                painel_d.get("ok") is True and "placar_agentes" in painel_d and "debug_artes" not in painel_d,
+                "painel_admin_dados padrao deveria devolver placar_agentes e omitir debug_artes no poll global",
+            )
+            painel_artes = ponte_muse.painel_admin_dados(
+                chamados_path=caixa_hig,
+                auditoria_path=pasta / "audit_vazio.log",
+                incluir_artes=True,
+            )
+            ok(
+                "debug_artes" in painel_artes and painel_artes["debug_artes"].get("ok") is True,
+                "painel_admin_dados(incluir_artes=True) deveria devolver debug_artes sob demanda",
+            )
+
+            # Teste de fio misto no Radar: raiz resolvida + filha urgente aberta
+            caixa_mista = pasta / "caixa_fio_misto.json"
+            caixa_mista.write_text(
+                json.dumps(
+                    {
+                        "mensagens": [
+                            {
+                                "id": "chm_raiz_fechada",
+                                "quando": "2026-12-13T18:01:00+00:00",
+                                "de": "Raven",
+                                "para": "Mercurio",
+                                "prioridade": "normal",
+                                "categoria": "sistema",
+                                "assunto": "Goblin frenesi: raiz ja consolidada",
+                                "mensagem": "Consolidado.",
+                                "resolvido": True,
+                                "resolvido_em": "2026-12-13T18:20:00+00:00",
+                                "resolvido_por": "Raven",
+                            },
+                            {
+                                "id": "chm_filha_urgente",
+                                "em_resposta_a": "chm_raiz_fechada",
+                                "quando": "2026-12-13T19:34:00+00:00",
+                                "de": "Marcus",
+                                "para": "Mercurio",
+                                "prioridade": "urgente",
+                                "categoria": "sistema",
+                                "assunto": "Re: Goblin frenesi",
+                                "mensagem": "fechado resolveu?",
+                                "resolvido": False,
+                            },
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            painel_misto = ponte_muse.painel_admin_dados(
+                chamados_path=caixa_mista,
+                auditoria_path=pasta / "audit_vazio.log",
+            )
+            ok(
+                painel_misto["urgentes_abertos"] == 1
+                and painel_misto["prioritarios_abertos"] == 1
+                and painel_misto["resolvidos_total"] == 1,
+                "soma de abertos no Radar nao pode contar raiz resolvida como aberta (1 aberta, 1 resolvida)",
+            )
+            item_misto = painel_misto["urgentes_lista"][0]
+            ok(
+                item_misto["id"] == "chm_raiz_fechada"
+                and item_misto["resolvido"] is True
+                and item_misto["prioridade"] == "normal"
+                and item_misto["_thread_prio_aberta"] == "urgente"
+                and item_misto["_thread_abertos"] == 1
+                and item_misto["_thread_resolvidos"] == 1
+                and len(item_misto["_thread_pecas"]) == 1
+                and item_misto["_thread_pecas"][0]["resolvido"] is False,
+                "fio misto deve preservar raiz resolvida sem herdar prioridade vermelha e expor estado por peca",
             )
 
             # Teste de chamado tipo post com foto (anexar base64, trocar por URL, remover)
@@ -911,11 +979,728 @@ def correr_testes() -> None:
                 f"{base}/muse/clientes/blocos?bloco=nao_existe", token=token
             )
             ok(cod == 400, "bloco invalido devia dar 400")
+
+            # 19. Fundo do post (#109): upload de fundo + montar com fundo
+            # ligado ao #ID, em unidade sobre temp (sem tocar no acervo real).
+            import base64 as _b64mod
+            from io import BytesIO as _BytesIO19
+
+            from PIL import Image as _Image19
+
+            fundo_buf = _BytesIO19()
+            _Image19.new("RGB", (800, 800), (122, 20, 20)).save(fundo_buf, format="PNG")
+            matriz_dir = pasta / "matriz_teste"
+            matriz_dir.mkdir(parents=True, exist_ok=True)
+            matriz_img = _Image19.new("RGBA", (200, 200), (0, 0, 0, 0))
+            for _x in range(50, 150):
+                for _y in range(50, 150):
+                    matriz_img.putpixel((_x, _y), (10, 10, 10, 255))
+            matriz_img.save(matriz_dir / "matriz-teste.png")
+            _fotos_orig = ponte_muse.CHAMADOS_FOTOS_PADRAO
+            _pastas_orig = ponte_muse._pastas_artes_debug
+            ponte_muse.CHAMADOS_FOTOS_PADRAO = pasta / "fotos_teste"
+            ponte_muse._pastas_artes_debug = lambda *_a, **_k: {"teste": ("Teste", matriz_dir)}
+            try:
+                up_fundo = ponte_muse._guardar_fundo_upload(
+                    {
+                        "nome": "fundo-teste.png",
+                        "base64": _b64mod.b64encode(fundo_buf.getvalue()).decode("ascii"),
+                    }
+                )
+                ok(
+                    up_fundo.get("ok") is True and up_fundo.get("nome") == "fundo-teste.png",
+                    "upload de fundo devia guardar",
+                )
+                ok(
+                    ponte_muse.MAX_ARTE_UPLOAD_BYTES == 12_000_000
+                    and ponte_muse.MAX_ADMIN_BODY_BYTES >= 16_000_000,
+                    "limite de upload devia ser 12 MB com corpo para base64",
+                )
+                ok(
+                    (ponte_muse.CHAMADOS_FOTOS_PADRAO / "fundos" / "fundo-teste.png").is_file(),
+                    "fundo devia ficar em chamados_fotos/fundos",
+                )
+                montado = ponte_muse._montar_composicao(
+                    {
+                        "grupo": "teste",
+                        "nome": "matriz-teste.png",
+                        "formato": "post",
+                        "titulo": "Teste Fundo",
+                        "fundo": "fundo-teste.png",
+                    }
+                )
+                ok(
+                    montado.get("arquivo", "").endswith("-post-fundo.png"),
+                    "montar com fundo devia gerar -post-fundo.png",
+                )
+                arq_montado = ponte_muse.CHAMADOS_FOTOS_PADRAO / montado["arquivo"]
+                ok(arq_montado.is_file(), "ficheiro montado com fundo devia existir")
+                with _Image19.open(arq_montado) as img_m:
+                    ok(img_m.size == (1408, 1760), "montado post devia ser 4:5 1408x1760")
+                    ok(
+                        img_m.convert("RGB").getpixel((8, 8)) == (122, 20, 20),
+                        "canto devia ser a cor do fundo enviado",
+                    )
+                montado_papel = ponte_muse._montar_composicao(
+                    {
+                        "grupo": "teste",
+                        "nome": "matriz-teste.png",
+                        "formato": "post",
+                        "titulo": "Teste Papel",
+                    }
+                )
+                ok(
+                    montado_papel.get("arquivo", "").endswith("-post-montado.png"),
+                    "montar sem fundo devia manter -post-montado.png",
+                )
+                try:
+                    ponte_muse._montar_composicao(
+                        {
+                            "grupo": "teste",
+                            "nome": "matriz-teste.png",
+                            "formato": "post",
+                            "fundo": "nao-existe.png",
+                        }
+                    )
+                    ok(False, "fundo inexistente devia dar ValueError")
+                except ValueError:
+                    ok(True, "fundo inexistente devia dar ValueError")
+                conn_fundo = db.connect(db.DB_PATH)
+                try:
+                    pub_fundo = palacio.adicionar(
+                        conn_fundo,
+                        {
+                            "dia": "2026-12-12",
+                            "tipo": "publicacao",
+                            "texto": "Post fundo teste",
+                        },
+                    )
+                    pid_fundo = pub_fundo["id"]
+                finally:
+                    conn_fundo.close()
+                montado_id = ponte_muse._montar_composicao(
+                    {
+                        "grupo": "teste",
+                        "nome": "matriz-teste.png",
+                        "formato": "story",
+                        "titulo": "Teste Fundo",
+                        "fundo": "fundo-teste.png",
+                        "palacio_id": pid_fundo,
+                        "papel": "capa",
+                    }
+                )
+                ok(
+                    montado_id.get("palacio_id") == pid_fundo,
+                    "montar com palacio_id devia devolver o #ID",
+                )
+                conn_fundo2 = db.connect(db.DB_PATH)
+                try:
+                    lig_fundo = conn_fundo2.execute(
+                        "SELECT nome, grupo, papel FROM publicacao_imagens WHERE palacio_id=? ORDER BY ordem LIMIT 1",
+                        (pid_fundo,),
+                    ).fetchone()
+                finally:
+                    conn_fundo2.close()
+                ok(
+                    lig_fundo is not None
+                    and lig_fundo[0] == montado_id["arquivo"]
+                    and lig_fundo[1] == "posts",
+                    "final devia ficar ligado ao #ID como capa em posts",
+                )
+            finally:
+                ponte_muse.CHAMADOS_FOTOS_PADRAO = _fotos_orig
+                ponte_muse._pastas_artes_debug = _pastas_orig
+
+            # 20. Apagar imagem (#90d): apaga da pasta; bloqueia ligada a #ID.
+            pasta_apagar = pasta / "apagar_teste"
+            pasta_apagar.mkdir(parents=True, exist_ok=True)
+            (pasta_apagar / "fake.png").write_bytes(b"fake")
+            _pastas_orig2 = ponte_muse._pastas_artes_debug
+            ponte_muse._pastas_artes_debug = lambda *_a, **_k: {"teste": ("Teste", pasta_apagar)}
+            try:
+                res_ap = ponte_muse._apagar_arte({"grupo": "teste", "nome": "fake.png"})
+                ok(
+                    res_ap.get("ok") is True and not (pasta_apagar / "fake.png").exists(),
+                    "apagar devia remover o ficheiro da pasta",
+                )
+                (pasta_apagar / "fake.png").write_bytes(b"fake")
+                conn_ap = db.connect(db.DB_PATH)
+                try:
+                    pub_ap = palacio.adicionar(
+                        conn_ap,
+                        {"dia": "2026-12-12", "tipo": "publicacao", "texto": "Post apagar teste"},
+                    )
+                    conn_ap.execute(
+                        "CREATE TABLE IF NOT EXISTS publicacao_imagens ("
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT, palacio_id INTEGER NOT NULL,"
+                        " ordem INTEGER NOT NULL DEFAULT 1, arte_numero INTEGER,"
+                        " nome TEXT NOT NULL DEFAULT '', grupo TEXT NOT NULL DEFAULT 'posts',"
+                        " papel TEXT NOT NULL DEFAULT 'capa', criado_em TEXT NOT NULL DEFAULT '')"
+                    )
+                    conn_ap.execute(
+                        "INSERT INTO publicacao_imagens (palacio_id, ordem, nome, grupo, papel)"
+                        " VALUES (?,1,'fake.png','teste','capa')",
+                        (pub_ap["id"],),
+                    )
+                    conn_ap.commit()
+                finally:
+                    conn_ap.close()
+                try:
+                    ponte_muse._apagar_arte({"grupo": "teste", "nome": "fake.png"})
+                    ok(False, "apagar imagem ligada devia ser bloqueado")
+                except ValueError:
+                    ok(True, "apagar imagem ligada devia ser bloqueado")
+                ok(
+                    (pasta_apagar / "fake.png").exists(),
+                    "imagem ligada nao devia ser apagada",
+                )
+                try:
+                    ponte_muse._apagar_arte({"grupo": "teste", "nome": "../fora.png"})
+                    ok(False, "nome com caminho devia falhar (basename)")
+                except ValueError:
+                    ok(True, "nome com caminho devia falhar (basename)")
+            finally:
+                ponte_muse._pastas_artes_debug = _pastas_orig2
+
+            # 21. Renomear ficheiro fisico + categoria (#90e2): pasta manda,
+            # referencias no banco acompanham, colisao e recusada.
+            pasta_renomear = pasta / "renomear_teste"
+            pasta_renomear.mkdir(parents=True, exist_ok=True)
+            (pasta_renomear / "img_2026_001.png").write_bytes(b"fake")
+            (pasta_renomear / "outro.png").write_bytes(b"outro")
+            _pastas_orig3 = ponte_muse._pastas_artes_debug
+            ponte_muse._pastas_artes_debug = lambda *_a, **_k: {"teste": ("Teste", pasta_renomear)}
+            try:
+                conn_rn = db.connect(db.DB_PATH)
+                try:
+                    pub_rn = palacio.adicionar(
+                        conn_rn,
+                        {"dia": "2026-12-12", "tipo": "publicacao", "texto": "Post renomear teste"},
+                    )
+                    conn_rn.execute(
+                        "CREATE TABLE IF NOT EXISTS publicacao_imagens ("
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT, palacio_id INTEGER NOT NULL,"
+                        " ordem INTEGER NOT NULL DEFAULT 1, arte_numero INTEGER,"
+                        " nome TEXT NOT NULL DEFAULT '', grupo TEXT NOT NULL DEFAULT 'posts',"
+                        " papel TEXT NOT NULL DEFAULT 'capa', criado_em TEXT NOT NULL DEFAULT '')"
+                    )
+                    conn_rn.execute(
+                        "INSERT INTO publicacao_imagens (palacio_id, ordem, nome, grupo, papel)"
+                        " VALUES (?,1,'img_2026_001.png','teste','capa')",
+                        (pub_rn["id"],),
+                    )
+                    conn_rn.execute(
+                        "CREATE TABLE IF NOT EXISTS arte_unidades_nome ("
+                        "nome TEXT PRIMARY KEY, titulo TEXT NOT NULL DEFAULT '',"
+                        " serie TEXT NOT NULL DEFAULT '', preco TEXT NOT NULL DEFAULT '',"
+                        " arte_numero INTEGER, palacio_id INTEGER,"
+                        " papel TEXT NOT NULL DEFAULT '', atualizado_em TEXT NOT NULL DEFAULT '')"
+                    )
+                    conn_rn.execute(
+                        "INSERT INTO arte_unidades_nome (nome, titulo) VALUES ('img_2026_001.png','velho')"
+                    )
+                    conn_rn.commit()
+                finally:
+                    conn_rn.close()
+                res_rn = ponte_muse._renomear_arte(
+                    {
+                        "grupo": "teste",
+                        "nome_atual": "img_2026_001.png",
+                        "nome_novo": "52_demonio_capela_cruzes.png",
+                        "titulo": "Demonio da capela",
+                        "serie": "Serie Principal",
+                        "preco": "R$ 500",
+                        "arte_numero": 52,
+                    }
+                )
+                ok(
+                    res_rn.get("ok") is True
+                    and res_rn.get("renomeado") is True
+                    and res_rn.get("nome") == "52_demonio_capela_cruzes.png",
+                    "renomear devia devolver o nome novo",
+                )
+                ok(
+                    (pasta_renomear / "52_demonio_capela_cruzes.png").is_file()
+                    and not (pasta_renomear / "img_2026_001.png").exists(),
+                    "ficheiro fisico devia ter o nome novo",
+                )
+                conn_rn2 = db.connect(db.DB_PATH)
+                try:
+                    lig_rn = conn_rn2.execute(
+                        "SELECT nome FROM publicacao_imagens WHERE palacio_id=? ORDER BY ordem LIMIT 1",
+                        (pub_rn["id"],),
+                    ).fetchone()
+                    uni_rn = conn_rn2.execute(
+                        "SELECT titulo, serie, preco FROM arte_unidades_nome"
+                        " WHERE nome='52_demonio_capela_cruzes.png'"
+                    ).fetchone()
+                    nome_rn = conn_rn2.execute(
+                        "SELECT nome FROM arte_unidades_nome"
+                        " WHERE nome='52_demonio_capela_cruzes.png'"
+                    ).fetchone()
+                finally:
+                    conn_rn2.close()
+                ok(
+                    lig_rn is not None and lig_rn[0] == "52_demonio_capela_cruzes.png",
+                    "ligacao devia apontar para o nome novo",
+                )
+                ok(
+                    uni_rn is not None
+                    and uni_rn[0] == "Demonio da capela"
+                    and uni_rn[1] == "Serie Principal"
+                    and uni_rn[2] == "R$ 500",
+                    "categoria devia ficar guardada pela unidade por nome",
+                )
+                ok(
+                    nome_rn is not None and nome_rn[0] == "52_demonio_capela_cruzes.png",
+                    "unidade por nome devia acompanhar o renomear",
+                )
+                res_rn2 = ponte_muse._renomear_arte(
+                    {
+                        "grupo": "teste",
+                        "nome_atual": "52_demonio_capela_cruzes.png",
+                        "nome_novo": "52_demonio_capela_cruzes.png",
+                        "titulo": "Demonio da capela (categoria)",
+                    }
+                )
+                ok(
+                    res_rn2.get("renomeado") is False,
+                    "mesmo nome devia ser so categoria, sem renomear",
+                )
+                try:
+                    ponte_muse._renomear_arte(
+                        {
+                            "grupo": "teste",
+                            "nome_atual": "outro.png",
+                            "nome_novo": "52_demonio_capela_cruzes.png",
+                        }
+                    )
+                    ok(False, "colisao de nome devia ser recusada")
+                except ValueError:
+                    ok(True, "colisao de nome devia ser recusada")
+                ok(
+                    (pasta_renomear / "outro.png").exists(),
+                    "ficheiro da colisao nao devia ser tocado",
+                )
+                res_int = ponte_muse._renomear_arte(
+                    {
+                        "grupo": "teste",
+                        "nome_atual": "outro.png",
+                        "nome_novo": "outro.png",
+                        "palacio_id": pub_rn["id"],
+                        "papel": "lamina",
+                    }
+                )
+                ok(
+                    res_int.get("palacio_id") == pub_rn["id"],
+                    "renomear com #ID devia integrar ao post",
+                )
+                conn_rn4 = db.connect(db.DB_PATH)
+                try:
+                    lig_int = conn_rn4.execute(
+                        "SELECT papel FROM publicacao_imagens WHERE palacio_id=? AND nome='outro.png'",
+                        (pub_rn["id"],),
+                    ).fetchone()
+                finally:
+                    conn_rn4.close()
+                ok(
+                    lig_int is not None and lig_int[0] == "lamina",
+                    "integracao devia ligar como lamina",
+                )
+                ponte_muse._renomear_arte(
+                    {
+                        "grupo": "teste",
+                        "nome_atual": "outro.png",
+                        "nome_novo": "outro.png",
+                        "finalidade": "textura",
+                    }
+                )
+                conn_rn3 = db.connect(db.DB_PATH)
+                try:
+                    tipo_rn = conn_rn3.execute(
+                        "SELECT finalidade FROM arte_unidades_nome WHERE nome='outro.png'"
+                    ).fetchone()
+                finally:
+                    conn_rn3.close()
+                ok(
+                    tipo_rn is not None and tipo_rn[0] == "textura",
+                    "categoria textura devia ficar guardada",
+                )
+                (pasta_renomear / "stale.png").write_bytes(b"x")
+                conn_rn6 = db.connect(db.DB_PATH)
+                try:
+                    conn_rn6.execute(
+                        "INSERT OR REPLACE INTO arte_unidades_nome(nome,titulo,palacio_id)"
+                        " VALUES ('stale.png','x',?)",
+                        (pub_rn["id"],),
+                    )
+                    conn_rn6.commit()
+                finally:
+                    conn_rn6.close()
+                res_ap3 = ponte_muse._apagar_arte({"grupo": "teste", "nome": "stale.png"})
+                ok(
+                    res_ap3.get("ok") is True and not (pasta_renomear / "stale.png").exists(),
+                    "residuo de unidade nao devia bloquear apagar sem ligacao",
+                )
+            finally:
+                ponte_muse._pastas_artes_debug = _pastas_orig3
+
+            # 22. Distribuicao das pilhas: pasta de origem nao e post.
+            dados22 = ponte_muse.debug_artes_dados()
+            for _p22 in dados22.get("pilhas") or []:
+                if _p22.get("chave") in ("previas", "flash", "curadoria", "recortes"):
+                    ok(
+                        _p22.get("tipo") == "colecao",
+                        "pilha de pasta de origem devia ser colecao, nao post",
+                    )
+            ok(
+                all((_sp.get("rotulo") or "").strip() for _sp in dados22.get("subpilhas") or []),
+                "toda a subpila devia ter rotulo",
+            )
+            for _cp22 in dados22.get("pilhas") or []:
+                if _cp22.get("tipo") == "campanha":
+                    ok(
+                        _cp22.get("campanha_id") == 96,
+                        "pilha de campanha guardada devia trazer o #96",
+                    )
+            _vinc22 = ponte_muse._vinculos_publicacao()
+            ok(
+                all(
+                    "estado_post" in v and "dia" in v
+                    for _lst22 in _vinc22.values()
+                    for v in _lst22
+                ),
+                "vinculos deviam trazer dia/estado do post",
+            )
+            _pubs22 = [
+                it22.get("pub")
+                for _g22 in (dados22.get("grupos") or {}).values()
+                for it22 in (_g22.get("itens") or [])
+                if it22.get("pub")
+            ]
+            ok(
+                _pubs22 and all("estado_post" in _pb22 and "dia" in _pb22 for _pb22 in _pubs22),
+                "itens ligados deviam trazer pub com dia/estado",
+            )
+            for _sp22 in dados22.get("subpilhas") or []:
+                _pids22 = set(_sp22.get("palacio_ids") or [])
+                if not _pids22:
+                    continue
+                for _p22b in dados22.get("pilhas") or []:
+                    if _p22b.get("tipo") not in ("campanha", "minha"):
+                        continue
+                    _pids_p22 = {
+                        it.get("palacio_id")
+                        for it in _p22b.get("itens") or []
+                        if it.get("palacio_id") is not None
+                    }
+                    if _pids22 & _pids_p22:
+                        ok(
+                            _p22b.get("chave") in (_sp22.get("pais") or []),
+                            "subpila ligada por #ID devia ter a pilha nos pais",
+                        )
+
+            # 23. Copiar imagem + grupo fundos na listagem (#90o2).
+            dados23 = ponte_muse.debug_artes_dados()
+            ok(
+                "fundos" in (dados23.get("grupos") or {}),
+                "listagem devia trazer o grupo fundos",
+            )
+            pasta_copiar = pasta / "copiar_teste"
+            pasta_copiar.mkdir(parents=True, exist_ok=True)
+            (pasta_copiar / "orig.png").write_bytes(b"fake")
+            _pastas_orig4 = ponte_muse._pastas_artes_debug
+            ponte_muse._pastas_artes_debug = lambda *_a, **_k: {"teste": ("Teste", pasta_copiar)}
+            try:
+                res_cp = ponte_muse._copiar_arte({"grupo": "teste", "nome": "orig.png"})
+                ok(
+                    res_cp.get("ok") is True
+                    and res_cp.get("nome") == "orig_copia.png"
+                    and (pasta_copiar / "orig_copia.png").is_file()
+                    and (pasta_copiar / "orig.png").is_file(),
+                    "copiar devia duplicar sem tocar no original",
+                )
+            finally:
+                ponte_muse._pastas_artes_debug = _pastas_orig4
+
+            # 24. Hierarquia Palco: acervo so aceita .png e vincular_campanha aninha posts.
+            pasta_acervo24 = pasta / "acervo24"
+            pasta_acervo24.mkdir(parents=True, exist_ok=True)
+            (pasta_acervo24 / "01_matriz.png").write_bytes(b"png")
+            (pasta_acervo24 / "fundo_intruso.jpg").write_bytes(b"jpg")
+            _pastas_orig5 = ponte_muse._pastas_artes_debug
+            ponte_muse._pastas_artes_debug = lambda *_a, **_k: {"acervo": ("Acervo PNG", pasta_acervo24)}
+            try:
+                dados24 = ponte_muse.debug_artes_dados()
+                nomes24 = [it["nome"] for it in (dados24.get("grupos", {}).get("acervo", {}).get("itens") or [])]
+                ok(
+                    "01_matriz.png" in nomes24 and "fundo_intruso.jpg" not in nomes24,
+                    "acervo devia filtrar apenas matrizes .png",
+                )
+            finally:
+                ponte_muse._pastas_artes_debug = _pastas_orig5
+
+            conn_c24 = db.connect(db.DB_PATH)
+            try:
+                camp24 = palacio.adicionar(
+                    conn_c24,
+                    {"dia": "2026-12-12", "tipo": "campanha", "texto": "Campanha Teste 24"},
+                )
+                post24 = palacio.adicionar(
+                    conn_c24,
+                    {"dia": "2026-12-12", "tipo": "publicacao", "texto": "Post Teste 24"},
+                )
+            finally:
+                conn_c24.close()
+            res_vc24 = ponte_muse._guardar_unidade_arte(
+                {"acao": "vincular_campanha", "campanha_id": camp24["id"], "palacio_ids": [post24["id"]]}
+            )
+            ok(
+                res_vc24.get("ok") is True and post24["id"] in (res_vc24.get("palacio_ids") or []),
+                "vincular_campanha devia aninhar a publicacao na campanha",
+            )
+            conn_c24b = db.connect(db.DB_PATH)
+            try:
+                row_vc24 = conn_c24b.execute(
+                    "SELECT subtarefa_de FROM palacio_itens WHERE id = ?", (post24["id"],)
+                ).fetchone()
+                ok(
+                    row_vc24 is not None and row_vc24[0] == camp24["id"],
+                    "subtarefa_de da publicacao devia apontar para a campanha",
+                )
+            finally:
+                conn_c24b.close()
         finally:
             srv.shutdown()
             srv.server_close()
 
 
+def testar_higiene_arquivo() -> None:
+    """Arquivar resolvidos >5 dias (higiene 13/12): move sem apagar; abertos ficam."""
+    import datetime as _dtm
+
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = Path(tmp)
+        canal = pasta / "canal_chamados_mercurio.json"
+        msgs = [
+            {"id": "velho_resolvido", "quando": "2026-12-01T10:00:00+00:00",
+             "resolvido": True, "de": "Mercurio", "para": "Raven", "assunto": "velho"},
+            {"id": "recente_resolvido", "quando": "2026-12-12T10:00:00+00:00",
+             "resolvido": True, "de": "Mercurio", "para": "Raven", "assunto": "recente"},
+            {"id": "velho_aberto", "quando": "2026-12-01T10:00:00+00:00",
+             "resolvido": False, "de": "Mercurio", "para": "Raven", "assunto": "aberto antigo"},
+        ]
+        canal.write_text(json.dumps({"mensagens": msgs}), encoding="utf-8")
+        agora = _dtm.datetime(2026, 12, 13, 12, 0, tzinfo=_dtm.timezone.utc)
+        r = ponte_muse.arquivar_resolvidos_antigos(dias=5, caminho=canal, agora=agora)
+        ok(r["movidos"] == 1, "so o resolvido velho arquiva")
+        quente = json.loads(canal.read_text(encoding="utf-8"))
+        ids_quente = [m["id"] for m in quente["mensagens"]]
+        ok(
+            "velho_resolvido" not in ids_quente
+            and "velho_aberto" in ids_quente
+            and "recente_resolvido" in ids_quente,
+            "quente guarda recentes e abertos velhos",
+        )
+        arq = json.loads((pasta / "canal_arquivo.json").read_text(encoding="utf-8"))
+        ok(
+            [m["id"] for m in arq["arquivados"]] == ["velho_resolvido"],
+            "arquivo irmao consultavel com o id preservado",
+        )
+        ok(
+            any(p.name.startswith("canal_chamados_mercurio.bak-") for p in pasta.iterdir()),
+            "backup do quente antes de mexer",
+        )
+        r2 = ponte_muse.arquivar_resolvidos_antigos(dias=5, caminho=canal, agora=agora)
+        ok(r2["movidos"] == 0, "segunda varredura no mesmo dia nao move nada")
+
+
+
+def testar_ponte_goblin_dialogo() -> None:
+    import ponte_goblin
+
+    with tempfile.TemporaryDirectory(prefix="ponte-goblin-") as tmp:
+        prefs = Path(tmp) / "prefs.json"
+        prefs.write_text(json.dumps({"goblin": {"dialogo_ponte_ativo": True}}), encoding="utf-8")
+        ponte_goblin._HISTORICO_CHAMADAS.clear()
+        ponte_goblin._EM_CURSO.clear()
+
+        # 1) Chamador invalido -> 403
+        st, body, _ = ponte_goblin.executar_dialogo({"chamador": "estranho", "mensagem": "oi"}, prefs_path=prefs)
+        ok(st == 403 and body.get("ok") is False, "chamador estranho bloqueado com 403")
+
+        # 2) Mensagem vazia -> 400
+        st, body, _ = ponte_goblin.executar_dialogo({"chamador": "cao", "mensagem": "  "}, prefs_path=prefs)
+        ok(st == 400 and body.get("ok") is False, "mensagem vazia rejeitada com 400")
+
+        # 3) Rota desligada -> 503
+        prefs.write_text(json.dumps({"goblin": {"dialogo_ponte_ativo": False}}), encoding="utf-8")
+        st, body, _ = ponte_goblin.executar_dialogo({"chamador": "cao", "mensagem": "oi"}, prefs_path=prefs)
+        ok(st == 503 and body.get("ok") is False, "chave desligada bloqueia com 503")
+        prefs.write_text(json.dumps({"goblin": {"dialogo_ponte_ativo": True}}), encoding="utf-8")
+
+        # 4) Cerca aplicada em /oi (libera tamanho mas NUNCA PII) e corta ID/ISO/bloco
+        def _fake_oi(_m, _h, _t):
+            return (
+                "Do meu pulso (batida #1 das 2026-12-14T10:00:00+00:00, sem provider): "
+                + ("Item #54 pendente. " * 22)
+                + "Cliente @zyer_dna ficha 44 chm_1797251411_e92d29",
+                "hub_ok",
+            )
+
+        st, body, _ = ponte_goblin.executar_dialogo(
+            {"chamador": "cao", "mensagem": "/oi"}, prefs_path=prefs, perguntar_fn=_fake_oi
+        )
+        ok(st == 200 and body.get("ok") is True, "/oi na rota responde 200")
+        resp_oi = body.get("resposta") or ""
+        ok("@zyer_dna" not in resp_oi and "ficha 44" not in resp_oi, "/oi na rota NUNCA libera PII")
+        ok("chm_1797251411_e92d29" not in resp_oi and "#54" in resp_oi, "rota corta ID cru e preserva #54")
+        ok("Do meu pulso" not in resp_oi and "2026-12-14T" not in resp_oi, "rota corta cabecalho pulso e ISO")
+
+        # 5) Rate-limit por chamador -> 429 apos RATE_LIMIT_POR_MIN
+        ponte_goblin._HISTORICO_CHAMADAS.clear()
+        def _fake_ok(_m, _h, _t):
+            return "Da lua nada consta no retrato; sigo de vigia.", "hub_ok"
+        for _i in range(ponte_goblin.RATE_LIMIT_POR_MIN):
+            st_i, _, _ = ponte_goblin.executar_dialogo(
+                {"chamador": "mercurio", "mensagem": "e a lua?"}, prefs_path=prefs, perguntar_fn=_fake_ok
+            )
+            ok(st_i == 200, "dentro do limite de taxa passa")
+        st_lim, _, _ = ponte_goblin.executar_dialogo(
+            {"chamador": "mercurio", "mensagem": "e a lua?"}, prefs_path=prefs, perguntar_fn=_fake_ok
+        )
+        ok(st_lim == 429, "excesso de chamadas no minuto devolve 429")
+        ponte_goblin._HISTORICO_CHAMADAS.clear()
+
+
+def testar_enriquecer_mesa() -> None:
+    import datetime as _dt
+    from atendimento import chamados_higiene as ch
+
+    with tempfile.TemporaryDirectory(prefix="mesa-filtros-") as tmp:
+        inv_p = Path(tmp) / "inv.json"
+        agora = _dt.datetime(2026, 12, 14, 15, 0, tzinfo=_dt.timezone.utc)
+        inv_p.write_text(
+            json.dumps({
+                "invocacoes": [
+                    {
+                        "id": "inv_1",
+                        "fio_id": "chm_exec",
+                        "estado": "em_curso",
+                        "citado": "Raven",
+                        "pegou_em": "2026-12-14T14:48:00+00:00",
+                        "lease_expira_em": "2026-12-14T15:30:00+00:00",
+                    }
+                ]
+            }),
+            encoding="utf-8",
+        )
+        msgs = [
+            {"id": "chm_cao", "de": "Mercurio", "para": "Raven", "assunto": "Cão — ajuste filtros Mesa", "categoria": "geral", "resolvido": False},
+            {"id": "chm_exec", "de": "Mercurio", "para": "Raven", "assunto": "Campanha fim de ano", "categoria": "campanha", "resolvido": False},
+            {"id": "chm_aguard", "de": "Raven", "para": "Marcus", "assunto": "Aguardando aval do Marcus para post", "categoria": "post", "resolvido": False},
+            {"id": "chm_fech", "de": "Raven", "para": "Mercurio", "assunto": "Projeto nova rota", "categoria": "sistema", "resolvido": True, "resolvido_por": "Raven"},
+        ]
+        res = ch.enriquecer_chamados_mesa(msgs, inv_path=inv_p, agora=agora)
+        por_id = {x["id"]: x for x in res}
+        ok(por_id["chm_cao"]["de_efetivo"] == "Cão", "Cao reconhecida como dono proprio")
+        ok(por_id["chm_cao"]["tipo_mesa"] == "ajuste" and por_id["chm_cao"]["estado_mesa"] == "aberto", "ajuste aberto classificado")
+        ok(por_id["chm_exec"]["estado_mesa"] == "em_execucao" and por_id["chm_exec"]["executando_por"] == "Raven" and por_id["chm_exec"]["executando_min"] == 12, "lease em execucao com minutos vivos")
+        ok(por_id["chm_exec"]["tipo_mesa"] == "campanha", "tipo campanha classificado")
+        ok(por_id["chm_aguard"]["estado_mesa"] == "aguardando" and por_id["chm_aguard"]["aguardando_quem"] == "aguardando Marcus", "aguardando Marcus classificado")
+        ok(por_id["chm_aguard"]["tipo_mesa"] == "post", "tipo post classificado")
+        ok(por_id["chm_fech"]["estado_mesa"] == "fechado" and por_id["chm_fech"]["fechado_por"] == "Raven" and por_id["chm_fech"]["tipo_mesa"] == "projeto", "fechado + tipo projeto")
+
+
+def testar_rastreio_sino_goblin() -> None:
+    import datetime as _dt
+    from atendimento import chamados_higiene as ch
+
+    with tempfile.TemporaryDirectory(prefix="sino-rast-") as tmp:
+        inv_p = Path(tmp) / "inv.json"
+        agora = _dt.datetime(2026, 12, 14, 16, 0, tzinfo=_dt.timezone.utc)
+        inv_p.write_text(json.dumps({"invocacoes": []}), encoding="utf-8")
+
+        m1 = [{"id": "chm_proj1", "de": "Raven", "para": "Cão", "assunto": "Animação Goblin no sino", "resolvido": False, "visto_por": {"Goblin": "2026-12-14T15:50:00+00:00"}}]
+        mapa1, mud1 = ch.rastrear_chamados_vistos_goblin(m1, {}, inv_path=inv_p, agora=agora)
+        ok(mapa1.get("chm_proj1") == "aberto" and mud1 == [], "1a batida so regista estado inicial sem alarme falso")
+
+        # Transicao para em_execucao via lease
+        inv_p.write_text(json.dumps({"invocacoes": [{"id": "inv_x", "fio_id": "chm_proj1", "estado": "em_curso", "citado": "Raven", "pegou_em": "2026-12-14T15:55:00+00:00", "lease_expira_em": "2026-12-14T16:30:00+00:00"}]}), encoding="utf-8")
+        mapa2, mud2 = ch.rastrear_chamados_vistos_goblin(m1, mapa1, inv_path=inv_p, agora=agora)
+        ok(mapa2.get("chm_proj1") == "em_execucao" and len(mud2) == 1 and "entrou em execução (Raven)" in mud2[0], "avisa entrada em execucao")
+
+        # Transicao para fechado
+        m2 = [{**m1[0], "resolvido": True, "resolvido_por": "Cão"}]
+        mapa3, mud3 = ch.rastrear_chamados_vistos_goblin(m2, mapa2, inv_path=inv_p, agora=agora)
+        ok(mapa3.get("chm_proj1") == "fechado" and len(mud3) == 1 and "foi fechado por Cão" in mud3[0], "avisa fechamento por quem fechou")
+
+        # Batida seguinte sem mudanca -> lista vazia
+        _, mud4 = ch.rastrear_chamados_vistos_goblin(m2, mapa3, inv_path=inv_p, agora=agora)
+        ok(mud4 == [], "batida sem mudanca nao repete alerta")
+
+        # Reaberto (Cao, 14/12): fechado->aberto reage 1x como regressao e guarda o estado
+        inv_p.write_text(json.dumps({"invocacoes": []}), encoding="utf-8")
+        m3 = [{**m1[0], "resolvido": False}]
+        mapa4, mud5 = ch.rastrear_chamados_vistos_goblin(m3, mapa3, inv_path=inv_p, agora=agora)
+        ok(mapa4.get("chm_proj1") == "reaberto" and len(mud5) == 1 and "reabriu após fechado (regressão)" in mud5[0], "fechado->reaberto reage 1 vez como regressao")
+        mapa5, mud6 = ch.rastrear_chamados_vistos_goblin(m3, mapa4, inv_path=inv_p, agora=agora)
+        ok(mapa5.get("chm_proj1") == "reaberto" and mud6 == [], "reaberto sem mudanca nao repete alerta")
+
+        # Reaberto -> em_execucao volta ao fluxo normal com anuncio proprio
+        inv_p.write_text(json.dumps({"invocacoes": [{"id": "inv_x", "fio_id": "chm_proj1", "estado": "em_curso", "citado": "Raven", "pegou_em": "2026-12-14T15:55:00+00:00", "lease_expira_em": "2026-12-14T16:30:00+00:00"}]}), encoding="utf-8")
+        mapa6, mud7 = ch.rastrear_chamados_vistos_goblin(m3, mapa5, inv_path=inv_p, agora=agora)
+        ok(mapa6.get("chm_proj1") == "em_execucao" and len(mud7) == 1 and "entrou em execução (Raven)" in mud7[0], "reaberto->em_execucao volta ao fluxo")
+
+
+def testar_sino_destilacao_contexto() -> None:
+    from atendimento import chamados_higiene as ch
+
+    with tempfile.TemporaryDirectory(prefix="sino-dest-") as tmp:
+        canal = Path(tmp) / "canal.json"
+        lac = Path(tmp) / "lacunas.json"
+        canal.write_text(
+            json.dumps({
+                "mensagens": [
+                    {
+                        "id": "msg_1797264339_f45245",
+                        "de": "Mercurio",
+                        "para": "Raven",
+                        "categoria": "sistema",
+                        "assunto": "Cao: regra de fecho — cliente @zyer_dna nao vaza",
+                        "acao_requerida": "Compilar regra de fecho",
+                        "resolvido": False,
+                    }
+                ]
+            }),
+            encoding="utf-8",
+        )
+        res = ch.marcar_visto_goblin(
+            {"id": "msg_1797264339_f45245", "modo": "acompanhando"},
+            chamados_path=canal,
+            lacunas_path=lac,
+        )
+        ok(res.get("ok") is True and res.get("modo") == "acompanhando", "modo acompanhando gravado")
+        ok(res.get("lacuna_gravada") is True, "contexto estruturado gravado na fila de lacunas")
+        ld = json.loads(lac.read_text(encoding="utf-8"))
+        item_l = (ld.get("lacunas") or [{}])[0]
+        ok(item_l.get("codigo") == "#f45245" and item_l.get("dono") == "Cão" and item_l.get("responsavel") == "Raven", "codigo/dono/responsavel estruturados")
+        ok("@zyer_dna" not in str(item_l.get("pergunta") or ""), "contexto de destilacao sanitizado sem PII")
+
+
+def testar_regra_fecho_cao() -> None:
+    from atendimento import chamados_higiene as ch
+
+    ok(ch.deve_nascer_resolvido({"assunto": "Observado — rotina do meio-dia 14/12", "acao_requerida": ""}), "relato Observado sem acao nasce resolvido")
+    ok(ch.deve_nascer_resolvido({"assunto": "Re: lote 5 - fecho Raven", "em_resposta_a": "msg_1", "acao_requerida": ""}), "resposta de fecho sem acao nasce resolvida")
+    ok(not ch.deve_nascer_resolvido({"assunto": "Observado — precisa ajuste", "acao_requerida": "Corrigir X"}), "com acao_requerida continua aberto")
+
 if __name__ == "__main__":
+    testar_higiene_arquivo()
+    testar_ponte_goblin_dialogo()
+    testar_enriquecer_mesa()
+    testar_rastreio_sino_goblin()
+    testar_sino_destilacao_contexto()
+    testar_regra_fecho_cao()
     correr_testes()
     print(f"OK — {VERIFICACOES} verificacoes da Ponte Mercurio passaram.")

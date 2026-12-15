@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AtSign, Check, Copy, FileText, GitMerge, MessageCircle, TriangleAlert, X } from 'lucide-react'
 import type { AtoMensagem, Categoria, Cliente, GrupoEtapa, Situacao } from '../../types/api'
-import { useClientes, useEnviarMensagem, useMesclarClientes, usePublicacoesCliente, useSalvarCliente } from './useClientes'
+import { useClientes, useDesligarPublicacao, useEnviarMensagem, useLigarPublicacao, useMesclarClientes, usePublicacoesCliente, useSalvarCliente } from './useClientes'
 import { Timeline } from './Timeline'
 import { dinheiro, valorNumerico } from '../../lib/format'
 
@@ -107,6 +107,11 @@ export function ClienteModal({ cliente, categorias, etapas, onFechar, onExcluir 
   const mesclar = useMesclarClientes()
   const listaClientes = useClientes()
   const publicacoesLigadas = usePublicacoesCliente(cliente?.id ?? null)
+  const ligarPublicacao = useLigarPublicacao()
+  const desligarPublicacao = useDesligarPublicacao()
+  const [pubIdTexto, setPubIdTexto] = useState('')
+  const [pubPapel, setPubPapel] = useState('projeto')
+  const [pubFeedback, setPubFeedback] = useState<{ ok: boolean; texto: string } | null>(null)
   const [buscaMesclar, setBuscaMesclar] = useState('')
   const [alvoMesclarId, setAlvoMesclarId] = useState<number | null>(null)
   const [abertoMesclar, setAbertoMesclar] = useState(false)
@@ -126,6 +131,46 @@ export function ClienteModal({ cliente, categorias, etapas, onFechar, onExcluir 
       })
       .slice(0, 10)
   }, [abertoMesclar, buscaMesclar, cliente?.id, listaClientes.data?.clientes])
+
+  const ligarPublicacaoLigada = async () => {
+    if (!cliente?.id) return
+    const palacioId = Number(pubIdTexto.trim().replace(/^#/, ''))
+    if (!Number.isInteger(palacioId) || palacioId <= 0) {
+      setPubFeedback({ ok: false, texto: 'Escreve o #ID da publicação (ex.: 53).' })
+      return
+    }
+    try {
+      await ligarPublicacao.mutateAsync({
+        cliente_id: cliente.id,
+        palacio_id: palacioId,
+        papel: pubPapel,
+      })
+      setPubIdTexto('')
+      setPubFeedback({ ok: true, texto: `Publicação #${palacioId} ligada a este cliente.` })
+    } catch (e) {
+      setPubFeedback({
+        ok: false,
+        texto: (e as Error).message || 'Falhou ao ligar a publicação.',
+      })
+    }
+  }
+
+  const desligarPublicacaoLigada = async (palacioId: number, papel: string) => {
+    if (!cliente?.id) return
+    try {
+      await desligarPublicacao.mutateAsync({
+        cliente_id: cliente.id,
+        palacio_id: palacioId,
+        papel,
+      })
+      setPubFeedback({ ok: true, texto: `Ligação ao #${palacioId} (${papel}) removida.` })
+    } catch (e) {
+      setPubFeedback({
+        ok: false,
+        texto: (e as Error).message || 'Falhou ao desligar a publicação.',
+      })
+    }
+  }
 
   const mensagem = ato === 'projetos' ? mensagemAto2 : mensagemAto1
 
@@ -460,9 +505,52 @@ export function ClienteModal({ cliente, categorias, etapas, onFechar, onExcluir 
                       >
                         {p.estado === 'publicada' ? 'Publicada' : 'Agendada'}
                       </span>
+                      <button
+                        type="button"
+                        disabled={desligarPublicacao.isPending}
+                        onClick={() => void desligarPublicacaoLigada(p.palacio_id, p.papel)}
+                        className="shrink-0 rounded-[6px] border border-line px-2 py-0.5 text-[10px] text-muted hover:border-err hover:text-err disabled:opacity-50"
+                      >
+                        Desligar
+                      </button>
                     </div>
                   ))}
                 </div>
+              )}
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <input
+                  value={pubIdTexto}
+                  onChange={(e) => setPubIdTexto(e.target.value)}
+                  placeholder="#ID (ex.: 53)"
+                  inputMode="numeric"
+                  className="input w-[110px]"
+                />
+                <select
+                  value={pubPapel}
+                  onChange={(e) => setPubPapel(e.target.value)}
+                  className="input w-[130px]"
+                >
+                  <option value="projeto">Projeto</option>
+                  <option value="mencionado">Mencionado</option>
+                  <option value="inspiracao">Inspiração</option>
+                </select>
+                <button
+                  type="button"
+                  disabled={ligarPublicacao.isPending}
+                  onClick={() => void ligarPublicacaoLigada()}
+                  className="rounded-[8px] border border-line px-2.5 py-1.5 text-[12px] font-medium text-txt hover:border-accent disabled:opacity-50"
+                >
+                  Ligar publicação
+                </button>
+              </div>
+              {pubFeedback && (
+                <p
+                  className={`mt-1.5 text-[11.5px] ${
+                    pubFeedback.ok ? 'text-ok' : 'text-err'
+                  }`}
+                >
+                  {pubFeedback.texto}
+                </p>
               )}
             </Secao>
           )}

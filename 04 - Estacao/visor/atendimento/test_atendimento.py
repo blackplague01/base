@@ -662,6 +662,55 @@ def testar_dms_pendentes_e_contador() -> None:
         "dms_pendentes final deveria somar as duas pendentes",
     )
 
+    # Descartar uma pendente: sai da fila, nunca e' enviada, texto preservado.
+    pendente_id = pendente["interacao"]["id"]
+    conn = db.connect(db.DB_PATH)
+    try:
+        descartada = interacoes.descartar_dm(
+            conn, pendente_id, motivo="cliente sem interesse"
+        )
+        ok(
+            descartada is not None and descartada.direcao == "cancelada",
+            "descartar pendente deveria virar cancelada",
+        )
+        ok(
+            descartada.texto.startswith("Resposta aprovada")
+            and "nao reenviar" in descartada.texto,
+            "texto original deveria ficar, com o motivo anexado",
+        )
+        ok(
+            interacoes.descartar_dm(conn, 999999) is None,
+            "descartar inexistente devia dar None",
+        )
+        espera_erro(
+            lambda: interacoes.descartar_dm(conn, pendente_id),
+            "descartar o que ja' nao e' pendente devia falhar",
+        )
+    finally:
+        conn.close()
+    apos_descarte = api.status()
+    ok(
+        apos_descarte["dms_pendentes"] == base["dms_pendentes"] + 1,
+        "descartada nao deveria contar como pendente",
+    )
+    ok(
+        apos_descarte["dms_hoje"] == fechamento["dms_hoje"],
+        "descartada nao deveria contar como enviada",
+    )
+    # 'cancelada' nao se cria pela porta normal: so via descartar_dm.
+    espera_erro(
+        lambda: api.cliente_interacao(
+            {
+                "cliente_id": cliente_id,
+                "tipo": "mensagem",
+                "canal": "instagram",
+                "direcao": "cancelada",
+                "texto": "cancelada direta nao vale",
+            }
+        ),
+        "criar direto como cancelada deveria falhar",
+    )
+
     # Direcao invalida continua sendo rejeitada.
     espera_erro(
         lambda: api.cliente_interacao(
@@ -754,6 +803,21 @@ def testar_gatilhos_financeiro_e_lembretes() -> None:
         }
     )
     sid = ses["sessao"]["id"]
+    # Semana corrente e seg-dom: se amanha cair na semana seguinte (ex.:
+    # teste corrido no domingo), o resumo semanal nao a conta — sessao de
+    # hoje garante o agregado sem depender do dia da semana da corrida.
+    api.sessao_add(
+        {
+            "cliente_id": cid,
+            "dia": date.today().isoformat(),
+            "hora": "10:00",
+            "duracao_min": 180,
+            "valor_total": "1000",
+            "valor_sinal": "500",
+            "status": "sinal_pago",
+            "descricao": "Corvo gravura (semana)",
+        }
+    )
     ag = api.agenda({"dia": [amanha]})
     lems = [l for l in ag.get("lembretes", []) if l["sessao_id"] == sid]
     ok(len(lems) == 1 and lems[0]["janela"] == "24h", "sessao de amanha deveria gerar lembrete 24h")
@@ -822,6 +886,446 @@ def testar_mesclagem_e_idempotencia() -> None:
     api.cliente_delete({"id": p1})
 
 
+def testar_frenesi_episodio() -> None:
+    """Episodio de frenesi (Cao R4, 13/12): um grito por mudanca relevante."""
+    ok(api._frenesi_limiar(0) == 0 and api._frenesi_limiar(7) == 4, "limiar abaixo de 8 nao grita")
+    ok(api._frenesi_limiar(8) == 8 and api._frenesi_limiar(10) == 8, "limiar 8 entre 8 e 10")
+    ok(api._frenesi_limiar(11) == 11 and api._frenesi_limiar(40) == 11, "limiar 11 a partir de 11")
+    ok(api._frenesi_chave_episodio("Mercurio", 8) == "Mercurio:8", "chave do episodio ao cruzar 8")
+    ok(api._frenesi_chave_episodio("Mercurio", 10) == "Mercurio:8", "mesmo episodio dentro do limiar nao muda a chave")
+    ok(api._frenesi_chave_episodio("Mercurio", 11) == "Mercurio:11", "cruzar 11 muda a chave")
+    ok(api._frenesi_chave_episodio("Raven", 9) == "Raven:8", "trocar de dono muda a chave")
+    ok(api._frenesi_chave_episodio("Raven", 7) == "", "abaixo do limiar nao ha episodio")
+    ok(api._frenesi_chave_episodio("", 20) == "", "sem dono nao ha episodio")
+
+
+def testar_migalha_pendencias() -> None:
+    """Migalha de pendencias por dono (Cao, 13/12): leitura pura dos segmentos."""
+    seg = {
+        "SINO @AGENTES": (
+            "@Raven 39 · @Mercurio 38 · @Marcus 14 pendentes; pendencia mais antiga: "
+            "@Marcus de 2026-12-13T16:18:14+00:00 (fio msg_1_a); "
+            "@Marcus mais antiga: 2026-12-10 (Jogo do passe: bonus…); "
+            "@Raven mais antiga: 2026-12-11 (LOTE 11/12…); obsessao do vigia"
+        ),
+        "GOVERNANCA dono da vez": "Marcus 9 · Raven 8 · Mercurio 6",
+        "PRECISA DO MARCUS": (
+            "PRECISA DO MARCUS (exclusivos, a Raven nao avanca): "
+            "#75 (2026-12-09, Jogo do passe…) | #31 (2026-12-09, Story Frame 4…)"
+        ),
+        "ATRASADAS ABERTAS": (
+            "ATRASADAS ABERTAS (total 15): "
+            "#98 (2026-12-11, LOTE 11/12, aberta, dono:Raven, pontos:0) | "
+            "#99 (2026-12-11, Outra, aberta, dono:Marcus, pontos:1)"
+        ),
+        "EMERGENCIAS": "sinal #1 cliente secreto",
+    }
+    m = api._migalha_pendencias(seg, "Marcus")
+    ok(m.startswith("@Marcus"), "migalha do Marcus abre com o dono")
+    ok("14 no sino" in m, "migalha traz a contagem do sino do Marcus")
+    ok("#75" in m and "#31" in m, "migalha traz os exclusivos principais do Marcus")
+    ok("msg_1_a" not in m and "cliente secreto" not in m, "migalha sem ID cru e sem o segmento de emergencias")
+    ok(len(m) <= 430, "migalha cabe no teto de leitura")
+    ok("2026-12-10" in m and "Jogo do passe" in m, "migalha usa a mais antiga do dono com tema (fase 2)")
+    mr = api._migalha_pendencias(seg, "Raven")
+    ok("#98" in mr and "#99" not in mr, "migalha da Raven so traz itens com dono Raven")
+    ok("2026-12-11" in mr and "LOTE 11/12" in mr, "migalha da Raven usa a mais antiga dela com tema")
+    ok(api._pendencias_dono("quais são as minhas pendências?") == "Marcus", "minhas pendencias pergunta ao Marcus")
+    ok(api._pendencias_dono("e as pendências da Raven?") == "Raven", "dono nomeado vence na pergunta")
+    ok(api._pendencias_dono("o que eu tenho para decidir?") == "Marcus", "decidir sem dono nomeado cai no Marcus")
+    ok(api._pendencias_dono("o que são chamados Marcus?") is None, "pergunta de dono nao vira pendencias")
+    ok(api._migalha_pendencias({}, "Marcus") == "", "sem segmentos nao ha migalha inventada")
+
+
+def testar_em_curso_lease() -> None:
+    """Lease de em_curso (Cao, 13/12): pegar sai da conta; vencido devolve."""
+    anterior = api._INVOCACOES_PATH
+    pasta_tmp = Path(tempfile.mkdtemp(prefix="emcurso-"))
+    api._INVOCACOES_PATH = pasta_tmp / "invocacoes_goblin.json"
+    try:
+        api._guardar_invocacoes_store(
+            {
+                "invocacoes": [
+                    {"id": "inv_t1", "estado": "pendente", "citado": "Raven",
+                     "quando": "2026-12-13T10:00:00+00:00", "trecho": "tarefa teste"},
+                    {"id": "inv_t2", "estado": "pendente", "citado": "Marcus",
+                     "quando": "2026-12-13T10:01:00+00:00", "trecho": "outra"},
+                ]
+            }
+        )
+        r = api.auditor_invocacao_pegar({"id": "inv_t1", "autor": "Raven"})
+        ok(r["invocacao"]["estado"] == "em_curso", "pegar poe a invocacao em curso")
+        ok(bool(r["invocacao"].get("lease_expira_em")), "pegar carimba o lease")
+        r2 = api.auditor_invocacao_progresso(
+            {"id": "inv_t1", "lease_epoch": r["invocacao"]["lease_epoch"]}
+        )
+        ok(r2["invocacao"]["em_curso_progresso"] == 1, "progresso conta e renova o lease")
+        store = api._ler_invocacoes_store()
+        for i in store["invocacoes"]:
+            if i["id"] == "inv_t1":
+                i["lease_expira_em"] = "2020-01-01T00:00:00+00:00"
+        dev = api._devolver_leases_expirados(store)
+        api._guardar_invocacoes_store(store)
+        ok(dev == ["Raven"], "lease vencido devolve a pendente do dono certo")
+        depois = api._ler_invocacoes_store()
+        it = next(i for i in depois["invocacoes"] if i["id"] == "inv_t1")
+        ok(it["estado"] == "pendente", "apos vencer volta a contar como pendente")
+        espera_erro(
+            lambda: api.auditor_invocacao_progresso({"id": "inv_t1"}),
+            "progresso sem lease activo e erro",
+        )
+        espera_erro(
+            lambda: api.auditor_invocacao_pegar({"id": "inv_inexistente"}),
+            "pegar id inexistente e erro",
+        )
+        # IDs de invocacao nao colidem (bug real de 13/12: segundo + len repetia ids)
+        api._guardar_invocacoes_store({"invocacoes": []})
+        c1 = api._detetar_mencoes("teste", "@Raven ola", "fio1")
+        c2 = api._detetar_mencoes("teste", "@Raven ola de novo", "fio2")
+        ok(c1 and c2 and c1[0]["id"] != c2[0]["id"], "ids de invocacao sao unicos")
+    finally:
+        api._INVOCACOES_PATH = anterior
+
+
+def testar_em_curso_fase2() -> None:
+    """Passos 3-4 da Cao: heartbeat+progresso, inibicao pela mae, fencing."""
+    from datetime import timezone as _tz
+
+    anterior = api._INVOCACOES_PATH
+    pasta_tmp = Path(tempfile.mkdtemp(prefix="emcurso2-"))
+    api._INVOCACOES_PATH = pasta_tmp / "invocacoes_goblin.json"
+    try:
+        agora = datetime.now(_tz.utc)
+        recente = (agora - timedelta(seconds=60)).isoformat()
+        antigo = (agora - timedelta(hours=2)).isoformat()
+        invs = [
+            {"estado": "em_curso", "citado": "Raven",
+             "ultimo_progresso_em": recente, "em_curso_em": antigo}
+        ]
+        ok(api._dono_trabalhando(invs, "Raven", agora) is True, "progresso recente suprime o frenesi do dono")
+        invs[0]["ultimo_progresso_em"] = antigo
+        ok(api._dono_trabalhando(invs, "Raven", agora) is False, "progresso parado alem do grace volta a gritar")
+        ok(api._dono_trabalhando(invs, "Marcus", agora) is False, "em_curso de outro dono nao suprime")
+
+        api._guardar_invocacoes_store(
+            {
+                "invocacoes": [
+                    {"id": "mae1", "estado": "em_curso", "citado": "Raven",
+                     "quando": antigo, "trecho": "tarefa mae", "em_curso_por": "Raven",
+                     "lease_epoch": 1,
+                     "lease_expira_em": (agora + timedelta(minutes=20)).isoformat(),
+                     "ultimo_progresso_em": recente},
+                ]
+            }
+        )
+        criadas = api._detetar_mencoes("teste", "@Raven filha da tarefa", "fio-filha")
+        ok(criadas and criadas[0].get("inibida_por") == "mae1", "filha nasce inibida pela mae em curso")
+        fid = criadas[0]["id"]
+        cont = api.auditor_invocacoes({})["pendentes"]
+        ok(int(cont.get("Raven") or 0) == 0, "inibida nao conta nas pendentes do sino")
+        api.auditor_invocacao_marcar({"id": "mae1", "estado": "resolvido", "operador": True})
+        st = api._ler_invocacoes_store()
+        filha = next(i for i in st["invocacoes"] if i["id"] == fid)
+        ok("inibida_por" not in filha, "fechar a mae liberta a filha")
+        cont2 = api.auditor_invocacoes({})["pendentes"]
+        ok(int(cont2.get("Raven") or 0) == 1, "libertada volta a contar")
+
+        api._guardar_invocacoes_store(
+            {
+                "invocacoes": [
+                    {"id": "inv_f1", "estado": "pendente", "citado": "Raven",
+                     "quando": antigo, "trecho": "fencing"},
+                ]
+            }
+        )
+        e1 = api.auditor_invocacao_pegar({"id": "inv_f1", "autor": "Raven"})["invocacao"]["lease_epoch"]
+        api.auditor_invocacao_progresso({"id": "inv_f1", "lease_epoch": e1})
+        e2 = api.auditor_invocacao_pegar({"id": "inv_f1", "autor": "Outro"})["invocacao"]["lease_epoch"]
+        ok(e2 == e1 + 1, "tomada por outro autor incrementa o epoch")
+        espera_erro(
+            lambda: api.auditor_invocacao_progresso({"id": "inv_f1", "lease_epoch": e1}),
+            "progresso com epoch velho e rejeitado (fencing)",
+        )
+        r = api.auditor_invocacao_progresso({"id": "inv_f1", "lease_epoch": e2})
+        ok(r["ok"] is True, "progresso com epoch atual passa")
+        espera_erro(
+            lambda: api.auditor_invocacao_marcar(
+                {"id": "inv_f1", "estado": "lido", "lease_epoch": e1}
+            ),
+            "marcar com epoch velho e rejeitado",
+        )
+    finally:
+        api._INVOCACOES_PATH = anterior
+
+
+def testar_apertos_cao() -> None:
+    """Apertos da Cao (13/12): sinal verificavel, inibicao com prazo, devolucoes."""
+    from datetime import timezone as _tz
+
+    anterior = api._INVOCACOES_PATH
+    pasta_tmp = Path(tempfile.mkdtemp(prefix="apertos-"))
+    api._INVOCACOES_PATH = pasta_tmp / "invocacoes_goblin.json"
+    try:
+        agora = datetime.now(_tz.utc)
+        api._guardar_invocacoes_store(
+            {
+                "invocacoes": [
+                    {"id": "inv_p1", "estado": "em_curso", "citado": "Raven",
+                     "quando": agora.isoformat(), "trecho": "teto",
+                     "em_curso_por": "Raven", "lease_epoch": 1,
+                     "em_curso_em": agora.isoformat(),
+                     "sem_sinal_desde": agora.isoformat(),
+                     "lease_expira_em": (agora + timedelta(minutes=20)).isoformat()},
+                ]
+            }
+        )
+        # Eixo tempo (Cao): pings dentro da janela nao cortam; o relogio manda.
+        for _ in range(7):
+            api.auditor_invocacao_progresso({"id": "inv_p1", "lease_epoch": 1})
+        st = api._ler_invocacoes_store()
+        it = next(i for i in st["invocacoes"] if i["id"] == "inv_p1")
+        ok(it.get("estado") == "em_curso", "pings sem sinal nao cortam dentro da janela")
+        api.auditor_invocacao_progresso(
+            {"id": "inv_p1", "lease_epoch": 1, "sinal": "commit:abc123"}
+        )
+        st = api._ler_invocacoes_store()
+        it = next(i for i in st["invocacoes"] if i["id"] == "inv_p1")
+        ok(bool(it.get("ultimo_sinal_hash")) and it.get("ultimo_sinal") == "commit:abc123",
+           "sinal novo fica registado com hash")
+        # Relogio velho + sinal REPETIDO nao zera: corte devolve de imediato.
+        st = api._ler_invocacoes_store()
+        for i in st["invocacoes"]:
+            if i["id"] == "inv_p1":
+                i["sem_sinal_desde"] = (agora - timedelta(minutes=100)).isoformat()
+        api._guardar_invocacoes_store(st)
+        espera_erro(
+            lambda: api.auditor_invocacao_progresso(
+                {"id": "inv_p1", "lease_epoch": 1, "sinal": "commit:abc123"}
+            ),
+            "sinal repetido nao zera o relogio do corte",
+        )
+        st = api._ler_invocacoes_store()
+        it = next(i for i in st["invocacoes"] if i["id"] == "inv_p1")
+        ok(it.get("estado") == "pendente" and bool(it.get("devolvido_motivo")),
+           "corte por tempo devolve de imediato, sem meio-estado")
+        # Re-pegar e sinal NOVO renovam o lease.
+        r3 = api.auditor_invocacao_pegar({"id": "inv_p1", "autor": "Raven"})
+        api.auditor_invocacao_progresso(
+            {"id": "inv_p1", "lease_epoch": r3["invocacao"]["lease_epoch"],
+             "sinal": "commit:def456"}
+        )
+        st = api._ler_invocacoes_store()
+        it = next(i for i in st["invocacoes"] if i["id"] == "inv_p1")
+        ok(it.get("ultimo_sinal") == "commit:def456" and it.get("estado") == "em_curso",
+           "sinal novo apos re-pegar renova o lease")
+
+        ok(api._inibicao_viva({"inibida_por": "m", "quando": agora.isoformat()}, agora) is True,
+           "inibicao recente esta viva")
+        velha = (agora - timedelta(hours=2)).isoformat()
+        ok(api._inibicao_viva({"inibida_por": "m", "quando": velha}, agora) is False,
+           "inibicao vencida pelo prazo volta a contar")
+        ok(api._inibicao_viva({"quando": agora.isoformat()}, agora) is False,
+           "sem mae nao ha inibicao")
+
+        api._guardar_invocacoes_store(
+            {
+                "invocacoes": [
+                    {"id": "mae9", "estado": "em_curso", "citado": "Raven",
+                     "quando": velha, "trecho": "mae", "em_curso_por": "Raven",
+                     "lease_expira_em": (agora + timedelta(minutes=20)).isoformat()},
+                ]
+            }
+        )
+        criadas = api._detetar_mencoes("teste", "@Raven URGENTE isto", "fio-u")
+        ok(criadas and "inibida_por" not in criadas[0], "filha URGENTE nao inibe pela mae")
+
+        estado: dict = {}
+        api._registar_devolucoes(estado, ["Raven"])
+        api._registar_devolucoes(estado, ["Raven"])
+        ok(int((estado.get("frenesi_severidade") or {}).get("Raven") or 0) != 11,
+           "duas devolucoes ainda nao sobem a severidade")
+        sev = api._registar_devolucoes(estado, ["Raven"])
+        ok(int(sev.get("Raven") or 0) == 11, "terceira devolucao sobe a severidade a 11")
+        ok(api._frenesi_chave_episodio("Raven", 9) == "Raven:8", "chave normal em 9")
+        ok(api._frenesi_chave_episodio("Raven", 9, 11) == "Raven:11", "override de severidade na chave")
+    finally:
+        api._INVOCACOES_PATH = anterior
+
+
+def testar_forma_chamado() -> None:
+    """Forma fixa do chamado (Cao): campos + validador sombra (passos 1-2)."""
+    anterior = api._INVOCACOES_PATH
+    pasta_tmp = Path(tempfile.mkdtemp(prefix="forma-"))
+    api._INVOCACOES_PATH = pasta_tmp / "invocacoes_goblin.json"
+    try:
+        api._guardar_invocacoes_store({"invocacoes": []})
+        with api._PULSO_LOCK:
+            api._PULSO["chamado_stats"] = {}
+        c = api._detetar_mencoes(
+            "frenesi", "@Mercurio, frenesi no sino: 9 chamadas", "pulso-frenesi:Mercurio",
+            lacuna="conto 9, nao baixo sozinho", severidade="8",
+            episodio="Mercurio:8", sinal_esperado="pegar as mais antigas",
+            prazo="lease 30min apos pegar",
+        )
+        ok(c and c[0].get("tipo") == "frenesi", "tipo frenesi do vocabulario fechado")
+        ok(c[0].get("validacao_faltantes") == [], "chamado completo nao falta campo nenhum")
+        ok(c[0].get("lacuna") == "conto 9, nao baixo sozinho", "lacuna declarada viaja no item")
+        c2 = api._detetar_mencoes("origem-rara", "@Raven ola mundo", "fio-x")
+        ok(c2 and c2[0].get("tipo") == "desconhecido",
+           "origem sem mapa vira desconhecido, nunca tipo inventado")
+        ok(api._tipo_chamado("chamado") == "invocacao",
+           "origem chamado mapeia para invocacao (nao desconhecido)")
+        falt = c2[0].get("validacao_faltantes") or []
+        ok("severidade" in falt and "prazo" in falt, "validador sombra conta os faltantes por campo")
+        st = api._PULSO.get("chamado_stats") or {}
+        ok(int((st.get("faltantes") or {}).get("severidade") or 0) >= 1,
+           "telemetria de faltantes registada")
+        item_ok = {"citado": "Raven", "tipo": "invocacao", "severidade": "8",
+                   "episodio": "e1", "lacuna": "sem lacuna",
+                   "sinal_esperado": "responder", "prazo": "lease 30min"}
+        ok(api._validar_chamado(item_ok) == [], "item completo valida sem faltantes")
+        ok(
+            api._validar_chamado({})
+            == ["dono", "tipo", "severidade", "episodio", "lacuna", "sinal_esperado", "prazo"],
+            "item vazio falta tudo, por ordem",
+        )
+    finally:
+        api._INVOCACOES_PATH = anterior
+
+
+def testar_painel_e_dono() -> None:
+    """Painel sem item + auto-retorno + dono/numeros (retestes do Mercurio, 13/12)."""
+    anterior = api._INVOCACOES_PATH
+    pasta_tmp = Path(tempfile.mkdtemp(prefix="painel-"))
+    api._INVOCACOES_PATH = pasta_tmp / "invocacoes_goblin.json"
+    try:
+        api._guardar_invocacoes_store(
+            {
+                "invocacoes": [
+                    {"id": "inv_antiga_merc", "estado": "pendente", "citado": "Mercurio",
+                     "quando": "2026-12-13T10:00:00+00:00", "trecho": "item antigo do Mercurio"},
+                ]
+                + [
+                    {"id": f"inv_lido_{k}", "estado": "lido", "citado": "Raven",
+                     "quando": "2026-12-13T11:00:00+00:00", "trecho": "velho lido"}
+                    for k in range(60)
+                ]
+            }
+        )
+        r = api.auditor_invocacoes({})
+        ok(r["invocacoes"] and r["invocacoes"][0]["id"] == "inv_antiga_merc",
+           "pendente antiga vem primeiro na janela do painel")
+        c = api._detetar_mencoes(
+            "chamado", "@Mercurio meu proprio retorno", "fio-self",
+            excluir_citado="Mercurio",
+        )
+        ok(c == [], "auto-retorno nao nasce pendencia do proprio dono")
+        c2 = api._detetar_mencoes(
+            "chamado", "@Mercurio chamado para ti", "fio-outro",
+            excluir_citado="Raven",
+        )
+        ok(c2 and c2[0]["citado"] == "Mercurio", "citacao de outro dono continua a criar")
+        seg = {
+            "SINO @AGENTES": (
+                "@Raven 51 · @Mercurio 7 · @Marcus 22 pendentes; pendencia mais antiga: "
+                "@Mercurio de 2026-12-13T10:00:00+00:00 (fio msg_x)"
+            ),
+            "GOVERNANCA dono da vez": "Marcus 9 · Raven 8 · Mercurio 6",
+            "PRECISA DO MARCUS": "PRECISA DO MARCUS (exclusivos): #75 (2026-12-09, Jogo do passe…)",
+        }
+        resp = api._resposta_chamados_dono(seg, "o que sao chamados Marcus?")
+        ok(resp is not None and "@Marcus: 22 no sino" in resp,
+           "resposta nomeia o dono com o numero dele")
+        resp2 = api._resposta_chamados_dono(seg, "Teatro. Sino total?")
+        ok(resp2 is not None and "80 pendentes" in resp2 and "51" in resp2,
+           "sino total soma as parcelas")
+        ok(api._resposta_chamados_dono(seg, "ola tudo bem") is None,
+           "sem intencao nao ha resposta de dono")
+        # Eco do chat: resposta do Goblin a citar dono nao nasce pendencia.
+        anterior_ult = api.AUDITOR_ULTIMO_PATH
+        api.AUDITOR_ULTIMO_PATH = pasta_tmp / "ultimo.json"
+        with api._AUDITOR_LOCK:
+            api._AUDITOR_JOBS["job_teste_eco"] = {}
+        antes_eco = len(api._ler_invocacoes_store().get("invocacoes") or [])
+        api._auditor_atualizar(
+            "job_teste_eco", estado="ok",
+            resposta="@Mercurio 6 no sino, tudo contado",
+        )
+        depois_eco = len(api._ler_invocacoes_store().get("invocacoes") or [])
+        ok(depois_eco == antes_eco, "resposta do Goblin nao nasce pendencia (eco cortado)")
+    finally:
+        api._INVOCACOES_PATH = anterior
+        try:
+            api.AUDITOR_ULTIMO_PATH = anterior_ult
+        except NameError:
+            pass
+
+
+
+def testar_cerca_boca_auditor(pasta: Path) -> None:
+    ant_pulso_path = api._PULSO_PATH
+    ant_ult = api.AUDITOR_ULTIMO_PATH
+    ant_stats = api._PULSO.get("cerca_stats")
+    try:
+        api._PULSO_PATH = pasta / "pulso_cerca.json"
+        api.AUDITOR_ULTIMO_PATH = pasta / "ultimo_cerca.json"
+        with api._PULSO_LOCK:
+            api._PULSO["cerca_stats"] = {}
+
+        # 1) pulso_previa com ISO + @cliente + chm_ cru
+        jid1 = "cerca_test_1"
+        with api._AUDITOR_LOCK:
+            api._AUDITOR_JOBS[jid1] = {"id": jid1, "estado": "a_correr", "mensagem": "pendencias", "resposta": "", "erro": ""}
+        api._auditor_atualizar(
+            jid1,
+            estado="ok",
+            resposta="Pulso 2026-12-14T01:27:06+00:00: @zyer_dna ficha 44 chm_1797251411_e92d29 #54",
+            erro="consulta previa do pulso (sem provider)",
+            modelo="raven-local/gemma",
+        )
+        r1 = api._AUDITOR_JOBS[jid1]["resposta"]
+        ok("@zyer_dna" not in r1 and "ficha 44" not in r1, "cerca corta PII em pulso_previa")
+        ok("chm_1797251411_e92d29" not in r1 and "#54" in r1, "cerca corta ID cru e preserva #54")
+        ok("2026-12-14T01:27:06" not in r1 and "01:27" in r1, "cerca compacta ISO para HH:MM")
+
+        # 2) /oi libera parede, mas NUNCA libera PII
+        jid2 = "cerca_test_2"
+        with api._AUDITOR_LOCK:
+            api._AUDITOR_JOBS[jid2] = {"id": jid2, "estado": "a_correr", "mensagem": "/oi", "resposta": "", "erro": ""}
+        longo = ("Item #54 pendente para hoje. " * 20) + "Cliente @off.frambo na fila."
+        api._auditor_atualizar(jid2, estado="ok", resposta=longo, modelo="cloud/ember")
+        r2 = api._AUDITOR_JOBS[jid2]["resposta"]
+        ok(len(r2) > 320, "/oi libera teto de caracteres")
+        ok("@off.frambo" not in r2, "/oi NUNCA libera PII de cliente")
+
+        # 3) provider_erro tambem passa pela cerca
+        jid3 = "cerca_test_3"
+        with api._AUDITOR_LOCK:
+            api._AUDITOR_JOBS[jid3] = {"id": jid3, "estado": "a_correr", "mensagem": "oi", "resposta": "", "erro": ""}
+        api._auditor_atualizar(
+            jid3,
+            estado="erro",
+            erro="Falha 2026-12-14T02:15:00+00:00 ao processar @cliente_x em msg_1797206912_c72ef9",
+            modelo="cloud/ember",
+        )
+        e3 = api._AUDITOR_JOBS[jid3]["erro"]
+        ok("@cliente_x" not in e3 and "msg_1797206912_c72ef9" not in e3, "cerca protege caminho provider_erro")
+
+        # 4) telemetria cerca_stats persistida em disco e exposta em _PULSO
+        st = api._PULSO.get("cerca_stats") or {}
+        ok((st.get("por_origem") or {}).get("pulso_previa", {}).get("cortes", 0) >= 1, "cerca_stats conta pulso_previa")
+        ok((st.get("por_origem") or {}).get("provider_ok", {}).get("pii", 0) >= 1, "cerca_stats conta provider_ok")
+        ok((st.get("por_origem") or {}).get("provider_erro", {}).get("cortes", 0) >= 1, "cerca_stats conta provider_erro")
+        ok(api._PULSO_PATH.is_file() and "cerca_stats" in api._PULSO_PATH.read_text(encoding="utf-8"), "cerca_stats persistido em pulso_goblin.json")
+    finally:
+        api._PULSO_PATH = ant_pulso_path
+        api.AUDITOR_ULTIMO_PATH = ant_ult
+        with api._PULSO_LOCK:
+            if ant_stats is None:
+                api._PULSO.pop("cerca_stats", None)
+            else:
+                api._PULSO["cerca_stats"] = ant_stats
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="atendimento-") as temporaria:
         pasta = Path(temporaria)
@@ -842,6 +1346,14 @@ def main() -> int:
         testar_gatilhos_financeiro_e_lembretes()
         testar_preferencias_painel(pasta)
         testar_mesclagem_e_idempotencia()
+        testar_migalha_pendencias()
+        testar_frenesi_episodio()
+        testar_em_curso_lease()
+        testar_em_curso_fase2()
+        testar_apertos_cao()
+        testar_forma_chamado()
+        testar_painel_e_dono()
+        testar_cerca_boca_auditor(pasta)
 
     print(f"OK ({VERIFICACOES} verificacoes)")
     return 0

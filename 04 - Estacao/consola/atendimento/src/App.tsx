@@ -11,6 +11,7 @@ import { useClientes } from './features/clientes/useClientes'
 import { Hoje } from './features/hoje/Hoje'
 import { usePainelMercurio } from './features/mercurio/ponteMercurio'
 import { usePreferenciasPainel } from './features/hoje/preferenciasHoje'
+import { useMonitorSomGlobal } from './lib/useMonitorSomGlobal'
 
 const Clientes = lazy(() =>
   import('./features/clientes/Clientes').then((m) => ({ default: m.Clientes })),
@@ -40,6 +41,7 @@ export default function App() {
   const mercurio = usePainelMercurio()
   const [buscaAberta, setBuscaAberta] = useState(false)
   usePreferenciasPainel()
+  useMonitorSomGlobal(mercurio.data)
 
   useEffect(() => {
     const aoTecla = (e: KeyboardEvent) => {
@@ -58,7 +60,8 @@ export default function App() {
   const local = ['127.0.0.1', 'localhost', '::1'].includes(hostname)
   const erroAuth =
     (status.error instanceof ApiError && status.error.status === 401) ||
-    (clientes.error instanceof ApiError && clientes.error.status === 401)
+    (clientes.error instanceof ApiError && clientes.error.status === 401) ||
+    (mercurio.error instanceof ApiError && mercurio.error.status === 401)
   const precisaToken = erroAuth || (!local && !tokenDoPainel())
 
   if (precisaToken) {
@@ -76,7 +79,15 @@ export default function App() {
   }
 
   const urgentesLista = mercurio.data?.urgentes_lista ?? []
-  const urgentesCount = mercurio.data?.urgentes_abertos ?? urgentesLista.length
+  const urgentesCount = mercurio.data?.urgentes_abertos ?? urgentesLista.filter((u) => !u.resolvido).length
+  const destaqueUrgente = (() => {
+    for (const u of urgentesLista) {
+      if (!u.resolvido) return u
+      const abertaFilha = (u._thread_pecas ?? []).find((p) => !p.resolvido)
+      if (abertaFilha) return abertaFilha
+    }
+    return null
+  })()
 
   const badges = {
     hoje: status.data?.vencidos ?? clientes.data?.vencidos_total ?? 0,
@@ -108,15 +119,15 @@ export default function App() {
           urgentes={urgentesCount}
         />
 
-        {urgentesLista.length > 0 && rota.area !== 'mesa' && (
+        {destaqueUrgente && rota.area !== 'mesa' && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-err/40 bg-err/10 px-4 py-2 text-[12px]">
             <div className="min-w-0 flex-1">
               <span className="mr-2 rounded bg-err px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
-                {urgentesLista[0].prioridade || 'urgente'}
+                {destaqueUrgente.prioridade || 'urgente'}
               </span>
-              <b className="text-txt">{urgentesLista[0].de}: {urgentesLista[0].assunto}</b>
-              {urgentesLista[0].acao_requerida && (
-                <span className="ml-2 text-warn">— Ação: {urgentesLista[0].acao_requerida}</span>
+              <b className="text-txt">{destaqueUrgente.de}: {destaqueUrgente.assunto}</b>
+              {destaqueUrgente.acao_requerida && (
+                <span className="ml-2 text-warn">— Ação: {destaqueUrgente.acao_requerida}</span>
               )}
             </div>
             <button

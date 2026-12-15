@@ -1,18 +1,33 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
+  CheckCircle2,
+  CircleDot,
+  Clock,
+  Loader2,
   ChevronDown,
   ChevronUp,
+  Crown,
   Feather,
   FileText,
   FolderSync,
   GitCommitHorizontal,
+  MessageSquare,
+  Pencil,
   Radio,
   RefreshCw,
+  RotateCcw,
+  Send,
   ShieldAlert,
   Terminal,
+  Trophy,
 } from 'lucide-react'
 import { useState } from 'react'
+import {
+  tocarSomFechoComEstrela,
+  tocarSomFechoSimples,
+  tocarSomReaberto,
+} from '../../lib/somPainel'
 import { navegar, useRota } from '../../shell/useRota'
 import { pedirPonte, usePainelMercurio } from './ponteMercurio'
 import { MapaRegrasCard } from './MapaRegrasCard'
@@ -90,6 +105,101 @@ export function Mercurio({
   const [buscaDoc, setBuscaDoc] = useState('')
   const [mostrarConsultasMercurio, setMostrarConsultasMercurio] = useState(false)
   const [fiosExpandidos, setFiosExpandidos] = useState<Record<string, boolean>>({})
+  const [menuSinoAberto, setMenuSinoAberto] = useState<string | null>(null)
+  const marcarSinoGoblin = useMutation({
+    mutationFn: ({ id, modo }: { id: string; modo: 'acompanhando' | 'visto' }) =>
+      pedirPonte('/ponte-admin/chamado/sino-goblin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, modo }),
+      }),
+    onSuccess: () => {
+      setMenuSinoAberto(null)
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    },
+  })
+  const [filtroMesa, setFiltroMesa] = useState<'aberto' | 'reaberto' | 'em_execucao' | 'aguardando' | 'fechado' | 'todos'>('aberto')
+  const [agenteMesa, setAgenteMesa] = useState<'Todos' | 'Raven' | 'Mercurio' | 'Marcus' | 'Cão'>('Todos')
+  const [tipoMesa, setTipoMesa] = useState<'todos' | 'projeto' | 'ajuste' | 'post' | 'campanha' | 'sistema' | 'geral'>('todos')
+  const [goblinFiltro, setGoblinFiltro] = useState<'todos' | 'sino' | 'acompanhando' | 'visto' | 'reaberto' | 'fechado'>('todos')
+  const [buscaMesa, setBuscaMesa] = useState('')
+  const [acaoCard, setAcaoCard] = useState<{ id: string; modo: 'responder' | 'editar' | 'concluir' } | null>(null)
+  const [draftResp, setDraftResp] = useState('')
+  const [draftProvaFecho, setDraftProvaFecho] = useState('')
+  const [draftEditAssunto, setDraftEditAssunto] = useState('')
+  const [draftEditAcao, setDraftEditAcao] = useState('')
+  const [draftEditPara, setDraftEditPara] = useState('Raven')
+  const [draftEditPrio, setDraftEditPrio] = useState('normal')
+  const [flashCard, setFlashCard] = useState<{ id: string; tipo: 'estrela' | 'simples' | 'reaberto' } | null>(null)
+
+  const dispararFlash = (id: string, tipo: 'estrela' | 'simples' | 'reaberto') => {
+    setFlashCard({ id, tipo })
+    window.setTimeout(() => {
+      setFlashCard((atual) => (atual?.id === id ? null : atual))
+    }, 1800)
+  }
+
+  const responderFio = useMutation({
+    mutationFn: ({ id, mensagem }: { id: string; mensagem: string }) =>
+      pedirPonte<{ ok: boolean }>('/chamado/argumentar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ em_resposta_a: id, mensagem, autor: 'Marcus' }),
+      }),
+    onSuccess: () => {
+      setDraftResp('')
+      setAcaoCard(null)
+      setFeedback('Resposta registrada no fio da Mesa.')
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    },
+    onError: (err) => setFeedback(`Erro ao responder: ${err instanceof Error ? err.message : String(err)}`),
+  })
+
+  const editarFio = useMutation({
+    mutationFn: (body: { id: string; assunto: string; acao_requerida: string; para: string; prioridade: string }) =>
+      pedirPonte<{ ok: boolean }>('/chamado/editar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...body, autor: 'Marcus' }),
+      }),
+    onSuccess: () => {
+      setAcaoCard(null)
+      setFeedback('Chamado atualizado na Mesa.')
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+    },
+    onError: (err) => setFeedback(`Erro ao editar: ${err instanceof Error ? err.message : String(err)}`),
+  })
+
+  const fecharOuReabrirFio = useMutation({
+    mutationFn: ({ id, resolvido, nota }: { id: string; resolvido: boolean; nota?: string }) =>
+      pedirPonte<{ ok: boolean; chamado?: { estrela_fecho?: boolean } }>('/chamado/resolver', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, resolvido, nota: nota || '', autor: 'Marcus' }),
+      }),
+    onSuccess: (res, vars) => {
+      setAcaoCard(null)
+      setDraftProvaFecho('')
+      if (vars.resolvido) {
+        if (res?.chamado?.estrela_fecho) {
+          tocarSomFechoComEstrela()
+          dispararFlash(vars.id, 'estrela')
+          setFeedback('★ Chamado fechado com prova — estrela de Fecho concedida ao Goblin!')
+        } else {
+          tocarSomFechoSimples()
+          dispararFlash(vars.id, 'simples')
+          setFeedback('Chamado fechado sem prova registrada (0★ anti-teatro).')
+        }
+      } else {
+        tocarSomReaberto()
+        dispararFlash(vars.id, 'reaberto')
+        setFeedback('Chamado reaberto — regressão sinalizada ao Goblin.')
+      }
+      void qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+      void qc.invalidateQueries({ queryKey: ['auditor-pulso'] })
+    },
+    onError: (err) => setFeedback(`Erro ao atualizar estado: ${err instanceof Error ? err.message : String(err)}`),
+  })
 
   const ingerirDrive = useMutation({
     mutationFn: () =>
@@ -119,7 +229,7 @@ export function Mercurio({
     <section className="rounded-[12px] border border-line bg-panel p-4">
       <h2 className="mb-1 font-semibold">Tráfego Tailscale Funnel (muse_auditoria.log)</h2>
       <p className="mb-2.5 text-[11.5px] text-muted">
-        Registo determinístico de cada chamada recebida na porta :8776 (sem PII e sem expor tokens).
+        Registo determinístico de cada chamada recebida na porta :8778 (sem PII e sem expor tokens).
       </p>
 
       {!dados?.auditoria?.length ? (
@@ -237,7 +347,7 @@ export function Mercurio({
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <div className="rounded-[10px] border border-line bg-panel p-3 text-[11.5px]">
             <div className="text-muted">Ponte Funnel</div>
-            <div className="font-mono font-semibold text-txt">{dados?.ok ? 'Online (:8776)' : 'Offline'}</div>
+            <div className="font-mono font-semibold text-txt">{dados?.ok ? 'Online (:8778)' : 'Offline'}</div>
           </div>
           <div className="rounded-[10px] border border-line bg-panel p-3 text-[11.5px]">
             <div className="text-muted">Último contato externo</div>
@@ -308,7 +418,7 @@ export function Mercurio({
           <div className="rounded-[10px] border border-line bg-panel p-3 text-[11.5px]">
             <div className="text-muted">Drive &amp; Ponte</div>
             <div className="font-semibold text-ok">
-              {dados?.drive_conectado ? 'Drive conectado' : 'Drive local'} · Hub :8770 / Ponte :8776
+              {dados?.drive_conectado ? 'Drive conectado' : 'Drive local'} · Hub :8770 / Ponte :8778
             </div>
           </div>
         </div>
@@ -374,10 +484,87 @@ export function Mercurio({
     .sort((a, b) => {
       const ultimaAtividade = (x: (typeof todasMensagens)[number]) => {
         const reps = respostasPorPai.get(x.id) ?? []
-        return reps.length ? reps[reps.length - 1].quando : x.quando
+        const candidatos = [
+          x.quando,
+          reps.length ? reps[reps.length - 1].quando : '',
+          x.resolvido_em || '',
+        ].filter(Boolean)
+        return candidatos.sort().at(-1) ?? x.quando
       }
       return String(ultimaAtividade(b)).localeCompare(String(ultimaAtividade(a)))
     })
+  const estadoDe = (r: (typeof raizesDialogo)[number]): 'aberto' | 'reaberto' | 'em_execucao' | 'aguardando' | 'fechado' =>
+    r.estado_mesa ?? (r.resolvido ? 'fechado' : r.modo === 'em_curso' ? 'em_execucao' : 'aberto')
+  const tipoDe = (r: (typeof raizesDialogo)[number]): 'projeto' | 'ajuste' | 'post' | 'campanha' | 'sistema' | 'geral' =>
+    r.tipo_mesa ?? (r.categoria === 'campanha' ? 'campanha' : r.categoria === 'post' ? 'post' : r.categoria === 'sistema' ? 'sistema' : 'geral')
+  const donoDe = (r: (typeof raizesDialogo)[number]) => r.de_efetivo || r.de
+  const paraDe = (r: (typeof raizesDialogo)[number]) => r.para_efetivo || r.para
+  const participaMesa = (r: (typeof raizesDialogo)[number], nome: string) =>
+    donoDe(r) === nome ||
+    paraDe(r) === nome ||
+    r.executando_por === nome ||
+    (respostasPorPai.get(r.id) ?? []).some((x) => (x.de_efetivo || x.de) === nome)
+
+  const basePorAgenteETipo = raizesDialogo.filter(
+    (r) =>
+      (agenteMesa === 'Todos' || participaMesa(r, agenteMesa)) &&
+      (tipoMesa === 'todos' || tipoDe(r) === tipoMesa),
+  )
+  const nAbertoMesa = basePorAgenteETipo.filter((r) => estadoDe(r) === 'aberto').length
+  const nReabertoMesa = basePorAgenteETipo.filter((r) => estadoDe(r) === 'reaberto').length
+  const nExecMesa = basePorAgenteETipo.filter((r) => estadoDe(r) === 'em_execucao').length
+  const nAguardMesa = basePorAgenteETipo.filter((r) => estadoDe(r) === 'aguardando').length
+  const nFechadoMesa = basePorAgenteETipo.filter((r) => estadoDe(r) === 'fechado').length
+
+  const statsAgenteMesa = (nome: string) => {
+    const dele = raizesDialogo.filter((r) => participaMesa(r, nome))
+    return {
+      abertos: dele.filter((r) => estadoDe(r) !== 'fechado').length,
+      fechados: dele.filter((r) => estadoDe(r) === 'fechado').length,
+      emExec: dele.filter((r) => estadoDe(r) === 'em_execucao').length,
+    }
+  }
+
+  const basePorAgenteEEstado = raizesDialogo.filter(
+    (r) =>
+      (agenteMesa === 'Todos' || participaMesa(r, agenteMesa)) &&
+      (filtroMesa === 'todos' ? true : estadoDe(r) === filtroMesa),
+  )
+  const contaTipoMesa = (tp: string) =>
+    tp === 'todos'
+      ? basePorAgenteEEstado.length
+      : basePorAgenteEEstado.filter((r) => tipoDe(r) === tp).length
+
+  const comportamentoGoblinDe = (
+    r: (typeof raizesDialogo)[number],
+  ): 'reaberto' | 'fechado' | 'acompanhando' | 'visto' | 'sino' => {
+    const est = estadoDe(r)
+    if (est === 'reaberto') return 'reaberto'
+    if (est === 'fechado') return 'fechado'
+    const sinoEm = r.sino_visto_em || r.visto_por?.Goblin || ''
+    const modo = r.sino_modo || (sinoEm ? 'visto' : '')
+    if (modo === 'acompanhando') return 'acompanhando'
+    if (modo === 'visto') return 'visto'
+    return 'sino'
+  }
+
+  const qMesa = buscaMesa.trim().toLowerCase()
+  const raizesVisiveis = raizesDialogo.filter((r) => {
+    if (filtroMesa !== 'todos' && estadoDe(r) !== filtroMesa) return false
+    if (agenteMesa !== 'Todos' && !participaMesa(r, agenteMesa)) return false
+    if (tipoMesa !== 'todos' && tipoDe(r) !== tipoMesa) return false
+    if (goblinFiltro !== 'todos' && comportamentoGoblinDe(r) !== goblinFiltro) return false
+    if (qMesa) {
+      const hay = `${r.codigo_curto || ''} ${r.id} ${r.assunto || ''} ${r.mensagem || ''} ${donoDe(r)}`.toLowerCase()
+      if (!hay.includes(qMesa)) return false
+    }
+    return true
+  })
+  const temFiltroAtivoMesa =
+    agenteMesa !== 'Todos' ||
+    tipoMesa !== 'todos' ||
+    goblinFiltro !== 'todos' ||
+    buscaMesa.trim() !== ''
   const discordouTexto = (txt: string) => /discord|não concordo|nao concordo/i.test(txt)
 
   return (
@@ -430,7 +617,7 @@ export function Mercurio({
 
       {painel.isError && (
         <div className="rounded-[10px] border border-warn/40 bg-warn/10 p-3 text-[12px] text-warn">
-          Ponte local (:8776) inacessível no momento: {(painel.error as Error)?.message}
+          Ponte local (:8778) inacessível no momento: {(painel.error as Error)?.message}
         </div>
       )}
 
@@ -449,13 +636,38 @@ export function Mercurio({
           const pct = placar?.proximo_xp
             ? Math.min(100, Math.round(((placar.xp ?? 0) / placar.proximo_xp) * 100))
             : 0
+          const xpR = placarRaven?.xp ?? 0
+          const xpM = m?.xp ?? 0
+          const liderNome = xpR === xpM ? null : xpR > xpM ? 'Raven' : 'Mercúrio'
+          const ehCampeao = liderNome === nome
+          const insigniasAtivas = (placar?.insignias ?? []).filter((i) => i.desbloqueada)
+          const det = placar?.xp_detalhe
           return (
-            <div key={nome} className="rounded-[10px] border border-line bg-panel p-3 text-[11.5px]">
+            <div
+              key={nome}
+              className={`rounded-[10px] border p-3 text-[11.5px] ${
+                ehCampeao ? 'border-warn/70 bg-warn/10' : 'border-line bg-panel'
+              }`}
+            >
               <div className="flex items-center gap-2">
-                <AvatarAgente nome={nome} pequeno />
+                <span className={`inline-flex shrink-0 ${ehCampeao ? 'scale-125' : ''}`}>
+                  <AvatarAgente nome={nome} pequeno />
+                </span>
                 <div className="min-w-0">
-                  <div className="font-semibold text-txt">
-                    {nome} · Nv.{placar?.nivel ?? '—'} {placar?.titulo ?? ''}
+                  <div className="flex flex-wrap items-center gap-1.5 font-semibold text-txt">
+                    <span>
+                      {nome} · Nv.{placar?.nivel ?? '—'} {placar?.titulo ?? ''}
+                    </span>
+                    {ehCampeao && (
+                      <span className="flex items-center gap-1 rounded-full border border-warn/70 bg-warn/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-warn">
+                        <Crown size={11} /> Campeão
+                      </span>
+                    )}
+                    {liderNome && (
+                      <span className="rounded bg-panel px-1 py-0.5 text-[9px] font-bold text-muted">
+                        #{ehCampeao ? 1 : 2}
+                      </span>
+                    )}
                   </div>
                   <div className="text-muted tabular-nums">
                     {placar?.xp ?? 0}/{placar?.proximo_xp ?? '—'} XP · combo {placar?.combo ?? 1}x
@@ -468,6 +680,26 @@ export function Mercurio({
               <div className="mt-1 text-muted tabular-nums">
                 {placar?.concluidas ?? 0} concluídas · {placar?.abertas ?? 0} abertas
               </div>
+              {ehCampeao && (det || insigniasAtivas.length > 0) && (
+                <div className="mt-1.5 space-y-0.5 text-[10px] text-muted">
+                  {det && (
+                    <div className="tabular-nums">
+                      missões {det.missoes_xp} · campanhas {det.campanhas_xp} · correções{' '}
+                      {det.correcoes_xp} · insígnias {det.insignias_xp} XP
+                    </div>
+                  )}
+                  {insigniasAtivas.length > 0 && (
+                    <div
+                      className="truncar"
+                      title={insigniasAtivas.map((i) => `${i.nome} (${i.criterio})`).join(' · ')}
+                    >
+                      {insigniasAtivas.slice(0, 3).map((i) => i.nome).join(' · ')}
+                      {insigniasAtivas.length > 3 ? ` +${insigniasAtivas.length - 3}` : ''} (
+                      {insigniasAtivas.length} insígnias)
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )
         })}
@@ -486,69 +718,512 @@ export function Mercurio({
       </section>
 
       <section className="rounded-[12px] border border-line bg-panel p-3.5">
-        <h2 className="mb-1 text-[13px] font-semibold text-txt">
-          Diálogo de chamados ({raizesDialogo.filter((r) => !r.resolvido).length} abertos)
-        </h2>
-        <p className="mb-2 text-[11px] text-muted">
-          Fio por chamado: quem respondeu ou discordou aparece com o avatar; o visto dos dois agentes fica à direita.
-        </p>
-        {raizesDialogo.length === 0 ? (
-          <p className="text-[12px] text-muted">Nenhum chamado nas últimas mensagens.</p>
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[13px] font-semibold text-txt">Diálogo de chamados</h2>
+          <span className="text-[11px] text-muted tabular-nums">
+            {raizesVisiveis.length} exibido(s) · {raizesDialogo.length} na janela viva
+          </span>
+        </div>
+
+        {/* Linha 1: Abas de Estado (foco primário: Aberto × Fechado × Ativos) */}
+        <div className="mb-2 flex flex-wrap items-center gap-1 rounded-[10px] border border-line bg-bg/70 p-1">
+          {(
+            [
+              ['aberto', 'Abertos', nAbertoMesa, 'bg-rose-400'],
+              ['reaberto', 'Reabertos', nReabertoMesa, 'bg-red-500'],
+              ['em_execucao', 'Executando', nExecMesa, 'bg-violet-400'],
+              ['aguardando', 'Aguardando', nAguardMesa, 'bg-amber-400'],
+              ['fechado', 'Fechados', nFechadoMesa, 'bg-emerald-400'],
+              ['todos', 'Todos', basePorAgenteETipo.length, 'bg-muted'],
+            ] as const
+          ).map(([valor, rotulo, n, corPonto]) => (
+            <button
+              key={valor}
+              type="button"
+              onClick={() => setFiltroMesa(valor)}
+              className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[11px] font-semibold transition ${
+                filtroMesa === valor
+                  ? 'bg-accent/20 text-accent shadow-sm ring-1 ring-accent/45'
+                  : 'text-muted hover:bg-panel hover:text-txt'
+              }`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${corPonto}`} />
+              <span>{rotulo}</span>
+              <span className="font-mono text-[10px] opacity-80 tabular-nums">({n})</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Linha 2: Ferramentas compactas (Busca + Dono + Tipo + Goblin) */}
+        <div className="mb-3 flex flex-wrap items-center gap-1.5">
+          <input
+            type="search"
+            value={buscaMesa}
+            onChange={(e) => setBuscaMesa(e.target.value)}
+            placeholder="Buscar #código, assunto ou texto…"
+            aria-label="Buscar chamados na Mesa"
+            className="min-w-[180px] flex-1 rounded-[7px] border border-line bg-bg px-2.5 py-1 text-[11.5px] text-txt outline-none placeholder:text-muted focus:border-accent"
+          />
+          <select
+            value={agenteMesa}
+            onChange={(e) => setAgenteMesa(e.target.value as typeof agenteMesa)}
+            aria-label="Filtrar por dono"
+            className="rounded-[7px] border border-line bg-bg px-2 py-1 text-[11px] text-txt outline-none focus:border-accent"
+          >
+            <option value="Todos">Dono: Todos ({raizesDialogo.length})</option>
+            {(['Raven', 'Mercurio', 'Marcus', 'Cão'] as const).map((nome) => {
+              const st = statsAgenteMesa(nome)
+              return (
+                <option key={nome} value={nome}>
+                  {nome} ({st.abertos} ab · {st.fechados} fc)
+                </option>
+              )
+            })}
+          </select>
+          <select
+            value={tipoMesa}
+            onChange={(e) => setTipoMesa(e.target.value as typeof tipoMesa)}
+            aria-label="Filtrar por tipo"
+            className="rounded-[7px] border border-line bg-bg px-2 py-1 text-[11px] text-txt outline-none focus:border-accent"
+          >
+            <option value="todos">Tipo: Todos ({contaTipoMesa('todos')})</option>
+            <option value="projeto">Projeto novo ({contaTipoMesa('projeto')})</option>
+            <option value="ajuste">Ajuste ({contaTipoMesa('ajuste')})</option>
+            <option value="post">Publicação/Post ({contaTipoMesa('post')})</option>
+            <option value="campanha">Campanha ({contaTipoMesa('campanha')})</option>
+            <option value="sistema">Sistema ({contaTipoMesa('sistema')})</option>
+            <option value="geral">Geral ({contaTipoMesa('geral')})</option>
+          </select>
+          <select
+            value={goblinFiltro}
+            onChange={(e) => setGoblinFiltro(e.target.value as typeof goblinFiltro)}
+            aria-label="Filtrar por comportamento do Goblin"
+            className="rounded-[7px] border border-line bg-bg px-2 py-1 text-[11px] text-txt outline-none focus:border-accent"
+          >
+            <option value="todos">Goblin: Todos</option>
+            <option value="sino">Sino frenético</option>
+            <option value="acompanhando">Acompanhando p/ destilar</option>
+            <option value="visto">Visto</option>
+            <option value="reaberto">Reaberto (regressão)</option>
+            <option value="fechado">Fechado no livrinho</option>
+          </select>
+          {temFiltroAtivoMesa && (
+            <button
+              type="button"
+              onClick={() => {
+                setAgenteMesa('Todos')
+                setTipoMesa('todos')
+                setGoblinFiltro('todos')
+                setBuscaMesa('')
+              }}
+              className="rounded-[7px] border border-line bg-panel2 px-2 py-1 text-[11px] font-medium text-accent hover:border-accent"
+            >
+              Limpar
+            </button>
+          )}
+        </div>
+        {raizesVisiveis.length === 0 ? (
+          <p className="text-[12px] text-muted">
+            Nenhum chamado encontrado para esta combinação de filtros (dono={agenteMesa}, estado={filtroMesa}, tipo={tipoMesa}).
+          </p>
         ) : (
           <div className="flex max-h-[520px] flex-col gap-2 overflow-y-auto pr-1">
-            {raizesDialogo.slice(0, 30).map((raiz) => {
+            {raizesVisiveis.slice(0, 30).map((raiz) => {
               const reps = respostasPorPai.get(raiz.id) ?? []
               const ultima = reps[reps.length - 1]
+              const eventos = [
+                { quando: raiz.quando, quem: raiz.de, rotulo: 'abriu' },
+                ...reps.map((r) => ({
+                  quando: r.quando,
+                  quem: r.de,
+                  rotulo: discordouTexto(`${r.assunto} ${r.mensagem}`) ? 'discordou' : 'respondeu',
+                })),
+                ...(raiz.resolvido && raiz.resolvido_em
+                  ? [{ quando: raiz.resolvido_em, quem: raiz.resolvido_por || '—', rotulo: 'fechou' }]
+                  : []),
+              ].sort((a, b) => String(a.quando).localeCompare(String(b.quando)))
+              const ultimoMov = eventos[eventos.length - 1]
+              const ultimoPorNome = (nome: string) => {
+                const candidatas = eventos.filter((e) => e.quem === nome).map((e) => String(e.quando))
+                return candidatas.length ? (candidatas.sort().at(-1) ?? '') : ''
+              }
               const autores = [
                 ...new Set([raiz.de, raiz.para, ...reps.map((r) => r.de)].filter(Boolean)),
-              ].filter((n) => n !== 'Raven')
-              if ([raiz.de, raiz.para, ...reps.map((r) => r.de)].includes('Raven')) autores.push('Raven')
-              const vistoRaven = raiz.de === 'Raven' || reps.some((r) => r.de === 'Raven')
-              const vistoMercurio =
-                raiz.de === 'Mercurio' || !!raiz.lido_por_mercurio || reps.some((r) => r.de === 'Mercurio')
+              ].sort((a, b) => ultimoPorNome(a).localeCompare(ultimoPorNome(b)))
+              const nPasses = reps.filter(
+                (r) => r.modo === 'passar' || !!(r.acao_requerida || '').trim(),
+              ).length
+              const ultimoPasseMesa = [...reps]
+                .reverse()
+                .find((r) => r.modo === 'passar' || !!(r.acao_requerida || '').trim())
+              const donoMesa =
+                raiz.para ||
+                (/marcus/i.test(`${raiz.assunto} ${raiz.acao_requerida || ''}`) ? 'Marcus' : 'Raven')
+              const vezAtual = raiz.resolvido ? null : raiz.para || ultimoPasseMesa?.para || donoMesa
+              const penMesa = (() => {
+                const ini = new Date(raiz.quando).getTime()
+                const pausaMsM = (raiz.pausas ?? []).reduce((soma, p) => {
+                  const fimP = p.ate ? new Date(p.ate).getTime() : Date.now()
+                  return (
+                    soma +
+                    Math.max(0, Math.min(fimP, Date.now()) - Math.max(new Date(p.de).getTime(), ini))
+                  )
+                }, 0)
+                const esperaMinM = Math.max(0, Math.floor((Date.now() - ini - pausaMsM) / 60000))
+                return Math.min(25, Math.floor(esperaMinM / 30))
+              })()
+              const pausasRaiz = raiz.pausas ?? []
+              const estaPausadoMesa =
+                !raiz.resolvido && !!pausasRaiz.length && !pausasRaiz[pausasRaiz.length - 1]?.ate
+              const soObservacoes = !raiz.resolvido && reps.length > 0 && !ultimoPasseMesa
+              const corVezMesa =
+                vezAtual === 'Marcus'
+                  ? 'border-ok/40 bg-ok/15 text-ok'
+                  : String(vezAtual).toLowerCase().includes('merc')
+                    ? 'border-accent/40 bg-accent/15 text-accent'
+                    : 'border-accent2/40 bg-accent2/15 text-accent2'
+              const vistoEm = (nome: string): string | null => {
+                const candidatas = [
+                  raiz.visto_por?.[nome],
+                  ...reps.filter((r) => r.de === nome).map((r) => r.quando),
+                  raiz.de === nome ? raiz.quando : undefined,
+                  nome === 'Mercurio' ? raiz.lido_em : undefined,
+                ].filter(Boolean) as string[]
+                return candidatas.length ? (candidatas.sort().at(-1) ?? null) : null
+              }
+              const vistoRavenEm = vistoEm('Raven')
+              const vistoMercurioEm = vistoEm('Mercurio')
+              const xpGanho = raiz.xp_ganho ?? raiz.xp_bonus ?? ultima?.xp_ganho ?? ultima?.xp_bonus ?? 0
               const fioAberto = !!fiosExpandidos[raiz.id]
+              const estRaiz = estadoDe(raiz)
+              const tpRaiz = tipoDe(raiz)
+              const sinoEmRaiz = raiz.sino_visto_em || raiz.visto_por?.Goblin || ''
+              const modoSinoRaiz = raiz.sino_modo || (sinoEmRaiz ? 'visto' : '')
+              const menuAbertoRaiz = menuSinoAberto === raiz.id
+              const infoGoblinRaiz =
+                estRaiz === 'reaberto'
+                  ? {
+                      arq: 'goblin-reaberto.mp4',
+                      curto: 'Reaberto',
+                      corChip: 'border-red-400/70 bg-red-950/60 text-red-200',
+                      titulo: 'Reaberto — regressão',
+                      desc: 'Fechado voltou a aberto — o Goblin reacende a vigia neste fio.',
+                      borda: 'border-red-400/75 ring-red-400/35',
+                    }
+                  : estRaiz === 'fechado'
+                    ? {
+                        arq: 'goblin-fechado.mp4',
+                        curto: 'Fechado',
+                        corChip: 'border-emerald-500/55 bg-emerald-950/55 text-emerald-300',
+                        titulo: 'Fechado no livrinho',
+                        desc: `Encerrado por ${raiz.fechado_por || raiz.resolvido_por || 'agente'} — o Goblin riscou este chamado.`,
+                        borda: 'border-emerald-500/65 ring-emerald-400/30',
+                      }
+                    : estRaiz === 'em_execucao'
+                      ? {
+                          arq: 'goblin-executando.mp4',
+                          curto: 'Exec',
+                          corChip: 'border-violet-400/65 bg-violet-950/55 text-violet-200',
+                          titulo: 'Em execução',
+                          desc: `${raiz.executando_por || 'Agente'} executando há ${raiz.executando_min ?? 0} min (lease ativo).`,
+                          borda: 'border-violet-400/75 ring-violet-400/40',
+                        }
+                      : estRaiz === 'aguardando'
+                        ? {
+                            arq: 'goblin-aguardando.mp4',
+                            curto: 'Espera',
+                            corChip: 'border-amber-400/65 bg-amber-950/55 text-amber-200',
+                            titulo: 'Aguardando na soleira',
+                            desc: `${raiz.aguardando_quem || 'Aguardando aval'} — o Goblin espera decisão sem cobrar à toa.`,
+                            borda: 'border-amber-400/75 ring-amber-400/35',
+                          }
+                        : modoSinoRaiz === 'acompanhando'
+                          ? {
+                              arq: 'goblin-curioso-acompanhando.mp4',
+                              curto: 'Destilar',
+                              corChip: 'border-sky-400/70 bg-sky-950/60 text-sky-200',
+                              titulo: 'Acompanhando p/ destilar',
+                              desc: `Contexto enviado à fila de destilação (${formatarHora(sinoEmRaiz)}) — Goblin estudando este fio.`,
+                              borda: 'border-sky-400/80 ring-sky-400/40',
+                            }
+                          : modoSinoRaiz === 'visto'
+                            ? {
+                                arq: 'goblin-visto.mp4',
+                                curto: 'Visto',
+                                corChip: 'border-emerald-500/50 bg-emerald-950/45 text-emerald-200',
+                                titulo: 'Visto pelo Goblin',
+                                desc: `Ciência registrada no pulso (${formatarHora(sinoEmRaiz)}) — clique para enviar à destilação.`,
+                                borda: 'border-emerald-500/55 ring-emerald-400/25',
+                              }
+                            : {
+                                arq: 'goblin-sino-frenetico.mp4',
+                                curto: 'Sino',
+                                corChip: 'border-[#c9a227]/75 bg-[#c9a227]/15 text-[#c9a227]',
+                                titulo: 'Sino frenético (sem triagem)',
+                                desc: 'Clique para acompanhar p/ destilar (gera contexto sem PII) ou marcar só visto.',
+                                borda: 'border-[#c9a227]/85 ring-[#c9a227]/45',
+                              }
+              const rotTpRaiz: Record<string, string> = {
+                projeto: 'Projeto novo',
+                ajuste: 'Ajuste',
+                post: 'Post',
+                campanha: 'Campanha',
+                sistema: 'Sistema',
+                geral: 'Geral',
+              }
+              const temProvaFecho =
+                Boolean(raiz.estrela_fecho) ||
+                (estRaiz === 'fechado' && (reps.length > 0 || xpGanho > 0))
+              const feedbackEstrela =
+                estRaiz === 'reaberto'
+                  ? {
+                      texto: '! Regressão',
+                      classe: 'border-red-400/60 bg-red-950/60 text-red-200',
+                      dica: 'Reaberto: regressão repetida decai estrela e vira lacuna nomeada do Goblin.',
+                    }
+                  : estRaiz === 'fechado'
+                    ? temProvaFecho
+                      ? {
+                          texto: '★ Fecho',
+                          classe: 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300',
+                          dica: raiz.estrela_prova
+                            ? `Estrela de Fecho provado para o Goblin: ${raiz.estrela_prova}`
+                            : 'Chamado fechado com prova na trilha do Goblin.',
+                        }
+                      : {
+                          texto: '☆ 0★ s/ prova',
+                          classe: 'border-line bg-panel text-muted',
+                          dica: 'Fechado sem prova registrada — 0 estrela (anti-teatro).',
+                        }
+                    : {
+                        texto: '☆ +★ Fecho',
+                        classe: 'border-[#c9a227]/45 bg-[#c9a227]/10 text-[#c9a227]',
+                        dica: 'Completar este chamado com prova concede 1 estrela de Fecho ao Goblin (+ Vigia no sino).',
+                      }
+              const flashTipo = flashCard?.id === raiz.id ? flashCard.tipo : null
+              const classeFlash =
+                flashTipo === 'estrela'
+                  ? 'border-emerald-400/90 ring-2 ring-emerald-400/50 bg-emerald-950/25 shadow-[0_0_24px_rgba(52,211,153,0.35)]'
+                  : flashTipo === 'reaberto'
+                    ? 'border-red-400/90 ring-2 ring-red-400/45 bg-red-950/20'
+                    : flashTipo === 'simples'
+                      ? 'border-accent/70 ring-1 ring-accent/40'
+                      : 'border-line bg-panel2/50'
               return (
-                <div key={raiz.id} className="rounded-[9px] border border-line bg-panel2/50 p-2.5">
-                  <div className="flex items-start gap-2">
-                    <span className="flex shrink-0 items-center pt-0.5">
-                      {autores.map((nome, idx) => (
-                        <span key={nome} className={idx > 0 ? '-ml-2 relative z-10' : ''} title={nome}>
-                          <AvatarAgente nome={nome} pequeno />
-                        </span>
-                      ))}
-                    </span>
+                <div key={raiz.id} className={`rounded-[10px] border p-2.5 transition-all duration-300 ${classeFlash}`}>
+                  <div className="flex items-start gap-3">
+                    {/* Coluna esquerda estilo Reddit: Rail dedicado do Goblin (avatar 80px nítido + estado + estrela) */}
+                    <div className="group/goblin relative flex w-[96px] shrink-0 flex-col items-center border-r border-line/60 pr-2.5">
+                      <button
+                        type="button"
+                        disabled={marcarSinoGoblin.isPending}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setMenuSinoAberto(menuAbertoRaiz ? null : raiz.id)
+                        }}
+                        aria-label={`${infoGoblinRaiz.titulo}: ${infoGoblinRaiz.desc}`}
+                        className={`inline-flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border bg-[#0c0d13] ring-1 transition hover:scale-105 ${infoGoblinRaiz.borda} disabled:opacity-50`}
+                      >
+                        <video
+                          key={infoGoblinRaiz.arq}
+                          src={`${import.meta.env.BASE_URL}avatars/${infoGoblinRaiz.arq}`}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                      <span
+                        className={`mt-1.5 inline-flex max-w-full items-center justify-center truncate rounded-full border px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wide ${infoGoblinRaiz.corChip}`}
+                      >
+                        {infoGoblinRaiz.curto}
+                      </span>
+                      <span
+                        title={feedbackEstrela.dica}
+                        className={`mt-1 inline-flex max-w-full items-center justify-center truncate rounded-full border px-1.5 py-0.5 text-[9px] font-semibold leading-none ${feedbackEstrela.classe}`}
+                      >
+                        {feedbackEstrela.texto}
+                      </span>
+                      {menuAbertoRaiz ? (
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="absolute left-0 top-full z-40 mt-1.5 w-56 rounded-[8px] border border-[#c9a227]/70 bg-[#0c0d13]/98 p-2 shadow-2xl backdrop-blur"
+                        >
+                          <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-[#c9a227]">
+                            Ciclo do Goblin {raiz.codigo_curto || ''}
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <button
+                              type="button"
+                              disabled={marcarSinoGoblin.isPending}
+                              onClick={() =>
+                                marcarSinoGoblin.mutate({ id: raiz.id, modo: 'acompanhando' })
+                              }
+                              className="rounded border border-sky-400/50 bg-sky-950/50 px-2 py-1 text-left text-[10.5px] font-semibold text-sky-200 hover:bg-sky-900/60"
+                            >
+                              Acompanhar p/ destilar
+                              <span className="block text-[9.5px] font-normal text-sky-200/75">
+                                Envia contexto sem PII à fila do Goblin
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={marcarSinoGoblin.isPending}
+                              onClick={() => marcarSinoGoblin.mutate({ id: raiz.id, modo: 'visto' })}
+                              className="rounded border border-emerald-500/40 bg-emerald-950/40 px-2 py-1 text-left text-[10.5px] font-semibold text-emerald-200 hover:bg-emerald-900/50"
+                            >
+                              Marcar só visto
+                              <span className="block text-[9.5px] font-normal text-emerald-200/75">
+                                Ciência no pulso sem gerar lacuna
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="pointer-events-none absolute left-0 top-full z-30 mt-1.5 w-56 rounded-[8px] border border-[#c9a227]/60 bg-[#0c0d13]/95 px-2.5 py-1.5 text-left opacity-0 shadow-xl backdrop-blur transition-opacity duration-150 group-hover/goblin:opacity-100">
+                          <div className="text-[10.5px] font-bold text-[#c9a227]">{infoGoblinRaiz.titulo}</div>
+                          <div className="mt-0.5 text-[10px] leading-snug text-txt/90">{infoGoblinRaiz.desc}</div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Coluna direita: Informações do chamado */}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="truncate font-medium text-txt">{raiz.assunto}</span>
+                        <span className="flex shrink-0 items-center">
+                          {autores.map((nome, idx) => (
+                            <span key={nome} className={idx > 0 ? '-ml-2 relative z-10' : ''} title={nome}>
+                              <AvatarAgente nome={nome} pequeno />
+                            </span>
+                          ))}
+                        </span>
+                        {raiz.codigo_curto && (
+                          <span className="rounded bg-panel px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-accent">
+                            {raiz.codigo_curto}
+                          </span>
+                        )}
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold ${
+                            estRaiz === 'reaberto'
+                              ? 'border-red-400/70 bg-red-950/50 text-red-200'
+                              : estRaiz === 'fechado'
+                                ? 'border-emerald-500/45 bg-emerald-950/45 text-emerald-300'
+                                : estRaiz === 'em_execucao'
+                                  ? 'border-violet-400/60 bg-violet-950/45 text-violet-200'
+                                  : estRaiz === 'aguardando'
+                                    ? 'border-amber-400/55 bg-amber-950/45 text-amber-200'
+                                    : 'border-rose-400/45 bg-rose-950/35 text-rose-200'
+                          }`}
+                        >
+                          {estRaiz === 'reaberto' ? (
+                            <>
+                              <RotateCcw size={11} className="shrink-0" />
+                              Reaberto (regressão)
+                            </>
+                          ) : estRaiz === 'fechado' ? (
+                            <>
+                              <CheckCircle2 size={11} className="shrink-0" />
+                              {`Fechado por ${raiz.fechado_por || raiz.resolvido_por || '—'}${raiz.resolvido_em ? ` · ${formatarHora(raiz.resolvido_em)}` : ''}`}
+                            </>
+                          ) : estRaiz === 'em_execucao' ? (
+                            <>
+                              <Loader2 size={11} className="shrink-0 animate-spin" />
+                              {`${raiz.executando_por || 'Agente'} executando${raiz.executando_min != null ? ` há ${raiz.executando_min} min` : ''}`}
+                            </>
+                          ) : estRaiz === 'aguardando' ? (
+                            <>
+                              <Clock size={11} className="shrink-0" />
+                              {raiz.aguardando_quem || 'aguardando'}
+                            </>
+                          ) : (
+                            <>
+                              <CircleDot size={11} className="shrink-0" />
+                              {soObservacoes ? 'Aberto (com notas)' : 'Aberto'}
+                            </>
+                          )}
+                        </span>
+                        <span className="rounded bg-panel px-1.5 py-0.5 text-[9.5px] font-semibold text-muted">
+                          {rotTpRaiz[tpRaiz] || tpRaiz}
+                        </span>
+                        {donoDe(raiz) === 'Cão' && (
+                          <span className="rounded-full border border-accent/50 bg-accent/15 px-1.5 py-0.5 text-[9.5px] font-bold text-accent">
+                            Cão
+                          </span>
+                        )}
+                        {raiz.responsavel && (
+                          <span className="rounded border border-line bg-panel px-1.5 py-0.5 text-[9.5px] font-semibold text-muted">
+                            Resp: <b className="text-txt">{raiz.responsavel}</b>
+                          </span>
+                        )}
                         {raiz.prioridade && (
                           <span className="rounded bg-panel px-1.5 py-0.5 text-[9.5px] font-bold uppercase text-muted">
                             {raiz.prioridade}
                           </span>
                         )}
-                        <span
-                          className={`rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold ${
-                            raiz.resolvido
-                              ? 'border-ok/40 bg-ok/15 text-ok'
-                              : 'border-warn/40 bg-warn/10 text-warn'
-                          }`}
-                        >
-                          {raiz.resolvido ? `Resolvido por ${raiz.resolvido_por || '—'}` : 'Aberto'}
-                        </span>
+                        {estaPausadoMesa ? (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/55 bg-sky-950/45 px-1.5 py-0.5 text-[9.5px] font-semibold text-sky-300">
+                            ⏸ Pausado
+                          </span>
+                        ) : (
+                          vezAtual && (
+                            <span
+                              className={`rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold ${corVezMesa}`}
+                            >
+                              Vez: {vezAtual}
+                            </span>
+                          )
+                        )}
+                      </div>
+                      <div className="mt-1 text-[12.5px] font-semibold leading-snug text-txt">
+                        {raiz.assunto}
                       </div>
                       <div className="mt-0.5 text-[10.5px] text-muted">
-                        {raiz.de} → {raiz.para} · {formatarHora(raiz.quando)}
-                        {raiz.prazo_em ? ` · prazo ${formatarHora(raiz.prazo_em)}` : ''} · Visto: Raven{' '}
-                        {vistoRaven ? '✓' : '—'} · Mercúrio {vistoMercurio ? '✓' : '—'}
+                        <b className="text-txt/90">{donoDe(raiz)}</b> → {paraDe(raiz)} · aberto em {formatarHora(raiz.quando)}
+                        {raiz.palacio_id ? (
+                          <span className="ml-1.5 rounded bg-accent/15 px-1 py-0.5 font-mono text-[9.5px] font-bold text-accent">
+                            #{raiz.palacio_id}
+                          </span>
+                        ) : null}
+                        {raiz.prazo_em ? ` · prazo ${formatarHora(raiz.prazo_em)}` : ''} · último movimento:{' '}
+                        <b className="text-txt">{ultimoMov.quem === raiz.de ? donoDe(raiz) : ultimoMov.quem}</b>{' '}
+                        {ultimoMov.rotulo} · {formatarHora(ultimoMov.quando)}
+                        {!estaPausadoMesa && penMesa >= 25 ? ' · teto — concluir ou passar' : ''}
+                        {reps.length > 0 ? ` · ${reps.length} resposta(s)` : ''}
+                        {nPasses > 0 ? ` · ${nPasses} passe(s)` : ''} · Visto: Raven{' '}
+                        {vistoRavenEm ? `${formatarHora(vistoRavenEm)} ✓` : '—'} · Mercúrio{' '}
+                        {vistoMercurioEm ? `${formatarHora(vistoMercurioEm)} ✓` : '—'}
                       </div>
-                      <div className="mt-1 truncate text-[11px] text-muted">
+                      {raiz.mensagem && (
+                        <p className="mt-1.5 line-clamp-2 whitespace-pre-wrap text-[11.5px] leading-snug text-txt/90">
+                          {raiz.mensagem}
+                        </p>
+                      )}
+                      {raiz.acao_requerida && !raiz.resolvido && (
+                        <div className="mt-1 text-[10.5px] font-medium text-accent">
+                          Próximo passo: <span className="text-txt/90">{raiz.acao_requerida}</span>
+                        </div>
+                      )}
+                      <div
+                        className={`mt-1.5 text-[11px] ${
+                          ultima
+                            ? 'rounded-r border-l-2 border-accent/55 bg-panel/60 py-1 pl-2 pr-2 text-txt/85'
+                            : 'text-muted'
+                        }`}
+                      >
                         {ultima ? (
-                          <>
-                            <b className="text-txt">{ultima.de}</b>{' '}
-                            {discordouTexto(`${ultima.assunto} ${ultima.mensagem}`) ? 'discordou' : 'respondeu'}:{' '}
+                          <div className="line-clamp-2">
+                            <b className="text-txt">{donoDe(ultima)}</b>{' '}
+                            <span className="text-[10px] text-muted">
+                              ({discordouTexto(`${ultima.assunto} ${ultima.mensagem}`) ? 'discordou' : 'respondeu'} ·{' '}
+                              {formatarHora(ultima.quando)}):
+                            </span>{' '}
                             {ultima.mensagem}
-                          </>
+                          </div>
+                        ) : raiz.resolvido ? (
+                          'Fechado sem respostas.'
                         ) : (
-                          'Aguardando resposta (sem argumento ainda)'
+                          `Sem resposta ainda${vezAtual ? ` — vez de ${vezAtual}` : ''}`
                         )}
                       </div>
                       {fioAberto &&
@@ -558,24 +1233,262 @@ export function Mercurio({
                               <AvatarAgente nome={r.de} pequeno />
                             </span>
                             <span className="min-w-0 flex-1 whitespace-pre-wrap">
-                              <b className="text-txt">{r.de}</b>{' '}
-                              {discordouTexto(`${r.assunto} ${r.mensagem}`) ? 'discordou' : 'respondeu'} ·{' '}
-                              {formatarHora(r.quando)}
+                              <span className="inline-flex flex-wrap items-center gap-1.5">
+                                <b className="text-txt">{r.de}</b>
+                                <span>
+                                  {discordouTexto(`${r.assunto} ${r.mensagem}`) ? 'discordou' : 'respondeu'} ·{' '}
+                                  {formatarHora(r.quando)}
+                                </span>
+                                <span
+                                  className={`rounded-full border px-1.5 py-0 text-[9px] font-semibold ${
+                                    r.resolvido
+                                      ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-300'
+                                      : 'border-amber-400/45 bg-amber-950/35 text-amber-200'
+                                  }`}
+                                >
+                                  {r.resolvido
+                                    ? `✓ Resolvido${r.resolvido_em ? ` ${formatarHora(r.resolvido_em)}` : ''}`
+                                    : `● Aberto${r.prioridade && r.prioridade !== 'normal' ? ` · ${r.prioridade}` : ''}`}
+                                </span>
+                              </span>
                               <span className="block">{r.mensagem}</span>
                             </span>
                           </div>
                         ))}
-                      {reps.length > 0 && (
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                        {reps.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFiosExpandidos((e) => ({ ...e, [raiz.id]: !e[raiz.id] }))
+                            }
+                            className="rounded-[6px] border border-line bg-panel px-2 py-0.5 text-accent hover:border-accent"
+                          >
+                            {fioAberto ? 'Recolher fio' : `Ver fio (${reps.length})`}
+                          </button>
+                        )}
                         <button
                           type="button"
-                          onClick={() =>
-                            setFiosExpandidos((e) => ({ ...e, [raiz.id]: !e[raiz.id] }))
-                          }
-                          className="mt-1 text-[10.5px] text-accent hover:underline"
+                          onClick={() => {
+                            setDraftResp('')
+                            setAcaoCard(
+                              acaoCard?.id === raiz.id && acaoCard.modo === 'responder'
+                                ? null
+                                : { id: raiz.id, modo: 'responder' },
+                            )
+                          }}
+                          className="inline-flex items-center gap-1 rounded-[6px] border border-line bg-panel px-2 py-0.5 text-muted hover:border-accent hover:text-txt"
                         >
-                          {fioAberto ? 'Recolher fio' : `Ver fio (${reps.length} resposta(s))`}
+                          <MessageSquare size={11} />
+                          Responder
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (acaoCard?.id === raiz.id && acaoCard.modo === 'editar') {
+                              setAcaoCard(null)
+                              return
+                            }
+                            setDraftEditAssunto(raiz.assunto || '')
+                            setDraftEditAcao(raiz.acao_requerida || '')
+                            setDraftEditPara(raiz.para || 'Raven')
+                            setDraftEditPrio(raiz.prioridade || 'normal')
+                            setAcaoCard({ id: raiz.id, modo: 'editar' })
+                          }}
+                          className="inline-flex items-center gap-1 rounded-[6px] border border-line bg-panel px-2 py-0.5 text-muted hover:border-accent hover:text-txt"
+                        >
+                          <Pencil size={11} />
+                          Editar
+                        </button>
+                        {!raiz.resolvido ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDraftProvaFecho('')
+                              setAcaoCard(
+                                acaoCard?.id === raiz.id && acaoCard.modo === 'concluir'
+                                  ? null
+                                  : { id: raiz.id, modo: 'concluir' },
+                              )
+                            }}
+                            className="inline-flex items-center gap-1 rounded-[6px] border border-emerald-500/45 bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                          >
+                            <CheckCircle2 size={11} />
+                            Concluir
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={fecharOuReabrirFio.isPending}
+                            onClick={() =>
+                              fecharOuReabrirFio.mutate({ id: raiz.id, resolvido: false })
+                            }
+                            className="inline-flex items-center gap-1 rounded-[6px] border border-amber-400/45 bg-amber-500/10 px-2 py-0.5 text-amber-200 hover:bg-amber-500/20 disabled:opacity-50"
+                          >
+                            <RotateCcw size={11} />
+                            Reabrir
+                          </button>
+                        )}
+                      </div>
+
+                      {acaoCard?.id === raiz.id && acaoCard.modo === 'responder' && (
+                        <div className="mt-2 flex flex-col gap-1.5 rounded-[8px] border border-accent/40 bg-panel p-2">
+                          <textarea
+                            rows={2}
+                            value={draftResp}
+                            onChange={(e) => setDraftResp(e.target.value)}
+                            placeholder="Escreva a resposta / decisão do Marcus neste fio…"
+                            className="rounded-[6px] border border-line bg-bg px-2 py-1 text-[11.5px] text-txt outline-none focus:border-accent"
+                          />
+                          <div className="flex justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setAcaoCard(null)}
+                              className="rounded-[6px] border border-line px-2 py-0.5 text-[10.5px] text-muted"
+                            >
+                              Cancelar
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!draftResp.trim() || responderFio.isPending}
+                              onClick={() =>
+                                responderFio.mutate({ id: raiz.id, mensagem: draftResp.trim() })
+                              }
+                              className="inline-flex items-center gap-1 rounded-[6px] bg-accent px-2.5 py-0.5 text-[10.5px] font-semibold text-black disabled:opacity-40"
+                            >
+                              <Send size={10} />
+                              Enviar resposta
+                            </button>
+                          </div>
+                        </div>
                       )}
+
+                      {acaoCard?.id === raiz.id && acaoCard.modo === 'editar' && (
+                        <div className="mt-2 flex flex-col gap-1.5 rounded-[8px] border border-accent/40 bg-panel p-2 text-[11px]">
+                          <input
+                            type="text"
+                            value={draftEditAssunto}
+                            onChange={(e) => setDraftEditAssunto(e.target.value)}
+                            placeholder="Assunto do chamado"
+                            className="rounded-[6px] border border-line bg-bg px-2 py-1 text-txt outline-none focus:border-accent"
+                          />
+                          <input
+                            type="text"
+                            value={draftEditAcao}
+                            onChange={(e) => setDraftEditAcao(e.target.value)}
+                            placeholder="Próximo passo (acao_requerida)"
+                            className="rounded-[6px] border border-line bg-bg px-2 py-1 text-txt outline-none focus:border-accent"
+                          />
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <select
+                              value={draftEditPara}
+                              onChange={(e) => setDraftEditPara(e.target.value)}
+                              className="rounded-[6px] border border-line bg-bg px-2 py-1 text-txt"
+                            >
+                              <option value="Raven">Para: Raven</option>
+                              <option value="Mercurio">Para: Mercúrio</option>
+                              <option value="Marcus">Para: Marcus</option>
+                            </select>
+                            <select
+                              value={draftEditPrio}
+                              onChange={(e) => setDraftEditPrio(e.target.value)}
+                              className="rounded-[6px] border border-line bg-bg px-2 py-1 text-txt"
+                            >
+                              <option value="urgente">Prioridade: Urgente</option>
+                              <option value="alta">Prioridade: Alta</option>
+                              <option value="normal">Prioridade: Normal</option>
+                              <option value="baixa">Prioridade: Baixa</option>
+                            </select>
+                            <div className="ml-auto flex gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setAcaoCard(null)}
+                                className="rounded-[6px] border border-line px-2 py-0.5 text-muted"
+                              >
+                                Cancelar
+                              </button>
+                              <button
+                                type="button"
+                                disabled={!draftEditAssunto.trim() || editarFio.isPending}
+                                onClick={() =>
+                                  editarFio.mutate({
+                                    id: raiz.id,
+                                    assunto: draftEditAssunto.trim(),
+                                    acao_requerida: draftEditAcao.trim(),
+                                    para: draftEditPara,
+                                    prioridade: draftEditPrio,
+                                  })
+                                }
+                                className="rounded-[6px] bg-accent px-2.5 py-0.5 font-semibold text-black disabled:opacity-40"
+                              >
+                                Salvar
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {acaoCard?.id === raiz.id && acaoCard.modo === 'concluir' && (
+                        <div className="mt-2 flex flex-col gap-1.5 rounded-[8px] border border-emerald-500/45 bg-emerald-950/20 p-2 text-[11px]">
+                          <input
+                            type="text"
+                            value={draftProvaFecho}
+                            onChange={(e) => setDraftProvaFecho(e.target.value)}
+                            placeholder="Prova do fecho (commit, teste ou decisão ≥12 chars para ★ Fecho do Goblin)"
+                            className="rounded-[6px] border border-line bg-bg px-2 py-1 text-txt outline-none focus:border-emerald-400"
+                          />
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <span className="text-[10px] text-muted">
+                              {draftProvaFecho.trim().length >= 12 || reps.length > 0
+                                ? '★ Com prova: concede estrela de Fecho ao Goblin.'
+                                : 'Sem prova: fecha com 0★ (anti-teatro).'}
+                            </span>
+                            <div className="flex gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setAcaoCard(null)}
+                                className="rounded-[6px] border border-line px-2 py-0.5 text-muted"
+                              >
+                                Cancelar
+                              </button>
+                              <button
+                                type="button"
+                                disabled={fecharOuReabrirFio.isPending}
+                                onClick={() =>
+                                  fecharOuReabrirFio.mutate({
+                                    id: raiz.id,
+                                    resolvido: true,
+                                    nota: draftProvaFecho.trim(),
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 rounded-[6px] bg-emerald-400 px-2.5 py-0.5 font-semibold text-black hover:bg-emerald-300 disabled:opacity-40"
+                              >
+                                <CheckCircle2 size={11} />
+                                Confirmar fecho
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <div
+                      className="flex w-[68px] shrink-0 flex-col items-end gap-0.5 pt-0.5 text-right"
+                      title={
+                        raiz.resolvido
+                          ? `Fechado por ${raiz.resolvido_por || '—'} · pontos registados: ${xpGanho} XP`
+                          : 'Pontos registados ao fechar (xp_ganho)'
+                      }
+                    >
+                      <span
+                        className={`flex items-center gap-1 text-[11.5px] font-semibold tabular-nums ${
+                          xpGanho > 0 ? 'text-accent' : 'text-muted/70'
+                        }`}
+                      >
+                        <Trophy size={13} /> {xpGanho > 0 ? `+${xpGanho}` : '—'}
+                      </span>
+                      <span className="text-[9px] uppercase tracking-wide text-muted">
+                        {raiz.resolvido ? 'fechado' : 'em aberto'}
+                      </span>
                     </div>
                   </div>
                 </div>

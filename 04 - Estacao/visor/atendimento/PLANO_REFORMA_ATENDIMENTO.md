@@ -33,7 +33,7 @@ Regra dura: quem discorda diz **onde** e **com que número** — não «não gos
 |---|---|---|
 | Painel `/atendimento/` | 200 | build `13:42:32` **mais novo** que o último `src` `13:41:38` — bundle atualizado |
 | Hub `:8770/health` | 200 | resposta JSON |
-| Ponte `:8775/muse/status` | 200 | `drive.montado: true`, 53 abertos, 36 vencidos, 3 urgentes do Mercúrio |
+| Ponte `:8776/muse/status` | 200 | `drive.montado: true`, 53 abertos, 36 vencidos, 3 urgentes do Mercúrio |
 
 **Dados (metade do painel é cega):**
 

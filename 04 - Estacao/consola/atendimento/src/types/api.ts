@@ -348,7 +348,7 @@ export interface PublicacaoLigada {
   estado_post: string
 }
 
-export type PalacioTipo = 'tarefa' | 'obrigacao' | 'publicacao' | 'criacao'
+export type PalacioTipo = 'tarefa' | 'obrigacao' | 'publicacao' | 'criacao' | 'campanha'
 export type PalacioPrioridade = 'alta' | 'media' | 'baixa'
 
 export interface PalacioItem {
@@ -378,6 +378,8 @@ export interface PalacioItem {
   criado_em: string
   feito_em: string
   origem: string
+  dono_vez?: string
+  subtarefa_de?: number | null
 }
 
 export interface PalacioContagens {
@@ -413,13 +415,54 @@ export interface PalacioArquivo {
   fechado_em: string
 }
 
+export interface PalacioAuditoria {
+  dia_referencia: string
+  total: number
+  postadas: number
+  urgentes: PalacioItem[]
+  vencidas: PalacioItem[]
+  hoje_nao_postadas: PalacioItem[]
+  futuras_sem_foto: number[]
+  fora_campanha: number[]
+  inconsistencias: string[]
+}
+
+export interface ChamadoAbertoResumo {
+  id: string
+  assunto: string
+  ultimo_de: string
+  ultimo_quando: string
+  para: string
+}
+
+export interface PalacioChamados24h {
+  abertos: number
+  fechados_24h: number
+  por_ultimo_autor: Record<string, number>
+  parados_mais_2h: number
+  mais_parado: { id: string; assunto: string; horas: number } | null
+  thread_mais_longa: { id: string; msgs: number } | null
+}
+
+export interface PalacioEmergencia {
+  kind: 'foto48' | 'sinal' | 'mesa' | string
+  id: number | null
+  texto: string
+}
+
 export interface PalacioResponse {
   ok: boolean
   fonte: 'palacio'
   dia: PalacioDia
   arquivo: PalacioArquivo[]
   atrasados?: PalacioItem[]
+  recentes?: PalacioItem[]
+  chamados_abertos?: ChamadoAbertoResumo[]
+  governanca?: { Marcus: number; Raven: number; Mercurio: number }
+  emergencias?: PalacioEmergencia[]
+  chamados_24h?: PalacioChamados24h
   vencem_hoje?: PalacioItem[]
+  auditoria?: PalacioAuditoria
 }
 
 // --- atendimento --------------------------------------------------------

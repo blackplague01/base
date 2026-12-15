@@ -12,11 +12,12 @@ export default defineConfig({
     port: 5174,
     proxy: {
       '/api': { target: 'http://127.0.0.1:8770', changeOrigin: true, xfwd: true },
-      '/ponte-admin': { target: 'http://127.0.0.1:8775', changeOrigin: true, xfwd: true },
+      '/ponte-admin': { target: 'http://127.0.0.1:8778', changeOrigin: true, xfwd: true },
     },
   },
   build: {
     outDir: '../../visor/atendimento_web',
-    emptyOutDir: true,
+    // Nao limpar: abas abertas referenciam chunks com hash antigos.
+    emptyOutDir: false,
   },
 })

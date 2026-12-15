@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import json
 import os
 import subprocess
@@ -39,7 +41,8 @@ def _parse_iso(valor: str) -> datetime | None:
 
 def _eh_observado_sem_acao(m: dict[str, Any]) -> bool:
     assunto = str(m.get("assunto") or "").strip().lower()
-    if not assunto.startswith("observado:"):
+    corpo = str(m.get("mensagem") or "").strip().lower()
+    if not (assunto.startswith("observado:") or corpo.startswith("observado")):
         return False
     cat = str(m.get("categoria") or "geral").strip().lower()
     if cat in {"aprovacao", "incidente", "lead_quente"}:
@@ -334,6 +337,19 @@ def calcular_placar_agentes(
                 return (agora_dt - criado_dt).total_seconds() > 6 * 3600
         return False
 
+    def _credito_por_snapshot(m: dict[str, Any]) -> tuple[int, int, int] | None:
+        """Credito (missoes, correcoes, bonus) a partir do xp_ganho guardado no fecho.
+
+        O snapshot ja inclui base+extra-penalidade; o extra continua a contar
+        no balde bonus_marcus sem duplicar. Sem snapshot, o chamador usa a
+        formula antiga (totais historicos intactos)."""
+        snap = m.get("xp_ganho")
+        if snap is None:
+            return None
+        total = max(0, int(snap))
+        extra = max(0, int(m.get("xp_bonus") or 0))
+        return max(0, total - extra), 0, min(extra, total)
+
     for m in por_id.values():
         resolvido = bool(m.get("resolvido"))
         obs = _eh_observado_sem_acao(m)
@@ -345,12 +361,21 @@ def calcular_placar_agentes(
         xp_marcus = max(0, int(m.get("xp_bonus") or 0))
         if para == "Raven":
             if resolvido:
-                if not obs:
+                cred = _credito_por_snapshot(m)
+                if cred is not None:
+                    if not obs:
+                        raven_conc += 1
+                    raven_missoes_xp += cred[0]
+                    raven_corr_xp += cred[1]
+                    raven_bonus_marcus_xp += cred[2]
+                elif not obs:
                     raven_conc += 1
                     raven_missoes_xp += 10
                     if eh_correcao:
                         raven_corr_xp += 15
-                raven_bonus_marcus_xp += xp_marcus
+                    raven_bonus_marcus_xp += xp_marcus
+                else:
+                    raven_bonus_marcus_xp += xp_marcus
             else:
                 if not obs:
                     raven_abertas += 1
@@ -358,21 +383,35 @@ def calcular_placar_agentes(
                         raven_estouradas += 1
         elif para == "Mercurio":
             if resolvido:
-                merc_conc += 1
-                merc_missoes_xp += 10
-                if eh_correcao:
-                    merc_corr_xp += 15
-                merc_bonus_marcus_xp += xp_marcus
+                cred = _credito_por_snapshot(m)
+                if cred is not None:
+                    merc_conc += 1
+                    merc_missoes_xp += cred[0]
+                    merc_corr_xp += cred[1]
+                    merc_bonus_marcus_xp += cred[2]
+                else:
+                    merc_conc += 1
+                    merc_missoes_xp += 10
+                    if eh_correcao:
+                        merc_corr_xp += 15
+                    merc_bonus_marcus_xp += xp_marcus
             else:
                 merc_abertas += 1
                 if _esta_estourado(m):
                     merc_estouradas += 1
         elif de == "Mercurio" and resolvido and not obs:
-            merc_conc += 1
-            merc_missoes_xp += 10
-            if eh_correcao:
-                merc_corr_xp += 15
-            merc_bonus_marcus_xp += xp_marcus
+            cred = _credito_por_snapshot(m)
+            if cred is not None:
+                merc_conc += 1
+                merc_missoes_xp += cred[0]
+                merc_corr_xp += cred[1]
+                merc_bonus_marcus_xp += cred[2]
+            else:
+                merc_conc += 1
+                merc_missoes_xp += 10
+                if eh_correcao:
+                    merc_corr_xp += 15
+                merc_bonus_marcus_xp += xp_marcus
 
     def _combo_e_sla(concluidas: int, abertas: int, estouradas: int) -> tuple[float, dict[str, Any]]:
         if estouradas > 0:
@@ -484,6 +523,22 @@ def calcular_meta_do_turno(
     """Devolve a próxima tarefa prioritária e recompensa/SLA por agente para eliminar esperas."""
     ordem_prio = {"urgente": 0, "alta": 1, "normal": 2, "baixa": 3}
 
+    _por_id_meta = {m.get("id"): m for m in caixa.get("mensagens", []) if m.get("id")}
+
+    def _raiz_meta(m: dict[str, Any]) -> dict[str, Any]:
+        vistos_m: set[str] = set()
+        atual_m = m
+        while True:
+            pai_m = str(atual_m.get("em_resposta_a") or "")
+            if not pai_m or pai_m in vistos_m or pai_m not in _por_id_meta:
+                return atual_m
+            vistos_m.add(str(atual_m.get("id") or ""))
+            atual_m = _por_id_meta[pai_m]
+
+    def _esta_pausado_meta(m: dict[str, Any]) -> bool:
+        ps = _raiz_meta(m).get("pausas") or []
+        return bool(ps) and not ps[-1].get("ate")
+
     def _melhor_para(alvo: str, combo: float) -> dict[str, Any] | None:
         candidatos = [
             m
@@ -491,6 +546,7 @@ def calcular_meta_do_turno(
             if not m.get("resolvido")
             and str(m.get("para") or "") == alvo
             and not _eh_observado_sem_acao(m)
+            and not _esta_pausado_meta(m)
         ]
         if not candidatos:
             return None
@@ -521,3 +577,391 @@ def calcular_meta_do_turno(
         "raven": _melhor_para("Raven", float(p_raven.get("combo", 1.0))),
         "mercurio": _melhor_para("Mercurio", float(p_merc.get("combo", 1.0))),
     }
+
+
+def montar_urgentes_lista(
+    msgs: list[dict[str, Any]],
+    prioritarios_msgs: list[dict[str, Any]],
+    eh_urgente_fn: Any,
+) -> list[dict[str, Any]]:
+    """Agrupa fios prioritários para o Radar preservando estado individual em fios mistos."""
+    por_id = {m.get("id"): m for m in msgs if m.get("id")}
+
+    def _raiz_de(m: dict[str, Any]) -> dict[str, Any]:
+        vistos: set[str] = set()
+        atual = m
+        while atual is not None:
+            pai = str(atual.get("em_resposta_a") or "")
+            if not pai or pai in vistos or pai not in por_id:
+                return atual
+            vistos.add(str(atual.get("id") or ""))
+            atual = por_id[pai]
+        return m
+
+    todos_por_raiz: dict[str, list[dict[str, Any]]] = {}
+    for m in msgs:
+        rid_m = str(_raiz_de(m).get("id") or "")
+        if rid_m:
+            todos_por_raiz.setdefault(rid_m, []).append(m)
+
+    threads: dict[str, dict[str, Any]] = {}
+    for m in prioritarios_msgs:
+        r = _raiz_de(m)
+        rid = str(r.get("id") or "")
+        slot = threads.setdefault(rid, {"raiz": r, "membros": []})
+        slot["membros"].append(m)
+
+    urgentes_lista: list[dict[str, Any]] = []
+    for rid, slot in threads.items():
+        raiz = slot["raiz"]
+        membros = slot["membros"]
+        todos_fio = sorted(
+            todos_por_raiz.get(rid, [raiz]),
+            key=lambda x: str(x.get("quando") or ""),
+        )
+        filhas_fio = [x for x in todos_fio if x.get("id") != rid]
+        prio_aberta = (
+            "urgente"
+            if any(eh_urgente_fn(x) for x in membros)
+            else (
+                "alta"
+                if any(str(x.get("prioridade") or "").lower() == "alta" for x in membros)
+                else "normal"
+            )
+        )
+        item = dict(raiz)
+        if not item.get("resolvido"):
+            item["prioridade"] = prio_aberta
+        item["_thread_prio_aberta"] = prio_aberta
+        item["_thread_msgs"] = len(membros)
+        item["_thread_abertos"] = sum(1 for x in todos_fio if not x.get("resolvido"))
+        item["_thread_resolvidos"] = sum(1 for x in todos_fio if x.get("resolvido"))
+        item["_thread_pecas"] = [
+            {
+                "id": x.get("id"),
+                "de": x.get("de"),
+                "para": x.get("para"),
+                "quando": x.get("quando"),
+                "assunto": x.get("assunto") or "",
+                "mensagem": str(x.get("mensagem") or "")[:360],
+                "acao_requerida": x.get("acao_requerida") or "",
+                "prioridade": x.get("prioridade") or "normal",
+                "modo": x.get("modo") or "",
+                "resolvido": bool(x.get("resolvido")),
+                "resolvido_em": x.get("resolvido_em") or "",
+                "resolvido_por": x.get("resolvido_por") or "",
+                "pausas": x.get("pausas") or [],
+            }
+            for x in filhas_fio
+        ]
+        item["_thread_ultima"] = max(
+            [str(raiz.get("quando") or "")] + [str(x.get("quando") or "") for x in todos_fio]
+        )
+        urgentes_lista.append(item)
+    urgentes_lista.sort(key=lambda x: x.get("_thread_ultima") or "", reverse=True)
+    return urgentes_lista
+
+
+_INVOCACOES_MESA_PATH = Path(__file__).resolve().parent / "invocacoes_goblin.json"
+
+
+def _normalizar_agente_mesa(valor: Any) -> str:
+    bruto = str(valor or "").strip()
+    low = bruto.lower()
+    if low in ("cao", "cão", "auditora", "cao auditora"):
+        return "Cão"
+    if low.startswith("mercur"):
+        return "Mercurio"
+    if low == "raven":
+        return "Raven"
+    if low == "marcus":
+        return "Marcus"
+    return bruto
+
+
+def _eh_da_cao(msg: dict[str, Any]) -> bool:
+    de = str(msg.get("de") or "").strip().lower()
+    if de in ("cao", "cão"):
+        return True
+    assunto = str(msg.get("assunto") or "")
+    corpo = str(msg.get("mensagem") or "")
+    if re.search(r"(?:^|\[|\b)(?:c[aã]o\s*[—:\-]|ordem\s+da\s+c[aã]o|auditoria\s+da\s+c[aã]o|—\s*c[aã]o\b)", f"{assunto}\n{corpo[-160:]}", re.I):
+        return True
+    return False
+
+
+def _classificar_tipo_mesa(msg: dict[str, Any]) -> str:
+    cat = str(msg.get("categoria") or "").strip().lower()
+    assunto = str(msg.get("assunto") or "").lower()
+    if cat == "campanha" or "campanha" in assunto:
+        return "campanha"
+    if cat == "post" or re.search(r"\b(?:post|story|stories|palco|publica[cç]|carrossel|reel)\b", assunto):
+        return "post"
+    if re.search(r"\b(?:projeto|nova\s+rota|camada\s+\d|criar\s+|feature)\b", assunto):
+        return "projeto"
+    if re.search(r"\b(?:ajuste|fix|corrig|melhor|bug|cerca|filtro|migalha|limpeza|higiene|radar|mesa)\b", assunto):
+        return "ajuste"
+    if cat in ("sistema", "geral"):
+        return cat
+    return "geral"
+
+
+def _leases_ativos_por_fio(inv_path: Path = _INVOCACOES_MESA_PATH, agora: datetime | None = None) -> dict[str, dict[str, Any]]:
+    agora_utc = agora or datetime.now(timezone.utc)
+    try:
+        dados = json.loads(inv_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    mapa: dict[str, dict[str, Any]] = {}
+    for inv in dados.get("invocacoes") or []:
+        if str(inv.get("estado") or "") != "em_curso":
+            continue
+        fio_id = str(inv.get("fio_id") or "").strip()
+        if not fio_id:
+            continue
+        exp_str = str(inv.get("lease_expira_em") or "").replace("Z", "+00:00")
+        try:
+            exp = datetime.fromisoformat(exp_str)
+            if exp.tzinfo is None:
+                exp = exp.replace(tzinfo=timezone.utc)
+            if exp <= agora_utc:
+                continue
+        except ValueError:
+            pass
+        desde_str = str(inv.get("pegou_em") or inv.get("quando") or "").replace("Z", "+00:00")
+        mins = 0
+        try:
+            ini = datetime.fromisoformat(desde_str)
+            if ini.tzinfo is None:
+                ini = ini.replace(tzinfo=timezone.utc)
+            mins = max(0, int((agora_utc - ini).total_seconds() // 60))
+        except ValueError:
+            mins = 0
+        mapa[fio_id] = {
+            "executando_por": _normalizar_agente_mesa(inv.get("citado") or inv.get("dono") or "Raven"),
+            "executando_desde": str(inv.get("pegou_em") or inv.get("quando") or ""),
+            "executando_min": mins,
+        }
+    return mapa
+
+
+def enriquecer_chamados_mesa(
+    mensagens: list[dict[str, Any]],
+    *,
+    inv_path: Path = _INVOCACOES_MESA_PATH,
+    agora: datetime | None = None,
+    sino_acompanhados: dict[str, str] | None = None,
+) -> list[dict[str, Any]]:
+    """Enriquece cada chamado para a aba Mesa com dono (incl. Cao), estado vivo/lease e tipo."""
+    leases = _leases_ativos_por_fio(inv_path=inv_path, agora=agora)
+    if sino_acompanhados is None:
+        try:
+            sino_acompanhados = json.loads((Path(__file__).resolve().parent / "pulso_goblin.json").read_text(encoding="utf-8")).get("sino_acompanhados") or {}
+        except (OSError, ValueError, AttributeError):
+            sino_acompanhados = {}
+    saida: list[dict[str, Any]] = []
+    for m in mensagens:
+        item = dict(m)
+        cid = str(item.get("id") or "")
+        pai_id = str(item.get("em_resposta_a") or "")
+        de_ef = "Cão" if _eh_da_cao(item) else _normalizar_agente_mesa(item.get("de") or "")
+        para_ef = _normalizar_agente_mesa(item.get("para") or "")
+        item["de_efetivo"] = de_ef
+        item["para_efetivo"] = para_ef
+        item["responsavel"] = para_ef or "Raven"
+        item["codigo_curto"] = f"#{cid.rsplit('_', 1)[-1][:6]}" if cid else ""
+        item["tipo_mesa"] = _classificar_tipo_mesa(item)
+        _vp = item.get("visto_por") if isinstance(item.get("visto_por"), dict) else {}
+        _sg = item.get("sino_goblin") if isinstance(item.get("sino_goblin"), dict) else {}
+        _sino_visto = str(_sg.get("quando") or _vp.get("Goblin") or "")
+        if not _sino_visto and cid in leases:
+            _sino_visto = str(leases[cid].get("executando_desde") or "")
+        item["sino_visto_em"] = _sino_visto
+        item["sino_modo"] = str(_sg.get("modo") or ("visto" if _sino_visto else ""))
+
+        if item.get("resolvido"):
+            item["estado_mesa"] = "fechado"
+            item["fechado_por"] = _normalizar_agente_mesa(item.get("resolvido_por") or "")
+        else:
+            lease = leases.get(cid) or (leases.get(pai_id) if pai_id else None)
+            if lease:
+                item["estado_mesa"] = "em_execucao"
+                item.update(lease)
+            else:
+                txt_all = f"{item.get('assunto') or ''} {item.get('acao_requerida') or ''}"
+                eh_aguard = (
+                    str(item.get("categoria") or "").lower() == "aprovacao"
+                    or para_ef == "Marcus"
+                    or bool(re.search(r"\b(?:aguardando|aval|decis[aã]o|aprova[cç][aã]o|bloquead)\b", txt_all, re.I))
+                )
+                if eh_aguard:
+                    item["estado_mesa"] = "aguardando"
+                    if re.search(r"\bmarcus\b", txt_all, re.I) or para_ef == "Marcus":
+                        quem = "Marcus"
+                    elif re.search(r"\bc[aã]o\b", txt_all, re.I):
+                        quem = "Cão"
+                    else:
+                        quem = para_ef or "Marcus"
+                    item["aguardando_quem"] = f"aguardando {quem}"
+                else:
+                    # Reaberto (Cao, 14/12): o mapa do pulso guarda a transicao
+                    # fechado->aberto; enquanto ela for a ultima vista, o fio
+                    # fica neste estado de regressao (nao e filtro novo de base).
+                    item["estado_mesa"] = "reaberto" if str((sino_acompanhados or {}).get(cid) or "") == "reaberto" else "aberto"
+        saida.append(item)
+    return saida
+
+
+def marcar_visto_goblin(
+    payload: dict[str, Any],
+    *,
+    chamados_path: Path | None = None,
+    lacunas_path: Path | None = None,
+) -> dict[str, Any]:
+    """Regista ciencia ou acompanhamento para destilacao do Goblin no chamado.
+
+    modo="visto": ciencia silenciosa (goblin-visto.mp4).
+    modo="acompanhando": ativa goblin-curioso-acompanhando.mp4 e grava contexto
+    estruturado sem PII em lacunas_goblin.json para destilacao.
+    """
+    alvo_id = str((payload or {}).get("id") or "").strip()
+    if not alvo_id:
+        raise ValueError("id do chamado obrigatorio")
+    modo = str((payload or {}).get("modo") or "acompanhando").strip().lower()
+    if modo not in ("visto", "acompanhando"):
+        modo = "acompanhando"
+    caminho = chamados_path or (Path(__file__).resolve().parent.parent / "canal_chamados_mercurio.json")
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    msgs = dados.get("mensagens") or []
+    agora_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    alvo_msg = None
+    for m in msgs:
+        if str(m.get("id") or "") == alvo_id:
+            vp = m.get("visto_por") if isinstance(m.get("visto_por"), dict) else {}
+            vp["Goblin"] = agora_iso
+            m["visto_por"] = vp
+            de_ef = "Cão" if _eh_da_cao(m) else _normalizar_agente_mesa(m.get("de") or "")
+            para_ef = _normalizar_agente_mesa(m.get("para") or "") or "Raven"
+            tipo_m = _classificar_tipo_mesa(m)
+            cod = f"#{alvo_id.rsplit('_', 1)[-1][:6]}"
+            m["sino_goblin"] = {
+                "modo": modo,
+                "quando": agora_iso,
+                "codigo": cod,
+                "dono": de_ef,
+                "responsavel": para_ef,
+                "tipo": tipo_m,
+            }
+            alvo_msg = m
+            break
+    if alvo_msg is None:
+        raise ValueError("chamado nao encontrado")
+    caminho.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    lacuna_gravada = False
+    if modo == "acompanhando":
+        try:
+            try:
+                from . import goblin_v2 as _gv2
+            except ImportError:
+                import goblin_v2 as _gv2
+            lp = lacunas_path or (Path(__file__).resolve().parent / "lacunas_goblin.json")
+            try:
+                ld = json.loads(lp.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                ld = {"lacunas": [], "correcoes": []}
+            if not isinstance(ld, dict):
+                ld = {"lacunas": [], "correcoes": []}
+            lista = list(ld.get("lacunas") or [])
+            sg = alvo_msg["sino_goblin"]
+            assunto_limpo, _ = _gv2.cercar_saida_boca(str(alvo_msg.get("assunto") or ""), limite=180)
+            acao_limpa, _ = _gv2.cercar_saida_boca(str(alvo_msg.get("acao_requerida") or ""), limite=140)
+            pergunta = f"[{sg['codigo']}] {assunto_limpo}".strip()[:240]
+            motivo = (
+                f"destilacao Mesa ({sg['tipo']} · dono:{sg['dono']} · resp:{sg['responsavel']})"
+                + (f" — {acao_limpa}" if acao_limpa else "")
+            )[:240]
+            if not any(str(x.get("pergunta") or "").startswith(f"[{sg['codigo']}]") for x in lista):
+                lista.insert(0, {
+                    "pergunta": pergunta,
+                    "motivo": motivo,
+                    "quando": agora_iso,
+                    "origem": "mesa_sino",
+                    "codigo": sg["codigo"],
+                    "dono": sg["dono"],
+                    "responsavel": sg["responsavel"],
+                    "tipo": sg["tipo"],
+                })
+                ld["lacunas"] = lista[:50]
+                lp.write_text(json.dumps(ld, ensure_ascii=False, indent=2), encoding="utf-8")
+                lacuna_gravada = True
+        except Exception:
+            lacuna_gravada = False
+
+    return {
+        "ok": True,
+        "id": alvo_id,
+        "modo": modo,
+        "sino_visto_em": agora_iso,
+        "sino_goblin": alvo_msg["sino_goblin"],
+        "lacuna_gravada": lacuna_gravada,
+    }
+
+
+def rastrear_chamados_vistos_goblin(
+    mensagens: list[dict[str, Any]],
+    mapa_anterior: dict[str, str] | None,
+    *,
+    inv_path: Path = _INVOCACOES_MESA_PATH,
+    agora: datetime | None = None,
+) -> tuple[dict[str, str], list[str]]:
+    """Acompanha chamados marcados com o sino do Goblin e sinaliza mudancas de estado."""
+    ant = dict(mapa_anterior or {})
+    enr = enriquecer_chamados_mesa(mensagens, inv_path=inv_path, agora=agora, sino_acompanhados=ant)
+    novo_mapa: dict[str, str] = {}
+    mudancas: list[str] = []
+    for item in enr:
+        cid = str(item.get("id") or "")
+        if not cid:
+            continue
+        if not str(item.get("sino_visto_em") or ""):
+            continue
+        est = str(item.get("estado_mesa") or "aberto")
+        # Reaberto (Cao, 14/12): fechado que volta a aberto e' regressao — reage
+        # 1x, guarda o estado no mapa do pulso e volta ao fluxo sem repetir.
+        if ant.get(cid) == "fechado" and est == "aberto":
+            novo_mapa[cid] = "reaberto"
+            assunto_r = " ".join(str(item.get("assunto") or "chamado").split())[:56]
+            mudancas.append(f"Sino: «{assunto_r}» reabriu após fechado (regressão) — vigia reacende")
+            continue
+        novo_mapa[cid] = est
+        if cid in ant and ant[cid] != est:
+            assunto = " ".join(str(item.get("assunto") or "chamado").split())[:56]
+            if est == "em_execucao":
+                quem = item.get("executando_por") or "agente"
+                mudancas.append(f"Sino: «{assunto}» entrou em execução ({quem})")
+            elif est == "fechado":
+                quem = item.get("fechado_por") or item.get("resolvido_por") or "agente"
+                mudancas.append(f"Sino: «{assunto}» foi fechado por {quem}")
+            elif est == "aguardando":
+                quem = item.get("aguardando_quem") or "aguardando"
+                mudancas.append(f"Sino: «{assunto}» passou para {quem}")
+            else:
+                mudancas.append(f"Sino: «{assunto}» mudou {ant[cid]} → {est}")
+    return novo_mapa, mudancas
+
+
+def deve_nascer_resolvido(item: dict[str, Any]) -> bool:
+    """Regra de fecho da Cao (#f45245): relatos Observado/briefing e respostas de fecho
+    sem acao_requerida ja nascem resolvidos para nao inflarem abertos/nao lidos."""
+    if str(item.get("acao_requerida") or "").strip():
+        return False
+    assunto = str(item.get("assunto") or "").strip()
+    modo = str(item.get("modo") or "").strip().lower()
+    if modo == "fecho":
+        return True
+    if re.match(r"^(?:observado|briefing|relato|sync|fecho)\b", assunto, re.I):
+        return True
+    if item.get("em_resposta_a") and re.search(r"\bfecho\b", assunto, re.I):
+        return True
+    return False

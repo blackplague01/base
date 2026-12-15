@@ -22,7 +22,9 @@ import { PalacioAtrasadosCard, PalacioHojeCard } from './PalacioHojeCard'
 import { PersonalizarHojeDrawer } from './PersonalizarHojeDrawer'
 import {
   usePreferenciasPainel,
+  ORDEM_BLOCOS_PADRAO,
   type BlocoHojeId,
+  type ColunaBloco,
 } from './preferenciasHoje'
 import {
   AAgendarCard,
@@ -38,7 +40,7 @@ import {
   PublicacoesHojeCard,
 } from './PublicacoesAtividadesHoje'
 
-const BLOCOS_ESQUERDA = new Set<BlocoHojeId>([
+const BLOCOS_ESQUERDA_PADRAO = new Set<BlocoHojeId>([
   'urgencias',
   'publicacoes',
   'falar',
@@ -131,9 +133,11 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
   )
 
   const urgentesMercurio =
+    mercurio.data?.urgentes_lista?.length ??
     mercurio.data?.prioritarios_abertos ??
     mercurio.data?.urgentes_abertos ??
-    (mercurio.data?.urgentes_lista?.length ?? 0)
+    0
+  const urgentesEstritos = mercurio.data?.urgentes_abertos ?? 0
   const pendentesMercurio = mercurio.data?.pendentes_mercurio ?? 0
 
   const clienteEditando =
@@ -141,6 +145,56 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
 
   const compacto = prefs.densidade === 'compacta'
   const permitidosPorFiltro = FILTRO_BLOCOS[filtro]
+
+  const colunaDe = (id: BlocoHojeId): ColunaBloco => {
+    const salvo = prefs.colunas?.[id]
+    if (salvo) return salvo
+    return BLOCOS_ESQUERDA_PADRAO.has(id) ? 'esquerda' : 'direita'
+  }
+
+  // Organização por clique (tap-to-place): funciona em mouse, toque e teclado.
+  // 1.º clique num bloco levanta-o; 2.º clique no destino (bloco ou coluna) solta.
+  const [levantadoId, setLevantadoId] = useState<BlocoHojeId | null>(null)
+  const [modoOrganizar, setModoOrganizar] = useState(false)
+
+  const moverBlocoPara = (origem: BlocoHojeId, destino: BlocoHojeId, colunaDestino?: ColunaBloco) => {
+    if (origem === destino && !colunaDestino) return
+    const novaOrdem = [...prefs.ordem_blocos]
+    const idxOrigem = novaOrdem.indexOf(origem)
+    const idxDestino = novaOrdem.indexOf(destino)
+    if (idxOrigem < 0 || idxDestino < 0) return
+    novaOrdem.splice(idxOrigem, 1)
+    const novoIdxDestino = novaOrdem.indexOf(destino)
+    novaOrdem.splice(novoIdxDestino, 0, origem)
+    const novasColunas = { ...prefs.colunas }
+    if (colunaDestino) novasColunas[origem] = colunaDestino
+    atualizarHoje({ ordem_blocos: novaOrdem, colunas: novasColunas })
+  }
+
+  const aoClicarHeader = (id: BlocoHojeId) => {
+    if (!modoOrganizar) return
+    if (levantadoId === null) {
+      setLevantadoId(id)
+    } else if (levantadoId === id) {
+      setLevantadoId(null)
+    } else {
+      moverBlocoPara(levantadoId, id, colunaDe(id))
+      setLevantadoId(null)
+    }
+  }
+
+  const aoClicarColuna = (coluna: ColunaBloco) => {
+    if (!modoOrganizar || !levantadoId) return
+    if (colunaDe(levantadoId) !== coluna) {
+      atualizarHoje({ colunas: { ...prefs.colunas, [levantadoId]: coluna } })
+    }
+    setLevantadoId(null)
+  }
+
+  const sairOrganizacao = () => {
+    setModoOrganizar(false)
+    setLevantadoId(null)
+  }
 
   const blocoVisivel = (id: BlocoHojeId): boolean => {
     if (prefs.ocultos.includes(id)) return false
@@ -210,6 +264,15 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
             dia={palacio.data?.dia}
             obrigacoes={obrigacoesPalacio}
             tarefas={tarefasPalacio}
+            auditoria={palacio.data?.auditoria}
+            atrasadas={palacio.data?.atrasados}
+            recentes={palacio.data?.recentes}
+            chamadosAbertos={palacio.data?.chamados_abertos}
+            governanca={palacio.data?.governanca}
+            emergencias={palacio.data?.emergencias}
+            chamados24h={palacio.data?.chamados_24h}
+            erroLigacao={palacio.isError}
+            agente
             compacto={compacto}
           />
         )
@@ -243,16 +306,72 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
     const conteudo = renderBlocoConteudo(id)
     if (!conteudo) return null
     const casa = CASA_DO_BLOCO[id]
+    const isOculto = prefs.ocultos.includes(id)
+    const estaLevantado = levantadoId === id
+    const ehAlvo = modoOrganizar && levantadoId !== null && levantadoId !== id
     return (
-      <div key={id} id={`hoje-bloco-${id}`} className="flex flex-col gap-1">
-        <div className="flex items-center justify-end px-1">
+      <div
+        key={id}
+        id={`hoje-bloco-${id}`}
+        className={`flex flex-col gap-1 rounded-[10px] transition ${
+          estaLevantado
+            ? 'opacity-50 outline outline-dashed outline-accent/70'
+            : ehAlvo
+              ? 'outline outline-2 outline-accent/60 bg-accent/5 cursor-pointer'
+              : ''
+        }`}
+      >
+        <div
+          role={modoOrganizar ? 'button' : undefined}
+          tabIndex={modoOrganizar ? 0 : undefined}
+          onClick={() => aoClicarHeader(id)}
+          onKeyDown={(e) => {
+            if (modoOrganizar && (e.key === 'Enter' || e.key === ' ')) {
+              e.preventDefault()
+              aoClicarHeader(id)
+            }
+          }}
+          className={`flex items-center justify-between px-1 ${
+            modoOrganizar ? 'cursor-pointer touch-manipulation' : ''
+          }`}
+          title={
+            modoOrganizar
+              ? estaLevantado
+                ? 'Levantado — clique no destino para soltar'
+                : levantadoId
+                  ? 'Clique para soltar aqui'
+                  : 'Clique para levantar este bloco'
+              : 'Ative Organizar para mover os blocos'
+          }
+        >
           <button
             type="button"
-            onClick={() => navegar(casa.area, casa.vista)}
+            onClick={(e) => {
+              e.stopPropagation()
+              atualizarHoje({
+                ocultos: isOculto
+                  ? prefs.ocultos.filter(i => i !== id)
+                  : [...prefs.ocultos, id],
+              })
+            }}
             className="rounded-full border border-line bg-panel px-2 py-0.5 text-[10px] font-medium text-muted transition hover:border-accent hover:text-txt"
+            title={isOculto ? 'Mostrar bloco' : 'Ocultar bloco'}
+          >
+            {isOculto ? '☰' : '×'}
+          </button>
+          <span className="text-[9px] font-medium text-muted select-none">
+            {modoOrganizar ? (estaLevantado ? '↑ ' : '⠿ ') : ''}{casa.nome}
+          </span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              navegar(casa.area, casa.vista)
+            }}
+            className="ml-2 rounded-full border border-line bg-panel px-1.5 py-0.5 text-[8px] font-medium text-muted transition hover:border-accent hover:text-txt"
             title={`Abrir casa ${casa.nome}`}
           >
-            Casa: {casa.nome} →
+            →
           </button>
         </div>
         {conteudo}
@@ -266,11 +385,11 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
   }
 
   const esquerda = prefs.ordem_blocos
-    .filter((id) => BLOCOS_ESQUERDA.has(id))
+    .filter((id) => colunaDe(id) === 'esquerda')
     .map(renderBloco)
     .filter(Boolean)
   const direita = prefs.ordem_blocos
-    .filter((id) => !BLOCOS_ESQUERDA.has(id))
+    .filter((id) => colunaDe(id) === 'direita')
     .map(renderBloco)
     .filter(Boolean)
   const listaUnica = prefs.ordem_blocos.map(renderBloco).filter(Boolean)
@@ -298,13 +417,87 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
         aoIrParaBloco={rolarPara}
       />
 
+      {/* Toggle global mostrar/ocultar todos os blocos + modo organizar por clique */}
+      <div className="flex flex-wrap items-center gap-2 text-[10px] text-muted">
+        <button
+          type="button"
+          onClick={() =>
+            atualizarHoje({
+              ocultos:
+                prefs.ocultos.length === ORDEM_BLOCOS_PADRAO.length
+                  ? []
+                  : [...ORDEM_BLOCOS_PADRAO],
+            })}
+          className="rounded border border-line bg-panel px-2 py-0.5 transition hover:border-accent hover:text-txt"
+          title="Mostrar ou ocultar todos os blocos"
+        >
+          {prefs.ocultos.length === ORDEM_BLOCOS_PADRAO.length ? '☰ Mostrar todos' : '× Ocultar todos'}
+        </button>
+        <span>
+          ({prefs.ocultos.length} de {ORDEM_BLOCOS_PADRAO.length} ocultos)
+        </span>
+        <button
+          type="button"
+          onClick={() => (modoOrganizar ? sairOrganizacao() : setModoOrganizar(true))}
+          className={`rounded border px-2 py-0.5 transition ${
+            modoOrganizar
+              ? 'border-accent bg-accent/15 text-txt'
+              : 'border-line bg-panel hover:border-accent hover:text-txt'
+          }`}
+          title="Organizar por clique: clique num bloco para levantar, clique no destino para soltar"
+        >
+          {modoOrganizar ? '✓ Organizando — Concluir' : '⠿ Organizar'}
+        </button>
+        {modoOrganizar && (
+          <span className="text-accent">
+            {levantadoId
+              ? `Levantado: ${CASA_DO_BLOCO[levantadoId].nome} — clique no destino ou na coluna`
+              : 'Clique no cabeçalho de um bloco para levantá-lo'}
+          </span>
+        )}
+      </div>
+
       {prefs.layout === 'colunas' && filtro === 'tudo' ? (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start">
-          <div className="flex min-w-0 flex-col gap-3">
+          <div
+            role={modoOrganizar && levantadoId ? 'button' : undefined}
+            tabIndex={modoOrganizar && levantadoId ? 0 : undefined}
+            onClick={() => aoClicarColuna('esquerda')}
+            onKeyDown={(e) => {
+              if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                aoClicarColuna('esquerda')
+              }
+            }}
+            className={`flex min-w-0 flex-col gap-3 rounded-[10px] transition ${
+              modoOrganizar && levantadoId
+                ? 'bg-accent/5 outline outline-dashed outline-accent/50 cursor-pointer'
+                : ''
+            }`}
+          >
             <CirculoAgentes mercurio={mercurio.data} atualizadoEm={atualizadoEm} />
             {esquerda}
           </div>
-          <div className="flex min-w-0 flex-col gap-3">{direita}</div>
+          <div
+            role={modoOrganizar && levantadoId ? 'button' : undefined}
+            tabIndex={modoOrganizar && levantadoId ? 0 : undefined}
+            onClick={() => aoClicarColuna('direita')}
+            onKeyDown={(e) => {
+              if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                aoClicarColuna('direita')
+              }
+            }}
+            className={`flex min-w-0 flex-col gap-3 rounded-[10px] transition ${
+              modoOrganizar && levantadoId
+                ? 'bg-accent/5 outline outline-dashed outline-accent/50 cursor-pointer'
+                : ''
+            }`}
+          >
+            {direita}
+          </div>
         </div>
       ) : (
         <div className="flex flex-col gap-3">
@@ -323,7 +516,8 @@ export function Hoje({ aoAbrirBusca }: { aoAbrirBusca?: () => void }) {
               onClick={() => rolarPara('urgencias')}
               className="text-warn hover:underline"
             >
-              {urgentesMercurio} urgente(s) no Radar
+              {urgentesMercurio} prioritário(s) no Radar
+              {urgentesEstritos > 0 ? ` · ${urgentesEstritos} urgente(s)` : ''}
             </button>
           ) : vencidos.length > 0 ? (
             <button

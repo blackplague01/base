@@ -80,7 +80,8 @@ function faseCliente(c: Cliente): { id: string; rotulo: string; cor: string; ord
 
 const OPCOES_GRUPO = [
   { id: '', rotulo: 'Sem grupo' },
-  { id: 'bloco_01_30', rotulo: 'Bloco 1 (30)' },
+  { id: 'bloco_01_30', rotulo: 'Bloco 1 · 30 (Follow-up)' },
+  { id: 'bloco_01', rotulo: 'Bloco 1 · Já contatados' },
   { id: 'bloco_02_30', rotulo: 'Bloco 2 (30)' },
   { id: 'bloco_03_30', rotulo: 'Bloco 3 (30)' },
 ]
