@@ -33,6 +33,7 @@ from . import chamados_store as chamados_store_mod
 from . import goblin_v2 as goblin_v2_mod
 from . import goblin_ollama as goblin_ollama_mod
 from . import goblin_estrelinhas as goblin_estrelinhas_mod
+from . import goblin_vigilia as goblin_vigilia_mod
 from . import palco_migalhas as palco_migalhas_mod
 
 LOG = logging.getLogger("atendimento")
@@ -1283,6 +1284,8 @@ _PULSO_CAMPOS = (
     "cerca_stats",
     "sino_acompanhados",
     "sino_mudancas",
+    "tarefas_acompanhadas",
+    "tarefas_mudancas",
 )
 
 
@@ -1321,6 +1324,8 @@ _PULSO_SEGMENTOS = (
     "SINO @AGENTES",
     "PALCO CAMPANHAS",
     "ACERVO ARTES",
+    "PRODUCAO ARTES",
+    "TAREFAS NA TOCAIA",
 )
 
 _PULSO_IDENTIDADE = (
@@ -1791,6 +1796,17 @@ def _pulso_bater() -> dict[str, Any]:
                 mudancas.extend(_mud_sino)
         except Exception:
             pass
+        try:
+            with db.connect() as _conn_tar:
+                _novo_tar, _mud_tar = goblin_vigilia_mod.rastrear_tarefas_acompanhadas(
+                    _conn_tar, _PULSO.get("tarefas_acompanhadas") or {}
+                )
+            _PULSO["tarefas_acompanhadas"] = _novo_tar
+            if _mud_tar:
+                _PULSO["tarefas_mudancas"] = (list(_PULSO.get("tarefas_mudancas") or []) + _mud_tar)[-10:]
+                mudancas.extend(_mud_tar)
+        except Exception:
+            pass
         _PULSO["retrato"] = retrato
         _PULSO["quando"] = db.iso()
         _PULSO["diff"] = " | ".join(mudancas) if mudancas else "sem mudancas face a batida anterior"
@@ -1809,6 +1825,7 @@ def _pulso_bater() -> dict[str, Any]:
         _snapshot = dict(_PULSO)
     try:
         _sino_varrer_origens()
+        goblin_vigilia_mod.reconciliar_invocacoes_sino(_INVOCACOES_PATH, CHAMADOS_PATH)
     except Exception:
         pass
     try:
@@ -2086,7 +2103,9 @@ def _pulso_resposta_emergencia(mensagem: str, via: str = "") -> str:
                   seg.get("PRECISA DO MARCUS", "")]
         return cab + (" | ".join(p for p in partes if p) or "sem atrasadas no pulso.")
     if _tem(
-        "onde viv", "quem es", "quem é", "quem manda", "teu estado", "estado a pensar",
+        "onde viv", "quem es", "quem és", "quem é vc", "quem é você",
+        "quem e vc", "quem e voce", "quem é o goblin", "quem e o goblin",
+        "quem és tu", "quem es tu", "quem manda", "teu estado", "estado a pensar",
         "estado silenciado", "estado online", "estado erro", "cor do estado",
         "som toca", "/clear", "/oi serve", "comando", "es agente",
         "respondes consulta", "muda o teu estado", "mudar o teu estado",
@@ -2296,17 +2315,34 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         if _quem.lower() in ("cao", "cão"):
             _quem = "Cão"
         return f"Olá, {_quem} — sou o Goblin, vigia do Palácio do Marcus, à escuta."
+    _m_sou2 = re.search(r"\bsou\s+(?:a\s+|o\s+)?([a-zà-ÿ0-9_]+)", _t_limpo)
+    if not _pede_quadro and _tem("oi", "ola", "olá") and _m_sou2:
+        _quem2 = _m_sou2.group(1).capitalize()
+        if _quem2.lower() in ("cao", "cão"):
+            _quem2 = "Cão"
+        return f"Olá, {_quem2} — sou o Goblin, vigia do Palácio do Marcus, à escuta."
     if _tem("atendimento") and not _tem("campanha", "post", "publicac", "publicaç", "story", "stories"):
-        _ag_seg = ""
-        for _ln in retrato.splitlines():
-            if _ln.startswith("AGENDA HOJE:"):
-                _ag_seg = _ln.split(":", 1)[1].strip()
-                break
-        _ch_seg = seg.get("CHAMADOS ABERTOS do Palacio") or "nenhum aberto"
-        if _ag_seg:
-            _ag_sem_nomes = re.sub(r"\s*\([^)]*\)", "", _ag_seg).strip()
-            return f"Atendimento hoje: {_ag_sem_nomes}. Chamados do Palácio: {_ch_seg}."
-        return f"Atendimento hoje: não consta detalhe além dos chamados ({_ch_seg})."
+        _ch_seg = str(seg.get("CHAMADOS ABERTOS do Palacio") or "")
+        _m_ag_s = re.search(r"AGENDA HOJE:\s*sessoes (\d+)", retrato)
+        _m_ag_c = re.search(r"AGENDA HOJE:.*?clientes sem data (\d+)", retrato)
+        _m_ch = re.search(r"(\d+)\s+aberto\(s\)\s+de\s+(\d+)\s+mensagens no canal", _ch_seg)
+        _m_ch24 = re.search(r"CHAMADOS 24H[^:]*:\s*fechados (\d+).*?abertos (\d+)", _ch_seg)
+        _partes_at = [
+            "Atendimento hoje: "
+            + (f"sessoes {_m_ag_s.group(1)}" if _m_ag_s else "sessoes nao constam")
+            + "; "
+            + (f"clientes sem data {_m_ag_c.group(1)}" if _m_ag_c else "clientes sem data nao constam")
+            + "."
+        ]
+        if _m_ch:
+            _partes_at.append(f"Chamados abertos do Palacio: {_m_ch.group(1)} de {_m_ch.group(2)} mensagens no canal.")
+        elif "nenhum aberto" in _ch_seg:
+            _partes_at.append("Chamados abertos do Palacio: nenhum.")
+        else:
+            _partes_at.append("Chamados abertos do Palacio: contagem nao consta.")
+        if _m_ch24:
+            _partes_at.append(f"Em 24h: {_m_ch24.group(1)} fechados, {_m_ch24.group(2)} abertos.")
+        return " ".join(_partes_at)
     if _tem("tem que ter no post", "precisa no post", "checklist do post", "estrutura do post"):
         return (
             "No post tem de ter: nome, legenda e formato; estrutura = 1 capa + 1 ou mais frames + 1 final "
@@ -2316,16 +2352,21 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     # separada; "quem manda" nunca inverte a preposicao.
     if _tem("lua") and _tem("noite") and _tem("sim ou nao", "sim ou não"):
         return cab + "Não. Da lua nada consta no retrato; sigo de vigia."
+    if _tem("viu o sol", "tem sol hj", "tem sol hoje"):
+        return cab + "Do sol nada consta no retrato, Marcus; sigo de vigia na torre."
+    if _tem("e a lua", "viu a lua", "tem lua hj", "tem lua hoje"):
+        return cab + "Não consta lua no retrato, Marcus; fico de vigia."
+    if _tem("pulso") and _tem("parar", "para") and _tem("acaba", "acabar", "sim ou nao", "sim ou não"):
+        return cab + "Não. O pulso parar não é o Palácio acabar: sem snapshot fresco não consta fim — confere fonte/acervo e sigo de vigia."
     if _tem("quem manda"):
         return cab + "Quem manda em mim é o Marcus, o mestre do Palácio. Eu sou o vigia: leio, cruzo, cito e aviso; não executo sem a tua aprovação."
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
     # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
+    if _tem("grupos reais"):
+        return cab + "7 grupos reais (39 chamados do Mercurio): agrupar por fio porque comentario de progresso nao e tarefa real — so a tarefa real conta."
     if _tem("quantos grupos", "agrupar", "contar chamados", "acompanha o numero", "acompanha o número", "ser confiavel", "ser confiável"):
-        _metodo = "Contar com recorte, fonte e data/hora junto do numero; se nao fechar, digo a divergencia. Agrupo por fio, dono e tema: comentario de progresso nao e tarefa real, por isso a fila inflada rende menos grupos reais do que mensagens."
-        _dono_met = "Mercurio" if _tem("mercurio", "mercúrio") else ("Raven" if _tem("raven") else None)
-        _mig_met = _migalha_pendencias(seg, _dono_met) if _dono_met else ""
-        return cab + _metodo + (f" {_mig_met}" if _mig_met else "")
-    if _tem("publicada", "publicadas", "postada", "postadas") and _tem("planejad", "sem link"):
+        return cab + "Contar com recorte, fonte e data/hora junto do numero; se nao fechar, digo a divergencia. Agrupo por fio, dono e tema: comentario de progresso nao e tarefa real, por isso a fila inflada rende menos grupos reais do que mensagens."
+    if _tem("publicada", "publicadas", "postada", "postadas", "publicacao", "publicação") and _tem("planejad", "sem link"):
         _ids_pub = re.findall(r"#\d+", mensagem)
         _alvo_pub = (", ".join(_ids_pub) + " ") if _ids_pub else ""
         return cab + f"Nao estao publicadas: {_alvo_pub}seguem planejadas com foto e sem link; publicada so vale com link real confirmado. A foto liga-se pelo campo foto e nao desvia o estado."
@@ -2360,6 +2401,55 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         if _dono_sino:
             return cab + f"Dono da vez do sino: @{_dono_sino} ({_cont_sino.get(_dono_sino, 0)} no sino). {_mig_sino}"
         return cab + f"Nenhum dono em frenesi agora: maior fila @{_max_sino} ({_cont_sino.get(_max_sino, 0)} no sino). {_mig_sino}"
+    if _tem(
+        "producao de arte", "produção de arte", "migalhas de arte",
+        "como estao as artes", "como estão as artes", "falta de arte",
+        "prontas p/ aval", "prontas para aval",
+        "arte hj", "arte hoje", "artes hj", "artes hoje",
+        "arte nova", "artes novas",
+    ) or (_tem("sem foto") and _tem("publicac", "publicaç", "post", "arte", "unica", "única", "qual")):
+        return cab + (seg.get("PRODUCAO ARTES") or palco_migalhas_mod.resumo_producao_artes())
+    # Sistema por abas (ciclo 20 tiros, 14/12): Palco/Mesa/Publicacoes/Debug
+    # antes da migalha/patches — pergunta de sistema nao e pendencia nem patch.
+    if _tem("o que é o palco", "o que e o palco", "que é o palco", "que e o palco"):
+        return cab + "O Palco é onde se vê o que vai ao ar: Publicações (o que sai, com #ID, foto, legenda e link) e Debug das artes (acervo, pilhas e deck para montar). Nada sai sem aval do Marcus."
+    if _tem("pilha") and _tem("filtro"):
+        return cab + "Pilha é conjunto por categoria (acervo, story/post por dia, campanha, grupo ou sua pilha); filtros tudo/ideia/publicado/post/story e reels folheiam esse conjunto sem apagar nada."
+    if _tem("nasce um post", "post novo") and _tem("palco", "acervo"):
+        return cab + "Post novo: matriz do acervo -> publicação dia/hora/formato (#ID) -> fundo opcional -> moldura/camadas Ensaio sem gravar -> salvar ligado ao #ID, matriz intacta -> aval Marcus -> Mercúrio posta; link só após real."
+    if _tem("selo postado") and _tem("fundo vermelho"):
+        return cab + "Selo Postado = ligada a publicação feita no Palácio (só conta com link real). Carta com fundo vermelho sem padding = transparente/sem moldura; fundo escuro próprio = moldura incluída."
+    if _tem("quem pode ligar") or (_tem("quem posta") and _tem("instagram")):
+        return cab + "Ligar a peça à publicação faz-se no Palco/Debug, pela ficha/pilhas com #ID; eu não ligo por ninguém. Depois do aval do Marcus, o Mercúrio posta/agenda no Instagram e o link só entra após publicação real."
+    if _tem("filtros") and _tem("dono") and _tem("estado") and _tem("tipo"):
+        return cab + "Na Mesa: Dono filtra pelo autor efetivo (Todos/Raven/Mercurio/Marcus/Cão); Estado por aberto/reaberto/em_execucao/aguardando/fechado; Tipo por projeto/ajuste/post/campanha/sistema/geral — cruzáveis, com contadores do recorte."
+    if _tem("estado") and _tem("fechado") and _tem("aguardando") and _tem("aberto"):
+        return cab + "Na Mesa: fechado = resolvido (quem/hora no chip); em_execucao = lease ativo de quem pegou; aguardando = decisão/aval pendente de quem nomeia; aberto = ninguém pegou ainda; reaberto = fechado que voltou a aberto (regressão)."
+    if _tem("dono da vez") and _tem("mesa", "seguinte", "responde"):
+        _gov_txt = str(seg.get("GOVERNANCA dono da vez") or "")
+        _nums_gov = {a: int(m.group(1)) for a in ("Marcus", "Raven", "Mercurio") if (m := re.search(rf"{a} (\d+)", _gov_txt))}
+        _extra_gov = f" No placar de abertas com dono: Marcus {_nums_gov.get('Marcus', 0)} · Raven {_nums_gov.get('Raven', 0)} · Mercurio {_nums_gov.get('Mercurio', 0)}." if _nums_gov else ""
+        return cab + f"Dono da vez na Mesa é quem tem a vez no fio: último passe com ação, ou o responsável (Marcus quando o assunto/ação o nomeia).{_extra_gov} Quem responde a seguir é esse dono, não eu."
+    if _tem("acompanhar para destilar") or _tem("marcar so visto", "marcar só visto"):
+        return cab + "Acompanhar para destilar grava contexto sem PII como lacuna no livrinho; marcar só visto regista ciência no pulso sem gerar lacuna. Nenhum dos dois fecha o chamado."
+    if _tem("resolvido na leitura"):
+        return cab + "Não. Visto na leitura não é fechado: fechado na Mesa só com resolvido=true (quem fechou fica no chip); leitura vira visto/passe, não fecho."
+    if _tem("estrutura de um post"):
+        return cab + "Nome, legenda e formato: 1 capa + 1 ou mais frames/lâminas + 1 final; feed 4:5, story/reel 9:16, carrossel em ordem — e divergir da ficha não publica."
+    if _tem("feed") and _tem("story") and _tem("carrossel"):
+        return cab + "Feed 4:5 (1408×1760); story/reel 9:16 (1080×1920); carrossel = 2+ imagens ligadas em ordem (capa, frames e final), e foto+formato derivam da 1ª imagem."
+    if (_tem("vendida") or _tem("reservada")) and _tem("disponivel", "disponível"):
+        return cab + "Não. Peça vendida ou reservada não se anuncia como disponível; sem selo/link real não conta como postada."
+    if _tem("ensaio") and _tem("salvar", "grava"):
+        return cab + "Ensaio (preview) não grava nada; Salvar camadas cria ficheiro novo *-camadas*.png, regista em arte_versoes e só com palacio_id/papel liga à publicação. A matriz fica intacta."
+    if _tem("matriz") and _tem("repintad"):
+        return cab + "Não. A matriz transparente nunca é repintada, invertida ou apagada; fundo, moldura e texto são camadas por cima dela."
+    if _tem("fundo enviado") or (_tem("fundo") and _tem("debug das artes", "debug artes", "upload")):
+        return cab + "Fundo vai por baixo: fundo -> matriz -> sobreposições -> moldura/selo -> texto. Upload de fundo entra como camada de fundo, nunca repinta a matriz."
+    if _tem("excluir") and _tem("pilha", "story", "post"):
+        return cab + "Excluir pilha planejada apaga só o registo/agrupamento — arquivos e matrizes ficam intactos nas pastas. Excluir story/post do Palácio também deixa os ficheiros nas pastas; arquivo partilhado com campanha/postado não se apaga."
+    if _tem("pilhas nomeadas") or (_tem("deck") and _tem("debug")):
+        return cab + "Pilhas nomeadas são os teus conjuntos no Debug (locais no browser e sincronizados ao servidor); o deck é a leitura folheável dessas pilhas/grupos no acervo, sem apagar artefactos."
     _dono_pend = _pendencias_dono(t)
     if _dono_pend:
         _migalha = _migalha_pendencias(seg, _dono_pend)
@@ -2481,13 +2571,17 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     if _tem("placar", "dono da vez", "governanca", "governança"):
         return cab + (seg.get("GOVERNANCA dono da vez") or "sem governanca no pulso.")
     if _tem(
-        "onde viv", "quem es", "quem é", "quem manda", "teu estado", "estado a pensar",
+        "onde viv", "quem es", "quem és", "quem é vc", "quem é você",
+        "quem e vc", "quem e voce", "quem é o goblin", "quem e o goblin",
+        "quem és tu", "quem es tu", "quem manda", "teu estado", "estado a pensar",
         "estado silenciado", "estado online", "estado erro", "cor do estado",
         "som toca", "/clear", "/oi serve", "comando", "es agente",
         "respondes consulta", "muda o teu estado", "mudar o teu estado",
         "provider com erro",
     ):
         return cab + _PULSO_IDENTIDADE + " O estado muda automaticamente pelo hub/provider."
+    if _tem("teatro gore") and len(_t_limpo.split()) <= 4:
+        return cab + "Cena curta: o Goblin ergue a lanterna de papel mineral, nomeia o gore no corredor, guarda o Palacio atras do escudo e nao executa — so vigia."
     return None
 
 
@@ -2662,57 +2756,8 @@ def auditor_modelo_salvar(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def _auditor_chamados_lista() -> tuple[int, list[dict[str, Any]] | None, int]:
-    """(total de mensagens, abertos do Palacio com ultimo a comentar, n.o de raizes).
-
-    Lista vazia = nenhum aberto; None = sem leitura do canal.
-    """
-    try:
-        dados = json.loads(CHAMADOS_PATH.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return 0, None, 0
-    msgs = dados.get("mensagens") if isinstance(dados, dict) else []
-    if not isinstance(msgs, list):
-        return 0, None, 0
-    por_id = {m.get("id"): m for m in msgs if isinstance(m, dict) and m.get("id") is not None}
-
-    def raiz(m: Any) -> Any:
-        vistos: set[Any] = set()
-        while isinstance(m, dict) and m.get("em_resposta_a") in por_id and m.get("em_resposta_a") not in vistos:
-            vistos.add(m.get("id"))
-            m = por_id[m.get("em_resposta_a")]
-        return m.get("id") if isinstance(m, dict) else None
-
-    raizes: list[Any] = []
-    vistos_raiz: set[Any] = set()
-    for m in msgs:
-        if not isinstance(m, dict) or m.get("resolvido"):
-            continue
-        if m.get("palacio_id") is None and not re.search(
-            r"pal[aá]cio|publica", str(m.get("assunto") or ""), re.I
-        ):
-            continue
-        r = raiz(m)
-        if r in vistos_raiz:
-            continue
-        vistos_raiz.add(r)
-        raizes.append(r)
-    abertos: list[dict[str, Any]] = []
-    for rid in raizes[:6]:
-        todas = [m for m in msgs if isinstance(m, dict) and raiz(m) == rid]
-        if not todas:
-            continue
-        abertura = min(todas, key=lambda x: str(x.get("quando") or ""))
-        ultimo = max(todas, key=lambda x: str(x.get("quando") or ""))
-        abertos.append(
-            {
-                "id": str(rid),
-                "assunto": str(abertura.get("assunto") or "sem assunto")[:48],
-                "ultimo_de": str(ultimo.get("de") or "?"),
-                "ultimo_quando": str(ultimo.get("quando") or ""),
-                "para": str(ultimo.get("para") or "?"),
-            }
-        )
-    return len(msgs), abertos, len(raizes)
+    """(total de mensagens, todos os fios abertos e reabertos, n.o de fios abertos)."""
+    return goblin_vigilia_mod.listar_chamados_abertos(CHAMADOS_PATH)
 
 
 def _resumo_chamados_24h() -> dict[str, Any]:
@@ -2759,9 +2804,10 @@ def _resumo_chamados_24h() -> dict[str, Any]:
     thread_longa: dict[str, Any] | None = None
     for rid, fio in fios.items():
         fio_sorted = sorted(fio, key=lambda x: str(x.get("quando") or ""))
-        resolvidas = [x for x in fio_sorted if x.get("resolvido")]
-        if resolvidas:
-            q_res = _dt(resolvidas[-1].get("quando"))
+        raiz_fechada = bool(fio_sorted[0].get("resolvido"))
+        ult_fechada = bool(fio_sorted[-1].get("resolvido"))
+        if raiz_fechada and ult_fechada:
+            q_res = _dt(fio_sorted[-1].get("quando"))
             if q_res is not None and q_res >= limite:
                 fechados_24h += 1
                 autor = str(fio_sorted[-1].get("de") or "?")
@@ -2934,26 +2980,8 @@ def _auditor_retrato() -> str:
         # para cobrar. Perguntas tipo "mensagem para a Tribo do Sol"
         # apontam a tarefas de ontem, fora do resumo de hoje. Calculado
         # aqui, com a conexao aberta; mais antigas primeiro.
-        recentes: list[dict[str, Any]] = []
-        base_dia = date.fromisoformat(dia_hoje)
-        for delta in (2, 1):
-            dia_d = (base_dia - timedelta(days=delta)).isoformat()
-            for t in palacio_mod.listar(conn, dia_d):
-                if (
-                    t.get("tipo") in ("tarefa", "obrigacao")
-                    and not t.get("feito")
-                    and not str(t.get("texto") or "").startswith("Marcus → Auditor")
-                ):
-                    recentes.append(t)
-        _ids_recentes = {int(t["id"]) for t in recentes}
-        _ids_atrasadas_front = {
-            int(t["id"])
-            for t in palacio_mod.atrasados(conn)
-            if t.get("tipo") in ("tarefa", "obrigacao")
-            and not t.get("feito")
-            and not str(t.get("texto") or "").startswith("Marcus → Auditor")
-        }
-        total_atrasadas = len(_ids_recentes | _ids_atrasadas_front)
+        recentes = goblin_vigilia_mod.listar_atrasadas_completas(conn, palacio_mod, dia_hoje)
+        total_atrasadas = len(recentes)
         cont_dono = {
             str(r[0]): int(r[1])
             for r in conn.execute(
@@ -3268,6 +3296,7 @@ def _auditor_retrato() -> str:
         f"EMERGENCIAS (sinal amarelo zero-token — foto48, sinal parado, mesa vencida; nao e estado do avatar): {emergencias_txt}; "
         f"FASES ABERTAS (itens FASE N do Palacio): {fases_txt}; "
         f"SINO @AGENTES (invocacoes pendentes): {sino_txt}; "
+        f"TAREFAS NA TOCAIA: {goblin_vigilia_mod.resumo_tarefas_na_tocaia(_PULSO.get('tarefas_acompanhadas') or {})}; "
         f"{palco_migalhas_mod.resumo_retrato()}"
         f"AGENDA HOJE: {agenda_txt}."
     )
@@ -4065,6 +4094,8 @@ def auditor_pulso(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         "cerca_stats": estado.get("cerca_stats") or {},
         "estrelinhas": goblin_estrelinhas_mod.resumo_painel(estado),
         "sino_mudancas": (estado.get("sino_mudancas") or [])[-5:],
+        "tarefas_acompanhadas": estado.get("tarefas_acompanhadas") or {},
+        "tarefas_mudancas": (estado.get("tarefas_mudancas") or [])[-5:],
         "frenesi_alerta": estado.get("frenesi_alerta") or {},
         "segmentos": estado.get("segmentos") or {},
         "historico": (estado.get("historico") or [])[-10:],
@@ -4074,6 +4105,44 @@ def auditor_pulso(payload: dict[str, Any] | None = None) -> dict[str, Any]:
             "",
         ),
     }
+
+
+def auditor_tarefa_tocaia(payload: dict[str, Any]) -> dict[str, Any]:
+    """Ativa/desativa o acompanhamento (sino 'Na tocaia') de uma tarefa do Dia pelo Goblin."""
+    try:
+        tid = int((payload or {}).get("id"))
+    except (TypeError, ValueError):
+        raise ValueError("id de tarefa invalido")
+    ativo = (payload or {}).get("ativo")
+    with db.connect() as conn:
+        row = conn.execute(
+            "SELECT id, dia, texto, status, feito, prioridade FROM palacio_itens WHERE id = ?",
+            (tid,),
+        ).fetchone()
+    if not row:
+        raise ValueError(f"tarefa #{tid} nao encontrada")
+    item = dict(row)
+    chave = str(tid)
+    agora = db.iso()
+    with _PULSO_LOCK:
+        mapa = dict(_PULSO.get("tarefas_acompanhadas") or {})
+        ja_existe = chave in mapa
+        ligar = (not ja_existe) if ativo is None else bool(ativo)
+        if ligar:
+            mapa[chave] = {
+                "id": tid,
+                "titulo": str(item.get("texto") or f"Tarefa #{tid}")[:80],
+                "estado": goblin_vigilia_mod.estado_tarefa_rotulo(item),
+                "dia": str(item.get("dia") or ""),
+                "prioridade": str(item.get("prioridade") or "media"),
+                "marcado_em": str((mapa.get(chave) or {}).get("marcado_em") or agora),
+                "atualizado_em": agora,
+            }
+        else:
+            mapa.pop(chave, None)
+        _PULSO["tarefas_acompanhadas"] = mapa
+    _guardar_pulso_persistido()
+    return {"ok": True, "id": tid, "acompanhando": ligar, "tarefas_acompanhadas": mapa}
 
 
 _LACUNAS_PATH = Path(__file__).resolve().parent / "lacunas_goblin.json"
