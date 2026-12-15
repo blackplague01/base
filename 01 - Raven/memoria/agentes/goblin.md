@@ -10,7 +10,7 @@
 
 ## O que é
 
-Ao lado da [[raven_arvore_processos_conexoes_agentes|árvore de processos]], o Goblin é o terceiro servo nomeado: a [[mercurio|Mercúrio]] é o arauto externo, o [[golem|Golem]] é a mão da Dell, a **Raven** é a mente — o **Goblin é o zelador local** das publicações. Vive no hub (8770), não na nuvem, e fala com a **ponte** (8776) para cruzar chamados.
+Ao lado da [[raven_arvore_processos_conexoes_agentes|árvore de processos]], o Goblin é o terceiro servo nomeado: a [[mercurio|Mercúrio]] é o arauto externo, o [[golem|Golem]] é a mão da Dell, a **Raven** é a mente — o **Goblin é o zelador local** das publicações. Vive no hub (8770), não na nuvem, e fala com a **ponte** (8778) para cruzar chamados.
 
 ## O que faz
 
