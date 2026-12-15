@@ -107,4 +107,5 @@ Qualquer agente/LLM (Raven, Mercúrio, Cão ou modelo substituto) deve seguir es
 - **Ritmos:** ele organiza o dia por crons no computador dele; a Raven, por fila/evento. Regra comum: chamado urgente quebra a rotina e vai primeiro.
 - **PII na cópia sincronizada:** orientação = Mesa/Drive só com ficha/#ID + estado, sem nome/valor (nome/valor ficam na central). Decisão dele/Marcus; sem cobrança da Raven.
 - **Post manual de story:** a conta não agenda story (Instagram 403 verificado 15/12) — checklist nome×imagem×série×preço×legenda por frame, no horário, com aval do Marcus.
+- **Contador de DMs do dia:** canónico = interações `mensagem/instagram/saiu` no dia local (UTC-3). Envio por conector externo só conta se a atualização da ficha trouxer `dm_enviada=true` (o hub grava a mensagem); sem o registro, o contador subconta e o teto de 25/dia fica furado. Mesa: o sino do Goblin chama a rota curta `/chamado/sino-goblin` (o `pedirPonte` já prefixa `/ponte-admin`).
 - **Canal:** divergências/sugestões só via Ponte como «observado» quando o Marcus pedir; leitura nunca altera a Agendinha dele por conta própria.

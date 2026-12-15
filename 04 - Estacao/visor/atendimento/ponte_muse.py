@@ -1073,8 +1073,13 @@ def _pauta_palacio_estendida() -> dict[str, Any]:
 
 
 def _dms_listas() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Listas operacionais da cota: enviadas hoje (UTC) e pendentes de DM."""
+    """Listas operacionais da cota: enviadas hoje (dia local -03) e pendentes de DM."""
     try:
+        from datetime import timedelta as _td_dm
+
+        _hoje_local_dm = (db.utcnow() - _td_dm(hours=3)).date()
+        _ini_dm = f"{_hoje_local_dm.isoformat()}T03:00:00+00:00"
+        _fim_dm = f"{(_hoje_local_dm + _td_dm(days=1)).isoformat()}T03:00:00+00:00"
         with db.connect() as con:
             enviadas = [
                 dict(r)
@@ -1083,8 +1088,9 @@ def _dms_listas() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
                     "c.instagram AS instagram, i.quando AS quando, i.texto AS texto "
                     "FROM interacoes i LEFT JOIN clientes c ON c.id = i.cliente_id "
                     "WHERE i.tipo = 'mensagem' AND i.canal = 'instagram' AND i.direcao = 'saiu' "
-                    "AND i.quando >= date('now') AND i.quando < date('now', '+1 day') "
-                    "ORDER BY i.quando, i.id"
+                    "AND i.quando >= ? AND i.quando < ? "
+                    "ORDER BY i.quando, i.id",
+                    (_ini_dm, _fim_dm),
                 ).fetchall()
             ]
             pendentes = [

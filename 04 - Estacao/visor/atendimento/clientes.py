@@ -1000,6 +1000,19 @@ def atualizar(conn, cliente_id: int, campos: dict[str, Any]) -> Cliente | None:
             situacao_depois=situacao_depois,
         )
 
+    if _verdade(campos.get("dm_enviada")):
+        interacoes.registrar(
+            conn,
+            cliente_id,
+            "mensagem",
+            canal="instagram",
+            direcao="saiu",
+            texto=_campo(campos.get("dm_texto"), 500)
+            or "DM enviada (conector externo)",
+            situacao_antes=situacao_antes,
+            situacao_depois=situacao_depois,
+        )
+
     return pegar(conn, cliente_id)
 
 

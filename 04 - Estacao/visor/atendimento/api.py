@@ -749,6 +749,10 @@ def cliente_update(payload: dict[str, Any]) -> dict[str, Any]:
         if situacao and not clientes_mod.situacao_valida(situacao):
             raise ValueError(f"situacao invalida: {situacao}")
         campos["situacao"] = situacao
+    if "dm_enviada" in payload:
+        campos["dm_enviada"] = payload["dm_enviada"]
+    if "dm_texto" in payload:
+        campos["dm_texto"] = payload["dm_texto"]
 
     conn = _conn()
     try:

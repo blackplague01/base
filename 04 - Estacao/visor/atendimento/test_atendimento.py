@@ -609,6 +609,17 @@ def testar_dms_pendentes_e_contador() -> None:
     )
     ok(final["dms_hoje"] == depois["dms_hoje"], "pendente nao deveria contar em dms_hoje")
 
+    # Envio pelo conector externo: a atualizacao da ficha com dm_enviada grava
+    # a interacao mensagem/saiu que o contador canonico le.
+    _antes_flag = api.status()["dms_hoje"]
+    api.cliente_update(
+        {"id": cliente_id, "situacao": "aguardando", "dm_enviada": True, "dm_texto": "DM via conector externo"}
+    )
+    ok(
+        api.status()["dms_hoje"] == _antes_flag + 1,
+        "dm_enviada na atualizacao deveria contar em dms_hoje",
+    )
+
     # A duplicata vale por direcao: o mesmo texto como "saiu" e como
     # "pendente" sao dois registros; o mesmo texto e direcao, um so.
     r1 = api.cliente_interacao(
@@ -654,8 +665,8 @@ def testar_dms_pendentes_e_contador() -> None:
     )
     fechamento = api.status()
     ok(
-        fechamento["dms_hoje"] == base["dms_hoje"] + 2,
-        "dms_hoje final deveria somar as duas 'saiu' de hoje",
+        fechamento["dms_hoje"] == base["dms_hoje"] + 3,
+        "dms_hoje final soma as duas 'saiu' diretas + a do dm_enviada",
     )
     ok(
         fechamento["dms_pendentes"] == base["dms_pendentes"] + 2,
