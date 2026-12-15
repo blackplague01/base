@@ -4,6 +4,7 @@ import {
   Activity,
   AlertTriangle,
   BarChart3,
+  Bell,
   BookOpen,
   CalendarClock,
   Check,
@@ -11,6 +12,7 @@ import {
   ChevronRight,
   Clock,
   Crown,
+  Eye,
   Feather,
   Layers,
   Link2,
@@ -485,6 +487,11 @@ export function PalacioHojeCard({
         lacuna_tempo?: string
         segmentos?: Record<string, string>
         estrelinhas?: GoblinEstrelinhasDados
+        tarefas_acompanhadas?: Record<
+          string,
+          { id: number; titulo: string; estado: string; dia: string; prioridade?: string; atualizado_em?: string }
+        >
+        tarefas_mudancas?: string[]
         frenesi_alerta?: { id?: string; citado?: string; frase?: string; quando?: string }
       }>(
         '/auditor/pulso?forcar=1',
@@ -494,6 +501,45 @@ export function PalacioHojeCard({
   })
   const pulsoDiff = pulsoQ.data?.diff || ''
   const pulsoLacuna = pulsoQ.data?.lacuna_tempo || ''
+  const tarefasTocaia = pulsoQ.data?.tarefas_acompanhadas ?? {}
+  const listaTocaia = useMemo(
+    () =>
+      Object.values(tarefasTocaia).sort(
+        (a, b) => (a.dia || '').localeCompare(b.dia || '') || a.id - b.id,
+      ),
+    [tarefasTocaia],
+  )
+  const vistoTooltip = useMemo(() => {
+    const b = pulsoQ.data?.batidas
+    const q = pulsoQ.data?.quando
+    if (!b) return 'Visto pelo Goblin na vigília do pulso'
+    const hora = q
+      ? new Date(q).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      : ''
+    return `Visto pelo Goblin no pulso #${b}${hora ? ` às ${hora}` : ''}`
+  }, [pulsoQ.data?.batidas, pulsoQ.data?.quando])
+  const ultimaMudancaTocaiaRef = useRef('')
+  useEffect(() => {
+    const muds = pulsoQ.data?.tarefas_mudancas ?? []
+    const ultima = muds[muds.length - 1] || ''
+    if (!ultima) return
+    if (!ultimaMudancaTocaiaRef.current) {
+      ultimaMudancaTocaiaRef.current = ultima
+      return
+    }
+    if (ultimaMudancaTocaiaRef.current !== ultima) {
+      ultimaMudancaTocaiaRef.current = ultima
+      if (somLigadoRef.current) tocarSinal()
+    }
+  }, [pulsoQ.data?.tarefas_mudancas])
+  const alternarTocaia = async (id: number) => {
+    try {
+      await post('/auditor/tarefa-tocaia', { id })
+      void queryClient.invalidateQueries({ queryKey: ['auditor-pulso'] })
+    } catch {
+      /* falha silenciosa se offline */
+    }
+  }
   const [perguntaPesada, setPerguntaPesada] = useState('')
   const [fichaAberta, setFichaAberta] = useState<string | null>(null)
   const [painelAberto, setPainelAberto] = useState<string | null>(null)
@@ -2590,6 +2636,41 @@ export function PalacioHojeCard({
               {auditoria.futuras_sem_foto.length} futuras sem foto ·{' '}
               {auditoria.fora_campanha.length} fora da campanha
             </div>
+            {listaTocaia.length > 0 && (
+              <div className="mt-2 rounded-[8px] border border-amber-400/35 bg-amber-400/10 p-2">
+                <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-amber-200">
+                  <Bell size={11} />
+                  <span>Na tocaia ({listaTocaia.length})</span>
+                </div>
+                <div className="mt-1 flex flex-col gap-1">
+                  {listaTocaia.map((t) => (
+                    <div key={`toc-${t.id}`} className="flex items-center gap-1.5 text-[11px] text-txt">
+                      <span className="font-mono text-[10px] font-bold text-amber-200">#{t.id}</span>
+                      <span className="min-w-0 flex-1 truncate">{t.titulo}</span>
+                      <span
+                        className={`shrink-0 rounded-full border px-1.5 py-0.2 text-[9.5px] font-semibold ${
+                          t.estado === 'feita'
+                            ? 'border-ok/45 bg-ok/15 text-ok'
+                            : t.estado === 'fazendo'
+                              ? 'border-sky-400/45 bg-sky-400/15 text-sky-200'
+                              : 'border-amber-400/45 bg-amber-400/15 text-amber-200'
+                        }`}
+                      >
+                        {t.estado}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void alternarTocaia(t.id)}
+                        title="Remover da tocaia do Goblin"
+                        className="shrink-0 text-[10px] text-muted hover:text-err"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -2639,6 +2720,9 @@ export function PalacioHojeCard({
                     etiqueta={`${o.subtarefa_de && !idsVisiveis.has(o.subtarefa_de) ? `↳ sub de #${o.subtarefa_de} · ` : ''}${o.hora || '--:--'} · obrigação${progressoDe(o) ? ` · ${progressoDe(o)}` : ''}`}
                     destaque
                     compacto={compacto}
+                    vistoTooltip={vistoTooltip}
+                    acompanhando={Boolean(tarefasTocaia[String(o.id)])}
+                    aoAlternarTocaia={() => void alternarTocaia(o.id)}
                     aoConcluir={() => marcarFeito.mutate({ id: o.id, feito: true })}
                     aoAdiar={() => atualizar.mutate({ id: o.id, dados: { dia: amanha, prazo: amanha } })}
                   />
@@ -2653,6 +2737,9 @@ export function PalacioHojeCard({
                     item={t}
                     etiqueta={`${t.subtarefa_de && !idsVisiveis.has(t.subtarefa_de) ? `↳ sub de #${t.subtarefa_de} · ` : ''}${t.prioridade}${t.materia ? ` · ${t.materia}` : ''}${progressoDe(t) ? ` · ${progressoDe(t)}` : ''}`}
                     compacto={compacto}
+                    vistoTooltip={vistoTooltip}
+                    acompanhando={Boolean(tarefasTocaia[String(t.id)])}
+                    aoAlternarTocaia={() => void alternarTocaia(t.id)}
                     aoConcluir={() => marcarFeito.mutate({ id: t.id, feito: true })}
                     aoAdiar={() => atualizar.mutate({ id: t.id, dados: { dia: amanha, prazo: amanha } })}
                   />
@@ -2906,6 +2993,9 @@ function LinhaPalacio({
   destaque,
   compacto,
   rotuloAdiar = '+1d',
+  vistoTooltip,
+  acompanhando,
+  aoAlternarTocaia,
   aoConcluir,
   aoAdiar,
 }: {
@@ -2914,6 +3004,9 @@ function LinhaPalacio({
   destaque?: boolean
   compacto?: boolean
   rotuloAdiar?: string
+  vistoTooltip?: string
+  acompanhando?: boolean
+  aoAlternarTocaia?: () => void
   aoConcluir: () => void
   aoAdiar: () => void
 }) {
@@ -2943,6 +3036,34 @@ function LinhaPalacio({
       </button>
 
       <div className="flex shrink-0 items-center gap-1">
+        {vistoTooltip && (
+          <span
+            title={vistoTooltip}
+            className="inline-flex items-center gap-1 rounded-[7px] border border-line/70 bg-bg/70 px-1.5 py-1 text-[10px] text-muted"
+          >
+            <Eye size={10} className="text-ok/80" />
+            <span>Visto</span>
+          </span>
+        )}
+        {aoAlternarTocaia && (
+          <button
+            type="button"
+            onClick={aoAlternarTocaia}
+            title={
+              acompanhando
+                ? 'Na tocaia do Goblin — clique para parar de acompanhar'
+                : 'Colocar esta tarefa na tocaia do Goblin (avisa no diff e som quando mudar)'
+            }
+            className={`touch-alvo inline-flex items-center gap-1 rounded-[7px] border px-2 py-1 text-[11px] transition ${
+              acompanhando
+                ? 'border-amber-400/55 bg-amber-400/15 font-medium text-amber-200'
+                : 'border-line bg-panel2 text-muted hover:border-amber-400/50 hover:text-amber-200'
+            }`}
+          >
+            <Bell size={11} />
+            <span>{acompanhando ? 'Na tocaia' : 'Acompanhar'}</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={aoAdiar}

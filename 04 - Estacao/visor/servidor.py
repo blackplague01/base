@@ -4307,6 +4307,7 @@ class Handler(BaseHTTPRequestHandler):
                 "/api/atendimento/auditor/perguntar": atendimento_api.auditor_perguntar,
                 "/api/atendimento/auditor/estado": atendimento_api.auditor_estado,
                 "/api/atendimento/auditor/pulso": atendimento_api.auditor_pulso,
+                "/api/atendimento/auditor/tarefa-tocaia": atendimento_api.auditor_tarefa_tocaia,
                 "/api/atendimento/auditor/lacunas": atendimento_api.auditor_lacuna_registar,
                 "/api/atendimento/auditor/mencao": atendimento_api.auditor_mencao_registar,
                 "/api/atendimento/auditor/invocacoes/marcar": atendimento_api.auditor_invocacao_marcar,

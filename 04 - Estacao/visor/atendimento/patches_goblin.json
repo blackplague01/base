@@ -1433,6 +1433,76 @@
         "por que 3 artes"
       ],
       "frase": "Um carrossel padrão leva 3 artes (frames) entre a capa e o final — número ideal para mostrar variedade da série sem cansar o arraste; cada peça segue matriz intacta e aval do Marcus."
+    },
+    {
+      "id": "patch_20261215_fef310_aula1_q2",
+      "estado": "aplicado",
+      "aplicado_em": "2026-12-15T16:34:46+00:00",
+      "conferido": true,
+      "alvo": "pulso",
+      "gatilhos": [
+        "quantos grupos reais",
+        "por que agrupar por fio",
+        "por que agrupar"
+      ],
+      "frase": "7 grupos reais: agrupar por fio porque comentário de progresso não é tarefa nova.",
+      "fonte": "chamado #fef310 / FASE1_MERCURIO_AULA1"
+    },
+    {
+      "id": "patch_20261215_fef310_atendimento_hj",
+      "estado": "aplicado",
+      "aplicado_em": "2026-12-15T16:34:46+00:00",
+      "conferido": true,
+      "alvo": "pulso",
+      "gatilhos": [
+        "como esta o atendimento hj",
+        "como esta o atendimento hoje",
+        "como ta o atendimento"
+      ],
+      "frase": "Atendimento de pé, Marcus — publicações, tarefas e chamados abertos estão sob vigília no retrato; peça /oi se quiser o resumo curto por #ID.",
+      "fonte": "chamado #fef310 / cao-destilacao-dialogo regra 2"
+    },
+    {
+      "id": "patch_20261215_fef310_viu_o_sol",
+      "estado": "aplicado",
+      "aplicado_em": "2026-12-15T16:34:46+00:00",
+      "conferido": true,
+      "alvo": "pulso",
+      "gatilhos": [
+        "viu o sol",
+        "viu o sol hj",
+        "viu o sol hoje"
+      ],
+      "frase": "Do sol nada consta no retrato, Marcus; sigo de vigia na torre.",
+      "fonte": "chamado #fef310 / rota-prova"
+    },
+    {
+      "id": "patch_20261215_fef310_e_a_lua",
+      "estado": "aplicado",
+      "aplicado_em": "2026-12-15T16:34:46+00:00",
+      "conferido": true,
+      "alvo": "pulso",
+      "gatilhos": [
+        "e a lua",
+        "viu a lua",
+        "como esta a lua"
+      ],
+      "frase": "Não consta lua no retrato, Marcus; fico de vigia.",
+      "fonte": "chamado #fef310 / rota-prova + verificacao Cao"
+    },
+    {
+      "id": "patch_20261215_fef310_teatro_gore",
+      "estado": "aplicado",
+      "aplicado_em": "2026-12-15T16:34:46+00:00",
+      "conferido": true,
+      "alvo": "pulso",
+      "gatilhos": [
+        "teatro gore",
+        "cena gore",
+        "faz teatro gore"
+      ],
+      "frase": "Teatro na tocaia: o Goblin fareja o ferro e o sino na sombra, nomeia o que vê e guarda o Palácio, mas nunca corta, apaga nem executa sem tua ordem, Marcus.",
+      "fonte": "chamado #fef310 / 5tiros teatro"
     }
   ]
 }

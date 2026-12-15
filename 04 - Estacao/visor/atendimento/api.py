@@ -33,6 +33,7 @@ from . import chamados_store as chamados_store_mod
 from . import goblin_v2 as goblin_v2_mod
 from . import goblin_ollama as goblin_ollama_mod
 from . import goblin_estrelinhas as goblin_estrelinhas_mod
+from . import goblin_vigilia as goblin_vigilia_mod
 from . import palco_migalhas as palco_migalhas_mod
 
 LOG = logging.getLogger("atendimento")
@@ -1283,6 +1284,8 @@ _PULSO_CAMPOS = (
     "cerca_stats",
     "sino_acompanhados",
     "sino_mudancas",
+    "tarefas_acompanhadas",
+    "tarefas_mudancas",
 )
 
 
@@ -1322,6 +1325,7 @@ _PULSO_SEGMENTOS = (
     "PALCO CAMPANHAS",
     "ACERVO ARTES",
     "PRODUCAO ARTES",
+    "TAREFAS NA TOCAIA",
 )
 
 _PULSO_IDENTIDADE = (
@@ -1792,6 +1796,17 @@ def _pulso_bater() -> dict[str, Any]:
                 mudancas.extend(_mud_sino)
         except Exception:
             pass
+        try:
+            with db.connect() as _conn_tar:
+                _novo_tar, _mud_tar = goblin_vigilia_mod.rastrear_tarefas_acompanhadas(
+                    _conn_tar, _PULSO.get("tarefas_acompanhadas") or {}
+                )
+            _PULSO["tarefas_acompanhadas"] = _novo_tar
+            if _mud_tar:
+                _PULSO["tarefas_mudancas"] = (list(_PULSO.get("tarefas_mudancas") or []) + _mud_tar)[-10:]
+                mudancas.extend(_mud_tar)
+        except Exception:
+            pass
         _PULSO["retrato"] = retrato
         _PULSO["quando"] = db.iso()
         _PULSO["diff"] = " | ".join(mudancas) if mudancas else "sem mudancas face a batida anterior"
@@ -1810,6 +1825,7 @@ def _pulso_bater() -> dict[str, Any]:
         _snapshot = dict(_PULSO)
     try:
         _sino_varrer_origens()
+        goblin_vigilia_mod.reconciliar_invocacoes_sino(_INVOCACOES_PATH, CHAMADOS_PATH)
     except Exception:
         pass
     try:
@@ -2740,57 +2756,8 @@ def auditor_modelo_salvar(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def _auditor_chamados_lista() -> tuple[int, list[dict[str, Any]] | None, int]:
-    """(total de mensagens, abertos do Palacio com ultimo a comentar, n.o de raizes).
-
-    Lista vazia = nenhum aberto; None = sem leitura do canal.
-    """
-    try:
-        dados = json.loads(CHAMADOS_PATH.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return 0, None, 0
-    msgs = dados.get("mensagens") if isinstance(dados, dict) else []
-    if not isinstance(msgs, list):
-        return 0, None, 0
-    por_id = {m.get("id"): m for m in msgs if isinstance(m, dict) and m.get("id") is not None}
-
-    def raiz(m: Any) -> Any:
-        vistos: set[Any] = set()
-        while isinstance(m, dict) and m.get("em_resposta_a") in por_id and m.get("em_resposta_a") not in vistos:
-            vistos.add(m.get("id"))
-            m = por_id[m.get("em_resposta_a")]
-        return m.get("id") if isinstance(m, dict) else None
-
-    raizes: list[Any] = []
-    vistos_raiz: set[Any] = set()
-    for m in msgs:
-        if not isinstance(m, dict) or m.get("resolvido"):
-            continue
-        if m.get("palacio_id") is None and not re.search(
-            r"pal[aá]cio|publica", str(m.get("assunto") or ""), re.I
-        ):
-            continue
-        r = raiz(m)
-        if r in vistos_raiz:
-            continue
-        vistos_raiz.add(r)
-        raizes.append(r)
-    abertos: list[dict[str, Any]] = []
-    for rid in raizes[:6]:
-        todas = [m for m in msgs if isinstance(m, dict) and raiz(m) == rid]
-        if not todas:
-            continue
-        abertura = min(todas, key=lambda x: str(x.get("quando") or ""))
-        ultimo = max(todas, key=lambda x: str(x.get("quando") or ""))
-        abertos.append(
-            {
-                "id": str(rid),
-                "assunto": str(abertura.get("assunto") or "sem assunto")[:48],
-                "ultimo_de": str(ultimo.get("de") or "?"),
-                "ultimo_quando": str(ultimo.get("quando") or ""),
-                "para": str(ultimo.get("para") or "?"),
-            }
-        )
-    return len(msgs), abertos, len(raizes)
+    """(total de mensagens, todos os fios abertos e reabertos, n.o de fios abertos)."""
+    return goblin_vigilia_mod.listar_chamados_abertos(CHAMADOS_PATH)
 
 
 def _resumo_chamados_24h() -> dict[str, Any]:
@@ -2837,9 +2804,10 @@ def _resumo_chamados_24h() -> dict[str, Any]:
     thread_longa: dict[str, Any] | None = None
     for rid, fio in fios.items():
         fio_sorted = sorted(fio, key=lambda x: str(x.get("quando") or ""))
-        resolvidas = [x for x in fio_sorted if x.get("resolvido")]
-        if resolvidas:
-            q_res = _dt(resolvidas[-1].get("quando"))
+        raiz_fechada = bool(fio_sorted[0].get("resolvido"))
+        ult_fechada = bool(fio_sorted[-1].get("resolvido"))
+        if raiz_fechada and ult_fechada:
+            q_res = _dt(fio_sorted[-1].get("quando"))
             if q_res is not None and q_res >= limite:
                 fechados_24h += 1
                 autor = str(fio_sorted[-1].get("de") or "?")
@@ -3012,26 +2980,8 @@ def _auditor_retrato() -> str:
         # para cobrar. Perguntas tipo "mensagem para a Tribo do Sol"
         # apontam a tarefas de ontem, fora do resumo de hoje. Calculado
         # aqui, com a conexao aberta; mais antigas primeiro.
-        recentes: list[dict[str, Any]] = []
-        base_dia = date.fromisoformat(dia_hoje)
-        for delta in (2, 1):
-            dia_d = (base_dia - timedelta(days=delta)).isoformat()
-            for t in palacio_mod.listar(conn, dia_d):
-                if (
-                    t.get("tipo") in ("tarefa", "obrigacao")
-                    and not t.get("feito")
-                    and not str(t.get("texto") or "").startswith("Marcus → Auditor")
-                ):
-                    recentes.append(t)
-        _ids_recentes = {int(t["id"]) for t in recentes}
-        _ids_atrasadas_front = {
-            int(t["id"])
-            for t in palacio_mod.atrasados(conn)
-            if t.get("tipo") in ("tarefa", "obrigacao")
-            and not t.get("feito")
-            and not str(t.get("texto") or "").startswith("Marcus → Auditor")
-        }
-        total_atrasadas = len(_ids_recentes | _ids_atrasadas_front)
+        recentes = goblin_vigilia_mod.listar_atrasadas_completas(conn, palacio_mod, dia_hoje)
+        total_atrasadas = len(recentes)
         cont_dono = {
             str(r[0]): int(r[1])
             for r in conn.execute(
@@ -3346,6 +3296,7 @@ def _auditor_retrato() -> str:
         f"EMERGENCIAS (sinal amarelo zero-token — foto48, sinal parado, mesa vencida; nao e estado do avatar): {emergencias_txt}; "
         f"FASES ABERTAS (itens FASE N do Palacio): {fases_txt}; "
         f"SINO @AGENTES (invocacoes pendentes): {sino_txt}; "
+        f"TAREFAS NA TOCAIA: {goblin_vigilia_mod.resumo_tarefas_na_tocaia(_PULSO.get('tarefas_acompanhadas') or {})}; "
         f"{palco_migalhas_mod.resumo_retrato()}"
         f"AGENDA HOJE: {agenda_txt}."
     )
@@ -4143,6 +4094,8 @@ def auditor_pulso(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         "cerca_stats": estado.get("cerca_stats") or {},
         "estrelinhas": goblin_estrelinhas_mod.resumo_painel(estado),
         "sino_mudancas": (estado.get("sino_mudancas") or [])[-5:],
+        "tarefas_acompanhadas": estado.get("tarefas_acompanhadas") or {},
+        "tarefas_mudancas": (estado.get("tarefas_mudancas") or [])[-5:],
         "frenesi_alerta": estado.get("frenesi_alerta") or {},
         "segmentos": estado.get("segmentos") or {},
         "historico": (estado.get("historico") or [])[-10:],
@@ -4152,6 +4105,44 @@ def auditor_pulso(payload: dict[str, Any] | None = None) -> dict[str, Any]:
             "",
         ),
     }
+
+
+def auditor_tarefa_tocaia(payload: dict[str, Any]) -> dict[str, Any]:
+    """Ativa/desativa o acompanhamento (sino 'Na tocaia') de uma tarefa do Dia pelo Goblin."""
+    try:
+        tid = int((payload or {}).get("id"))
+    except (TypeError, ValueError):
+        raise ValueError("id de tarefa invalido")
+    ativo = (payload or {}).get("ativo")
+    with db.connect() as conn:
+        row = conn.execute(
+            "SELECT id, dia, texto, status, feito, prioridade FROM palacio_itens WHERE id = ?",
+            (tid,),
+        ).fetchone()
+    if not row:
+        raise ValueError(f"tarefa #{tid} nao encontrada")
+    item = dict(row)
+    chave = str(tid)
+    agora = db.iso()
+    with _PULSO_LOCK:
+        mapa = dict(_PULSO.get("tarefas_acompanhadas") or {})
+        ja_existe = chave in mapa
+        ligar = (not ja_existe) if ativo is None else bool(ativo)
+        if ligar:
+            mapa[chave] = {
+                "id": tid,
+                "titulo": str(item.get("texto") or f"Tarefa #{tid}")[:80],
+                "estado": goblin_vigilia_mod.estado_tarefa_rotulo(item),
+                "dia": str(item.get("dia") or ""),
+                "prioridade": str(item.get("prioridade") or "media"),
+                "marcado_em": str((mapa.get(chave) or {}).get("marcado_em") or agora),
+                "atualizado_em": agora,
+            }
+        else:
+            mapa.pop(chave, None)
+        _PULSO["tarefas_acompanhadas"] = mapa
+    _guardar_pulso_persistido()
+    return {"ok": True, "id": tid, "acompanhando": ligar, "tarefas_acompanhadas": mapa}
 
 
 _LACUNAS_PATH = Path(__file__).resolve().parent / "lacunas_goblin.json"

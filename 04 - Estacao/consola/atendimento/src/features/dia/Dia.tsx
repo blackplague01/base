@@ -1,4 +1,4 @@
-import { CalendarCheck2, CheckCircle2, Clock } from 'lucide-react'
+import { CalendarCheck2, CheckCircle2, ChevronDown, ChevronRight, Clock, MessageSquare } from 'lucide-react'
 import { useState } from 'react'
 import { hoje } from '../../lib/format'
 import {
@@ -18,15 +18,21 @@ export function Dia() {
   const fechar = useFecharPalacio()
   const reabrir = useReabrirPalacio()
   const [conclusao, setConclusao] = useState('')
+  const [chatAberto, setChatAberto] = useState(false)
 
-  const tarefas = (palacio.data?.dia?.tarefas ?? []).filter(
+  const ehHistoricoChat = (texto?: string) =>
+    (texto || '').trim().startsWith('Marcus → Auditor')
+
+  const todasTarefasDia = (palacio.data?.dia?.tarefas ?? []).filter(
     (t) => t.tipo !== 'publicacao',
   )
+  const historicoChatDia = todasTarefasDia.filter((t) => ehHistoricoChat(t.texto))
+  const tarefas = todasTarefasDia.filter((t) => !ehHistoricoChat(t.texto))
   const obrigacoes = (palacio.data?.dia?.obrigacoes ?? []).filter(
-    (o) => o.tipo !== 'publicacao',
+    (o) => o.tipo !== 'publicacao' && !ehHistoricoChat(o.texto),
   )
   const atrasados = (palacio.data?.atrasados ?? []).filter(
-    (a) => a.tipo !== 'publicacao',
+    (a) => a.tipo !== 'publicacao' && !ehHistoricoChat(a.texto),
   )
 
   const abertasHoje = [...obrigacoes, ...tarefas].filter(
@@ -143,6 +149,33 @@ export function Dia() {
           />
           <PalacioAtrasadosCard atrasados={atrasados} recolherApos={20} />
         </div>
+      )}
+
+      {historicoChatDia.length > 0 && (
+        <section className="rounded-[12px] border border-line/80 bg-panel/70">
+          <button
+            type="button"
+            onClick={() => setChatAberto((v) => !v)}
+            className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[12px] text-muted hover:text-txt"
+          >
+            {chatAberto ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+            <MessageSquare size={13} className="text-accent" />
+            <span className="font-medium">Histórico do chat com o Goblin</span>
+            <span className="ml-auto font-mono text-[11px] tabular-nums">
+              {historicoChatDia.length} registro(s) fora da fila de tarefas
+            </span>
+          </button>
+          {chatAberto && (
+            <div className="divide-y divide-line/50 border-t border-line/70 px-4 py-2 text-[11.5px] text-muted">
+              {historicoChatDia.map((h) => (
+                <div key={h.id} className="flex items-center justify-between gap-2 py-1.5">
+                  <span className="truncate">{h.texto}</span>
+                  <span className="shrink-0 font-mono text-[10px]">#{h.id}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       )}
     </div>
   )
