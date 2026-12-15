@@ -1342,13 +1342,21 @@ def arquivar_resolvidos_antigos(
     }
 
 
-def listar_chamados(caminho: Path | None = None) -> dict[str, Any]:
+def listar_chamados(
+    caminho: Path | None = None,
+    *,
+    estado: str = "todos",
+    limite: int = 30,
+    offset: int = 0,
+) -> dict[str, Any]:
     """Lista a caixa. Um GET é só leitura: ==nunca marca como lido==.
 
     Quem marca é a ação (responder/resolver). Assim «o que está pendente para
     mim» sobrevive à ausência do agente — olhar não consome estado. E as
     contagens correm sobre a caixa inteira, não sobre a última página, para que
     `/chamados` e `/index` nunca discordem sobre a mesma verdade.
+    Filtros opcionais: `estado` (`todos|abertos|fechados`), `limite` (1..200)
+    e `offset` (>= 0) sobre a lista ordenada mais recente primeiro.
     """
     alvo = caminho or CHAMADOS_PATH_PADRAO
     caixa = _ler_caixa_chamados(alvo)
@@ -1359,6 +1367,16 @@ def listar_chamados(caminho: Path | None = None) -> dict[str, Any]:
     nao_lidos_para_mercurio = sum(
         1 for m in abertas if m.get("para") == "Mercurio" and not m.get("lido_por_mercurio")
     )
+    est_norm = str(estado or "todos").strip().lower()
+    if est_norm == "abertos":
+        base = abertas
+    elif est_norm in ("fechados", "resolvidos"):
+        base = [m for m in msgs if m.get("resolvido")]
+    else:
+        base = msgs
+    lim = max(1, min(200, int(limite or 30)))
+    off = max(0, int(offset or 0))
+    ordenadas = _ordenar_chamados(base)
     return {
         "ok": True,
         "total": len(msgs),
@@ -1366,7 +1384,11 @@ def listar_chamados(caminho: Path | None = None) -> dict[str, Any]:
         "urgentes_abertos": len(urgentes),
         "prioritarios_abertos": len(prioritarios),
         "nao_lidos_para_mercurio": nao_lidos_para_mercurio,
-        "mensagens": _ordenar_chamados(msgs[-30:]),
+        "filtrado_total": len(ordenadas),
+        "estado": est_norm,
+        "limite": lim,
+        "offset": off,
+        "mensagens": ordenadas[off : off + lim],
     }
 
 
@@ -2149,7 +2171,16 @@ class PonteMuseHandler(BaseHTTPRequestHandler):
                 res = api.agenda_unificada(params)
                 self._responder_json(res, 200, rota=rota, detalhe="agenda")
             elif rota == "/chamados":
-                res = listar_chamados()
+                est_q = str((params.get("estado") or ["todos"])[0]).strip()
+                try:
+                    lim_q = int(str((params.get("limite") or ["30"])[0]))
+                except ValueError:
+                    lim_q = 30
+                try:
+                    off_q = int(str((params.get("offset") or ["0"])[0]))
+                except ValueError:
+                    off_q = 0
+                res = listar_chamados(estado=est_q, limite=lim_q, offset=off_q)
                 self._responder_json(res, 200, rota=rota, detalhe=f"chamados={res['total']}")
             elif rota == "/mesa":
                 res = ler_mesa_debate()

@@ -2633,7 +2633,7 @@ export function PalacioHojeCard({
               <div key={c.id} className="mt-1 truncate text-[11px] text-txt">
                 <span className="font-mono font-bold">{c.id}</span> {c.assunto}{' '}
                 <span className="text-muted">
-                  (último @{c.ultimo_de} em {c.ultimo_quando}, para {c.para})
+                  (último @{c.ultimo_de} em {c.ultimo_quando ? dataHoraLocal(c.ultimo_quando) : '—'}, para {c.para})
                 </span>
               </div>
             ))}
