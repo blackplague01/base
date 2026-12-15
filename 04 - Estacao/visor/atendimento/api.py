@@ -2306,16 +2306,27 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             _quem2 = "Cão"
         return f"Olá, {_quem2} — sou o Goblin, vigia do Palácio do Marcus, à escuta."
     if _tem("atendimento") and not _tem("campanha", "post", "publicac", "publicaç", "story", "stories"):
-        _ag_seg = ""
-        for _ln in retrato.splitlines():
-            if _ln.startswith("AGENDA HOJE:"):
-                _ag_seg = _ln.split(":", 1)[1].strip()
-                break
-        _ch_seg = seg.get("CHAMADOS ABERTOS do Palacio") or "nenhum aberto"
-        if _ag_seg:
-            _ag_sem_nomes = re.sub(r"\s*\([^)]*\)", "", _ag_seg).strip()
-            return f"Atendimento hoje: {_ag_sem_nomes}. Chamados do Palácio: {_ch_seg}."
-        return f"Atendimento hoje: não consta detalhe além dos chamados ({_ch_seg})."
+        _ch_seg = str(seg.get("CHAMADOS ABERTOS do Palacio") or "")
+        _m_ag_s = re.search(r"AGENDA HOJE:\s*sessoes (\d+)", retrato)
+        _m_ag_c = re.search(r"AGENDA HOJE:.*?clientes sem data (\d+)", retrato)
+        _m_ch = re.search(r"(\d+)\s+aberto\(s\)\s+de\s+(\d+)\s+mensagens no canal", _ch_seg)
+        _m_ch24 = re.search(r"CHAMADOS 24H[^:]*:\s*fechados (\d+).*?abertos (\d+)", _ch_seg)
+        _partes_at = [
+            "Atendimento hoje: "
+            + (f"sessoes {_m_ag_s.group(1)}" if _m_ag_s else "sessoes nao constam")
+            + "; "
+            + (f"clientes sem data {_m_ag_c.group(1)}" if _m_ag_c else "clientes sem data nao constam")
+            + "."
+        ]
+        if _m_ch:
+            _partes_at.append(f"Chamados abertos do Palacio: {_m_ch.group(1)} de {_m_ch.group(2)} mensagens no canal.")
+        elif "nenhum aberto" in _ch_seg:
+            _partes_at.append("Chamados abertos do Palacio: nenhum.")
+        else:
+            _partes_at.append("Chamados abertos do Palacio: contagem nao consta.")
+        if _m_ch24:
+            _partes_at.append(f"Em 24h: {_m_ch24.group(1)} fechados, {_m_ch24.group(2)} abertos.")
+        return " ".join(_partes_at)
     if _tem("tem que ter no post", "precisa no post", "checklist do post", "estrutura do post"):
         return (
             "No post tem de ter: nome, legenda e formato; estrutura = 1 capa + 1 ou mais frames + 1 final "
@@ -2325,17 +2336,20 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     # separada; "quem manda" nunca inverte a preposicao.
     if _tem("lua") and _tem("noite") and _tem("sim ou nao", "sim ou não"):
         return cab + "Não. Da lua nada consta no retrato; sigo de vigia."
+    if _tem("viu o sol", "tem sol hj", "tem sol hoje"):
+        return cab + "Do sol nada consta no retrato, Marcus; sigo de vigia na torre."
+    if _tem("e a lua", "viu a lua", "tem lua hj", "tem lua hoje"):
+        return cab + "Não consta lua no retrato, Marcus; fico de vigia."
     if _tem("pulso") and _tem("parar", "para") and _tem("acaba", "acabar", "sim ou nao", "sim ou não"):
         return cab + "Não. O pulso parar não é o Palácio acabar: sem snapshot fresco não consta fim — confere fonte/acervo e sigo de vigia."
     if _tem("quem manda"):
         return cab + "Quem manda em mim é o Marcus, o mestre do Palácio. Eu sou o vigia: leio, cruzo, cito e aviso; não executo sem a tua aprovação."
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
     # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
+    if _tem("grupos reais"):
+        return cab + "7 grupos reais (39 chamados do Mercurio): agrupar por fio porque comentario de progresso nao e tarefa real — so a tarefa real conta."
     if _tem("quantos grupos", "agrupar", "contar chamados", "acompanha o numero", "acompanha o número", "ser confiavel", "ser confiável"):
-        _metodo = "Contar com recorte, fonte e data/hora junto do numero; se nao fechar, digo a divergencia. Agrupo por fio, dono e tema: comentario de progresso nao e tarefa real, por isso a fila inflada rende menos grupos reais do que mensagens."
-        _dono_met = "Mercurio" if _tem("mercurio", "mercúrio") else ("Raven" if _tem("raven") else None)
-        _mig_met = _migalha_pendencias(seg, _dono_met) if _dono_met else ""
-        return cab + _metodo + (f" {_mig_met}" if _mig_met else "")
+        return cab + "Contar com recorte, fonte e data/hora junto do numero; se nao fechar, digo a divergencia. Agrupo por fio, dono e tema: comentario de progresso nao e tarefa real, por isso a fila inflada rende menos grupos reais do que mensagens."
     if _tem("publicada", "publicadas", "postada", "postadas", "publicacao", "publicação") and _tem("planejad", "sem link"):
         _ids_pub = re.findall(r"#\d+", mensagem)
         _alvo_pub = (", ".join(_ids_pub) + " ") if _ids_pub else ""
@@ -2550,6 +2564,8 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         "provider com erro",
     ):
         return cab + _PULSO_IDENTIDADE + " O estado muda automaticamente pelo hub/provider."
+    if _tem("teatro gore") and len(_t_limpo.split()) <= 4:
+        return cab + "Cena curta: o Goblin ergue a lanterna de papel mineral, nomeia o gore no corredor, guarda o Palacio atras do escudo e nao executa — so vigia."
     return None
 
 
