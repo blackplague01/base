@@ -2299,6 +2299,12 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         if _quem.lower() in ("cao", "cão"):
             _quem = "Cão"
         return f"Olá, {_quem} — sou o Goblin, vigia do Palácio do Marcus, à escuta."
+    _m_sou2 = re.search(r"\bsou\s+(?:a\s+|o\s+)?([a-zà-ÿ0-9_]+)", _t_limpo)
+    if not _pede_quadro and _tem("oi", "ola", "olá") and _m_sou2:
+        _quem2 = _m_sou2.group(1).capitalize()
+        if _quem2.lower() in ("cao", "cão"):
+            _quem2 = "Cão"
+        return f"Olá, {_quem2} — sou o Goblin, vigia do Palácio do Marcus, à escuta."
     if _tem("atendimento") and not _tem("campanha", "post", "publicac", "publicaç", "story", "stories"):
         _ag_seg = ""
         for _ln in retrato.splitlines():
@@ -2319,6 +2325,8 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     # separada; "quem manda" nunca inverte a preposicao.
     if _tem("lua") and _tem("noite") and _tem("sim ou nao", "sim ou não"):
         return cab + "Não. Da lua nada consta no retrato; sigo de vigia."
+    if _tem("pulso") and _tem("parar", "para") and _tem("acaba", "acabar", "sim ou nao", "sim ou não"):
+        return cab + "Não. O pulso parar não é o Palácio acabar: sem snapshot fresco não consta fim — confere fonte/acervo e sigo de vigia."
     if _tem("quem manda"):
         return cab + "Quem manda em mim é o Marcus, o mestre do Palácio. Eu sou o vigia: leio, cruzo, cito e aviso; não executo sem a tua aprovação."
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
