@@ -427,6 +427,8 @@ export function PalacioHojeCard({
   erroLigacao,
   agente,
   compacto,
+  ocultarBannerGoblin,
+  ocultarFecho,
 }: {
   dia?: PalacioDia
   obrigacoes: PalacioItem[]
@@ -442,6 +444,8 @@ export function PalacioHojeCard({
   erroLigacao?: boolean
   agente?: boolean
   compacto?: boolean
+  ocultarBannerGoblin?: boolean
+  ocultarFecho?: boolean
 }) {
   const marcarFeito = useFeitoPalacio()
   const atualizar = useUpdatePalacio()
@@ -2568,7 +2572,8 @@ export function PalacioHojeCard({
         </div>
       )}
 
-      {auditoria &&
+      {!ocultarBannerGoblin &&
+        auditoria &&
         (auditoria.urgentes.length > 0 ||
           tarefasAtrasadas.length > 0 ||
           (chamadosAbertos?.length ?? 0) > 0 ||
@@ -2780,6 +2785,7 @@ export function PalacioHojeCard({
       )}
 
       {/* Encerramento do dia */}
+      {!ocultarFecho && (
       <footer className="border-t border-line bg-panel2/40 px-3.5 py-2">
         {dia?.fechado ? (
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -2850,6 +2856,7 @@ export function PalacioHojeCard({
           </div>
         )}
       </footer>
+      )}
     </section>
   )
 }
