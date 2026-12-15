@@ -1330,6 +1330,7 @@ _PULSO_SEGMENTOS = (
     "ACERVO ARTES",
     "PRODUCAO ARTES",
     "TAREFAS NA TOCAIA",
+    "DM COTA",
 )
 
 _PULSO_IDENTIDADE = (
@@ -2421,6 +2422,21 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         )
     if _tem("aba dia") and _tem("mostra", "mostrar", "aparece", "tem na aba"):
         return "Na aba Dia mostro: à esquerda tarefas, obrigações e atrasadas de hoje com o chat; à direita a Vigília — avatar e sino por dono, Na tocaia, radar do Palácio (postadas/total, atrasadas, chamados) e o fecho único do dia. Retrato sem PII."
+    if _tem("dm") and _tem("hoje", "cota", "limite", "quantas", "teto"):
+        _dm_txt = str(seg.get("DM COTA") or "")
+        _m_dm = re.search(r"enviadas hoje (\d+)", _dm_txt)
+        _m_pend = re.search(r"pendentes na fila (\d+)", _dm_txt)
+        if _m_dm:
+            return cab + f"DMs hoje: {_m_dm.group(1)} de 25 (teto diario); pendentes na fila {_m_pend.group(1) if _m_pend else '?'}; envio externo so conta com dm_enviada na ficha."
+    if _tem("acompanh") and _tem("sino", "goblin", "chamado"):
+        with _PULSO_LOCK:
+            _acomp = dict(_PULSO.get("sino_acompanhados") or {})
+        if _acomp:
+            _itens_ac = "; ".join(
+                f"#{str(cid).rsplit('_', 1)[-1][:6]} {est}" for cid, est in list(_acomp.items())[:6]
+            )
+            return cab + f"Sino do Goblin acompanha {len(_acomp)} chamado(s): {_itens_ac}."
+        return cab + "Sino do Goblin sem chamados acompanhados agora."
     if _tem(
         "producao de arte", "produção de arte", "migalhas de arte",
         "como estao as artes", "como estão as artes", "falta de arte",
@@ -2991,6 +3007,7 @@ def _auditor_retrato() -> str:
     ("paz e forca") e as de tarefas nao tinham dados para responder.
     """
     conn = _conn()
+    _dm_hoje_n = _dm_pend_n = 0
     try:
         clientes_mod.garantir_schema(conn)
         dia_hoje = palacio_mod.hoje()
@@ -3126,6 +3143,11 @@ def _auditor_retrato() -> str:
         # _calcular_emergencias depois do close rebentava em silencio
         # (segmento EMERGENCIAS saia vazio sem rasto).
         _emerg = _calcular_emergencias(conn, dia_hoje)
+        try:
+            _dm_hoje_n = interacoes_mod.contar_dms_hoje(conn)
+            _dm_pend_n = interacoes_mod.contar_dms_pendentes(conn)
+        except Exception:
+            _dm_hoje_n = _dm_pend_n = 0
     finally:
         conn.close()
 
@@ -3317,6 +3339,7 @@ def _auditor_retrato() -> str:
         f"FASES ABERTAS (itens FASE N do Palacio): {fases_txt}; "
         f"SINO @AGENTES (invocacoes pendentes): {sino_txt}; "
         f"TAREFAS NA TOCAIA: {goblin_vigilia_mod.resumo_tarefas_na_tocaia(_PULSO.get('tarefas_acompanhadas') or {})}; "
+        f"DM COTA (teto 25/dia): enviadas hoje {_dm_hoje_n}, pendentes na fila {_dm_pend_n}; "
         f"{palco_migalhas_mod.resumo_retrato()}"
         f"AGENDA HOJE: {agenda_txt}."
     )
