@@ -7,7 +7,7 @@ import json
 import re
 import secrets
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
 
@@ -20,6 +20,24 @@ CHAMADOS_FOTOS_PADRAO = PASTA_VISOR / "chamados_fotos"
 
 PRIORIDADES_CHAMADO = ("urgente", "alta", "normal", "baixa")
 PILARES_INSTAGRAM = ("Portfólio", "Educação", "Filosofia", "Ofertas", "Bastidores", "Marco")
+
+
+def _dia_hora_local(valor: Any) -> tuple[str, str]:
+    """(dia YYYY-MM-DD, HH:MM) em America/Sao_Paulo a partir de ISO com fuso/UTC.
+
+    Sem fuso conta como hora local (formato historico do canal). Brasil sem
+    horario de verao desde 2019: UTC-3 fixo serve os registros vivos.
+    """
+    s = str(valor or "").strip()
+    if len(s) < 16:
+        return s[:10], s[11:16]
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except ValueError:
+        return s[:10], s[11:16]
+    if dt.tzinfo is not None:
+        dt = dt.astimezone(timezone(timedelta(hours=-3)))
+    return dt.date().isoformat(), dt.strftime("%H:%M")
 ESTADOS_PUBLICACAO = ("ideia", "planejado", "finalizado", "agendado", "publicado")
 
 
@@ -779,15 +797,14 @@ def publicacoes_e_atividades_hoje(caixa: dict[str, Any], dia: str | None = None)
         alvo_lista.append({
             "id": f"pal_{it['id']}",
             "titulo": it.get("texto", ""),
-            "horario": it.get("hora") or (str(it.get("criado_em") or "")[11:16]),
+            "horario": it.get("hora") or _dia_hora_local(it.get("criado_em"))[1],
             "estado": estado,
             "tipo": tipo_it,
         })
 
     for m in ordenar_chamados(caixa.get("mensagens", [])):
         cat = str(m.get("categoria") or "geral")
-        quando_dia = str(m.get("quando") or "")[:10]
-        hora_m = str(m.get("quando") or "")[11:16]
+        quando_dia, hora_m = _dia_hora_local(m.get("quando"))
         if not m.get("resolvido") and (
             cat in ("post", "promocao")
             or (cat == "campanha" and (m.get("foto") or m.get("fotos")))

@@ -263,6 +263,21 @@ class GoblinCercaSaidaTest(unittest.TestCase):
         self.assertIn("12/12", limpo)
         self.assertEqual(cortes["iso"], 2)
 
+    def test_cerca_omite_placeholder_cru(self):
+        from goblin_v2 import cercar_saida_boca
+
+        limpo, cortes = cercar_saida_boca(
+            "Aponta o ultimo @cliente.secreto a comentar e cita [handle] no fio chm_1797358524_35c4b9."
+        )
+        self.assertNotIn("[handle]", limpo)
+        self.assertNotIn("@cliente.secreto", limpo)
+        self.assertNotIn("chm_1797358524_35c4b9", limpo)
+        self.assertGreaterEqual(cortes["pii"], 1)
+        self.assertEqual(cortes["id_cru"], 1)
+        limpo2, cortes2 = cercar_saida_boca(limpo)
+        self.assertEqual(limpo2, limpo)
+        self.assertEqual(sum(cortes2.values()), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

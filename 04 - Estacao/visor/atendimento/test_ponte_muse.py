@@ -23,9 +23,9 @@ from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from atendimento import clientes, db, palacio, passes, ponte_muse
+    from atendimento import chamados_store, clientes, db, palacio, passes, ponte_muse
 else:
-    from . import clientes, db, palacio, passes, ponte_muse
+    from . import chamados_store, clientes, db, palacio, passes, ponte_muse
 
 VERIFICACOES = 0
 
@@ -1880,6 +1880,25 @@ def testar_espelho_imagens_palco() -> None:
             ponte_muse.CHAMADOS_FOTOS_PADRAO = fotos_orig
 
 
+def testar_hora_local_atividades() -> None:
+    ok(
+        chamados_store._dia_hora_local("2026-12-15T18:01:00+00:00") == ("2026-12-15", "15:01"),
+        "UTC +00:00 deve virar hora de America/Sao_Paulo nas atividades",
+    )
+    ok(
+        chamados_store._dia_hora_local("2026-12-15T18:01:00Z") == ("2026-12-15", "15:01"),
+        "sufixo Z deve converter igual",
+    )
+    ok(
+        chamados_store._dia_hora_local("2026-12-15T15:01:00") == ("2026-12-15", "15:01"),
+        "timestamp naive conta como hora local (formato historico)",
+    )
+    ok(
+        chamados_store._dia_hora_local("2026-12-15T01:30:00+00:00") == ("2026-12-14", "22:30"),
+        "virada de dia UTC->local deve ajustar a data junto",
+    )
+
+
 if __name__ == "__main__":
     testar_higiene_arquivo()
     testar_ponte_goblin_dialogo()
@@ -1888,5 +1907,6 @@ if __name__ == "__main__":
     testar_sino_destilacao_contexto()
     testar_regra_fecho_cao()
     testar_espelho_imagens_palco()
+    testar_hora_local_atividades()
     correr_testes()
     print(f"OK — {VERIFICACOES} verificacoes da Ponte Mercurio passaram.")

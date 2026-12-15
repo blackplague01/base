@@ -2401,6 +2401,22 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         if _dono_sino:
             return cab + f"Dono da vez do sino: @{_dono_sino} ({_cont_sino.get(_dono_sino, 0)} no sino). {_mig_sino}"
         return cab + f"Nenhum dono em frenesi agora: maior fila @{_max_sino} ({_cont_sino.get(_max_sino, 0)} no sino). {_mig_sino}"
+    # Aba Dia (destilacao da Cao 15/12, commit 28d92d0): logica nova e o que
+    # mostra, curtas e sem placar; contagens vivas dos segmentos do retrato.
+    if _tem("aba dia") and _tem("logica", "lógica", "como funciona"):
+        _sino_dia = str(seg.get("SINO @AGENTES") or "")
+        def _n_dia(ag: str) -> int:
+            _m = re.search(rf"@{ag} (\d+)", _sino_dia)
+            return int(_m.group(1)) if _m else 0
+        _m_ch_dia = re.search(r"(\d+)\s+aberto\(s\)", str(seg.get("CHAMADOS ABERTOS do Palacio") or ""))
+        with _PULSO_LOCK:
+            _n_tocaia = len(_PULSO.get("tarefas_acompanhadas") or {})
+        return (
+            "Aba Dia = 2 colunas: execução e Vigília. Marco Visto a cada batida, vigio na tocaia só o marcado e o sino é nível por dono: persiste até descer; nunca fecho nem executo sozinho — fecho é clique teu. "
+            f"Agora: @Raven {_n_dia('Raven')} + @Mercurio {_n_dia('Mercurio')} + @Marcus {_n_dia('Marcus')} no sino, abertos {_m_ch_dia.group(1) if _m_ch_dia else 'nao constam'}, tocaia {_n_tocaia}."
+        )
+    if _tem("aba dia") and _tem("mostra", "mostrar", "aparece", "tem na aba"):
+        return "Na aba Dia mostro: à esquerda tarefas, obrigações e atrasadas de hoje com o chat; à direita a Vigília — avatar e sino por dono, Na tocaia, radar do Palácio (postadas/total, atrasadas, chamados) e o fecho único do dia. Retrato sem PII."
     if _tem(
         "producao de arte", "produção de arte", "migalhas de arte",
         "como estao as artes", "como estão as artes", "falta de arte",

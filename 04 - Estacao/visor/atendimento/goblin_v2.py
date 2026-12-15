@@ -383,8 +383,9 @@ def cercar_saida_boca(
 ) -> tuple[str, dict[str, int]]:
     """Cerca deterministica de saida da boca do Goblin (Camada 1 da Cao).
 
-    Remove PII (handles fora da whitelist da casa, fichas/nomes de cliente),
-    IDs internos crus (chm_/msg_/inv_, preservando #ID do Palacio), timestamps
+    Omite trecho com PII (handles fora da whitelist da casa, fichas/nomes de
+    cliente) e placeholders crus de template ([handle]/[fio]/[ficha privada]
+    nunca passam para a boca); remove IDs internos crus (chm_/msg_/inv_,
     ISO crus (vira hora curta HH:MM) e corta parede acima do teto.
     `permitir_parede=True` (/oi) libera tamanho, NUNCA PII.
     """
@@ -406,19 +407,19 @@ def cercar_saida_boca(
         if val.lower() in _HANDLES_CASA:
             return val
         cortes["pii"] += 1
-        return "[handle]"
+        return ""
 
     s = _RE_HANDLE.sub(_sub_handle, s)
 
     def _sub_ficha(m: re.Match[str]) -> str:
         cortes["pii"] += 1
-        return "[ficha privada]"
+        return ""
 
     s = _RE_FICHA_PII.sub(_sub_ficha, s)
 
     def _sub_id(m: re.Match[str]) -> str:
         cortes["id_cru"] += 1
-        return "[fio]"
+        return ""
 
     s = _RE_ID_CRU.sub(_sub_id, s)
 
@@ -433,6 +434,9 @@ def cercar_saida_boca(
         return f"{m.group(2)}/{m.group(1)}"
 
     s = _RE_DATA_ISO.sub(_sub_data_iso, s)
+    s, _n_ph = re.subn(r"\[(?:handle|ficha privada|fio)\]", "", s)
+    if _n_ph:
+        cortes["pii"] += _n_ph
     s = re.sub(r"[ \t]{2,}", " ", s).strip()
 
     sufixo = "… Resto no livrinho — peça o detalhe."
