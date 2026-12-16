@@ -35,3 +35,34 @@ curar aqui = selecionar/captionar cópias para dataset, nunca repintar a matriz.
 - [ ] Retestes repetidos nas frases que falharam (baterias 20/50/100 + lote Cao já fechados).
 - [ ] Núcleo determinístico continua falando fato; LoRA, se vier, fica na borda e passa pela cerca igual.
 - [ ] **Marcus decide treinar** — explicar/selecionar não é autorização para treinar.
+
+## Poses em T e folhas do Marcus (Downloads, 11–15/12)
+
+Postado por Marcus em `Downloads` (não no Drive até agora, exceto 2 cópias
+identificadas). RGB/JPG — são **gerações/esboços**, não desenho autoral novo;
+a curadoria separa **autoral** (matriz #27) de **gerado** (abaixo) e a escolha
+do alvo é do Marcus.
+
+**Lote de hoje à noite (15/12, 2720×1530):**
+
+| Arquivo | Bytes | Nota |
+|---|---|---|
+| `Goblin_training_dataset_sheet_poses_ac3b8e02.jpg` | 2.223.142 | Folha de poses para dataset (candidata a fatiar) |
+| `Goblin_facial_expression_variati…_c76c8724.jpg` | 2.612.973 | Variações de expressão facial |
+| `Goblin_sitting_on_rock_72b1af78.jpg` | 2.854.209 | Sentado na pedra |
+| `Goblin_sitting_on_rock_talking_b8ea903b.jpg` | 2.796.341 | Sentado na pedra falando |
+| `Goblin_talking_to_himself_6f946781.jpg` | 2.889.746 | Falando sozinho |
+
+**T-poses/esboços (11/12, 928×1152 salvo nota):**
+
+| Arquivo | Bytes | Cópia no Drive |
+|---|---|---|
+| `Criar_esboços_em_T-pose_8438c103.jpg` | 768.117 | Sim — `02/goblin-folha-tpose-a-pose.jpg` |
+| `Criar_esboços_t_pose_goblin_5b201145.jpg` | 695.580 | Sim — `02/goblin-folha-construcao-variante.jpg` |
+| `Esboços_de_poses_para_goblin_9ce3601d.jpg` | 562.861 | Não |
+| `Goblin_T-pose_sketches_cb6688c2.jpg` | 443.877 | Não |
+| `Criar_esboços_de_goblin_ba92ce2a.jpg` (896×1200) | 979.480 | Não |
+
+**Variações de atividade (11/12, mesmo lote):** `Create_activities_for_goblin_286fb441_2K.jpg`, 3× `Criar_variações_atividade_goblin_*` (uma tem cópia em `02/goblin-folha-poses-idle.jpg`) e 2× `Criar_variações_para_goblin_*`.
+
+Decisões que faltam do Marcus: (1) alvo autoral (#27) vs gerado (poses/folhas) ou ambos com captions separados; (2) fatiar a folha de poses do dataset em imagens individuais ou usar inteira; (3) onde guardar a cópia de trabalho do dataset (sugestão: Drive `05` ao lado deste mapa, originais em Downloads intocados).
