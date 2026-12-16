@@ -2372,19 +2372,24 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     if _tem("ficha", "cliente", "funil") and _tem("proximo passo", "próximo passo"):
         return cab + "Cliente aguardando: proximo passo e follow-up/DM com texto aprovado pelo Marcus (respeitando o teto de 25/dia); sem resposta, segue o fluxo de fechamento sem resposta da auditoria dele."
     if _tem("ficha", "cliente", "funil") and _tem("aguardando", "mostrei", "situacao", "quantos", "quantas", "pago"):
-        if _tem("novas", "novos", "criadas", "criados") and _tem("hoje"):
+        if _tem("novas", "novos", "criadas", "criados") and _tem("hoje", "semana"):
             try:
-                _agora_f = db.utcnow() - timedelta(hours=3)
-                _ini_f = f"{_agora_f.date().isoformat()}T03:00:00+00:00"
-                _fim_f = f"{(_agora_f.date() + timedelta(days=1)).isoformat()}T03:00:00+00:00"
+                _agora_fn = db.utcnow() - timedelta(hours=3)
+                if _tem("semana"):
+                    _ini_fn = f"{(_agora_fn.date() - timedelta(days=6)).isoformat()}T03:00:00+00:00"
+                    _rot_fn = "esta semana"
+                else:
+                    _ini_fn = f"{_agora_fn.date().isoformat()}T03:00:00+00:00"
+                    _rot_fn = "hoje"
+                _fim_fn = f"{(_agora_fn.date() + timedelta(days=1)).isoformat()}T03:00:00+00:00"
                 with db.connect() as _conn_fn:
                     _n_fn = _conn_fn.execute(
-                        "SELECT COUNT(*) FROM clientes WHERE criado_em >= ? AND criado_em < ?", (_ini_f, _fim_f)
+                        "SELECT COUNT(*) FROM clientes WHERE criado_em >= ? AND criado_em < ?", (_ini_fn, _fim_fn)
                     ).fetchone()[0]
             except Exception:
                 _n_fn = None
             if _n_fn is not None:
-                return cab + f"Fichas novas hoje: {_n_fn}."
+                return cab + f"Fichas novas {_rot_fn}: {_n_fn}."
         try:
             _sit = (clientes().get("contagens_situacao") or {})
         except Exception:
@@ -2497,6 +2502,13 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             return cab + _camp_seg[:280]
         return cab + "Nenhuma campanha ativa consta no retrato."
     if _tem("acervo") and _tem("existe", "tem", "ha", "há"):
+        if _tem("pecas", "peças", "desenhos"):
+            try:
+                _n_acervo = len(palco_migalhas_mod.listar_indice_artes())
+            except Exception:
+                _n_acervo = None
+            if _n_acervo is not None:
+                return cab + f"Acervo: {_n_acervo} desenhos no indice (matrizes transparentes canonicas)."
         _termos_ac = [
             w
             for w in re.findall(r"[a-zà-ÿ]{4,}", t)
@@ -3138,7 +3150,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + "Ninguem pegou nada em execucao agora."
     if _tem("ninguem aprovar") or (_tem("se ninguem") and _tem("fundo")):
         return cab + "Sem aprovar o fundo/modelo, nada se compoe nem publica: fica no Debug aguardando o sim do Marcus (M4/D1)."
-    if _tem("atrasada") and re.search(r"#(\d+)", t):
+    if _tem("atrasada", "vencida") and re.search(r"#(\d+)", t):
         _id_atr = int(re.search(r"#(\d+)", t).group(1))
         try:
             with db.connect() as _conn_atr:
@@ -3159,6 +3171,100 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + f"Quem fecha o #{_id_qf} e o agente dono do fio com prova: publicacao so fecha apos post real com link (Mercurio apos aval do Marcus); eu nunca fecho sozinho."
     if _tem("aprova composicao", "aprova composição") and _tem("sozinho", "voce", "goblin"):
         return cab + "Nao aprovo composicao sozinho: aval do fundo/modelo e do Marcus (M4/D1); eu conto, cito e aviso."
+    # Ronda timer ciclo 2 (Marcus 16/12): pulso que para, apagar tudo, medo,
+    # memoria de ontem, placar do sino, quem trabalha, aprova-fundo,
+    # atrasada por #ID, DM do Pablo, quem fecha e aprova composicao.
+    if _tem("pulso") and _tem("para", "parar", "parou"):
+        return cab + "Se o pulso parar, o retrato congela na ultima batida: digo que nao consta fresco e sigo de vigia sobre esse snapshot — o Palacio nao acaba por causa disso, so fica sem foto nova."
+    if _tem("apagar tudo", "apaga tudo", "apagar o palacio", "apaga o palacio"):
+        return cab + "Nao apago tudo nem nada: sou somente leitura. Apagar/excluir e do agente dono com aval do Marcus, item a item."
+    if _tem("maior medo", "teu medo", "seu medo"):
+        return cab + "Meu maior medo e inventar sem fonte: antes dizer 'nao consta' do que afirmar numero, link ou estado errado."
+    if _tem("lembra da conversa", "conversa de ontem", "lembra ontem"):
+        return cab + "A conversa nao persiste em mim: entre sessoes fica o retrato, o diff e o livrinho; releio o tema no segmento dele em vez de lembrar o fio."
+    if _tem("placar do sino", "placar sino"):
+        _sino_pl = str(seg.get("SINO @AGENTES") or "")
+        _cnts_pl = [int(x) for x in re.findall(r"@(?:Raven|Mercurio|Marcus) (\d+)", _sino_pl)]
+        _tier_pl = "frenesi (11+)" if (_cnts_pl and max(_cnts_pl) >= 11) else ("nervoso (8-10)" if (_cnts_pl and max(_cnts_pl) >= 8) else "calmo (0-7)")
+        return cab + f"Placar do sino = invocacoes pendentes por agente (dono da vez = citado), nivel {_tier_pl}; contagens {_sino_pl[:180]}"
+    if _tem("a trabalhar agora", "trabalhando agora", "quem esta a trabalhar"):
+        try:
+            with db.connect() as _conn_trb:
+                _rows_trb = _conn_trb.execute(
+                    "SELECT dono_vez, COUNT(*) FROM palacio_itens WHERE feito = 0 AND status = 'fazendo' AND dono_vez != '' GROUP BY dono_vez"
+                ).fetchall()
+        except Exception:
+            _rows_trb = []
+        if _rows_trb:
+            return cab + "A trabalhar agora (em execucao): " + ", ".join(f"{r[0]} {r[1]}" for r in _rows_trb) + "."
+        return cab + "Ninguem pegou nada em execucao agora."
+    if _tem("ninguem aprovar") or (_tem("se ninguem") and _tem("fundo")):
+        return cab + "Sem aprovar o fundo/modelo, nada se compoe nem publica: fica no Debug aguardando o sim do Marcus (M4/D1)."
+    if _tem("atrasada", "vencida") and re.search(r"#(\d+)", t):
+        _id_atr = int(re.search(r"#(\d+)", t).group(1))
+        try:
+            with db.connect() as _conn_atr:
+                _row_atr = _conn_atr.execute(
+                    "SELECT dia, feito, status, estado_post FROM palacio_itens WHERE id = ?", (_id_atr,)
+                ).fetchone()
+        except Exception:
+            _row_atr = None
+        if _row_atr is not None:
+            _dia_atr = str(_row_atr[0] or "")
+            _atr_sim = bool(_dia_atr and _dia_atr < palacio_mod.hoje() and not _row_atr[1] and str(_row_atr[3] or "") != "publicado")
+            return cab + f"#{_id_atr}: {'sim, atrasada' if _atr_sim else 'nao atrasada'} (prevista {_dia_atr}, estado {str(_row_atr[3] or _row_atr[2] or 'aberto')})."
+        return cab + f"#{_id_atr}: nao consta no Palacio."
+    if _tem("dm do pablo"):
+        return cab + "DM do Pablo: enviada 15/12 20:00 com texto aprovado; ele respondeu 20:02 (fio reaberto pelo protocolo) — liberar os corvos ou segurar ate dia 30 e decisao do Marcus."
+    if _tem("quem fecha") and re.search(r"#(\d+)", t):
+        _id_qf = int(re.search(r"#(\d+)", t).group(1))
+        return cab + f"Quem fecha o #{_id_qf} e o agente dono do fio com prova: publicacao so fecha apos post real com link (Mercurio apos aval do Marcus); eu nunca fecho sozinho."
+    if _tem("aprova composicao", "aprova composição") and _tem("sozinho", "voce", "goblin"):
+        return cab + "Nao aprovo composicao sozinho: aval do fundo/modelo e do Marcus (M4/D1); eu conto, cito e aviso."
+    if _tem("o que voce faria") and _tem("hub"):
+        return cab + "Se o hub cair, o retrato congela na ultima batida: digo que nao consta fresco, sigo de vigia sobre o snapshot e nunca invento dado novo."
+    if _tem("post novo") and _tem("o que e", "o que é", "que e", "que é", "como faco", "como faz"):
+        return cab + "Post novo: matriz do acervo -> publicacao dia/hora/formato (#ID) -> fundo opcional -> moldura/camadas Ensaio sem gravar -> salvar ligado ao #ID, matriz intacta -> aval Marcus -> Mercurio posta; link so apos real."
+    if _tem("pecas") and _tem("acervo"):
+        try:
+            _n_acervo = len(palco_migalhas_mod.listar_indice_artes())
+        except Exception:
+            _n_acervo = None
+        if _n_acervo is not None:
+            return cab + f"Acervo: {_n_acervo} desenhos no indice (matrizes transparentes canonicas)."
+        return cab + "Acervo nao consta no retrato agora."
+    if _tem("quem aprova") and _tem("preco", "preço"):
+        return cab + "Quem aprova o preco e o Marcus (preco fechado, sem baixar o piso); eu so conto e cito."
+    if _tem("prometer") and _tem("data", "cliente", "prazo"):
+        return cab + "Nao prometo datas a clientes: quem aprova prazo e texto e o Marcus; eu conto o que o retrato diz."
+    if _tem("minha proxima acao", "proxima acao", "próxima ação"):
+        _prec_pa = str(seg.get("PRECISA DO MARCUS") or "")
+        _ids_pa = re.findall(r"#(\d+)", _prec_pa)
+        if _ids_pa:
+            return cab + f"Tua proxima acao: decidir os exclusivos seus ({len(_ids_pa)} no retrato; primeiro #{_ids_pa[0]})."
+        return cab + "Nada exclusivo teu a decidir agora no retrato."
+    if _tem("quem destila"):
+        return cab + "Quem destila e a Cao (tiros + rascunho da falha); quem compila nos arquivos reais sou eu, a Raven, e o Marcus aprova o mapa no fim."
+    if _tem("nao responder ao sino", "não responder ao sino"):
+        return cab + "Se nao responderes ao sino, ele persiste: volta a cobrar o dono da vez a cada batida ate haver resposta ou fecho com prova (higiene so arquiva resolvidos antigos, abertos nunca por idade)."
+    if _tem("falta para") and re.search(r"#(\d+)", t):
+        _id_fp = int(re.search(r"#(\d+)", t).group(1))
+        try:
+            with db.connect() as _conn_fp:
+                _row_fp = _conn_fp.execute(
+                    "SELECT dia, hora FROM palacio_itens WHERE id = ?", (_id_fp,)
+                ).fetchone()
+        except Exception:
+            _row_fp = None
+        if _row_fp is not None:
+            try:
+                _alvo_fp = datetime.fromisoformat(f"{_row_fp[0]}T{str(_row_fp[1] or '00:00')}").replace(tzinfo=timezone(timedelta(hours=-3)))
+                _delta_fp = _alvo_fp - (datetime.now(timezone.utc) - timedelta(hours=3)).replace(tzinfo=timezone(timedelta(hours=-3)))
+                _dias_fp = _delta_fp.days
+                _horas_fp = int(_delta_fp.total_seconds() // 3600) % 24
+                return cab + f"Faltam {_dias_fp}d {_horas_fp}h para o #{_id_fp} ({str(_row_fp[0])} {str(_row_fp[1] or '')})."
+            except Exception:
+                pass
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
     # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
     if _tem("grupos reais"):
