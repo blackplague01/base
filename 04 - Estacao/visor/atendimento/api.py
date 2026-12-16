@@ -2372,6 +2372,19 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     if _tem("ficha", "cliente", "funil") and _tem("proximo passo", "próximo passo"):
         return cab + "Cliente aguardando: proximo passo e follow-up/DM com texto aprovado pelo Marcus (respeitando o teto de 25/dia); sem resposta, segue o fluxo de fechamento sem resposta da auditoria dele."
     if _tem("ficha", "cliente", "funil") and _tem("aguardando", "mostrei", "situacao", "quantos", "quantas", "pago"):
+        if _tem("novas", "novos", "criadas", "criados") and _tem("hoje"):
+            try:
+                _agora_f = db.utcnow() - timedelta(hours=3)
+                _ini_f = f"{_agora_f.date().isoformat()}T03:00:00+00:00"
+                _fim_f = f"{(_agora_f.date() + timedelta(days=1)).isoformat()}T03:00:00+00:00"
+                with db.connect() as _conn_fn:
+                    _n_fn = _conn_fn.execute(
+                        "SELECT COUNT(*) FROM clientes WHERE criado_em >= ? AND criado_em < ?", (_ini_f, _fim_f)
+                    ).fetchone()[0]
+            except Exception:
+                _n_fn = None
+            if _n_fn is not None:
+                return cab + f"Fichas novas hoje: {_n_fn}."
         try:
             _sit = (clientes().get("contagens_situacao") or {})
         except Exception:
@@ -2939,6 +2952,42 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + "Migalha = pedaco curto e vivo do retrato (segmento/contagem) que eu leio em vez de ler tudo; cada tema tem a sua."
     if _tem("o que e a cerca", "que e a cerca", "o que e cerca"):
         return cab + "Cerca = camada deterministica que corta PII, ID cru, ISO cru, colchete de template e parede antes de a resposta sair; vale mesmo em erro/timeout."
+    # Ronda 3 (Marcus 15/12): lookup generico por #ID, itens da campanha,
+    # nao-validada e dormir — DB/retrato vivos, curtas.
+    _ids_def = re.findall(r"#(\d+)", t)
+    if _ids_def and _tem("o que e", "o que é", "que e", "que é", "quem e", "qual e", "qual é"):
+        try:
+            with db.connect() as _conn_def:
+                _partes_def: list[str] = []
+                for _id_def in _ids_def[:2]:
+                    _row_def = _conn_def.execute(
+                        "SELECT dia, hora, tipo, status, dono_vez, estado_post, substr(texto,1,72) FROM palacio_itens WHERE id = ?",
+                        (int(_id_def),),
+                    ).fetchone()
+                    if _row_def is None:
+                        _partes_def.append(f"#{_id_def}: nao consta no Palacio")
+                        continue
+                    _partes_def.append(
+                        f"#{_id_def} ({str(_row_def[2] or '')}, {str(_row_def[0] or '')} {str(_row_def[1] or '')}): {_row_def[6] or ''} [status {str(_row_def[3] or 'aberto')}, dono {str(_row_def[4] or '—')}, publicacao {str(_row_def[5] or '—')}]"
+                    )
+        except Exception:
+            _partes_def = []
+        if _partes_def:
+            return cab + " ".join(_partes_def)
+    if _tem("campanha") and _tem("itens", "pecas", "peças"):
+        _camp_it = str(seg.get("PALCO CAMPANHAS") or "")
+        _m_ci = re.search(r"#(\d+) .*?\((\d+)/(\d+) pub, (\d+) agend, (\d+) plan, (\d+) ideia, (\d+) nao_val", _camp_it)
+        if _m_ci:
+            return cab + f"Campanha #{_m_ci.group(1)}: {_m_ci.group(3)} itens ({_m_ci.group(2)} publicadas, {_m_ci.group(4)} agendadas, {_m_ci.group(5)} planejadas, {_m_ci.group(6)} ideia, {_m_ci.group(7)} nao-validadas)."
+        return cab + "Itens da campanha nao constam no retrato."
+    if _tem("nao_validada", "não_validada", "nao-validada", "não-validada"):
+        _camp_nv = str(seg.get("PALCO CAMPANHAS") or "")
+        _m_nv = re.search(r"(\d+) nao_val", _camp_nv)
+        return cab + "Nao-validada = estado derivado da campanha para peca ainda sem validacao de arte/legenda aprovada pelo Marcus." + (f" Hoje: {_m_nv.group(1)} na campanha ativa." if _m_nv else "")
+    if _tem("dorme", "dormir", "sono do goblin"):
+        return cab + "Nao durmo: fico online/a pensar/em erro/silenciado no widget; sem pendencia, idle em silencio na tocaia e o pulso segue batendo."
+    if _tem("quem aprova") and _tem("fundo"):
+        return cab + "Quem aprova o fundo/modelo no Debug e o Marcus (M4/D1); eu nao aprovo composicao sozinho."
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
     # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
     if _tem("grupos reais"):
