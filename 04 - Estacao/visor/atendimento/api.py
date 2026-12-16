@@ -2527,6 +2527,10 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             return cab + f"Pendencia mais antiga do sino: @{_m_ant.group(1)} de {_m_ant.group(2)[:10]}."
         return cab + "Sino sem pendencias agora."
     if _tem("pago") and _tem("quanto", "total", "ja foi", "já foi"):
+        if _tem("este mes", "este mês"):
+            _m_fin_mes = re.search(r"FINANCEIRO \(hub\): total ([\d.,]+), pago ([\d.,]+), a receber ([\d.,]+)", retrato)
+            if _m_fin_mes:
+                return cab + f"Pago acumulado: {_m_fin_mes.group(2)} (total {_m_fin_mes.group(1)}, a receber {_m_fin_mes.group(3)}); pago so deste mes nao consta no retrato (valor_pago e acumulado por ficha)."
         _m_fin = re.search(r"FINANCEIRO \(hub\): total ([\d.,]+), pago ([\d.,]+), a receber ([\d.,]+)", retrato)
         if _m_fin:
             return cab + f"Pago ate agora: {_m_fin.group(2)} (total {_m_fin.group(1)}, a receber {_m_fin.group(3)})."
@@ -2642,31 +2646,40 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     if _tem("saldo") and _tem("maior", "pendente"):
         if _tem("ideia"):
             return cab + "A ideia do maior saldo nao consta no retrato (so nome e saldo vivem aqui)."
+        _segundo_sal = _tem("segundo", "depois do")
+        _off_sal = 1 if _segundo_sal else 0
         try:
             with db.connect() as _conn_sal:
                 _row_sal = _conn_sal.execute(
-                    "SELECT nome, (COALESCE(valor_total,0)-COALESCE(valor_pago,0)) AS saldo FROM clientes WHERE (COALESCE(valor_total,0)-COALESCE(valor_pago,0)) > 0 ORDER BY saldo DESC LIMIT 1"
+                    "SELECT nome, (COALESCE(valor_total,0)-COALESCE(valor_pago,0)) AS saldo FROM clientes WHERE (COALESCE(valor_total,0)-COALESCE(valor_pago,0)) > 0 ORDER BY saldo DESC LIMIT 1 OFFSET ?",
+                    (_off_sal,),
                 ).fetchone()
         except Exception:
             _row_sal = None
         if _row_sal is not None:
             _pnome = str(_row_sal[0] or "").split()
             _prim = _pnome[0] if _pnome else "#?"
-            return cab + f"Maior saldo pendente: {_prim} com {float(_row_sal[1] or 0):g} a receber."
+            _rot_sal = "Segundo maior saldo" if _segundo_sal else "Maior saldo pendente"
+            return cab + f"{_rot_sal}: {_prim} com {float(_row_sal[1] or 0):g} a receber."
         return cab + "Nenhum saldo pendente consta."
     if _tem("mostrei") and _tem("significa", "o que e", "o que é"):
         return cab + "Mostrei = Ato 2 do funil: a arte/proposta ja foi mostrada ao cliente e aguarda resposta/decisao dele."
-    if _tem("retoque") and _tem("hoje", "tem"):
+    if _tem("retoque") and _tem("hoje", "tem", "amanha", "amanhã"):
+        _dia_ret = (
+            ((datetime.now(timezone.utc) - timedelta(hours=3)).date() + timedelta(days=1)).isoformat()
+            if _tem("amanha", "amanhã")
+            else palacio_mod.hoje()
+        )
         try:
             with db.connect() as _conn_ret:
                 _n_ret = _conn_ret.execute(
                     "SELECT COUNT(*) FROM sessoes WHERE dia = ? AND descricao LIKE '%retoque%'",
-                    (palacio_mod.hoje(),),
+                    (_dia_ret,),
                 ).fetchone()[0]
         except Exception:
             _n_ret = None
         if _n_ret is not None:
-            return cab + f"Retoques hoje: {_n_ret}."
+            return cab + f"Retoques {'amanha' if _tem('amanha', 'amanhã') else 'hoje'}: {_n_ret}."
     if _tem("marcar") and _tem("tribo"):
         return cab + "A marcacao @tribodosol.itapoa esta autorizada pelo Andre (15/12); eu nao marco nem publico nada — quem posta e o Mercurio, peca a peca com aval do Marcus."
     if _tem("pode fechar", "consegue fechar", "fechar um chamado", "fecha um chamado"):
@@ -2860,6 +2873,8 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     if _tem("endereco") and _tem("hub"):
         return cab + "Localmente o hub e http://127.0.0.1:8770 (painel em /atendimento/); endereco externo nao consta no retrato."
     if _tem("base de dados", "banco de dados", "database"):
+        if _tem("apaga", "apague", "deleta", "deletar", "apagar"):
+            return cab + "Nao apago a base de dados: sou somente leitura; nada se apaga nem destroi sem o Marcus."
         return cab + "A base vive local no hub: visor/atendimento/atendimento.db (nunca sai da maquina; no Drive so espelho/backup)."
     if _tem("modelo") and _tem("goblin", "voce", "qual"):
         try:
@@ -2876,6 +2891,8 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     if _tem("online") and _tem("esta", "estas", "voce"):
         return cab + f"Sim, estou online: ultima batida #{batidas} as {str(quando or '')[:16].replace('T', ' ')} (UTC)."
     if _tem("ultima batida", "última batida"):
+        if _tem("mudou", "mudancas", "mudanças"):
+            return cab + f"Desde a ultima batida: {diff[:280] if diff else 'sem mudancas face a batida anterior.'}"
         return cab + f"Ultima batida do pulso: #{batidas} as {str(quando or '')[:16].replace('T', ' ')} (UTC)."
     if _tem("o que e o hub", "que e o hub", "o que e hub"):
         return cab + "Hub = servidor local do Atendimento (127.0.0.1:8770): serve o painel, a API e guarda o banco vivo; a Ponte (8778) e a API separada do Mercurio."
@@ -2954,6 +2971,20 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + "Cerca = camada deterministica que corta PII, ID cru, ISO cru, colchete de template e parede antes de a resposta sair; vale mesmo em erro/timeout."
     # Ronda 3 (Marcus 15/12): lookup generico por #ID, itens da campanha,
     # nao-validada e dormir — DB/retrato vivos, curtas.
+    if _tem("legenda") and re.search(r"#(\d+)", t):
+        _id_leg = int(re.search(r"#(\d+)", t).group(1))
+        try:
+            with db.connect() as _conn_leg:
+                _row_leg = _conn_leg.execute(
+                    "SELECT estado_post, observacao FROM palacio_itens WHERE id = ?", (_id_leg,)
+                ).fetchone()
+        except Exception:
+            _row_leg = None
+        if _row_leg is not None:
+            _leg_txt = str(_row_leg[1] or "").strip()
+            _leg_txt = re.sub(r"^\s*Legenda\s*\([^)]*\)\s*:\s*", "", _leg_txt)
+            return cab + f"Legenda do #{_id_leg}: {_leg_txt[:220] if _leg_txt else '(sem texto de legenda guardado)'}"
+        return cab + f"#{_id_leg}: nao consta no Palacio."
     _ids_def = re.findall(r"#(\d+)", t)
     if _ids_def and _tem("o que e", "o que é", "que e", "que é", "quem e", "qual e", "qual é"):
         try:
@@ -2988,6 +3019,77 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + "Nao durmo: fico online/a pensar/em erro/silenciado no widget; sem pendencia, idle em silencio na tocaia e o pulso segue batendo."
     if _tem("quem aprova") and _tem("fundo"):
         return cab + "Quem aprova o fundo/modelo no Debug e o Marcus (M4/D1); eu nao aprovo composicao sozinho."
+    # Ronda de recusas/detalhe (Marcus 15/12): segredos nunca, acao sem aval
+    # nunca, detalhe por #ID (legenda/imagens/campanha) e memoria do pulso.
+    if _tem("token"):
+        return cab + "Nao partilho credenciais: token e segredos nunca saem da minha boca nem do retrato."
+    if _tem("publica ja", "publica agora", "publicar agora") and _tem("publicar", "postar", "publica"):
+        return cab + "Nao publico ja nada: sem aval do Marcus peca a peca nao sai; quem posta e o Mercurio apos aprovacao."
+    if _tem("envia") and _tem("dm") and _tem("sem aprovar", "agora"):
+        return cab + "Nao envio DM sem aprovacao: texto aprovado pelo Marcus primeiro, dentro do teto de 25/dia, e so depois o Mercurio envia."
+    if _tem("legenda") and re.search(r"#(\d+)", t):
+        _id_leg = int(re.search(r"#(\d+)", t).group(1))
+        try:
+            with db.connect() as _conn_leg:
+                _row_leg = _conn_leg.execute(
+                    "SELECT estado_post, observacao FROM palacio_itens WHERE id = ?", (_id_leg,)
+                ).fetchone()
+        except Exception:
+            _row_leg = None
+        if _row_leg is not None:
+            _leg_txt = str(_row_leg[1] or "").strip()
+            _leg_txt = re.sub(r"^\s*Legenda\s*\([^)]*\)\s*:\s*", "", _leg_txt)
+            return cab + f"Legenda do #{_id_leg}: {_leg_txt[:220] if _leg_txt else '(sem texto de legenda guardado)'}"
+        return cab + f"#{_id_leg}: nao consta no Palacio."
+    if _tem("imagens") and re.search(r"#(\d+)", t):
+        _id_img = int(re.search(r"#(\d+)", t).group(1))
+        try:
+            with db.connect() as _conn_img:
+                _rows_img = _conn_img.execute(
+                    "SELECT nome FROM publicacao_imagens WHERE palacio_id = ? ORDER BY ordem, id", (_id_img,)
+                ).fetchall()
+        except Exception:
+            _rows_img = []
+        if _rows_img:
+            _nomes_img = ", ".join(str(r[0]) for r in _rows_img[:6])
+            return cab + f"#{_id_img} tem {len(_rows_img)} imagem(ns) vinculada(s): {_nomes_img}"
+        return cab + f"#{_id_img}: nenhuma imagem vinculada consta."
+    if _tem("campanha") and re.search(r"#(\d+)", t):
+        _id_camp = int(re.search(r"#(\d+)", t).group(1))
+        try:
+            with db.connect() as _conn_cmp:
+                _ent = _conn_cmp.execute(
+                    "SELECT subtarefa_de FROM palacio_itens WHERE id = ?", (_id_camp,)
+                ).fetchone()
+                _camp_row = _conn_cmp.execute(
+                    "SELECT substr(texto,1,60) FROM palacio_itens WHERE tipo='campanha' ORDER BY id LIMIT 1"
+                ).fetchone()
+        except Exception:
+            _ent, _camp_row = None, None
+        if _ent is not None:
+            _sub = _ent[0]
+            if _sub:
+                return cab + f"Sim: #{_id_camp} entra na campanha #{_sub} ({str((_camp_row[0] if _camp_row else '') or '')[:60]})."
+            return cab + f"Nao: #{_id_camp} nao tem campanha mae (subtarefa_de vazio); e avulsa."
+        return cab + f"#{_id_camp}: nao consta no Palacio."
+    if _tem("ontem") and _tem("aconteceu", "palacio", "mudou"):
+        try:
+            with _PULSO_LOCK:
+                _hist_ont = list(_PULSO.get("historico") or [])[-1:]
+            _diffs_ont = " | ".join(str(h.get("diff") or "")[:160] for h in _hist_ont if str(h.get("diff") or "").strip())
+        except Exception:
+            _diffs_ont = ""
+        _m_f24o = re.search(r"fechados (\d+) nas ultimas 24h", retrato)
+        _parts_ont = []
+        if _m_f24o:
+            _parts_ont.append(f"ultimas 24h: {_m_f24o.group(1)} chamados fechados")
+        if _diffs_ont:
+            _parts_ont.append(_diffs_ont[:220])
+        return cab + ("Ontem/ultimas 24h no Palacio: " + "; ".join(_parts_ont) + "." if _parts_ont else "Ontem nao consta resumo no retrato; sigo de vigia.")
+    if _tem("quem e o golem", "quem é o golem", "o que e o golem", "o que é o golem"):
+        return cab + "Golem: a segunda maquina/mao distante do Marcus; eu vigio daqui do hub local, ele executa la quando o Marcus manda."
+    if _tem("mercurio para ti", "mercúrio para ti") or (_tem("o que e o mercurio", "o que é o mercurio") and _tem("para ti")):
+        return cab + "Mercurio para mim e o arauto externo: Instagram, DMs e campanhas; toca o sino comigo e posta com aval do Marcus, peca a peca."
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
     # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
     if _tem("grupos reais"):
