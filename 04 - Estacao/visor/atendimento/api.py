@@ -2428,6 +2428,8 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             return cab + _prec[:300]
         return cab + "Nada exclusivo teu a decidir agora no retrato."
     if _tem("tocaia"):
+        if _tem("quando cala", "cala", "quieto", "silencio", "silêncio"):
+            return cab + "Cala quando a fila baixa e o sino acalma: volto a tocaia/idle e vigio sem gritar; cala tambem com o som desligado (silenciado) — a vigia continua, so nao toca."
         _toc = str(seg.get("TAREFAS NA TOCAIA") or "")
         if _toc:
             return cab + _toc[:300]
@@ -2549,6 +2551,12 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             return cab + f"Fora da campanha: {len(_ids_fc)} publicacao(oes)" + (f" ({', '.join('#' + x for x in _ids_fc[:4])})" if _ids_fc else "") + "."
     if _tem("debug") and _tem("o que e", "o que é", "que e", "que é"):
         return cab + "Debug das artes: acervo de matrizes, pilhas e deck para montar — escolher matriz, ligar a publicacao com #ID e compor fundo/moldura/camadas (Ensaio nao grava; salvar liga ao #ID, matriz intacta)."
+    if _tem("debug") and _tem("arte", "artes") and _tem("onde", "fica", "achar", "abrir", "hoje", "palco"):
+        return cab + "O Debug das artes fica no painel Atendimento (aba Palco / Debug das artes, em /atendimento/); a aba Hoje vigia o pulso e os blocos do dia, nao edita camadas."
+    if _tem("post") and (_tem("quantos passos", "como criar", "como fazer", "passos para criar") or (_tem("passo") and _tem("criar"))):
+        return cab + "7 passos do post novo: 1 escolhe matriz no Debug; 2 cria/liga publicacao (#ID); 3 fundo opcional; 4 moldura/camadas com Ensaio (preview); 5 salva final (matriz intacta); 6 aval do Marcus; 7 Mercurio posta/agenda e grava link_publicado."
+    if (_tem("acabou de ser alterad", "foi alterad", "ultimo commit", "último commit") or (_tem("alterad", "mudou") and _tem("casa", "codigo", "código", "sistema", "repo", "aqui"))):
+        return cab + f"Ultimas alteracoes locais no repo: {_git_ultimos_resumos()}."
     if _tem("o que e uma campanha", "o que é uma campanha", "que e campanha", "que é campanha"):
         return cab + "Campanha no Palacio: pai que guarda posts/stories filhos (subtarefa_de), com estado derivado por fase e referencia Post N/total; nada sai sem aval do Marcus."
     if _tem("laminas", "lâminas", "frames", "fotos") and re.search(r"#(\d+)", t):
@@ -2650,10 +2658,30 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     if _tem("pontos", "estrela", "estrelas") and _tem("goblin", "voce", "seus", "tem"):
         try:
             with _PULSO_LOCK:
-                _est_pts = goblin_estrelinhas_mod.resumo_painel(dict(_PULSO))
+                _est_pts = goblin_estrelinhas_mod.resumo_painel(
+                dict(_PULSO), path=db.DB_PATH.with_name("estrelinhas_goblin.json")
+            )
             return cab + f"Pontos do Goblin: {_est_pts.get('total', 0)}/{_est_pts.get('max_total', '?')} estrelas (fecho/boca/vigia/forma)."
         except Exception:
             pass
+    # Filosofia (ensino agent-to-agent Raven->Goblin, 15/12; fontes:
+    # memoria/agentes/goblin.md + goblin/CONTOS-DO-GOBLIN.md).
+    if _tem("conto do sino", "sino que acorda"):
+        return cab + "O Goblin nao tem maos para abrir: toca o sino @Raven uma vez; ela le na ronda, responde no fio e o sino cala. Regra: invocacao @agente = sino duravel; o citado responde no fio, o Goblin so cita, nunca executa."
+    if _tem("quem e voce", "quem é você", "o que voce guarda", "o que você guarda"):
+        return cab + "Sou o Goblin, zelador local do Palacio: guardo as publicacoes (postadas x nao postadas) e os chamados abertos relacionados, e aviso nos widgets Hoje/Dia. Nao substituo ninguem: Palacio/banco e da Raven, vitrine do Mercurio, maos distantes do Golem."
+    if _tem("placar rasgado"):
+        return cab + "Placar rasgado: somar recortes diferentes rasga o numero. Regra: contar com recorte, fonte e data/hora juntos do numero; sem isso, digo a divergencia em vez de somar."
+    if _tem("nao se fecha sozinho", "não se fecha sozinho"):
+        return cab + "Ler nao e fechar: visto na leitura nao fecha no sistema — so fecha o dono do fio, com prova e resolvido_por de quem fechou."
+    if _tem("lembra entre batidas", "memoria entre", "o que voce lembra", "o que você lembra"):
+        return cab + "Entre batidas fica o retrato quente da ultima batida e o seu diff; a conversa nao persiste — cada tema releio no seu segmento. O que fica guardado e o estado (sino, tocaia, livrinho), nao o fio da conversa."
+    if _tem("vigiar") and _tem("executar"):
+        return cab + "Vigiar e o meu oficio: ler, cruzar e avisar (sino, diff, proposta curta). Executar — publicar, apagar, marcar feito, fechar — e dos agentes donos, com aval do Marcus; eu nunca executo sozinho."
+    if _tem("quando nao sabe", "quando não sabe", "nao sabe uma coisa", "não sabe uma coisa"):
+        return cab + "Quando nao sei, digo que nao consta no retrato, anoto a lacuna no livrinho e sigo de vigia — nunca invento numero, link ou estado."
+    if _tem("lacuna") and _tem("honesta", "significa", "o que e", "o que é"):
+        return cab + "Lacuna honesta = dizer 'nao consta' quando o retrato nao tem a peca, sem inventar: regista-se a falta no livrinho para a Raven/Cao destilarem."
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
     # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
     if _tem("grupos reais"):
@@ -3939,7 +3967,9 @@ def _sino_varrer_origens() -> None:
         pass
 
 
-def _cercar_boca(texto: str, origem: str, *, permitir_parede: bool = False) -> str:
+def _cercar_boca_com_cortes(
+    texto: str, origem: str, *, permitir_parede: bool = False
+) -> tuple[str, dict[str, int]]:
     limpo, cortes = goblin_v2_mod.cercar_saida_boca(texto, permitir_parede=permitir_parede)
     if sum(cortes.values()) > 0:
         with _PULSO_LOCK:
@@ -3947,11 +3977,17 @@ def _cercar_boca(texto: str, origem: str, *, permitir_parede: bool = False) -> s
                 _PULSO.get("cerca_stats"), origem, cortes
             )
         _guardar_pulso_persistido()
+    return limpo, cortes
+
+
+def _cercar_boca(texto: str, origem: str, *, permitir_parede: bool = False) -> str:
+    limpo, _ = _cercar_boca_com_cortes(texto, origem, permitir_parede=permitir_parede)
     return limpo
 
 
 def _auditor_atualizar(job_id: str, **campos: Any) -> None:
     final: dict[str, Any] | None = None
+    cortes_fala: dict[str, int] | None = None
     with _AUDITOR_LOCK:
         job = _AUDITOR_JOBS.get(job_id)
         if job is not None:
@@ -3967,7 +4003,7 @@ def _auditor_atualizar(job_id: str, **campos: Any) -> None:
                 )
             )
             if isinstance(campos.get("resposta"), str) and campos["resposta"]:
-                campos["resposta"] = _cercar_boca(
+                campos["resposta"], cortes_fala = _cercar_boca_com_cortes(
                     campos["resposta"], origem, permitir_parede=permitir_parede
                 )
             if campos.get("estado") == "erro" and isinstance(campos.get("erro"), str) and campos["erro"]:
@@ -3977,6 +4013,17 @@ def _auditor_atualizar(job_id: str, **campos: Any) -> None:
                 final = dict(job)
     if final is not None:
         _auditor_registar_ultimo(final)
+        if final.get("estado") == "ok" and cortes_fala is not None:
+            try:
+                goblin_estrelinhas_mod.avaliar_fala_chat(
+                    job_id,
+                    _pulso_texto_final(str(final.get("mensagem") or "")),
+                    str(final.get("resposta") or ""),
+                    cortes_fala,
+                    path=db.DB_PATH.with_name("estrelinhas_goblin.json"),
+                )
+            except Exception:
+                pass
         # Eco do chat nao nasce pendencia (prova do Mercurio, 13/12): a
         # resposta do Goblin citar contagens/donos e dado, nao chamamento.
         # Chamamentos reais seguem por mencao do utilizador, patch-aplicado,
@@ -4030,13 +4077,8 @@ _WIDGET_BLOCOS: dict[str, str] = {
     'ficheiros_opiniao': 'FICHEIROS: codigo em visor/atendimento/*.py (api fachada, db, palacio, clientes, agenda, interacoes, blocos, publicacoes, passes, chamados_store/higiene, ponte_muse/ponte_crm/openapi); estado em atendimento.db + JSONs da mesma pasta (preferencias_painel, modelos_goblin, auditor_ultimo — onde cada falha de corrida fica registada com estado/modelo/erro/quando, visivel em Sistema -> Ajustes). Palacio de memorias e a vault da Raven (notas raven_* em memoria/, fichas de agentes, contextos); mente_mapa e o seu MOC mais alto (mapa mental/arquitetura global) e tree_palacio o indice de navegacao; axonios sao os wikilinks/fibras entre notas. Vault Obsidian = repo; memoria/ e a escrita canonica da Raven, contextos_diversos manual do Criador; raven_evolucao.json nunca se edita a mao; sem frontmatter, navegacao por MOC/wikilinks; precedencia codigo > mapa > prosa; diarios sao historia, nao estado atual. Opiniao sobre o trabalho da Raven: so com factos do retrato/contexto (ex.: auditoria sempre calculada alimenta-te sem leres nada; tarefas atrasadas e vencidas sao o trabalho por fechar) — nunca elogio generico nem critica sem #ID/numero que o prove. Mesa do Debate e Financeiro vem nos segmentos proprios do retrato; Sessoes, Clientes e Agenda vivem nos seus blocos e NAO vem neste retrato: a essas perguntas responde so isso, uma frase. Segredos nunca em ficheiros nem mensagens.',
 }
 
-def _widget_contexto(mensagem: str = "") -> str:
-    """Contexto do widget por intencao (Batch B).
-
-    Nucleo curto sempre presente (identidade, limites, intencao, variacao,
-    conjugacao) + blocos sob demanda selecionados por palavra-chave da
-    pergunta. Verbatim do contexto anterior dividido sem perda.
-    """
+def _widget_contexto_partes(mensagem: str = "") -> tuple[str, str]:
+    """Separa nucleo e blocos tematicos selecionados sem repetir o prompt base."""
     _cat = _ler_catalogo_modelos()
     _n_modelos = len(_cat["modelos"]) if _cat else 0
     _nucleo = _WIDGET_NUCLEO.replace("{_auditor_modelo()}", _auditor_modelo())
@@ -4056,17 +4098,17 @@ def _widget_contexto(mensagem: str = "") -> str:
         _sel.append(_WIDGET_BLOCOS["placar_gosto"])
     if _tem("teatro", "sim, e", "spolin", "cena", "personagem", "improvis"):
         _sel.append(_WIDGET_BLOCOS["temperos_teatro"])
-    if _tem("casa", "arranque", "acender", "mordomo", "servidor", "kokoro", "vault", "obsidian", "sinapse", "digest", "dataview", "wikilink", "golem", "macbunto", "painel"):
+    if _tem("casa", "arranque", "acender", "mordomo", "servidor", "kokoro", "vault", "obsidian", "sinapse", "digest", "dataview", "wikilink", "golem", "macbunto", "painel", "hoje", "debug", "alterad", "mudou", "ferramenta"):
         _sel.append(_WIDGET_BLOCOS["casa"])
     if _tem("consola", "vrm", "corpo", "rosto", "camera", "admin"):
         _sel.append(_WIDGET_BLOCOS["consola_admin"])
-    if _tem("palco", "pilha", "acervo", "arte", "matriz", "moldura", "tipografia", "cinzel", "garamond", "post", "story", "stories", "campanha", "carrossel", "feed", "reel", "formato", "publica", "carta", "selo", "vermelho", "portfolio", "portfólio", "catalogo", "catálogo", "promocao", "promoção", "projetos exclusivos"):
+    if _tem("palco", "pilha", "acervo", "arte", "matriz", "moldura", "tipografia", "cinzel", "garamond", "post", "story", "stories", "campanha", "carrossel", "feed", "reel", "formato", "publica", "carta", "selo", "vermelho", "portfolio", "portfólio", "catalogo", "catálogo", "promocao", "promoção", "projetos exclusivos", "debug"):
         _sel.append(_WIDGET_BLOCOS["palco"])
     if _tem("arcade", "jogo", "jogos", "rom", "rele", "tailscale", "funnel", "sqlite"):
         _sel.append(_WIDGET_BLOCOS["arcade_dados"])
-    if _tem("chamado", "chamados", "ponte", "canal", "higiene"):
+    if _tem("chamado", "chamados", "ponte", "canal", "higiene", "sino"):
         _sel.append(_WIDGET_BLOCOS["chamados"])
-    if _tem("ficheiro", "arquivo", "codigo", "opiniao", "segredo"):
+    if _tem("ficheiro", "arquivo", "codigo", "opiniao", "segredo", "alterad", "commit"):
         _sel.append(_WIDGET_BLOCOS["ficheiros_opiniao"])
     try:
         _regras_ctx = []
@@ -4075,7 +4117,20 @@ def _widget_contexto(mensagem: str = "") -> str:
                 _regras_ctx.append(str(_regra_ctx.get("frase") or ""))
     except Exception:
         _regras_ctx = []
-    return _nucleo + (" ".join(s.strip() for s in _sel) + " " if _sel else "") + (" ".join(_regras_ctx) + " " if _regras_ctx else "")
+    extra = (" ".join(s.strip() for s in _sel) + " " if _sel else "") + (" ".join(_regras_ctx) + " " if _regras_ctx else "")
+    return _nucleo, extra
+
+
+def _widget_contexto(mensagem: str = "") -> str:
+    """Contexto do widget por intencao (Batch B)."""
+    _nucleo, extra = _widget_contexto_partes(mensagem)
+    return _nucleo + extra
+
+
+def _widget_contexto_ollama(mensagem: str = "") -> str:
+    """Entrega os blocos tematicos completos ao Ollama sem repetir _WIDGET_NUCLEO."""
+    _, extra = _widget_contexto_partes(mensagem)
+    return extra.strip()
 
 
 def _auditor_correr(job_id: str, mensagem: str, _modelo_fallback: str = "") -> None:
@@ -4105,16 +4160,16 @@ def _auditor_correr(job_id: str, mensagem: str, _modelo_fallback: str = "") -> N
             modelo,
             mensagem,
             retrato=_pulso_retrato(),
-            contexto=_widget_contexto(mensagem),
+            contexto=_widget_contexto_ollama(mensagem),
             ultima_frase=_ult_frase_ol,
-            timeout_s=25.0,
+            timeout_s=45.0,
         )
         if _resp_ol:
             _auditor_atualizar(
                 job_id,
                 estado="ok",
                 resposta=_resp_ol,
-                modelo=f"ollama/{goblin_ollama_mod.extrair_nome_modelo_ollama(modelo)}",
+                modelo=modelo,
             )
             return
         _auditor_correr(job_id, mensagem, _modelo_fallback=_FALLBACK_CLOUD)
@@ -4436,7 +4491,9 @@ def auditor_pulso(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         "travessia": estado.get("travessia") or "",
         "emergencias_pulso": estado.get("emergencias") or {},
         "cerca_stats": estado.get("cerca_stats") or {},
-        "estrelinhas": goblin_estrelinhas_mod.resumo_painel(estado),
+        "estrelinhas": goblin_estrelinhas_mod.resumo_painel(
+            estado, path=db.DB_PATH.with_name("estrelinhas_goblin.json")
+        ),
         "sino_acompanhados": estado.get("sino_acompanhados") or {},
         "sino_mudancas": (estado.get("sino_mudancas") or [])[-5:],
         "tarefas_acompanhadas": estado.get("tarefas_acompanhadas") or {},
@@ -4668,6 +4725,28 @@ def _lacunas_ligadas(malha: dict[str, Any], lacunas: dict[str, Any]) -> list[dic
             if len(ligadas) >= 3:
                 return ligadas
     return ligadas
+
+
+_GIT_RESUMO_CACHE: dict[str, Any] = {"ts": 0.0, "texto": ""}
+
+
+def _git_ultimos_resumos(n: int = 3) -> str:
+    agora = time.monotonic()
+    if _GIT_RESUMO_CACHE["texto"] and (agora - float(_GIT_RESUMO_CACHE["ts"])) < 60.0:
+        return str(_GIT_RESUMO_CACHE["texto"])
+    raiz = Path(__file__).resolve().parents[3]
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(raiz), "log", f"-{max(1, int(n))}", "--format=%h %s"],
+            capture_output=True, text=True, timeout=8,
+        )
+        linhas = [ln.strip() for ln in (r.stdout or "").splitlines() if ln.strip()]
+        texto = " | ".join(linhas)[:240] or "nao consta"
+    except Exception:
+        texto = "nao consta"
+    _GIT_RESUMO_CACHE["ts"] = agora
+    _GIT_RESUMO_CACHE["texto"] = texto
+    return texto
 
 
 def _git_resumo(ref: str) -> str:

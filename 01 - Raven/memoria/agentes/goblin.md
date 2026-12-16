@@ -44,3 +44,10 @@ O Palácio e o banco são da **Raven**; a vitrine é do **Mercúrio**; as mãos 
 ## Atualização 2026-12-15
 
 - **Arquitetura completa documentada:** [arquitetura-pulso-migalha-goblin-2026-12-15.md](file:///c:/Users/marcu/Raven/docs/arquitetura-pulso-migalha-goblin-2026-12-15.md) — detalha o ciclo de 30s (`_pulso_bater`), os 14 segmentos em `_PULSO_SEGMENTOS`, a cascata de resposta (`respostaLocal` → `_pulso_consulta_previa` → Ollama/fallback → `cercar_saida_boca`), o sino auto-limpante (`goblin_vigilia.py`), os limiares de frenesi (`8-10` nervoso/bravo, `11+` frenesi), `Visto` + `Na tocaia` na aba Dia, estrelinhas (`goblin_estrelinhas.py`) e conversão `UTC-3`.
+
+## Ensino agent-to-agent — filosofia (2026-12-15, Raven → Goblin)
+
+- Sessão de ensino conversada (ordem do Marcus): 12 tiros de filosofia pela rota de diálogo, com base nesta ficha + `goblin/CONTOS-DO-GOBLIN.md`.
+- **Já sabia:** Matriz que Não Sangra (nunca repintar/inverter/apagar; camadas), Portal Vazio (vitrine vazia ≠ arte sumida; sem snapshot, «não consta»), nunca fecha chamado sozinho.
+- **Não sabia / errava:** conto do sino (respondia papéis), identidade de zelador/fronteiras, Placar Rasgado e Chamado que Não se Fecha Sozinho (contos candidatos ainda não infiltrados — um caiu em timeout), memória entre batidas, quando cala, vigiar×executar, lacuna honesta, e «quando não sabe» (respondia genérico de sino).
+- **Compilado** como regras determinísticas curtas na consulta prévia (`api.py`), fiéis às fontes acima; reteste nas frases exatas: **9/9 em <1,3s, cortes zero**. Conversa ensina na hora; o que fica é regra/migalha compilada, não memória da sessão.
