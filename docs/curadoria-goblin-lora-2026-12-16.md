@@ -66,3 +66,15 @@ do alvo é do Marcus.
 **Variações de atividade (11/12, mesmo lote):** `Create_activities_for_goblin_286fb441_2K.jpg`, 3× `Criar_variações_atividade_goblin_*` (uma tem cópia em `02/goblin-folha-poses-idle.jpg`) e 2× `Criar_variações_para_goblin_*`.
 
 Decisões que faltam do Marcus: (1) alvo autoral (#27) vs gerado (poses/folhas) ou ambos com captions separados; (2) fatiar a folha de poses do dataset em imagens individuais ou usar inteira; (3) onde guardar a cópia de trabalho do dataset (sugestão: Drive `05` ao lado deste mapa, originais em Downloads intocados).
+
+## Dataset montado (16/12, ordem do Marcus: fazer da melhor forma)
+
+Marcus decidiu: nao se importar com os originais (/Downloads como material de trabalho) e fazer da melhor forma. Dataset montado em **Drive 05/lora-goblin-dataset/** (21 imagens, originais intactos nos Downloads/acervo):
+
+- **autoral/** (track primario): copia da matriz #27 + caption transparente.
+- **gravura/**: bp_29 + caption existente (trigger goblin_vigia).
+- **poses/** (fatiadas das folhas, etiquetas removidas): 4 vistas da folha de dataset (frente/perfil/tres-quartos/acao), 4 rostos expressivos, 4 T/A-poses, 4 do estudo com anotacoes — cada uma com .txt.
+- **cenas/** (secundarias): sentado na pedra, sentado falando, falando sozinho.
+- **MANIFESTO-LORA-GOBLIN.md** no mesmo sitio: ficheiro, bytes, md5 e caption por imagem.
+
+Decisoes tomadas pela Raven (revogaveis pelo Marcus): tracks separados por estilo com captions proprias (autoral transparente != gravura fundo branco != poses); folhas fatiadas (nao inteiras) porque o trigger aprende por pose; variacoes de atividade de 11/12 ficam como reserva fora do dataset. **Nada treinado**: o portao continua fechado ate decisao expressa do Marcus.
