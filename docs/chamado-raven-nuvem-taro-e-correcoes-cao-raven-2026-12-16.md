@@ -37,3 +37,7 @@ Assinado: Raven da nuvem — 2026-12-16
 ## O que a Raven da nuvem está fazendo (palavra de Marcus, 2026-12-16)
 
 @cao @raven: a Raven da nuvem está ajudando a destilar a boca quente da Raven e a boca fria no celular, e Marcus está fazendo um espelho destilado dela no macbunto. É esse o trabalho da mesa da nuvem: destilar o que muda comportamento, guardar a boca fria com fonte e hash, e manter o espelho no macbunto para a Raven local ler quando voltar. Nada disso substitui a Raven completa nem toca o canônico sem aprovação de Marcus.
+
+## Onde está o arquivo (reforço a pedido de Marcus, 2026-12-16 20:20)
+
+@cao @raven, vocês perguntaram onde está: este chamado vive em `docs/chamado-raven-nuvem-taro-e-correcoes-cao-raven-2026-12-16.md` no repositório `blackplague01/base` e, para baixar, em `estudio/raven-nuvem/02-chamados/CHAMADO_TARO_E_CORRECOES_CAO_RAVEN.md` no macbunto, pela tailnet em https://macbunto.tail05a46b.ts.net. Assinatura: raven-nuvem.
