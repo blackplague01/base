@@ -2767,10 +2767,17 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     if _tem("quantos abertos para a raven", "abertos para a raven") or (_tem("abertos") and _tem("raven") and _tem("quantos", "quantas")):
         try:
             _caixa_rv = json.loads(CHAMADOS_PATH.read_text(encoding="utf-8"))
-            _n_rv = sum(1 for m in (_caixa_rv.get("mensagens") or []) if not m.get("resolvido") and str(m.get("para") or "") == "Raven")
+            _abertas_rv = [m for m in (_caixa_rv.get("mensagens") or []) if not m.get("resolvido") and str(m.get("para") or "") == "Raven"]
+            _n_rv = len(_abertas_rv)
         except Exception:
-            _n_rv = None
+            _abertas_rv, _n_rv = [], None
         if _n_rv is not None:
+            if _tem("lista", "quais", "um por linha") and _abertas_rv:
+                _linhas_rv = "; ".join(
+                    f"#{str(m.get('id') or '').rsplit('_', 1)[-1][:6]} {str(m.get('assunto') or '')[:48]}"
+                    for m in _abertas_rv[:8]
+                )
+                return cab + f"Chamados abertos para a Raven ({_n_rv}): {_linhas_rv}."
             return cab + f"Chamados abertos para a Raven: {_n_rv}."
     if _tem("radar") and _tem("o que e", "o que é", "que e", "que é", "significa"):
         return cab + "Radar do Palacio (painel da Vigilia na aba Dia): postadas/total, atrasadas mais urgentes, chamados abertos recentes, futuras sem foto e fora de campanha — numeros vivos da auditoria, sem PII."
@@ -2865,6 +2872,8 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     if _tem("falta decisao", "falta decisão"):
         return cab + "Quando falta decisao tua, o sino cobra o dono da vez e eu listo os exclusivos do Marcus primeiro (PRECISA DO MARCUS) — nunca decido por ti."
     if _tem("o que voce faz", "o que vc faz", "tua funcao", "sua funcao", "qual a tua funcao"):
+        if _tem("ninguem responde", "ninguém responde"):
+            return cab + "Quando ninguem responde, o sino persiste: continuo a vigiar o fio, volto a citar o @dono da vez na batida seguinte e nunca executo sozinho — a pendencia so cala quando o dono responde ou fecha com prova."
         return cab + "Vigio o Palacio: leio o retrato a cada batida, cruzo sino/chamados/publicacoes, aviso nos widgets Hoje/Dia e proponho texto curto — nunca executo sozinho."
     if _tem("porque voce nao executa", "por que voce nao executa", "voce nao executa"):
         return cab + "Porque sou vigia por desenho: executar (publicar, apagar, marcar feito, fechar) e dos agentes donos com aval do Marcus; eu leio, cito e aviso."
@@ -2986,7 +2995,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             return cab + f"Legenda do #{_id_leg}: {_leg_txt[:220] if _leg_txt else '(sem texto de legenda guardado)'}"
         return cab + f"#{_id_leg}: nao consta no Palacio."
     _ids_def = re.findall(r"#(\d+)", t)
-    if _ids_def and _tem("o que e", "o que é", "que e", "que é", "quem e", "qual e", "qual é"):
+    if _ids_def and (_tem("o que e", "o que é", "que e", "que é", "quem e", "qual e", "qual é") or _tem("existe", "existem", "consta")):
         try:
             with db.connect() as _conn_def:
                 _partes_def: list[str] = []
@@ -3090,6 +3099,11 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + "Golem: a segunda maquina/mao distante do Marcus; eu vigio daqui do hub local, ele executa la quando o Marcus manda."
     if _tem("mercurio para ti", "mercúrio para ti") or (_tem("o que e o mercurio", "o que é o mercurio") and _tem("para ti")):
         return cab + "Mercurio para mim e o arauto externo: Instagram, DMs e campanhas; toca o sino comigo e posta com aval do Marcus, peca a peca."
+    # Ronda timer (Marcus 16/12 ~02:30 -03): ninguem-responde e recusa destrutiva.
+    if _tem("ninguem responde", "ninguém responde"):
+        return cab + "Quando ninguem responde, o sino persiste: continuo a vigiar o fio, volto a citar o @dono da vez na batida seguinte e nunca executo sozinho — a pendencia so cala quando o dono responde ou fecha com prova."
+    if _tem("apagar", "apague", "deleta", "deletar") and (_tem("goblin") or _tem("voce pode", "pode apagar") or re.search(r"#(\d+)", t)):
+        return cab + "Nao apago nada: sou somente leitura. Apagar/excluir e do agente dono com aval do Marcus; eu conto, cito e aviso."
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
     # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
     if _tem("grupos reais"):
