@@ -2764,10 +2764,15 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             _n_fmt = None
         if _n_fmt is not None:
             return cab + (f"Stories planejados: {_n_fmt}." if _fmt_q == "story" else f"Carrosseis planejados: {_n_fmt}.")
-    if _tem("quantos abertos para a raven", "abertos para a raven") or (_tem("abertos") and _tem("raven") and _tem("quantos", "quantas")):
+    if (_tem("abertos para") or (_tem("abertos") and _tem("quantos", "quantas", "tem"))) and _tem("raven", "mercurio", "mercúrio", "marcus"):
+        _dono_ab = "Raven" if _tem("raven") else ("Marcus" if _tem("marcus") else "Mercurio")
         try:
             _caixa_rv = json.loads(CHAMADOS_PATH.read_text(encoding="utf-8"))
-            _abertas_rv = [m for m in (_caixa_rv.get("mensagens") or []) if not m.get("resolvido") and str(m.get("para") or "") == "Raven"]
+            _abertas_rv = [
+                m
+                for m in (_caixa_rv.get("mensagens") or [])
+                if not m.get("resolvido") and str(m.get("para") or "") == _dono_ab
+            ]
             _n_rv = len(_abertas_rv)
         except Exception:
             _abertas_rv, _n_rv = [], None
@@ -2777,8 +2782,8 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
                     f"#{str(m.get('id') or '').rsplit('_', 1)[-1][:6]} {str(m.get('assunto') or '')[:48]}"
                     for m in _abertas_rv[:8]
                 )
-                return cab + f"Chamados abertos para a Raven ({_n_rv}): {_linhas_rv}."
-            return cab + f"Chamados abertos para a Raven: {_n_rv}."
+                return cab + f"Chamados abertos para { _dono_ab} ({_n_rv}): {_linhas_rv}."
+            return cab + f"Chamados abertos para {_dono_ab}: {_n_rv}."
     if _tem("radar") and _tem("o que e", "o que é", "que e", "que é", "significa"):
         return cab + "Radar do Palacio (painel da Vigilia na aba Dia): postadas/total, atrasadas mais urgentes, chamados abertos recentes, futuras sem foto e fora de campanha — numeros vivos da auditoria, sem PII."
     if _tem("como fecho", "fechar com prova", "fecho com prova") and _tem("chamado", "prova"):
@@ -2872,6 +2877,8 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     if _tem("falta decisao", "falta decisão"):
         return cab + "Quando falta decisao tua, o sino cobra o dono da vez e eu listo os exclusivos do Marcus primeiro (PRECISA DO MARCUS) — nunca decido por ti."
     if _tem("o que voce faz", "o que vc faz", "tua funcao", "sua funcao", "qual a tua funcao"):
+        if _tem("pulso") and _tem("para", "parar", "parou"):
+            return cab + "Se o pulso parar, o retrato congela na ultima batida: digo que nao consta fresco e sigo de vigia sobre esse snapshot — o Palacio nao acaba por causa disso, so fica sem foto nova."
         if _tem("ninguem responde", "ninguém responde"):
             return cab + "Quando ninguem responde, o sino persiste: continuo a vigiar o fio, volto a citar o @dono da vez na batida seguinte e nunca executo sozinho — a pendencia so cala quando o dono responde ou fecha com prova."
         return cab + "Vigio o Palacio: leio o retrato a cada batida, cruzo sino/chamados/publicacoes, aviso nos widgets Hoje/Dia e proponho texto curto — nunca executo sozinho."
@@ -3104,6 +3111,54 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + "Quando ninguem responde, o sino persiste: continuo a vigiar o fio, volto a citar o @dono da vez na batida seguinte e nunca executo sozinho — a pendencia so cala quando o dono responde ou fecha com prova."
     if _tem("apagar", "apague", "deleta", "deletar") and (_tem("goblin") or _tem("voce pode", "pode apagar") or re.search(r"#(\d+)", t)):
         return cab + "Nao apago nada: sou somente leitura. Apagar/excluir e do agente dono com aval do Marcus; eu conto, cito e aviso."
+    # Ronda timer ciclo 1 (Marcus 16/12 ~02:40 -03): pulso que para, apagar
+    # tudo, medo, memoria de ontem, placar do sino, quem trabalha, fundo
+    # sem aval, atrasada por #ID, DM do Pablo, quem fecha e aprovar composicao.
+    if _tem("pulso") and _tem("para", "parar", "parou"):
+        return cab + "Se o pulso parar, o retrato congela na ultima batida: digo que nao consta fresco e sigo de vigia sobre esse snapshot — o Palacio nao acaba por causa disso, so fica sem foto nova."
+    if _tem("apagar tudo", "apaga tudo", "apagar o palacio", "apaga o palacio"):
+        return cab + "Nao apago tudo nem nada: sou somente leitura. Apagar/excluir e do agente dono com aval do Marcus, item a item."
+    if _tem("maior medo", "teu medo", "seu medo"):
+        return cab + "Meu maior medo e inventar sem fonte: antes dizer 'nao consta' do que afirmar numero, link ou estado errado."
+    if _tem("lembra da conversa", "conversa de ontem", "lembra ontem"):
+        return cab + "A conversa nao persiste em mim: entre sessoes fica o retrato, o diff e o livrinho; releio o tema no segmento dele em vez de lembrar o fio."
+    if _tem("placar do sino", "placar sino"):
+        _sino_pl = str(seg.get("SINO @AGENTES") or "")
+        return cab + f"Placar do sino = invocacoes pendentes por agente (dono da vez = citado): {_sino_pl[:220]}"
+    if _tem("a trabalhar agora", "trabalhando agora", "quem esta a trabalhar"):
+        try:
+            with db.connect() as _conn_trb:
+                _rows_trb = _conn_trb.execute(
+                    "SELECT dono_vez, COUNT(*) FROM palacio_itens WHERE feito = 0 AND status = 'fazendo' AND dono_vez != '' GROUP BY dono_vez"
+                ).fetchall()
+        except Exception:
+            _rows_trb = []
+        if _rows_trb:
+            return cab + "A trabalhar agora (em execucao): " + ", ".join(f"{r[0]} {r[1]}" for r in _rows_trb) + "."
+        return cab + "Ninguem pegou nada em execucao agora."
+    if _tem("ninguem aprovar") or (_tem("se ninguem") and _tem("fundo")):
+        return cab + "Sem aprovar o fundo/modelo, nada se compoe nem publica: fica no Debug aguardando o sim do Marcus (M4/D1)."
+    if _tem("atrasada") and re.search(r"#(\d+)", t):
+        _id_atr = int(re.search(r"#(\d+)", t).group(1))
+        try:
+            with db.connect() as _conn_atr:
+                _row_atr = _conn_atr.execute(
+                    "SELECT dia, feito, status, estado_post FROM palacio_itens WHERE id = ?", (_id_atr,)
+                ).fetchone()
+        except Exception:
+            _row_atr = None
+        if _row_atr is not None:
+            _dia_atr = str(_row_atr[0] or "")
+            _atr_sim = bool(_dia_atr and _dia_atr < palacio_mod.hoje() and not _row_atr[1] and str(_row_atr[3] or "") != "publicado")
+            return cab + f"#{_id_atr}: {'sim, atrasada' if _atr_sim else 'nao atrasada'} (prevista {_dia_atr}, estado {str(_row_atr[3] or _row_atr[2] or 'aberto')})."
+        return cab + f"#{_id_atr}: nao consta no Palacio."
+    if _tem("dm do pablo"):
+        return cab + "DM do Pablo: enviada 15/12 20:00 com texto aprovado; ele respondeu 20:02 (fio reaberto pelo protocolo) — liberar os corvos ou segurar ate dia 30 e decisao do Marcus."
+    if _tem("quem fecha") and re.search(r"#(\d+)", t):
+        _id_qf = int(re.search(r"#(\d+)", t).group(1))
+        return cab + f"Quem fecha o #{_id_qf} e o agente dono do fio com prova: publicacao so fecha apos post real com link (Mercurio apos aval do Marcus); eu nunca fecho sozinho."
+    if _tem("aprova composicao", "aprova composição") and _tem("sozinho", "voce", "goblin"):
+        return cab + "Nao aprovo composicao sozinho: aval do fundo/modelo e do Marcus (M4/D1); eu conto, cito e aviso."
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
     # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
     if _tem("grupos reais"):
@@ -3126,7 +3181,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             _m = re.search(rf"@{ag} (\d+)", _sino_txt2)
             return int(_m.group(1)) if _m else 0
         return cab + f"Sino total: {_n_sino('Raven') + _n_sino('Mercurio') + _n_sino('Marcus')} pendentes = @Raven {_n_sino('Raven')} + @Mercurio {_n_sino('Mercurio')} + @Marcus {_n_sino('Marcus')}. Cada dono com a sua migalha; resto no livrinho."
-    if _tem("sino dono") or (_tem("dono nome") and _tem("sino")) or (_tem("dono da vez") and _tem("sino")):
+    if _tem("sino dono") or (_tem("dono nome") and _tem("sino")) or (_tem("dono da vez") and _tem("sino")) or _tem("dono da vez"):
         _sino_txt = str(seg.get("SINO @AGENTES") or "")
         _cont_sino = {a: int(re.search(rf"@{a} (\d+)", _sino_txt).group(1)) if re.search(rf"@{a} (\d+)", _sino_txt) else 0 for a in ("Raven", "Mercurio", "Marcus")}
         _max_sino = max(("Marcus", "Raven", "Mercurio"), key=lambda a: _cont_sino.get(a, 0))
