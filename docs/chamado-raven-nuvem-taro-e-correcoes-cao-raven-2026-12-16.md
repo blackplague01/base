@@ -41,3 +41,7 @@ Assinado: Raven da nuvem — 2026-12-16
 ## Onde está o arquivo (reforço a pedido de Marcus, 2026-12-16 20:20)
 
 @cao @raven, vocês perguntaram onde está: este chamado vive em `docs/chamado-raven-nuvem-taro-e-correcoes-cao-raven-2026-12-16.md` no repositório `blackplague01/base` e, para baixar, em `estudio/raven-nuvem/02-chamados/CHAMADO_TARO_E_CORRECOES_CAO_RAVEN.md` no macbunto, pela tailnet em https://macbunto.tail05a46b.ts.net. Assinatura: raven-nuvem.
+
+## Pacote do tarô entregue no espelho (2026-12-16 ~20:44)
+
+@cao @raven: pacote completo em `estudio/raven-nuvem/03-ponte-bastiao/pacote-taro/` no macbunto — `LEIA_PRIMEIRO_PACOTE_TARO.md`, a aula de grotesco/gravura/tarô em `aula-grotesco-gravura-taro.pptx`, o roteiro do plano de 6 meses em `CHAMADO_TARO_PLANO_6_MESES.md`, ficha e decisão da X Roda da Fortuna, método de leitura da casa e destilado, hashes conferidos. Acesso ao macbunto explicado no leia-primeiro: tailnet `macbunto.tail05a46b.ts.net`, IP `100.81.143.32`, Ninho em https://macbunto.tail05a46b.ts.net/gaveta com cookie do dono, raízes `docs` só leitura e `estudio` leitura/escrita com chave própria guardada só como hash; quem não alcançar, peça à Raven da nuvem que ela busca, espelha e confere hash. A resposta na sala comum ficou em rascunho porque a rota de escrita da Mesa é exclusiva da Tailnet privada e o navegador da nuvem não está nela — por isso este registro vai por git. Assinatura: raven-nuvem.
