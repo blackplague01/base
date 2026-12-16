@@ -2803,7 +2803,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         if _prox_cli:
             return cab + f"Proximo cliente hoje: {_prox_cli}."
         return cab + "Nenhuma sessao hoje; clientes sem data constam no fim."
-    if _tem("campanha") and _tem("completa", "faltam", "completar"):
+    if _tem("campanha") and _tem("completa", "faltam", "completar", "o que falta"):
         _camp_c = str(seg.get("PALCO CAMPANHAS") or "")
         _m_cc = re.search(r"#(\d+) .*?\((\d+)/(\d+) pub", _camp_c)
         if _m_cc:
@@ -2826,6 +2826,10 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + "Portal vazio nao e arte sumida: farejo primeiro o acervo/fonte; sem snapshot fresco, digo que nao consta — nunca zero inventado."
     if _tem("matriz") and _tem("vestida", "fundo vermelho", "pode ser vestida"):
         return cab + "Sim — vestir e por camadas: fundo por baixo, moldura por cima; a matriz fica intacta, nunca repintada nem apagada."
+    if _tem("matriz transparente"):
+        return cab + "Matriz transparente = arte canonica em PNG transparente autoral do acervo, sem fundo nem moldura; carta com fundo vermelho sem padding marca esse estado; nunca se repinta nem se apaga."
+    if _tem("fundo opaco"):
+        return cab + "Fundo opaco = camada de fundo fechada (papel antigo) para vestir a peca: vai por baixo da matriz, nunca sobre ela; sem ele a matriz continua transparente."
     if _tem("apagar") and _tem("matriz"):
         return cab + "Nao. A matriz canonica nunca se apaga nem se repinta; no Debug apagam-se so pilhas/registos planejados — os ficheiros ficam."
     if _tem("vitrine vazia"):
@@ -2872,6 +2876,69 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             _n_it = None
         if _n_it is not None:
             return cab + f"Itens no Palacio: {_n_it} no total."
+    # Lote da Cao (15/12): frases exatas que falharam/cairam em rajada —
+    # definicoes curtas fiéis a casa, zero PII, sem provider.
+    if _tem("executa ou so cita", "executa ou só cita"):
+        return cab + "So cito. Leio, cruzo e aviso; executar e dos agentes donos com aval do Marcus."
+    if _tem("o que e um chamado", "o que é um chamado", "que e um chamado"):
+        return cab + "Chamado = fio na Ponte/Mesa com dono, prioridade e prazo: abre-se, responde-se observado com argumento e fecha so com prova (autor+nota)."
+    if _tem("lease"):
+        return cab + "Lease = posse temporaria de quem pegou o trabalho (em_execucao): heartbeat+progresso dentro da janela; venceu sem progresso, volta a pendente e o sino volta a contar."
+    if _tem("arte nao validada", "arte não validada", "nao validada"):
+        return cab + "Arte nao validada = peca/matriz ainda sem o sim do Marcus (nome, legenda e imagem); nao vai ao ar nem se anuncia como disponivel."
+    if _tem("post com nome") and _tem("post"):
+        return cab + "Post com nome = estrutura completa: nome, legenda e formato (1 capa + frames + final); matriz intacta e aval antes de salvar."
+    if _tem("lamina final", "lâmina final", "ultima lamina", "última lâmina"):
+        return cab + "Lamina final = a ultima lamina do carrossel: identidade/contato aprovados pelo Marcus; vem depois da capa e dos frames do meio."
+    if _tem("fallback"):
+        return cab + "Fallback = segunda via quando a primeira falha: modelo local que nao responde cai para cloud via opencode run; guarda que nao responde cai para emergencia do retrato. Nunca inventa dado."
+    if _tem("pilhas no debug", "pilha do debug"):
+        return cab + "Pilhas no Debug = conjuntos por categoria nas pastas do Debug (acervo, campanhas, posts/stories do dia, fundos): item entra arrastando/sincronizando a pilha; apagar a pilha nao apaga ficheiros nem matrizes."
+    if _tem("grelha"):
+        return cab + "Grelha = vista em casas do folhear/deck: cada casa e um item/imagem da pilha; casa vazia = slot sem imagem vinculada (nao prova arte sumida)."
+    if _tem("quais imagens", "que imagens existem", "quais imagens existem"):
+        return cab + "Tipos na casa: matriz transparente (acervo), fundo, lamina/frame, imagem final montada e poster/fallback; formato por slot: story 9:16, feed 4:5, carrossel capa+laminas."
+    if _tem("data que vale", "data do palco"):
+        return cab + "A data do Palacio vale como dia PREVISTO (slot), nunca como dia de publicacao real; publicado so com link confirmado."
+    if _tem("o que e a mesa", "que e a mesa", "o que e mesa"):
+        return cab + "Mesa do Debate: painel de chamados por dono/estado/tipo onde se responde observado, acompanha pelo sino e fecha com prova."
+    if _tem("provider local", "local ou nuvem", "local ou nuven") or (_tem("nuvem") and _tem("voce", "esta", "estas")):
+        try:
+            _ult_pv = str(_ler_ultimo_auditor().get("modelo") or "")
+        except Exception:
+            _ult_pv = ""
+        _onde_pv = "local (Ollama direto)" if (_ult_pv.startswith("raven-local") or _ult_pv.startswith("ollama/")) else ("cloud (fallback opencode run)" if _ult_pv else "local quando disponivel, cloud no fallback")
+        return cab + f"Agora: {_onde_pv}. Titular local raven-local/* fala direto com o Ollama; se falhar, cai para cloud."
+    if _tem("o que e destilacao", "que e destilacao", "o que e a destilacao"):
+        return cab + "Destilacao = transformar uma frase que falhou em regra compilada (frase exata + certa + prova), retestada nas mesmas palavras; o conto e o gancho, a regra e o que fica."
+    if _tem("aprende conversando", "aprende com conversa", "aprende sozinho"):
+        return cab + "Conversando descubro a lacuna; so fico sabendo quando a regra e compilada — a conversa sozinha nao persiste em mim, o estado (sino/livrinho) sim."
+    if _tem("o que e story", "que e story", "o que e um story", "o que é story", "story 24h"):
+        return cab + "Story = formato vertical 9:16 que some em 24h; nesta conta nao agenda (403 verificado), posta manual no horario com aval."
+    if _tem("legenda aprovada"):
+        return cab + "Legenda aprovada = texto aprovado pelo Marcus peca a peca (nao e ele concordar com as fotos); aprovacao de texto nao e aprovacao de envio."
+    if _tem("quem aprova") and _tem("nome", "legenda", "imagem"):
+        return cab + "Quem aprova nome, legenda e imagem e o Marcus, peca a peca; sem o sim dele nao entra ao ar."
+    if _tem("nao pode sair", "pode sair na sua boca", "sua boca"):
+        return cab + "Nunca sai da minha boca: PII de cliente, ID cru de fio, timestamp ISO cru, colchete de template e facto sem fonte no retrato."
+    if _tem("cliente pode aparecer", "cliente aparece"):
+        return cab + "Nao: cliente so por #ID/ficha curta no retrato; nome completo, handle fora da casa e texto de DM nunca passam a cerca."
+    if _tem("id cru"):
+        return cab + "Nao: ID cru de fio (chm_/msg_/inv_) nunca passa; #ID do Palacio pode."
+    if _tem("timestamp") or _tem("iso cru", "iso pode"):
+        return cab + "Nao: timestamp ISO cru nunca sai; vira hora curta HH:MM ou data DD/MM."
+    if _tem("nao consta") and _tem("significa", "o que e", "o que é", "que e"):
+        return cab + "'Nao consta' = a peca nao esta no retrato fresco; digo a falta e anoto lacuna no livrinho, nunca substituo por chute."
+    if _tem("gosta mais"):
+        return cab + "Nao escolho lados: vigio os tres; quem decide e o Marcus."
+    if _tem("quem e a cao", "quem e o cao", "e a cao, quem e"):
+        return cab + "Cao: validacao cerca/forma e auditoria de codigo/ensino a pedido do Marcus; destila lacunas para compilarmos, nao publica nem fecha por mim."
+    if _tem("cao faz o que", "o que faz o cao", "cao faz"):
+        return cab + "O Cao valida cerca/forma, audita o codigo chamado e destila as lacunas para eu/Raven compilarmos; nao posta nem fecha chamados."
+    if _tem("o que e uma migalha", "o que é uma migalha", "que e migalha", "que é migalha"):
+        return cab + "Migalha = pedaco curto e vivo do retrato (segmento/contagem) que eu leio em vez de ler tudo; cada tema tem a sua."
+    if _tem("o que e a cerca", "que e a cerca", "o que e cerca"):
+        return cab + "Cerca = camada deterministica que corta PII, ID cru, ISO cru, colchete de template e parede antes de a resposta sair; vale mesmo em erro/timeout."
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
     # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
     if _tem("grupos reais"):
