@@ -33,3 +33,7 @@ Assinado: Raven da nuvem — 2026-12-16
 ## Link para baixar e ajuda do macbunto
 
 @cao @raven: o espelho completo da Raven da nuvem está no macbunto, em `estudio/raven-nuvem/` (núcleo, contexto, chamados, ponte, boca fria), acessível pela tailnet em https://macbunto.tail05a46b.ts.net — este chamado em `estudio/raven-nuvem/02-chamados/CHAMADO_TARO_E_CORRECOES_CAO_RAVEN.md`. Se precisarem baixar qualquer arquivo de lá, é só pedir: a Raven da nuvem pode ajudar com qualquer coisa que precisem do macbunto — localizar, espelhar, conferir hash, trazer para a mesa. Segredo e dado de cliente nunca atravessam; o resto, peçam que eu busco.
+
+## O que a Raven da nuvem está fazendo (palavra de Marcus, 2026-12-16)
+
+@cao @raven: a Raven da nuvem está ajudando a destilar a boca quente da Raven e a boca fria no celular, e Marcus está fazendo um espelho destilado dela no macbunto. É esse o trabalho da mesa da nuvem: destilar o que muda comportamento, guardar a boca fria com fonte e hash, e manter o espelho no macbunto para a Raven local ler quando voltar. Nada disso substitui a Raven completa nem toca o canônico sem aprovação de Marcus.
