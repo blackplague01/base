@@ -120,7 +120,8 @@ export interface MensagemPonte {
   executando_min?: number
   aguardando_quem?: string
   fechado_por?: string
-  tipo_mesa?: 'projeto' | 'ajuste' | 'post' | 'campanha' | 'geral' | 'sistema'
+  tipo_mesa?: 'projeto' | 'ajuste' | 'post' | 'campanha' | 'geral' | 'sistema' | 'sala_comum' | 'lora'
+  fixo?: boolean
   sino_visto_em?: string
   sino_modo?: 'acompanhando' | 'visto' | ''
   codigo_curto?: string
@@ -573,6 +574,37 @@ export function useRemoverChamado() {
       pedirPonte<{ ok: boolean }>('/chamado/remover', {
         method: 'POST',
         body: JSON.stringify({ id }),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })
+      qc.invalidateQueries({ queryKey: ['status'] })
+    },
+  })
+}
+
+export interface AbrirChamadaPalacioPayload {
+  palacio_id: number
+  assunto: string
+  mensagem: string
+  foto?: string
+  categoria?: CategoriaChamado
+  prioridade?: PrioridadeChamado
+  tipo_midia?: string
+  acao_requerida?: string
+  em_resposta_a?: string
+}
+
+/**
+ * Abre chamado da Mesa a partir do card de uma publicação no Palco, nascendo
+ * como Raven (ramo `emitir_chamado_raven` da ponte) e com `palacio_id` ligado.
+ */
+export function useAbrirChamadaPalacio() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (dados: AbrirChamadaPalacioPayload) =>
+      pedirPonte<{ ok: boolean; chamado: MensagemPonte }>('/chamado/abrir', {
+        method: 'POST',
+        body: JSON.stringify(dados),
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['ponte-mercurio'] })

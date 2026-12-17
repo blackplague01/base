@@ -22,6 +22,7 @@ import {
 import { basePonteFotoUrl, ModalFotoChamado } from '../mercurio/ModalFotoChamado'
 import { PublicacaoCard, type PilarInstagram } from '../hoje/PublicacaoCard'
 import { classeTipoPilha } from './arteUtils'
+import { GoblinAberturas } from './GoblinAberturas'
 import { ThumbImg } from './ThumbImg'
 
 type ModoVisao = 'campanha' | 'fases' | 'cronologico'
@@ -450,8 +451,14 @@ export function PalcoPublicacoes({
 
   return (
     <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
+        {/* Coluna esquerda: widget do Goblin com a trilha das aberturas de publicações */}
+        <aside className="order-2 lg:order-1 lg:sticky lg:top-3">
+          <GoblinAberturas mensagens={mercurio?.mensagens} />
+        </aside>
 
-      {/* ── 2. BARRA DE CONTROLE, CONFERÊNCIA RÁPIDA E CRIAÇÃO ────────────── */}
+        <div className="order-1 flex min-w-0 flex-col gap-3 lg:order-2">
+      {/* ── 2. BARRA DE CONTROLE, CONFERÊNCIA RÁPIDA E CRIAÇÃO ─────────────── */}
       <section className="rounded-[12px] border border-line bg-panel">
         <header className="flex flex-col gap-2.5 border-b border-line p-3.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -1231,6 +1238,8 @@ export function PalcoPublicacoes({
           </div>
         )}
       </section>
+        </div>
+      </div>
 
       {pubModal && (
         <ModalFotoChamado

@@ -10,11 +10,13 @@ import {
   FolderKanban,
   Image as ImageIcon,
   Layers,
+  MessageSquarePlus,
   Pencil,
   Trash2,
 } from 'lucide-react'
 import { post } from '../../lib/api'
 import {
+  useAbrirChamadaPalacio,
   useEditarChamado,
   useRemoverChamado,
   useResolverChamado,
@@ -106,6 +108,7 @@ export function PublicacaoCard({
   const editarChamado = useEditarChamado()
   const resolverChamado = useResolverChamado()
   const removerChamado = useRemoverChamado()
+  const abrirChamada = useAbrirChamadaPalacio()
 
   const [aberto, setAberto] = useState(false)
   const [editando, setEditando] = useState(false)
@@ -616,6 +619,43 @@ export function PublicacaoCard({
                 >
                   <Layers size={12} />
                   <span>Debug</span>
+                </button>
+              )}
+
+              {p.palacio_id && (
+                <button
+                  type="button"
+                  disabled={abrirChamada.isPending}
+                  onClick={() => {
+                    const partes = [
+                      `Publicação #${p.palacio_id} — ${p.titulo}`,
+                      `Estado: ${p.estado}${p.dia ? ` · ${p.dia}` : ''}${p.hora ? ` ${p.hora}` : ''} · ${p.formato}`,
+                      p.link_publicado ? `Link: ${p.link_publicado}` : 'Sem link publicado',
+                      p.legenda ? `\n${p.legenda.slice(0, 700)}` : '',
+                    ].filter(Boolean)
+                    abrirChamada.mutate(
+                      {
+                        palacio_id: p.palacio_id as number,
+                        assunto: `Abertura #${p.palacio_id} — ${p.titulo.slice(0, 90)}`,
+                        mensagem: partes.join('\n'),
+                        foto: p.foto || undefined,
+                        categoria: 'post',
+                        tipo_midia: p.formato,
+                        em_resposta_a: p.chamado_id,
+                      },
+                      {
+                        onError: (err) =>
+                          setErroAcao(
+                            err instanceof Error ? err.message : 'Falha ao abrir chamada.',
+                          ),
+                      },
+                    )
+                  }}
+                  title="Abrir chamada na Mesa com esta publicação preenchida (#ID, foto, dia e estado)"
+                  className="inline-flex min-h-[32px] items-center gap-1 rounded-[6px] border border-amber-400/45 bg-amber-400/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-200 hover:bg-amber-400/20 disabled:opacity-40"
+                >
+                  <MessageSquarePlus size={12} />
+                  <span>{abrirChamada.isPending ? 'A abrir…' : 'Abrir chamada'}</span>
                 </button>
               )}
 
