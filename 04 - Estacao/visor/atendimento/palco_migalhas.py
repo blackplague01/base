@@ -52,7 +52,13 @@ def listar_indice_artes(pasta_acervo: Path | None = None) -> list[dict[str, Any]
     try:
         with db.connect() as con:
             try:
-                for row in con.execute("SELECT numero, titulo, palacio_id FROM arte_unidades").fetchall():
+                cols_au = {r[1] for r in con.execute("PRAGMA table_info(arte_unidades)").fetchall()}
+                sql_au = (
+                    "SELECT numero, titulo, palacio_id, uso FROM arte_unidades"
+                    if "uso" in cols_au
+                    else "SELECT numero, titulo, palacio_id, '' AS uso FROM arte_unidades"
+                )
+                for row in con.execute(sql_au).fetchall():
                     num = int(row["numero"])
                     chave = f"num:{num}"
                     reg = por_chave.setdefault(
@@ -61,10 +67,24 @@ def listar_indice_artes(pasta_acervo: Path | None = None) -> list[dict[str, Any]
                     )
                     if row["titulo"]:
                         reg["titulo"] = str(row["titulo"]).strip()
+                    if row["uso"]:
+                        reg["uso"] = str(row["uso"]).strip().lower()
                     if row["palacio_id"] is not None:
                         pid = int(row["palacio_id"])
                         if pid not in reg["palacio_ids"]:
                             reg["palacio_ids"].append(pid)
+            except Exception:
+                pass
+
+            try:
+                cols_aun = {r[1] for r in con.execute("PRAGMA table_info(arte_unidades_nome)").fetchall()}
+                if "uso" in cols_aun:
+                    for row in con.execute("SELECT nome, arte_numero, uso FROM arte_unidades_nome WHERE COALESCE(uso,'') != ''").fetchall():
+                        num_n = row["arte_numero"]
+                        nome_n = str(row["nome"] or "").strip().lower()
+                        chave_n = f"num:{int(num_n)}" if num_n is not None else (f"arq:{nome_n}" if nome_n else "")
+                        if chave_n and chave_n in por_chave and not por_chave[chave_n].get("uso"):
+                            por_chave[chave_n]["uso"] = str(row["uso"]).strip().lower()
             except Exception:
                 pass
 
@@ -98,15 +118,18 @@ def listar_indice_artes(pasta_acervo: Path | None = None) -> list[dict[str, Any]
             try:
                 pilhas_por_arq: dict[str, list[str]] = {}
                 for row in con.execute(
-                    "SELECT pa.rotulo, pi.item_chave "
+                    "SELECT pa.rotulo, pi.grupo, pi.nome "
                     "FROM pilhas_arte pa "
                     "JOIN pilhas_arte_itens pi ON pi.chave = pa.chave"
                 ).fetchall():
                     rot = str(row["rotulo"] or "").strip()
-                    ic = str(row["item_chave"] or "").strip()
-                    if rot and ":" in ic:
-                        arq_nome = ic.split(":", 1)[1].lower()
+                    arq_nome = str(row["nome"] or "").strip().lower()
+                    if rot and arq_nome:
                         pilhas_por_arq.setdefault(arq_nome, []).append(rot)
+                        if rot.lower() == "vendidas":
+                            for reg in por_chave.values():
+                                if str(reg.get("nome") or "").lower() == arq_nome and not reg.get("uso"):
+                                    reg["uso"] = "vendida"
                 for reg in por_chave.values():
                     rotulos = pilhas_por_arq.get(str(reg.get("nome") or "").lower(), [])
                     if rotulos:
@@ -125,7 +148,7 @@ def listar_pilhas_em_curadoria() -> list[dict[str, Any]]:
     try:
         with db.connect() as con:
             rows = con.execute(
-                "SELECT pa.chave, pa.rotulo, COUNT(pi.item_chave) AS cartas "
+                "SELECT pa.chave, pa.rotulo, COUNT(pi.nome) AS cartas "
                 "FROM pilhas_arte pa "
                 "LEFT JOIN pilhas_arte_itens pi ON pi.chave = pa.chave "
                 "GROUP BY pa.chave, pa.rotulo "
@@ -156,7 +179,73 @@ def consultar_arte_no_acervo(termo: str, pasta_acervo: Path | None = None) -> li
     return achados
 
 
-def resumo_retrato(pasta_acervo: Path | None = None) -> str:
+def resumo_auditoria_artes(
+    pasta_acervo: Path | None = None,
+    pasta_drive: Path | None = None,
+) -> dict[str, Any]:
+    """Contadores compactos (zero PII) de classificação do acervo e espelho do Drive."""
+    indice = listar_indice_artes(pasta_acervo=pasta_acervo)
+    cont = {
+        "total": len(indice),
+        "vendidas": 0,
+        "disponiveis": 0,
+        "reservadas": 0,
+        "uso_interno": 0,
+        "descartadas": 0,
+        "sem_status": 0,
+        "drive_arquivos": 0,
+        "drive_ausentes": 0,
+    }
+    for it in indice:
+        u = str(it.get("uso") or "").strip().lower()
+        if u == "vendida":
+            cont["vendidas"] += 1
+        elif u == "disponivel":
+            cont["disponiveis"] += 1
+        elif u == "reservada":
+            cont["reservadas"] += 1
+        elif u == "uso_interno":
+            cont["uso_interno"] += 1
+        elif u == "descartada":
+            cont["descartadas"] += 1
+        else:
+            cont["sem_status"] += 1
+
+    # Conta também cópias/posts em arte_unidades_nome classificadas fora do índice numérico
+    try:
+        with db.connect() as con:
+            cols = {r[1] for r in con.execute("PRAGMA table_info(arte_unidades_nome)").fetchall()}
+            if "uso" in cols:
+                for row in con.execute(
+                    "SELECT uso FROM arte_unidades_nome WHERE arte_numero IS NULL AND COALESCE(uso, '') != ''"
+                ).fetchall():
+                    u = str(row["uso"] or "").strip().lower()
+                    if u == "vendida":
+                        cont["vendidas"] += 1
+                    elif u == "disponivel":
+                        cont["disponiveis"] += 1
+                    elif u == "reservada":
+                        cont["reservadas"] += 1
+                    elif u == "uso_interno":
+                        cont["uso_interno"] += 1
+                    elif u == "descartada":
+                        cont["descartadas"] += 1
+    except Exception:
+        pass
+
+    drive_base = pasta_drive or Path(r"I:\Meu Drive\mercurio")
+    manifesto_p = drive_base / "01 - Raven para Mercurio" / "publicacoes" / "palco" / "manifesto_imagens_palco.json"
+    if manifesto_p.is_file():
+        try:
+            m = json.loads(manifesto_p.read_text(encoding="utf-8"))
+            cont["drive_arquivos"] = int(m.get("total_arquivos") or 0)
+            cont["drive_ausentes"] = len(m.get("ausentes") or [])
+        except Exception:
+            pass
+    return cont
+
+
+def resumo_retrato(pasta_acervo: Path | None = None, pasta_drive: Path | None = None) -> str:
     """Devolve segmentos `PALCO CAMPANHAS` e `ACERVO ARTES` prontos para o retrato do Goblin."""
     try:
         blocos = chamados_store.publicacoes_e_atividades_hoje({"mensagens": []})
@@ -177,7 +266,27 @@ def resumo_retrato(pasta_acervo: Path | None = None) -> str:
             f"{c['nao_validadas']} nao_val, {c['divergentes']} div, {c['arquivadas']} arq)"
         )
     if avulsas:
-        partes_camp.append(f"Avulsas: {len(avulsas)}")
+        def _chave_avulsa(p: dict[str, Any]) -> tuple[str, str, int]:
+            try:
+                pid_av = int(p.get("palacio_id") or 0)
+            except (TypeError, ValueError):
+                pid_av = 0
+            return (str(p.get("dia") or ""), str(p.get("hora") or ""), pid_av)
+
+        amostra_av: list[str] = []
+        for p in sorted(avulsas, key=_chave_avulsa)[:12]:
+            pid_av = p.get("palacio_id") or p.get("id")
+            tit_av = str(p.get("titulo") or "").strip()[:48]
+            marcas = [str(p.get("estado") or "?")]
+            if p.get("dia"):
+                marcas.append(str(p.get("dia")) + (f" {p.get('hora')}" if p.get("hora") else ""))
+            if not str(p.get("foto") or "").strip():
+                marcas.append("sem foto")
+            amostra_av.append(f"#{pid_av} {tit_av} [{', '.join(marcas)}]")
+        resto_av = f" [+{len(avulsas) - 12} restantes]" if len(avulsas) > 12 else ""
+        partes_camp.append(
+            f"Avulsas sem campanha: {len(avulsas)} — " + " | ".join(amostra_av) + resto_av
+        )
     if arquivadas:
         partes_camp.append(f"Arquivadas totais: {len(arquivadas)}")
     pilhas_cur = listar_pilhas_em_curadoria()
@@ -188,12 +297,17 @@ def resumo_retrato(pasta_acervo: Path | None = None) -> str:
 
     indice = listar_indice_artes(pasta_acervo=pasta_acervo)
     vinculadas = sum(1 for i in indice if i.get("palacio_ids"))
+    aud = resumo_auditoria_artes(pasta_acervo=pasta_acervo, pasta_drive=pasta_drive)
     amostra_nomes = ", ".join(
         f"#{i['numero']} {i['titulo']}" if i.get("numero") is not None else str(i.get("titulo"))
         for i in indice[:18]
     )
     acervo_txt = (
-        f"{len(indice)} pecas no indice ({vinculadas} ligadas a publicacoes)"
+        f"{len(indice)} pecas no indice ({vinculadas} ligadas a publicacoes; "
+        f"auditoria: {aud['vendidas']} vendidas, {aud['disponiveis']} disponiveis, "
+        f"{aud['reservadas']} reservadas, {aud['uso_interno']} uso_interno, "
+        f"{aud['sem_status']} sem_status; "
+        f"drive palco: {aud['drive_arquivos']} arq, {aud['drive_ausentes']} ausentes)"
         + (f"; amostra: {amostra_nomes}" if amostra_nomes else "")
     )
     prod_txt = resumo_producao_artes()

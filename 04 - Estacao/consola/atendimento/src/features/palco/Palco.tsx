@@ -2,6 +2,7 @@ import { KeyRound, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { guardarToken } from '../../lib/api'
 import { DebugArtes, type AlvoDebugPalco } from './DebugArtes'
+import { GoblinAberturas } from './GoblinAberturas'
 import { PalcoPublicacoes } from './PalcoPublicacoes'
 import { useDebugArtes, usePainelMercurio, type PublicacaoHojeItem } from '../mercurio/ponteMercurio'
 
@@ -49,7 +50,7 @@ export function Palco() {
 
   return (
     <div className="mx-auto flex max-w-[1260px] flex-col gap-3 p-3 sm:p-4">
-      <header className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-line bg-panel px-4 py-3">
+      <header className="flex flex-wrap items-start justify-between gap-3 rounded-[12px] border border-line bg-panel px-4 py-3">
         <div>
           <h1 className="flex items-center gap-2 text-[17px] font-semibold text-txt">
             <Sparkles size={17} className="text-accent" />
@@ -60,6 +61,7 @@ export function Palco() {
           </p>
         </div>
 
+        <div className="flex flex-wrap items-start justify-end gap-3">
         <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
           <span className="rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-accent tabular-nums">
             {mercurio.isLoading && !mercurio.data ? '—' : campanhasAtivas}{' '}
@@ -86,6 +88,9 @@ export function Palco() {
           >
             {mercurio.isLoading && !mercurio.data ? '—' : semLink} sem link publicado
           </span>
+        </div>
+
+        <GoblinAberturas mensagens={mercurio.data?.mensagens} />
         </div>
       </header>
 

@@ -22,7 +22,6 @@ import {
 import { basePonteFotoUrl, ModalFotoChamado } from '../mercurio/ModalFotoChamado'
 import { PublicacaoCard, type PilarInstagram } from '../hoje/PublicacaoCard'
 import { classeTipoPilha } from './arteUtils'
-import { GoblinAberturas } from './GoblinAberturas'
 import { ThumbImg } from './ThumbImg'
 
 type ModoVisao = 'campanha' | 'fases' | 'cronologico'
@@ -451,13 +450,6 @@ export function PalcoPublicacoes({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
-        {/* Coluna esquerda: widget do Goblin com a trilha das aberturas de publicações */}
-        <aside className="order-2 lg:order-1 lg:sticky lg:top-3">
-          <GoblinAberturas mensagens={mercurio?.mensagens} />
-        </aside>
-
-        <div className="order-1 flex min-w-0 flex-col gap-3 lg:order-2">
       {/* ── 2. BARRA DE CONTROLE, CONFERÊNCIA RÁPIDA E CRIAÇÃO ─────────────── */}
       <section className="rounded-[12px] border border-line bg-panel">
         <header className="flex flex-col gap-2.5 border-b border-line p-3.5">
@@ -795,10 +787,11 @@ export function PalcoPublicacoes({
                       <button
                         type="button"
                         onClick={() => abrirNovaNaCampanha(c.id)}
+                        title="Criar uma nova publicação dentro desta campanha"
                         className="inline-flex items-center gap-1 rounded-[6px] border border-accent/40 bg-accent/10 px-2 py-1 font-medium text-accent hover:bg-accent/20"
                       >
                         <Plus size={11} />
-                        Nova peça
+                        Nova publicação
                       </button>
                       {onAbrirCampanhaNoDebug && (
                         <button
@@ -1238,8 +1231,6 @@ export function PalcoPublicacoes({
           </div>
         )}
       </section>
-        </div>
-      </div>
 
       {pubModal && (
         <ModalFotoChamado

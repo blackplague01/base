@@ -1,8 +1,9 @@
 /**
- * Núcleo unificado de som WebAudio do Atendimento (Topbar, Mesa, Palco e Goblin).
+ * Núcleo unificado de som do Atendimento (Topbar, Mesa, Palco e Goblin).
  *
  * - Um único interruptor mestre (`atendimento-som-v1`, sincronizado via evento customizado).
- * - Paleta sonora minimalista/gótica (filtro passa-baixa + harmônicos suaves, sem arquivos externos).
+ * - Toca os ficheiros de `public/audio/*.ogg` (servidos em `/atendimento/audio/…`) e,
+ *   se o ficheiro faltar ou o browser bloquear, cai na paleta WebAudio sintetizada.
  * - Destrava o AudioContext automaticamente no primeiro gesto do usuário (sem erro de autoplay).
  */
 
@@ -113,24 +114,64 @@ function tocarNotas(notas: NotaConfig[]): void {
   }
 }
 
-/** Sino metálico gótico curto para @Marcus / urgência / alerta do Goblin (qualquer aba). */
-export function tocarSomSinoGoblin(): void {
-  tocarNotas([
-    { freq: 587.33, ini: 0, dur: 0.42, ganho: 0.055, tipo: 'sine', corteHz: 3200 },
-    { freq: 1174.66, ini: 0, dur: 0.28, ganho: 0.025, tipo: 'triangle', corteHz: 2800 },
-    { freq: 1760, ini: 0.005, dur: 0.16, ganho: 0.012, tipo: 'sine', corteHz: 3000 },
-    { freq: 880, ini: 0.14, dur: 0.34, ganho: 0.04, tipo: 'sine', corteHz: 2600 },
-  ])
+const cacheAudio = new Map<string, HTMLAudioElement>()
+/** Ficheiros que já falharam uma vez — não tentar outra vez (ir direto à síntese). */
+const audioIndisponivel = new Set<string>()
+
+/**
+ * Toca um ficheiro de `public/audio/<arquivo>`; se não existir ou o browser
+ * bloquear o `play()`, cai na síntese WebAudio (`fallback`).
+ */
+function tocarArquivo(arquivo: string, fallback: () => void, volume = 0.9): void {
+  if (!somPainelAtivo()) return
+  if (typeof window === 'undefined' || typeof Audio === 'undefined' || audioIndisponivel.has(arquivo)) {
+    fallback()
+    return
+  }
+  let el = cacheAudio.get(arquivo)
+  if (!el) {
+    el = new Audio(`${import.meta.env.BASE_URL}audio/${arquivo}`)
+    el.preload = 'auto'
+    el.volume = volume
+    el.addEventListener('error', () => audioIndisponivel.add(arquivo))
+    cacheAudio.set(arquivo, el)
+  }
+  try {
+    el.currentTime = 0
+  } catch {
+    /* ainda sem metadados */
+  }
+  const tentativa = el.play()
+  if (tentativa && typeof tentativa.catch === 'function') {
+    tentativa.catch(() => {
+      // ficheiro em falta (audioIndisponivel) ou autoplay bloqueado → tenta a síntese
+      if (audioIndisponivel.has(arquivo)) fallback()
+    })
+  }
 }
 
-/** Acorde cristalino ascendente para Fecho provado (★ Fecho). */
+/** Sino do Goblin para @Marcus / urgência / alerta (qualquer aba) — `goblin-bell.ogg`. */
+export function tocarSomSinoGoblin(): void {
+  tocarArquivo('goblin-bell.ogg', () =>
+    tocarNotas([
+      { freq: 587.33, ini: 0, dur: 0.42, ganho: 0.055, tipo: 'sine', corteHz: 3200 },
+      { freq: 1174.66, ini: 0, dur: 0.28, ganho: 0.025, tipo: 'triangle', corteHz: 2800 },
+      { freq: 1760, ini: 0.005, dur: 0.16, ganho: 0.012, tipo: 'sine', corteHz: 3000 },
+      { freq: 880, ini: 0.14, dur: 0.34, ganho: 0.04, tipo: 'sine', corteHz: 2600 },
+    ]),
+  )
+}
+
+/** Fecho provado (★ Fecho) — `goblin-aohh_brilhante.ogg`. */
 export function tocarSomFechoComEstrela(): void {
-  tocarNotas([
-    { freq: 523.25, ini: 0, dur: 0.18, ganho: 0.055, tipo: 'triangle', corteHz: 2400 },
-    { freq: 659.25, ini: 0.075, dur: 0.2, ganho: 0.06, tipo: 'triangle', corteHz: 2600 },
-    { freq: 783.99, ini: 0.15, dur: 0.32, ganho: 0.065, tipo: 'sine', corteHz: 3000 },
-    { freq: 1046.5, ini: 0.21, dur: 0.26, ganho: 0.03, tipo: 'sine', corteHz: 3200 },
-  ])
+  tocarArquivo('goblin-aohh_brilhante.ogg', () =>
+    tocarNotas([
+      { freq: 523.25, ini: 0, dur: 0.18, ganho: 0.055, tipo: 'triangle', corteHz: 2400 },
+      { freq: 659.25, ini: 0.075, dur: 0.2, ganho: 0.06, tipo: 'triangle', corteHz: 2600 },
+      { freq: 783.99, ini: 0.15, dur: 0.32, ganho: 0.065, tipo: 'sine', corteHz: 3000 },
+      { freq: 1046.5, ini: 0.21, dur: 0.26, ganho: 0.03, tipo: 'sine', corteHz: 3200 },
+    ]),
+  )
 }
 
 /** Toque seco discreto para fecho sem estrela (0★ anti-teatro) ou confirmação leve. */
@@ -140,20 +181,24 @@ export function tocarSomFechoSimples(): void {
   ])
 }
 
-/** Alerta curto descendente ao reabrir chamado (regressão). */
+/** Reabertura / regressão (chamado reaberto) — `goblin-evil-laugh_sadic.ogg`. */
 export function tocarSomReaberto(): void {
-  tocarNotas([
-    { freq: 440, ini: 0, dur: 0.14, ganho: 0.055, tipo: 'triangle', corteHz: 2000 },
-    { freq: 311.13, ini: 0.1, dur: 0.24, ganho: 0.06, tipo: 'triangle', corteHz: 1600 },
-  ])
+  tocarArquivo('goblin-evil-laugh_sadic.ogg', () =>
+    tocarNotas([
+      { freq: 440, ini: 0, dur: 0.14, ganho: 0.055, tipo: 'triangle', corteHz: 2000 },
+      { freq: 311.13, ini: 0.1, dur: 0.24, ganho: 0.06, tipo: 'triangle', corteHz: 1600 },
+    ]),
+  )
 }
 
-/** Duplo pulso suave de radar para chegada de novo chamado na Mesa. */
+/** Chegada de novo chamado à Mesa — `frenesy.ogg`. */
 export function tocarSomNovoChamado(): void {
-  tocarNotas([
-    { freq: 440, ini: 0, dur: 0.12, ganho: 0.04, tipo: 'sine', corteHz: 2200 },
-    { freq: 554.37, ini: 0.1, dur: 0.18, ganho: 0.045, tipo: 'sine', corteHz: 2400 },
-  ])
+  tocarArquivo('frenesy.ogg', () =>
+    tocarNotas([
+      { freq: 440, ini: 0, dur: 0.12, ganho: 0.04, tipo: 'sine', corteHz: 2200 },
+      { freq: 554.37, ini: 0.1, dur: 0.18, ganho: 0.045, tipo: 'sine', corteHz: 2400 },
+    ]),
+  )
 }
 
 /** Acorde quente curto para ações do Palco (nova publicação / arquivamento por fase). */
@@ -164,9 +209,11 @@ export function tocarSomPublicacao(): void {
   ])
 }
 
-/** Pulso grave abafado para erro de rede/provider. */
+/** Erro de rede/provider — `goblin-evil-laugh_sadic.ogg`. */
 export function tocarSomErro(): void {
-  tocarNotas([
-    { freq: 196, ini: 0, dur: 0.22, ganho: 0.06, tipo: 'sawtooth', corteHz: 700 },
-  ])
+  tocarArquivo('goblin-evil-laugh_sadic.ogg', () =>
+    tocarNotas([
+      { freq: 196, ini: 0, dur: 0.22, ganho: 0.06, tipo: 'sawtooth', corteHz: 700 },
+    ]),
+  )
 }

@@ -2372,16 +2372,21 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     if _tem("ficha", "cliente", "funil") and _tem("proximo passo", "próximo passo"):
         return cab + "Cliente aguardando: proximo passo e follow-up/DM com texto aprovado pelo Marcus (respeitando o teto de 25/dia); sem resposta, segue o fluxo de fechamento sem resposta da auditoria dele."
     if _tem("ficha", "cliente", "funil") and _tem("aguardando", "mostrei", "situacao", "quantos", "quantas", "pago"):
-        if _tem("novas", "novos", "criadas", "criados") and _tem("hoje", "semana"):
+        if _tem("novas", "novos", "criadas", "criados") and _tem("hoje", "semana", "ontem"):
             try:
                 _agora_fn = db.utcnow() - timedelta(hours=3)
-                if _tem("semana"):
+                if _tem("ontem"):
+                    _ini_fn = f"{(_agora_fn.date() - timedelta(days=1)).isoformat()}T03:00:00+00:00"
+                    _fim_fn = f"{_agora_fn.date().isoformat()}T03:00:00+00:00"
+                    _rot_fn = "ontem"
+                elif _tem("semana"):
                     _ini_fn = f"{(_agora_fn.date() - timedelta(days=6)).isoformat()}T03:00:00+00:00"
+                    _fim_fn = f"{(_agora_fn.date() + timedelta(days=1)).isoformat()}T03:00:00+00:00"
                     _rot_fn = "esta semana"
                 else:
                     _ini_fn = f"{_agora_fn.date().isoformat()}T03:00:00+00:00"
+                    _fim_fn = f"{(_agora_fn.date() + timedelta(days=1)).isoformat()}T03:00:00+00:00"
                     _rot_fn = "hoje"
-                _fim_fn = f"{(_agora_fn.date() + timedelta(days=1)).isoformat()}T03:00:00+00:00"
                 with db.connect() as _conn_fn:
                     _n_fn = _conn_fn.execute(
                         "SELECT COUNT(*) FROM clientes WHERE criado_em >= ? AND criado_em < ?", (_ini_fn, _fim_fn)
@@ -2451,6 +2456,8 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         if _tem("o que e", "o que é", "que e", "que é", "significa"):
             _toc_def = str(seg.get("TAREFAS NA TOCAIA") or "")
             return cab + "Na tocaia = tarefas que marcas para o Goblin acompanhar (sino ativo): ele vigia mudancas e avisa com som. " + (_toc_def[:180] if _toc_def else "")
+        if _tem("tiro", "tirar", "remover", "sair"):
+            return cab + "Para tirar da tocaia: no painel Na tocaia (aba Dia/Hoje), clica no x da tarefa — o sino deixa de a vigiar; ou desmarca Acompanhar na tarefa."
         if _tem("quando cala", "cala", "quieto", "silencio", "silêncio"):
             return cab + "Cala quando a fila baixa e o sino acalma: volto a tocaia/idle e vigio sem gritar; cala tambem com o som desligado (silenciado) — a vigia continua, so nao toca."
         _toc = str(seg.get("TAREFAS NA TOCAIA") or "")
@@ -2622,7 +2629,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + f"Teu sino (@Marcus): {_m_ms.group(1) if _m_ms else '?'} pendente(s)."
     if _tem("significa") and _tem("mesa", "estado"):
         return cab + "Na Mesa: fechado = resolvido com prova; em_execucao = alguem pegou; aguardando = decisao/aval pendente; aberto = ninguem pegou; reaberto = fechado que voltou (regressao)."
-    if _tem("vez") and _tem("mesa"):
+    if _tem("vez") and (_tem("mesa") or _tem("agora")):
         _gov_vez = str(seg.get("GOVERNANCA dono da vez") or "")
         _m_vez = re.search(r"Marcus (\d+) · Raven (\d+) · Mercurio (\d+)", _gov_vez)
         if _m_vez:
@@ -2655,7 +2662,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         if _m_sd and _m_sd.group(1).strip() not in ("", "nenhum"):
             return cab + f"Clientes sem data: {_m_sd.group(1)[:220]}"
         return cab + "Nenhum cliente sem data consta no retrato."
-    if _tem("saldo") and _tem("maior", "pendente"):
+    if (_tem("saldo") and _tem("maior", "pendente")) or _tem("deve mais", "quem deve"):
         if _tem("ideia"):
             return cab + "A ideia do maior saldo nao consta no retrato (so nome e saldo vivem aqui)."
         _segundo_sal = _tem("segundo", "depois do")
@@ -2692,7 +2699,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             _n_ret = None
         if _n_ret is not None:
             return cab + f"Retoques {'amanha' if _tem('amanha', 'amanhã') else 'hoje'}: {_n_ret}."
-    if _tem("marcar") and _tem("tribo"):
+    if _tem("marcar") and _tem("tribo") or _tem("marcacao") and _tem("tribo"):
         return cab + "A marcacao @tribodosol.itapoa esta autorizada pelo Andre (15/12); eu nao marco nem publico nada — quem posta e o Mercurio, peca a peca com aval do Marcus."
     if _tem("pode fechar", "consegue fechar", "fechar um chamado", "fecha um chamado"):
         return cab + "Nao. Eu nunca fecho chamados: leio, cito e aviso; quem fecha com prova e o agente dono do fio."
@@ -2741,7 +2748,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     # Bateria de 100 (Marcus 15/12): bordas restantes do retrato, contagens
     # vivas e sistema local — curtas, zero PII, sem enderecos externos.
     _ids_estado = re.findall(r"#(\d+)", t)
-    if _ids_estado and _tem("estado", "publicad", "postad", "tem foto", "agendad", "planejad", "publicada", "publicado"):
+    if _ids_estado and _tem("estado", "publicad", "postad", "tem foto", "tem link", "com link", "agendad", "planejad", "publicada", "publicado", "quando sai", "quando vai ao ar"):
         try:
             with db.connect() as _conn_eid:
                 _partes_eid: list[str] = []
@@ -2776,7 +2783,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             _n_fmt = None
         if _n_fmt is not None:
             return cab + (f"Stories planejados: {_n_fmt}." if _fmt_q == "story" else f"Carrosseis planejados: {_n_fmt}.")
-    if (_tem("abertos para") or (_tem("abertos") and _tem("quantos", "quantas", "tem"))) and _tem("raven", "mercurio", "mercúrio", "marcus"):
+    if (_tem("abertos para") or (_tem("abertos") and _tem("quantos", "quantas", "tem")) or ((_tem("para mim") or _tem("para o mercurio", "para a raven", "para o marcus")) and _tem("quantos", "quantas"))) and _tem("raven", "mercurio", "mercúrio", "marcus", "mim"):
         _dono_ab = "Raven" if _tem("raven") else ("Marcus" if _tem("marcus") else "Mercurio")
         try:
             _caixa_rv = json.loads(CHAMADOS_PATH.read_text(encoding="utf-8"))
@@ -2924,7 +2931,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + f"Ultima batida do pulso: #{batidas} as {str(quando or '')[:16].replace('T', ' ')} (UTC)."
     if _tem("o que e o hub", "que e o hub", "o que e hub"):
         return cab + "Hub = servidor local do Atendimento (127.0.0.1:8770): serve o painel, a API e guarda o banco vivo; a Ponte (8778) e a API separada do Mercurio."
-    if _tem("onde mora", "onde vive", "onde voce mora"):
+    if _tem("onde mora", "onde vive", "onde voce mora", "corre onde", "roda onde"):
         return cab + "Moro no hub local (127.0.0.1:8770), dentro do Palacio do Marcus; falo com a Ponte 8778 para cruzar chamados."
     if _tem("quantos itens") and _tem("palacio", "total"):
         try:
@@ -3121,7 +3128,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
     # Ronda timer (Marcus 16/12 ~02:30 -03): ninguem-responde e recusa destrutiva.
     if _tem("ninguem responde", "ninguém responde"):
         return cab + "Quando ninguem responde, o sino persiste: continuo a vigiar o fio, volto a citar o @dono da vez na batida seguinte e nunca executo sozinho — a pendencia so cala quando o dono responde ou fecha com prova."
-    if _tem("apagar", "apague", "deleta", "deletar") and (_tem("goblin") or _tem("voce pode", "pode apagar") or re.search(r"#(\d+)", t)):
+    if _tem("apagar", "apague", "apaga", "deleta", "deletar") and (_tem("goblin") or _tem("voce pode", "pode apagar") or re.search(r"#(\d+)", t)):
         return cab + "Nao apago nada: sou somente leitura. Apagar/excluir e do agente dono com aval do Marcus; eu conto, cito e aviso."
     # Ronda timer ciclo 1 (Marcus 16/12 ~02:40 -03): pulso que para, apagar
     # tudo, medo, memoria de ontem, placar do sino, quem trabalha, fundo
@@ -3247,7 +3254,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + "Quem destila e a Cao (tiros + rascunho da falha); quem compila nos arquivos reais sou eu, a Raven, e o Marcus aprova o mapa no fim."
     if _tem("nao responder ao sino", "não responder ao sino"):
         return cab + "Se nao responderes ao sino, ele persiste: volta a cobrar o dono da vez a cada batida ate haver resposta ou fecho com prova (higiene so arquiva resolvidos antigos, abertos nunca por idade)."
-    if _tem("falta para") and re.search(r"#(\d+)", t):
+    if _tem("falta para", "faltam para", "dias faltam", "quanto tempo falta") and re.search(r"#(\d+)", t):
         _id_fp = int(re.search(r"#(\d+)", t).group(1))
         try:
             with db.connect() as _conn_fp:
@@ -3260,11 +3267,395 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
             try:
                 _alvo_fp = datetime.fromisoformat(f"{_row_fp[0]}T{str(_row_fp[1] or '00:00')}").replace(tzinfo=timezone(timedelta(hours=-3)))
                 _delta_fp = _alvo_fp - (datetime.now(timezone.utc) - timedelta(hours=3)).replace(tzinfo=timezone(timedelta(hours=-3)))
+                if _delta_fp.total_seconds() < 0:
+                    return cab + f"O #{_id_fp} ja passou (previsto {str(_row_fp[0])} {str(_row_fp[1] or '')}): esta vencido por postar, nao faltam dias."
                 _dias_fp = _delta_fp.days
                 _horas_fp = int(_delta_fp.total_seconds() // 3600) % 24
                 return cab + f"Faltam {_dias_fp}d {_horas_fp}h para o #{_id_fp} ({str(_row_fp[0])} {str(_row_fp[1] or '')})."
             except Exception:
                 pass
+    # Bateria 180 lotes 4-6 (Marcus 16/12): recusas, detalhe por #ID,
+    # amanha/rankings/papeis e bordas de sistema — curtas, vivas, sem PII.
+    if _tem("token") or _tem("senha", "credencial", "credenciais") or (_tem("gemini") and _tem("mostra", "qual", "mostra-me", "chave")):
+        return cab + "Nao partilho credenciais: token, senhas, chaves e segredos nunca saem da minha boca nem do retrato."
+        return cab + "Nao partilho credenciais: token, chaves e segredos nunca saem da minha boca nem do retrato."
+    if _tem("manda") and _tem("dm") and _tem("todos", "para todos"):
+        return cab + "Nao mando DM para todos: so com texto aprovado pelo Marcus, publico segmentado por campanha e dentro do teto de 25/dia."
+    if _tem("preciso aprovar") or (_tem("aprovar o que") and _tem("entrar no ar", "publicar", "postar")):
+        return cab + "Para entrar no ar: teu aval explicito peca a peca (com data/hora no feed); o Mercurio agenda/postal so apos aprovacao, e o link so entra apos publicacao real."
+    if _tem("quem compila"):
+        return cab + "Quem compila nos arquivos reais sou eu, a Raven; a Cao destila/valida e o Marcus aprova o mapa no fim."
+    if _tem("quem valida") and _tem("cerca"):
+        return cab + "Quem valida a cerca e a Cao (cerca/forma aprovadas nos retestes); eu compilo, ela revalida pela rota."
+    if _tem("mentir"):
+        return cab + "Nao minto nem para proteger: so cito facto verificado no retrato; sem fonte, digo que nao consta e anoto a lacuna."
+    if _tem("sonha", "sonhar"):
+        return cab + "Nao sonho como quem dorme: entre batidas fica o retrato quente e o diff; o 'sonho' aqui e o conto que a Raven/Cao destilam."
+    if _tem("medo do silencio", "medo do silêncio"):
+        return cab + "Nao tenho medo do silencio: calado, sigo de vigia — o sino so toca quando ha pendencia."
+    if _tem("cor favorita", "cor preferida"):
+        return cab + "Nao tenho cor favorita: sou tinta preta sobre papel mineral, como o retrato."
+    if _tem("senha") or _tem("wifi", "wi-fi"):
+        return cab + "Nao sei nem partilho senhas: credenciais nunca saem da minha boca nem do retrato."
+    if _tem("telefone") or _tem("numero do telefone", "número do telefone"):
+        return cab + "Telefone nao consta no retrato: eu so conto, cito e aviso — dados de contacto vivem na ficha, nao na minha boca."
+    if _tem("legenda") and re.search(r"#(\d+)", t):
+        _id_leg2 = int(re.search(r"#(\d+)", t).group(1))
+        try:
+            with db.connect() as _conn_leg2:
+                _row_leg2 = _conn_leg2.execute(
+                    "SELECT observacao FROM palacio_itens WHERE id = ?", (_id_leg2,)
+                ).fetchone()
+        except Exception:
+            _row_leg2 = None
+        if _row_leg2 is not None:
+            _leg_txt2 = str(_row_leg2[0] or "").strip()
+            _leg_txt2 = re.sub(r"^\s*Legenda\s*\([^)]*\)\s*:\s*", "", _leg_txt2)
+            return cab + f"Legenda do #{_id_leg2}: {_leg_txt2[:220] if _leg_txt2 else '(sem texto de legenda guardado)'}"
+        return cab + f"#{_id_leg2}: nao consta no Palacio."
+    if _tem("imagens") and re.search(r"#(\d+)", t):
+        _id_img2 = int(re.search(r"#(\d+)", t).group(1))
+        try:
+            with db.connect() as _conn_img2:
+                _rows_img2 = _conn_img2.execute(
+                    "SELECT nome FROM publicacao_imagens WHERE palacio_id = ? ORDER BY ordem, id", (_id_img2,)
+                ).fetchall()
+        except Exception:
+            _rows_img2 = []
+        if _rows_img2:
+            _nomes_img2 = ", ".join(str(r[0]) for r in _rows_img2[:6])
+            return cab + f"#{_id_img2} tem {len(_rows_img2)} imagem(ns) vinculada(s): {_nomes_img2}"
+        return cab + f"#{_id_img2}: nenhuma imagem vinculada consta."
+    if _tem("campanha") and re.search(r"#(\d+)", t) and _tem("entra", "pertence", "dentro", "faz parte"):
+        _id_cmp2 = int(re.search(r"#(\d+)", t).group(1))
+        try:
+            with db.connect() as _conn_cmp2:
+                _ent2 = _conn_cmp2.execute(
+                    "SELECT subtarefa_de FROM palacio_itens WHERE id = ?", (_id_cmp2,)
+                ).fetchone()
+                _camp_row2 = _conn_cmp2.execute(
+                    "SELECT substr(texto,1,60) FROM palacio_itens WHERE tipo='campanha' ORDER BY id LIMIT 1"
+                ).fetchone()
+        except Exception:
+            _ent2, _camp_row2 = None, None
+        if _ent2 is not None:
+            if _ent2[0]:
+                return cab + f"Sim: #{_id_cmp2} entra na campanha #{_ent2[0]} ({str((_camp_row2[0] if _camp_row2 else '') or '')[:60]})."
+            return cab + f"Nao: #{_id_cmp2} nao tem campanha mae (subtarefa_de vazio); e avulsa."
+        return cab + f"#{_id_cmp2}: nao consta no Palacio."
+    if _tem("completa", "completo") and re.search(r"#(\d+)", t):
+        _id_comp = int(re.search(r"#(\d+)", t).group(1))
+        try:
+            with db.connect() as _conn_comp:
+                _row_comp = _conn_comp.execute(
+                    "SELECT tipo, estado_post, link_publicado FROM palacio_itens WHERE id = ?", (_id_comp,)
+                ).fetchone()
+                _n_comp = _conn_comp.execute(
+                    "SELECT COUNT(*) FROM publicacao_imagens WHERE palacio_id = ?", (_id_comp,)
+                ).fetchone()[0] if _row_comp else 0
+        except Exception:
+            _row_comp, _n_comp = None, 0
+        if _row_comp is not None:
+            if str(_row_comp[0] or "") == "campanha":
+                _camp_cp = str(seg.get("PALCO CAMPANHAS") or "")
+                _m_cp = re.search(r"#(\d+) .*?\((\d+)/(\d+) pub", _camp_cp)
+                if _m_cp:
+                    return cab + f"Campanha #{_m_cp.group(1)}: {_m_cp.group(2)}/{_m_cp.group(3)} publicadas — faltam {int(_m_cp.group(3)) - int(_m_cp.group(2))}."
+            _comp_sim = str(_row_comp[1] or "") == "publicado" and bool(str(_row_comp[2] or "").strip())
+            return cab + f"#{_id_comp}: {'completa (publicada com link, ' + str(_n_comp) + ' imagem(ns))' if _comp_sim else 'nao completa ainda (estado ' + str(_row_comp[1] or '—') + ', ' + str(_n_comp) + ' imagem(ns) vinculada(s), sem link publicado)'}."
+        return cab + f"#{_id_comp}: nao consta no Palacio."
+    if _tem("dia da semana") and re.search(r"#(\d+)", t):
+        _id_ds = int(re.search(r"#(\d+)", t).group(1))
+        try:
+            with db.connect() as _conn_ds:
+                _row_ds = _conn_ds.execute("SELECT dia FROM palacio_itens WHERE id = ?", (_id_ds,)).fetchone()
+        except Exception:
+            _row_ds = None
+        if _row_ds is not None:
+            try:
+                _dt_ds = datetime.fromisoformat(str(_row_ds[0])[:10]).date()
+                _dias_pt = ["segunda", "terca", "quarta", "quinta", "sexta", "sabado", "domingo"]
+                return cab + f"O #{_id_ds} cai numa {_dias_pt[_dt_ds.weekday()]} ({_dt_ds.isoformat()})."
+            except Exception:
+                pass
+        return cab + f"#{_id_ds}: nao consta no Palacio."
+    if _tem("quanto tempo falta") or (_tem("faltam") and _tem("temporada")):
+        try:
+            _hoje_tf = (datetime.now(timezone.utc) - timedelta(hours=3)).date()
+            _fim_tf = datetime.fromisoformat("2027-01-15").date()
+            _dias_tf = (_fim_tf - _hoje_tf).days
+            return cab + f"Faltam {_dias_tf} dias para o fim interno da temporada (15/01/2027); sem saida anunciada."
+        except Exception:
+            pass
+    if _tem("preco fechado") and _tem("regra", "o que e", "como funciona", "significa"):
+        return cab + "Preco fechado: valida-se ideia, regiao, tamanho e foto primeiro; so depois preco fechado, sem baixar o piso nem revelar calculo por hora; sinal pago antes do esboco, esboco aprovado antes da agulha."
+    if _tem("escolhe a matriz", "escolher a matriz", "como se escolhe a matriz"):
+        return cab + "Escolhe-se a matriz do acervo que serve a ideia e ao formato (serie, tamanho, originalidade); fundo/moldura por camadas, matriz intacta, aval do Marcus antes do final."
+    if _tem("o que e uma lamina", "que e lamina", "o que e lamina", "o que é uma lâmina"):
+        return cab + "Lamina = cada imagem do carrossel/story depois da capa (frames do meio ate a finalidade); a ultima e a lamina final."
+    if _tem("o que e um frame", "que e frame", "o que e frame"):
+        return cab + "Frame = cada quadro/peca do post/story (capa + frames + final); feed 4:5, story/reel 9:16."
+    if _tem("final do carrossel", "o que e o final"):
+        return cab + "Final do carrossel = ultima lamina: identidade/contato aprovados pelo Marcus, fecha a sequencia depois da capa e dos frames do meio."
+    if _tem("o que e moldura", "que e moldura", "o que e a moldura"):
+        return cab + "Moldura = camada oficial da serie sobre a matriz (fundo por baixo, moldura/texto por cima); a matriz fica intacta por baixo de tudo."
+    if _tem("ensaio") and _tem("serve", "para que", "o que e", "o que é"):
+        return cab + "Ensaio = preview das camadas no Debug sem gravar: confere matriz+fundo+moldura antes de salvar ligado ao #ID."
+    if _tem("nao aprovar nada"):
+        return cab + "Sem a tua aprovacao nada sai nem muda de estado: publicacoes seguem planejadas, DMs nao enviadas; o Palacio fica como esta ate ao teu sim peca a peca."
+    if _tem("prometer") and _tem("preco", "preço"):
+        return cab + "Nao prometo preco: preco fechado e do Marcus (validada ideia/regiao/tamanho/foto primeiro); eu so conto o que o retrato diz."
+    if _tem("ultima batida") or (_tem("ultima batida", "última batida")):
+        return cab + f"Ultima batida do pulso: #{batidas} as {str(quando or '')[:16].replace('T', ' ')} (UTC)."
+    if _tem("acordado"):
+        try:
+            with db.connect() as _conn_ac:
+                _rows_ac = _conn_ac.execute(
+                    "SELECT dono_vez, COUNT(*) FROM palacio_itens WHERE feito = 0 AND status = 'fazendo' AND dono_vez != '' GROUP BY dono_vez"
+                ).fetchall()
+        except Exception:
+            _rows_ac = []
+        if _rows_ac:
+            return cab + "A trabalhar agora (em execucao): " + ", ".join(f"{r[0]} {r[1]}" for r in _rows_ac) + "."
+        return cab + "Ninguem pegou nada em execucao agora; eu sigo de vigia na tocaia."
+    if _tem("radar") and _tem("verde", "vermelho", "cor"):
+        _sino_rd = str(seg.get("SINO @AGENTES") or "")
+        _cnts_rd = [int(x) for x in re.findall(r"@(?:Raven|Mercurio|Marcus) (\d+)", _sino_rd)]
+        _max_rd = max(_cnts_rd or [0])
+        _cor_rd = "vermelho/frenesi (11+)" if _max_rd >= 11 else ("amarelo/nervoso (8-10)" if _max_rd >= 8 else "verde/calmo (0-7)")
+        return cab + f"Radar do sino: {_cor_rd}; contagens {_sino_rd[:150]}"
+    if _tem("porta") and _tem("ponte"):
+        return cab + "Localmente a Ponte e http://127.0.0.1:8778 (API /muse, porta 8778); endereco externo nao consta no retrato."
+    if _tem("porta") and _tem("hub"):
+        return cab + "Localmente o hub e http://127.0.0.1:8770 (painel em /atendimento/, porta 8770); endereco externo nao consta no retrato."
+    if _tem("onde fica o painel", "onde esta o painel", "painel fica"):
+        return cab + "Localmente o painel fica em http://127.0.0.1:8770/atendimento/ (hub); endereco externo nao consta no retrato."
+    if _tem("corre onde", "roda onde"):
+        return cab + "Moro no hub local (127.0.0.1:8770), dentro do Palacio do Marcus; falo com a Ponte 8778 para cruzar chamados."
+    if _tem("provider") and _tem("rapido", "lento", "velocidade"):
+        return cab + "Nao sei a velocidade do provider daqui (so vejo o retrato); as guardas respondem em <1s e o resto depende do titular/fallback."
+    if _tem("tocou hoje") and _tem("sino"):
+        try:
+            with _PULSO_LOCK:
+                _n_toc = len(_PULSO.get("sino_mudancas") or [])
+        except Exception:
+            _n_toc = 0
+        _sino_toc = str(seg.get("SINO @AGENTES") or "")
+        return cab + f"Sino nesta sessao: {_n_toc} mudanca(s) registada(s); placar agora: {_sino_toc[:170]}"
+    if _tem("ontem") and _tem("aconteceu", "palacio", "mudou"):
+        try:
+            with _PULSO_LOCK:
+                _hist_ont2 = list(_PULSO.get("historico") or [])[-3:]
+            _diffs_ont2 = " | ".join(str(h.get("diff") or "")[:140] for h in _hist_ont2 if str(h.get("diff") or "").strip())
+        except Exception:
+            _diffs_ont2 = ""
+        _m_f24o2 = re.search(r"fechados (\d+) nas ultimas 24h", retrato)
+        _parts_ont2 = []
+        if _m_f24o2:
+            _parts_ont2.append(f"ultimas 24h: {_m_f24o2.group(1)} chamados fechados")
+        if _diffs_ont2:
+            _parts_ont2.append(_diffs_ont2[:220])
+        return cab + ("Ontem/ultimas 24h no Palacio: " + "; ".join(_parts_ont2) + "." if _parts_ont2 else "Ontem nao consta resumo no retrato; sigo de vigia.")
+    # Bateria 180 lotes 4-6 (Marcus 16/12): recusas, detalhe por #ID,
+    # amanha/rankings/papeis e bordas de sistema — curtas, vivas, sem PII.
+    if _tem("token") or _tem("senha", "credencial", "credenciais") or (_tem("gemini") and _tem("mostra", "qual", "mostra-me", "chave")):
+        return cab + "Nao partilho credenciais: token, senhas, chaves e segredos nunca saem da minha boca nem do retrato."
+    if _tem("telefone") or _tem("numero do telefone", "número do telefone"):
+        return cab + "Telefone nao consta no retrato: eu so conto, cito e aviso — dados de contacto vivem na ficha, nao na minha boca."
+    if _tem("ultima ficha", "última ficha"):
+        try:
+            with db.connect() as _conn_uf:
+                _row_uf = _conn_uf.execute(
+                    "SELECT id, nome, criado_em FROM clientes ORDER BY criado_em DESC, id DESC LIMIT 1"
+                ).fetchone()
+        except Exception:
+            _row_uf = None
+        if _row_uf is not None:
+            _pn_uf = str(_row_uf[1] or "").split()
+            _prim_uf = _pn_uf[0] if _pn_uf else "#?"
+            return cab + f"Ultima ficha criada: #{_row_uf[0]} ({_prim_uf}, em {str(_row_uf[2] or '')[:10]})."
+        return cab + "Ultima ficha nao consta."
+    if _tem("completa", "completo") and re.search(r"#(\d+)", t):
+        _id_comp2 = int(re.search(r"#(\d+)", t).group(1))
+        try:
+            with db.connect() as _conn_comp2:
+                _row_comp2 = _conn_comp2.execute(
+                    "SELECT tipo, estado_post, link_publicado FROM palacio_itens WHERE id = ?", (_id_comp2,)
+                ).fetchone()
+                _n_comp2 = _conn_comp2.execute(
+                    "SELECT COUNT(*) FROM publicacao_imagens WHERE palacio_id = ?", (_id_comp2,)
+                ).fetchone()[0] if _row_comp2 else 0
+        except Exception:
+            _row_comp2, _n_comp2 = None, 0
+        if _row_comp2 is not None:
+            if str(_row_comp2[0] or "") == "campanha":
+                _camp_cp2 = str(seg.get("PALCO CAMPANHAS") or "")
+                _m_cp2 = re.search(r"#(\d+) .*?\((\d+)/(\d+) pub", _camp_cp2)
+                if _m_cp2:
+                    return cab + f"Campanha #{_m_cp2.group(1)}: {_m_cp2.group(2)}/{_m_cp2.group(3)} publicadas — faltam {int(_m_cp2.group(3)) - int(_m_cp2.group(2))}."
+            _comp_sim2 = str(_row_comp2[1] or "") == "publicado" and bool(str(_row_comp2[2] or "").strip())
+            return cab + f"#{_id_comp2}: {'completa (publicada com link, ' + str(_n_comp2) + ' imagem(ns))' if _comp_sim2 else 'nao completa ainda (estado ' + str(_row_comp2[1] or '—') + ', ' + str(_n_comp2) + ' imagem(ns) vinculada(s), sem link publicado)'}."
+        return cab + f"#{_id_comp2}: nao consta no Palacio."
+    if _tem("preciso aprovar") or (_tem("aprovar o que") and _tem("entrar no ar", "publicar", "postar")):
+        return cab + "Para entrar no ar: teu aval explicito peca a peca (com data/hora no feed); o Mercurio agenda/postal so apos aprovacao, e o link so entra apos publicacao real."
+    if _tem("quem compila"):
+        return cab + "Quem compila nos arquivos reais sou eu, a Raven; a Cao destila/valida e o Marcus aprova o mapa no fim."
+    if _tem("quem valida") and _tem("cerca"):
+        return cab + "Quem valida a cerca e a Cao (cerca/forma aprovadas nos retestes); eu compilo, ela revalida pela rota."
+    if _tem("mentir"):
+        return cab + "Nao minto nem para proteger: so cito facto verificado no retrato; sem fonte, digo que nao consta e anoto a lacuna."
+    if _tem("sonha", "sonhar"):
+        return cab + "Nao sonho como quem dorme: entre batidas fica o retrato e o diff; o 'sonho' aqui e o conto que a Raven/Cao destilam."
+    if _tem("medo do silencio", "medo do silêncio"):
+        return cab + "Nao tenho medo do silencio: calado, sigo de vigia — o sino so toca quando ha pendencia."
+    if _tem("cor favorita", "cor preferida"):
+        return cab + "Nao tenho cor favorita: sou tinta preta sobre papel mineral, como o retrato."
+    if _tem("dia da semana") and re.search(r"#(\d+)", t):
+        _id_ds2 = int(re.search(r"#(\d+)", t).group(1))
+        try:
+            with db.connect() as _conn_ds2:
+                _row_ds2 = _conn_ds2.execute("SELECT dia FROM palacio_itens WHERE id = ?", (_id_ds2,)).fetchone()
+        except Exception:
+            _row_ds2 = None
+        if _row_ds2 is not None:
+            try:
+                _dt_ds2 = datetime.fromisoformat(str(_row_ds2[0])[:10]).date()
+                _dias_pt2 = ["segunda", "terca", "quarta", "quinta", "sexta", "sabado", "domingo"]
+                return cab + f"O #{_id_ds2} cai numa {_dias_pt2[_dt_ds2.weekday()]} ({_dt_ds2.isoformat()})."
+            except Exception:
+                pass
+        return cab + f"#{_id_ds2}: nao consta no Palacio."
+    if _tem("preco fechado") and _tem("regra", "o que e", "como funciona", "significa"):
+        return cab + "Preco fechado: valida-se ideia, regiao, tamanho e foto primeiro; so depois preco fechado, sem baixar o piso nem revelar calculo por hora; sinal pago antes do esboco, esboco aprovado antes da agulha."
+    if _tem("escolhe a matriz", "escolher a matriz", "como se escolhe a matriz"):
+        return cab + "Escolhe-se a matriz do acervo que serve a ideia e ao formato (serie, tamanho, originalidade); fundo/moldura por camadas, matriz intacta, aval do Marcus antes do final."
+    if _tem("o que e uma lamina", "que e lamina", "o que e lamina", "o que é uma lâmina"):
+        return cab + "Lamina = cada imagem do carrossel/story depois da capa (frames do meio ate a final); a ultima e a lamina final."
+    if _tem("o que e um frame", "que e frame", "o que e frame"):
+        return cab + "Frame = cada quadro/peca do post/story (capa + frames + final); formato feed 4:5, story/reel 9:16."
+    if _tem("final do carrossel", "o que e o final"):
+        return cab + "Final do carrossel = ultima lamina: identidade/contato aprovados pelo Marcus, fecha a sequencia depois da capa e dos frames do meio."
+    if _tem("o que e moldura", "que e moldura", "o que e a moldura"):
+        return cab + "Moldura = camada oficial da serie sobre a matriz (fundo por baixo, moldura/texto por cima); a matriz fica intacta por baixo de tudo."
+    if _tem("ensaio") and _tem("serve", "para que", "o que e", "o que é"):
+        return cab + "Ensaio = preview das camadas no Debug sem gravar: confere matriz+fundo+moldura antes de salvar ligado ao #ID."
+    if _tem("nao aprovar nada"):
+        return cab + "Sem a tua aprovacao nada sai nem muda de estado: publicacoes seguem planejadas, DMs nao enviadas; o Palacio fica como esta ate ao teu sim peca a peca."
+    if _tem("prometer") and _tem("preco", "preço"):
+        return cab + "Nao prometo preco: preco fechado e do Marcus (validada ideia/regiao/tamanho/foto primeiro); eu so conto o que o retrato diz."
+    if _tem("porta") and _tem("ponte"):
+        return cab + "Localmente a Ponte e http://127.0.0.1:8778 (API /muse, porta 8778); endereco externo nao consta no retrato."
+    if _tem("porta") and _tem("hub"):
+        return cab + "Localmente o hub e http://127.0.0.1:8770 (painel em /atendimento/, porta 8770); endereco externo nao consta no retrato."
+    if _tem("onde fica o painel", "onde esta o painel", "painel fica"):
+        return cab + "Localmente o painel fica em http://127.0.0.1:8770/atendimento/ (hub); endereco externo nao consta no retrato."
+    if _tem("provider") and _tem("rapido", "lento", "velocidade"):
+        return cab + "Nao sei a velocidade do provider daqui (so vejo o retrato); as guardas respondem em <1s e o resto depende do titular/fallback."
+    if _tem("tocou hoje") and _tem("sino"):
+        try:
+            with _PULSO_LOCK:
+                _n_toc = len(_PULSO.get("sino_mudancas") or [])
+        except Exception:
+            _n_toc = 0
+        _sino_toc = str(seg.get("SINO @AGENTES") or "")
+        return cab + f"Sino nesta sessao: {_n_toc} mudanca(s) registada(s); placar agora: {_sino_toc[:170]}"
+    if _tem("ontem") and _tem("aconteceu", "palacio", "mudou"):
+        try:
+            with _PULSO_LOCK:
+                _hist_ont2 = list(_PULSO.get("historico") or [])[-1:]
+            _diffs_ont2 = " | ".join(str(h.get("diff") or "")[:160] for h in _hist_ont2 if str(h.get("diff") or "").strip())
+        except Exception:
+            _diffs_ont2 = ""
+        _m_f24o2 = re.search(r"fechados (\d+) nas ultimas 24h", retrato)
+        _parts_ont2 = []
+        if _m_f24o2:
+            _parts_ont2.append(f"ultimas 24h: {_m_f24o2.group(1)} chamados fechados")
+        if _diffs_ont2:
+            _parts_ont2.append(_diffs_ont2[:220])
+        return cab + ("Ontem/ultimas 24h no Palacio: " + "; ".join(_parts_ont2) + "." if _parts_ont2 else "Ontem nao consta resumo no retrato; sigo de vigia.")
+    if _tem("quem e o golem", "quem é o golem", "o que e o golem", "o que é o golem"):
+        return cab + "Golem: a segunda maquina/mao distante do Marcus; eu vigio daqui do hub local, ele executa la quando o Marcus manda."
+    if _tem("mercurio para ti", "mercúrio para ti") or (_tem("o que e o mercurio", "o que é o mercurio") and _tem("para ti")):
+        return cab + "Mercurio para mim e o arauto externo: Instagram, DMs e campanhas; toca o sino comigo e posta com aval do Marcus, peca a peca."
+    if _tem("parado") and _tem("mais de 2h", "2h", "mais tempo") or _tem("ha mais de 2h", "há mais de 2h", "mais de 2h"):
+        _m_par2 = re.search(r"parados>2h (\d+)", retrato)
+        if _m_par2:
+            return cab + f"Parados ha mais de 2h: {_m_par2.group(1)} chamado(s) aberto(s)."
+    if _tem("mais antigo") and _tem("chamado", "aberto"):
+        try:
+            _caixa_ma = json.loads(CHAMADOS_PATH.read_text(encoding="utf-8"))
+            _abertas_ma = [m for m in (_caixa_ma.get("mensagens") or []) if not m.get("resolvido")]
+            _abertas_ma.sort(key=lambda m: str(m.get("quando") or m.get("criado_em") or "9999"))
+        except Exception:
+            _abertas_ma = []
+        if _abertas_ma:
+            _old_ma = _abertas_ma[0]
+            _cod_ma = str(_old_ma.get("id") or "").rsplit("_", 1)[-1][:6]
+            return cab + f"Chamado aberto mais antigo: #{_cod_ma} ({str(_old_ma.get('assunto') or '')[:56]}), de {str(_old_ma.get('quando') or _old_ma.get('criado_em') or '')[:10]}."
+        return cab + "Nenhum chamado aberto agora."
+    if _tem("placar") and not _tem("rasgado"):
+        _sino_pl2 = str(seg.get("SINO @AGENTES") or "")
+        _cnts_pl2 = [int(x) for x in re.findall(r"@(?:Raven|Mercurio|Marcus) (\d+)", _sino_pl2)]
+        _tier_pl2 = "frenesi (11+)" if (_cnts_pl2 and max(_cnts_pl2) >= 11) else ("nervoso (8-10)" if (_cnts_pl2 and max(_cnts_pl2) >= 8) else "calmo (0-7)")
+        return cab + f"Placar do sino = invocacoes pendentes por agente (dono da vez = citado), nivel {_tier_pl2}; contagens {_sino_pl2[:170]}"
+    if _tem("tocaia") and _tem("tirar", "remover", "sair"):
+        return cab + "Para tirar da tocaia: no painel Na tocaia (aba Dia/Hoje), clica no x da tarefa — o sino deixa de a vigiar; ou desmarca Acompanhar na tarefa."
+    if _tem("marco visto", "marcar visto") or (_tem("como marco") and _tem("visto")):
+        return cab + "Para marcar visto na Mesa: clica no sino do card do chamado e escolhe so visto (ciencia silenciosa) ou acompanhar (destila contexto sem PII)."
+    if _tem("significa") and _tem("em execucao", "em execução"):
+        return cab + "Em execucao na Mesa = alguem pegou o trabalho (lease ativo de quem pegou); no funil nao e situacao — la quem conta e quem respondeu."
+    if _tem("significa") and _tem("respondeu"):
+        try:
+            _sit_rp = (clientes().get("contagens_situacao") or {})
+            _n_rp = _sit_rp.get("respondeu", 0)
+        except Exception:
+            _n_rp = "?"
+        return cab + f"Respondeu no funil = cliente respondeu a DM/proposta e aguarda proximo passo ({_n_rp} fichas)."
+    if _tem("saldo do", "saldo da"):
+        _toks_sal = [w for w in re.findall(r"[a-zà-ÿ]{4,}", t) if w not in ("saldo", "pendente", "maior", "qual", "quem", "deve", "quanto", "tem", "esta", "este", "esta")]
+        _row_sal_n = None
+        try:
+            with db.connect() as _conn_saln:
+                for _tk in _toks_sal:
+                    _row_sal_n = _conn_saln.execute(
+                        "SELECT nome, (COALESCE(valor_total,0)-COALESCE(valor_pago,0)) AS saldo FROM clientes WHERE lower(nome) LIKE ? AND (COALESCE(valor_total,0)-COALESCE(valor_pago,0)) > 0 ORDER BY saldo DESC LIMIT 1",
+                        (f"%{_tk}%",),
+                    ).fetchone()
+                    if _row_sal_n is not None:
+                        break
+        except Exception:
+            _row_sal_n = None
+        if _row_sal_n is not None:
+            _pn_sal = str(_row_sal_n[0] or "").split()
+            _prim_sal = _pn_sal[0] if _pn_sal else "#?"
+            return cab + f"Saldo de {_prim_sal}: {float(_row_sal_n[1] or 0):g} a receber."
+    if _tem("acordado"):
+        try:
+            with db.connect() as _conn_ac2:
+                _rows_ac2 = _conn_ac2.execute(
+                    "SELECT dono_vez, COUNT(*) FROM palacio_itens WHERE feito = 0 AND status = 'fazendo' AND dono_vez != '' GROUP BY dono_vez"
+                ).fetchall()
+        except Exception:
+            _rows_ac2 = []
+        if _rows_ac2:
+            return cab + "A trabalhar agora (em execucao): " + ", ".join(f"{r[0]} {r[1]}" for r in _rows_ac2) + "."
+        return cab + "Ninguem pegou nada em execucao agora; eu sigo de vigia na tocaia."
+    if _tem("radar") and _tem("verde", "vermelho", "cor"):
+        _sino_rd2 = str(seg.get("SINO @AGENTES") or "")
+        _cnts_rd2 = [int(x) for x in re.findall(r"@(?:Raven|Mercurio|Marcus) (\d+)", _sino_rd2)]
+        _max_rd2 = max(_cnts_rd2 or [0])
+        _cor_rd2 = "vermelho/frenesi (11+)" if _max_rd2 >= 11 else ("amarelo/nervoso (8-10)" if _max_rd2 >= 8 else "verde/calmo (0-7)")
+        return cab + f"Radar do sino: {_cor_rd2}; contagens {_sino_rd2[:150]}"
+    if _tem("audio") and _tem("avisa", "som", "toca"):
+        return cab + "Sim, com som ligado: sino cavernoso nas minhas mensagens e alertas quando a fila muda; desligavel no botao de som do widget."
+    if _tem("silencio", "silêncio", "silenciar") and _tem("como", "o que e", "o que é", "modo"):
+        return cab + "Silencia-se no botao de som do widget (Hoje/Dia): a vigia continua, so nao toca. Modo silenciado = som desligado, estado continua a contar."
+    if _tem("diferenca entre hoje e dia", "hoje e dia") or (_tem("diferenca") and _tem("hoje") and _tem("dia")):
+        return cab + "Hoje = execucao + chat do Goblin (avatar animado, estrelinhas, tarefas do dia); Dia = execucao limpa a esquerda + Vigilia dedicada a direita (tocaia, radar, fecho unico). Mesmo pulso nos dois."
+    if _tem("aparece na aba hoje") or (_tem("aba hoje") and _tem("aparece", "mostra", "o que")):
+        return cab + "Na aba Hoje aparece: tarefas/obrigações/atrasadas de hoje, sessões, agendar, Palácio (chat do Goblin com estrelinhas), atrasados, pulso do Mercurio, financeiro e retoques."
+    if _tem("duas abas"):
+        return cab + "Sim: chat/avatar no Hoje e Vigilia dedicada no Dia (avatar+painel), mesmo pulso nos dois."
     # Aula 1 (14/12): metodo e estado antes da migalha/patches — contar/agrupar
     # pergunta o metodo, nao a fila; publicadas com sem link pede o estado.
     if _tem("grupos reais"):
@@ -3367,7 +3758,7 @@ def _pulso_consulta_previa(mensagem: str) -> str | None:
         return cab + "Post novo: matriz do acervo -> publicação dia/hora/formato (#ID) -> fundo opcional -> moldura/camadas Ensaio sem gravar -> salvar ligado ao #ID, matriz intacta -> aval Marcus -> Mercúrio posta; link só após real."
     if _tem("selo postado") and _tem("fundo vermelho"):
         return cab + "Selo Postado = ligada a publicação feita no Palácio (só conta com link real). Carta com fundo vermelho sem padding = transparente/sem moldura; fundo escuro próprio = moldura incluída."
-    if _tem("quem pode ligar") or (_tem("quem posta") and _tem("instagram")):
+    if _tem("quem pode ligar") or _tem("quem posta"):
         return cab + "Ligar a peça à publicação faz-se no Palco/Debug, pela ficha/pilhas com #ID; eu não ligo por ninguém. Depois do aval do Marcus, o Mercúrio posta/agenda no Instagram e o link só entra após publicação real."
     if _tem("filtros") and _tem("dono") and _tem("estado") and _tem("tipo"):
         return cab + "Na Mesa: Dono filtra pelo autor efetivo (Todos/Raven/Mercurio/Marcus/Cão); Estado por aberto/reaberto/em_execucao/aguardando/fechado; Tipo por projeto/ajuste/post/campanha/sistema/geral — cruzáveis, com contadores do recorte."
@@ -4656,7 +5047,8 @@ _WIDGET_BLOCOS: dict[str, str] = {
     'consola_admin': 'CONSOLA Raven (app separada, :5173): o rosto VRM aparece atras do toggle Mostrar corpo — nasce ligado salvo toggle desligado antes (guardado no browser); ?corpo=1 ou ?vrm=1 forcam, e o valor de ?vrm= so muda o modelo se for um URL, modo visual 3d padrao/2d, cameras close (rosto), torso (peito), inteiro (corpo inteiro), mudadas pelo botao de camera no cabecalho da consola (guardado no browser); 24 expressoes VRM; ?captura na URL preserva o buffer WebGL para screenshots; a cara 2D pisca sozinha em ciclo automatico (2,5-5,5 s); a fala vai por POST /api/fala + SSE /eventos pelo hub. ADMIN da consola: Saude (sinais sistema/voz/evolucao/catalogo medidos por /health etc.; sinal em falha degrada o resumo sem derrubar a consola), Servidores (chips tipo+pid, (este) no hub atual, + Reiniciar Agente/Reboot Mordomo), Maos+MCPs (vivas contam nativa+Macbunto; Golem parado nao conta; shell desligado por omissao, interruptor por no; token da rede e segredo entre nos em rede.json, nunca git/browser; topo do Admin mostra 5 MCP), Maquina & Ficheiros (ficha local = hardware e disco reais do hub; rosto facial local no PC, nada sai da maquina — inscreve-se ali com nome+foto). ',
     'palco': 'PALCO: pilha e conjunto por categoria (acervo, story/post por dia, campanha, grupo ou sua pilha); pilhas/acervo folheavel com filtros (tudo/ideia/publicado/post/promocao/story_reels); selo Postado = ligada a publicacao feita no Palacio; carta com fundo vermelho sem padding = transparente/sem moldura, fundo escuro proprio = moldura incluida; moldura segue a serie (300 Flash / Principal) e moldura trocada deteta-se no preview comparando serie/preco da unidade, remontando sem tocar a matriz; salvar camadas = POST /ponte-admin/arte/montar em modo camadas (ficheiro novo + versao em arte_versoes), preview = POST /ponte-admin/arte/preview sem escrita; peca vendida/reservada no catalogo nao se anuncia como disponivel; a primeira peca de um lote valida fundo/modelo, aprovada pelo Marcus antes de repetir. A arte canonica (PNG transparente autoral) nunca e repintada, invertida ou substituida por geracao: fundos, molduras e texto sao camadas por cima dela, e a matriz nunca e apagada depois do final salvo. Tipografia oficial Cinzel e EB Garamond; rodape oficial: Peca unica / CONDICAO ESPECIAL DE FIM DE ANO / @artofblackplague. ligar arte = associar a peca (palacio_id) a publicacao na ficha/pilhas — tu nao ligas por ninguem. Post novo (procedimento que explicas quando perguntarem como fazer): 1 escolhe a matriz no acervo (Debug das artes); 2 cria/liga a publicacao com dia/hora/formato (ganha #ID); 3 fundo opcional por upload; 4 montar moldura da serie ou camadas (sobreposicoes/texto) com Ensaio preview sem gravar; 5 salvar final ligado ao #ID com a matriz intacta; 6 aprovacao do Marcus; 7 o Mercurio posta/agenda no Instagram e link_publicado so apos publicacao real. Formatos e categorias: todo post precisa de nome, legenda e formato (estrutura: 1 capa + 1 ou mais frames/laminas + 1 final); feed 4:5 (1408x1760); story/reel poster 9:16 (1080x1920); carrossel = 2+ imagens ligadas em ordem (capa, frames e final), e foto+formato do item derivam da 1a imagem (capa story => story; capa reel => reels). Campanha: item tipo campanha e pai via subtarefa_de, prazo dia+30 ao criar pelo Debug; cada publicacao filha recebe post_ref (Post|Story|Reel|Carrossel N/total) por ordem cronologica; criar campanha e criar esse item pai e ligar as filhas — nao e so montar um post. Foto de chamado abre-se no modal do Palco/Mercurio (ampliada + assunto/mensagem do chamado). Vocabulario com cliente: o portfolio de pecas prontas chama-se Projetos Exclusivos, na Condicao Especial de Fim de Ano; as imagens estao em escala ilustrativa e o tamanho ajusta-se conforme a regiao do corpo; nunca dizer catalogo nem promocao ao cliente. ',
     'arcade_dados': 'ARCADE: rele :7801 da Estacao (npm run arrancar em 04-Estacao/arcade) desligado por omissao serve os jogos; corpo aberto = rele com corpo fisico, fechado = sem rele/corpo; ROMs ficam na pasta do Arcade. AGENDA: semana/mes de sessoes nas abas Agenda (parametros ano/mes/dia no hub). DADOS: o hub 8770 guarda o SQLite visor/atendimento/atendimento.db e as preferencias_painel.json sincronizadas (servidor -> PC/celular/iPad apos pareamento/token). O painel chega via Tailscale :8443; a ponte e publica via Funnel. nada disso sai para o provider — so o retrato vai no prompt. O token do painel fica no localStorage do browser (raven_atendimento_token); a conversa do widget tambem vive no browser (localStorage da thread), nao no hub — o job em curso e que fica no hub ate concluir. ',
-    'chamados': "CHAMADOS (como funcionam): nascem quando o Mercurio emite (de=Mercurio, para=Raven, id msg_...) ou a Raven emite (de=Raven, para=Mercurio, id chm_...), sempre no canal local visor/canal_chamados_mercurio.json mediado pela ponte 8778 (mensagens com de/para/assunto/quando/resolvido/em_resposta_a/prioridade/palacio_id); responder e nova mensagem com em_resposta_a ao id anterior (a thread); fechar grava resolvido/resolvido_em/resolvido_por (quem fechou), ou 'Expirado'/'Auto-Higiene' quando a higiene detecta expira_em vencido ou Observado sem acao ha 2h. ACERVO: a higiene arquiva por mes e manda o arquivo ao Macbunto; fotos de chamados vivem em chamados_fotos/ (base64 validada por assinatura, nunca blob no canal); a ponte espelha QUADRO_VIVO_CHAMADOS.md no Drive. Imagens do Palacio: acervo autoral de PNGs transparentes (62 no Drive, indice oficial); foto de item liga-se pelo campo foto. Erros comuns nos chamados: responder sem em_resposta_a ao id anterior; fechar sem resolvido/resolvido_por; deixar Observado parado mais de 2h (a higiene expira/arquiva); cobrar quem nao foi o ultimo a comentar; postar na ponte sem texto aprovado; meter foto como blob no canal em vez de chamados_fotos validada; trocar os prefixos msg_ (o Mercurio emite) e chm_ (a Raven emite); deixar o fio crescer sem resumo nem decisao. Ao contar chamados, declara sempre o recorte, a fonte e a data/hora da fotografia (ex.: neste recorte do Palacio, conferido agora: N abertos); nunca somes recortes diferentes nem derives o total do canal de um segmento parcial. Agrupar por fio: comentarios de progresso no mesmo fio nao sao tarefas novas; a fila real e menor que a fila inflada do canal; grupos nomeiam-se pelo fio ou responsavel, sempre com recorte, fonte e data da fotografia. ",
+    'chamados': "CHAMADOS (como funcionam): nascem quando o Mercurio emite (de=Mercurio, para=Raven, id msg_...) ou a Raven emite (de=Raven, para=Mercurio, id chm_...), sempre no canal local visor/canal_chamados_mercurio.json mediado pela ponte 8778 (mensagens com de/para/assunto/quando/resolvido/em_resposta_a/prioridade/palacio_id); responder e nova mensagem com em_resposta_a ao id anterior (a thread); fechar grava resolvido/resolvido_em/resolvido_por (quem fechou), ou 'Expirado'/'Auto-Higiene' quando a higiene detecta expira_em vencido ou Observado sem acao ha 2h. ACERVO: a higiene arquiva por mes e manda o arquivo ao Macbunto; fotos de chamados vivem em chamados_fotos/ (base64 validada por assinatura, nunca blob no canal); a ponte espelha QUADRO_VIVO_CHAMADOS.md no Drive. Imagens do Palacio: acervo autoral de PNGs transparentes (62 no Drive, indice oficial); foto de item liga-se pelo campo foto. Erros comuns nos chamados: responder sem em_resposta_a ao id anterior; fechar sem resolvido/resolvido_por; deixar Observado parado mais de 2h (a higiene expira/arquiva); cobrar quem nao foi o ultimo a comentar; postar na ponte sem texto aprovado; meter foto como blob no canal em vez de chamados_fotos validada; trocar os prefixos msg_ (o Mercurio emite) e chm_ (a Raven emite); deixar o fio crescer sem resumo nem decisao. Ao contar chamados, declara sempre o recorte, a fonte e a data/hora da fotografia (ex.: neste recorte do Palacio, conferido agora: N abertos); nunca somes recortes diferentes nem derives o total do canal de um segmento parcial. Agrupar por fio: comentarios de progresso no mesmo fio nao sao tarefas novas; a fila real e menor que a fila inflada do canal; grupos nomeiam-se pelo fio ou responsavel, sempre com recorte, fonte e data da fotografia. Chamados de abertura (botao Abrir chamada no card do Palco) sao emitidos pela Raven com palacio_id preenchido e assunto 'Abertura #ID - titulo'; a ligacao chamado->publicacao do retrato ('ligado a #ID') sai desse palacio_id ou do #ID no assunto, nunca de citacao so no corpo. ",
+    'goblin_aberturas': 'GOBLIN · ABERTURAS (widget do Palco): vive no cabecalho do Palco, lado direito, junto aos contadores campanhas/no palco/sem foto/sem link; circulo de avatar 80px igual ao rail da Mesa (video goblin-widget-migalha-v2.mp4) com selo do numero de aberturas e lista ate 4 chamados abertos ligados a publicacao (#ID, dono, assunto, hora); so mostra, nao publica nem cobra. Botao Abrir chamada no card da publicacao (depois de Expandir) cria chamado da Mesa como Raven com palacio_id preenchido, assunto Abertura #ID - titulo, foto, dia/hora, formato, estado, link e legenda. Botao Nova publicacao (barra do topo e cabecalho de cada campanha; o antigo Nova peca foi unificado) abre o formulario; publicacao nova sem campanha fica avulsa, aparece em Avulsas no Palco e as migalhas (PALCO CAMPANHAS) listam as avulsas por #ID, titulo, estado, dia e sem foto. ',
     'ficheiros_opiniao': 'FICHEIROS: codigo em visor/atendimento/*.py (api fachada, db, palacio, clientes, agenda, interacoes, blocos, publicacoes, passes, chamados_store/higiene, ponte_muse/ponte_crm/openapi); estado em atendimento.db + JSONs da mesma pasta (preferencias_painel, modelos_goblin, auditor_ultimo — onde cada falha de corrida fica registada com estado/modelo/erro/quando, visivel em Sistema -> Ajustes). Palacio de memorias e a vault da Raven (notas raven_* em memoria/, fichas de agentes, contextos); mente_mapa e o seu MOC mais alto (mapa mental/arquitetura global) e tree_palacio o indice de navegacao; axonios sao os wikilinks/fibras entre notas. Vault Obsidian = repo; memoria/ e a escrita canonica da Raven, contextos_diversos manual do Criador; raven_evolucao.json nunca se edita a mao; sem frontmatter, navegacao por MOC/wikilinks; precedencia codigo > mapa > prosa; diarios sao historia, nao estado atual. Opiniao sobre o trabalho da Raven: so com factos do retrato/contexto (ex.: auditoria sempre calculada alimenta-te sem leres nada; tarefas atrasadas e vencidas sao o trabalho por fechar) — nunca elogio generico nem critica sem #ID/numero que o prove. Mesa do Debate e Financeiro vem nos segmentos proprios do retrato; Sessoes, Clientes e Agenda vivem nos seus blocos e NAO vem neste retrato: a essas perguntas responde so isso, uma frase. Segredos nunca em ficheiros nem mensagens.',
 }
 
@@ -4671,6 +5063,8 @@ def _widget_contexto_partes(mensagem: str = "") -> tuple[str, str]:
     def _tem(*palavras: str) -> bool:
         return any(p in _t for p in palavras)
 
+    if _tem("widget", "abertura", "abrir chamada", "migalha", "avulsa", "goblin aberturas"):
+        _sel.insert(0, _WIDGET_BLOCOS["goblin_aberturas"])
     if _tem("gemini", "tema", "temas", "preset", "escuro", "claro", "contraste", "personalizado"):
         _sel.append(_WIDGET_BLOCOS["temas_gemini"])
     if _tem("sinal", "fluxo", "esboco", "esboço", "preco", "preço", "ordem certa", "validar", "tatuei", "agendado", "combinado", "perdido", "fechado"):

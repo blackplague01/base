@@ -188,8 +188,8 @@ const MSG = {
         ? iso
         : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
     }
-    return `Chamados abertos neste recorte (${itens.length}, fonte: canal conferido agora): ${itens
-      .map((c) => `${c.assunto} — último @${c.ultimo_de} ${dataFmt(c.ultimo_quando)}, para ${c.para} [${c.id}]`)
+    return `Chamados abertos neste recorte (${itens.length}, canal conferido agora): ${itens
+      .map((c) => `${c.assunto} — último @${c.ultimo_de} ${dataFmt(c.ultimo_quando)}, para ${c.para} [\`${c.id}\`]`)
       .join(' | ')}`
   },
   formatarEmergencias: (itens: PalacioEmergencia[]) => {
@@ -204,49 +204,101 @@ const MSG = {
   },
 }
 
-/** Relatorio completo do /oi: vencidas, de hoje, futuras sem foto e resto da auditoria. */
+/** Relatorio completo do /oi: secoes em Markdown limpo (publicacoes, tarefas, chamados, emergencias, acervo). */
 function formatarListaDetalhada(
   aud: PalacioAuditoria,
   tarefasAtrasadas: PalacioItem[] = [],
   chamadosAbertos: ChamadoAbertoResumo[] = [],
+  emergencias: PalacioEmergencia[] = [],
 ): string {
   const diaFmt = (iso: string) => {
     const p = iso.split('-')
     return p.length === 3 ? `${p[2]}/${p[1]}` : iso
   }
-  const linha = (item: PalacioItem) => {
-    const partes = [`#${item.id}`, diaFmt(item.dia)]
+  const linhaPub = (item: PalacioItem) => {
+    const partes = [`**#${item.id}**`, diaFmt(item.dia)]
     if (item.formato) partes.push(item.formato)
     if (item.hora) partes.push(item.hora)
-    if (item.texto) partes.push(item.texto.length > 64 ? `${item.texto.slice(0, 64)}…` : item.texto)
+    if (item.texto) partes.push(item.texto.length > 60 ? `${item.texto.slice(0, 60)}…` : item.texto)
     const estado =
       item.estado_prazo === 'atrasado'
         ? `atrasada há ${item.dias_atraso}d`
         : item.estado_prazo === 'vence_hoje'
           ? 'vence hoje'
           : item.estado_post || item.estado_prazo
-    return `${partes.join(' · ')} — ${estado}, ${item.foto ? 'com foto' : 'sem foto'}`
+    return `- ${partes.join(' · ')} — _${estado}_, ${item.foto ? 'com foto' : 'sem foto'}`
   }
-  const linhas = [
-    `Lista de agora (${new Date().toLocaleTimeString('pt-BR')}) — ${aud.postadas}/${aud.total} postadas.`,
+  const linhaTarefa = (item: PalacioItem) => {
+    const dono = item.dono_vez || 'sem dono'
+    const titulo = item.texto.length > 56 ? `${item.texto.slice(0, 56)}…` : item.texto
+    const atraso = item.dias_atraso ? `atrasada há ${item.dias_atraso}d` : 'atrasada'
+    return `- **#${item.id}** · ${diaFmt(item.dia)} · \`${dono}\` — ${titulo} _(${atraso})_`
+  }
+  const dataFmt = (iso: string) => {
+    const d = new Date(iso)
+    return Number.isNaN(d.getTime())
+      ? iso
+      : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+  }
+
+  const secoes: string[] = [
+    `### Palácio agora (${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}) · \`${aud.postadas}/${aud.total}\` publicações postadas`,
   ]
-  if (aud.vencidas.length) linhas.push(`Vencidas (${aud.vencidas.length}):`, ...aud.vencidas.map(linha))
-  if (tarefasAtrasadas.length)
-    linhas.push(`Tarefas atrasadas (${tarefasAtrasadas.length}):`, ...tarefasAtrasadas.map(linha))
-  if (aud.hoje_nao_postadas.length)
-    linhas.push(`Para hoje (${aud.hoje_nao_postadas.length}):`, ...aud.hoje_nao_postadas.map(linha))
-  if (!aud.vencidas.length && !aud.hoje_nao_postadas.length && aud.urgentes.length)
-    linhas.push(...aud.urgentes.map(linha))
-  if (!aud.urgentes.length) linhas.push('Tudo em dia: sem urgências.')
-  if (aud.futuras_sem_foto.length)
-    linhas.push(
-      `Futuras sem foto (${aud.futuras_sem_foto.length}): ${listarIdsCompacto(aud.futuras_sem_foto)}`,
+
+  const blocoPubs: string[] = ['#### Publicações']
+  if (aud.vencidas.length) {
+    blocoPubs.push(`- **Vencidas (${aud.vencidas.length}):**`, ...aud.vencidas.map(linhaPub))
+  }
+  if (aud.hoje_nao_postadas.length) {
+    blocoPubs.push(`- **Para hoje (${aud.hoje_nao_postadas.length}):**`, ...aud.hoje_nao_postadas.map(linhaPub))
+  }
+  if (!aud.vencidas.length && !aud.hoje_nao_postadas.length && aud.urgentes.length) {
+    blocoPubs.push(...aud.urgentes.map(linhaPub))
+  }
+  if (!aud.urgentes.length) {
+    blocoPubs.push('- Em dia: sem urgências de publicação.')
+  }
+  secoes.push(blocoPubs.join('\n'))
+
+  if (tarefasAtrasadas.length) {
+    secoes.push([`#### Tarefas atrasadas (${tarefasAtrasadas.length})`, ...tarefasAtrasadas.map(linhaTarefa)].join('\n'))
+  }
+
+  if (chamadosAbertos.length) {
+    const itensCh = chamadosAbertos.map(
+      (c) => `- ${c.assunto} — @${c.ultimo_de} ${dataFmt(c.ultimo_quando)} → **${c.para}** \`${c.id}\``,
     )
-  if (aud.fora_campanha.length)
-    linhas.push(`Fora da campanha: ${listarIdsCompacto(aud.fora_campanha)}`)
-  if (chamadosAbertos.length) linhas.push(MSG.formatarChamadosAbertos(chamadosAbertos))
-  if (aud.inconsistencias.length) linhas.push(`Inconsistências: ${aud.inconsistencias.join('; ')}`)
-  return linhas.join('\n')
+    secoes.push([`#### Chamados abertos (${chamadosAbertos.length})`, ...itensCh].join('\n'))
+  } else {
+    secoes.push('#### Chamados abertos\n- Nenhum chamado aberto neste recorte.')
+  }
+
+  if (emergencias.length) {
+    const rotulo: Record<string, string> = { foto48: 'Foto ≤48h', sinal: 'Sinal parado', mesa: 'Mesa vencida' }
+    const porTipo = new Map<string, PalacioEmergencia[]>()
+    for (const e of emergencias) porTipo.set(e.kind, [...(porTipo.get(e.kind) ?? []), e])
+    const itensEm = [...porTipo.entries()].map(([k, arr]) => {
+      const ids = arr.map((x) => (x.id != null ? `#${x.id}` : '')).filter(Boolean).slice(0, 6)
+      return `- **${rotulo[k] || k} (${arr.length})**${ids.length ? `: ${ids.join(', ')}` : ''}`
+    })
+    secoes.push([`#### Emergências (${emergencias.length})`, ...itensEm].join('\n'))
+  }
+
+  const extras: string[] = []
+  if (aud.futuras_sem_foto.length) {
+    extras.push(`- **Futuras sem foto (${aud.futuras_sem_foto.length}):** ${listarIdsCompacto(aud.futuras_sem_foto)}`)
+  }
+  if (aud.fora_campanha.length) {
+    extras.push(`- **Fora da campanha:** ${listarIdsCompacto(aud.fora_campanha)}`)
+  }
+  if (aud.inconsistencias.length) {
+    extras.push(`- **Inconsistências:** ${aud.inconsistencias.join('; ')}`)
+  }
+  if (extras.length) {
+    secoes.push(['#### Acervo e consistência', ...extras].join('\n'))
+  }
+
+  return secoes.join('\n\n')
 }
 
 /**
@@ -890,7 +942,7 @@ export function PalacioHojeCard({
     // a consulta do pulso (migalha por dono com contagens vivas).
     if (/(chamado|sino total|pendencia|pendencias)/.test(t)) return null
     if (/(lista completa|lista atualizada|resumo completo|quais sao)/.test(t))
-      return formatarListaDetalhada(auditoria, tarefasAtrasadas, chamadosAbertos ?? [])
+      return formatarListaDetalhada(auditoria, tarefasAtrasadas, chamadosAbertos ?? [], emergencias ?? [])
     if (/atrasada/.test(t)) return MSG.formatarAtrasadasCurado(tarefasAtrasadas)
     if (/chamado/.test(t))
       return chamadosAbertos?.length
@@ -1488,15 +1540,12 @@ export function PalacioHojeCard({
     }
   }, [erroLigacao, somLigado])
 
-  // O ultimo relatorio entra como MENSAGEM na conversa (uma vez por leva):
-  // na primeira auditoria carregada e a cada mudanca do conjunto de urgentes.
+  // Sincroniza assinatura sem despejar boletim automatico de 4 linhas no chat.
+  // So emite 1 linha curta se surgir urgencia nova de publicacao; /oi entrega o resumo completo sob demanda.
   useEffect(() => {
     if (!auditoria || erroLigacao) return
     const ids = auditoria.urgentes.map((u) => String(u.id))
-    const tids = tarefasAtrasadas.map((t) => String(t.id))
-    const cids = (chamadosAbertos ?? []).map((c) => `${c.id}@${c.ultimo_quando}`)
-    const eids = (emergencias ?? []).map((e) => `${e.kind}:${e.id ?? ''}:${e.texto}`)
-    const chave = `${ids.join(',')}|${tids.join(',')}|${cids.join(',')}|${eids.join(',')}`
+    const chave = ids.join(',')
     if (ultimoRelatorioRef.current === null) {
       try {
         ultimoRelatorioRef.current =
@@ -1512,20 +1561,10 @@ export function PalacioHojeCard({
     } catch {
       /* sem persistencia local */
     }
-    const textoBase = ids.length
-      ? `${escolher(MSG.aberturasAlerta)} ${MSG.formatarAlerta(ids, auditoria.postadas, auditoria.total).replace(/^Atenção: /, '')}`
-      : tarefasAtrasadas.length
-        ? MSG.publicacoesEmDia(auditoria.postadas, auditoria.total)
-        : MSG.formatarTudoEmDia(auditoria.postadas, auditoria.total)
-    const partesTexto = [textoBase]
-    if (tarefasAtrasadas.length)
-      partesTexto.push(MSG.formatarAtrasadasCurado(tarefasAtrasadas))
-    if (chamadosAbertos?.length)
-      partesTexto.push(MSG.formatarChamadosAbertos(chamadosAbertos))
-    if (emergencias?.length) partesTexto.push(MSG.formatarEmergencias(emergencias))
-    const texto = partesTexto.join('\n')
-    setThread((prev) => [...prev, { quem: 'auditor', texto }])
-  }, [auditoria, erroLigacao, tarefasAtrasadas, chamadosAbertos, emergencias])
+    if (!ids.length) return
+    const resumoCurto = `⚠️ **${ids.length} publicação(ões) urgente(s)** (${ids.map((id) => `#${id}`).join(', ')}). Use \`/oi\` para ver o detalhe.`
+    setThread((prev) => [...prev, { quem: 'auditor', texto: resumoCurto }])
+  }, [auditoria, erroLigacao])
 
   // Provider/modelo em erro (ultima corrida): avisa uma vez por falha, mesmo
   // sem o utilizador escrever nada — le do ultimo resultado guardado, nao
@@ -1613,7 +1652,8 @@ export function PalacioHojeCard({
         }
         ultimo = est.estado
         if (est.estado === 'ok') {
-          if (pergunta && est.modelo && modelosQ.data?.atual && est.modelo !== modelosQ.data.atual) {
+          const normMod = (m: string) => m.trim().replace(/^raven-local\//i, 'ollama/')
+          if (pergunta && est.modelo && modelosQ.data?.atual && normMod(est.modelo) !== normMod(modelosQ.data.atual)) {
             registarLacuna(pergunta, `respondeu via fallback ${est.modelo} (configurado ${modelosQ.data.atual} falhou)`)
           }
           concluirResposta(est.resposta || '')
@@ -1724,7 +1764,7 @@ export function PalacioHojeCard({
         const linhaProvider = ultimoErro
           ? `\n${MSG.provedorFalhou(ultimoErro.modelo, ultimoErro.erro)}`
           : ''
-        const texto = formatarListaDetalhada(aud, tarefasAtrasadas, chamadosAbertos ?? []) + linhaProvider
+        const texto = formatarListaDetalhada(aud, tarefasAtrasadas, chamadosAbertos ?? [], emergencias ?? []) + linhaProvider
         setThread((prev) => [...prev, { quem: 'auditor', texto }])
       } catch {
         setThread((prev) => [
