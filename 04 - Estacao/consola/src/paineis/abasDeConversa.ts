@@ -27,6 +27,7 @@ export type SessaoAba = {
   id?: string
   titulo?: string
   tocada?: number
+  criada?: number
   arquivada?: number
 }
 
@@ -35,6 +36,23 @@ export type AbaConversa = {
   titulo: string
   viva: boolean
   fixada: boolean
+}
+
+/**
+ * É uma corrida automática (hub/servidor) em vez de uma conversa?
+ *
+ * As sessões internas nascem sozinhas e vivem segundos; a lista de abas é
+ * para conversas, por isso elas escondem-se (a árvore continua a mostrá-las).
+ * A marca definitiva é o batismo do plugin («goblin: <tema>», 17/12); o
+ * perfil título-automático + vida curta é o que se mediu antes disso
+ * (60/100 sessões em 17/12).
+ */
+export function ehSessaoAutomatica(s: SessaoAba): boolean {
+  const titulo = String(s.titulo ?? "").trim().toLowerCase()
+  if (titulo.startsWith("goblin:")) return true
+  const automatico = /^new session - \d{4}-\d{2}-\d{2}t/.test(titulo)
+  const curta = Boolean(s.criada && s.tocada && s.tocada - s.criada < 60_000)
+  return automatico && curta
 }
 
 /**
@@ -53,9 +71,11 @@ export function abasDeConversa(
   max = MAX_ABAS,
 ): AbaConversa[] {
   const pins = fixadas ?? {}
-  const ordenadas = (Array.isArray(sessoes) ? sessoes : [])
-    .filter((s): s is SessaoAba & { id: string } => Boolean(s?.id))
-    .filter((s) => !s.arquivada)
+  const todas = (Array.isArray(sessoes) ? sessoes : []).filter(
+    (s): s is SessaoAba & { id: string } => Boolean(s?.id),
+  )
+  const ordenadas = todas
+    .filter((s) => !s.arquivada && !ehSessaoAutomatica(s))
     .sort((a, b) => (b.tocada ?? 0) - (a.tocada ?? 0))
 
   const escolhidas: string[] = []
@@ -64,7 +84,8 @@ export function abasDeConversa(
     escolhidas.push(id)
   }
 
-  const tituloDe = (id: string) => (ordenadas.find((s) => s.id === id)?.titulo ?? "").trim()
+  // O título procura-se em TODAS: a viva filtrada ainda mostra o seu nome.
+  const tituloDe = (id: string) => (todas.find((s) => s.id === id)?.titulo ?? "").trim()
 
   // 1. As três fixadas mais recentemente usadas.
   for (const s of ordenadas) {

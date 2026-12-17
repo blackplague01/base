@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from . import db
@@ -279,18 +279,30 @@ def contar_dms_hoje(conn) -> int:
     """DMs do Instagram enviadas hoje (dia local do estudio, UTC-03).
 
     Conta interacoes tipo="mensagem", canal="instagram", direcao="saiu" com
-    `quando` (UTC) dentro da janela do dia local: [00:00-03, 00:00-03 do dia
-    seguinte) = [03:00Z, 03:00Z do dia seguinte). O intervalo usa o indice
-    idx_interacoes_quando.
+    `quando` dentro da janela do dia local: [00:00-03, 00:00-03 do dia
+    seguinte). A comparacao final e por INSTANTE (`datetime(quando)`), nao por
+    texto: um registo gravado com `Z` ou `-03:00` deixaria de desviar a janela
+    em silencio. A folga de 1 dia em volta mantem o indice a ser usado.
     """
     agora_local = db.utcnow() - timedelta(hours=3)
-    inicio_utc = f"{agora_local.date().isoformat()}T03:00:00+00:00"
-    fim_utc = f"{(agora_local.date() + timedelta(days=1)).isoformat()}T03:00:00+00:00"
+    inicio = datetime(
+        agora_local.year,
+        agora_local.month,
+        agora_local.day,
+        tzinfo=timezone(timedelta(hours=-3)),
+    ).astimezone(timezone.utc)
+    fim = inicio + timedelta(days=1)
     row = conn.execute(
         "SELECT COUNT(*) AS n FROM interacoes"
         " WHERE tipo = 'mensagem' AND canal = 'instagram' AND direcao = 'saiu'"
-        " AND quando >= ? AND quando < ?",
-        (inicio_utc, fim_utc),
+        " AND quando >= ? AND quando < ?"
+        " AND datetime(quando) >= datetime(?) AND datetime(quando) < datetime(?)",
+        (
+            (inicio - timedelta(days=1)).isoformat(),
+            (fim + timedelta(days=1)).isoformat(),
+            inicio.isoformat(),
+            fim.isoformat(),
+        ),
     ).fetchone()
     return int(row["n"])
 

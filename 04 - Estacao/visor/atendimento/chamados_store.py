@@ -21,6 +21,48 @@ CHAMADOS_FOTOS_PADRAO = PASTA_VISOR / "chamados_fotos"
 PRIORIDADES_CHAMADO = ("urgente", "alta", "normal", "baixa")
 PILARES_INSTAGRAM = ("Portfólio", "Educação", "Filosofia", "Ofertas", "Bastidores", "Marco")
 
+_ASSINATURA_MAP = {
+    "cao": "cao",
+    "cão": "cao",
+    "raven-nuvem": "raven-nuvem",
+    "raven": "raven",
+    "mercurio": "mercurio",
+    "mercúrio": "mercurio",
+    "marcus": "marcus",
+    "goblin": "goblin",
+}
+
+
+def normalizar_assinatura(valor: Any, mensagem: str = "", de_padrao: str = "") -> str:
+    """Deriva o autor canonico: campo assinatura explícito, sufixo '— Nome' na mensagem, ou canal 'de'."""
+    bruto = str(valor or "").strip().lstrip("@").lower()
+    if bruto in _ASSINATURA_MAP:
+        return _ASSINATURA_MAP[bruto]
+    if bruto:
+        return bruto
+    m = re.search(r"(?:—|--)\s*@?(c[aã]o|raven-nuvem|raven|merc[uú]rio|marcus|goblin)\s*$", str(mensagem or "").strip(), re.I)
+    if m:
+        return _ASSINATURA_MAP.get(m.group(1).lower(), m.group(1).lower())
+    de_norm = str(de_padrao or "").strip().lower()
+    return _ASSINATURA_MAP.get(de_norm, de_norm)
+
+
+def extrair_mencoes(valor: Any = None, *textos: str) -> list[str]:
+    """Extrai menções @agente únicas em ordem de aparição."""
+    vistos: list[str] = []
+    if isinstance(valor, list):
+        for item in valor:
+            tok = str(item or "").strip().lstrip("@").lower()
+            norm = _ASSINATURA_MAP.get(tok, tok)
+            if norm and norm not in vistos:
+                vistos.append(norm)
+    combinado = " ".join(str(t or "") for t in textos)
+    for m in re.finditer(r"@(c[aã]o|raven-nuvem|raven|merc[uú]rio|marcus|goblin)\b", combinado, re.I):
+        norm = _ASSINATURA_MAP.get(m.group(1).lower(), m.group(1).lower())
+        if norm and norm not in vistos:
+            vistos.append(norm)
+    return vistos
+
 
 def _dia_hora_local(valor: Any) -> tuple[str, str]:
     """(dia YYYY-MM-DD, HH:MM) em America/Sao_Paulo a partir de ISO com fuso/UTC.
@@ -38,6 +80,37 @@ def _dia_hora_local(valor: Any) -> tuple[str, str]:
     if dt.tzinfo is not None:
         dt = dt.astimezone(timezone(timedelta(hours=-3)))
     return dt.date().isoformat(), dt.strftime("%H:%M")
+
+
+def _epoch_atividade(valor: Any) -> float:
+    """Instante numerico para ordenar atividades (0.0 quando nao se sabe ler).
+
+    Sem fuso conta como hora local (UTC-3), a mesma regra do `_dia_hora_local`.
+    """
+    s = str(valor or "").strip()
+    if not s:
+        return 0.0
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except ValueError:
+        return 0.0
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone(timedelta(hours=-3)))
+    return dt.timestamp()
+
+
+def _atividades_finais(lista: list[dict[str, Any]], tecto: int = 8) -> list[dict[str, Any]]:
+    """As mais recentes primeiro, cortadas no tecto; o `_ordem` nao sai daqui.
+
+    Antes, o Palacio entrava primeiro e sem tecto: com 8 itens do dia a
+    atividade real dos agentes (chamados) desaparecia da lista. Medido em
+    2026-12-17: a lista da Raven eram 8/8 itens `pal_*` e zero chamados.
+    """
+    ordenadas = sorted(
+        lista, key=lambda x: float(x.get("_ordem") or 0.0), reverse=True
+    )[: max(0, int(tecto))]
+    return [{k: v for k, v in item.items() if k != "_ordem"} for item in ordenadas]
+
 ESTADOS_PUBLICACAO = ("ideia", "planejado", "finalizado", "agendado", "publicado")
 
 
@@ -358,6 +431,8 @@ def criar_item_mercurio(
         "cliente_nome": cnome,
         "assunto": assunto,
         "mensagem": texto[:4000],
+        "assinatura": normalizar_assinatura(payload.get("assinatura"), texto, "Mercurio"),
+        "mencoes": extrair_mencoes(payload.get("mencoes"), assunto, texto),
         "resolvido": False,
     }
     caixa["mensagens"].append(item)
@@ -384,6 +459,8 @@ def emitir_item_raven(
     caixa: dict[str, Any],
     em_resposta_a: str = "",
     palacio_id: Any = None,
+    assinatura: str = "",
+    mencoes: list[str] | None = None,
 ) -> dict[str, Any]:
     alvo = caminho or CHAMADOS_PATH_PADRAO
     cid = f"chm_{int(time.time())}_{secrets.token_hex(3)}"
@@ -422,6 +499,8 @@ def emitir_item_raven(
         "cliente_nome": cli_nome,
         "assunto": assunto.strip()[:160],
         "mensagem": mensagem.strip()[:4000],
+        "assinatura": normalizar_assinatura(assinatura, mensagem, "Raven"),
+        "mencoes": extrair_mencoes(mencoes, assunto, mensagem),
         "lido_por_mercurio": False,
         "resolvido": False,
     }
@@ -459,6 +538,8 @@ def aplicar_edicao_chamado(
                 )
             if "acao_requerida" in payload:
                 m["acao_requerida"] = str(payload["acao_requerida"] or "").strip()[:240]
+            if "fixo" in payload:
+                m["fixo"] = bool(payload["fixo"])
             if "de" in payload and str(payload["de"] or "").strip():
                 bruto_de = str(payload["de"]).strip()[:40]
                 mapa_ag = {"raven": "Raven", "mercurio": "Mercurio", "mercúrio": "Mercurio", "marcus": "Marcus"}
@@ -794,12 +875,21 @@ def publicacoes_e_atividades_hoje(caixa: dict[str, Any], dia: str | None = None)
         estado = "feito" if it.get("feito") else ("fazendo" if it.get("status") == "fazendo" else "aguardando")
         tipo_it = str(it.get("tipo") or "")
         alvo_lista = atividades_merc if str(it.get("origem") or "") == "mercurio" else atividades_raven
+        hora_it = str(it.get("hora") or "")
+        # A ordem e o instante do item (hora marcada no dia; senao a criacao),
+        # para o corte de 8 escolher os mais recentes e nao os primeiros da fila.
+        quando_it = (
+            f"{it.get('dia') or dia_ref}T{hora_it}:00"
+            if hora_it
+            else str(it.get("criado_em") or "")
+        )
         alvo_lista.append({
             "id": f"pal_{it['id']}",
             "titulo": it.get("texto", ""),
             "horario": it.get("hora") or _dia_hora_local(it.get("criado_em"))[1],
             "estado": estado,
             "tipo": tipo_it,
+            "_ordem": _epoch_atividade(quando_it),
         })
 
     for m in ordenar_chamados(caixa.get("mensagens", [])):
@@ -836,10 +926,11 @@ def publicacoes_e_atividades_hoje(caixa: dict[str, Any], dia: str | None = None)
                     "horario": hora_m,
                     "estado": estado_c,
                     "tipo": cat,
+                    "_ordem": _epoch_atividade(m.get("quando")),
                 }
-                if m.get("de") == "Mercurio" and len(atividades_merc) < 8:
+                if m.get("de") == "Mercurio":
                     atividades_merc.append(item_atv)
-                elif m.get("de") == "Raven" and len(atividades_raven) < 8:
+                elif m.get("de") == "Raven":
                     atividades_raven.append(item_atv)
 
     return {
@@ -849,7 +940,7 @@ def publicacoes_e_atividades_hoje(caixa: dict[str, Any], dia: str | None = None)
         "publicacoes_arquivadas": publicacoes_arquivadas,
         "campanhas_palco": campanhas_palco,
         "atividades_hoje": {
-            "mercurio": atividades_merc[:8],
-            "raven": atividades_raven[:8],
+            "mercurio": _atividades_finais(atividades_merc),
+            "raven": _atividades_finais(atividades_raven),
         },
     }

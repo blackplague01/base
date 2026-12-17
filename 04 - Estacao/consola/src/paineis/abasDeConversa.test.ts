@@ -82,3 +82,28 @@ test("a viva que o hub ainda não lista entra na mesma", () => {
   assert.ok(abas.some((x) => x.id === "ses_nova"))
   assert.equal(abas.find((x) => x.id === "ses_nova")?.titulo, "ses_nova".slice(0, 11))
 })
+
+test("corridas automáticas do hub não entram nas abas", () => {
+  // Perfil medido: título automático + vida curta (< 60 s).
+  const corrida = sess("g1", 100_030, {
+    titulo: "New session - 2026-12-17T17:58:37.614Z",
+    criada: 100_000,
+  })
+  // Marca definitiva do plugin: o batismo «goblin: …».
+  const batizada = sess("g2", 50, { titulo: "goblin: quais os chamados abertos?" })
+  const abas = abasDeConversa([corrida, batizada, sess("a", 10)], {}, "a")
+  assert.deepEqual(
+    abas.map((x) => x.id),
+    ["a"],
+  )
+})
+
+test("uma conversa curta com título automático mas ainda viva mostra-se", () => {
+  const viva = sess("v", 100_030, {
+    titulo: "New session - 2026-12-17T17:58:37.614Z",
+    criada: 100_000,
+  })
+  const abas = abasDeConversa([viva], {}, "v")
+  assert.equal(abas[0]?.id, "v")
+  assert.equal(abas[0]?.titulo, "New session - 2026-12-17T17:58:37.614Z")
+})

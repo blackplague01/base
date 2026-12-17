@@ -609,6 +609,32 @@ def testar_dms_pendentes_e_contador() -> None:
     )
     ok(final["dms_hoje"] == depois["dms_hoje"], "pendente nao deveria contar em dms_hoje")
 
+    # Um registo com outro formato de fuso ('Z') conta pelo INSTANTE, nao pelo
+    # texto: a janela do dia e comparada com datetime(quando).
+    conn = db.connect(db.DB_PATH)
+    try:
+        cur = conn.execute(
+            "INSERT INTO interacoes (cliente_id, quando, canal, direcao, tipo, texto)"
+            " VALUES (?, ?, 'instagram', 'saiu', 'mensagem', 'DM com fuso Z')",
+            (cliente_id, agora.strftime("%Y-%m-%dT%H:%M:%SZ")),
+        )
+        linha_z = cur.lastrowid
+        conn.commit()
+    finally:
+        conn.close()
+    com_z = api.status()
+    ok(
+        com_z["dms_hoje"] == final["dms_hoje"] + 1,
+        "a DM gravada com 'Z' deveria contar pelo instante",
+    )
+    # Limpa a linha crua para nao inflar as contagens seguintes do mesmo teste.
+    conn = db.connect(db.DB_PATH)
+    try:
+        conn.execute("DELETE FROM interacoes WHERE id = ?", (linha_z,))
+        conn.commit()
+    finally:
+        conn.close()
+
     # Envio pelo conector externo: a atualizacao da ficha com dm_enviada grava
     # a interacao mensagem/saiu que o contador canonico le.
     _antes_flag = api.status()["dms_hoje"]
@@ -1337,6 +1363,97 @@ def testar_cerca_boca_auditor(pasta: Path) -> None:
             else:
                 api._PULSO["cerca_stats"] = ant_stats
 
+
+def testar_correcoes_goblin_local(pasta: Path) -> None:
+    # 1) _widget_contexto_ollama entrega blocos tematicos sem o nucleo gigante na frente
+    ctx_palco = api._widget_contexto_ollama("quantos passos para criar post no palco?")
+    ok("PALCO:" in ctx_palco and "Post novo" in ctx_palco, "ollama recebe bloco palco inteiro")
+    ok("CONTEXTO DO WIDGET" not in ctx_palco, "ollama nao repete _WIDGET_NUCLEO")
+
+    # 2) Guardas novas zero-token (debug no hoje, passos post, alteracoes recentes)
+    r_dbg = api._pulso_consulta_previa("onde fica debug das artes no hoje ?") or ""
+    ok("Debug das artes" in r_dbg and "/atendimento/" in r_dbg, "guarda debug das artes responde")
+    r_post = api._pulso_consulta_previa("e quantos passos para criar post ?") or ""
+    ok("7 passos" in r_post and "Ensaio" in r_post, "guarda passos criar post responde")
+    r_alt = api._pulso_consulta_previa("mas vc sabe me dizer oq acabou de ser alterado ?") or ""
+    ok("alteracoes locais" in r_alt.lower(), "guarda alteracoes recentes responde")
+
+    # 3) _auditor_atualizar pontua boca e forma no banco temporario (nao toca producao)
+    jid_ok = "estrela_chat_ok"
+    with api._AUDITOR_LOCK:
+        api._AUDITOR_JOBS[jid_ok] = {
+            "id": jid_ok,
+            "estado": "a_correr",
+            "mensagem": "lua igual sol, sim ou nao?",
+            "resposta": "",
+            "erro": "",
+        }
+    api._auditor_atualizar(
+        jid_ok,
+        estado="ok",
+        resposta="Nao. Da lua nada consta no retrato; sigo de vigia.",
+        erro="consulta previa do pulso (sem provider)",
+        modelo="raven-local/qwen2.5:3b",
+    )
+    est = api.goblin_estrelinhas_mod.resumo_painel(path=pasta / "estrelinhas_goblin.json")
+    ok(est["tipos"]["boca"]["estrelas"] >= 1, "boca pontuou com saida limpa")
+    ok(est["tipos"]["forma"]["estrelas"] >= 1, "forma pontuou com prefixo sim/nao")
+
+
+def testar_atividade_nao_afogada_pelo_palacio() -> None:
+    """A lista de atividades mostra o chamado recente mesmo com o Palacio cheio.
+
+    Regressao de 2026-12-17: os itens do Palacio entravam primeiro e sem tecto;
+    com 8 deles, a atividade real dos agentes (chamados) desaparecia da lista.
+    """
+    from atendimento import chamados_store, palacio
+
+    conn = db.connect(db.DB_PATH)
+    dia = palacio.hoje()
+    criados: list[int] = []
+    try:
+        for i in range(9):
+            item = palacio.adicionar(
+                conn, {"dia": dia, "tipo": "tarefa", "texto": f"Tarefa de teste {i}"}
+            )
+            criados.append(int(item["id"]))
+        marcas = ",".join("?" for _ in criados)
+        conn.execute(
+            f"UPDATE palacio_itens SET criado_em = ? WHERE id IN ({marcas})",
+            ("2026-01-01T00:00:00+00:00", *criados),
+        )
+        conn.commit()
+
+        caixa = {
+            "mensagens": [
+                {
+                    "id": "chm_atividade_recente",
+                    "quando": db.iso(),
+                    "de": "Raven",
+                    "para": "Mercurio",
+                    "assunto": "Atividade recente da Raven",
+                    "mensagem": "debug da Mesa",
+                    "prioridade": "urgente",
+                    "categoria": "sistema",
+                    "resolvido": False,
+                }
+            ]
+        }
+        res = chamados_store.publicacoes_e_atividades_hoje(caixa, dia)
+        ids = [i["id"] for i in res["atividades_hoje"]["raven"]]
+        ok(
+            "chm_atividade_recente" in ids,
+            "a atividade do chamado recente nao pode ser afogada pelos itens do Palacio",
+        )
+        ok(len(ids) <= 8, "a lista de atividades respeita o tecto de 8")
+    finally:
+        if criados:
+            marcas = ",".join("?" for _ in criados)
+            conn.execute(f"DELETE FROM palacio_itens WHERE id IN ({marcas})", criados)
+            conn.commit()
+        conn.close()
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="atendimento-") as temporaria:
         pasta = Path(temporaria)
@@ -1365,6 +1482,8 @@ def main() -> int:
         testar_forma_chamado()
         testar_painel_e_dono()
         testar_cerca_boca_auditor(pasta)
+        testar_correcoes_goblin_local(pasta)
+        testar_atividade_nao_afogada_pelo_palacio()
 
     print(f"OK ({VERIFICACOES} verificacoes)")
     return 0

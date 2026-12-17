@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url"
 import { criarHookEspelho } from "./espelho_corpo"
 import { criarHookOlhos } from "./olhos"
 import { criarPublicadores, escreverJson } from "./canais"
-import { criarPublicarDetalhe } from "./sessoes"
+import { criarPublicarDetalhe, ehCorridaDoHub, temaDaCorrida } from "./sessoes"
 import { criarGovernoSessao, criarModeloDaSessao, partesModelo } from "./governo"
 import { carregarZonas, modoDaGuarda, registarRecusa, veredicto } from "./guarda"
 import { criarDrenarFalas } from "./falas"
@@ -721,6 +721,28 @@ export const VisorRaven: Plugin = async (input) => {
       const lista = r?.data ?? r
       if (!Array.isArray(lista)) return
       const agora = Date.now()
+      // A leitura curta para a classificação: as primeiras mensagens bastam
+      // para ver o retrato do hub e se já há resposta do assistente.
+      const lerMensagensCurto = async (id: string): Promise<any[] | null> => {
+        if (typeof s?.messages !== "function") return null
+        for (const pedido of [{ path: { id }, query: { limit: 5 } }, { path: { id } }]) {
+          try {
+            const rr = await s.messages(pedido)
+            const bruto = rr?.data ?? rr
+            const achada = Array.isArray(bruto)
+              ? bruto
+              : Array.isArray(bruto?.messages)
+                ? bruto.messages
+                : Array.isArray(rr?.messages)
+                  ? rr.messages
+                  : null
+            if (achada) return achada
+          } catch {
+            /* tenta a forma seguinte */
+          }
+        }
+        return null
+      }
       let feitos = 0
       for (const x of lista) {
         if (feitos >= 8) break
@@ -731,6 +753,35 @@ export const VisorRaven: Plugin = async (input) => {
         if (!tocada) continue
         const ocioso = agora - tocada
         const arquivada = Number(x?.time?.archived ?? 0)
+        // A CORRIDA DO HUB NÃO É CONVERSA (Fase 1, 17/12): a sessão interna do
+        // Goblin nasce como «New session - <data>». Se a primeira mensagem é o
+        // retrato do hub, batiza-se («goblin: tema») e arquiva-se no fim da
+        // corrida (resposta do assistente presente, ou 10 min de ociosidade).
+        // ==Arquivar é esconder, não apagar== — e a VIVA nunca entra aqui.
+        if (
+          !arquivada &&
+          /^New session - \d{4}-/.test(String(x?.title ?? "")) &&
+          ocioso >= 60_000 &&
+          typeof s?.update === "function"
+        ) {
+          const mensagens = await lerMensagensCurto(id)
+          if (mensagens && ehCorridaDoHub(mensagens)) {
+            const acabou = mensagens.some(
+              (m: any) => String(m?.info?.role ?? "") === "assistant",
+            )
+            if (acabou || ocioso >= 10 * 60_000) {
+              await s.update({
+                path: { id },
+                body: {
+                  title: `goblin: ${temaDaCorrida(mensagens)}`,
+                  time: { archived: agora },
+                },
+              })
+              feitos++
+              continue
+            }
+          }
+        }
         if (arquivada && ocioso >= EXPIRA_APAGAR_MS) {
           if (typeof s?.delete !== "function") continue
           await s.delete({ path: { id } })

@@ -119,6 +119,38 @@ export type ContextoDetalhe = {
   pid?: () => number
 }
 
+/** O texto visível de uma mensagem do opencode (partes de texto, sem as sintéticas). */
+function textoDaMensagem(m: any): string {
+  return (Array.isArray(m?.parts) ? m.parts : [])
+    .filter((p: any) => p?.type === "text" && !p?.synthetic && p?.text)
+    .map((p: any) => String(p.text))
+    .join("\n")
+    .trim()
+}
+
+/**
+ * É uma corrida interna do hub (o Goblin lançado em `opencode run`)?
+ *
+ * O sinal é o retrato que o hub embute como PRIMEIRA mensagem do criador
+ * («AUDITORIA DO HUB…»). ==Não se adivinha pelo título nem pela idade:== uma
+ * conversa curta do Marcus também nasce «New session - …».
+ */
+export function ehCorridaDoHub(lista: any[]): boolean {
+  const primeira = Array.isArray(lista) ? lista[0] : null
+  if (String(primeira?.info?.role ?? "") !== "user") return false
+  return textoDaMensagem(primeira)
+    .replace(/^["'\s]+/, "")
+    .startsWith("AUDITORIA DO HUB")
+}
+
+/** O tema curto da corrida, tirado da pergunta que o hub embutiu no retrato. */
+export function temaDaCorrida(lista: any[]): string {
+  const texto = textoDaMensagem(Array.isArray(lista) ? lista[0] : null)
+  const casou = texto.match(/Pergunta do Marcus:\s*(.+)/)
+  const tema = (casou?.[1] ?? "").split("\n")[0].trim() || "corrida do hub"
+  return tema.length > 60 ? `${tema.slice(0, 57)}...` : tema
+}
+
 /**
  * A casca que escreve o fio e as stats de uma conversa.
  *

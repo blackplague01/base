@@ -1,4 +1,4 @@
-// sessoes.test.ts — o Degrau 2 provado (2026-10-28).
+﻿// sessoes.test.ts — o Degrau 2 provado (2026-10-28).
 //   node --test ".opencode/plugin/sessoes.test.ts"
 //
 // A extracção separou a LÓGICA (`extrairConversa`) da CASCA (`criarPublicarDetalhe`).
@@ -9,7 +9,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
-import { criarPublicarDetalhe, extrairConversa } from "./sessoes.ts"
+import { criarPublicarDetalhe, ehCorridaDoHub, extrairConversa, temaDaCorrida } from "./sessoes.ts"
 
 const ler = (p: string) => JSON.parse(readFileSync(p, "utf-8"))
 const relogio = () => new Date("2026-10-28T18:30:00.000Z")
@@ -174,4 +174,20 @@ test("leitura vazia também fica diagnosticada", async () => {
   } finally {
     rmSync(raiz, { recursive: true, force: true })
   }
+})
+
+test("corrida do hub: reconhecida pelo retrato, nao pelo titulo", () => {
+  const corrida = [
+    msg(
+      "user",
+      '"AUDITORIA DO HUB (dados vivos): 9/22 postadas...\n\nPergunta do Marcus: quais os chamados abertos?\n\nResponde JA...',
+    ),
+    msg("assistant", "3 chamados."),
+  ]
+  assert.equal(ehCorridaDoHub(corrida), true)
+  assert.equal(temaDaCorrida(corrida), "quais os chamados abertos?")
+  // Uma conversa curta do Marcus nao e corrida do hub.
+  assert.equal(ehCorridaDoHub([msg("user", "oi Marcus")]), false)
+  // A primeira mensagem tem de ser do criador.
+  assert.equal(ehCorridaDoHub([msg("assistant", "AUDITORIA DO HUB")]), false)
 })
