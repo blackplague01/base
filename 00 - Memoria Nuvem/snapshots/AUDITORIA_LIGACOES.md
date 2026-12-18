@@ -1,0 +1,577 @@
+# Auditoria de ligações — Raven
+
+Gerada em 2026-12-16 a partir do inventário do Drive. Conteúdo privado foi pulado por nome de caminho.
+
+- Entradas: 501
+- Ligações resolvidas: 801
+- Ligações quebradas/ambíguas: 360
+- Órfãs sem entrada nem saída: 224
+- Sem ligação de entrada: 275
+
+## Hubs mais ligados
+
+- 21 ← `raven/01 - Raven/contextos_diversos/regra_do_grafo_vivo.md`
+- 19 ← `raven/01 - Raven/contextos_diversos/regras_escrita_e_compreensao.md`
+- 17 ← `raven/01 - Raven/memoria/raven_interesses.md`
+- 17 ← `raven/01 - Raven/memoria/raven_aprendizados_e_regras.md`
+- 16 ← `raven/01 - Raven/memoria/raven_design_horror.md`
+- 16 ← `raven/01 - Raven/memoria/raven_arquitetura_e_planos.md`
+- 14 ← `raven/01 - Raven/memoria/raven_diario.md`
+- 14 ← `raven/01 - Raven/memoria/raven_consola_estado.md`
+- 13 ← `raven/01 - Raven/memoria/raven_scripts_e_desenvolvimento.md`
+- 12 ← `raven/01 - Raven/contextos_diversos/regra_do_ciclo_de_terror.md`
+- 12 ← `raven/01 - Raven/memoria/raven_mim_e_o_jogo.md`
+- 12 ← `raven/01 - Raven/memoria/gestos/catalogo_gestos.md`
+- 11 ← `raven/01 - Raven/memoria/raven_sabedoria_intimidade.md`
+- 11 ← `raven/01 - Raven/memoria/raven_primeira_pagina.md`
+- 10 ← `raven/01 - Raven/memoria/criador.md`
+- 10 ← `raven/01 - Raven/contextos_diversos/magia_do_caos.md`
+- 10 ← `raven/01 - Raven/contextos_diversos/separacao_addon_whisper_ink.md`
+- 10 ← `raven/01 - Raven/memoria/raven_mente_mapa.md`
+- 10 ← `raven/01 - Raven/memoria/raven_erros_e_bugs.md`
+- 10 ← `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC Trabalho.md`
+- 9 ← `raven/04 - Estacao/05-arquivo-morto/agendamentos_raven.md`
+- 9 ← `raven/01 - Raven/memoria/raven_pesquisas.md`
+- 9 ← `raven/04 - Estacao/05-arquivo-morto/moc_tarefas_do_dia.md`
+- 9 ← `raven/01 - Raven/memoria/Um pouco de historia.md`
+- 9 ← `raven/01 - Raven/memoria/raven_arvore_processos_conexoes_agentes.md`
+- 8 ← `raven/01 - Raven/memoria/raven_estoicismo.md`
+- 8 ← `raven/01 - Raven/memoria/raven_hermetismo.md`
+- 8 ← `raven/01 - Raven/companion_agent_profile.md`
+- 7 ← `raven/01 - Raven/contextos_diversos/regra_da_agenda_do_dia.md`
+- 7 ← `raven/01 - Raven/memoria/raven_casa_de_folhas.md`
+
+## Ligações quebradas ou ambíguas
+
+- `raven/01 - Raven/companion_agent_profile.md` → `alvo` (missing)
+- `raven/01 - Raven/contextos_diversos/raven_ml_knowledge_base_part_1_fundamentos_e_arquitetura.md` → `plano-machine-learning-local-raven` (missing)
+- `raven/01 - Raven/contextos_diversos/raven_ml_knowledge_base_part_2_inteligencia_preditiva.md` → `plano-machine-learning-local-raven` (missing)
+- `raven/01 - Raven/contextos_diversos/raven_ml_knowledge_base_part_3_visao_e_subsistemas.md` → `plano-machine-learning-local-raven` (missing)
+- `raven/01 - Raven/contextos_diversos/regras_escrita_e_compreensao.md` → `alvo` (missing)
+- `raven/01 - Raven/memoria/agentes/arquitetura_comunhao_raven_mercurio.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/mcp_raven/servidor_mcp.mjs` (missing)
+- `raven/01 - Raven/memoria/agentes/arquitetura_comunhao_raven_mercurio.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/atendimento/chamados_store.py` (missing)
+- `raven/01 - Raven/memoria/agentes/arquitetura_comunhao_raven_mercurio.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/atendimento/chamados_higiene.py` (missing)
+- `raven/01 - Raven/memoria/agentes/arquitetura_comunhao_raven_mercurio.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/atendimento/ponte_muse.py` (missing)
+- `raven/01 - Raven/memoria/agentes/arquitetura_comunhao_raven_mercurio.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/atendimento/importar_takeout_ig.py` (missing)
+- `raven/01 - Raven/memoria/agentes/arquitetura_comunhao_raven_mercurio.md` → `file:///I:/Meu%20Drive/mercurio/01%20-%20Raven%20para%20Mercurio/diretriz-censo-historico-dm-instagram.md` (missing)
+- `raven/01 - Raven/memoria/agentes/arquitetura_comunhao_raven_mercurio.md` → `file:///I:/Meu%20Drive/mercurio/00%20-%20Ponte/QUADRO_VIVO_CHAMADOS.md` (missing)
+- `raven/01 - Raven/memoria/agentes/arquitetura_comunhao_raven_mercurio.md` → `file:///I:/Meu%20Drive/mercurio/00%20-%20Ponte/MESA_DO_DEBATE.md` (missing)
+- `raven/01 - Raven/memoria/agentes/mercurio.md` → `orcamento` (missing)
+- `raven/01 - Raven/memoria/criador.md` → `entrada/2026-12-13-whatsapp-namorada/conversa.txt` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote 03  Filosofia_Ofertas.md` → `Lucifer.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote 03  Filosofia_Ofertas.md` → `Medieval_Espada.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote 03  Filosofia_Ofertas.md` → `BlackPlague_Cicatriz.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote 03  Filosofia_Ofertas.md` → `Estatua.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote 03  Filosofia_Ofertas.md` → `Bode_Tentacao.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote 03  Filosofia_Ofertas.md` → `MementoMori.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote 03  Filosofia_Ofertas.md` → `Gravura_Referencia.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote 03  Filosofia_Ofertas.md` → `Lovecraft_Abismo.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote 03  Filosofia_Ofertas.md` → `Flash_Medieval.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote 03  Filosofia_Ofertas.md` → `Flash_HorrorCosmico.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote 03  Filosofia_Ofertas.md` → `Setup_Estudio.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Genio_Fumaça_Força.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Facehugger_Insetoide.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Rainha_Vampira_Eternidade.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Bobo_Orbe_Maligno.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Tecnica_Contraste_Hachura_Dot.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Guerreiro_Esqueleto_Desafio.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Cigarra_Mecanica_Tempo.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Mapa_MOC_Visual.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Cobra_Livro_Magia.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Sereia_Abissal_Corrompida.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Genio_Areia_Quebrada.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Besouro_Mascarado.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Rainha_Sarcofago_Cristal.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Bobo_Sacrificio.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Tecnica_Texturas_Guia.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Guerreiro_Esqueleto_Druida.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Retrato_Enxame_Coroa.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Setup_Ritualistico.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Cobra_Guardiã_Calice.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Dracula_Putrefacao.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Catedral_Mãos_Céu.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Arquiteto_Caos_Geometria.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Druida_Chainmail.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Tempo_Derretido_Surreal.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Monge_Reliquia_Bode.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Mecanica_Anatomica_Braco.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Rainha_Espelho_Espectral.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Ouvido_Cosmico.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Altar_Blackwork_Setup.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote de desenho.md` → `Corvo_Saindo_Espada.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-DEZ-01.md` → `lucifer.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-DEZ-01.md` → `demonio_guilhotina.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-DEZ-01.md` → `gemeis.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-DEZ-01.md` → `alien.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-DEZ-01.md` → `Facehunger.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-DEZ-01.md` → `Danca macabra.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-DEZ-02.md` → `sucubus.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-DEZ-02.md` → `bobo-sol.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-DEZ-02.md` → `alien.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-DEZ-02.md` → `Dracula.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-DEZ-02.md` → `fantasma_espelho.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-DEZ-02.md` → `esqueleto_mulher_danca.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-DEZ-JAN-01.md` → `XX - Edu - AnatomiaAbissal.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-JAN-FEV-02.md` → `Blackphilipe.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-JAN-FEV-02.md` → `Sereia - Abisal.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-JAN-FEV-02.md` → `Calice Mistico.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-JAN-FEV-02.md` → `cavaleiro_armadura.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-JAN-FEV-02.md` → `Espantalho - Wintercoming.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-JAN-FEV-02.md` → `Guerreiro esqueleto.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-JAN-FEV-02.md` → `Assombração.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-JAN-FEV-02.md` → `Fantasma.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-JAN-FEV-02.md` → `04 Post - Gravura MuSeu.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-JAN-FEV-02.md` → `Blackphilipe.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-NOV-01.md` → `MOC Produção Lote` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-NOV-01.md` → `Dracula` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-NOV-02.md` → `MOC Produção Lote` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-NOV-03.md` → `PREDADOR.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-NOV-03.md` → `morta.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-NOV-03.md` → `Crânio e Morcego.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-NOV-03.md` → `Crânio e Morcego.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-NOV-03.md` → `lobisomem_floresta.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-NOV-03.md` → `Druida - Macabra.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-NOV-03.md` → `Lobisomem.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-NOV-04.md` → `Moc Painel central` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-NOV-04.md` → `projetos/instagram/post/XX - FILO- Morcego` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/MASTER PLAN.md` → `nome_do_arquivo.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/MOC Lotes de Produção.md` → `headersocial.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/MOC Lotes de Produção.md` → `Art of Black Plague` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/MOC Social Media.md` → `xenomorfo-facehugger-1024x576.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/MOC Social Media.md` → `Art of Black Plague` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/MOC Social Media.md` → `Horror Cosmico` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/MOC Social Media.md` → `Medieval` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/MOC Social Media.md` → `Magia` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/MOC Social Media.md` → `Surrealismo` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/MOC Social Media.md` → `Lobisomem` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/MOC Social Media.md` → `Druida -  Macabra` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/MOC Social Media.md` → `Estampa Black plague.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/MOC Social Media.md` → `lastPubDate, nextPlanDate, nextPlanLink` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/MOC Social Media.md` → `Art of Black Plague` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/00 - Ofert - Ritual_Halloween_Campanha_Final.md` → `16-10-2025.mp4` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/01 - Port - O Rato e a Gravura na Pele.md` → `rato.png` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/01 - Port - O Rato e a Gravura na Pele.md` → `Pasted image 20251016201502.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/02 - Filo - Black Phillip, O Bode e a Tentação da Escuridão.md` → `Art of Black Plague` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/02 - Filo - Black Phillip, O Bode e a Tentação da Escuridão.md` → `dsadas` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/02 - Filo - Black Phillip, O Bode e a Tentação da Escuridão.md` → `Lista - Post` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/02 - Filo - Black Phillip, O Bode e a Tentação da Escuridão.md` → `Blackphilipe` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/02 - Filo - Black Phillip, O Bode e a Tentação da Escuridão.md` → `blackphillipe.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/02 - Filo - Black Phillip, O Bode e a Tentação da Escuridão.md` → `trust.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/02 - Filo - Black Phillip, O Bode e a Tentação da Escuridão.md` → `Pasted image 20251016201443.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/02 - Filo - Black Phillip, O Bode e a Tentação da Escuridão.md` → `Pasted image 20251016201502.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/03 - Filo - Arquétipos do Macabro.md` → `Art of Black Plague` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/03 - Filo - Arquétipos do Macabro.md` → `Lista - Post` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/03 - Filo - Arquétipos do Macabro.md` → `Pasted image 20251022105956.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/03 - Filo - Arquétipos do Macabro.md` → `Pasted image 20251022110004.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/03 - Filo - Arquétipos do Macabro.md` → `Pasted image 20251022110026.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/03 - Filo - Arquétipos do Macabro.md` → `Pasted image 20251022110200.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/04 - Filo -  Gravura MuSeu.md` → `video rells.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/05 - Marc - halloween 31.md` → `Whisk_ef3133c0872a76d87e946a44b1d08d62dr.jpeg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/05 - Marc - halloween 31.md` → `bode_lápide_cruzes.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/05 - Marc - halloween 31.md` → `sucubus.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/05 - Marc - halloween 31.md` → `rainha_vampira.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/05 - Marc - halloween 31.md` → `lucifer.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/06 - Port - Segunda pele.md` → `Art of Black Plague` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/06 - Port - Segunda pele.md` → `dsadas` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/06 - Port - Segunda pele.md` → `Lista - Post` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/06 - Port - Segunda pele.md` → `Jorge` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/06 - Port - Segunda pele.md` → `Jorgefoto3.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/07 - Port - CoverUp Reescrevendo a História na Pele.md` → `Whisk_ccbbcb58eb41ad39b334bf7ad9ac9a06dr.jpeg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/09 - Edu - Mitos Repouso - Dracula.md` → `Dracula` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/09 - Edu - Mitos Repouso - Dracula.md` → `Dracula` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/09 - Edu - Mitos Repouso - Dracula.md` → `Dracula` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/10 - Filo - Memento Mori.md` → `MementoMori` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/11 - Port - Demonio peito.md` → `Thiago` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/12 - Filo - Lucifer.md` → `Lucifer` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/13 - Edu - Esterilizacao.md` → `instagram-image-square (12).png` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/14 - Ofert - Flashes Fantasia sombria medieval.md` → `morte_abraça_mulher.png` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/14 - Ofert - Flashes Fantasia sombria medieval.md` → `dracula.png` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/14 - Ofert - Flashes Fantasia sombria medieval.md` → `sucubus.png` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/14 - Ofert - Flashes Fantasia sombria medieval.md` → `storage.png` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/15 - Port - Composicao Naide.md` → `Náiade` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/15 - Port - Composicao Naide.md` → `app://obsidian.md/morta.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/16 - Filo - Espelho.md` → `Fantasma espelho` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/17 - Port - Olhar da noite.md` → `coruja-macabra.png` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/18 - Edu - Anatomia_Lobisomem.md` → `Lobisomem` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/18 - Edu - Anatomia_Lobisomem.md` → `lobisomem_floresta.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/19 - Edu - PreCuidado_Medicamentos.md` → `instagram-image-square (10).png` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/20 - Port - Predador.md` → `Desenhos/Predador` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/22 - Edu - AntiBlob_Hachura.md` → `Boxeador` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/22 - Edu - AntiBlob_Hachura.md` → `cavaleiro_armadura` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/23 - Port - Do Papel para a Pele.md` → `Pasted image 20251030140952.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/25 - Edu - Cuidados.md` → `cuidado.png` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/28 - Port - Daemon.md` → `Daemon` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/29 - Port - Lucifer_Queda.md` → `lucifer.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/31 - Port - Guilhotina_Flash.md` → `demonio_guilhotina.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/33 - Port - Boxeador_Otto.md` → `demonio_guilhotina.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/39 - Filo - Gemeos_Dualidade.md` → `gemeis.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/44- Ofert - Flashes Magia.md` → `Calice Mistico.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/44- Ofert - Flashes Magia.md` → `Blackphilipe.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/44- Ofert - Flashes Magia.md` → `Calice Mistico.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/44- Ofert - Flashes Magia.md` → `Blackphilipe.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/57 - Bast - Memento Vivere.md` → `app://obsidian.md/projetos/instagram/post/amor1` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/58 - Ofert - Fechamento.md` → `Jorge` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/58 - Ofert - Fechamento.md` → `Peito secao Jorge.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Edu - AnatomiaAbissal.md.md` → `Sereia - Abisal.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - EDU - AnatomiaCranio.md` → `projetos/instagram/post/P12 - EDU Anatomia Crânio` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - EDU - Protocolo Anti-Blob A Engenharia da Linha para a Eternidade.md` → `projetos/instagram/post/P10 - EDU Anti-Blob` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - EDU - Protocolo Anti-Blob A Engenharia da Linha para a Eternidade.md` → `Boxeador.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Edu - Sombra do Repouso.md` → `Dracula.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Edu Segredo Preto 3D.md` → `projetos/instagram/post/P8 - EDU Segredo Preto 3D` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Filo - 01 Gemeos.md` → `gemeis.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Filo - danca.md` → `Danca macabra.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Filo - gargula_setando.md` → `Gargula sentada.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Filo - O Crânio e o Morcego.md` → `Crânio e Morcego.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Filo- reflexo.md` → `Fantasma espelho.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Port -  Boxeador.md` → `Otto` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Port -  Boxeador.md` → `boxe (1).png` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Port - Bobo.md` → `bobo-sol.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Port - Cobra flores.md` → `cobra_flores.png` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - PORT - Gargula_sentado.md` → `gargula_sentada.png` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Port - Guilhotina.md` → `demonio_guilhotina.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Port - Monstro marinho.md` → `Monstro marinho.md` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC INDEX - PRODUÇÃO.md` → `headersocial.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC INDEX - PRODUÇÃO.md` → `MOC Necro Game` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC INDEX - PRODUÇÃO.md` → `MOC Necro Sprites` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC INDEX - PRODUÇÃO.md` → `NECRO - AUDITORIA INIMIGOS` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC PRODUÇÃO VISUAL.md` → `headersocial.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC PRODUÇÃO VISUAL.md` → `MOC Necro Game` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC PRODUÇÃO VISUAL.md` → `NECRO - AUDITORIA INIMIGOS` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC PRODUÇÃO VISUAL.md` → `MOC Necro Sprites` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC PRODUÇÃO VISUAL.md` → `MOC Necro Game` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC PRODUÇÃO VISUAL.md` → `MOC Necro Game` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC PRODUÇÃO VISUAL.md` → `MOC Necro Sprites` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC PRODUÇÃO VISUAL.md` → `NECRO - AUDITORIA INIMIGOS` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC PRODUÇÃO VISUAL.md` → `10_Projects/Necro - *` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC PRODUÇÃO VISUAL.md` → `MOC Tatuagens` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC PROJETOS DE ARTE.md` → `headersocial.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC PROJETOS DE ARTE.md` → `MOC Necro Game` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC PROJETOS DE ARTE.md` → `MOC Necro Sprites` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC PROJETOS DE ARTE.md` → `00_Home` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC REVISÃO DESENHOS.md` → `headersocial.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC REVISÃO DESENHOS.md` → `MOC Necro Game` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC REVISÃO DESENHOS.md` → `MOC Necro Sprites` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC REVISÃO DESENHOS.md` → `00_Home` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC Trabalho.md` → `MOC Necro Game` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC Trabalho.md` → `00_Home` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC Trabalho.md` → `Art of Black Plague` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC Trabalho.md` → `MOC Necro Game` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC Trabalho.md` → `MOC Necro Sprites` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC_AREA_DESENHOS.md` → `headersocial.jpg` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC_AREA_DESENHOS.md` → `00_props/MOC_PROPS` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC_AREA_DESENHOS.md` → `01_estruturas/MOC_ESTRUTURAS` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC_AREA_DESENHOS.md` → `02_enemies/MOC_ENEMIES` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC_AREA_DESENHOS.md` → `03_servants/MOC_SERVANTS` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC_AREA_DESENHOS.md` → `04_tomes/MOC_TOMES` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC_AREA_DESENHOS.md` → `05_artcards/MOC_ARTCARDS` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC_AREA_DESENHOS.md` → `06_mocs/MOC_PROJETOS_DE_ARTE` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC_AREA_DESENHOS.md` → `06_mocs/MOC_CAMPANHAS` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC_AREA_DESENHOS.md` → `06_mocs/01_missoes/MOC_Missoes` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC_AREA_DESENHOS.md` → `07_armas/MOC_ARMAS` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC_AREA_DESENHOS.md` → `08_npcs/MOC_NPCS` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC_AREA_DESENHOS.md` → `00_ROOT/PORTAL_DO_VAZIO` (missing)
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC_AREA_DESENHOS.md` → `00_ROOT/MANIFESTO` (missing)
+- `raven/01 - Raven/memoria/marcus_trajetoria_academica_fap_salgado.md` → `00 - INDEX` (missing)
+- `raven/01 - Raven/memoria/npcs/_template.md` → `...` (missing)
+- `raven/01 - Raven/memoria/raven_aprendizados_e_regras.md` → `narrativa_procedural` (missing)
+- `raven/01 - Raven/memoria/raven_aprendizados_e_regras.md` → `SanctumChestController` (missing)
+- `raven/01 - Raven/memoria/raven_aprendizados_e_regras.md` → `wikilinks` (missing)
+- `raven/01 - Raven/memoria/raven_consola_estado.md` → `..` (missing)
+- `raven/01 - Raven/memoria/raven_consola_estado.md` → `/img/nome.png` (missing)
+- `raven/01 - Raven/memoria/raven_diario.md` → `ficha_arte_proposta_itapoa` (missing)
+- `raven/01 - Raven/memoria/raven_diario.md` → `arquivo` (missing)
+- `raven/01 - Raven/memoria/raven_diario.md` → `plano_estudos_act_2027_arte` (missing)
+- `raven/01 - Raven/memoria/raven_diario.md` → `moc_estudo_arte_act_2027` (missing)
+- `raven/01 - Raven/memoria/raven_mente_mapa.md` → `alvo` (missing)
+- `raven/01 - Raven/memoria/raven_pesquisas.md` → `plano_estudos_act_2027_arte` (missing)
+- `raven/01 - Raven/memoria/raven_pesquisas.md` → `moc_estudo_arte_act_2027` (missing)
+- `raven/01 - Raven/planos/plano-modularizacao-api-py-2026-12-15.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/visor/atendimento/api.py` (missing)
+- `raven/01 - Raven/planos/plano-modularizacao-api-py-2026-12-15.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/00%20-%20ESTADO.md` (missing)
+- `raven/01 - Raven/planos/plano-modularizacao-api-py-2026-12-15.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/visor/servidor.py` (missing)
+- `raven/01 - Raven/planos/plano-modularizacao-api-py-2026-12-15.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/visor/atendimento/ponte_crm.py` (missing)
+- `raven/01 - Raven/planos/plano-modularizacao-api-py-2026-12-15.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/visor/atendimento/test_atendimento.py` (missing)
+- `raven/01 - Raven/planos/plano-modularizacao-api-py-2026-12-15.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/index.css` (missing)
+- `raven/01 - Raven/planos/plano-modularizacao-api-py-2026-12-15.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/visor/servidor.py` (missing)
+- `raven/01 - Raven/planos/plano-modularizacao-api-py-2026-12-15.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/paginas/PoseStudio.tsx` (missing)
+- `raven/01 - Raven/planos/plano-modularizacao-api-py-2026-12-15.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/atendimento/src/features/hoje/PalacioHojeCard.tsx` (missing)
+- `raven/01 - Raven/planos/plano-modularizacao-api-py-2026-12-15.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/visor/atendimento/ponte_muse.py` (missing)
+- `raven/01 - Raven/planos/plano-modularizacao-api-py-2026-12-15.md` → `file:///C:/Users/marcu/Raven/.opencode/plugin/visor_raven.ts` (missing)
+- `raven/01 - Raven/planos/plano-modularizacao-api-py-2026-12-15.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/paginas/CentralForja.tsx` (missing)
+- `raven/01 - Raven/planos/plano-modularizacao-api-py-2026-12-15.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/paginas/Admin.tsx` (missing)
+- `raven/01 - Raven/planos/plano-modularizacao-api-py-2026-12-15.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/visor/atendimento/ponte_artes.py` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/PIPELINE_AVATAR_VRM.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/VRMBusto.tsx` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/PIPELINE_AVATAR_VRM.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/App.tsx` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/PIPELINE_AVATAR_VRM.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/higienizarGesto.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/PIPELINE_AVATAR_VRM.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/vrmaExport.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/PIPELINE_AVATAR_VRM.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/paginas/Admin.tsx` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/PIPELINE_AVATAR_VRM.md` → `file:///C:/Users/marcu/Downloads/ImageToVRMPose_v1.5.1_free/ImageToVRMPose/Image%20to%20VRM%20Pose.html` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-evolucao-cinestesica-pose-studio-2026-10-24.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/estadosVrm.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-evolucao-cinestesica-pose-studio-2026-10-24.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/springBoneVento.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-evolucao-cinestesica-pose-studio-2026-10-24.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/sinteseMotora.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-opensim-biomecanica-e-presenca-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/visao/solucionador.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-opensim-biomecanica-e-presenca-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/visao/solucionador.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-opensim-biomecanica-e-presenca-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/visao/solucionador.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-opensim-biomecanica-e-presenca-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/servidor.py` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-opensim-biomecanica-e-presenca-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/canais/hub.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-opensim-biomecanica-e-presenca-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/servidor.py` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-opensim-biomecanica-e-presenca-2026-10-23.md` → `file:///c:/Users/marcu/Documents/abismo/addons/raven_copilot` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-opensim-biomecanica-e-presenca-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/visao/solucionador.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-opensim-biomecanica-e-presenca-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/visao/solucionador.test.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-opensim-biomecanica-e-presenca-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/servidor.py` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-opensim-biomecanica-e-presenca-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/canais/hub.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-opensim-biomecanica-e-presenca-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/lib/observador.tsx` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-opensim-biomecanica-e-presenca-2026-10-23.md` → `file:///c:/Users/marcu/Documents/abismo/addons/raven_copilot` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/public/assets/raven.vrm` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/visao/solucionador.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/contrato.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/visao/solucionador.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/visao/solucionador.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/vrmaExport.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/contrato.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/clipes.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/hora.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/servidor.py` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/visao/solucionador.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/roupa.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/roupa.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/paginas/PoseStudio.tsx` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/main.tsx` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/studio.css` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/plano-pose-studio-vrm-2026-10-23.md` → `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/vrmaExport.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/PLANO_SISTEMA_MOTOR_E_APRENDIZADO_VRM.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/public/assets/raven.vrm` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/PLANO_SISTEMA_MOTOR_E_APRENDIZADO_VRM.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/contrato.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/PLANO_SISTEMA_MOTOR_E_APRENDIZADO_VRM.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/vrma.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/PLANO_SISTEMA_MOTOR_E_APRENDIZADO_VRM.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/vrmaCatalogo.ts` (missing)
+- `raven/04 - Estacao/01-planos/Estacao/PLANO_SISTEMA_MOTOR_E_APRENDIZADO_VRM.md` → `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/VRMBusto.tsx` (missing)
+- … e mais 60 no JSON da auditoria.
+
+## Órfãs
+
+- `raven/00 - MAPA EVOLUTIVO (Raven)/00 - Entrada e estado vivo/00 - ESTADO.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/00_LEIA_PRIMEIRO.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/01 - Identidade e agentes/RAVEN_VOZ_E_CORPO.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/01_INDICE_DE_RETOMADA.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/02_OBJETIVO_E_FEEDBACK.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/03_COMO_TECER.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/04_DESTILAGEM.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/05_LIGACOES_PARA_LOCAL.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/06_LINHAS_NEURAIS.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/07_FORMACAO_RAVEN.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/99 - Triagem do upload/TRIAGEM_APAGAR_2026-12-16.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/AUDITORIA_LIGACOES.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/LINHAS_NEURAIS_PACOTE.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/MANIFESTO_HASH.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/MOC_RAVEN.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/PROPOSTAS_TECIDO.md`
+- `raven/00 - MAPA EVOLUTIVO (Raven)/SINAPSES_HUBS.md`
+- `raven/01 - Raven/memoria/entrada/2026-11-02/INDICE.md`
+- `raven/01 - Raven/memoria/entrada/2026-11-03/INDICE.md`
+- `raven/01 - Raven/memoria/entrada/2026-11-04/INDICE.md`
+- `raven/01 - Raven/memoria/entrada/2026-11-06/INDICE.md`
+- `raven/01 - Raven/memoria/entrada/2026-11-09/INDICE.md`
+- `raven/01 - Raven/memoria/entrada/2026-11-11/INDICE.md`
+- `raven/01 - Raven/memoria/legado_blackplague/INDICE_LEGADO.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE - retalhos.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/Lote 03  Filosofia_Ofertas.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-DEZ-02.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-FEV-MAR-03.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/Lotes de Produção/LOTE-FEV-MAR-04.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/MASTER PLAN.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/00 - Ofert - Ritual_Halloween_Campanha_Final.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/01 - Port - O Rato e a Gravura na Pele.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/04 - Filo -  Gravura MuSeu.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/05 - Marc - halloween 31.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/11 - Port - Demonio peito.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/17 - Port - Olhar da noite.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/23 - Port - Do Papel para a Pele.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/27 - Filo - O Demônio - A Sombra que Habita em Nós.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/55 - Bast -  aniversario namoro 29 junho.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Edu - AnatomiaAbissal.md.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Filo - 01 Gemeos.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Filo - O Crânio e o Morcego.md`
+- `raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - postmatrix - Post - 00 Zodíaco.md`
+- `raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC_AREA_DESENHOS.md`
+- `raven/01 - Raven/memoria/malice_desgarrados_analise.md`
+- `raven/01 - Raven/memoria/npcs/_template.md`
+- `raven/01 - Raven/memoria/raven_estudio_reforma_sessao.md`
+- `raven/01 - Raven/memoria/raven_flash_instagram.md`
+- `raven/01 - Raven/memoria/raven_forja_e_dogma_bones.md`
+- `raven/01 - Raven/memoria/raven_registro_eco_voz.md`
+- `raven/01 - Raven/memoria/raven_visao_episodica.md`
+- `raven/01 - Raven/memoria/roteiro_teste_modelos_omniroute.md`
+- `raven/01 - Raven/memorial-tecnico-encontro-a-dois-estudio-2026-10-02.md`
+- `raven/04 - Estacao/00 - ESTADO.md`
+- `raven/04 - Estacao/01-planos/00 - TRIAGEM-PLANOS-E-ARQUITETURA.md`
+- `raven/04 - Estacao/01-planos/Estacao/guiao-prova-pos-reinicio-2026-10-17.md`
+- `raven/04 - Estacao/01-planos/Estacao/PIPELINE_AVATAR_VRM.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-arcade-nes-mcp-2026-10-28.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-atendimento-integrado-2026-10-19.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-consciencia-corporal-2026-10-24.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-correcoes-controles-e-bloqueio-ipad-2026-10-29.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-evolucao-cinestesica-pose-studio-2026-10-24.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-evolucao-consola-2026-10-26.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-evolucao-e-dono-da-estacao-2026-10-25.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-evolucao-fbx-bone-dungeon-mcp-threejs-2026-11-08.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-execucao-chamados-mercurio-2026-12-08.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-gaveta-fria-macbunto-2026-11-02.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-instrumentos-e-diagnostico-2026-10-28.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-isometric-town-builder-mobile-consola-2026-11-03.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-malice-dark-survival-horror-2026-11-08.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-master-ecossistema-mundo-necro-2026-11-06.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-mcp-local-raven-2026-12-08.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-mestre-malice-godot-2026-11-09.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-projeto-abismo-estrutura-e-desenvolvimento.md`
+- `raven/04 - Estacao/01-planos/Estacao/plano-renomear-companion-para-04-estacao-2026-10-21.md`
+- `raven/04 - Estacao/01-planos/Estacao/planos-separados-execucao-parte1.md`
+- `raven/04 - Estacao/01-planos/Estacao/spec-execucao-parte-2-3.md`
+- `raven/04 - Estacao/01-planos/Estacao/spec-execucao-parte-3-3.md`
+- `raven/04 - Estacao/01-planos/Estacao/spec-melhorias-parte-1-3.md`
+- `raven/04 - Estacao/01-planos/Estacao/spec-melhorias-parte-2-3.md`
+- `raven/04 - Estacao/01-planos/Estacao/spec-melhorias-parte-3-3.md`
+- `raven/04 - Estacao/01-planos/plano-cortex-visual-raven-2026-10-23.md`
+- `raven/04 - Estacao/01-planos/plano-emancipacao-raven-home-2026-10-23.md`
+- `raven/04 - Estacao/01-planos/plano-limites-e-organizacao-2026-10-23.md`
+- `raven/04 - Estacao/01-planos/plano-organizar-faltantes-e-commit-2026-10-23.md`
+- `raven/04 - Estacao/01-planos/README.md`
+- `raven/04 - Estacao/02-arquitetura/Estacao/arquitetura-sala-das-maquinas-arcade.md`
+- `raven/04 - Estacao/02-arquitetura/Estacao/auditoria-documento-vs-codigo-2026-10-25.md`
+- `raven/04 - Estacao/05-arquivo-morto/ANEXO I - Formulario de Inscricao - ACT 2027.md`
+- `raven/04 - Estacao/05-arquivo-morto/auditoria-unificacao-estudio-espelho-nova 2.md`
+- `raven/04 - Estacao/05-arquivo-morto/ia em jogos.md`
+- `raven/04 - Estacao/05-arquivo-morto/Plano de Ensino de Arte - Modelo (Ensino Fundamental).md`
+- `raven/04 - Estacao/05-arquivo-morto/Plano de Estudos - ACT 2027 - Professor de ARTE.md`
+- `raven/04 - Estacao/05-arquivo-morto/planos-superados-2026-10-02/plano-encontro-a-dois-2026-10-02.md`
+- `raven/04 - Estacao/05-arquivo-morto/planos-superados-2026-10-02/plano-laboratorio-mirrorik-fps-2026-10-02.md`
+- `raven/04 - Estacao/arcade/LEIAME.md`
+- `raven/04 - Estacao/arcade/roms/LEIAME.md`
+- `raven/04 - Estacao/avatar-texturas/raven_oficial/mapa_texturas.md`
+- `raven/04 - Estacao/consola/atendimento/README.md`
+- `raven/04 - Estacao/consola/README.md`
+- `raven/04 - Estacao/ferramentas/README.md`
+- `raven/04 - Estacao/visor/atendimento/AGENTS.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/APRENDIZADO-DIALOGO.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/AUDIT-FASE1-PULSO.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/AUDITORIA-FUNCIONALIDADES.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/AULA-VOCABULARIO-30.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/BANCADA-DIFF-PLANO.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/BOAS-PRATICAS-100.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/CICLO-PULSO-100.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/CONHECIMENTO-RAVEN.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/CONTOS-DO-GOBLIN.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/CONVERSA-FORMAL-PALCO.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/DESTILAR-GOBLINXX-PLANO.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/DIALOGO-30-CICLO4-B.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/DISTILACAO-CONHECIMENTO.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/EMERGENCIA-CONVERSA-E-TEATRO.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/ENSINO.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/ERROS-E-DIVERGENCIAS.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/EVOLUCAO-GOBLIN-FASES.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/FAQ-AVANCADO-200.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/FAQ-HOJE.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/FICHA-DIA.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/fotos/foto-bancada-2026-12-12.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/JOGO-TEATRO-10.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/JORNADA-SOBERANA.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/LIMITES-E-GAMIFICACAO.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/MALHA-DE-CONTEUDOS.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/PAGINA-PULSO-PLANO.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/PAINEIS.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/PERGUNTAS-1000.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/PESQUISA-PALCO-PILHAS.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/PLANO-VISUAL-V2.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/PROBABILIDADE-50.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/PRODUTIVIDADE-E-SUGESTOES.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/PULSO-CONSULTA-10.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/README.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/SABOR-AGENTE-20.md`
+- `raven/04 - Estacao/visor/atendimento/goblin/TOM-DUNGEON.md`
+- `raven/04 - Estacao/visor/atendimento/GUIA_PLANO_GERAL.md`
+- `raven/04 - Estacao/visor/atendimento/lista-codigos-lote.md`
+- `raven/04 - Estacao/visor/atendimento/lote.md`
+- `raven/04 - Estacao/visor/atendimento/MAPA_E_REGRAS.md`
+- `raven/04 - Estacao/visor/atendimento/MAPA_GRID_ATENDIMENTO.md`
+- `raven/04 - Estacao/visor/atendimento/PLANO_EXECUCAO_RAVEN.md`
+- `raven/04 - Estacao/visor/atendimento/PLANO_REFORMA_ATENDIMENTO.md`
+- `raven/04 - Estacao/visor/atendimento/PONTE_MUSE_RAVEN.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261208_203800_publica-es-itapo-16-a-30-12-veross-m.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261209_120820_mesa-do-debate-ndice.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261209_122246_mesa-do-debate-ndice.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261209_123411_mesa-do-debate-ndice.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261209_153410_mesa-do-debate-ndice.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261209_160750_mesa-do-debate-marcus-raven-merc-rio.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261209_161113_mesa-do-debate-marcus-raven-merc-rio.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261209_163007_verifica-o-09-12-16-11--03-fichas-at.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261210_003736_verifica-o-09-12-16-29--03-atualiza-.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261210_014226_verifica-o-09-12-16-29--03-atualiza-.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261210_014501_verifica-o-09-12-16-29--03-atualiza-.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261210_120605_verifica-o-09-12-16-29--03-atualiza-.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261210_153312_verifica-o-10-12-12-00--03-rotina-do.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261211_074021_verifica-o-10-12-15-30--03-rotina-da.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261211_101524_verifica-o-11-12-07-31--03-rotina-da.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261211_120251_verifica-o-11-12-07-31--03-rotina-da.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261211_153331_mesa-do-debate-ndice.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261212_073256_mesa-do-debate-ndice.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261212_120006_mesa-do-debate-ndice.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261212_152948_mesa-do-debate-ndice.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261213_073452_mesa-do-debate-ndice.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261213_115928_mesa-do-debate-ndice.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261213_152949_mesa-do-debate-ndice.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261214_073357_mesa-do-debate-ndice.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261214_115900_mesa-do-debate-ndice.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261214_152940_mesa-do-debate-ndice.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261214_205045_mesa-do-debate-ndice.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_073403_mesa-do-debate-separados-conclu-dos-.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_120101_mesa-do-debate-rotina-da-manh-15-12-.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_130243_mesa-do-debate-rotina-do-meio-dia-15.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_131816_agendinha-do-merc-rio-rotinas-prazos.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_133107_agendinha-do-merc-rio-rotinas-prazos.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_133407_agendinha-do-merc-rio-rotinas-prazos.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_134802_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_143055_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_153120_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_153306_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_154848_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_160759_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_164942_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_165103_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_173123_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_173906_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_174803_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_191409_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_191627_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_191829_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_201430_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_202227_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261215_213315_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/historico_mesa/mesa_20261216_010558_agendinha-do-merc-rio-ciclo-atividad.md`
+- `raven/04 - Estacao/visor/mesa_debate.md`
+- `raven/04 - Estacao/visor/PLANO-CONSOLA-RAVEN.md`
+- `raven/04 - Estacao/visor/WATCHDOG.md`
+- `raven/docs/atualizacao-raven-sino60-goblin-conta-explica-2026-12-13.md`
+- `raven/docs/audit-mesa-estados-interacoes-goblin-2026-12-14.md`
+- `raven/docs/canonizacao-imagens-palco-drive-2026-12-15.md`
+- `raven/docs/chamado-raven-adendo-sino-aprendizado-2026-12-12.md`
+- `raven/docs/chamado-raven-auditoria-estrutural-palco-2026-12-13.md`
+- `raven/docs/chamado-raven-avaliacao-evolucao-retorno-2026-12-13.md`
+- `raven/docs/chamado-raven-goblin-curadoria-pulso-2026-12-13.md`
+- `raven/docs/chamado-raven-goblin-frenesi-parametros-2026-12-13.md`
+- `raven/docs/chamado-raven-limpeza-fantasmas-retorno-2026-12-13.md`
+- `raven/docs/chamado-raven-limpeza31-retorno-2026-12-13.md`
+- `raven/docs/chamado-raven-lote-nova-versao-goblin-2026-12-14.md`
+- `raven/docs/chamado-raven-mesa-chip-retorno-2026-12-13.md`
+- `raven/docs/chamado-raven-palco-vazio-spec-carrosseis-limpeza-2026-12-12.md`
+- `raven/docs/chamado-raven-publicacao53-integrada-main-2026-12-13.md`
+- `raven/docs/chamado-raven-radar-estado-fechado-cor-resolvido-2026-12-13.md`
+- `raven/docs/chamado-raven-sino-57-triagem-mercurio-2026-12-13.md`
+- `raven/docs/chamado-raven-widget-goblin-icones-input-2026-12-12.md`
+- `raven/docs/correcao-raven-46-temporada-53-2026-12-15.md`
+- `raven/docs/destilacao-goblin-ciclo10b-teatro-2026-12-13.md`
+- `raven/docs/goblin-v2-codigo-2026-12-13.md`
+- `raven/docs/inventario-palco-limpeza-2026-12-14.md`
+- `raven/docs/manifesto-hash-2026-12-15.md`
+- `raven/docs/retorno-raven-fef310-correcoes-seccao8-2026-12-15.md`
+- `raven/docs/validacao-mercurio-sino-tiro4-animado-bancada-palco-2026-12-13.md`
+
+## Leitura
+
+Hub merece superfície só se ajuda a decidir. Órfã não é lixo automático. Quebrada não se inventa destino: propõe-se tecido com motivo e Marcus aprova antes de atualizar o local.

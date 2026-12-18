@@ -1,0 +1,141 @@
+# Propostas de tecido — ligações da Raven
+
+Atualizado em 2026-12-16 após estabilização do upload e limpeza verificada. Nada aqui foi aplicado no local. Marcus aprova antes do pacote final.
+
+- Alvos quebrados únicos: 253
+- Ocorrências quebradas/ambíguas: 360
+- Órfãs classificadas: 224
+
+## Órfãs por classe
+
+- operação — ligar ao dono/plano: 139
+- arquivo frio: 28
+- operação/vitrine — revisar estado: 25
+- triagem: 17
+- Palácio — tecer ou declarar desejo: 15
+
+## Alvos quebrados mais frequentes e candidatos
+
+- `MOC Necro Game` ×8 → sem candidato — vazio declarado
+- `plano_estudos_act_2027_arte` ×8 → raven/04 - Estacao/05-arquivo-morto/Plano de Estudos - ACT 2027 - Professor de ARTE.md (0.771); raven/04 - Estacao/01-planos/Estacao/plano-estado-e-fonte-2026-10-15.md (0.621)
+- `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/visao/solucionador.ts` ×8 → sem candidato — vazio declarado
+- `Art of Black Plague` ×7 → sem candidato — vazio declarado
+- `alvo` ×6 → sem candidato — vazio declarado
+- `headersocial.jpg` ×6 → sem candidato — vazio declarado
+- `MOC Necro Sprites` ×6 → sem candidato — vazio declarado
+- `moc_estudo_arte_act_2027` ×6 → sem candidato — vazio declarado
+- `demonio_guilhotina.jpg` ×4 → sem candidato — vazio declarado
+- `Blackphilipe.md` ×4 → sem candidato — vazio declarado
+- `Dracula` ×4 → raven/01 - Raven/memoria/legado_blackplague/instagram/post/09 - Edu - Mitos Repouso - Dracula.md (0.82)
+- `file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/servidor.py` ×4 → sem candidato — vazio declarado
+- `plano-machine-learning-local-raven` ×3 → sem candidato — vazio declarado
+- `lucifer.jpg` ×3 → sem candidato — vazio declarado
+- `gemeis.jpg` ×3 → sem candidato — vazio declarado
+- `Calice Mistico.md` ×3 → sem candidato — vazio declarado
+- `Crânio e Morcego.md` ×3 → raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Filo - O Crânio e o Morcego.md (0.727)
+- `Lista - Post` ×3 → raven/04 - Estacao/visor/atendimento/lista-codigos-lote.md (0.643)
+- `NECRO - AUDITORIA INIMIGOS` ×3 → raven/00 - MAPA EVOLUTIVO (Raven)/AUDITORIA_LIGACOES.md (0.667)
+- `00_Home` ×3 → sem candidato — vazio declarado
+- `alien.jpg` ×2 → sem candidato — vazio declarado
+- `Danca macabra.md` ×2 → sem candidato — vazio declarado
+- `sucubus.jpg` ×2 → sem candidato — vazio declarado
+- `bobo-sol.jpg` ×2 → sem candidato — vazio declarado
+- `Dracula.md` ×2 → raven/01 - Raven/memoria/legado_blackplague/instagram/post/09 - Edu - Mitos Repouso - Dracula.md (0.82)
+- `Sereia - Abisal.md` ×2 → sem candidato — vazio declarado
+- `MOC Produção Lote` ×2 → raven/04 - Estacao/visor/atendimento/lote.md (0.82); raven/01 - Raven/memoria/agentes/cao.md (0.82); raven/01 - Raven/memoria/legado_blackplague/producao_visual/MOC PRODUÇÃO VISUAL.md (0.778)
+- `lobisomem_floresta.jpg` ×2 → sem candidato — vazio declarado
+- `Lobisomem` ×2 → raven/01 - Raven/memoria/legado_blackplague/instagram/post/18 - Edu - Anatomia_Lobisomem.md (0.82)
+- `Pasted image 20251016201502.jpg` ×2 → sem candidato — vazio declarado
+- `dsadas` ×2 → sem candidato — vazio declarado
+- `Jorge` ×2 → sem candidato — vazio declarado
+- `...` ×2 → sem candidato — vazio declarado
+- `narrativa_procedural` ×2 → sem candidato — vazio declarado
+- `SanctumChestController` ×2 → sem candidato — vazio declarado
+- `arquivo` ×2 → sem candidato — vazio declarado
+- `file:///C:/Users/marcu/Raven/04%20-%20Estacao/visor/servidor.py` ×2 → sem candidato — vazio declarado
+- `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/paginas/Admin.tsx` ×2 → sem candidato — vazio declarado
+- `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/VRMBusto.tsx` ×2 → sem candidato — vazio declarado
+- `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/App.tsx` ×2 → sem candidato — vazio declarado
+- `file:///C:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/higienizarGesto.ts` ×2 → sem candidato — vazio declarado
+- `file:///C:/Users/marcu/Downloads/ImageToVRMPose_v1.5.1_free/ImageToVRMPose/Image%20to%20VRM%20Pose.html` ×2 → sem candidato — vazio declarado
+- `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/canais/hub.ts` ×2 → sem candidato — vazio declarado
+- `file:///c:/Users/marcu/Documents/abismo/addons/raven_copilot` ×2 → raven/00 - MAPA EVOLUTIVO (Raven)/01 - Identidade e agentes/RAVEN_VOZ_E_CORPO.md (0.667); raven/01 - Raven/memoria/raven_sonhos.md (0.64)
+- `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/contrato.ts` ×2 → sem candidato — vazio declarado
+- `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/vrmaExport.ts` ×2 → sem candidato — vazio declarado
+- `file:///c:/Users/marcu/Raven/04%20-%20Estacao/consola/src/cara/avatar/roupa.ts` ×2 → sem candidato — vazio declarado
+- `x\` ×2 → raven/docs/atualizacao-raven-sino60-goblin-conta-explica-2026-12-13.md (0.82); raven/04 - Estacao/visor/atendimento/goblin/DESTILAR-GOBLINXX-PLANO.md (0.82); raven/04 - Estacao/visor/atendimento/PLANO_EXECUCAO_RAVEN.md (0.82)
+- `../../README.md` ×2 → raven/04 - Estacao/visor/atendimento/goblin/README.md (1.0); raven/04 - Estacao/visor/README.md (1.0); raven/04 - Estacao/ferramentas/README.md (1.0)
+- `raven-o-que-ela-e-hoje` ×2 → sem candidato — vazio declarado
+- `ficha_ldb_arts_3_12_14` ×2 → sem candidato — vazio declarado
+- `ficha_eca_8069` ×2 → sem candidato — vazio declarado
+- `file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/mcp_raven/servidor_mcp.mjs` ×1 → sem candidato — vazio declarado
+- `file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/atendimento/chamados_store.py` ×1 → sem candidato — vazio declarado
+- `file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/atendimento/chamados_higiene.py` ×1 → sem candidato — vazio declarado
+- `file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/atendimento/ponte_muse.py` ×1 → raven/04 - Estacao/visor/atendimento/PONTE_MUSE_RAVEN.md (0.759)
+- `file:///c:/Users/marcu/Raven/04%20-%20Estacao/visor/atendimento/importar_takeout_ig.py` ×1 → sem candidato — vazio declarado
+- `file:///I:/Meu%20Drive/mercurio/01%20-%20Raven%20para%20Mercurio/diretriz-censo-historico-dm-instagram.md` ×1 → sem candidato — vazio declarado
+- `file:///I:/Meu%20Drive/mercurio/00%20-%20Ponte/QUADRO_VIVO_CHAMADOS.md` ×1 → sem candidato — vazio declarado
+- `file:///I:/Meu%20Drive/mercurio/00%20-%20Ponte/MESA_DO_DEBATE.md` ×1 → raven/04 - Estacao/visor/mesa_debate.md (0.88); raven/04 - Estacao/visor/historico_mesa/mesa_20261215_130243_mesa-do-debate-rotina-do-meio-dia-15.md (0.82); raven/04 - Estacao/visor/historico_mesa/mesa_20261215_120101_mesa-do-debate-rotina-da-manh-15-12-.md (0.82)
+- `orcamento` ×1 → raven/01 - Raven/memoria/legado_blackplague/instagram/post/58 - Ofert - Fechamento.md (0.643)
+- `entrada/2026-12-13-whatsapp-namorada/conversa.txt` ×1 → sem candidato — vazio declarado
+- `Lucifer.md` ×1 → raven/01 - Raven/memoria/legado_blackplague/instagram/post/29 - Port - Lucifer_Queda.md (0.82); raven/01 - Raven/memoria/legado_blackplague/instagram/post/12 - Filo - Lucifer.md (0.82)
+- `Medieval_Espada.md` ×1 → sem candidato — vazio declarado
+- `BlackPlague_Cicatriz.md` ×1 → sem candidato — vazio declarado
+- `Estatua.md` ×1 → raven/01 - Raven/memoria/gestos/festa.md (0.667)
+- `Bode_Tentacao.md` ×1 → raven/01 - Raven/memoria/agentes/cao.md (0.82); raven/01 - Raven/memoria/gestos/apresentacao.md (0.64)
+- `MementoMori.md` ×1 → raven/01 - Raven/memoria/legado_blackplague/instagram/post/10 - Filo - Memento Mori.md (0.71)
+- `Gravura_Referencia.md` ×1 → sem candidato — vazio declarado
+- `Lovecraft_Abismo.md` ×1 → sem candidato — vazio declarado
+- `Flash_Medieval.md` ×1 → sem candidato — vazio declarado
+- `Flash_HorrorCosmico.md` ×1 → raven/01 - Raven/memoria/npcs/cosmico.md (0.82); raven/01 - Raven/memoria/legado_blackplague/instagram/post/37 - Filo - Horror_Cosmico.md (0.78)
+- `Setup_Estudio.md` ×1 → sem candidato — vazio declarado
+- `Genio_Fumaça_Força.md` ×1 → raven/01 - Raven/memoria/gestos/forca.md (0.82)
+- `Facehugger_Insetoide.md` ×1 → sem candidato — vazio declarado
+- `Rainha_Vampira_Eternidade.md` ×1 → sem candidato — vazio declarado
+- `Bobo_Orbe_Maligno.md` ×1 → sem candidato — vazio declarado
+- `Tecnica_Contraste_Hachura_Dot.md` ×1 → sem candidato — vazio declarado
+- `Guerreiro_Esqueleto_Desafio.md` ×1 → sem candidato — vazio declarado
+- `Cigarra_Mecanica_Tempo.md` ×1 → sem candidato — vazio declarado
+- `Mapa_MOC_Visual.md` ×1 → sem candidato — vazio declarado
+- `Cobra_Livro_Magia.md` ×1 → sem candidato — vazio declarado
+- `Sereia_Abissal_Corrompida.md` ×1 → sem candidato — vazio declarado
+- `Genio_Areia_Quebrada.md` ×1 → sem candidato — vazio declarado
+- `Besouro_Mascarado.md` ×1 → sem candidato — vazio declarado
+- `Rainha_Sarcofago_Cristal.md` ×1 → sem candidato — vazio declarado
+- `Bobo_Sacrificio.md` ×1 → sem candidato — vazio declarado
+- `Tecnica_Texturas_Guia.md` ×1 → sem candidato — vazio declarado
+- `Guerreiro_Esqueleto_Druida.md` ×1 → sem candidato — vazio declarado
+- `Retrato_Enxame_Coroa.md` ×1 → sem candidato — vazio declarado
+- `Setup_Ritualistico.md` ×1 → sem candidato — vazio declarado
+- `Cobra_Guardiã_Calice.md` ×1 → sem candidato — vazio declarado
+- `Dracula_Putrefacao.md` ×1 → raven/01 - Raven/memoria/agentes/cao.md (0.82)
+- `Catedral_Mãos_Céu.md` ×1 → sem candidato — vazio declarado
+- `Arquiteto_Caos_Geometria.md` ×1 → raven/01 - Raven/memoria/agentes/cao.md (0.82)
+- `Druida_Chainmail.md` ×1 → sem candidato — vazio declarado
+- `Tempo_Derretido_Surreal.md` ×1 → sem candidato — vazio declarado
+- `Monge_Reliquia_Bode.md` ×1 → sem candidato — vazio declarado
+- `Mecanica_Anatomica_Braco.md` ×1 → sem candidato — vazio declarado
+- `Rainha_Espelho_Espectral.md` ×1 → sem candidato — vazio declarado
+- `Ouvido_Cosmico.md` ×1 → raven/01 - Raven/memoria/npcs/cosmico.md (0.82)
+- `Altar_Blackwork_Setup.md` ×1 → sem candidato — vazio declarado
+- `Corvo_Saindo_Espada.md` ×1 → sem candidato — vazio declarado
+- `Facehunger.md` ×1 → sem candidato — vazio declarado
+- `fantasma_espelho.jpg` ×1 → sem candidato — vazio declarado
+- `esqueleto_mulher_danca.jpg` ×1 → sem candidato — vazio declarado
+- `XX - Edu - AnatomiaAbissal.md` ×1 → raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Edu - AnatomiaAbissal.md.md (0.936); raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - EDU - AnatomiaCranio.md (0.791); raven/01 - Raven/memoria/legado_blackplague/instagram/post/18 - Edu - Anatomia_Lobisomem.md (0.681)
+- `cavaleiro_armadura.md` ×1 → sem candidato — vazio declarado
+- `Espantalho - Wintercoming.md` ×1 → sem candidato — vazio declarado
+- `Guerreiro esqueleto.md` ×1 → sem candidato — vazio declarado
+- `Assombração.md` ×1 → raven/01 - Raven/memoria/agentes/cao.md (0.82)
+- `Fantasma.md` ×1 → raven/docs/chamado-raven-limpeza-fantasmas-retorno-2026-12-13.md (0.82)
+- `04 Post - Gravura MuSeu.md` ×1 → raven/01 - Raven/memoria/legado_blackplague/instagram/post/04 - Filo -  Gravura MuSeu.md (0.857)
+- `PREDADOR.jpg` ×1 → sem candidato — vazio declarado
+- `morta.jpg` ×1 → sem candidato — vazio declarado
+- `Druida - Macabra.md` ×1 → sem candidato — vazio declarado
+- `Lobisomem.md` ×1 → raven/01 - Raven/memoria/legado_blackplague/instagram/post/18 - Edu - Anatomia_Lobisomem.md (0.82)
+- `Moc Painel central` ×1 → sem candidato — vazio declarado
+- `projetos/instagram/post/XX - FILO- Morcego` ×1 → raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Filo - O Crânio e o Morcego.md (0.698); raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Filo - Metamorfose-Carne.md (0.65); raven/01 - Raven/memoria/legado_blackplague/instagram/post/XX - Filo - danca.md (0.643)
+- `nome_do_arquivo.md` ×1 → sem candidato — vazio declarado
+
+## Regra
+Candidato não é destino aprovado. Score é pista, não prova. Link fantasma continua fantasma até Marcus decidir ou a nota nascer com mérito.
