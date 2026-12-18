@@ -15,6 +15,8 @@ Guia operacional para agentes (Raven, Mercúrio e colaboradores) atuando no mód
   - `ponte_artes.py` / `ponte_artes_composicao.py` — Gestão de matrizes, pilhas, unidades, composição de camadas e geração de artes do Palco.
   - `palco_migalhas.py` — Segmentos leves `PALCO CAMPANHAS` e `ACERVO ARTES` (zero PII) para o retrato do Goblin.
   - `goblin_v2.py`, `goblin_estrelinhas.py`, `ponte_goblin.py` — Cerca Camada 1, motor de estrelinhas benchmark anti-teatro (`fecho`/`boca`/`vigia`/`forma`) e rota estreita `POST /muse/goblin/dialogo`.
+  - `goblin_pulso.py`, `goblin_vigilia.py`, `goblin_auditor.py`, `goblin_consulta_previa.py` — Pulso determinístico (`30 s`, zero tokens em `pulso_goblin.json`), vigília de chamados abertos/reabertos + sino auto-limpante + tarefas "Na tocaia", auditoria de publicações e consulta prévia ao retrato.
+  - `goblin_destilacao.py`, `goblin_invocacoes.py`, `goblin_ollama.py` — Oficina de Destilação (**Alambique**: lacunas → regras 0-token em `patches_goblin.json`, bateria `.jsonl` e `capsula_fria_atual.md`), invocações do sino e adapter Ollama local.
   - `ponte_crm.py` — Rotas e operações de CRM / leitura compartilhada da Ponte.
   - `ponte_openapi.py` — Definição do schema OpenAPI 3.1 (`/muse/openapi.json`).
   - `chamados_store.py` — Persistência de chamados bidirecionais, `campanhas_palco` (estado derivado + fases + arquivadas) e histórico da **Mesa do Debate**.
@@ -65,6 +67,7 @@ Qualquer agente/LLM (Raven, Mercúrio, Cão ou modelo substituto) deve seguir es
 3. **Execução segura:** nunca publicar, agendar, apagar matriz do acervo (`todos_desenhos_transparentes`) ou alterar ficha de cliente sem aval explícito de **Marcus**. Arquivamento de publicações ocorre **por fase** (`estado_post = 'arquivado'`), preservando fotos, links e matrizes.
 4. **Fecho obrigatório com prova (regra anti-teatro do Goblin):** ao concluir um chamado via `POST /muse/chamados/resolver` (ou `/ponte-admin/chamado/resolver`), informar `autor` real e `nota` de prova (`≥ 12` caracteres com commit SHA, teste ou validação ao vivo) para registrar `★ Fecho` no benchmark do Goblin.
 5. **Reinício e sincronização:** após alterações no backend Python, reiniciar o visor com `powershell -File "04 - Estacao\visor\gerir_visor.ps1" -Acao reiniciar`; após alterações no frontend, rodar `npm run build` em `04 - Estacao\consola\atendimento\`.
+6. **Fronteira boca fria × boca quente (agência no Atendimento):** o Goblin opera em **boca fria** (retrato pronto do pulso + resumo mínimo, zero PII, sem ferramentas e com cerca `cercar_saida_boca` de 320 caracteres) — nunca recebe `raven.md`, histórico conversacional da Raven ou telemetria corporal (`catalogo.json`). A Raven (**boca quente**) concentra identidade, escrita canônica no Palácio e a gestão do que é destilado ao Goblin via **Alambique** (`goblin_destilacao.py`: `lacunas_goblin.json` → `patches_goblin.json` / `.jsonl`), sem inflar o molde fixo. A skill `.opencode/skills/auditor-palacio/SKILL.md` vale apenas para invocações manuais/CLI fora do widget.
 
 ---
 
@@ -82,6 +85,8 @@ Qualquer agente/LLM (Raven, Mercúrio, Cão ou modelo substituto) deve seguir es
   python atendimento/test_palco_migalhas.py
   python atendimento/test_goblin_v2.py
   python atendimento/test_goblin_estrelinhas.py
+  python atendimento/test_goblin_vigilia.py
+  python atendimento/test_goblin_destilacao.py
   ```
 - **E2E (`04 - Estacao/consola/atendimento/`):**
   ```powershell

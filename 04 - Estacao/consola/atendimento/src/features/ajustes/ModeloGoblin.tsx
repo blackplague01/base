@@ -25,6 +25,7 @@ type Catalogo = {
   gerado_em?: string
   erro?: string
   som_mensagens?: boolean
+  contexto_modo?: 'leve' | 'completo' | string
   ultimo?: Ultimo
 }
 
@@ -44,6 +45,7 @@ export function ModeloGoblin() {
   const [guardando, setGuardando] = useState(false)
   const [testando, setTestando] = useState(false)
   const [somMensagens, setSomMensagens] = useState<boolean | null>(null)
+  const [contextoModo, setContextoModo] = useState<'leve' | 'completo'>('leve')
 
   const carregar = async (forcar = false) => {
     setCarregando(true)
@@ -54,6 +56,7 @@ export function ModeloGoblin() {
       setProvider(dados.atual.split('/')[0] || '')
       setModelo(dados.atual)
       setSomMensagens(dados.som_mensagens ?? true)
+      setContextoModo(dados.contexto_modo === 'completo' ? 'completo' : 'leve')
       if (dados.erro) setErro(dados.erro)
     } catch (e) {
       setErro((e as Error).message || 'falhou ao ler o catalogo de modelos')
@@ -117,6 +120,25 @@ export function ModeloGoblin() {
     } catch (e) {
       setSomMensagens(anterior)
       setErro((e as Error).message || 'falhou ao guardar a preferencia de som')
+    }
+  }
+
+  const guardarContextoModo = async (valor: 'leve' | 'completo') => {
+    const anterior = contextoModo
+    setContextoModo(valor)
+    setMsg('')
+    setErro('')
+    try {
+      await post('/preferencias', { goblin: { contexto_modo: valor } })
+      void queryClient.invalidateQueries({ queryKey: ['auditor-modelos'] })
+      setMsg(
+        valor === 'completo'
+          ? 'Contexto Completo ligado: conversa recebe contexto extra no Ollama (ate 2200 chars).'
+          : 'Contexto Leve ligado: apenas retrato enxuto (boca fria minima).',
+      )
+    } catch (e) {
+      setContextoModo(anterior)
+      setErro((e as Error).message || 'falhou ao guardar o modo de contexto')
     }
   }
 
@@ -264,6 +286,39 @@ export function ModeloGoblin() {
         <span>Som em cada mensagem do Goblin</span>
         <span className="text-muted">(o alerta de urgentes continua; o botao do widget manda no som local)</span>
       </label>
+
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-txt">
+        <span className="text-muted">Contexto da conversa:</span>
+        <button
+          type="button"
+          disabled={carregando || guardando}
+          onClick={() => void guardarContextoModo('leve')}
+          className={`touch-alvo rounded-[6px] border px-2.5 py-1 text-[11px] font-semibold transition ${
+            contextoModo === 'leve'
+              ? 'border-[#c9a227] bg-[#c9a227]/15 text-[#c9a227]'
+              : 'border-line bg-panel text-muted hover:text-txt'
+          }`}
+        >
+          Leve
+        </button>
+        <button
+          type="button"
+          disabled={carregando || guardando}
+          onClick={() => void guardarContextoModo('completo')}
+          className={`touch-alvo rounded-[6px] border px-2.5 py-1 text-[11px] font-semibold transition ${
+            contextoModo === 'completo'
+              ? 'border-[#c9a227] bg-[#c9a227]/15 text-[#c9a227]'
+              : 'border-line bg-panel text-muted hover:text-txt'
+          }`}
+        >
+          Completo
+        </button>
+        <span className="text-[11px] text-muted">
+          {contextoModo === 'completo'
+            ? '(retrato + contexto extra ate 2200 chars)'
+            : '(retrato enxuto — boca fria minima)'}
+        </span>
+      </div>
 
       {carregando && <p className="mt-1 text-[11px] text-muted">a ler o catalogo…</p>}
       {catalogo?.ultimo?.estado && (

@@ -29,7 +29,7 @@ import { hoje } from '../../lib/format'
 import { navegar } from '../../shell/useRota'
 import type { ChamadoAbertoResumo, PalacioAuditoria, PalacioChamados24h, PalacioDia, PalacioEmergencia, PalacioItem } from '../../types/api'
 import { get, post } from '../../lib/api'
-import { assinarSomPainel, definirSomPainel, somPainelAtivo } from '../../lib/somPainel'
+import { assinarSomPainel, definirSomPainel, somPainelAtivo, tocarSomSinoGoblin } from '../../lib/somPainel'
 import { contarPlacar, itemN, listarIdsCompacto, sortearSemRepetir } from './respostaLocal'
 import { GoblinEstrelinhasBar, type GoblinEstrelinhasDados } from './GoblinEstrelinhasBar'
 import { MarkdownSimples } from './MarkdownSimples'
@@ -327,7 +327,7 @@ function AvatarGoblin({
   const [semArte, setSemArte] = useState(false)
   const [videoOk, setVideoOk] = useState(false)
   const base = import.meta.env.BASE_URL || '/atendimento/'
-  const dimensao = tamanho === 'grande' ? 'h-20 w-20' : 'h-8 w-8'
+  const dimensao = tamanho === 'grande' ? 'h-24 w-24' : 'h-8 w-8'
   const ponto = tamanho === 'grande' ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'
   const reduzMovimento =
     typeof window !== 'undefined' &&
@@ -366,7 +366,12 @@ function AvatarGoblin({
     setIdleAtivo(false)
     setQuartaAtiva(false)
     setVideoOk(false)
-  }, [animacao])
+    if (reduzMovimento || !animacao) return
+    const timer = window.setInterval(() => {
+      setIdleAtivo((prev) => !prev)
+    }, 14000)
+    return () => window.clearInterval(timer)
+  }, [animacao, reduzMovimento])
   useEffect(() => {
     if (!idleAtivo || reduzMovimento) return
     const ciclo = window.setInterval(() => {
@@ -386,6 +391,14 @@ function AvatarGoblin({
         : animacao
           ? `goblin-${animacao}`
           : ''
+  useEffect(() => {
+    if (tamanho === 'grande' && nomeFicheiroAnim === 'goblin-sino-frenetico') {
+      const t = window.setTimeout(() => {
+        tocarSomSinoGoblin()
+      }, 450)
+      return () => window.clearTimeout(t)
+    }
+  }, [tamanho, nomeFicheiroAnim])
   const descTooltipAnim =
     nomeFicheiroAnim === 'goblin-reaberto'
       ? 'Reaberto — regressão: fechado voltou a aberto e a vigia reacende.'
@@ -467,6 +480,32 @@ function AvatarGoblin({
   )
 }
 
+function GoblinTextoDigitado({ texto, animar }: { texto: string; animar: boolean }) {
+  const [visivel, setVisivel] = useState(() => (animar ? 0 : texto.length))
+
+  useEffect(() => {
+    if (!animar) {
+      setVisivel(texto.length)
+      return
+    }
+    setVisivel(0)
+    const passo = texto.length > 260 ? 3 : 2
+    const timer = window.setInterval(() => {
+      setVisivel((prev) => {
+        const prox = prev + passo
+        if (prox >= texto.length) {
+          window.clearInterval(timer)
+          return texto.length
+        }
+        return prox
+      })
+    }, 24)
+    return () => window.clearInterval(timer)
+  }, [texto, animar])
+
+  return <MarkdownSimples texto={visivel >= texto.length ? texto : texto.slice(0, visivel)} />
+}
+
 export function PalacioHojeCard({
   dia,
   obrigacoes,
@@ -526,7 +565,7 @@ export function PalacioHojeCard({
   const modelosQ = useQuery({
     queryKey: ['auditor-modelos'],
     queryFn: () =>
-      get<{ som_mensagens?: boolean; atual?: string; ultimo?: { estado?: string; modelo?: string; erro?: string; quando?: string } }>(
+      get<{ som_mensagens?: boolean; contexto_modo?: string; atual?: string; ultimo?: { estado?: string; modelo?: string; erro?: string; quando?: string } }>(
         '/auditor/modelos',
       ),
     staleTime: 60_000,
@@ -587,7 +626,7 @@ export function PalacioHojeCard({
     }
     if (ultimaMudancaTocaiaRef.current !== ultima) {
       ultimaMudancaTocaiaRef.current = ultima
-      if (somLigadoRef.current) tocarSinal()
+      if (somLigadoRef.current) tocarSomSinoGoblin()
     }
   }, [pulsoQ.data?.tarefas_mudancas])
   const alternarTocaia = async (id: number) => {
@@ -1250,6 +1289,18 @@ export function PalacioHojeCard({
   ]
   const urgentesAntesRef = useRef<string | null>(null)
   const audioCtxRef = useRef<AudioContext | null>(null)
+  const gestoUsuarioRef = useRef(false)
+  useEffect(() => {
+    const marcar = () => {
+      gestoUsuarioRef.current = true
+    }
+    window.addEventListener('pointerdown', marcar, { once: true, passive: true })
+    window.addEventListener('keydown', marcar, { once: true, passive: true })
+    return () => {
+      window.removeEventListener('pointerdown', marcar)
+      window.removeEventListener('keydown', marcar)
+    }
+  }, [])
   const ultimoSomRef = useRef(0)
   const agendadoRef = useRef(0)
   const impulsoRef = useRef<AudioBuffer | null>(null)
@@ -1273,6 +1324,10 @@ export function PalacioHojeCard({
       return []
     }
   })
+  const initialThreadLenRef = useRef(thread.length)
+  if (thread.length < initialThreadLenRef.current) {
+    initialThreadLenRef.current = thread.length
+  }
 
   useEffect(() => {
     try {
@@ -1311,6 +1366,7 @@ export function PalacioHojeCard({
       AudioContext?: typeof AudioContext
       webkitAudioContext?: typeof AudioContext
     }
+    if (!gestoUsuarioRef.current && !audioCtxRef.current) return null
     const Ctx = Janela.AudioContext || Janela.webkitAudioContext
     if (!Ctx) return null
     if (!audioCtxRef.current) audioCtxRef.current = new Ctx()
@@ -2037,50 +2093,68 @@ export function PalacioHojeCard({
           : MSG.aCarregar
     return (
       <section className="rounded-[12px] border border-line bg-panel">
-        <header className="flex items-start gap-3 border-b border-line px-3.5 py-2.5">
-          <div className="flex shrink-0 flex-col items-center">
+        <header className="flex items-start gap-4 border-b border-line px-3.5 py-3">
+          <div className="shrink-0">
             <AvatarGoblin tamanho="grande" estado={estadoVisivel} rotulo={rotuloEstado} animacao={goblinAnimacao} chamadas={contagensSino.reduce((a, b) => a + b, 0)} />
-            <GoblinEstrelinhasBar estrelinhas={pulsoQ.data?.estrelinhas} />
           </div>
-          <div className="min-w-0 flex-1 pt-0.5">
-            <div className="truncate text-[13px] font-semibold text-txt">Goblin</div>
-            <div className="truncate text-[10px] text-muted">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <div className="truncate text-[17px] font-bold tracking-tight text-txt">Goblin</div>
+              <span
+                className={`rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${
+                  modelosQ.data?.contexto_modo === 'completo'
+                    ? 'border-[#c9a227]/50 bg-[#c9a227]/15 text-[#c9a227]'
+                    : 'border-line bg-panel2 text-muted'
+                }`}
+                title={
+                  modelosQ.data?.contexto_modo === 'completo'
+                    ? 'Contexto Completo ativo (retrato + contexto extra)'
+                    : 'Contexto Leve ativo (retrato enxuto — boca fria)'
+                }
+              >
+                {modelosQ.data?.contexto_modo === 'completo' ? 'CTX COMPLETO' : 'CTX LEVE'}
+              </span>
+              <span
+                className={`ml-auto rounded-full px-2 py-0.5 text-[9.5px] font-bold ${seloEstado.classe}`}
+                title={ESTADO_ROTULO[estadoVisivel]}
+              >
+                {seloEstado.texto}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const novo = !somLigado
+                  setSomLigado(novo)
+                  if (novo) tocarSomSinoGoblin()
+                }}
+                aria-label={somLigado ? 'Silenciar aviso sonoro' : 'Ativar aviso sonoro'}
+                title={somLigado ? 'Silenciar aviso sonoro' : 'Ativar aviso sonoro'}
+                className="inline-flex items-center rounded-[6px] border border-line bg-panel2 px-2 py-1 text-muted hover:text-txt"
+              >
+                {somLigado ? <Volume2 size={12} /> : <VolumeX size={12} />}
+              </button>
+            </div>
+            <div className="mt-0.5 truncate text-[11px] text-muted">
               {MSG.subtituloChat}
             </div>
             <div
-              className="truncate text-[10px] font-semibold text-cat-teal"
+              className="mt-0.5 truncate text-[11px] font-semibold text-cat-teal"
               title={pulsoLacuna || atividadeCabecalho}
             >
               {atividadeCabecalho}
             </div>
             {pulsoQ.data?.estrelinhas?.impulso ? (
               <div
-                className="mt-0.5 line-clamp-2 text-[9.5px] leading-snug text-[#c9a227]/90"
+                className="mt-0.5 line-clamp-2 text-[10.5px] leading-snug text-[#c9a227]/90"
                 title={pulsoQ.data.estrelinhas.impulso}
               >
                 {pulsoQ.data.estrelinhas.impulso}
               </div>
             ) : null}
+            <div className="mt-1.5 flex flex-wrap items-center">
+              <GoblinEstrelinhasBar estrelinhas={pulsoQ.data?.estrelinhas} />
+            </div>
           </div>
-          <span
-            className={`ml-auto rounded-full px-1.5 py-0.5 text-[9px] font-bold ${seloEstado.classe}`}
-            title={ESTADO_ROTULO[estadoVisivel]}
-          >
-            {seloEstado.texto}
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              const novo = !somLigado
-              setSomLigado(novo)
-              if (novo) tocarSinal()
-            }}
-            aria-label={somLigado ? 'Silenciar aviso sonoro' : 'Ativar aviso sonoro'}
-            title={somLigado ? 'Silenciar aviso sonoro' : 'Ativar aviso sonoro'}
-            className="inline-flex items-center rounded-[6px] border border-line bg-panel2 px-2 py-1 text-muted hover:text-txt"
-          >
-            {somLigado ? <Volume2 size={12} /> : <VolumeX size={12} />}
-          </button>
         </header>
         <div className="px-3.5 py-3">
           <div ref={threadScrollRef} className="max-h-[300px] space-y-2 overflow-y-auto pr-1">
@@ -2109,7 +2183,14 @@ export function PalacioHojeCard({
                     : 'max-w-[92%] rounded-[10px] rounded-tl-sm bg-panel2 px-2.5 py-2 text-[12px] text-txt'
                 }
               >
-                {m.quem === 'marcus' ? m.texto : <MarkdownSimples texto={m.texto} />}
+                {m.quem === 'marcus' ? (
+                  m.texto
+                ) : (
+                  <GoblinTextoDigitado
+                    texto={m.texto}
+                    animar={i === thread.length - 1 && i >= initialThreadLenRef.current}
+                  />
+                )}
                 {mostrarPlacar ? (
                   <div className="mt-1.5 space-y-1">
                     {(['Marcus', 'Raven', 'Mercurio'] as const).map((dono) => (
@@ -2639,7 +2720,7 @@ export function PalacioHojeCard({
                 onClick={() => {
                   const novo = !somLigado
                   setSomLigado(novo)
-                  if (novo) tocarSinal()
+                  if (novo) tocarSomSinoGoblin()
                 }}
                 aria-label={somLigado ? 'Silenciar aviso sonoro' : 'Ativar aviso sonoro'}
                 title={somLigado ? 'Silenciar aviso sonoro' : 'Ativar aviso sonoro'}

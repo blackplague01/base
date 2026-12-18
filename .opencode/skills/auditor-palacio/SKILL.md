@@ -38,7 +38,7 @@ aviso (aba **Dia**) do Atendimento.
    retrato sem as teres procurado nestas listas.
    É daqui que saem as "últimas tarefas" — nunca dizer que não estão no retrato
    quando este campo as traz (§3b).
-3. **Chamados abertos** — `GET http://127.0.0.1:8776/ponte-admin/painel`
+3. **Chamados abertos** — `GET http://127.0.0.1:8778/ponte-admin/painel`
    Em `mensagens`, filtrar não resolvidos (`resolvido` falso) relacionados
    ao Palácio: `palacio_id != null` ou assunto `/(pal[aá]cio|publica)/i`.
    O **último a comentar** de cada chamado é a mensagem mais recente da
@@ -58,7 +58,7 @@ aviso (aba **Dia**) do Atendimento.
    assinatura); acervo de imagens do Palácio = PNGs autorais (índice no Drive).
    Mapa de ficheiros do módulo:
    `AGENTS.md` desta pasta.
-4. **Mesa do Debate** — ponte `GET /mesa` (8776) ou ficheiro local
+4. **Mesa do Debate** — ponte `GET /mesa` (8778) ou ficheiro local
    `visor/mesa_debate.md` (espelho do Drive `MESA_DO_DEBATE.md`); secções
    vivas: verificações de hoje, aprovações do Marcus, campanhas ativas,
    decisões pendentes. No widget, um resumo destas secções entra no retrato.
