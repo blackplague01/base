@@ -1,16 +1,58 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR" translate="no">
   <head>
     <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <meta name="theme-color" content="#0c0d13" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="format-detection" content="telephone=no" />
     <title>Raven · Consola</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <style>
+        .casa-boot-loader {
+          position: fixed;
+          inset: 0;
+          background: #0c0d13;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 14px;
+          color: #9b9fad;
+          font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+          font-size: 12px;
+          letter-spacing: 0.04em;
+        }
+        .casa-boot-ring {
+          width: 34px;
+          height: 34px;
+          border-radius: 50%;
+          border: 2.5px solid rgba(232, 230, 224, 0.14);
+          border-top-color: #e9e7e0;
+          animation: casaBootSpin 0.85s linear infinite;
+        }
+        @keyframes casaBootSpin {
+          to { transform: rotate(360deg); }
+        }
+      </style>
+      <div class="casa-boot-loader" role="status" aria-label="A iniciar a Consola">
+        <span class="casa-boot-ring" aria-hidden="true"></span>
+        <span>A iniciar a Consola…</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
