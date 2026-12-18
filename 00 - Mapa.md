@@ -77,7 +77,8 @@ notas reais.
 | `04 - Estacao/visor/` | **o hub** (`servidor.py`, 5 887 linhas) + o Atendimento | 3 |
 | `04 - Estacao/tts_bridge/` | **a voz** — Kokoro na ponte `8123` (emancipada do `abismo/tools/`) | — |
 | `.opencode/plugin/visor_raven.ts` | **o nervo** — fala com o opencode e publica em `04 - Estacao/visor/` | — |
-| `auditorias/` · `03 - Estudo-ACT/` · `material a ser curado/` | arquivo, estudo, material por curar | 7 · 128 · 5 |
+| `auditorias/` · `03 - Estudo-ACT/` · `material a ser curado/` | arquivo vivo (`audit-2026-09-23-ponte.md` + `prints-2026-12/`), estudo, fila de entrada por curar | 1 · 128 · 5 |
+| **`99 - Bau/`** | **o BAÚ** — arquivo frio da destilação (3.ª camada): o que não tem uso ou importância provada desce aqui (`raiz-2026-12-18/`, `pastas-raiz-2026-12-18/`), com origem e prova em `00 - INVENTARIO.md` · **nunca evocado** | 7 |
 
 > **Emancipação Soberana (2026-10-23):** A Raven deixou de morar em `abismo\docs\` e mudou-se para a sua própria casa soberana em **`C:\Users\marcu\Raven\`** (com o seu próprio repositório Git e a voz `tts_bridge/` integrada em `04 - Estacao/`). ==A Raven é o sistema soberano; o Jogo (`abismo`) e o Addon (`raven_copilot`) são produtos externos nos quais ela trabalha.==
 
