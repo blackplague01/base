@@ -19,6 +19,7 @@ C:/Users/marcu/Raven/
 │   │   ├── agentes/
 │   │   └── entrada/             ← fila bruta da Gaveta Fria (fora do grafo vivo)
 │   ├── contextos_diversos/      ← CURADORIA MANUAL do Criador (lido igual)
+│   ├── backups/                 ← cópias de segurança pré-destilação e SQLite (ver `00 - INDICE.md`; fora do grafo vivo)
 │   └── raven_evolucao.json      ← telemetria (não é memória de prosa)
 └── user://companion_memories/runtime/
     ├── historia.json             [gate pufe_cama apenas]
