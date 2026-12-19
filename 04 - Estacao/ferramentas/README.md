@@ -1,32 +1,31 @@
 # Códice de Ferramentas & Automações da Estação Raven
 
-> **Catálogo Oficial:** Mapeamento de todas as ferramentas operacionais, scripts de staging, probes de validação e rotinas da Forja sob a governança soberana da Raven.
+> **Catálogo gerado do disco (M11 — 2026-12-17, reconferido em 2026-12-18):** Inventário exato dos 11 itens ativos em `04 - Estacao/ferramentas/`. Ferramentas legadas/arquivadas foram movidas com SHA256 verificado para `04 - Estacao/05-arquivo-morto/ferramentas-2026-12-17/`.
 
 ---
 
-## 🛠️ Catálogo de Ferramentas
+## 🛠️ Inventário em Disco
 
-| Ferramenta | Runtime | Destino / Função | Como Executar |
-| :--- | :--- | :--- | :--- |
-| **`validar_forja.mjs`** | Node.js (ESM) | Probe de validação da Skill Forja contra o Staging Macbunto (:8080). Testa conectividade, rotas `/apps/api`, `_arquivos` e integridade do manifesto. | `node "04 - Estacao/ferramentas/validar_forja.mjs"` |
-| **`publicar_estagio.ps1`** | PowerShell 7+ | Publicação atômica de builds locais para o SSD do Macbunto (`~/raven/apps/<id>/`) via SCP e registro no catálogo. | `powershell -File "04 - Estacao/ferramentas/publicar_estagio.ps1" -AppId <id> -OrigemPath <caminho>` |
-| **`gaveta_puxar.ps1`** | PowerShell 7+ | Sincroniza fotos, capturas e notas do Macbunto com a Estação local. | `powershell -File "04 - Estacao/ferramentas/gaveta_puxar.ps1"` |
-| **`gaveta_index.html`** | HTML5 / Vanilla JS | Interface móvel PWA da Gaveta / Cofre, com explorador FTP de arquivos e visualizador 3D Bone View integrado. | Servido em `http://192.168.15.42:8080/` |
-| **`status_server.js`** | Node.js | Servidor de monitoramento de integridade e telemetria do nó Macbunto. | `node "04 - Estacao/ferramentas/status_server.js"` |
-| **`espelho_palacio.ps1`** | PowerShell 7+ | Espelha as notas da mente e do Palácio da Memória com segurança. | `powershell -File "04 - Estacao/ferramentas/espelho_palacio.ps1"` |
-| **`verificar_links.mjs`** | Node.js (ESM) | Auditoria e verificação de axônios e links entre notas do Palácio. | `node "04 - Estacao/ferramentas/verificar_links.mjs"` |
-| **`tools/converter_gltfloader.mjs`** | Node.js (ESM) | Normalização e conversão de módulos de carregamento 3D Three.js. | `node "tools/converter_gltfloader.mjs"` |
+| Ficheiro | Runtime / Tipo | Tamanho (bytes) | Última Modificação | Função / Dono |
+| :--- | :--- | ---: | :--- | :--- |
+| **`criar_senha.mjs`** | Node.js (ESM) | 889 | 2026-12-08 | Cria hash `scrypt` de senha para raiz FTP da Raven. |
+| **`e2e_estacao.mjs`** | Node.js (ESM) | 19.080 | 2026-12-10 | Teste E2E unificado da Estação (`/muse`, Funnel, Hub). |
+| **`espelho.log`** | Log texto | 12.418 | 2026-12-18 | Log operacional do `espelho_palacio.ps1` (rotação ativa > 1 MB, D4=2). |
+| **`espelho_palacio.ps1`** | PowerShell | 4.608 | 2026-12-17 | Tarefa agendada `Raven - Espelho do Palacio` (espelho SSH + SHA256 no macbunto). |
+| **`gaveta.log`** | Log texto | 1.873 | 2026-12-18 | Log operacional do `gaveta_puxar.ps1` (rotação ativa > 1 MB, D4=2). |
+| **`gaveta_puxar.ps1`** | PowerShell | 7.159 | 2026-12-18 | Tarefa agendada `Raven - Gaveta` (puxa itens do macbunto a cada 15 min). |
+| **`limpar_bundles_atendimento.ps1`** | PowerShell | 2.455 | 2026-12-11 | Limpa bundles hashed antigos do Atendimento mantendo gerações recentes. |
+| **`ponte_post.py`** | Python 3 | 2.280 | 2026-12-10 | Publica JSON na Ponte local em UTF-8 sem perda de acentuação. |
+| **`README.md`** | Markdown | 2.411 | 2026-12-18 | Este catálogo oficial de ferramentas em disco. |
+| **`validar_forja.mjs`** | Node.js (ESM) | 10.165 | 2026-12-08 | Probe de validação da Forja (`/apps/api`, `_arquivos` e manifesto). |
+| **`verificar_ciclo_mesa.py`** | Python 3 | 2.427 | 2026-12-09 | Leitura de ciclo da Mesa (gamificação + diálogo de chamados). |
 
 ---
 
 ## 🏛️ Diretrizes de Publicação Canônica
 
 1. **Testes Verdes Obrigatórios:**
-   - Para a Consola: `npm test` em `04 - Estacao/consola` e `npm run build` exit 0.
-   - Para a Forja: `node "04 - Estacao/ferramentas/validar_forja.mjs"` com 100% de aprovação.
-2. **Catalogação em `apps/catalogo.json`:**
-   - Nenhuma build ou ferramenta deve ficar solta sem entrada correspondente no catálogo e no README.
-3. **Commit & Publicação:**
-   - Mensagens de commit estruturadas segundo o padrão:
-     `feat(<escopo>): <descrição objetiva>`
-     `fix(<escopo>): <correção pontual>`
+   - Consola: `npm test` e `npm run build` em `04 - Estacao/consola` com exit 0.
+   - Hub / Ponte / Atendimento: suítes `unittest` / `test_*.py` em `04 - Estacao/visor/` verdes.
+2. **Catálogo fiel ao disco (M11):**
+   - Toda ferramenta nova ou removida deve manter `04 - Estacao/ferramentas/` sincronizado com este catálogo; itens aposentados vão para `04 - Estacao/05-arquivo-morto/`.

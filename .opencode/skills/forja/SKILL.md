@@ -266,3 +266,21 @@ A Forja incorpora o servidor MCP remoto oficial do **Three.js Resources** (`thre
    - Curadoria de bibliotecas de física, otimizadores de malhas/GLTF Draco, editores de nós e utilitários de animação.
 5. **`threejs_search_showcase`:**
    - Catálogo de projetos e referências visuais em produção na Web para calibração estética.
+
+---
+
+## 8. Códice das Apps em Staging (catálogo vivo · 2026-12-18)
+
+| id | Nome | Versão | Status | Staging Macbunto |
+| :--- | :--- | :--- | :--- | :--- |
+| `town-builder` | Isometric Town Builder · VOID_OS | 5.1.0-data-driven | consagrado | sim — `/apps/town-builder/` |
+| `fbx-forge` | FBX & GLB Forge · Orquestrador de Atos | 2.2.0-orchestrator | consagrado | sim — `/apps/fbx-forge/` |
+| `radio` | Aethelgard Obelisk Radio · Abyssal Synth Hub | 1.0.0 | consagrado | sim — `/apps/radio/` |
+| `dark` | Cólera / Malice · Survival Horror Isométrico | 0.1.0-alpha | consagrado | sim — `/apps/dark/` |
+| `dungeon` | Gothic Dungeon Builder & Crawler · VOID_OS | 1.0.0-builder | consagrado | sim — `/apps/dungeon/` |
+| `necro-void-survivors` | Path · Caminho · Ato I: Floresta Negra | 0.2.0-pixi | prototipo | sim — `/apps/necro-void-survivors/?v=20261216-1420` (sem cópia local em `apps/`) |
+| `cinza-zero` | Cinza Zero · Protocolo de Ruptura | 1.0.0 | consagrado | não — só local (`apps/`, 404 no :8080) |
+| `malice-studio` | Malice Studio · Sidecar 3D, Narrativa & Campaign Director | 2.0.0-sidecar | consagrado | não — só local (`apps/`, 404 no :8080) |
+
+- **Fonte:** `apps/catalogo.json` (espelho local) confere com `GET /apps/api` do Macbunto (6 apps em staging, 8 no catálogo).
+- **Lacunas registadas (2026-12-18):** `dark`, `dungeon` e `malice-studio` não têm `manifest.json` na pasta local; `cinza-zero` e `malice-studio` não estão em staging; `necro-void-survivors` não tem cópia local.

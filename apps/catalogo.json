@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-02T17:12:00Z",
+  "atualizado_em": "2026-12-19T02:20:00Z",
   "apps": [
     {
       "id": "cinza-zero",
@@ -171,6 +171,24 @@
       ],
       "rota": "/apps/radio/",
       "url": "/apps/radio/"
+    },
+    {
+      "id": "necro-void-survivors",
+      "nome": "Path · Caminho · Ato I: Floresta Negra",
+      "descricao": "Protótipo de survivors mobile em PIXI no Ato I (Floresta Negra). Existe apenas no staging Macbunto — sem cópia local em apps/.",
+      "icone": "🌒",
+      "versao": "0.2.0-pixi",
+      "autor": "Marcus e Raven",
+      "status": "prototipo",
+      "tags": [
+        "survivors",
+        "necro",
+        "void-os",
+        "mobile"
+      ],
+      "rota": "/apps/necro-void-survivors/",
+      "url": "/apps/necro-void-survivors/?v=20261216-1420",
+      "nota": "Sem cópia local em apps/; presente só no staging Macbunto (GET /apps/api)."
     }
   ]
 }
