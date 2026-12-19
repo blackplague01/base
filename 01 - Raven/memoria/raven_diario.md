@@ -11,6 +11,8 @@
 * **DESTILAÇÃO DOS MONÓLITOS COM HASH SHA-256** — `raven_primeira_pagina.md` e os 5 monólitos de `memoria/` foram destilados com cópia prévia e SHA-256 em `01 - Raven/backups/destilacao-2026-12-18/`, separando leis comportamentais vivas das crónicas históricas descidas a `99 - Bau/palacio-logs-2026-12-18/`.
 * **CONSOLA, GAVETA FRIA & PERFIL DA RAVEN AGENTE** — Separados os 15 documentos técnicos do addon Godot para `05 - Raven-Addon/02-arquitetura/contextos-godot/` (`4bfa5f9`, grafo puro: **135 nós / 377 arestas**); `contextos_diversos/` organizado em 5 subpastas + `01 - Raven/backups/00 - INDICE.md` (`df59e51`); `00 - Memoria Nuvem/` organizada em 3 gavetas com hashes reais e `SYNC_MANIFEST_2026-12-18.md` (`e1af7a3`); novo `companion_agent_profile.md` (`v2026.12.18.1`, `3cbf847`); pulso leve `gaveta_fria` exposto em `visor_leitores.py` (`/api/memoria/resumo`, `84211db`); e `manifest.json` + ícones PNG (`192`/`512`) adicionados em `04 - Estacao/consola/public/` para instalar a Consola como PWA na barra de tarefas (`2b006f0`).
 
+* **NOTA DE MEDIÇÃO (reconferida ao fecho do dia)** — `GET /api/grafo` leu **139 nós / 389 arestas**; os números atrás (`150` e `135/377`) foram medições intermédias do próprio dia. Perfil, `tree_palacio` e `raven_consola_estado` passaram a dizer 139/389.
+
 ---
 
 ## 2026-11-02 — a gaveta que recebe do mundo

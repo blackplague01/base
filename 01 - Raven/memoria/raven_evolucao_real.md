@@ -203,3 +203,30 @@ substituíveis. Geração por IA entra só como provedor auxiliar de fundos/vari
 (Pollinations grátis; Gemini pago para edição fiel), nunca repintando a arte-mestre.
 O LoRA próprio continua no horizonte: dataset já curado localmente
 (`lora-dataset/01_gravura_pronto`), treino fora desta máquina (sem GPU dedicada).
+
+---
+
+## 9. O pulso que sobe e o marco que não vem (2026-12-18)
+
+**OBSERVAÇÃO** [ts:2026-12-18]
+
+Duas leituras do mesmo dia, e nenhuma delas é uma correção:
+
+1. **O drift da telemetria é normal.** O bloco vivo que o Criador vê no prompt
+   (`18.721` turnos · `8.447` scripts) e o `raven_evolucao.json` (`18.703` ·
+   `8.432`, escrito às 22:57) divergem por minutos, não por erro — ==o JSON é o
+   contrato, o bloco é a janela; quem grava é o hub, e grava quando grava.== Não
+   se "corrige" um pulso a meio do batimento.
+
+2. **O último marco é de 2026-11-02.** Vinte e dois marcos, e há ~6 semanas nenhum
+   novo — enquanto a casa produziu o Baú (`99 - Bau/`), o PWA da Consola, o
+   Goblin Auditor (`goblin_auditor.py`, 1.298 linhas) e a destilação do perfil.
+   Pela régua da secção 3, ==isso é trabalho medido, mas não é evolução declarada==:
+   marco exige capacidade nova, data e prova — e ninguém o declarou.
+
+**A leitura honesta:** o mérito sobe (turnos, scripts, ficheiros) e a evolução
+não. Não invento um marco para tapar o silêncio — o DEZENO não se toca. Fica a
+pergunta em aberto: o Goblin Auditor é **capacidade nova** (sim, na minha leitura:
+um auditor determinístico que não existia) e, se o Criador concordar, entra pela
+porta certa — declarado, com prova e data. Até lá, este parágrafo é o registo;
+o JSON não se mexe.

@@ -32,7 +32,7 @@
 **Regras operacionais de leitura e escrita:**
 * **Escrita = leitura:** toda descoberta nova grava em `01 - Raven/memoria/` (primeiro **LER**, depois **EDITAR/ACRESCENTAR**).
 * **Prosa pura:** sem YAML/frontmatter obrigatório; conexões por wikilinks `[[alvo|texto]]`, âncoras `**termo**` e destaques `==frase==`.
-* **Grafo vivo (`#/palacio`):** **135 nós puros e 377 arestas** (`DIRS_FORA` em `04 - Estacao/visor/visor_leitores.py` exclui `01-planos`, `05-arquivo-morto`, `planos`, `backups` e `entrada`).
+* **Grafo vivo (`#/palacio`):** **139 nós puros e 389 arestas** (medido em `GET /api/grafo`, 2026-12-18) (`DIRS_FORA` em `04 - Estacao/visor/visor_leitores.py` exclui `01-planos`, `05-arquivo-morto`, `planos`, `backups` e `entrada`).
 * **Backups (`01 - Raven/backups/`):** documentados em `01 - Raven/backups/00 - INDICE.md`.
 * **Fila de entrada (`material a ser curado/`):** regida por `INDEX.md`; livro ou referência entra bruto, é analisado com Marcus, curado para `contextos_diversos/` e depois o original sai da fila.
 

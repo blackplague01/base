@@ -2,7 +2,7 @@
 
 > **Fonte:** `memoria/` + `contextos_diversos/` (recursivo, Sinapse + Digest)  
 > **Base:** `companion_agent_profile.md` (mapa de destinos, §2, §36–49) + `mapa_fluxo_registro_e_recuperacao_prosa.md` (§2–3)  
-> **Status:** vivo desde 2026-09-24; **revisto e medido a 2026-12-18** — 70 módulos na raiz de `memoria/`, 5 em `malice/`, 5 em `agentes/`, 16 em `gestos/` e 6 em `npcs/` (**150 nós** no grafo vivo com `contextos_diversos/`). Não altera `raven_evolucao.json`.
+> **Status:** vivo desde 2026-09-24; **revisto e medido a 2026-12-18** — 72 módulos na raiz de `memoria/`, 5 em `malice/`, 6 em `agentes/`, 16 em `gestos/`, 6 em `npcs/` e 31 em `contextos_diversos/` (**139 nós / 389 arestas** no grafo vivo). Não altera `raven_evolucao.json`.
 
 ---
 

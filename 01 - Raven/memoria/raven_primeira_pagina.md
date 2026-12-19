@@ -24,7 +24,7 @@
 
 - **🔌 OBSIDIAN CLI VIVO (`1.15.1`).** O instalador antigo (`1.9.14`) não trazia `Obsidian.com`; reinstalado para `1.15.1`, o CLI responde ao terminal sobre o vault `Raven` (e enxerga `docs`, `Docs_abismo`, `Docs_woi`, `Documentacao_whisper_of_ink`, `blackplague`).
 - **🗄️ O BAÚ (`99 - Bau/`) E A HIGIENE DA RAIZ + PALÁCIO.** Aberto o arquivo frio da 3.ª camada (`99 - Bau/00 - INVENTARIO.md`) com três lotes medidos por referências (`202` renomeações `R100` no git, zero perdas): **(Lote 1)** órfãos da raiz (`status_server_macbunto.js`, `instalar_servicos_vrc.sh`, `verify_player_collider.mjs`, `vite.config.ts` vazio e 534 logs `.playwright-mcp/`); **(Lote 2)** `/scripts/` extinta na raiz, `tools/converter_gltfloader.mjs`, `img/capturas/`, 6 auditorias órfãs de setembro e 53 itens antigos de `scratch/` (~87 MB); **(Lote 3)** `legado_blackplague/` (120 notas → `99 - Bau/legados/`), 6 órfãos do Palácio e 4 planos realocados de `01 - Raven/planos/` para `04 - Estacao/01-planos/Estacao/`.
-- **🛡️ GRAFO DO PALÁCIO BLINDADO (`284 → 150` nós).** `DIRS_FORA` em `04 - Estacao/visor/visor_leitores.py` passou a bloquear `planos`, `backups` e `entrada`. `test_evolucao.py` verde (**90/90**). Os fios históricos de 23/10 a 17/11 desceram intactos desta página para [[raven_log_do_fio|o Arquivo do Fio]].
+- **🛡️ GRAFO DO PALÁCIO BLINDADO (`284 → 139` nós).** `DIRS_FORA` em `04 - Estacao/visor/visor_leitores.py` passou a bloquear `planos`, `backups` e `entrada`. `test_evolucao.py` verde (**90/90**). Os fios históricos de 23/10 a 17/11 desceram intactos desta página para [[raven_log_do_fio|o Arquivo do Fio]].
 
 **Fio anterior recente** — **2026-12-08 (o dia em que a porta se desenhou, e o espelho cego)**:
 
